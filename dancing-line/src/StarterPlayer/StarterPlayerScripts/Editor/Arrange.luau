@@ -300,10 +300,11 @@ end
 -- Elegir y llevar a la linea
 ----------------------------------------------------------------------
 
+-- Lo que se puede elegir (lo oculto o bloqueado no: ver Layers).
 local function objects()
 	local list = {}
 	for _, obj in ipairs(S.scene:GetChildren()) do
-		if obj:IsA("BasePart") or obj:IsA("Model") then
+		if (obj:IsA("BasePart") or obj:IsA("Model")) and Selection.pickable(obj) then
 			table.insert(list, obj)
 		end
 	end

@@ -45,7 +45,7 @@ end
 
 -- Cuantos pasos se pueden deshacer.
 History.MAX_STEPS = 60
-History.ID = "EditorId"
+History.ID = Common.EDITOR_ID
 
 local ID = History.ID
 
@@ -180,6 +180,24 @@ local function close()
 end
 
 --[[
+	El id de un objeto, dandole uno si aun no tiene. Antes cierra el paso
+	abierto: si el objeto se creo en ese paso, cerrarlo lo anota como nuevo
+	(y le da su id); darselo a mano antes lo dejaria fuera del historial.
+]]
+local function idOf(obj)
+	local id = obj:GetAttribute(ID)
+	if typeof(id) ~= "number" then
+		close()
+		id = obj:GetAttribute(ID)
+		if typeof(id) ~= "number" then
+			id = newId()
+			obj:SetAttribute(ID, id)
+		end
+	end
+	return id
+end
+
+--[[
 	Abre un paso: anota como estan `objects` (objetos del escenario; sin
 	lista, la seleccion) antes de cambiarlos. withRhythm: la accion tambien
 	cambia el ritmo del nivel: giros, tempo, desfase o studs por beat
@@ -240,6 +258,10 @@ local function apply(step, side)
 	-- Instancias nuevas: la linea de tiempo las registra en el proximo frame.
 	S.stage = nil
 	S.stageDirty = true
+	-- Lo reconstruido vuelve oculto o bloqueado si lo estaba (Layers).
+	if S.reapplyLayers then
+		S.reapplyLayers()
+	end
 	refreshHighlights()
 end
 
@@ -266,6 +288,7 @@ local function redo()
 end
 
 History.serialize = serialize
+History.idOf = idOf
 History.snapshot = snapshot
 History.undo = undo
 History.redo = redo

@@ -99,6 +99,10 @@ src/
       Actions.luau           colocar, transformar, pintar, animar, copiar, guardar
       Arrange.luau           repetir, alinear, repartir, reflejar, elegir, a la linea
       Gizmo.luau             mover, girar y cambiar el tamano con el raton
+      Rhythm.luau            pestana Ritmo: marcar giros, tempo, cuantizar, metronomo
+      Layers.luau            capas de la sesion: ocultar, aislar, bloquear
+      Touch.luau             gestos de la pantalla tactil
+      Help.luau              el texto de la ayuda (boton ?)
       Interface.luau         la interfaz (buildUI)
       Input.luau             el frame, el teclado y el raton
 plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
@@ -483,6 +487,15 @@ plantilla (pensada para un tramo en +X) que se repite por todo el camino,
 girando con cada tramo y sin ponerse donde pisaría el camino (esquinas).
 Lo copiado sobrevive a cerrar el editor (se pega en otro nivel). Con
 pruebas (`EditorArrange.spec`).
+
+**Capas** (01/10/2026, `Editor/Layers.luau`, pestaña Capas en Editar):
+ocultar, aislar (ocultar todo menos lo elegido) y bloquear (se ve pero
+los clics lo atraviesan). Son de la sesión: usan `LocalTransparencyModifier`
+y `CanQuery`, que no viajan a los datos. Se recuerdan por id
+(`History.idOf`) y vuelven tras deshacer (`S.reapplyLayers`). Ojo, regla
+de `History`: darle id a un objeto cierra antes el paso abierto; si no,
+algo colocado y ocultado en el mismo paso no se deshacía. Con pruebas
+(`EditorLayers.spec`).
 
 - Catálogo con **iconos** (vista en miniatura de cada pieza con
   `ViewportFrame`), búsqueda, favoritos y recientes.

@@ -27,6 +27,7 @@ local Arrange = require(script.Parent:WaitForChild("Arrange"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Help = require(script.Parent:WaitForChild("Help"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
+local Layers = require(script.Parent:WaitForChild("Layers"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -955,9 +956,38 @@ local function buildUI()
 		end, "soft")
 	end
 
+	-- Capas (Layers): ocultar, aislar y bloquear mientras se trabaja.
+	local pl = page("layers")
+	local hideCol = column(pl, 1, 220, "Ver")
+	local hideGrid = grid(hideCol, 1, 3, 1, 28)
+	tile(hideGrid, "Ocultar", 1, function()
+		if needs(1, "Ocultar") then Layers.hide() end
+	end, "soft")
+	tile(hideGrid, "Aislar", 2, function()
+		if needs(1, "Aislar") then Layers.isolate() end
+	end, "soft")
+	tile(hideGrid, "Ver todo", 3, function() Layers.showAll() end, "soft")
+	UI.text(hideCol, { text = "Aislar deja a la vista solo lo elegido. Lo oculto no se puede tocar.", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
+	local lockCol = column(pl, 2, 200, "Bloquear")
+	local lockGrid = grid(lockCol, 1, 2, 1, 28)
+	tile(lockGrid, "Bloquear", 1, function()
+		if needs(1, "Bloquear") then Layers.lock() end
+	end, "soft")
+	tile(lockGrid, "Desbloquear", 2, function() Layers.unlockAll() end, "soft")
+	UI.text(lockCol, { text = "Lo bloqueado se ve, pero los clics lo atraviesan (el suelo, un fondo grande...).", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
+	local layerInfoCol = column(pl, 3, 220, "Ahora")
+	ui.layersInfo = UI.text(layerInfoCol, { size = 11, tone = "inkSoft", order = 1, height = 30, wrap = true, align = "Left" })
+	UI.text(layerInfoCol, { text = "Es solo para trabajar: no se guarda en el nivel y quien juega lo ve todo.", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
+	S.onLayersChanged = function()
+		local hidden, locked = Layers.counts()
+		ui.layersInfo.Text = string.format("%d oculta%s · %d bloqueada%s", hidden, hidden == 1 and "" or "s", locked, locked == 1 and "" or "s")
+	end
+	S.onLayersChanged()
+
 	local editTabs = {
 		{ "transform", "Transformar", 96 }, { "arrange", "Organizar", 88 }, { "anim", "Animar", 72 },
 		{ "group", "Grupo y trigger", 108 }, { "key", "Cámara y cielo", 104 }, { "style", "Color y material", 112 },
+		{ "layers", "Capas", 64 },
 	}
 
 	---------------- Pagina de RITMO (Editor/Rhythm) ----------------

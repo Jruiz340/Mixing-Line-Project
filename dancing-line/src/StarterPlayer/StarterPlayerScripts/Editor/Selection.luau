@@ -6,6 +6,9 @@
 	Parte del editor (ver Editor/init.luau).
 ]]
 
+local Common = require(script.Parent:WaitForChild("Common"))
+local EDITOR_ID = Common.EDITOR_ID
+
 local Selection = {}
 
 -- El estado del editor abierto (nil si esta cerrado); lo pone init.
@@ -105,10 +108,19 @@ local function clearSelection()
 end
 
 -- Todo lo que pertenece al grupo n (los objetos de arriba del escenario).
+-- Si un objeto se puede elegir: lo oculto y lo bloqueado (Layers) no.
+local function pickable(obj)
+	local id = obj:GetAttribute(EDITOR_ID)
+	if not id then
+		return true
+	end
+	return not ((S.hiddenIds and S.hiddenIds[id]) or (S.lockedIds and S.lockedIds[id]))
+end
+
 local function selectGroup(n)
 	S.selected = {}
 	for _, obj in ipairs(S.scene:GetChildren()) do
-		if obj:GetAttribute("Group") == n then
+		if obj:GetAttribute("Group") == n and pickable(obj) then
 			S.selected[obj] = true
 		end
 	end
@@ -116,6 +128,7 @@ local function selectGroup(n)
 end
 
 Selection.objectOf = objectOf
+Selection.pickable = pickable
 Selection.partsOf = partsOf
 Selection.pivotOf = pivotOf
 Selection.setPivot = setPivot

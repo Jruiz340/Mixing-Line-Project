@@ -190,7 +190,7 @@ local function finishMarquee(add, at)
 	end
 	for _, obj in ipairs(S.scene:GetChildren()) do
 		local point, onScreen = camera:WorldToViewportPoint(pivotOf(obj).Position)
-		if onScreen and point.X >= x0 and point.X <= x1 and point.Y >= y0 and point.Y <= y1 then
+		if onScreen and point.X >= x0 and point.X <= x1 and point.Y >= y0 and point.Y <= y1 and Selection.pickable(obj) then
 			S.selected[obj] = true
 		end
 	end

@@ -19,6 +19,11 @@ end
 -- de las columnas, alto del dock y de la linea de tiempo, y el margen.
 local TOP_H, COL_W, DOCK_H, TIMELINE_H, MARGIN = 44, 118, 152, 36, 10
 
+-- El id de cada objeto del escenario dentro del editor (lo pone History).
+-- No viaja a los datos del nivel: LevelData solo copia los atributos de
+-- Stage.
+local EDITOR_ID = "EditorId"
+
 -- Cuanto se puede alejar la camara: un nivel largo mide cientos de studs
 -- en diagonal y hay que poder verlo entero.
 local MAX_ZOOM = 2500
@@ -82,5 +87,7 @@ Common.guard = guard
 Common.deepCopy = deepCopy
 Common.snap = snap
 Common.parseNumber = parseNumber
+
+Common.EDITOR_ID = EDITOR_ID
 
 return Common
