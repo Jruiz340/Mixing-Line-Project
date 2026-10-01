@@ -25,10 +25,13 @@ local function newState()
 		step = 2,
 		data = { meta = { bpm = 120 }, turns = {}, objects = {} },
 	}
-	for _, m in ipairs({ Channels, Actions, History, Selection, Timeline, Scene, Common }) do
-		(m :: any).bind(S)
-	end
-	-- Deshacer con cambios de paleta redibuja la ruta: en la prueba no hace falta.
+	Channels.bind(S)
+	Actions.bind(S)
+	History.bind(S)
+	Selection.bind(S)
+	Timeline.bind(S)
+	Scene.bind(S)
+	Common.bind(S)
 	return S
 end
 
