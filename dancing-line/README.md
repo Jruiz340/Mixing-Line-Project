@@ -133,8 +133,17 @@ Una limitación de Luau que ya nos mordió: **máximo 200 variables locales
 por ámbito**. `LineClient` es un archivo largo y se pasó ("Out of local
 registers", pantalla negra en Play sin más aviso en pantalla). Por eso los
 elementos que van juntos se agrupan en tablas (`hud`, `results`, `chips`,
-`gems`, `sfx`). Si vuelve a pasar, el síntoma es ese error en la ventana
+`gems`, `sfx`, `home`). Si vuelve a pasar, el síntoma es ese error en la ventana
 **Salida** de Studio, y la cura es agrupar o partir el archivo en módulos.
+
+Cuenta al 01/10/2026: `LineClient` llegó a **189** locales de primer nivel
+(quedaban 11). Se agrupó la pantalla de inicio en la tabla `home` (59
+locales: paneles, pestañas, maqueta, récords, perfil) y quedó en **131**.
+Fue un cambio mecánico hecho con el árbol sintáctico de Luau (cada uso
+exacto de cada local, no buscar y reemplazar texto), y se comprobó que,
+quitando los `home.` y los `local`, el archivo queda idéntico al de antes.
+`luau-compile` (de [luau-lang](https://github.com/luau-lang/luau/releases))
+avisa del límite sin abrir Studio: `luau-compile --null archivo.luau`.
 
 ## Las dos decisiones técnicas que no hay que romper
 
@@ -275,7 +284,7 @@ Los problemas, por gravedad:
   editor, el dibujado y la entrada van envueltos en `guard`, que avisa una
   sola vez en la barra de estado y manda el detalle a la consola.
 
-### Fase 1 — Cimientos (que la herramienta no mienta ni estorbe)
+### Fase 1 — Cimientos (que la herramienta no mienta ni estorbe). ✓ Hecha (01/10/2026)
 
 - ✓ **Una sola fuente de verdad** (01/10/2026). `Track.luau` responde
   "dónde está la línea, siguiendo la ruta, en el segundo t" y
@@ -455,7 +464,10 @@ esquina, cómo se ata un bloque a la música— lo pone un **plugin propio**.
    selección a la música sin escribir atributos a mano, claves de cámara
    con vista previa desde Studio, y "reproducir desde el segundo X".
 3. **Partir `LineClient`** en módulos cuando haga falta sitio (ya se
-   agrupan cosas en tablas por el límite de 200 locales).
+   agrupan cosas en tablas por el límite de 200 locales). 01/10/2026: hizo
+   falta (189 de 200); se ganó sitio agrupando la pantalla de inicio en
+   `home` (131). Partirlo en módulos sigue pendiente: la pantalla de
+   inicio, ya toda en una tabla, es la primera candidata.
 4. **El primer nivel de verdad**, con música propia: giros marcados con
    el editor de tap, escenario en Studio con la ruta dibujada, eventos y
    cámara puestos entre los dos.

@@ -404,43 +404,47 @@ end
 -- pregunto y no hay.
 local bestRuns = {}
 
-local homeFrame = Instance.new("Frame")
-homeFrame.Name = "Home"
-homeFrame.BackgroundColor3 = Config.themes[Config.defaultTheme].fog
-homeFrame.BorderSizePixel = 0
-homeFrame.Size = UDim2.new(1, 0, 1, 0)
-homeFrame.Visible = false
-homeFrame.Parent = gui
+-- La pantalla de inicio (paneles, pestanas, maqueta, records, perfil) en una
+-- tabla: son muchas piezas y el chunk principal solo admite 200 locales.
+local home = {}
+
+home.homeFrame = Instance.new("Frame")
+home.homeFrame.Name = "Home"
+home.homeFrame.BackgroundColor3 = Config.themes[Config.defaultTheme].fog
+home.homeFrame.BorderSizePixel = 0
+home.homeFrame.Size = UDim2.new(1, 0, 1, 0)
+home.homeFrame.Visible = false
+home.homeFrame.Parent = gui
 
 -- Un degradado vertical suave para que el color liso no se vea plano-muerto.
-local homeShade = Instance.new("UIGradient")
-homeShade.Rotation = 90
-homeShade.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(210, 210, 210))
-homeShade.Parent = homeFrame
+home.homeShade = Instance.new("UIGradient")
+home.homeShade.Rotation = 90
+home.homeShade.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(210, 210, 210))
+home.homeShade.Parent = home.homeFrame
 
 --[[
 	Vida de fondo: unos discos grandes, muy translucidos, apenas mas claros
 	que el fondo, que derivan despacio detras de todo. Es lo que separa un
 	fondo liso de una pantalla que respira; cuesta seis frames.
 ]]
-local backdrop = Instance.new("Frame")
-backdrop.Name = "Backdrop"
-backdrop.BackgroundTransparency = 1
-backdrop.Size = UDim2.new(1, 0, 1, 0)
-backdrop.ClipsDescendants = true
-backdrop.Parent = homeFrame
+home.backdrop = Instance.new("Frame")
+home.backdrop.Name = "Backdrop"
+home.backdrop.BackgroundTransparency = 1
+home.backdrop.Size = UDim2.new(1, 0, 1, 0)
+home.backdrop.ClipsDescendants = true
+home.backdrop.Parent = home.homeFrame
 
-local driftRng = Random.new(7)
+home.driftRng = Random.new(7)
 for i = 1, 6 do
 	local disc = Instance.new("Frame")
 	disc.Name = "Disc" .. i
 	disc.BorderSizePixel = 0
-	local size = driftRng:NextInteger(180, 420)
+	local size = home.driftRng:NextInteger(180, 420)
 	disc.Size = UDim2.new(0, size, 0, size)
 	disc.AnchorPoint = Vector2.new(0.5, 0.5)
-	disc.Position = UDim2.new(driftRng:NextNumber(0, 1), 0, driftRng:NextNumber(0, 1), 0)
+	disc.Position = UDim2.new(home.driftRng:NextNumber(0, 1), 0, home.driftRng:NextNumber(0, 1), 0)
 	disc.BackgroundTransparency = 0.82
-	disc.Parent = backdrop
+	disc.Parent = home.backdrop
 	UI.corner(disc, size / 2)
 	-- Solo del color del panel, nunca del acento: un acento al 15% sobre el
 	-- fondo se vuelve un tono sucio que no esta en el tema.
@@ -450,8 +454,8 @@ for i = 1, 6 do
 
 	task.spawn(function()
 		while disc.Parent do
-			local goal = UDim2.new(driftRng:NextNumber(-0.1, 1.1), 0, driftRng:NextNumber(-0.1, 1.1), 0)
-			local tween = TweenService:Create(disc, TweenInfo.new(driftRng:NextNumber(14, 24), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Position = goal })
+			local goal = UDim2.new(home.driftRng:NextNumber(-0.1, 1.1), 0, home.driftRng:NextNumber(-0.1, 1.1), 0)
+			local tween = TweenService:Create(disc, TweenInfo.new(home.driftRng:NextNumber(14, 24), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Position = goal })
 			tween:Play()
 			tween.Completed:Wait()
 		end
@@ -461,149 +465,149 @@ end
 ----------------------------------------------------------------------
 -- Barra superior: quien eres y cuantos estan
 
-local topBar = Instance.new("Frame")
-topBar.Name = "TopBar"
-topBar.BackgroundTransparency = 1
-topBar.Size = UDim2.new(1, -48, 0, 56)
-topBar.Position = UDim2.new(0, 24, 0, 18)
-topBar.Parent = homeFrame
+home.topBar = Instance.new("Frame")
+home.topBar.Name = "TopBar"
+home.topBar.BackgroundTransparency = 1
+home.topBar.Size = UDim2.new(1, -48, 0, 56)
+home.topBar.Position = UDim2.new(0, 24, 0, 18)
+home.topBar.Parent = home.homeFrame
 
-local avatar = Instance.new("ImageLabel")
-avatar.Name = "Avatar"
-avatar.BackgroundTransparency = 0.2
-avatar.BorderSizePixel = 0
-avatar.Size = UDim2.new(0, 48, 0, 48)
-avatar.Position = UDim2.new(0, 0, 0, 4)
-avatar.Parent = topBar
-UI.corner(avatar, 24)
-UI.stroke(avatar, nil, 2, 0.6)
-UI.bind(avatar, function(p)
-	avatar.BackgroundColor3 = p.panel
+home.avatar = Instance.new("ImageLabel")
+home.avatar.Name = "Avatar"
+home.avatar.BackgroundTransparency = 0.2
+home.avatar.BorderSizePixel = 0
+home.avatar.Size = UDim2.new(0, 48, 0, 48)
+home.avatar.Position = UDim2.new(0, 0, 0, 4)
+home.avatar.Parent = home.topBar
+UI.corner(home.avatar, 24)
+UI.stroke(home.avatar, nil, 2, 0.6)
+UI.bind(home.avatar, function(p)
+	home.avatar.BackgroundColor3 = p.panel
 end)
 
-local nameLabel = UI.text(topBar, {
+home.nameLabel = UI.text(home.topBar, {
 	text = player.DisplayName, size = 18, font = UI.font.display, align = "Left",
 	width = UDim2.new(0, 260, 0, 26), position = UDim2.new(0, 60, 0, 6),
 })
-local playersLabel = UI.text(topBar, {
+home.playersLabel = UI.text(home.topBar, {
 	size = 13, font = UI.font.bold, tone = "inkSoft", align = "Left",
 	width = UDim2.new(0, 260, 0, 18), position = UDim2.new(0, 60, 0, 32),
 })
 
-local function refreshPlayersLabel()
+function home.refreshPlayersLabel()
 	local count = #Players:GetPlayers()
-	playersLabel.Text = count == 1 and "solo tu en el servidor" or (count .. " jugando en este servidor")
+	home.playersLabel.Text = count == 1 and "solo tu en el servidor" or (count .. " jugando en este servidor")
 end
-refreshPlayersLabel()
-Players.PlayerAdded:Connect(refreshPlayersLabel)
-Players.PlayerRemoving:Connect(refreshPlayersLabel)
+home.refreshPlayersLabel()
+Players.PlayerAdded:Connect(home.refreshPlayersLabel)
+Players.PlayerRemoving:Connect(home.refreshPlayersLabel)
 
 task.spawn(function()
 	local ok, image = pcall(function()
 		return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size100x100)
 	end)
 	if ok and image then
-		avatar.Image = image
+		home.avatar.Image = image
 	end
 end)
 
 ----------------------------------------------------------------------
 -- Escenario central: aqui vive el contenido de cada pestana
 
-local stage = Instance.new("Frame")
-stage.Name = "Stage"
-stage.BackgroundTransparency = 1
-stage.Size = UDim2.new(1, 0, 1, -170)
-stage.Position = UDim2.new(0, 0, 0, 84)
-stage.Parent = homeFrame
+home.stage = Instance.new("Frame")
+home.stage.Name = "Stage"
+home.stage.BackgroundTransparency = 1
+home.stage.Size = UDim2.new(1, 0, 1, -170)
+home.stage.Position = UDim2.new(0, 0, 0, 84)
+home.stage.Parent = home.homeFrame
 
-local tabs = {}
+home.tabs = {}
 
-local function tabPanel(name)
+function home.tabPanel(name)
 	local panel = Instance.new("Frame")
 	panel.Name = name
 	panel.BackgroundTransparency = 1
 	panel.Size = UDim2.new(1, 0, 1, 0)
 	panel.Visible = false
-	panel.Parent = stage
-	tabs[name] = panel
+	panel.Parent = home.stage
+	home.tabs[name] = panel
 	return panel
 end
 
 ----------------------------------------------------------------------
 -- Pestana Niveles: la maqueta y el boton de jugar
 
-local levelsTab = tabPanel("niveles")
+home.levelsTab = home.tabPanel("niveles")
 
 -- Todo el contenido de la pestana vive en un lienzo de tamano fijo que se
 -- escala entero segun el alto de la pantalla. Asi el boton de jugar nunca
 -- queda debajo de la barra de pestanas en una ventana baja.
-local levelsCanvas = Instance.new("Frame")
-levelsCanvas.Name = "Canvas"
-levelsCanvas.BackgroundTransparency = 1
-levelsCanvas.Size = UDim2.new(0, 900, 0, 500)
-levelsCanvas.AnchorPoint = Vector2.new(0.5, 0)
-levelsCanvas.Position = UDim2.new(0.5, 0, 0, 0)
-levelsCanvas.Parent = levelsTab
+home.levelsCanvas = Instance.new("Frame")
+home.levelsCanvas.Name = "Canvas"
+home.levelsCanvas.BackgroundTransparency = 1
+home.levelsCanvas.Size = UDim2.new(0, 900, 0, 500)
+home.levelsCanvas.AnchorPoint = Vector2.new(0.5, 0)
+home.levelsCanvas.Position = UDim2.new(0.5, 0, 0, 0)
+home.levelsCanvas.Parent = home.levelsTab
 
-local levelsScale = Instance.new("UIScale")
-levelsScale.Parent = levelsCanvas
+home.levelsScale = Instance.new("UIScale")
+home.levelsScale.Parent = home.levelsCanvas
 
-local function fitLevelsCanvas()
-	local room = stage.AbsoluteSize.Y
-	levelsScale.Scale = math.clamp(room / 500, 0.55, 1)
+function home.fitLevelsCanvas()
+	local room = home.stage.AbsoluteSize.Y
+	home.levelsScale.Scale = math.clamp(room / 500, 0.55, 1)
 end
-stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitLevelsCanvas)
+home.stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(home.fitLevelsCanvas)
 
 -- La maqueta: el arranque del nivel construido de verdad, con su escenario,
 -- girando despacio. No es una imagen: es el mismo generador del juego.
-local diorama = Instance.new("ViewportFrame")
-diorama.Name = "Diorama"
-diorama.BackgroundTransparency = 1
-diorama.Size = UDim2.new(0, 640, 0, 300)
-diorama.Position = UDim2.new(0.5, 0, 0, 0)
-diorama.AnchorPoint = Vector2.new(0.5, 0)
-diorama.Ambient = Color3.fromRGB(150, 150, 160)
-diorama.LightColor = Color3.fromRGB(255, 250, 240)
-diorama.LightDirection = Vector3.new(-1, -2, -0.6)
-diorama.Parent = levelsCanvas
+home.diorama = Instance.new("ViewportFrame")
+home.diorama.Name = "Diorama"
+home.diorama.BackgroundTransparency = 1
+home.diorama.Size = UDim2.new(0, 640, 0, 300)
+home.diorama.Position = UDim2.new(0.5, 0, 0, 0)
+home.diorama.AnchorPoint = Vector2.new(0.5, 0)
+home.diorama.Ambient = Color3.fromRGB(150, 150, 160)
+home.diorama.LightColor = Color3.fromRGB(255, 250, 240)
+home.diorama.LightDirection = Vector3.new(-1, -2, -0.6)
+home.diorama.Parent = home.levelsCanvas
 
-local dioramaCamera = Instance.new("Camera")
-dioramaCamera.FieldOfView = 40
-dioramaCamera.Parent = diorama
-diorama.CurrentCamera = dioramaCamera
+home.dioramaCamera = Instance.new("Camera")
+home.dioramaCamera.FieldOfView = 40
+home.dioramaCamera.Parent = home.diorama
+home.diorama.CurrentCamera = home.dioramaCamera
 
-local dioramaCenter, dioramaRadius = Vector3.new(), 60
+home.dioramaCenter, home.dioramaRadius = Vector3.new(), 60
 
 -- Sombra elipsoidal bajo la maqueta, para que se lea apoyada y no pegada.
-local dioramaShadow = Instance.new("Frame")
-dioramaShadow.Name = "Shadow"
-dioramaShadow.BorderSizePixel = 0
-dioramaShadow.Size = UDim2.new(0, 420, 0, 36)
-dioramaShadow.AnchorPoint = Vector2.new(0.5, 0.5)
-dioramaShadow.Position = UDim2.new(0.5, 0, 0, 286)
-dioramaShadow.BackgroundColor3 = Color3.new(0, 0, 0)
-dioramaShadow.BackgroundTransparency = 0.88
-dioramaShadow.ZIndex = 0
-dioramaShadow.Parent = levelsCanvas
-UI.corner(dioramaShadow, 18)
-diorama.ZIndex = 2
+home.dioramaShadow = Instance.new("Frame")
+home.dioramaShadow.Name = "Shadow"
+home.dioramaShadow.BorderSizePixel = 0
+home.dioramaShadow.Size = UDim2.new(0, 420, 0, 36)
+home.dioramaShadow.AnchorPoint = Vector2.new(0.5, 0.5)
+home.dioramaShadow.Position = UDim2.new(0.5, 0, 0, 286)
+home.dioramaShadow.BackgroundColor3 = Color3.new(0, 0, 0)
+home.dioramaShadow.BackgroundTransparency = 0.88
+home.dioramaShadow.ZIndex = 0
+home.dioramaShadow.Parent = home.levelsCanvas
+UI.corner(home.dioramaShadow, 18)
+home.diorama.ZIndex = 2
 
 --[[
 	Fila de fichas: datos del nivel que se leen de un vistazo antes de
 	entrar. Salen de los datos del nivel, no se escriben a mano: cuantos
 	giros por minuto tiene (dificultad), cuanto dura, en que lugar pasa.
 ]]
-local chipRow = Instance.new("Frame")
-chipRow.Name = "Chips"
-chipRow.BackgroundTransparency = 1
-chipRow.Size = UDim2.new(1, 0, 0, 26)
-chipRow.Position = UDim2.new(0, 0, 0, 304)
-chipRow.Parent = levelsCanvas
-UI.list(chipRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+home.chipRow = Instance.new("Frame")
+home.chipRow.Name = "Chips"
+home.chipRow.BackgroundTransparency = 1
+home.chipRow.Size = UDim2.new(1, 0, 0, 26)
+home.chipRow.Position = UDim2.new(0, 0, 0, 304)
+home.chipRow.Parent = home.levelsCanvas
+UI.list(home.chipRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-local function chip(order, tone)
-	local f = UI.panel(chipRow, {
+function home.chip(order, tone)
+	local f = UI.panel(home.chipRow, {
 		size = UDim2.new(0, 0, 1, 0), order = order, radius = 13, tone = tone or "panelSoft",
 		anchor = Vector2.new(0, 0), position = UDim2.new(), transparency = 0,
 	})
@@ -617,55 +621,55 @@ local function chip(order, tone)
 	return f, label
 end
 
-local chips = {}
-chips.numberChip, chips.numberLabel = chip(1)
-chips.placeChip, chips.placeLabel = chip(2)
-chips.lengthChip, chips.lengthLabel = chip(3)
-chips.difficultyChip, chips.difficultyLabel = chip(4)
-chips.bestChip, chips.bestLabel = chip(5)
-chips.doneChip, chips.doneLabel = chip(6, "accent")
+home.chips = {}
+home.chips.numberChip, home.chips.numberLabel = home.chip(1)
+home.chips.placeChip, home.chips.placeLabel = home.chip(2)
+home.chips.lengthChip, home.chips.lengthLabel = home.chip(3)
+home.chips.difficultyChip, home.chips.difficultyLabel = home.chip(4)
+home.chips.bestChip, home.chips.bestLabel = home.chip(5)
+home.chips.doneChip, home.chips.doneLabel = home.chip(6, "accent")
 
-local levelTitle = UI.text(levelsCanvas, {
+home.levelTitle = UI.text(home.levelsCanvas, {
 	size = 36, font = UI.font.display, height = 44, tone = "accent",
 	width = UDim2.new(1, 0, 0, 44), position = UDim2.new(0, 0, 0, 334),
 })
 
 -- Quien dejo la mejor corrida: su cara y su nombre, no solo un numero.
-local bestRow = Instance.new("Frame")
-bestRow.Name = "BestRun"
-bestRow.BackgroundTransparency = 1
-bestRow.Size = UDim2.new(1, 0, 0, 26)
-bestRow.Position = UDim2.new(0, 0, 0, 380)
-bestRow.Parent = levelsCanvas
-UI.list(bestRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+home.bestRow = Instance.new("Frame")
+home.bestRow.Name = "BestRun"
+home.bestRow.BackgroundTransparency = 1
+home.bestRow.Size = UDim2.new(1, 0, 0, 26)
+home.bestRow.Position = UDim2.new(0, 0, 0, 380)
+home.bestRow.Parent = home.levelsCanvas
+UI.list(home.bestRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-local bestAvatar = Instance.new("ImageLabel")
-bestAvatar.Name = "Avatar"
-bestAvatar.BackgroundTransparency = 1
-bestAvatar.Size = UDim2.new(0, 26, 0, 26)
-bestAvatar.LayoutOrder = 1
-bestAvatar.Visible = false
-bestAvatar.Parent = bestRow
-UI.corner(bestAvatar, 13)
-UI.bind(bestAvatar, function(p)
-	bestAvatar.BackgroundColor3 = p.panelSoft
+home.bestAvatar = Instance.new("ImageLabel")
+home.bestAvatar.Name = "Avatar"
+home.bestAvatar.BackgroundTransparency = 1
+home.bestAvatar.Size = UDim2.new(0, 26, 0, 26)
+home.bestAvatar.LayoutOrder = 1
+home.bestAvatar.Visible = false
+home.bestAvatar.Parent = home.bestRow
+UI.corner(home.bestAvatar, 13)
+UI.bind(home.bestAvatar, function(p)
+	home.bestAvatar.BackgroundColor3 = p.panelSoft
 end)
 
-local bestRunLabel = UI.text(bestRow, {
+home.bestRunLabel = UI.text(home.bestRow, {
 	size = 14, font = UI.font.bold, tone = "inkSoft", order = 2,
 	width = UDim2.new(0, 0, 1, 0),
 })
-bestRunLabel.AutomaticSize = Enum.AutomaticSize.X
+home.bestRunLabel.AutomaticSize = Enum.AutomaticSize.X
 
 -- Caras de quienes tienen records, por userId. Se piden una vez.
-local faces = {}
-local function faceFor(userId, image)
+home.faces = {}
+function home.faceFor(userId, image)
 	if not userId then
 		image.Visible = false
 		return
 	end
-	if faces[userId] then
-		image.Image = faces[userId]
+	if home.faces[userId] then
+		image.Image = home.faces[userId]
 		image.Visible = true
 		return
 	end
@@ -675,22 +679,22 @@ local function faceFor(userId, image)
 			return Players:GetUserThumbnailAsync(userId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size48x48)
 		end)
 		if ok and content then
-			faces[userId] = content
+			home.faces[userId] = content
 			image.Image = content
 			image.Visible = true
 		end
 	end)
 end
 
-local playButton = UI.button(levelsCanvas, {
+home.playButton = UI.button(home.levelsCanvas, {
 	name = "Play", text = "JUGAR", size = 22, font = UI.font.display,
 	role = "primary", width = UDim2.new(0, 220, 0, 58), radius = 29,
 })
-playButton.AnchorPoint = Vector2.new(0.5, 0)
-playButton.Position = UDim2.new(0.5, 0, 0, 412)
+home.playButton.AnchorPoint = Vector2.new(0.5, 0)
+home.playButton.Position = UDim2.new(0.5, 0, 0, 412)
 
-local function arrow(text, x, name)
-	local b = UI.button(levelsCanvas, {
+function home.arrow(text, x, name)
+	local b = UI.button(home.levelsCanvas, {
 		name = name, text = text, size = 26, font = UI.font.display,
 		width = UDim2.new(0, 52, 0, 52), radius = 26,
 	})
@@ -698,18 +702,18 @@ local function arrow(text, x, name)
 	b.Position = UDim2.new(0.5, x, 0, 150)
 	return b
 end
-local prevButton = arrow("‹", -370, "Prev")
-local nextButton = arrow("›", 370, "Next")
+home.prevButton = home.arrow("‹", -370, "Prev")
+home.nextButton = home.arrow("›", 370, "Next")
 
-local dots = Instance.new("Frame")
-dots.BackgroundTransparency = 1
-dots.Size = UDim2.new(1, 0, 0, 10)
-dots.Position = UDim2.new(0, 0, 0, 476)
-dots.Parent = levelsCanvas
-UI.list(dots, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+home.dots = Instance.new("Frame")
+home.dots.BackgroundTransparency = 1
+home.dots.Size = UDim2.new(1, 0, 0, 10)
+home.dots.Position = UDim2.new(0, 0, 0, 476)
+home.dots.Parent = home.levelsCanvas
+UI.list(home.dots, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-local function refreshDots()
-	for _, child in ipairs(dots:GetChildren()) do
+function home.refreshDots()
+	for _, child in ipairs(home.dots:GetChildren()) do
 		if child:IsA("Frame") then
 			child:Destroy()
 		end
@@ -721,17 +725,17 @@ local function refreshDots()
 		dot.BackgroundColor3 = UI.color.ink
 		dot.BackgroundTransparency = i == selectedIndex and 0 or 0.55
 		dot.LayoutOrder = i
-		dot.Parent = dots
+		dot.Parent = home.dots
 		UI.corner(dot, 4)
 	end
 end
 
 -- Cuantos giros se muestran en la maqueta. Los suficientes para ver el
 -- zigzag y el tema; el nivel entero seria un hilo diminuto.
-local DIORAMA_TURNS = 9
+home.DIORAMA_TURNS = 9
 
-local function buildDiorama(levelId)
-	for _, child in ipairs(diorama:GetChildren()) do
+function home.buildDiorama(levelId)
+	for _, child in ipairs(home.diorama:GetChildren()) do
 		if not child:IsA("Camera") then
 			child:Destroy()
 		end
@@ -740,7 +744,7 @@ local function buildDiorama(levelId)
 	local lvl = Chart.getLevel(levelId)
 	local times = Chart.build(lvl)
 	local previewTurns = {}
-	for i = 1, math.min(DIORAMA_TURNS, #times) do
+	for i = 1, math.min(home.DIORAMA_TURNS, #times) do
 		previewTurns[i] = times[i]
 	end
 
@@ -753,12 +757,12 @@ local function buildDiorama(levelId)
 		turns = previewTurns,
 	}
 
-	local _, corners, _segments, previewTimes, previewSpeed = PathBuilder.build(diorama, preview)
+	local _, corners, _segments, previewTimes, previewSpeed = PathBuilder.build(home.diorama, preview)
 	local previewTheme = Theme.get(lvl)
 	local previewWorld = World.of(preview, previewTimes, previewSpeed)
-	Scenery.build(diorama, preview, previewWorld, previewTheme, nil, { margin = 26, thickness = 12, noSky = true })
+	Scenery.build(home.diorama, preview, previewWorld, previewTheme, nil, { margin = 26, thickness = 12, noSky = true })
 	if settings.guide then
-		PathBuilder.buildGuide(diorama, corners, previewTheme, World.isField(preview) and PathBuilder.FIELD_ROUTE_HEIGHT or 0)
+		PathBuilder.buildGuide(home.diorama, corners, previewTheme, World.isField(preview) and PathBuilder.FIELD_ROUTE_HEIGHT or 0)
 	end
 
 	-- Un tramo de linea al principio, para que la maqueta muestre de que
@@ -770,29 +774,29 @@ local function buildDiorama(levelId)
 	sample.Color = previewTheme.trail
 	sample.Size = Vector3.new(previewTurns[1] and math.min(corners[1].X, 26) or 12, Config.lineHeight, Config.lineWidth)
 	sample.Position = Vector3.new(sample.Size.X / 2, Config.lineHeight / 2, 0)
-	sample.Parent = diorama
+	sample.Parent = home.diorama
 
 	local minX, maxX, minZ, maxZ = 0, 0, 0, 0
 	for _, c in ipairs(corners) do
 		minX, maxX = math.min(minX, c.X), math.max(maxX, c.X)
 		minZ, maxZ = math.min(minZ, c.Z), math.max(maxZ, c.Z)
 	end
-	dioramaCenter = Vector3.new((minX + maxX) / 2, 0, (minZ + maxZ) / 2)
-	dioramaRadius = math.max(maxX - minX, maxZ - minZ) * 0.9 + 70
+	home.dioramaCenter = Vector3.new((minX + maxX) / 2, 0, (minZ + maxZ) / 2)
+	home.dioramaRadius = math.max(maxX - minX, maxZ - minZ) * 0.9 + 70
 end
 
 -- Aparte porque los niveles de la comunidad llegan despues del inicio y
 -- cambian el total sin que haga falta rearmar la maqueta.
-local function refreshNumberChip()
+function home.refreshNumberChip()
 	local levelId = shown()[selectedIndex]
 	if not levelId then
 		return
 	end
-	chips.numberLabel.Text = levelAuthors[levelId] and ("de " .. levelAuthors[levelId])
+	home.chips.numberLabel.Text = levelAuthors[levelId] and ("de " .. levelAuthors[levelId])
 		or string.format("NIVEL %d / %d", selectedIndex, #shown())
 end
 
-local function refreshStage()
+function home.refreshStage()
 	local levelId = shown()[selectedIndex]
 	if not levelId then
 		return
@@ -803,156 +807,156 @@ local function refreshStage()
 
 	-- Toda la pantalla se tine con el nivel: fondo, paneles, botones y
 	-- tinta salen del mismo tema (ver UI.paletteFor).
-	homeFrame.BackgroundColor3 = levelTheme.fog
+	home.homeFrame.BackgroundColor3 = levelTheme.fog
 	UI.setTheme(levelTheme)
 
-	levelTitle.Text = lvl.name
+	home.levelTitle.Text = lvl.name
 
 	local lvlTimes = Chart.build(lvl)
 	local seconds = (lvlTimes[#lvlTimes] or 0) + World.TAIL_SECONDS
 	local perMinute = #lvlTimes / math.max(seconds / 60, 0.1)
 
 	local themeName = select(2, Theme.get(lvl))
-	refreshNumberChip()
-	chips.placeLabel.Text = themeName:sub(1, 1):upper() .. themeName:sub(2)
-	chips.lengthLabel.Text = string.format("%d:%02d", math.floor(seconds / 60), math.floor(seconds % 60))
-	chips.difficultyLabel.Text = World.isField(lvl) and "Campo abierto"
+	home.refreshNumberChip()
+	home.chips.placeLabel.Text = themeName:sub(1, 1):upper() .. themeName:sub(2)
+	home.chips.lengthLabel.Text = string.format("%d:%02d", math.floor(seconds / 60), math.floor(seconds % 60))
+	home.chips.difficultyLabel.Text = World.isField(lvl) and "Campo abierto"
 		or (perMinute < 70 and "Fácil" or perMinute < 120 and "Media" or "Difícil")
 	-- La ficha de progreso: completado con sus diamantes, o hasta donde se
 	-- llego. Sin intentos no hay ficha.
 	local entry = progressOf(levelId)
 	if entry.done then
-		chips.doneChip.Visible = true
-		chips.doneLabel.Text = entry.diamonds >= World.DIAMONDS and "★ perfecto"
+		home.chips.doneChip.Visible = true
+		home.chips.doneLabel.Text = entry.diamonds >= World.DIAMONDS and "★ perfecto"
 			or string.format("✓ completado  ·  %d / %d", entry.diamonds, World.DIAMONDS)
-		chips.bestChip.Visible = false
+		home.chips.bestChip.Visible = false
 	elseif entry.best > 0 then
-		chips.doneChip.Visible = false
-		chips.bestChip.Visible = true
-		chips.bestLabel.Text = string.format("mejor %d%%  ·  %d / %d",
+		home.chips.doneChip.Visible = false
+		home.chips.bestChip.Visible = true
+		home.chips.bestLabel.Text = string.format("mejor %d%%  ·  %d / %d",
 			math.floor(entry.best * 100), entry.diamonds, World.DIAMONDS)
 	else
-		chips.doneChip.Visible = false
-		chips.bestChip.Visible = false
+		home.chips.doneChip.Visible = false
+		home.chips.bestChip.Visible = false
 	end
 
-	buildDiorama(levelId)
-	refreshDots()
+	home.buildDiorama(levelId)
+	home.refreshDots()
 
 	-- La mejor corrida es la parte social: quien dejo el fantasma que vas a
 	-- correr al lado. Se pide una vez por nivel.
 	local cached = bestRuns[levelId]
 	if cached == nil then
-		bestRunLabel.Text = ""
-		faceFor(nil, bestAvatar)
+		home.bestRunLabel.Text = ""
+		home.faceFor(nil, home.bestAvatar)
 		task.spawn(function()
 			local ok, run = pcall(function()
 				return getGhost:InvokeServer(levelId)
 			end)
 			bestRuns[levelId] = (ok and run) or false
 			if shown()[selectedIndex] == levelId then
-				refreshStage()
+				home.refreshStage()
 			end
 		end)
 	elseif cached then
-		bestRunLabel.Text = string.format("Mejor corrida: %s  ·  %.0f ms", cached.name, cached.accuracy * 1000)
-		faceFor(cached.userId, bestAvatar)
+		home.bestRunLabel.Text = string.format("Mejor corrida: %s  ·  %.0f ms", cached.name, cached.accuracy * 1000)
+		home.faceFor(cached.userId, home.bestAvatar)
 	else
-		bestRunLabel.Text = "Nadie la ha completado todavía. ¿Serás el primero?"
-		faceFor(nil, bestAvatar)
+		home.bestRunLabel.Text = "Nadie la ha completado todavía. ¿Serás el primero?"
+		home.faceFor(nil, home.bestAvatar)
 	end
 end
 
-local function selectLevel(delta)
+function home.selectLevel(delta)
 	if #shown() == 0 then
 		return
 	end
 	selectedIndex = ((selectedIndex - 1 + delta) % #shown()) + 1
-	refreshStage()
-	UI.pop(diorama, 1.06)
+	home.refreshStage()
+	UI.pop(home.diorama, 1.06)
 end
 
-prevButton.MouseButton1Click:Connect(function() selectLevel(-1) end)
-nextButton.MouseButton1Click:Connect(function() selectLevel(1) end)
+home.prevButton.MouseButton1Click:Connect(function() home.selectLevel(-1) end)
+home.nextButton.MouseButton1Click:Connect(function() home.selectLevel(1) end)
 
 -- La maqueta gira despacio mientras el inicio esta visible.
 RunService.RenderStepped:Connect(function()
-	if not homeFrame.Visible or not levelsTab.Visible then
+	if not home.homeFrame.Visible or not home.levelsTab.Visible then
 		return
 	end
 	local angle = os.clock() * 0.25
-	local eye = dioramaCenter + Vector3.new(math.cos(angle) * dioramaRadius, dioramaRadius * 0.75, math.sin(angle) * dioramaRadius)
-	dioramaCamera.CFrame = CFrame.lookAt(eye, dioramaCenter)
+	local eye = home.dioramaCenter + Vector3.new(math.cos(angle) * home.dioramaRadius, home.dioramaRadius * 0.75, math.sin(angle) * home.dioramaRadius)
+	home.dioramaCamera.CFrame = CFrame.lookAt(eye, home.dioramaCenter)
 end)
 
 ----------------------------------------------------------------------
 -- Pestana Comunidad: agregar por codigo, crear, y la lista de los tuyos
 
-local communityTab = tabPanel("comunidad")
+home.communityTab = home.tabPanel("comunidad")
 
-local menuFrame = Instance.new("ScrollingFrame")
-menuFrame.Name = "MenuFrame"
-menuFrame.AnchorPoint = Vector2.new(0.5, 0)
-menuFrame.Position = UDim2.new(0.5, 0, 0, 0)
-menuFrame.Size = UDim2.new(0, 420, 1, 0)
-menuFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
-menuFrame.CanvasSize = UDim2.new()
-menuFrame.ScrollingDirection = Enum.ScrollingDirection.Y
-menuFrame.ScrollBarThickness = 5
-menuFrame.BackgroundTransparency = 0.06
-menuFrame.BorderSizePixel = 0
-menuFrame.Parent = communityTab
-UI.corner(menuFrame, 18)
-UI.stroke(menuFrame)
-UI.pad(menuFrame, 22, 22)
-UI.list(menuFrame, 8)
-UI.bind(menuFrame, function(p)
-	menuFrame.BackgroundColor3 = p.panel
-	menuFrame.ScrollBarImageColor3 = p.accent
+home.menuFrame = Instance.new("ScrollingFrame")
+home.menuFrame.Name = "MenuFrame"
+home.menuFrame.AnchorPoint = Vector2.new(0.5, 0)
+home.menuFrame.Position = UDim2.new(0.5, 0, 0, 0)
+home.menuFrame.Size = UDim2.new(0, 420, 1, 0)
+home.menuFrame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+home.menuFrame.CanvasSize = UDim2.new()
+home.menuFrame.ScrollingDirection = Enum.ScrollingDirection.Y
+home.menuFrame.ScrollBarThickness = 5
+home.menuFrame.BackgroundTransparency = 0.06
+home.menuFrame.BorderSizePixel = 0
+home.menuFrame.Parent = home.communityTab
+UI.corner(home.menuFrame, 18)
+UI.stroke(home.menuFrame)
+UI.pad(home.menuFrame, 22, 22)
+UI.list(home.menuFrame, 8)
+UI.bind(home.menuFrame, function(p)
+	home.menuFrame.BackgroundColor3 = p.panel
+	home.menuFrame.ScrollBarImageColor3 = p.accent
 end)
 
 ----------------------------------------------------------------------
 -- Pestana Records: la mejor corrida de cada nivel
 
-local recordsTab = tabPanel("records")
+home.recordsTab = home.tabPanel("records")
 
-local recordsList = Instance.new("ScrollingFrame")
-recordsList.AnchorPoint = Vector2.new(0.5, 0)
-recordsList.Position = UDim2.new(0.5, 0, 0, 0)
-recordsList.Size = UDim2.new(0, 420, 1, 0)
-recordsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
-recordsList.CanvasSize = UDim2.new()
-recordsList.ScrollingDirection = Enum.ScrollingDirection.Y
-recordsList.ScrollBarThickness = 5
-recordsList.BackgroundTransparency = 0.06
-UI.bind(recordsList, function(p)
-	recordsList.BackgroundColor3 = p.panel
-	recordsList.ScrollBarImageColor3 = p.accent
+home.recordsList = Instance.new("ScrollingFrame")
+home.recordsList.AnchorPoint = Vector2.new(0.5, 0)
+home.recordsList.Position = UDim2.new(0.5, 0, 0, 0)
+home.recordsList.Size = UDim2.new(0, 420, 1, 0)
+home.recordsList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+home.recordsList.CanvasSize = UDim2.new()
+home.recordsList.ScrollingDirection = Enum.ScrollingDirection.Y
+home.recordsList.ScrollBarThickness = 5
+home.recordsList.BackgroundTransparency = 0.06
+UI.bind(home.recordsList, function(p)
+	home.recordsList.BackgroundColor3 = p.panel
+	home.recordsList.ScrollBarImageColor3 = p.accent
 end)
-recordsList.BorderSizePixel = 0
-recordsList.Parent = recordsTab
-UI.corner(recordsList, 18)
-UI.stroke(recordsList)
-UI.pad(recordsList, 22, 22)
-UI.list(recordsList, 8)
+home.recordsList.BorderSizePixel = 0
+home.recordsList.Parent = home.recordsTab
+UI.corner(home.recordsList, 18)
+UI.stroke(home.recordsList)
+UI.pad(home.recordsList, 22, 22)
+UI.list(home.recordsList, 8)
 
-local function refreshRecords()
-	for _, child in ipairs(recordsList:GetChildren()) do
+function home.refreshRecords()
+	for _, child in ipairs(home.recordsList:GetChildren()) do
 		if child:IsA("TextLabel") or child:IsA("Frame") then
 			child:Destroy()
 		end
 	end
 
-	UI.text(recordsList, {
+	UI.text(home.recordsList, {
 		text = "RÉCORDS", size = 26, font = UI.font.display, tone = "accent", order = 0, height = 34,
 	})
-	UI.text(recordsList, {
+	UI.text(home.recordsList, {
 		text = "La corrida más precisa de cada nivel", size = 13, tone = "inkDim", order = 1, height = 20,
 	})
 
 	for i, levelId in ipairs(levelOrder) do
 		local lvl = Chart.getLevel(levelId)
-		local row = UI.panel(recordsList, {
+		local row = UI.panel(home.recordsList, {
 			name = levelId, size = UDim2.new(1, 0, 0, 52), order = i + 1,
 			tone = "panelSoft", transparency = 0, radius = 12,
 			anchor = Vector2.new(0, 0), position = UDim2.new(),
@@ -965,7 +969,7 @@ local function refreshRecords()
 		face.Position = UDim2.new(0, 11, 0.5, -15)
 		face.Parent = row
 		UI.corner(face, 15)
-		faceFor(run and run.userId, face)
+		home.faceFor(run and run.userId, face)
 
 		UI.text(row, {
 			text = lvl.name, size = 16, font = UI.font.bold, align = "Left",
@@ -984,8 +988,8 @@ local function refreshRecords()
 					return getGhost:InvokeServer(levelId)
 				end)
 				bestRuns[levelId] = (ok and fetched) or false
-				if recordsTab.Visible then
-					refreshRecords()
+				if home.recordsTab.Visible then
+					home.refreshRecords()
 				end
 			end)
 		end
@@ -995,39 +999,39 @@ end
 ----------------------------------------------------------------------
 -- Pestana Perfil
 
-local profileTab = tabPanel("perfil")
+home.profileTab = home.tabPanel("perfil")
 
 -- La pestana del editor solo existe para las cuentas con permiso; se arma
 -- al final, cuando ya existen loadLevel y compania.
-local editorTab = isEditor and tabPanel("editor") or nil
-local editorHome = nil
+home.editorTab = isEditor and home.tabPanel("editor") or nil
+home.editorHome = nil
 
-local profileCard = UI.panel(profileTab, {
+home.profileCard = UI.panel(home.profileTab, {
 	size = UDim2.new(0, 420, 0, 0), position = UDim2.new(0.5, 0, 0, 0),
 	anchor = Vector2.new(0.5, 0), padding = 26, paddingX = 26,
 })
-profileCard.AutomaticSize = Enum.AutomaticSize.Y
-UI.list(profileCard, 10)
+home.profileCard.AutomaticSize = Enum.AutomaticSize.Y
+UI.list(home.profileCard, 10)
 
-local profileAvatar = avatar:Clone()
-profileAvatar.Size = UDim2.new(0, 96, 0, 96)
-profileAvatar.LayoutOrder = 0
-profileAvatar:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 48)
-profileAvatar.Parent = profileCard
-UI.text(profileCard, { text = player.DisplayName, size = 26, font = UI.font.display, order = 1, height = 34 })
-UI.text(profileCard, { text = "@" .. player.Name, size = 13, tone = "inkDim", order = 2, height = 18 })
-local profileStats = UI.text(profileCard, { size = 15, tone = "inkSoft", order = 3, height = 24 })
+home.profileAvatar = home.avatar:Clone()
+home.profileAvatar.Size = UDim2.new(0, 96, 0, 96)
+home.profileAvatar.LayoutOrder = 0
+home.profileAvatar:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 48)
+home.profileAvatar.Parent = home.profileCard
+UI.text(home.profileCard, { text = player.DisplayName, size = 26, font = UI.font.display, order = 1, height = 34 })
+UI.text(home.profileCard, { text = "@" .. player.Name, size = 13, tone = "inkDim", order = 2, height = 18 })
+home.profileStats = UI.text(home.profileCard, { size = 15, tone = "inkSoft", order = 3, height = 24 })
 
 -- El mismo interruptor de la guia que hay en el HUD, para que se descubra
 -- desde el inicio. Se conecta al final, cuando toggleGuide ya existe.
-local profileGuideButton = UI.button(profileCard, {
+home.profileGuideButton = UI.button(home.profileCard, {
 	name = "GuideToggle", text = "", size = 15, order = 4, height = 44,
 })
-UI.text(profileCard, { text = "Música", size = 13, font = UI.font.bold, tone = "inkDim", align = "Left", order = 5, height = 18 })
-local profileMusic -- se crea al final, junto al de pausa
+UI.text(home.profileCard, { text = "Música", size = 13, font = UI.font.bold, tone = "inkDim", align = "Left", order = 5, height = 18 })
+home.profileMusic = nil -- se crea al final, junto al de pausa
 
-local function refreshProfile()
-	profileAvatar.Image = avatar.Image
+function home.refreshProfile()
+	home.profileAvatar.Image = home.avatar.Image
 	local done, total, gems = 0, #levelOrder, 0
 	for _, levelId in ipairs(levelOrder) do
 		local entry = progressOf(levelId)
@@ -1036,38 +1040,38 @@ local function refreshProfile()
 		end
 		gems += entry.diamonds
 	end
-	profileStats.Text = string.format("%d de %d niveles completados   ·   %d diamantes", done, total, gems)
+	home.profileStats.Text = string.format("%d de %d niveles completados   ·   %d diamantes", done, total, gems)
 end
 
 ----------------------------------------------------------------------
 -- Barra de pestanas
 
-local navBar = UI.panel(homeFrame, {
+home.navBar = UI.panel(home.homeFrame, {
 	name = "Nav", size = UDim2.new(0, isEditor and 650 or 520, 0, 64),
 	position = UDim2.new(0.5, 0, 1, -22), anchor = Vector2.new(0.5, 1),
 	padding = 6, paddingX = 8, radius = 20,
 })
-UI.list(navBar, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+UI.list(home.navBar, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-local navButtons = {}
+home.navButtons = {}
 
-local function showTab(name)
-	for tabName, panel in pairs(tabs) do
+function home.showTab(name)
+	for tabName, panel in pairs(home.tabs) do
 		local show = tabName == name
 		if show and not panel.Visible then
 			UI.enter(panel, 16)
 		end
 		panel.Visible = show
 	end
-	for tabName, button in pairs(navButtons) do
+	for tabName, button in pairs(home.navButtons) do
 		UI.setActive(button, tabName == name)
 	end
 	if name == "records" then
-		refreshRecords()
+		home.refreshRecords()
 	elseif name == "perfil" then
-		refreshProfile()
-	elseif name == "editor" and editorHome then
-		editorHome.refresh()
+		home.refreshProfile()
+	elseif name == "editor" and home.editorHome then
+		home.editorHome.refresh()
 	end
 end
 
@@ -1081,11 +1085,11 @@ for i, tab in ipairs({
 	if tab.editorOnly and not isEditor then
 		continue
 	end
-	navButtons[tab.id] = UI.button(navBar, {
+	home.navButtons[tab.id] = UI.button(home.navBar, {
 		name = tab.id, text = tab.text, size = 15, order = i,
 		width = UDim2.new(0, 120, 1, 0), role = "tab", radius = 14,
 		onClick = function()
-			showTab(tab.id)
+			home.showTab(tab.id)
 		end,
 	})
 end
@@ -1093,7 +1097,7 @@ end
 ----------------------------------------------------------------------
 -- Alta de niveles en el inicio
 
-local function registerLevel(id, author)
+function home.registerLevel(id, author)
 	for _, existing in ipairs(levelOrder) do
 		if existing == id then
 			return
@@ -1152,8 +1156,8 @@ function sfx.applyMusic()
 	if pauseUI.music then
 		pauseUI.music:Set(settings.music)
 	end
-	if profileMusic then
-		profileMusic:Set(settings.music)
+	if home.profileMusic then
+		home.profileMusic:Set(settings.music)
 	end
 end
 
@@ -1311,18 +1315,18 @@ end
 local function refreshGuideButton()
 	hud.guideButton.Text = settings.guide and "Guía: activada  (G)" or "Guía: apagada  (G)"
 	hud.guideButton.TextColor3 = settings.guide and UI.color.ink or UI.color.inkDim
-	profileGuideButton.Text = settings.guide
+	home.profileGuideButton.Text = settings.guide
 		and "Guía de giros: activada   ·   tocar para apagar"
 		or "Guía de giros: apagada   ·   tocar para activar"
-	pauseUI.guide.Text = profileGuideButton.Text
+	pauseUI.guide.Text = home.profileGuideButton.Text
 end
 
 local function toggleGuide()
 	settings.guide = not settings.guide
 	refreshGuide()
 	refreshGuideButton()
-	if homeFrame.Visible and shown()[selectedIndex] then
-		buildDiorama(shown()[selectedIndex])
+	if home.homeFrame.Visible and shown()[selectedIndex] then
+		home.buildDiorama(shown()[selectedIndex])
 	end
 	setSettings:FireServer(settings)
 end
@@ -1965,15 +1969,15 @@ local function showMenu()
 		end
 	end
 
-	homeFrame.Visible = true
-	showTab("niveles")
-	fitLevelsCanvas()
-	refreshStage()
-	UI.pop(diorama, 1.06)
+	home.homeFrame.Visible = true
+	home.showTab("niveles")
+	home.fitLevelsCanvas()
+	home.refreshStage()
+	UI.pop(home.diorama, 1.06)
 end
 
 local function hideMenu()
-	homeFrame.Visible = false
+	home.homeFrame.Visible = false
 	hud.guideButton.Visible = true
 	hud.pauseButton.Visible = true
 	refreshGuideButton()
@@ -2090,7 +2094,7 @@ lobbyUI.toastLabel = UI.text(lobbyUI.toast, { size = 14, font = UI.font.bold, he
 lobbyUI.toastUntil = 0
 
 -- El boton de volver a la plaza, en la barra superior del inicio.
-lobbyUI.back = UI.button(topBar, {
+lobbyUI.back = UI.button(home.topBar, {
 	name = "ToLobby", text = "‹  Lobby", size = 15, width = UDim2.new(0, 120, 0, 40), radius = 20,
 })
 lobbyUI.back.AnchorPoint = Vector2.new(1, 0)
@@ -2270,7 +2274,7 @@ function lobbyUI.writeBoard(board, face, title, levels, pixelsPerStud)
 		faceImage.Position = UDim2.new(0, 0, 0, 1)
 		faceImage.Parent = row
 		UI.corner(faceImage, 11)
-		faceFor(run and run.userId, faceImage)
+		home.faceFor(run and run.userId, faceImage)
 		faceImage.Visible = true
 		local text = UI.text(row, {
 			text = run and string.format("%s   ·   %s   ·   %.0f ms", lvl.name, run.name, run.accuracy * 1000)
@@ -2328,7 +2332,7 @@ local function enterLobby(worldId)
 	clearScene()
 	hideResults()
 	setStatus("", "")
-	homeFrame.Visible = false
+	home.homeFrame.Visible = false
 	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
@@ -2405,7 +2409,7 @@ local function openHome(tab)
 	end
 	lobbyUI.withCurtain(Lobby.theme.fog, function()
 		showMenu()
-		showTab(tab)
+		home.showTab(tab)
 	end)
 end
 
@@ -2504,7 +2508,7 @@ local communityOrder = 100
 local function addCommunityCard(id, lvl, author)
 	communityOrder += 1
 
-	local card = UI.button(menuFrame, {
+	local card = UI.button(home.menuFrame, {
 		name = id, order = communityOrder, height = 58, text = "",
 		onClick = function()
 			-- Un nivel de la comunidad puede ser de cualquier mundo: se quita
@@ -2515,8 +2519,8 @@ local function addCommunityCard(id, lvl, author)
 					selectedIndex = i
 				end
 			end
-			showTab("niveles")
-			refreshStage()
+			home.showTab("niveles")
+			home.refreshStage()
 		end,
 	})
 
@@ -2557,10 +2561,10 @@ local function addCommunityButton(entry)
 	end
 
 	Chart.register(entry.code, entry.level)
-	registerLevel(entry.code, entry.author)
+	home.registerLevel(entry.code, entry.author)
 	addCommunityCard(entry.code, entry.level, entry.author)
-	refreshDots()
-	refreshNumberChip()
+	home.refreshDots()
+	home.refreshNumberChip()
 end
 
 -- Abre el editor encima del juego. Mientras esta abierto el estado es
@@ -2626,7 +2630,7 @@ local function openLevelEditor(id, data, view)
 			Editor.stop()
 			camera.FieldOfView = Config.cameraFov
 			showMenu()
-			showTab("editor")
+			home.showTab("editor")
 		end,
 		onPlay = function(savedId, savedData, startAt)
 			-- Se recuerda de donde se vino, para que la tarjeta de resultados
@@ -2639,7 +2643,7 @@ local function openLevelEditor(id, data, view)
 			previewStart = (typeof(startAt) == "number" and startAt > 0.05) and startAt or nil
 			local lvl = LevelData.toLevel(savedData, savedId)
 			Chart.register(savedId, lvl)
-			registerLevel(savedId)
+			home.registerLevel(savedId)
 			worldFilter = nil
 			for i, existing in ipairs(levelOrder) do
 				if existing == savedId then
@@ -2662,31 +2666,31 @@ local function openLevelEditor(id, data, view)
 		pcall(Editor.stop)
 		camera.FieldOfView = Config.cameraFov
 		showMenu()
-		showTab("editor")
+		home.showTab("editor")
 		setStatus("El editor no pudo abrir", tostring(err):match("[^:]+$") or "mira la consola")
 	end
 end
 
 local function buildMenu()
 	for _, id in ipairs(Chart.listLevels()) do
-		registerLevel(id)
+		home.registerLevel(id)
 	end
 
-	UI.text(menuFrame, {
+	UI.text(home.menuFrame, {
 		text = "COMUNIDAD", size = 26, font = UI.font.display, tone = "accent", order = 0, height = 34,
 	})
-	UI.text(menuFrame, {
+	UI.text(home.menuFrame, {
 		text = "Niveles hechos por jugadores. Agrega uno con su código o crea el tuyo.",
 		size = 13, tone = "inkDim", order = 1, height = 36, wrap = true,
 	})
 
-	local codeBox = UI.textBox(menuFrame, {
+	local codeBox = UI.textBox(home.menuFrame, {
 		name = "CodeBox", order = 2, height = 40, placeholder = "código de un nivel",
 	})
-	local codeStatus = UI.text(menuFrame, {
+	local codeStatus = UI.text(home.menuFrame, {
 		size = 13, tone = "inkDim", order = 4, height = 18,
 	})
-	local addButton = UI.button(menuFrame, {
+	local addButton = UI.button(home.menuFrame, {
 		name = "AddCode", order = 3, height = 40, size = 15,
 		text = "Agregar con código",
 	})
@@ -2721,7 +2725,7 @@ local function buildMenu()
 		codeStatus.Text = "agregado: " .. result.level.name
 	end)
 
-	UI.button(menuFrame, {
+	UI.button(home.menuFrame, {
 		name = "CreateLevel", order = 5, height = 48, size = 17,
 		text = "Crear un nivel", role = "primary",
 		onClick = function()
@@ -2729,7 +2733,7 @@ local function buildMenu()
 		end,
 	})
 
-	UI.text(menuFrame, {
+	UI.text(home.menuFrame, {
 		text = "TUS NIVELES", size = 12, font = UI.font.bold, tone = "inkDim",
 		align = "Left", order = 99, height = 30,
 	})
@@ -2948,7 +2952,7 @@ results.toEditor.MouseButton1Click:Connect(function()
 	end
 end)
 hud.guideButton.MouseButton1Click:Connect(toggleGuide)
-profileGuideButton.MouseButton1Click:Connect(toggleGuide)
+home.profileGuideButton.MouseButton1Click:Connect(toggleGuide)
 pauseUI.guide.MouseButton1Click:Connect(toggleGuide)
 hud.pauseButton.MouseButton1Click:Connect(pauseUI.pauseGame)
 pauseUI.resume.MouseButton1Click:Connect(pauseUI.resumeGame)
@@ -2973,8 +2977,8 @@ local function onMusicChanged(value)
 	setSettings:FireServer(settings)
 end
 pauseUI.music = UI.slider(pauseUI.card, { name = "Music", order = 4, value = settings.music, onChange = onMusicChanged })
-profileMusic = UI.slider(profileCard, { name = "Music", order = 6, value = settings.music, onChange = onMusicChanged })
-playButton.MouseButton1Click:Connect(function()
+home.profileMusic = UI.slider(home.profileCard, { name = "Music", order = 6, value = settings.music, onChange = onMusicChanged })
+home.playButton.MouseButton1Click:Connect(function()
 	local id = shown()[selectedIndex]
 	if state == "menu" and id then
 		loadLevel(id)
@@ -3029,7 +3033,7 @@ task.spawn(function()
 					entry.level.scene = existing.scene
 				end
 				Chart.register(entry.id, entry.level)
-				registerLevel(entry.id)
+				home.registerLevel(entry.id)
 			end
 		end
 		-- Los que dejaron de ser oficiales salen del carrusel.
@@ -3044,15 +3048,15 @@ task.spawn(function()
 				Chart.unregister(id)
 			end
 		end
-		if homeFrame.Visible then
+		if home.homeFrame.Visible then
 			selectedIndex = math.clamp(selectedIndex, 1, math.max(#shown(), 1))
-			refreshStage()
+			home.refreshStage()
 		end
 	end
 	refreshOfficials()
 
-	if editorTab then
-		editorHome = EditorHome.build(editorTab, {
+	if home.editorTab then
+		home.editorHome = EditorHome.build(home.editorTab, {
 			UI = UI, Config = Config, Chart = Chart, LevelData = LevelData,
 			remotes = editorRemotes,
 			template = function()
@@ -3061,7 +3065,7 @@ task.spawn(function()
 			end,
 			play = function(id, lvl)
 				Chart.register(id, lvl)
-				registerLevel(id)
+				home.registerLevel(id)
 				worldFilter = nil
 				for i, existing in ipairs(levelOrder) do
 					if existing == id then
@@ -3090,7 +3094,7 @@ task.spawn(function()
 		Config.autoPlay = workspace:GetAttribute("DL_PreviewAuto") == true
 		local ok = pcall(Chart.getLevel, id)
 		if ok then
-			registerLevel(id)
+			home.registerLevel(id)
 			camera.CameraType = Enum.CameraType.Scriptable
 			loadLevel(id)
 			-- Sin "toca para empezar": arranca sola al terminar de cargar.
