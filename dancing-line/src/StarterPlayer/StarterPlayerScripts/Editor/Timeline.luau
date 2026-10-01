@@ -120,6 +120,71 @@ local function gameCameraCFrame()
 	return GameCamera.at(S.level, S.stage, S.time, headAt(S.time))
 end
 
+--[[
+	Lo que vera el jugador (boton "Vista jugador" o V): el contorno, sobre
+	el suelo, de lo que abarca la camara del juego en el segundo del
+	cursor. Cuatro barras de neon donde los bordes de esa camara tocan el
+	suelo; si un borde mira por encima del horizonte, la barra llega hasta
+	lejos. Asi se coloca lo que se tiene que ver (o esconder) sin cambiar
+	de camara.
+]]
+local VIEW_FAR = 420
+local function drawPlayerView()
+	local folder = S.playerViewFolder
+	if not S.playerView then
+		if folder then
+			folder:Destroy()
+			S.playerViewFolder = nil
+		end
+		return
+	end
+	if not folder or not folder.Parent then
+		folder = Instance.new("Folder")
+		folder.Name = "PlayerView"
+		folder.Parent = S.grid
+		S.playerViewFolder = folder
+		for i = 1, 4 do
+			local bar = Instance.new("Part")
+			bar.Name = "Edge" .. i
+			bar.Anchored = true
+			bar.CanCollide = false
+			bar.CanQuery = false
+			bar.CastShadow = false
+			bar.Material = Enum.Material.Neon
+			bar.Color = Color3.fromRGB(255, 210, 80)
+			bar.Parent = folder
+		end
+	end
+	local cf, fov = GameCamera.at(S.level, S.stage, S.time, headAt(S.time))
+	local viewport = workspace.CurrentCamera.ViewportSize
+	local aspect = viewport.X / math.max(viewport.Y, 1)
+	local halfH = math.tan(math.rad(fov / 2))
+	local halfW = halfH * aspect
+	local ground = (S.surface or 0) + 0.15
+	local points = {}
+	for i, corner in ipairs({ { -1, 1 }, { 1, 1 }, { 1, -1 }, { -1, -1 } }) do
+		local dir = cf:VectorToWorldSpace(Vector3.new(corner[1] * halfW, corner[2] * halfH, -1)).Unit
+		local origin = cf.Position
+		local hit
+		if dir.Y < -0.001 then
+			local t = (ground - origin.Y) / dir.Y
+			hit = origin + dir * math.min(t, VIEW_FAR)
+		else
+			hit = origin + dir * VIEW_FAR
+		end
+		points[i] = Vector3.new(hit.X, ground, hit.Z)
+	end
+	for i = 1, 4 do
+		local a, b = points[i], points[i % 4 + 1]
+		local bar = folder:FindFirstChild("Edge" .. i)
+		local len = (b - a).Magnitude
+		if bar and len > 0.01 then
+			bar.Size = Vector3.new(0.5, 0.2, len)
+			bar.CFrame = CFrame.lookAt((a + b) / 2, b)
+		end
+	end
+end
+
 local function setTime(t, fromSlider)
 	S.time = math.clamp(t, 0, math.max(S.duration or 0, 0.01))
 	if S.sound and S.playing then
@@ -220,6 +285,7 @@ Timeline.poseScene = poseScene
 Timeline.applyFog = applyFog
 Timeline.headAt = headAt
 Timeline.gameCameraCFrame = gameCameraCFrame
+Timeline.drawPlayerView = drawPlayerView
 Timeline.setTime = setTime
 Timeline.setPlaying = setPlaying
 Timeline.jumpCorner = jumpCorner

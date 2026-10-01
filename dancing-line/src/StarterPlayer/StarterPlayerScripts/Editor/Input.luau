@@ -165,8 +165,27 @@ local function step(frameDt)
 		S.ghost.Transparency = 1
 	end
 	S.hover = hit and objectOf(hit.Instance) or nil
+	-- Lo que vas a tocar, antes de tocarlo: un contorno fino sobre la pieza
+	-- bajo el raton (blanco al editar, rojo al borrar). Con el dedo no hay
+	-- "pasar por encima".
+	local showHover = S.hover and not overUI and not S.lastTouch and not S.gizmoHover
+		and (S.mode == "edit" or S.mode == "delete") and not S.selected[S.hover]
+	if showHover then
+		if not S.hoverBox or not S.hoverBox.Parent then
+			S.hoverBox = Instance.new("SelectionBox")
+			S.hoverBox.Name = "Hover"
+			S.hoverBox.LineThickness = 0.04
+			S.hoverBox.SurfaceTransparency = 1
+			S.hoverBox.Parent = S.grid
+		end
+		S.hoverBox.Color3 = S.mode == "delete" and Color3.fromRGB(255, 80, 90) or Color3.fromRGB(255, 255, 255)
+		S.hoverBox.Adornee = S.hover
+	elseif S.hoverBox then
+		S.hoverBox.Adornee = nil
+	end
 	Gizmo.update()
 	Rhythm.update()
+	Timeline.drawPlayerView()
 
 	-- Seleccion por barrido: el rectangulo sigue al mouse (o al dedo). El
 	-- marco vive dentro de la interfaz escalada: se divide por la escala.
@@ -486,11 +505,42 @@ local function onInputBegan(input, processed)
 			return
 		end
 	end
+	-- K marca un golpe (no un giro), en cualquier modo; Shift+K quita el
+	-- mas cercano.
+	if key == Enum.KeyCode.K and not ctrl then
+		local shiftK = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+		if shiftK then
+			S.status(Rhythm.removeBeat() and "Marca de golpe quitada." or "No hay marca de golpe cerca del cursor.", "inkSoft")
+		else
+			S.status(Rhythm.markBeat() and "Golpe marcado (no es un giro)." or "Ahí ya hay una marca de golpe.", "inkSoft")
+		end
+		return
+	end
 	local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
 	if ctrl and shift and key == Enum.KeyCode.C then
 		S.status(Actions.copyState() and "Estado copiado." or "Elige una pieza para copiar su estado.", "inkSoft")
 	elseif ctrl and shift and key == Enum.KeyCode.V then
 		S.status(Actions.pasteState() and "Estado pegado." or "Nada que pegar.", "inkSoft")
+	elseif ctrl and (key == Enum.KeyCode.One or key == Enum.KeyCode.Two or key == Enum.KeyCode.Three or key == Enum.KeyCode.Four) then
+		--[[
+			Posiciones de camara: Ctrl+Shift+1..4 guarda donde miras, Ctrl+1..4
+			vuelve ahi. Para saltar entre zonas de un nivel largo. Se
+			recuerdan mientras el editor siga abierto (y en la vista al
+			probar y volver).
+		]]
+		local slot = ({ [Enum.KeyCode.One] = 1, [Enum.KeyCode.Two] = 2, [Enum.KeyCode.Three] = 3, [Enum.KeyCode.Four] = 4 })[key]
+		S.camSlots = S.camSlots or {}
+		if shift then
+			local c = S.cam
+			S.camSlots[slot] = { target = c.target, yaw = c.yaw, pitch = c.pitch, distance = c.distance }
+			S.status(string.format("Cámara %d guardada (Ctrl+%d para volver).", slot, slot), "success")
+		elseif S.camSlots[slot] then
+			local saved = S.camSlots[slot]
+			S.cam.target, S.cam.yaw, S.cam.pitch, S.cam.distance = saved.target, saved.yaw, saved.pitch, saved.distance
+			S.status(string.format("Cámara %d.", slot), "inkSoft")
+		else
+			S.status(string.format("No hay cámara %d: Ctrl+Shift+%d guarda la de ahora.", slot, slot), "inkSoft")
+		end
 	elseif ctrl and key == Enum.KeyCode.D then
 		copySelection()
 		paste()
@@ -531,6 +581,8 @@ local function onInputBegan(input, processed)
 		Playtest.start(shift and 0 or S.time)
 	elseif key == Enum.KeyCode.L then
 		if S.setFollow then S.setFollow(not S.follow) end
+	elseif key == Enum.KeyCode.V and not ctrl then
+		if S.setPlayerView then S.setPlayerView(not S.playerView) end
 	elseif key == Enum.KeyCode.Home then
 		Timeline.setTime(0)
 	elseif key == Enum.KeyCode.End then
@@ -545,6 +597,12 @@ local function onInputBegan(input, processed)
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.
 		S.setDockHidden(not S.dockHidden)
 	elseif key == Enum.KeyCode.Space then setPlaying(not S.playing)
+	elseif ctrl and (key == Enum.KeyCode.Comma or key == Enum.KeyCode.Period) then
+		-- Ctrl + , . saltan entre marcas de golpe.
+		local target = Rhythm.beatNeighbor(key == Enum.KeyCode.Comma and -1 or 1)
+		if target then
+			Timeline.setTime(target)
+		end
 	elseif key == Enum.KeyCode.Comma or key == Enum.KeyCode.Period then
 		-- , y . saltan de giro en giro; con Shift, de beat en beat.
 		local dir = key == Enum.KeyCode.Comma and -1 or 1

@@ -231,6 +231,30 @@ end
 
 -- Los canales de color del nivel: { {id, c}, ... } con ids 1..MAX sin
 -- repetir. nil si no hay ninguno valido.
+-- Las marcas de golpe del editor (meta.beats): segundos de la cancion que
+-- no son giros, para atar animaciones a la musica. En orden, sin repetir.
+LevelData.MAX_BEATS = 400
+local function cleanBeats(raw)
+	if typeof(raw) ~= "table" then
+		return nil
+	end
+	local out = {}
+	for _, t in ipairs(raw) do
+		if typeof(t) == "number" and t == t and t >= 0 and t <= 3600 and #out < LevelData.MAX_BEATS then
+			table.insert(out, math.floor(t * 1000 + 0.5) / 1000)
+		end
+	end
+	table.sort(out)
+	local unique = {}
+	for _, t in ipairs(out) do
+		if unique[#unique] ~= t then
+			table.insert(unique, t)
+		end
+	end
+	return #unique > 0 and unique or nil
+end
+LevelData.cleanBeats = cleanBeats
+
 local function cleanChannels(raw)
 	if typeof(raw) ~= "table" then
 		return nil
@@ -404,6 +428,7 @@ function LevelData.sanitize(raw)
 			-- el servidor (ver EditorStore), nunca un cliente.
 			verifiedAt = meta.verifiedAt ~= nil and number(meta.verifiedAt, 0, 1e12, nil) or nil,
 			channels = cleanChannels(meta.channels),
+			beats = cleanBeats(meta.beats),
 		},
 		turns = turns,
 		objects = objects,

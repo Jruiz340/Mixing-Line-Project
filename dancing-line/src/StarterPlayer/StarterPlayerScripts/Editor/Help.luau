@@ -33,6 +33,8 @@ return {
 			"L: la cámara sigue a la línea al reproducir. P: probar aquí dentro del editor (Shift+P desde el principio); Esc para.",
 			"Ctrl+S: guardar. Ctrl+Shift+C / Ctrl+Shift+V: copiar / pegar estado (animación, grupos, color) sin mover.",
 			"Ritmo: arrastra las marcas de la línea de tiempo para mover un giro.",
+			"K: marcar un golpe que no es un giro (Shift+K quita). Ctrl + , . saltan entre golpes marcados.",
+			"V: ver en el suelo lo que verá el jugador. Ctrl+Shift+1..4 guarda la cámara; Ctrl+1..4 vuelve a ella.",
 		},
 	},
 	{

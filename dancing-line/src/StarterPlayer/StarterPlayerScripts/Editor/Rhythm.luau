@@ -237,6 +237,56 @@ local function mark()
 	return index
 end
 
+--[[
+	Marcas de golpe (K): un segundo de la musica que NO es un giro, para
+	atar animaciones o efectos a un golpe sin que la linea gire. Se ven
+	en la linea de tiempo (doradas) y Ctrl + , . salta entre ellas. Se
+	guardan en meta.beats; Shift+K quita la mas cercana.
+]]
+local function markBeat()
+	local t = cursorTime()
+	local beats = S.data.meta.beats or {}
+	for _, b in ipairs(beats) do
+		if math.abs(b - t) < Rhythm.MIN_GAP then
+			return false
+		end
+	end
+	snapshot({}, true)
+	table.insert(beats, t)
+	table.sort(beats)
+	S.data.meta.beats = beats
+	S.dirty = true
+	changed()
+	return true
+end
+
+local function removeBeat()
+	local beats = S.data.meta.beats or {}
+	local index = Rhythm.nearest(beats, S.time, Rhythm.NEAR)
+	if not index then
+		return false
+	end
+	snapshot({}, true)
+	table.remove(beats, index)
+	S.data.meta.beats = #beats > 0 and beats or nil
+	S.dirty = true
+	changed()
+	return true
+end
+
+-- El segundo de la marca de golpe anterior (-1) o siguiente (+1), o nil.
+local function beatNeighbor(direction)
+	local found = nil
+	for _, b in ipairs(S.data.meta.beats or {}) do
+		if direction > 0 and b > S.time + 0.01 then
+			return b
+		elseif direction < 0 and b < S.time - 0.01 then
+			found = b
+		end
+	end
+	return found
+end
+
 -- Quita el giro mas cercano al cursor (si hay uno cerca).
 local function removeNear()
 	local index = Rhythm.nearest(S.data.turns, S.time, Rhythm.NEAR)
@@ -415,6 +465,9 @@ Rhythm.clearAll = clearAll
 Rhythm.setTempo = setTempo
 Rhythm.setSong = setSong
 Rhythm.dragTurn = dragTurn
+Rhythm.markBeat = markBeat
+Rhythm.removeBeat = removeBeat
+Rhythm.beatNeighbor = beatNeighbor
 Rhythm.endDrag = endDrag
 Rhythm.update = update
 Rhythm.rebuild = rebuild

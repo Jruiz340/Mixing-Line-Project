@@ -1148,6 +1148,34 @@ Ctrl+A elegir todo, flechas con Shift (×4) o Alt (fino), [ ] capa, P
 probar, Shift+P probar aquí, Shift + , . de beat en beat, Inicio / Fin.
 Están en la ayuda (?) y en la guía.
 
+**Probar dentro del editor** (`Editor/Playtest.luau`, 01/10/2026), como
+en Geometry Dash: "Probar aquí" (o **P**; Shift+P desde el principio)
+juega sin salir del editor, desde el segundo del cursor y con lo que hay
+en la escena ahora (sin guardar: `Actions.collectData`). La interfaz se
+esconde (queda una barra con Detener), la cámara es la del juego y se
+juzga igual que en el juego (`World`: salirse, obstáculos, sólidos del
+escenario, con un id propio para que `Stage` rehaga su caché). Clic,
+toque, Espacio o ↑ giran; Esc o P paran. La barra dice la precisión de
+cada giro. Al morir o terminar vuelve el editor un segundo antes de ese
+punto, con la cámara ahí, el resumen (porcentaje, diamantes, coronas) y
+la línea que hiciste dibujada con una **marca roja** donde moriste (se
+borra en la siguiente prueba o al salir). La velocidad de prueba vale
+también aquí. No cuenta ni verifica: para eso está **Probar**, que juega
+en el juego de verdad.
+
+Más comodidad (01/10/2026):
+- **Resaltado bajo el ratón**: en Editar y Borrar, un contorno fino (blanco
+  o rojo) marca la pieza que vas a tocar antes de tocarla.
+- **Vista jugador** (botón o **V**): cuatro barras doradas en el suelo con
+  lo que abarca la cámara del juego en el segundo del cursor
+  (`Timeline.drawPlayerView`).
+- **Marcas de golpe** (**K**, Shift+K quita; botones en Ritmo): segundos de
+  la música que no son giros, para atar animaciones a un golpe. Se ven
+  verdes en la línea de tiempo, Ctrl + , . salta entre ellas, entran en
+  el historial y se guardan (`meta.beats`, `LevelData.cleanBeats`).
+- **Posiciones de cámara**: Ctrl+Shift+1..4 guarda, Ctrl+1..4 vuelve.
+  Junto con Seguir línea y Vista jugador, se recuerdan al probar y volver.
+
 Dos reglas que se ganaron a pulso:
 
 - **El centro óptico no es el centro de la pantalla.** La barra de arriba

@@ -119,7 +119,7 @@ end
 -- desfase, studs por beat), y los canales de color. Va junto porque
 -- cambiarlos toca el nivel entero; el resto de meta (nombre, tema...) no
 -- entra en el historial.
-local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels" }
+local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels", "beats" }
 
 local function rhythmOf()
 	local r = { turns = deepCopy(S.data.turns) }

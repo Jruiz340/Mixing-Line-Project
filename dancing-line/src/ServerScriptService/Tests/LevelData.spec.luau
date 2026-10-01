@@ -172,4 +172,11 @@ return function(t)
 		t.no(LevelData.isVerified(nil))
 		t.no(LevelData.isVerified({}))
 	end)
+
+	t.test("marcas de golpe: en orden, sin repetir, dentro de la cancion", function()
+		local data = LevelData.sanitize(raw({ meta = { name = "B", beats = { 3, 1.0004, 1, -2, "x", 5000, 0 / 0, 2 } } }))
+		t.eq(table.concat(data.meta.beats, ","), "1,2,3")
+		t.eq(LevelData.sanitize(raw({ meta = { name = "B", beats = {} } })).meta.beats, nil)
+		t.eq(LevelData.sanitize(raw({ meta = { name = "B" } })).meta.beats, nil)
+	end)
 end

@@ -180,6 +180,10 @@ function Editor.start(ctx)
 		gizmo = view.gizmo == nil and "move" or view.gizmo,
 		-- Ritmo: a que se pegan las marcas (0 no, 1 beat, 2 medio, 4 cuarto).
 		rhythmSub = view.rhythmSub or 2,
+		-- Ctrl+Shift+1..4: posiciones de camara guardadas.
+		camSlots = view.camSlots and deepCopy(view.camSlots) or {},
+		follow = view.follow == true,
+		playerView = view.playerView == true,
 	}
 	bindAll(S)
 	S.reapplyLayers = Layers.apply
@@ -276,6 +280,9 @@ function Editor.view()
 		gizmo = S.gizmo or false,
 		dirty = S.dirty == true,
 		rhythmSub = S.rhythmSub,
+		camSlots = S.camSlots and deepCopy(S.camSlots) or nil,
+		follow = S.follow,
+		playerView = S.playerView,
 	}
 end
 

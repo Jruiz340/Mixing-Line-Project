@@ -483,6 +483,15 @@ local function buildUI()
 		status(S.follow and "La cámara sigue a la línea al reproducir." or "Cámara libre.", "inkSoft")
 	end
 	UI.setActive(ui.followButton, S.follow == true)
+	-- Vista jugador: el contorno de lo que vera la camara del juego.
+	ui.playerViewButton = tip(UI.button(ui.left, { name = "PlayerViewButton", text = "Vista jugador", size = 12, order = 12, height = 28, radius = 9, role = "choice", onClick = function()
+		S.setPlayerView(not S.playerView)
+	end }), "Marca en el suelo lo que verá el jugador en este segundo (V)")
+	S.setPlayerView = function(on)
+		S.playerView = on == true
+		UI.setActive(ui.playerViewButton, S.playerView)
+	end
+	UI.setActive(ui.playerViewButton, S.playerView == true)
 	tip(ui.sceneryButton, "Mostrar u ocultar el paisaje del tema")
 
 	------------------------------------------------------------------
@@ -1320,6 +1329,14 @@ local function buildUI()
 			status("No hay ningún giro cerca del cursor.", "inkSoft")
 		end
 	end })
+	-- Marcas de golpe: un punto de la musica que no es un giro.
+	local beatRow = grid(markCol, 4, 2, 1, 26)
+	tip(tile(beatRow, "Golpe (K)", 1, function()
+		status(Rhythm.markBeat() and "Golpe marcado (no es un giro)." or "Ahí ya hay una marca de golpe.", "inkSoft")
+	end, "soft"), "Marca un golpe que NO es un giro, para atar animaciones a la música")
+	tip(tile(beatRow, "Quitar golpe", 2, function()
+		status(Rhythm.removeBeat() and "Marca de golpe quitada." or "No hay marca de golpe cerca.", "inkSoft")
+	end, "soft"), "Quita la marca de golpe más cercana al cursor (Shift+K)")
 	local nudgeRow = grid(markCol, 3, 2, 1, 26)
 	tile(nudgeRow, "◀ 0.01 s", 1, function() Rhythm.nudgeNear(-0.01) end, "soft")
 	tile(nudgeRow, "0.01 s ▶", 2, function() Rhythm.nudgeNear(0.01) end, "soft")
@@ -1640,6 +1657,10 @@ local function buildUI()
 			for i = 1, #beats, every do
 				tick(beats[i], 1, 0.35, 0.55, "inkDim")
 			end
+		end
+		-- Las marcas de golpe (no son giros): doradas, mas bajas.
+		for _, b in ipairs(meta.beats or {}) do
+			tick(b, 3, 0.45, 0, "success")
 		end
 		local turns = S.data.turns or {}
 		local every = math.max(1, math.ceil(#turns / 400))
