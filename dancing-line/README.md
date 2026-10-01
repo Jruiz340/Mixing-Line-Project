@@ -683,6 +683,27 @@ volumen antes de subir.
   importar y exportar.
 - Extensiones del núcleo: altura y velocidad por tramo, teletransporte.
 
+### Fase V — Imagen y plaza (decidido el 01/10/2026, maquetas aprobadas)
+
+Maquetas: https://claude.ai/artifact/TAVArvZZEXTUes82d2vv9A (privadas del
+dueño). Nombre del juego: **Mixing Line**. Decisiones del dueño:
+
+- **Pantalla de carga** con el logo nuevo, la línea dibujándose sobre el
+  camino, porcentaje y pasos reales de carga (aprobada).
+- **Modo oscuro** (interruptor en Ajustes): menús oscuros y el lobby de
+  noche (cielo oscuro, neón). Los niveles conservan los colores de su mundo.
+- **Plaza grande**: un archipiélago. Al centro la plaza del tocadiscos
+  (aparición, baldosas que laten, cofre diario) y 9 islas unidas por
+  pasarelas: 4 **salas de mundo** (un pedestal por nivel con su maqueta,
+  su récord y un círculo para jugar; reemplazan a los portales), tienda
+  de líneas, pista de baile y música, salón de la fama, desafío diario y
+  taller. Botón **Jugar** siempre visible para no tener que caminar.
+- **Líneas (skins)**: antes de jugar se elige la línea con vista previa
+  en vivo. Tienda de líneas: unas se compran con **notas** (moneda que se
+  gana jugando) y otras se ganan por logros. "Tu avatar corriendo" (el
+  avatar con la animación clásica de Roblox en vez de la línea) costará
+  Robux: queda para después.
+
 ## Estado actual
 
 Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,
