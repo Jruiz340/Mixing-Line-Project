@@ -933,6 +933,28 @@ function Lobby.build(parent)
 	end
 
 	--[[
+		El suelo de nubes. La plaza flota, pero debajo no puede haber un
+		agujero negro: eso es lo que hacia que se sintiera un sitio de paso
+		colgado en el vacio. Un manto ancho de nubes cierra la vista por
+		abajo y convierte la caida en algo blando (ademas, LobbyService
+		rescata a quien se cae, asi que nadie muere aqui).
+	]]
+	do
+		local base = Lobby.ORIGIN - Vector3.new(0, 36, 0)
+		local manto = disc(model, "CloudFloor", base, 1100, 8, rgb(248, 250, 252), Enum.Material.SmoothPlastic, false)
+		manto.CastShadow = false
+		manto.Transparency = 0.06
+		for _ = 1, 30 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = rng:NextNumber(30, 480)
+			local at = base + Vector3.new(math.cos(a) * r, rng:NextNumber(3, 20), math.sin(a) * r)
+			local puff = disc(model, "Puff", at, rng:NextNumber(70, 190), rng:NextNumber(10, 24), rgb(255, 255, 255), Enum.Material.SmoothPlastic, false)
+			puff.CastShadow = false
+			puff.Transparency = 0.12
+		end
+	end
+
+	--[[
 		Formas que flotan alrededor del archipielago: cubos apoyados en un
 		vertice, cunas y esferas de colores pastel, nunca encima de una
 		isla ni de una pasarela. El cliente las hace girar y flotar.
@@ -1075,6 +1097,74 @@ function Lobby.buildLife(parent, lobbyModel)
 			end,
 		})
 		return gem
+	end
+
+	--[[
+		Lineas lejanas: companeras de ambiente. Corren por circuitos muy
+		lejos del archipielago, a distintas alturas, recogiendo gemas. No
+		se puede llegar a ellas: estan para que el mundo se sienta habitado
+		y no termine en el borde de la plaza.
+	]]
+	for k = 1, 3 do
+		local radius = (200 + k * 60)
+		local height = ({ 30, -16, 56 })[k]
+		local color = ({ rgb(90, 200, 255), rgb(255, 150, 80), rgb(170, 130, 245) })[k]
+		-- Un circuito en zigzag alrededor de la plaza, como una ruta de verdad.
+		local pts, steps = {}, 18
+		for i = 0, steps do
+			local a = (i / steps) * math.pi * 2
+			local rr = radius + ((i % 2 == 0) and 22 or -22)
+			pts[i + 1] = top + Vector3.new(math.cos(a) * rr, height, math.sin(a) * rr)
+		end
+		local lengths, total = {}, 0
+		for i = 1, #pts - 1 do
+			lengths[i] = (pts[i + 1] - pts[i]).Magnitude
+			total += lengths[i]
+		end
+		local function posAt(d)
+			d = d % total
+			for i = 1, #pts - 1 do
+				if d <= lengths[i] then
+					return pts[i] + (pts[i + 1] - pts[i]).Unit * d
+				end
+				d -= lengths[i]
+			end
+			return pts[1]
+		end
+		-- La cabeza y una estela corta detras.
+		local tail = {}
+		for i = 1, 9 do
+			local p = Scenery.block(model, top, Vector3.new(2.2, 0.7, 2.2), color, 0, Enum.Material.Neon)
+			p.CastShadow = false
+			p.CanCollide = false
+			p.Transparency = 0.1 + (i - 1) * 0.1
+			tail[i] = p
+		end
+		-- Gemas repartidas por el circuito, que se apagan al pasar la linea.
+		local far = {}
+		for i = 1, 6 do
+			local at = posAt(total * (i / 6)) + Vector3.new(0, 2.6, 0)
+			far[i] = { gem = spinningGem(at, 1.8, rgb(255, 208, 96), 1.6), at = total * (i / 6) }
+		end
+		local speed = 26 + k * 4
+		table.insert(items, {
+			update = function(now)
+				local d = now * speed + k * 180
+				for i, p in ipairs(tail) do
+					p.CFrame = CFrame.new(posAt(d - (i - 1) * 2.4))
+				end
+				local vuelta = math.floor((d % (total * 2)) / total)
+				for _, g in ipairs(far) do
+					-- Se recogen al pasar y vuelven en la siguiente vuelta.
+					local dist = (d % total) - g.at
+					if dist >= 0 and dist < 6 then
+						g.gem.Transparency = 1
+					elseif vuelta == 0 and dist < -20 then
+						g.gem.Transparency = 0
+					end
+				end
+			end,
+		})
 	end
 
 	-- La linea viva.

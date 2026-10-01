@@ -1330,6 +1330,36 @@ las fichas.
 
 ## El lobby
 
+### Lo probado en Studio el 01/10/2026 (primera vez con ojos humanos)
+
+Lo que falló al jugarlo publicado y ya está arreglado:
+
+- **Caer por el borde dejaba sin avatar para siempre.** El juego carga los
+  avatares a mano (`CharacterAutoLoads = false`), así que al morir nadie
+  los volvía a cargar: `CharacterRemoving` no se dispara solo. Ahora hay
+  dos redes en `LobbyService`: un **rescate por altura** (cada 0,4 s, quien
+  baja de `Lobby.ORIGIN.Y - 40` vuelve arriba **sin morir**, que es lo que
+  toca en un lobby) y, por si acaso, `Humanoid.Died` reaparece.
+- **La línea viva se recortaba en cada giro.** Cada tramo sobresalía medio
+  ancho por los **dos** extremos, así que en la esquina dos cajas peleaban
+  por el mismo cubo. Ahora vale la regla de siempre: el tramo que termina
+  se queda la esquina, el que empieza arranca en su sitio.
+- **Las estatuas del Salón de la fama salían mal**: un avatar recién creado
+  viene en pose de T y, con el Humanoid suelto, se derrumba. Ahora se les
+  pone la pose de estar de pie, se congela y se ancla después.
+- **La plaza ya no flota sobre el vacío**: debajo hay un **manto de nubes**
+  (un disco ancho + 30 nubes) que cierra la vista. Con el rescate, caerse
+  es blando, no una muerte.
+- **Compañía a lo lejos**: tres **líneas lejanas** corren por circuitos en
+  zigzag alrededor (radios 260/320/380, a distintas alturas), recogiendo
+  gemas. No se puede llegar a ellas: son ambiente.
+- **La música de la plaza** ya no es una sola pista en bucle (cansaba):
+  `Config.lobbyMusic` es una **lista** que se baraja y se encadena. Cuatro
+  pistas gratis del Creator Store.
+
+Pendiente de esta tanda: la interfaz de la plaza es demasiado plana y
+blanca; faltan color, textura, decoración y una disposición mejor.
+
 Al entrar no hay menú: hay un **hub** (`Lobby.luau`), la plaza grande de la
 maqueta aprobada (Fase V). Es un **archipiélago** sobre una rejilla de
 `Lobby.U` = 6 studs (coordenadas de la maqueta: 0 a 40, centro en 20, 20;
