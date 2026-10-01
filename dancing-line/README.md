@@ -1558,3 +1558,18 @@ toque pone el siguiente de los tres bailes de Roblox en el Animator del
 avatar propio (se replica a los demás); el cuarto toque lo para, y caminar
 también. Va a la derecha porque abajo a la izquierda está el joystick del
 móvil.
+
+### Compartir niveles por código
+
+En la pestaña Editor cada nivel tiene el botón **Código**: el servidor
+(`EditorShare`) guarda una foto del nivel tal como está guardado en
+`MixingLine_Shared_v1` (`C_<código>` → `{data, owner, id}`, y `S_<id>` →
+código, para que el mismo nivel tenga siempre el mismo código; pedirlo de
+nuevo pone la foto al día). Los códigos (`ShareCode.luau`) son 6 letras y
+números sin los que se confunden (0/O, 1/I/L). Arriba de la lista, la
+casilla **Abrir código** (`EditorImport`) busca el código y crea una
+**copia nueva** para quien lo abre, por el mismo camino que un guardado
+normal (`saveFor`: permisos, topes de `EditorAccess`, filtro de textos,
+autor = quien la abre); el nombre lleva "(de <autor>)". El original nunca
+se toca. Hay 6 s de espera entre pedidos por cuenta. Prueba en
+`Tests/ShareCode.spec.luau`.

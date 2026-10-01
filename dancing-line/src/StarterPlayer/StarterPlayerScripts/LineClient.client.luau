@@ -50,6 +50,8 @@ local editorRemotes = {
 	officials = Remotes:WaitForChild("GetOfficialLevels"),
 	history = Remotes:WaitForChild("EditorHistory"),
 	restore = Remotes:WaitForChild("EditorRestore"),
+	share = Remotes:WaitForChild("EditorShare"),
+	import = Remotes:WaitForChild("EditorImport"),
 }
 -- Quien ve la pestana del editor (ver EditorAccess: los duenos, y todos si
 -- Config.editorOpen). El servidor lo vuelve a comprobar en cada remoto.
@@ -3734,6 +3736,7 @@ task.spawn(function()
 	if home.editorTab then
 		home.editorHome = EditorHome.build(home.editorTab, {
 			UI = UI, Config = Config, Chart = Chart, LevelData = LevelData,
+			ShareCode = require(Modules:WaitForChild("ShareCode")),
 			remotes = editorRemotes,
 			-- Lo oficial es solo de los duenos (el servidor tambien lo mira).
 			canMarkOfficial = require(Modules:WaitForChild("EditorAccess")).canMarkOfficial(Players.LocalPlayer.UserId),

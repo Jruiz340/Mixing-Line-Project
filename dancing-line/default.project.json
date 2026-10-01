@@ -55,6 +55,8 @@
           "GetOfficialLevels": { "$className": "RemoteFunction" },
           "EditorHistory": { "$className": "RemoteFunction" },
           "EditorRestore": { "$className": "RemoteFunction" },
+          "EditorShare": { "$className": "RemoteFunction" },
+          "EditorImport": { "$className": "RemoteFunction" },
           "BuySkin": { "$className": "RemoteFunction" },
           "EquipSkin": { "$className": "RemoteEvent" },
           "AchievementUnlocked": { "$className": "RemoteEvent" },

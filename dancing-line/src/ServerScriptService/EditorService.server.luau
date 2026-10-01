@@ -27,6 +27,15 @@
 	                               H_<id>       -> { next, copies = {...} }
 	  DancingLine_EditorIndex_v1   U_<userId>   -> { {id, name, updated}, ... }
 	  DancingLine_Official_v1      index        -> { {id, world, order}, ... }
+	  MixingLine_Shared_v1         C_<codigo>   -> { data, owner, id }
+	                               S_<id>       -> codigo de ese nivel
+
+	Compartir por codigo: el autor pide un codigo (EditorShare) y se guarda
+	una FOTO del nivel tal como esta guardado; volver a pedirlo da el mismo
+	codigo con la foto al dia. Otro jugador con permiso de editor escribe el
+	codigo (EditorImport) y recibe una COPIA nueva en su lista, que pasa por
+	el mismo guardado de siempre (topes, filtro, su nombre de autor). El
+	original nunca se toca.
 ]]
 
 local Players = game:GetService("Players")
@@ -40,6 +49,7 @@ local Config = require(Modules:WaitForChild("Config"))
 local Chart = require(Modules:WaitForChild("Chart"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
+local ShareCode = require(Modules:WaitForChild("ShareCode"))
 
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
@@ -52,12 +62,15 @@ local editorOfficial = Remotes:WaitForChild("EditorOfficial")
 local getOfficialLevels = Remotes:WaitForChild("GetOfficialLevels")
 local editorHistory = Remotes:WaitForChild("EditorHistory")
 local editorRestore = Remotes:WaitForChild("EditorRestore")
+local editorShare = Remotes:WaitForChild("EditorShare")
+local editorImport = Remotes:WaitForChild("EditorImport")
 
 -- Los datos de los niveles (L_<id>) y su cache viven en EditorStore,
 -- compartidos con ProgressService; las copias van en el mismo DataStore.
 local levelStore = EditorStore.store
 local indexStore = DataStoreService:GetDataStore("DancingLine_EditorIndex_v1")
 local officialStore = DataStoreService:GetDataStore("DancingLine_Official_v1")
+local sharedStore = DataStoreService:GetDataStore("MixingLine_Shared_v1")
 
 --[[
 	Los textos en pantalla (marcadores Text) que escribe un jugador los
@@ -258,7 +271,7 @@ ReplicatedStorage:SetAttribute("OfficialsLoaded", true)
 -- Remotos
 ----------------------------------------------------------------------
 
-editorSave.OnServerInvoke = function(player, id, raw)
+local function saveFor(player, id, raw)
 	if not isEditor(player) then
 		return { ok = false, error = "sin permiso" }
 	end
@@ -326,6 +339,102 @@ editorSave.OnServerInvoke = function(player, id, raw)
 	end
 
 	return { ok = true, id = id }
+end
+
+editorSave.OnServerInvoke = saveFor
+
+-- Compartir y abrir por codigo (ver arriba). Cada pedido gasta DataStore:
+-- unos segundos entre uno y otro por cuenta.
+local lastShare = {}
+local SHARE_COOLDOWN = 6
+local shareRng = Random.new()
+
+local function shareWait(player)
+	local since = os.clock() - (lastShare[player.UserId] or -math.huge)
+	if since < SHARE_COOLDOWN then
+		return string.format("espera %d s", math.ceil(SHARE_COOLDOWN - since))
+	end
+	lastShare[player.UserId] = os.clock()
+	return nil
+end
+
+editorShare.OnServerInvoke = function(player, id)
+	if not isEditor(player) or typeof(id) ~= "string" then
+		return { ok = false, error = "sin permiso" }
+	end
+	local data = loadLevel(id)
+	if not data or not data.meta.author or data.meta.author.userId ~= player.UserId then
+		return { ok = false, error = "ese nivel no es tuyo" }
+	end
+	local waitText = shareWait(player)
+	if waitText then
+		return { ok = false, error = waitText }
+	end
+	local okGet, code = pcall(function()
+		return sharedStore:GetAsync("S_" .. id)
+	end)
+	if not okGet then
+		return { ok = false, error = "no se pudo (DataStore)" }
+	end
+	code = ShareCode.normalize(code)
+	if not code then
+		-- Uno nuevo que no este usado.
+		for _ = 1, 5 do
+			local candidate = ShareCode.make(shareRng)
+			local okTry, used = pcall(function()
+				return sharedStore:GetAsync("C_" .. candidate)
+			end)
+			if okTry and used == nil then
+				code = candidate
+				break
+			end
+		end
+		if not code then
+			return { ok = false, error = "no se pudo crear el codigo" }
+		end
+	end
+	local okSet = pcall(function()
+		sharedStore:SetAsync("C_" .. code, { data = data, owner = player.UserId, id = id })
+		sharedStore:SetAsync("S_" .. id, code)
+	end)
+	if not okSet then
+		return { ok = false, error = "no se pudo guardar (DataStore)" }
+	end
+	return { ok = true, code = code }
+end
+
+editorImport.OnServerInvoke = function(player, text)
+	if not isEditor(player) then
+		return { ok = false, error = "sin permiso" }
+	end
+	local code = ShareCode.normalize(text)
+	if not code then
+		return { ok = false, error = "ese código no es válido (6 letras y números)" }
+	end
+	local waitText = shareWait(player)
+	if waitText then
+		return { ok = false, error = waitText }
+	end
+	local ok, entry = pcall(function()
+		return sharedStore:GetAsync("C_" .. code)
+	end)
+	if not ok then
+		return { ok = false, error = "no se pudo leer (DataStore)" }
+	end
+	if typeof(entry) ~= "table" or typeof(entry.data) ~= "table" then
+		return { ok = false, error = "no hay ningún nivel con ese código" }
+	end
+	local data = LevelData.sanitize(entry.data)
+	if not data then
+		return { ok = false, error = "el nivel de ese código está dañado" }
+	end
+	local from = data.meta.author and data.meta.author.name
+	data.meta.name = (data.meta.name or "Nivel") .. ((from and from ~= "") and (" (de " .. from .. ")") or " (copia)")
+	local result = saveFor(player, nil, data)
+	if typeof(result) == "table" and result.ok then
+		result.name = data.meta.name:sub(1, LevelData.MAX_NAME)
+	end
+	return result
 end
 
 editorList.OnServerInvoke = function(player)

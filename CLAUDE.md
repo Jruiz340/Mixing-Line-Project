@@ -32,7 +32,7 @@ pedirle que pruebe y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (170)
+    lune run tools/test                     # todas las pruebas (181)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src plugin
 
@@ -84,7 +84,10 @@ la fama** (OrderedDataStore `MixingLine_Fame_v1` con
 `Achievements.fame`; `ProgressService.save` escribe, `LobbyService` pone
 los 3 primeros avatares en `Podium1..3` cada 5 min, carpeta
 `Lobby.FameStatues`) y botón **Bailar** en la plaza (`lobbyUI.dance`,
-3 bailes de Roblox, caminar lo para).
+3 bailes de Roblox, caminar lo para) y **compartir niveles por código**
+(`ShareCode.luau`, remotos `EditorShare`/`EditorImport`, DataStore
+`MixingLine_Shared_v1`; botón "Código" en cada nivel y "Abrir código" en
+la pestaña Editor; quien lo abre recibe una copia propia).
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
 raíz). Pídele al dueño que la recorra y empieza por lo que falle.
@@ -98,8 +101,7 @@ raíz). Pídele al dueño que la recorra y empieza por lo que falle.
 3. E6: portada del nivel, importar/exportar,
    altura y velocidad por tramo, teletransporte; retirar `LevelEditor`
    (el editor viejo de toques) cuando el 3D publique en la comunidad.
-4. Plaza: tabla de récords del desafío diario; compartir niveles por
-   código.
+4. Plaza: tabla de récords del desafío diario.
 5. "Tu avatar corriendo" con Robux (DeveloperProduct/GamePass).
 6. Filtrado de texto: ya se filtran los textos de jugadores al guardar
    (`EditorService.filterTexts`); revisar nombres de nivel cuando se abra

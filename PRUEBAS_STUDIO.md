@@ -1,13 +1,13 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (179), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (181), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta `rojo serve`,
 abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
-`[Pruebas] 179/179 bien`. En "Game Settings → Security" activa "Enable
+`[Pruebas] 181/181 bien`. En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
 ## 1. Entrada
@@ -98,6 +98,17 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Velocidad 0.5x al probar.
 - [ ] En pantalla de teléfono: la interfaz cabe y los botones se pueden
       tocar.
+
+## 7b. Compartir niveles por código
+- [ ] Pestaña Editor → en un nivel tuyo, botón **Código**: sale
+      "Código de …: ABC-123" y el código aparece en la casilla.
+- [ ] Pedirlo otra vez da el **mismo** código.
+- [ ] Borra la casilla, escribe el código (en minúsculas o sin guion
+      también vale) y pulsa **Abrir código**: aparece en tu lista una copia
+      llamada "… (de TuNombre)". Editarla no cambia el original.
+- [ ] Un código inventado dice "no hay ningún nivel con ese código".
+- [ ] Los botones de cada nivel (Editar, Jugar, Oficial, Código, Borrar)
+      caben en la tarjeta, también en vista de teléfono.
 
 ## 8. Si algo falla
 Copia el error de Output (en rojo) y dile a Claude qué estabas haciendo.

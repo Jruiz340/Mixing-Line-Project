@@ -19,7 +19,7 @@ local WORLD_LABELS = { bosque = "Bosque", noche = "Noche", cueva = "Cueva", desi
 --[[
 	ctx:
 	  UI, Config, Chart, LevelData
-	  remotes: { save, list, load, delete, official }
+	  remotes: { save, list, load, delete, official, share, import }
 	  play(id, level)         -- registra y carga un nivel del editor
 	  template()              -- el nivel elegido en el carrusel (tabla) o nil
 	  onOfficialsChanged()    -- para que el inicio y el lobby se repinten
@@ -60,6 +60,37 @@ function EditorHome.build(parent, ctx)
 
 	local newButton = UI.button(frame, {
 		name = "New", text = "Nuevo nivel a partir del nivel elegido", size = 15, role = "primary", order = 3, height = 44,
+	})
+
+	-- Abrir el nivel que otro compartio: escribes su codigo y te llega una
+	-- copia a tu lista.
+	local importRow = Instance.new("Frame")
+	importRow.Name = "Import"
+	importRow.BackgroundTransparency = 1
+	importRow.Size = UDim2.new(1, 0, 0, 40)
+	importRow.LayoutOrder = 4
+	importRow.Parent = frame
+	UI.list(importRow, 6, true)
+	local codeBox = Instance.new("TextBox")
+	codeBox.Name = "Code"
+	codeBox.Size = UDim2.new(0.6, -3, 1, 0)
+	codeBox.PlaceholderText = "Código de un amigo (ABC-123)"
+	codeBox.Text = ""
+	codeBox.ClearTextOnFocus = false
+	codeBox.Font = UI.font.bold
+	codeBox.TextSize = 15
+	codeBox.LayoutOrder = 1
+	codeBox.Parent = importRow
+	UI.corner(codeBox, 10)
+	UI.stroke(codeBox)
+	UI.bind(codeBox, function(p)
+		codeBox.BackgroundColor3 = p.panelSoft
+		codeBox.TextColor3 = p.ink
+		codeBox.PlaceholderColor3 = p.inkDim
+	end)
+	local importButton = UI.button(importRow, {
+		name = "ImportButton", text = "Abrir código", size = 14, order = 2,
+		width = UDim2.new(0.4, -3, 1, 0), radius = 10,
 	})
 
 	local listHolder = Instance.new("Frame")
@@ -119,7 +150,7 @@ function EditorHome.build(parent, ctx)
 			return data
 		end
 		UI.button(row, {
-			name = "Edit", text = "Editar", size = 13, width = UDim2.new(0.22, -5, 1, 0), radius = 10, role = "primary",
+			name = "Edit", text = "Editar", size = 13, width = UDim2.new(0.18, -5, 1, 0), radius = 10, role = "primary",
 			onClick = function()
 				local data = load()
 				if data then
@@ -128,7 +159,7 @@ function EditorHome.build(parent, ctx)
 			end,
 		})
 		UI.button(row, {
-			name = "Play", text = "Jugar", size = 13, width = UDim2.new(0.2, -5, 1, 0), radius = 10,
+			name = "Play", text = "Jugar", size = 13, width = UDim2.new(0.16, -5, 1, 0), radius = 10,
 			onClick = function()
 				local data = load()
 				if data then
@@ -138,7 +169,7 @@ function EditorHome.build(parent, ctx)
 		})
 		local officialButton = UI.button(row, {
 			name = "Official", text = entry.official and "Quitar oficial" or "Hacer oficial", size = 13,
-			width = UDim2.new(0.36, -5, 1, 0), radius = 10,
+			width = UDim2.new(0.3, -5, 1, 0), radius = 10,
 			onClick = function()
 				local ok, result = pcall(function()
 					return ctx.remotes.official:InvokeServer(entry.id, not entry.official, nil)
@@ -156,7 +187,23 @@ function EditorHome.build(parent, ctx)
 		})
 		officialButton.Visible = ctx.canMarkOfficial ~= false
 		UI.button(row, {
-			name = "Delete", text = "Borrar", size = 13, width = UDim2.new(0.22, -5, 1, 0), radius = 10, role = "ghost",
+			name = "Share", text = "Código", size = 13, width = UDim2.new(0.18, -5, 1, 0), radius = 10,
+			onClick = function()
+				setStatus("Creando el código...")
+				local ok, result = pcall(function()
+					return ctx.remotes.share:InvokeServer(entry.id)
+				end)
+				if ok and typeof(result) == "table" and result.ok then
+					local pretty = ctx.ShareCode.pretty(result.code)
+					setStatus("Código de " .. entry.name .. ": " .. pretty .. "  ·  compártelo; reciben una copia de lo que tienes guardado ahora.", "success")
+					codeBox.Text = pretty
+				else
+					setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo crear el código.", "danger")
+				end
+			end,
+		})
+		UI.button(row, {
+			name = "Delete", text = "Borrar", size = 13, width = UDim2.new(0.18, -5, 1, 0), radius = 10, role = "ghost",
 			onClick = function()
 				-- Dos toques: el primero pide confirmar.
 				if c:GetAttribute("Confirm") ~= true then
@@ -224,6 +271,25 @@ function EditorHome.build(parent, ctx)
 			refresh()
 		else
 			setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo guardar.", "danger")
+		end
+	end)
+
+	importButton.MouseButton1Click:Connect(function()
+		local code = ctx.ShareCode.normalize(codeBox.Text)
+		if not code then
+			setStatus("Escribe un código de 6 letras y números (sin O ni I).", "danger")
+			return
+		end
+		setStatus("Buscando " .. ctx.ShareCode.pretty(code) .. "...")
+		local ok, result = pcall(function()
+			return ctx.remotes.import:InvokeServer(code)
+		end)
+		if ok and typeof(result) == "table" and result.ok then
+			setStatus("Listo: " .. (result.name or "el nivel") .. " está en tu lista.", "success")
+			codeBox.Text = ""
+			refresh()
+		else
+			setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo abrir el código.", "danger")
 		end
 	end)
 
