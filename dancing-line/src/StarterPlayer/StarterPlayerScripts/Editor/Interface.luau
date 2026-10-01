@@ -1,0 +1,994 @@
+--[[
+	Interface
+	La interfaz del editor (buildUI). Ver el dibujo de abajo.
+
+	Parte del editor (ver Editor/init.luau).
+]]
+
+local Players = game:GetService("Players")
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local LevelData = require(Modules:WaitForChild("LevelData"))
+local GameCamera = require(Modules:WaitForChild("GameCamera"))
+local Config = require(Modules:WaitForChild("Config"))
+local UI = require(script.Parent.Parent:WaitForChild("UI"))
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local Common = require(script.Parent:WaitForChild("Common"))
+local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local Scene = require(script.Parent:WaitForChild("Scene"))
+local Timeline = require(script.Parent:WaitForChild("Timeline"))
+local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
+local Selection = require(script.Parent:WaitForChild("Selection"))
+local History = require(script.Parent:WaitForChild("History"))
+local Actions = require(script.Parent:WaitForChild("Actions"))
+local COL_W = Common.COL_W
+local DOCK_H = Common.DOCK_H
+local MARGIN = Common.MARGIN
+local TIMELINE_H = Common.TIMELINE_H
+local TOP_H = Common.TOP_H
+local parseNumber = Common.parseNumber
+local ANIMS = Catalog.ANIMS
+local CATEGORIES = Catalog.CATEGORIES
+local EASINGS = Catalog.EASINGS
+local GRID_STEPS = Catalog.GRID_STEPS
+local MATERIALS = Catalog.MATERIALS
+local SLIDE_DISTANCE = Catalog.SLIDE_DISTANCE
+local prefabItems = Catalog.prefabItems
+local themed = Catalog.themed
+local buildRoute = Scene.buildRoute
+local rebuildScene = Scene.rebuildScene
+local applyFog = Timeline.applyFog
+local headAt = Timeline.headAt
+local jumpCorner = Timeline.jumpCorner
+local setPlaying = Timeline.setPlaying
+local setTime = Timeline.setTime
+local focusOn = FreeCamera.focusOn
+local frameLevel = FreeCamera.frameLevel
+local clearSelection = Selection.clearSelection
+local partsOf = Selection.partsOf
+local pivotOf = Selection.pivotOf
+local refreshHighlights = Selection.refreshHighlights
+local selectGroup = Selection.selectGroup
+local selectedList = Selection.selectedList
+local redo = History.redo
+local snapshot = History.snapshot
+local undo = History.undo
+local copySelection = Actions.copySelection
+local deleteSelection = Actions.deleteSelection
+local moveSelection = Actions.moveSelection
+local paintSelection = Actions.paintSelection
+local paste = Actions.paste
+local rotateSelection = Actions.rotateSelection
+local save = Actions.save
+local scaleSelection = Actions.scaleSelection
+local setAnimAttr = Actions.setAnimAttr
+local setAnimation = Actions.setAnimation
+
+local Interface = {}
+
+-- El estado del editor abierto (nil si esta cerrado); lo pone init.
+local S = nil
+function Interface.bind(state)
+	S = state
+end
+
+----------------------------------------------------------------------
+-- Interfaz
+----------------------------------------------------------------------
+
+--[[
+	La interfaz (organizacion de Geometry Dash, acabado de Dancing Line):
+
+	  +--------------------------------------------------------------+
+	  | Deshacer Rehacer        [nombre]      Guardar Probar Aqui Salir|  barra superior
+	  +------+---------------------------------------------+----------+
+	  |Constr|                                             | Copiar   |
+	  |Editar|              (el mundo)                     | Pegar    |  columnas
+	  |Borrar|                                             | Duplicar |
+	  |------|                                             | Borrar   |
+	  |Rejill|                                             | Soltar   |
+	  |Capa  |   [> |< >| 0.00 s ====o======= ir a  Cam ]  |          |  linea de tiempo
+	  |Paisaj|   [ pestanas ...................... info  ] |          |  dock: pestanas
+	  |      |   [ fichas / paginas de la pestana         ] |          |  dock: contenido
+	  +------+---------------------------------------------+----------+
+
+	Todo vive en la tabla `ui` (limite de 200 locales por funcion). Las
+	medidas (TOP_H, COL_W, DOCK_H, TIMELINE_H, MARGIN) estan arriba, con
+	las constantes: la camara las necesita para encuadrar en el hueco.
+]]
+local function buildUI()
+	local gui = Instance.new("ScreenGui")
+	gui.Name = "DancingLineEditor"
+	gui.ResetOnSpawn = false
+	gui.IgnoreGuiInset = true
+	gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	gui.DisplayOrder = 20
+	gui.Parent = player:WaitForChild("PlayerGui")
+	S.gui = gui
+	local ui: { [string]: any } = {}
+	S.ui = ui
+
+	-- El rectangulo de la seleccion por barrido.
+	ui.marquee = Instance.new("Frame")
+	ui.marquee.Name = "Marquee"
+	ui.marquee.BackgroundColor3 = Color3.fromRGB(110, 232, 255)
+	ui.marquee.BackgroundTransparency = 0.8
+	ui.marquee.BorderSizePixel = 0
+	ui.marquee.Visible = false
+	ui.marquee.ZIndex = 5
+	ui.marquee.Parent = gui
+	UI.stroke(ui.marquee, Color3.fromRGB(110, 232, 255), 1.5, 0.2)
+
+	------------------------------------------------------------------
+	-- Piezas de interfaz reutilizadas (fichas, columnas, filas)
+	------------------------------------------------------------------
+
+	-- Un contenedor transparente con lista (vertical u horizontal).
+	local function box(parent, order, size, horizontal, gap)
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = size
+		f.LayoutOrder = order or 0
+		f.Parent = parent
+		UI.list(f, gap or 4, horizontal)
+		return f
+	end
+
+	-- Una ficha (boton de rejilla), como las de GD: texto corto, fondo suave.
+	local function tile(parent, text, order, onClick, role)
+		return UI.button(parent, { text = text, size = 12, order = order, role = role or "choice", radius = 10, onClick = onClick })
+	end
+
+	-- Una rejilla de fichas de `columns` columnas y `rows` filas.
+	local function grid(parent, order, columns, rows, cellH, width)
+		local f = Instance.new("Frame")
+		f.BackgroundTransparency = 1
+		f.Size = UDim2.new(width and 0 or 1, width or 0, 0, rows * cellH + (rows - 1) * 4)
+		f.LayoutOrder = order
+		f.Parent = parent
+		local layout = Instance.new("UIGridLayout")
+		layout.CellSize = UDim2.new(1 / columns, -4, 0, cellH)
+		layout.CellPadding = UDim2.new(0, 4, 0, 4)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = f
+		return f
+	end
+
+	-- Una columna del dock: lista vertical de ancho fijo con titulo.
+	local function column(parent, order, width, title)
+		local c = box(parent, order, UDim2.new(0, width, 1, 0), false, 4)
+		if title then
+			UI.text(c, { text = title, size = 11, tone = "inkDim", order = 0, height = 14, align = "Left" })
+		end
+		return c
+	end
+
+	-- Fila "etiqueta + caja numerica + boton opcional". Los numeros
+	-- aceptan coma; Group/Target son enteros (0 quita).
+	local function numberRow(parent, order, label, attr, extraLabel, extra)
+		local row = box(parent, order, UDim2.new(1, 0, 0, 26), true, 4)
+		UI.text(row, { text = label, size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
+		local input = UI.textBox(row, { name = attr, width = UDim2.new(0, 58, 1, 0), size = 12, radius = 8, placeholder = "0" })
+		input.LayoutOrder = 2
+		input.FocusLost:Connect(function()
+			local v = parseNumber(input.Text)
+			if v and (attr == "Group" or attr == "Target") then
+				v = math.clamp(math.floor(v), 0, 9999)
+				if v > 0 then
+					S.group = v
+				end
+				if #selectedList() > 0 then
+					setAnimAttr(attr, v > 0 and v or nil)
+				end
+			elseif v then
+				setAnimAttr(attr, v)
+			elseif S.onSelectionChanged then
+				S.onSelectionChanged()
+			end
+		end)
+		if extra then
+			UI.button(row, { text = extraLabel, size = 11, order = 3, width = UDim2.new(1, -126, 1, 0), radius = 8, onClick = extra })
+		end
+		return row, input
+	end
+
+	local function rgb(c)
+		if typeof(c) ~= "Color3" then
+			return "tema"
+		end
+		return string.format("%d, %d, %d", math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5))
+	end
+
+	------------------------------------------------------------------
+	-- Barra superior
+	------------------------------------------------------------------
+	ui.top = UI.panel(gui, {
+		name = "Top", size = UDim2.new(1, -MARGIN * 2, 0, TOP_H), position = UDim2.new(0.5, 0, 0, MARGIN),
+		anchor = Vector2.new(0.5, 0), padding = 5, paddingX = 8, radius = 12,
+	})
+	-- Los botones de Roblox (menu, chat, microfono) viven arriba a la
+	-- izquierda y el editor ignora el inset: lo nuestro empieza despues de
+	-- ellos para que no quede nada debajo.
+	local robloxBar = game:GetService("GuiService"):GetGuiInset().Y > 0 and 200 or 0
+	local topLeft = box(ui.top, 1, UDim2.new(0, 190, 1, 0), true, 5)
+	topLeft.Position = UDim2.new(0, robloxBar, 0, 0)
+	topLeft.Position = UDim2.new(0, 0, 0, 0)
+	local topRight = box(ui.top, 2, UDim2.new(0, 330, 1, 0), true, 5)
+	topRight.AnchorPoint = Vector2.new(1, 0)
+	topRight.Position = UDim2.new(1, 0, 0, 0)
+	UI.button(topLeft, { text = "Deshacer", size = 12, order = 1, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = undo })
+	UI.button(topLeft, { text = "Rehacer", size = 12, order = 2, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = redo })
+
+	ui.nameBox = UI.textBox(ui.top, { name = "Name", text = S.data.meta.name, width = UDim2.new(0, 220, 1, 0), size = 14, radius = 9 })
+	ui.nameBox.AnchorPoint = Vector2.new(0.5, 0)
+	ui.nameBox.Position = UDim2.new(0.5, 0, 0, 0)
+	ui.nameBox.TextXAlignment = Enum.TextXAlignment.Center
+	ui.nameBox.FocusLost:Connect(function()
+		if #ui.nameBox.Text > 0 then
+			S.data.meta.name = ui.nameBox.Text:sub(1, LevelData.MAX_NAME)
+			S.dirty = true
+		end
+	end)
+
+	ui.status = UI.text(gui, {
+		size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left",
+		position = UDim2.new(0, MARGIN + COL_W + 12, 0, MARGIN + TOP_H + 4), width = UDim2.new(0, 600, 0, 18),
+	})
+	ui.status.TextStrokeTransparency = 0.7
+	local function status(text, tone)
+		ui.status.Text = text or ""
+		UI.bind(ui.status, function(p) ui.status.TextColor3 = p[tone or "inkSoft"] end)
+	end
+	S.status = status
+
+	UI.button(topRight, { text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end })
+	UI.button(topRight, { text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
+		if save(status) then
+			S.ctx.onPlay(S.id, S.data)
+		end
+	end })
+	-- Probar desde el segundo del cursor: la linea arranca ahi y no cuenta.
+	UI.button(topRight, { text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
+		if save(status) then
+			S.ctx.onPlay(S.id, S.data, S.time)
+		end
+	end })
+	UI.button(topRight, { text = "Salir", size = 12, order = 4, width = UDim2.new(0, 60, 1, 0), radius = 9, role = "ghost", onClick = function()
+		if S.dirty then
+			if S.exitArmed then
+				S.ctx.onExit()
+			else
+				S.exitArmed = true
+				status("Hay cambios sin guardar: Guardar, o Salir otra vez para descartar.", "danger")
+				task.delay(5, function() if S then S.exitArmed = false end end)
+			end
+		else
+			S.ctx.onExit()
+		end
+	end })
+
+	------------------------------------------------------------------
+	-- Columna izquierda: modos y vista
+	------------------------------------------------------------------
+	ui.left = UI.panel(gui, {
+		name = "Left", size = UDim2.new(0, COL_W, 1, -(MARGIN * 3 + TOP_H)), position = UDim2.new(0, MARGIN, 0, MARGIN * 2 + TOP_H),
+		anchor = Vector2.new(0, 0), padding = 8, paddingX = 8, radius = 12,
+	})
+	UI.list(ui.left, 6)
+	ui.modeButtons = {}
+	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" } }) do
+		ui.modeButtons[mode[1]] = UI.button(ui.left, {
+			text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
+			onClick = function() S.setMode(mode[1]) end,
+		})
+	end
+	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 4, height = 72, wrap = true, align = "Left" })
+	ui.hint.TextYAlignment = Enum.TextYAlignment.Top
+	ui.hint.LineHeight = 1.25
+	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 5, height = 14, align = "Left" })
+	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 6, height = 28, radius = 9, onClick = function()
+		local i = table.find(GRID_STEPS, S.step) or 3
+		S.step = GRID_STEPS[(i % #GRID_STEPS) + 1]
+		ui.stepButton.Text = "Rejilla " .. tostring(S.step)
+	end })
+	local layerRow = box(ui.left, 7, UDim2.new(1, 0, 0, 28), true, 4)
+	UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
+		S.layer -= S.step
+		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
+	end })
+	ui.layerLabel = UI.text(layerRow, { text = "Capa 0", size = 11, order = 2, width = UDim2.new(1, -60, 1, 0) })
+	UI.button(layerRow, { text = "▲", size = 12, order = 3, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
+		S.layer += S.step
+		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
+	end })
+	ui.sceneryButton = UI.button(ui.left, { text = "Paisaje", size = 12, order = 8, height = 28, radius = 9, role = "choice", onClick = function()
+		S.showScenery = not S.showScenery
+		UI.setActive(ui.sceneryButton, S.showScenery)
+		buildRoute()
+	end })
+	UI.setActive(ui.sceneryButton, S.showScenery)
+
+	------------------------------------------------------------------
+	-- Columna derecha: acciones sobre la seleccion
+	------------------------------------------------------------------
+	ui.right = UI.panel(gui, {
+		name = "Right", size = UDim2.new(0, COL_W, 1, -(MARGIN * 3 + TOP_H)), position = UDim2.new(1, -MARGIN, 0, MARGIN * 2 + TOP_H),
+		anchor = Vector2.new(1, 0), padding = 8, paddingX = 8, radius = 12,
+	})
+	UI.list(ui.right, 6)
+	UI.text(ui.right, { text = "Selección", size = 11, tone = "inkDim", order = 0, height = 14, align = "Left" })
+	for i, action in ipairs({
+		{ "Copiar", copySelection },
+		{ "Pegar", paste },
+		{ "Duplicar", function() copySelection() paste() end },
+		{ "Borrar", deleteSelection },
+		{ "Soltar", clearSelection },
+		{ "Centrar (F)", function()
+			local list = selectedList()
+			if #list > 0 then focusOn(pivotOf(list[1]).Position) end
+		end },
+		{ "Ver todo (G)", frameLevel },
+	}) do
+		UI.button(ui.right, { text = action[1], size = 12, order = i, height = 30, radius = 9, onClick = action[2] })
+	end
+	ui.selectionLabel = UI.text(ui.right, { size = 10, tone = "inkDim", order = 20, height = 60, wrap = true, align = "Left" })
+	ui.selectionLabel.TextYAlignment = Enum.TextYAlignment.Top
+
+	--[[
+		Copias de seguridad: cada guardado aparta la version anterior en el
+		servidor. Aqui se listan y se abre una; abrirla no pisa nada, carga
+		esa version en el editor y decides tu si la guardas.
+	]]
+	UI.button(ui.right, { text = "Copias…", size = 12, order = 21, height = 30, radius = 9, onClick = function()
+		S.showBackups()
+	end })
+
+	ui.backups = UI.panel(gui, {
+		name = "Backups", size = UDim2.new(0, 360, 0, 260), position = UDim2.new(0.5, 0, 0.5, 0),
+		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
+	})
+	UI.list(ui.backups, 8)
+	UI.text(ui.backups, { text = "Copias de seguridad", size = 15, font = UI.font.bold, order = 1, height = 22 })
+	UI.text(ui.backups, {
+		text = "Cada vez que guardas, la versión anterior se aparta aquí. Abrir una no borra nada: la carga y decides si la guardas.",
+		size = 11, tone = "inkDim", order = 2, height = 46, wrap = true,
+	})
+	ui.backupList = Instance.new("ScrollingFrame")
+	ui.backupList.BackgroundTransparency = 1
+	ui.backupList.BorderSizePixel = 0
+	ui.backupList.Size = UDim2.new(1, 0, 1, -110)
+	ui.backupList.CanvasSize = UDim2.new()
+	ui.backupList.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	ui.backupList.ScrollBarThickness = 4
+	ui.backupList.LayoutOrder = 3
+	ui.backupList.Parent = ui.backups
+	UI.list(ui.backupList, 4)
+	UI.button(ui.backups, { text = "Cerrar", size = 12, order = 4, height = 30, radius = 9, onClick = function()
+		ui.backups.Visible = false
+	end })
+
+	S.showBackups = function()
+		ui.backups.Visible = true
+		for _, c in ipairs(ui.backupList:GetChildren()) do
+			if not c:IsA("UIListLayout") then
+				c:Destroy()
+			end
+		end
+		UI.text(ui.backupList, { text = "Buscando…", size = 11, tone = "inkDim", height = 20, align = "Left" })
+		task.spawn(function()
+			local ok, copies = pcall(function()
+				return S.ctx.remotes.history:InvokeServer(S.id)
+			end)
+			if not S or not ui.backups.Visible then
+				return
+			end
+			for _, c in ipairs(ui.backupList:GetChildren()) do
+				if not c:IsA("UIListLayout") then
+					c:Destroy()
+				end
+			end
+			if not ok or typeof(copies) ~= "table" or #copies == 0 then
+				UI.text(ui.backupList, {
+					text = "Todavía no hay copias: se crean al guardar sobre un nivel ya guardado.",
+					size = 11, tone = "inkDim", height = 40, wrap = true, align = "Left",
+				})
+				return
+			end
+			for i, copy in ipairs(copies) do
+				local row = box(ui.backupList, i, UDim2.new(1, 0, 0, 30), true, 6)
+				UI.text(row, {
+					text = string.format("%s · %d piezas", os.date("%d/%m %H:%M", copy.at or 0), copy.objects or 0),
+					size = 11, order = 1, width = UDim2.new(1, -86, 1, 0), align = "Left",
+				})
+				UI.button(row, { text = "Abrir", size = 11, order = 2, width = UDim2.new(0, 80, 1, 0), radius = 8, onClick = function()
+					local gotOk, data = pcall(function()
+						return S.ctx.remotes.restore:InvokeServer(S.id, copy.slot)
+					end)
+					if not gotOk or typeof(data) ~= "table" then
+						S.status("No se pudo abrir esa copia.", "danger")
+						return
+					end
+					-- Se abre como un cambio mas: deshacer vuelve a lo de antes.
+					snapshot()
+					S.data.objects = data.objects or {}
+					S.data.turns = data.turns or S.data.turns
+					rebuildScene()
+					refreshHighlights()
+					S.dirty = true
+					ui.backups.Visible = false
+					S.status("Copia abierta. Guarda si quieres quedarte con ella (Ctrl+Z la descarta).", "success")
+				end })
+			end
+		end)
+	end
+
+	------------------------------------------------------------------
+	-- Dock inferior: pestanas + contenido de la pestana
+	------------------------------------------------------------------
+	local dockW = UDim2.new(1, -(MARGIN * 4 + COL_W * 2), 0, DOCK_H)
+	ui.dock = UI.panel(gui, {
+		name = "Dock", size = dockW, position = UDim2.new(0.5, 0, 1, -MARGIN),
+		anchor = Vector2.new(0.5, 1), padding = 6, paddingX = 10, radius = 12,
+	})
+	UI.list(ui.dock, 6)
+	ui.tabs = box(ui.dock, 1, UDim2.new(1, 0, 0, 26), true, 4)
+	ui.pageHolder = box(ui.dock, 2, UDim2.new(1, 0, 1, -32), false, 0)
+	ui.tabButtons = {}
+	ui.pages = {}
+
+	-- Una pagina del dock: una fila de columnas.
+	local function page(name)
+		local p = box(ui.pageHolder, 0, UDim2.new(1, 0, 1, 0), true, 14)
+		p.Name = name
+		p.Visible = false
+		ui.pages[name] = p
+		return p
+	end
+
+	local function showPage(name)
+		S.page = name
+		-- Se recuerda por modo, para volver a la misma pestana.
+		if name:sub(1, 4) == "cat:" then
+			S.category = name:sub(5)
+		elseif name ~= "delete" then
+			S.editPage = name
+		end
+		for id, b in pairs(ui.tabButtons) do
+			UI.setActive(b, id == name)
+		end
+		for id, p in pairs(ui.pages) do
+			p.Visible = id == name
+		end
+	end
+	S.showPage = showPage
+
+	-- Las pestanas cambian con el modo: categorias al construir, paneles al editar.
+	local function setTabs(list)
+		for _, b in pairs(ui.tabButtons) do
+			b:Destroy()
+		end
+		ui.tabButtons = {}
+		for i, tab in ipairs(list) do
+			ui.tabButtons[tab[1]] = UI.button(ui.tabs, {
+				text = tab[2], size = 11, order = i, width = UDim2.new(0, tab[3] or 92, 1, 0), role = "tab", radius = 8,
+				onClick = function() showPage(tab[1]) end,
+			})
+		end
+	end
+
+	---------------- Paginas de CONSTRUIR: una por categoria ----------------
+	ui.pieceButtons = {}
+	local function setPiece(piece)
+		S.piece = piece
+		for id, b in pairs(ui.pieceButtons) do
+			UI.setActive(b, id == piece.id)
+		end
+	end
+	S.setPiece = setPiece
+
+	local buildTabs = {}
+	for _, category in ipairs(CATEGORIES) do
+		local p = page("cat:" .. category.id)
+		local items = category.dynamic and prefabItems() or category.items
+		local scroll = Instance.new("ScrollingFrame")
+		scroll.BackgroundTransparency = 1
+		scroll.BorderSizePixel = 0
+		scroll.Size = UDim2.new(1, 0, 1, 0)
+		scroll.CanvasSize = UDim2.new()
+		scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		scroll.ScrollBarThickness = 4
+		scroll.ScrollingDirection = Enum.ScrollingDirection.Y
+		scroll.Parent = p
+		UI.bind(scroll, function(pal) scroll.ScrollBarImageColor3 = pal.accent end)
+		local layout = Instance.new("UIGridLayout")
+		layout.CellSize = UDim2.new(1 / 6, -4, 0, 30)
+		layout.CellPadding = UDim2.new(0, 4, 0, 4)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = scroll
+		if #items == 0 then
+			UI.text(p, { text = "Sin prefabs. Guárdalos desde el plugin de Studio (Ruta → Guardar selección como prefab).", size = 11, tone = "inkDim", wrap = true })
+		end
+		for i, piece in ipairs(items) do
+			piece.world = piece.world or category.world
+			ui.pieceButtons[piece.id] = tile(scroll, piece.label, i, function() setPiece(piece) end)
+		end
+		table.insert(buildTabs, { "cat:" .. category.id, category.label, category.tabWidth })
+	end
+
+	---------------- Paginas de EDITAR ----------------
+	-- Transformar: mover, rotar, tamano.
+	local pt = page("transform")
+	local moveCol = column(pt, 1, 200, "Mover (un paso de rejilla)")
+	local moveGrid = grid(moveCol, 1, 3, 2, 30)
+	for i, m in ipairs({
+		{ "−X", Vector3.new(-1, 0, 0) }, { "▲ subir", Vector3.new(0, 1, 0) }, { "+X", Vector3.new(1, 0, 0) },
+		{ "−Z", Vector3.new(0, 0, -1) }, { "▼ bajar", Vector3.new(0, -1, 0) }, { "+Z", Vector3.new(0, 0, 1) },
+	}) do
+		tile(moveGrid, m[1], i, function() moveSelection(m[2] * S.step) end, "soft")
+	end
+	local rotCol = column(pt, 2, 150, "Rotar")
+	local rotGrid = grid(rotCol, 1, 2, 2, 30)
+	tile(rotGrid, "↻ 90°", 1, function() rotateSelection("y", 90) end, "soft")
+	tile(rotGrid, "↻ 15°", 2, function() rotateSelection("y", 15) end, "soft")
+	tile(rotGrid, "↺ 15°", 3, function() rotateSelection("y", -15) end, "soft")
+	tile(rotGrid, "Volcar", 4, function() rotateSelection("x", 90) end, "soft")
+	local sizeCol = column(pt, 3, 230, "Tamaño (un paso de rejilla)")
+	local sizeGrid = grid(sizeCol, 1, 3, 2, 30)
+	for i, s in ipairs({
+		{ "ancho +", "x", 1 }, { "alto +", "y", 1 }, { "largo +", "z", 1 },
+		{ "ancho −", "x", -1 }, { "alto −", "y", -1 }, { "largo −", "z", -1 },
+	}) do
+		tile(sizeGrid, s[1], i, function() scaleSelection(s[2], s[3] * S.step) end, "soft")
+	end
+	local judgeCol = column(pt, 4, 150, "Para el juez")
+	local function toggleAttr(name)
+		local list = selectedList()
+		if #list == 0 then return end
+		snapshot()
+		local first = list[1]:IsA("BasePart") and list[1] or partsOf(list[1])[1]
+		local value = not (first and first:GetAttribute(name) == true)
+		for _, obj in ipairs(list) do
+			for _, part in ipairs(partsOf(obj)) do
+				part:SetAttribute(name, value or nil)
+			end
+		end
+		if S.onSelectionChanged then S.onSelectionChanged() end
+	end
+	ui.solidButton = UI.button(judgeCol, { text = "Sólido (mata)", size = 12, order = 1, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Solid") end })
+	ui.floorButton = UI.button(judgeCol, { text = "Suelo (se pisa)", size = 12, order = 2, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Floor") end })
+
+	-- Animar: que hace con la musica (piezas y triggers).
+	local pa = page("anim")
+	local animCol = column(pa, 1, 330, "Animación con la música")
+	ui.animLabel = animCol:FindFirstChildOfClass("TextLabel")
+	local animGrid = grid(animCol, 1, 5, 2, 26)
+	ui.animButtons = {}
+	for i, anim in ipairs(ANIMS) do
+		ui.animButtons[anim.id or "none"] = tile(animGrid, anim.label, i, function() setAnimation(anim.id) end)
+	end
+	ui.animInfo = UI.text(animCol, { size = 11, tone = "inkDim", order = 2, height = 16, align = "Left" })
+	local whenCol = column(pa, 2, 230, "Cuándo")
+	ui.atRow, ui.atBox = numberRow(whenCol, 1, "Segundo", "At", "Usar el cursor", function()
+		setAnimAttr("At", math.floor(S.time * 100 + 0.5) / 100)
+	end)
+	ui.durationRow, ui.durationBox = numberRow(whenCol, 2, "Dura (s)", "Duration", "Ver", function()
+		local first = selectedList()[1]
+		local at = first and tonumber(first:GetAttribute("At")) or S.time
+		setTime(math.max(at - 1, 0))
+		setPlaying(true)
+	end)
+	ui.easingRow = box(whenCol, 3, UDim2.new(1, 0, 0, 26), true, 4)
+	UI.text(ui.easingRow, { text = "Suaviza", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
+	ui.easingButton = UI.button(ui.easingRow, { text = "suave al final", size = 11, order = 2, width = UDim2.new(1, -64, 1, 0), radius = 8, onClick = function()
+		local first = selectedList()[1]
+		local current = first and first:GetAttribute("Easing") or "out"
+		local index = 1
+		for i, e in ipairs(EASINGS) do
+			if e[1] == current then index = i end
+		end
+		setAnimAttr("Easing", EASINGS[(index % #EASINGS) + 1][1])
+	end })
+	local extraCol = column(pa, 3, 230, "Detalles")
+	ui.extraLabel = extraCol:FindFirstChildOfClass("TextLabel")
+	ui.fromLabel = UI.text(extraCol, { text = "Llega desde (desliza)", size = 11, tone = "inkDim", order = 1, height = 14, align = "Left" })
+	ui.fromRow = grid(extraCol, 2, 6, 1, 26)
+	for i, choice in ipairs({
+		{ "−X", Vector3.new(-1, 0, 0) }, { "+X", Vector3.new(1, 0, 0) },
+		{ "−Z", Vector3.new(0, 0, -1) }, { "+Z", Vector3.new(0, 0, 1) },
+		{ "arriba", Vector3.new(0, 1, 0) }, { "abajo", Vector3.new(0, -1, 0) },
+	}) do
+		tile(ui.fromRow, choice[1], i, function() setAnimAttr("From", choice[2] * SLIDE_DISTANCE) end, "soft")
+	end
+	ui.speedRow, ui.speedBox = numberRow(extraCol, 3, "Velocidad", "Speed")
+	ui.amplitudeRow, ui.amplitudeBox = numberRow(extraCol, 4, "Amplitud", "Amplitude")
+
+	-- Grupo y trigger.
+	local pg = page("group")
+	local groupCol = column(pg, 1, 260, "Grupo de la selección")
+	ui.groupLabel = groupCol:FindFirstChildOfClass("TextLabel")
+	ui.groupRow, ui.groupBox = numberRow(groupCol, 1, "Grupo nº", "Group", "Elegir el grupo", function()
+		local n = parseNumber(ui.groupBox.Text)
+		if n and n > 0 then
+			S.group = math.floor(n)
+			selectGroup(math.floor(n))
+		end
+	end)
+	UI.text(groupCol, { text = "Un número (1..9999). Las piezas del mismo grupo se eligen juntas y reciben los triggers que apunten a él.", size = 10, tone = "inkDim", order = 2, height = 40, wrap = true, align = "Left" })
+	local triggerCol = column(pg, 2, 300, "Trigger")
+	ui.targetRow, ui.targetBox = numberRow(triggerCol, 1, "Grupo →", "Target")
+	ui.keyLabel = UI.text(triggerCol, { size = 11, tone = "inkDim", order = 2, height = 30, wrap = true, align = "Left" })
+	UI.text(triggerCol, { text = "Coloca un Trigger (categoría Marcadores) en el segundo del cursor; en Animar eliges qué hace con su grupo.", size = 10, tone = "inkDim", order = 3, height = 40, wrap = true, align = "Left" })
+
+	-- Clave de camara / cielo.
+	local pk = page("key")
+	local keyCol = column(pk, 1, 200, "Clave")
+	ui.keyInfo = UI.text(keyCol, { size = 11, tone = "inkDim", order = 1, height = 30, wrap = true, align = "Left" })
+	ui.blendRow, ui.blendBox = numberRow(keyCol, 2, "Fundido", "Blend")
+	local camCol = column(pk, 2, 210, "Cámara")
+	ui.camLabel = camCol:FindFirstChildOfClass("TextLabel")
+	ui.lookRow, ui.lookBox = numberRow(camCol, 1, "Mira", "LookAhead")
+	ui.fovRow, ui.fovBox = numberRow(camCol, 2, "Ángulo", "Fov")
+	ui.offsetInfo = UI.text(camCol, { size = 10, tone = "inkDim", order = 3, height = 14, align = "Left" })
+	local camCol2 = column(pk, 3, 220, "Dónde está la cámara")
+	ui.camLabel2 = camCol2:FindFirstChildOfClass("TextLabel")
+	local function nudgeOffset(fn)
+		local first = selectedList()[1]
+		local offset = first and first:GetAttribute("Offset")
+		if typeof(offset) ~= "Vector3" then
+			offset = GameCamera.base(S.level)
+		end
+		setAnimAttr("Offset", fn(offset))
+	end
+	ui.offsetRow1 = UI.button(camCol2, { text = "Tomar de la vista del editor", size = 11, order = 1, height = 26, radius = 8, onClick = function()
+		local first = selectedList()[1]
+		if not first or S.gameCam then
+			return
+		end
+		local at = tonumber(first:GetAttribute("At")) or S.time
+		setAnimAttr("Offset", camera.CFrame.Position - headAt(at))
+	end })
+	ui.offsetRow2 = grid(camCol2, 2, 4, 1, 26)
+	for i, nudge in ipairs({
+		{ "alta", function(o) return o + Vector3.new(0, 4, 0) end },
+		{ "baja", function(o) return Vector3.new(o.X, math.max(o.Y - 4, 2), o.Z) end },
+		{ "lejos", function(o) return Vector3.new(o.X * 1.15, o.Y, o.Z * 1.15) end },
+		{ "cerca", function(o) return Vector3.new(o.X * 0.87, o.Y, o.Z * 0.87) end },
+	}) do
+		tile(ui.offsetRow2, nudge[1], i, function() nudgeOffset(nudge[2]) end, "soft")
+	end
+	local skyCol = column(pk, 4, 200, "Cielo")
+	ui.skyLabel = skyCol:FindFirstChildOfClass("TextLabel")
+	ui.skyRow = grid(skyCol, 1, 2, 1, 26)
+	tile(ui.skyRow, "Fondo = color", 1, function() setAnimAttr("Fog", S.color) end, "soft")
+	tile(ui.skyRow, "Luz = color", 2, function() setAnimAttr("Ambient", S.color) end, "soft")
+	ui.skyInfo = UI.text(skyCol, { size = 10, tone = "inkDim", order = 2, height = 14, align = "Left" })
+
+	-- Estilo: color y material (aplica a lo nuevo y, en Editar, a la seleccion).
+	local ps = page("style")
+	local colorCol = column(ps, 1, 300, "Color")
+	local swatches = grid(colorCol, 1, 12, 2, 20)
+	local colors = {}
+	local t = S.theme or themed(Config.defaultTheme)
+	for _, key in ipairs({ "ground", "path", "pathAlt", "edge", "trail", "corner", "fog" }) do
+		if t[key] then
+			table.insert(colors, t[key])
+		end
+	end
+	for _, c in ipairs({
+		Color3.fromRGB(242, 244, 248), Color3.fromRGB(216, 222, 232), Color3.fromRGB(120, 130, 150), Color3.fromRGB(40, 44, 60),
+		Color3.fromRGB(240, 82, 66), Color3.fromRGB(255, 150, 80), Color3.fromRGB(255, 208, 96), Color3.fromRGB(122, 196, 92),
+		Color3.fromRGB(70, 205, 190), Color3.fromRGB(90, 160, 255), Color3.fromRGB(160, 120, 240), Color3.fromRGB(255, 120, 150),
+		Color3.fromRGB(122, 82, 52), Color3.fromRGB(196, 142, 90), Color3.fromRGB(28, 26, 52), Color3.fromRGB(64, 42, 78),
+		Color3.fromRGB(255, 255, 255),
+	}) do
+		table.insert(colors, c)
+	end
+	local function setColor(color)
+		S.color = color
+		ui.colorBox.Text = rgb(color)
+		ui.colorPreview.BackgroundColor3 = color
+		if S.mode == "edit" then
+			paintSelection(color, nil)
+		end
+	end
+	for i, color in ipairs(colors) do
+		local b = Instance.new("TextButton")
+		b.Text = ""
+		b.BorderSizePixel = 0
+		b.BackgroundColor3 = color
+		b.LayoutOrder = i
+		b.Parent = swatches
+		UI.corner(b, 5)
+		b.MouseButton1Click:Connect(function() setColor(color) end)
+	end
+	local colorRow = box(colorCol, 2, UDim2.new(1, 0, 0, 26), true, 4)
+	ui.colorPreview = Instance.new("Frame")
+	ui.colorPreview.BorderSizePixel = 0
+	ui.colorPreview.Size = UDim2.new(0, 26, 1, 0)
+	ui.colorPreview.LayoutOrder = 1
+	ui.colorPreview.BackgroundColor3 = S.color
+	ui.colorPreview.Parent = colorRow
+	UI.corner(ui.colorPreview, 8)
+	ui.colorBox = UI.textBox(colorRow, { name = "Color", text = rgb(S.color), width = UDim2.new(0, 120, 1, 0), size = 12, radius = 8, placeholder = "r, g, b" })
+	ui.colorBox.LayoutOrder = 2
+	ui.colorBox.FocusLost:Connect(function()
+		local r, g, b = ui.colorBox.Text:match("(%d+)%D+(%d+)%D+(%d+)")
+		if r then
+			setColor(Color3.fromRGB(math.clamp(tonumber(r) or 0, 0, 255), math.clamp(tonumber(g) or 0, 0, 255), math.clamp(tonumber(b) or 0, 0, 255)))
+		end
+	end)
+	local materialCol = column(ps, 2, 330, "Material")
+	local materialGrid = grid(materialCol, 1, 5, 2, 26)
+	ui.materialButtons = {}
+	local function setMaterial(name)
+		S.material = name
+		for id, b in pairs(ui.materialButtons) do
+			UI.setActive(b, id == name)
+		end
+		if S.mode == "edit" then
+			paintSelection(nil, name)
+		end
+	end
+	for i, name in ipairs(MATERIALS) do
+		ui.materialButtons[name] = tile(materialGrid, name, i, function() setMaterial(name) end)
+	end
+	local editTabs = {
+		{ "transform", "Transformar", 96 }, { "anim", "Animar", 72 }, { "group", "Grupo y trigger", 108 },
+		{ "key", "Cámara y cielo", 104 }, { "style", "Color y material", 112 },
+	}
+
+	-- Borrar: solo una explicacion.
+	local pd = page("delete")
+	UI.text(pd, { text = "Clic sobre una pieza para borrarla. Con Editar puedes elegir varias y pulsar Borrar (o Supr).", size = 12, tone = "inkDim", wrap = true, width = UDim2.new(1, 0, 1, 0), align = "Left" })
+
+	------------------------------------------------------------------
+	-- Modo
+	------------------------------------------------------------------
+	local function setMode(mode)
+		S.mode = mode
+		for id, b in pairs(ui.modeButtons) do
+			UI.setActive(b, id == mode)
+		end
+		ui.hint.Text = mode == "build" and "Clic en el suelo coloca la pieza elegida. Q/E la giran. Shift+clic elige."
+			or mode == "edit" and "Clic elige (Shift suma, arrastre en vacío barre). Flechas mueven, R rota, Supr borra."
+			or "Clic sobre una pieza para borrarla."
+		if mode == "build" then
+			setTabs(buildTabs)
+			local pageId = "cat:" .. (S.category or CATEGORIES[1].id)
+			showPage(ui.pages[pageId] and pageId or buildTabs[1][1])
+		elseif mode == "edit" then
+			setTabs(editTabs)
+			showPage(ui.pages[S.editPage or "transform"] and (S.editPage or "transform") or "transform")
+		else
+			setTabs({})
+			showPage("delete")
+		end
+	end
+	S.setMode = setMode
+
+	------------------------------------------------------------------
+	-- Linea de tiempo (sobre el dock)
+	------------------------------------------------------------------
+	ui.timeline = UI.panel(gui, {
+		name = "Timeline", size = UDim2.new(1, -(MARGIN * 4 + COL_W * 2), 0, TIMELINE_H), position = UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6)),
+		anchor = Vector2.new(0.5, 1), padding = 4, paddingX = 8, radius = 12,
+	})
+	UI.list(ui.timeline, 6, true)
+	ui.playButton = UI.button(ui.timeline, { text = "▶", size = 13, order = 1, width = UDim2.new(0, 36, 1, 0), radius = 9, role = "primary", onClick = function()
+		setPlaying(not S.playing)
+	end })
+	UI.button(ui.timeline, { text = "|◀", size = 11, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(-1) end })
+	UI.button(ui.timeline, { text = "▶|", size = 11, order = 3, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(1) end })
+	ui.timeLabel = UI.text(ui.timeline, { text = "0.00 s", size = 12, font = UI.font.bold, order = 4, width = UDim2.new(0, 110, 1, 0), align = "Left" })
+	ui.timeSlider = UI.slider(ui.timeline, { value = 0, onChange = function(rel)
+		setTime(rel * (S.duration or 0), true)
+	end })
+	-- El ancho que queda tras los botones fijos y sus separaciones: si se
+	-- añade uno nuevo hay que descontarlo aqui, o el ultimo se sale del
+	-- panel y queda debajo de la columna derecha (no se puede pulsar).
+	ui.timeSlider.frame.Size = UDim2.new(1, -(36 + 30 + 30 + 110 + 60 + 88 + 30 + 6 * 7), 1, 0)
+	ui.timeSlider.frame.LayoutOrder = 5
+	-- Dos marcas sobre la pista: donde empieza y termina lo seleccionado.
+	local track = ui.timeSlider.frame:FindFirstChild("Track")
+	local function mark(name)
+		local m = Instance.new("Frame")
+		m.Name = name
+		m.AnchorPoint = Vector2.new(0.5, 0.5)
+		m.Size = UDim2.new(0, 4, 0, 16)
+		m.Position = UDim2.new(0, 0, 0.5, 0)
+		m.BorderSizePixel = 0
+		m.Visible = false
+		m.ZIndex = 3
+		m.Parent = track
+		UI.corner(m, 2)
+		UI.bind(m, function(p) m.BackgroundColor3 = p.ink end)
+		return m
+	end
+	local startMark, endMark = mark("AnimStart"), mark("AnimEnd")
+	ui.updateAnimMarks = function(startAt, endAt)
+		local duration = math.max(S.duration or 0, 0.01)
+		startMark.Visible = startAt ~= nil
+		endMark.Visible = endAt ~= nil
+		if startAt then
+			startMark.Position = UDim2.new(math.clamp(startAt / duration, 0, 1), 0, 0.5, 0)
+		end
+		if endAt then
+			endMark.Position = UDim2.new(math.clamp(endAt / duration, 0, 1), 0, 0.5, 0)
+		end
+	end
+	ui.timeBox = UI.textBox(ui.timeline, { name = "GoTo", width = UDim2.new(0, 60, 1, 0), size = 11, radius = 9, placeholder = "ir a s" })
+	ui.timeBox.LayoutOrder = 6
+	ui.timeBox.FocusLost:Connect(function()
+		local v = parseNumber(ui.timeBox.Text)
+		if v then
+			setTime(v)
+		end
+		ui.timeBox.Text = ""
+	end)
+	ui.gameCamButton = UI.button(ui.timeline, { text = "Cám. juego", size = 11, order = 7, width = UDim2.new(0, 88, 1, 0), radius = 9, role = "choice", onClick = function()
+		S.gameCam = not S.gameCam
+		UI.setActive(ui.gameCamButton, S.gameCam)
+		applyFog()
+		if not S.gameCam then
+			camera.FieldOfView = 60
+			S.cam.target = headAt(S.time)
+		end
+	end })
+	UI.setActive(ui.gameCamButton, S.gameCam == true)
+	-- Plegar el dock: en pantallas bajas el catalogo se come el mundo.
+	ui.dockButton = UI.button(ui.timeline, { text = "▼", size = 12, order = 8, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function()
+		S.dockHidden = not S.dockHidden
+		ui.dock.Visible = not S.dockHidden
+		ui.dockButton.Text = S.dockHidden and "▲" or "▼"
+		ui.timeline.Position = S.dockHidden and UDim2.new(0.5, 0, 1, -MARGIN) or UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6))
+	end })
+
+	S.onTimeChanged = function(fromSlider)
+		ui.timeLabel.Text = string.format("%.2f / %.1f s", S.time, S.duration or 0)
+		if not fromSlider then
+			ui.timeSlider:Set((S.duration or 0) > 0 and S.time / S.duration or 0)
+		end
+		ui.playButton.Text = S.playing and "❚❚" or "▶"
+	end
+
+	------------------------------------------------------------------
+	-- Que se ve cuando cambia la seleccion
+	------------------------------------------------------------------
+	S.onSelectionChanged = function()
+		local list = selectedList()
+		local first = list[1]
+		local kind = first and ((first:GetAttribute("CameraKey") == true and "camera")
+			or (first:GetAttribute("SkyKey") == true and "sky")
+			or (first:GetAttribute("Target") ~= nil and "trigger")) or nil
+		local isKey = kind == "camera" or kind == "sky"
+		local anim = (first and not isKey) and first:GetAttribute("Anim") or nil
+		local animated = anim ~= nil
+		local continuous = anim == "spin" or anim == "pulse" or anim == "bob"
+		local at = first and tonumber(first:GetAttribute("At")) or 0
+		local duration = first and tonumber(first:GetAttribute("Duration")) or 0.6
+		local blend = first and tonumber(first:GetAttribute("Blend")) or 1.5
+
+		-- Animar.
+		ui.animLabel.Text = kind == "trigger" and "Qué hace el trigger con su grupo" or "Animación con la música"
+		for id, b in pairs(ui.animButtons) do
+			UI.setActive(b, (anim or "none") == id)
+		end
+		ui.atRow.Visible = animated or kind ~= nil
+		ui.durationRow.Visible = animated and not continuous
+		ui.easingRow.Visible = animated and not continuous
+		ui.fromLabel.Visible = anim == "slide"
+		ui.fromRow.Visible = anim == "slide"
+		ui.speedRow.Visible = anim == "spin" or anim == "bob"
+		ui.amplitudeRow.Visible = anim == "bob"
+		ui.animInfo.Visible = animated
+		ui.extraLabel.Visible = anim == "slide" or anim == "spin" or anim == "bob"
+		-- Grupo y trigger.
+		ui.groupRow.Visible = kind == nil
+		ui.targetRow.Visible = kind == "trigger"
+		ui.keyLabel.Visible = kind == "trigger"
+		-- Clave.
+		ui.blendRow.Visible = isKey
+		ui.camLabel.Visible = kind == "camera"
+		ui.lookRow.Visible = kind == "camera"
+		ui.fovRow.Visible = kind == "camera"
+		ui.offsetInfo.Visible = kind == "camera"
+		ui.camLabel2.Visible = kind == "camera"
+		ui.offsetRow1.Visible = kind == "camera"
+		ui.offsetRow2.Visible = kind == "camera"
+		ui.skyLabel.Visible = kind == "sky"
+		ui.skyRow.Visible = kind == "sky"
+		ui.skyInfo.Visible = kind == "sky"
+		ui.keyInfo.Text = isKey and "" or "Elige una clave de cámara o de cielo (categoría Marcadores) para ajustarla aquí."
+
+		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
+		if first then
+			ui.atBox.Text = tostring(at)
+			ui.durationBox.Text = tostring(duration)
+			ui.blendBox.Text = tostring(blend)
+			ui.speedBox.Text = tostring(first:GetAttribute("Speed") or 1)
+			ui.amplitudeBox.Text = tostring(first:GetAttribute("Amplitude") or 1)
+			ui.lookBox.Text = tostring(first:GetAttribute("LookAhead") or Config.cameraLookAhead)
+			ui.fovBox.Text = tostring(first:GetAttribute("Fov") or Config.cameraFov)
+			ui.groupBox.Text = tostring(first:GetAttribute("Group") or "")
+			ui.targetBox.Text = tostring(first:GetAttribute("Target") or "")
+			local easing = first:GetAttribute("Easing") or "out"
+			for _, e in ipairs(EASINGS) do
+				if e[1] == easing then ui.easingButton.Text = e[2] end
+			end
+		end
+		local startAt, endAt = nil, nil
+		if kind == "trigger" then
+			local target = tonumber(first:GetAttribute("Target")) or 0
+			local members = 0
+			for _, obj in ipairs(S.scene:GetChildren()) do
+				if obj:GetAttribute("Group") == target then
+					members += 1
+				end
+			end
+			ui.keyLabel.Text = string.format("Apunta al grupo %d (%d pieza%s)%s", target, members, members == 1 and "" or "s",
+				animated and "" or " · elige en Animar qué hace")
+		end
+		if animated then
+			startAt, endAt = at, (not continuous) and at + duration or nil
+			ui.animInfo.Text = continuous and string.format("Desde el segundo %.2f de la canción", at)
+				or string.format("Empieza en %.2f s · termina en %.2f s", at, at + duration)
+		elseif kind == "camera" then
+			startAt, endAt = at, at + blend
+			ui.keyInfo.Text = string.format("Cámara · cambia en %.2f s, fundido %.1f s", at, blend)
+			local offset = first:GetAttribute("Offset")
+			ui.offsetInfo.Text = typeof(offset) == "Vector3"
+				and string.format("A %.0f, %.0f, %.0f de la línea", offset.X, offset.Y, offset.Z)
+				or "Donde la pone el juego"
+		elseif kind == "sky" then
+			startAt, endAt = at, at + blend
+			ui.keyInfo.Text = string.format("Cielo · cambia en %.2f s, fundido %.1f s", at, blend)
+			ui.skyInfo.Text = string.format("Fondo %s · luz %s", rgb(first:GetAttribute("Fog")), rgb(first:GetAttribute("Ambient")))
+		end
+		if ui.updateAnimMarks then
+			ui.updateAnimMarks(startAt, endAt)
+		end
+
+		-- La pestana que toca: una clave se ajusta en "Cámara y cielo".
+		if S.mode == "edit" and isKey and S.page ~= "key" then
+			showPage("key")
+		elseif S.mode == "edit" and not isKey and S.page == "key" and first then
+			showPage(kind == "trigger" and "anim" or "transform")
+		end
+
+		if #list == 0 then
+			ui.selectionLabel.Text = "Nada seleccionado"
+			UI.setActive(ui.solidButton, false)
+			UI.setActive(ui.floorButton, false)
+			return
+		end
+		local part = first:IsA("BasePart") and first or partsOf(first)[1]
+		local solid = part and part:GetAttribute("Solid") == true
+		local floor = part and part:GetAttribute("Floor") == true
+		UI.setActive(ui.solidButton, solid)
+		UI.setActive(ui.floorButton, floor)
+		local flags = {}
+		if solid then table.insert(flags, "sólido") end
+		if floor then table.insert(flags, "suelo") end
+		if anim then table.insert(flags, "animado") end
+		local size = part and string.format("%.1f × %.1f × %.1f", part.Size.X, part.Size.Y, part.Size.Z) or ""
+		ui.selectionLabel.Text = string.format("%d elegido(s)\n%s\n%s\n%s", #list, first.Name, size, table.concat(flags, ", "))
+	end
+
+	-- Lo que se ve arranca de lo que se recuerda (al volver de probar).
+	ui.stepButton.Text = "Rejilla " .. tostring(S.step)
+	ui.layerLabel.Text = "Capa " .. tostring(S.layer)
+	setMaterial(S.material)
+	if S.piece and ui.pieceButtons[S.piece.id] then
+		UI.setActive(ui.pieceButtons[S.piece.id], true)
+	elseif not S.piece then
+		setPiece(CATEGORIES[1].items[1])
+	end
+	setMode(S.mode or "build")
+	S.onTimeChanged()
+	S.onSelectionChanged()
+end
+
+Interface.buildUI = buildUI
+
+return Interface

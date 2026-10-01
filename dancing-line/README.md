@@ -86,6 +86,18 @@ src/
     LevelEditor.luau         Editor de niveles. Es un MODULO, no un script
                              suelto: el menu lo abre y lo cierra en caliente.
     EditorHome.luau          Pestana Editor del inicio (solo cuentas de Config.editors).
+    Editor/                  El editor 3D (estilo Geometry Dash), en partes:
+      init.luau              abrir y cerrar; da el estado S a cada parte
+      Common.luau            medidas de la interfaz, aviso de errores, utilidades
+      Catalog.luau           piezas, materiales, animaciones con su nombre
+      Scene.luau             ruta, escenario, rejilla y marcador
+      Timeline.luau          cursor de la cancion, pose del escenario, camara del juego
+      FreeCamera.luau        camara libre y raycast del mouse
+      Selection.luau         objetos, pivotes y seleccion
+      History.luau           deshacer / rehacer
+      Actions.luau           colocar, transformar, pintar, animar, copiar, guardar
+      Interface.luau         la interfaz (buildUI)
+      Input.luau             el frame, el teclado y el raton
 plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
 tools/test.luau              Corre las mismas pruebas fuera de Studio (con Lune).
 ```
@@ -276,9 +288,19 @@ Los problemas, por gravedad:
   claves de cámara**; ahora las lee con `Stage.cameraKeys(model)`, que
   recorre el escenario igual que `Stage.attach` pero sin moverlo. El
   fantasma usa `World.corners` en vez de su propia copia.
-- **Partir `Editor.luau`** por responsabilidades, siguiendo las secciones
-  que ya tiene: catálogo, escena y rejilla, línea de tiempo, cámara,
-  selección, acciones, interfaz, entrada, ciclo de vida.
+- ✓ **Partir `Editor.luau`** (01/10/2026) por responsabilidades, siguiendo
+  las secciones que ya tenía: ahora es la carpeta `Editor/` (ver
+  "Estructura"). Se movió cada sección **sin tocar su código**: cada parte
+  importa las funciones de las de arriba con alias (`local snapshot =
+  History.snapshot`) y recibe el estado del editor abierto con `bind(S)`,
+  que `init` llama al abrir y al cerrar; así todo se comporta igual que
+  antes. Las dependencias van en un solo sentido (Common → Catalog → Scene
+  → Timeline → FreeCamera → Selection → History → Actions → Interface →
+  Input → init). Comprobado fuera de Studio: los once módulos cargan y
+  ningún alias queda en nil. De paso se arregló un fallo de rendimiento:
+  con una pieza de varias partes elegida (estructuras, props, prefabs) el
+  fantasma se destruía y se volvía a crear **en cada frame** (`ghostShape`
+  guardaba `piece.shape`, que es nil, en vez de `shape`).
 - **Historial por comandos** (cada acción sabe hacerse y deshacerse) en
   lugar de instantáneas del nivel entero.
 - ✓ **Pruebas que corren en Studio** (01/10/2026) para el juez, `Stage` y
@@ -427,7 +449,7 @@ esquina, cómo se ata un bloque a la música— lo pone un **plugin propio**.
    oficiales, pestaña Editor, puente con el plugin · E2 ✓ núcleo: cámara
    libre, rejilla, capas, colocar/mover/rotar/escalar, deshacer, guardar,
    probar y volver · E3 ✓ catálogo por categorías, prefabs por referencia
-   (`Editor.luau`, `LevelData.clonePrefab`), colocar encima, barrido ·
+   (`Editor/`, `LevelData.clonePrefab`), colocar encima, barrido ·
    E4a ✓ línea de tiempo (cursor con la canción, marcador de la línea,
    saltar de giro en giro, el escenario se ve como en ese segundo) y
    panel Animación (las `Anim` de `Stage` sobre la selección, "Segundo"
@@ -602,7 +624,7 @@ esas corridas no se reportan al servidor.
 
 Organización de Geometry Dash con el acabado limpio de Dancing Line
 (paneles del tema, esquinas 12, fichas con fondo suave y acento al
-elegir). Todo en `buildUI` de `Editor.luau`, dentro de la tabla `ui`:
+elegir). Todo en `buildUI` de `Editor/Interface.luau`, dentro de la tabla `ui`:
 
 - **Barra superior**: Deshacer · Rehacer | nombre del nivel | Guardar ·
   Probar · Probar aquí · Salir.

@@ -1,0 +1,346 @@
+--[[
+	Input
+	Lo que corre por evento: el frame (camara, reloj, pieza fantasma,
+	barrido) y el teclado y el raton.
+
+	Parte del editor (ver Editor/init.luau).
+]]
+
+local Players = game:GetService("Players")
+local UserInputService = game:GetService("UserInputService")
+local player = Players.LocalPlayer
+local camera = workspace.CurrentCamera
+
+local Common = require(script.Parent:WaitForChild("Common"))
+local Scene = require(script.Parent:WaitForChild("Scene"))
+local Timeline = require(script.Parent:WaitForChild("Timeline"))
+local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
+local Selection = require(script.Parent:WaitForChild("Selection"))
+local History = require(script.Parent:WaitForChild("History"))
+local Actions = require(script.Parent:WaitForChild("Actions"))
+local DOCK_H = Common.DOCK_H
+local MARGIN = Common.MARGIN
+local MAX_ZOOM = Common.MAX_ZOOM
+local snap = Common.snap
+local updateGrid = Scene.updateGrid
+local gameCameraCFrame = Timeline.gameCameraCFrame
+local jumpCorner = Timeline.jumpCorner
+local poseScene = Timeline.poseScene
+local setPlaying = Timeline.setPlaying
+local tickClock = Timeline.tickClock
+local cameraCFrame = FreeCamera.cameraCFrame
+local focusOn = FreeCamera.focusOn
+local frameLevel = FreeCamera.frameLevel
+local pick = FreeCamera.pick
+local clearSelection = Selection.clearSelection
+local objectOf = Selection.objectOf
+local pivotOf = Selection.pivotOf
+local refreshHighlights = Selection.refreshHighlights
+local selectObject = Selection.selectObject
+local selectedList = Selection.selectedList
+local redo = History.redo
+local snapshot = History.snapshot
+local undo = History.undo
+local baseAt = Actions.baseAt
+local copySelection = Actions.copySelection
+local deleteSelection = Actions.deleteSelection
+local moveSelection = Actions.moveSelection
+local paste = Actions.paste
+local placePiece = Actions.placePiece
+local rotateSelection = Actions.rotateSelection
+local save = Actions.save
+
+local Input = {}
+
+-- El estado del editor abierto (nil si esta cerrado); lo pone init.
+local S = nil
+function Input.bind(state)
+	S = state
+end
+
+----------------------------------------------------------------------
+-- Fantasma y actualizacion por frame
+----------------------------------------------------------------------
+
+local function ensureGhost()
+	local piece = S.piece
+	if not piece then
+		if S.ghost then S.ghost.Transparency = 1 end
+		return
+	end
+	-- Las piezas de varias partes se anuncian con una caja de su tamano.
+	local shape = piece.shape or "Block"
+	if not S.ghost or S.ghostShape ~= shape then
+		if S.ghost then S.ghost:Destroy() end
+		local g
+		if shape == "Wedge" then
+			g = Instance.new("WedgePart")
+		else
+			g = Instance.new("Part")
+			g.Shape = Enum.PartType[shape]
+		end
+		g.Anchored = true
+		g.CanCollide = false
+		g.CastShadow = false
+		g.Material = Enum.Material.Neon
+		g.Transparency = 0.6
+		g.Parent = S.grid
+		S.ghost = g
+		-- shape, no piece.shape: las piezas de varias partes no tienen forma
+		-- y con nil la comparacion de arriba fallaba en cada frame (se
+		-- destruia y creaba un fantasma nuevo 60 veces por segundo).
+		S.ghostShape = shape
+	end
+	S.ghost.Size = piece.size
+	S.ghost.Color = S.color
+end
+
+local function step()
+	if not S then return end
+	-- Camara: teclado para desplazar.
+	local dt = 1 / 60
+	local c = S.cam
+	local forward = Vector3.new(math.sin(c.yaw), 0, math.cos(c.yaw))
+	local right = Vector3.new(forward.Z, 0, -forward.X)
+	local speed = c.distance * 0.9 * dt
+	if not S.typing then
+		-- Shift acelera; I/O suben y bajan la camara (el punto que mira).
+		if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
+			speed *= 3
+		end
+		if UserInputService:IsKeyDown(Enum.KeyCode.W) then c.target -= forward * speed end
+		if UserInputService:IsKeyDown(Enum.KeyCode.S) then c.target += forward * speed end
+		if UserInputService:IsKeyDown(Enum.KeyCode.A) then c.target -= right * speed end
+		if UserInputService:IsKeyDown(Enum.KeyCode.D) then c.target += right * speed end
+		if UserInputService:IsKeyDown(Enum.KeyCode.I) then c.target += Vector3.new(0, speed, 0) end
+		if UserInputService:IsKeyDown(Enum.KeyCode.O) then c.target -= Vector3.new(0, speed, 0) end
+	end
+	-- La linea de tiempo: el reloj avanza si suena, y el escenario y el
+	-- marcador se colocan en ese instante.
+	tickClock()
+	poseScene()
+
+	if S.gameCam then
+		-- Ver lo que vera el jugador en este segundo.
+		local goal, fov = gameCameraCFrame()
+		camera.FieldOfView = fov
+		camera.CFrame = camera.CFrame:Lerp(goal, 0.35)
+	else
+		camera.CFrame = camera.CFrame:Lerp(cameraCFrame(), 0.35)
+	end
+
+	local onPlane, hit = pick()
+	local overUI = S.overUI
+	if onPlane then
+		updateGrid(onPlane)
+	end
+	local base = baseAt(onPlane, hit)
+	if S.mode == "build" and base and not overUI and S.piece then
+		ensureGhost()
+		local size = S.piece.size
+		S.ghost.CFrame = CFrame.new(snap(base.X, S.step), base.Y + size.Y / 2, snap(base.Z, S.step)) * CFrame.Angles(0, math.rad(S.yaw), 0)
+		S.ghost.Transparency = 0.6
+	elseif S.ghost then
+		S.ghost.Transparency = 1
+	end
+	S.hover = hit and objectOf(hit.Instance) or nil
+
+	-- Seleccion por barrido: el rectangulo sigue al mouse.
+	if S.marquee then
+		local now = UserInputService:GetMouseLocation()
+		local a, b = S.marquee.start, now
+		local x0, y0 = math.min(a.X, b.X), math.min(a.Y, b.Y)
+		S.ui.marquee.Position = UDim2.new(0, x0, 0, y0)
+		S.ui.marquee.Size = UDim2.new(0, math.abs(a.X - b.X), 0, math.abs(a.Y - b.Y))
+		S.ui.marquee.Visible = (a - b).Magnitude > 6
+	end
+end
+
+-- Cierra el barrido: selecciona lo que cae dentro del rectangulo (por el
+-- punto del pivote en pantalla). Un barrido diminuto es un clic en vacio.
+local function finishMarquee(add)
+	local m = S.marquee
+	S.marquee = nil
+	S.ui.marquee.Visible = false
+	if not m then
+		return
+	end
+	local a, b = m.start, UserInputService:GetMouseLocation()
+	if (a - b).Magnitude <= 6 then
+		if not add then
+			clearSelection()
+		end
+		return
+	end
+	local x0, x1 = math.min(a.X, b.X), math.max(a.X, b.X)
+	local y0, y1 = math.min(a.Y, b.Y), math.max(a.Y, b.Y)
+	if not add then
+		S.selected = {}
+	end
+	for _, obj in ipairs(S.scene:GetChildren()) do
+		local point, onScreen = camera:WorldToViewportPoint(pivotOf(obj).Position)
+		if onScreen and point.X >= x0 and point.X <= x1 and point.Y >= y0 and point.Y <= y1 then
+			S.selected[obj] = true
+		end
+	end
+	refreshHighlights()
+end
+
+----------------------------------------------------------------------
+-- Input
+----------------------------------------------------------------------
+
+local function isOverUI()
+	local pos = UserInputService:GetMouseLocation()
+	local objects = player.PlayerGui:GetGuiObjectsAtPosition(pos.X, pos.Y - 0)
+	for _, obj in ipairs(objects) do
+		if obj:IsDescendantOf(S.gui) and obj.Visible then
+			return true
+		end
+	end
+	return false
+end
+
+local function onInputBegan(input, processed)
+	if not S then return end
+	S.typing = UserInputService:GetFocusedTextBox() ~= nil
+	S.overUI = isOverUI()
+
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		S.orbiting = true
+		S.lastMouse = UserInputService:GetMouseLocation()
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton3 then
+		S.panning = true
+		S.lastMouse = UserInputService:GetMouseLocation()
+		return
+	end
+	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		if S.overUI or processed then
+			return
+		end
+		local onPlane, hit = pick()
+		local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
+		if S.mode == "build" then
+			if hit and shift then
+				selectObject(objectOf(hit.Instance), false)
+			else
+				local base = baseAt(onPlane, hit)
+				if base then
+					placePiece(base)
+				end
+			end
+		elseif S.mode == "edit" then
+			if hit then
+				local obj = objectOf(hit.Instance)
+				if shift and S.selected[obj] then
+					S.selected[obj] = nil
+					refreshHighlights()
+				else
+					selectObject(obj, shift)
+				end
+			else
+				-- En vacio empieza un barrido; al soltar se decide si fue
+				-- un clic (soltar la seleccion) o un rectangulo.
+				S.marquee = { start = UserInputService:GetMouseLocation(), add = shift }
+			end
+		elseif S.mode == "delete" then
+			if hit then
+				snapshot()
+				objectOf(hit.Instance):Destroy()
+				refreshHighlights()
+			end
+		end
+		return
+	end
+
+	if S.typing or processed then
+		return
+	end
+	local ctrl = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+	local key = input.KeyCode
+	if ctrl and key == Enum.KeyCode.Z then undo()
+	elseif ctrl and key == Enum.KeyCode.Y then redo()
+	elseif ctrl and key == Enum.KeyCode.C then copySelection()
+	elseif ctrl and key == Enum.KeyCode.V then paste()
+	elseif ctrl and key == Enum.KeyCode.S then save(S.status)
+	elseif key == Enum.KeyCode.Delete or key == Enum.KeyCode.Backspace then deleteSelection()
+	elseif key == Enum.KeyCode.Escape then clearSelection()
+	elseif key == Enum.KeyCode.Q then
+		if S.mode == "build" then S.yaw = (S.yaw + 90) % 360 else S.cam.yaw += math.rad(45) end
+	elseif key == Enum.KeyCode.E then
+		if S.mode == "build" then S.yaw = (S.yaw - 90) % 360 else S.cam.yaw -= math.rad(45) end
+	elseif key == Enum.KeyCode.R then rotateSelection("y", 90)
+	elseif key == Enum.KeyCode.T then rotateSelection("x", 90)
+	elseif key == Enum.KeyCode.F then
+		local list = selectedList()
+		if #list > 0 then focusOn(pivotOf(list[1]).Position) end
+	elseif key == Enum.KeyCode.Left then moveSelection(Vector3.new(-S.step, 0, 0))
+	elseif key == Enum.KeyCode.Right then moveSelection(Vector3.new(S.step, 0, 0))
+	elseif key == Enum.KeyCode.Up then moveSelection(Vector3.new(0, 0, -S.step))
+	elseif key == Enum.KeyCode.Down then moveSelection(Vector3.new(0, 0, S.step))
+	elseif key == Enum.KeyCode.PageUp then moveSelection(Vector3.new(0, S.step, 0))
+	elseif key == Enum.KeyCode.PageDown then moveSelection(Vector3.new(0, -S.step, 0))
+	elseif key == Enum.KeyCode.One then S.setMode("build")
+	elseif key == Enum.KeyCode.Two then S.setMode("edit")
+	elseif key == Enum.KeyCode.Three then S.setMode("delete")
+	elseif key == Enum.KeyCode.G then frameLevel()
+	elseif key == Enum.KeyCode.H then
+		-- Tab no sirve: Roblox lo reserva para su propia interfaz.
+		if S.ui.dockButton then
+			S.ui.dockButton.Text = S.dockHidden and "▼" or "▲"
+		end
+		S.dockHidden = not S.dockHidden
+		S.ui.dock.Visible = not S.dockHidden
+		S.ui.timeline.Position = S.dockHidden and UDim2.new(0.5, 0, 1, -MARGIN) or UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6))
+	elseif key == Enum.KeyCode.Space then setPlaying(not S.playing)
+	elseif key == Enum.KeyCode.Comma then jumpCorner(-1)
+	elseif key == Enum.KeyCode.Period then jumpCorner(1)
+	end
+end
+
+local function onInputChanged(input)
+	if not S then return end
+	if input.UserInputType == Enum.UserInputType.MouseMovement then
+		S.overUI = isOverUI()
+		if S.orbiting or S.panning then
+			local now = UserInputService:GetMouseLocation()
+			local delta = now - (S.lastMouse or now)
+			S.lastMouse = now
+			if S.orbiting then
+				S.cam.yaw -= delta.X * 0.006
+				S.cam.pitch = math.clamp(S.cam.pitch + delta.Y * 0.005, math.rad(8), math.rad(85))
+			else
+				local c = S.cam
+				local forward = Vector3.new(math.sin(c.yaw), 0, math.cos(c.yaw))
+				local right = Vector3.new(forward.Z, 0, -forward.X)
+				local k = c.distance * 0.0016
+				c.target += right * (-delta.X * k) + forward * (delta.Y * k)
+			end
+		end
+	elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+		S.cam.distance = math.clamp(S.cam.distance * (input.Position.Z > 0 and 0.85 or 1.18), 8, MAX_ZOOM)
+	end
+end
+
+local function onInputEnded(input)
+	if not S then return end
+	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+		S.orbiting = false
+	elseif input.UserInputType == Enum.UserInputType.MouseButton3 then
+		S.panning = false
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 and S.marquee then
+		finishMarquee(S.marquee.add)
+	end
+end
+
+Input.ensureGhost = ensureGhost
+Input.step = step
+Input.finishMarquee = finishMarquee
+Input.isOverUI = isOverUI
+Input.onInputBegan = onInputBegan
+Input.onInputChanged = onInputChanged
+Input.onInputEnded = onInputEnded
+
+return Input

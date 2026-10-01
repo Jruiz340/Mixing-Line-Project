@@ -1,0 +1,342 @@
+--[[
+	Actions
+	Lo que se le hace al escenario: colocar, borrar, mover, rotar, escalar,
+	pintar, animar, copiar y pegar; y guardar. Toda accion que cambia el
+	escenario hace antes su foto (History.snapshot).
+
+	Parte del editor (ver Editor/init.luau).
+]]
+
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local PathBuilder = require(Modules:WaitForChild("PathBuilder"))
+local LevelData = require(Modules:WaitForChild("LevelData"))
+local GameCamera = require(Modules:WaitForChild("GameCamera"))
+local Config = require(Modules:WaitForChild("Config"))
+
+local Common = require(script.Parent:WaitForChild("Common"))
+local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local Timeline = require(script.Parent:WaitForChild("Timeline"))
+local Selection = require(script.Parent:WaitForChild("Selection"))
+local History = require(script.Parent:WaitForChild("History"))
+local deepCopy = Common.deepCopy
+local snap = Common.snap
+local ANIM_ATTRS = Catalog.ANIM_ATTRS
+local themed = Catalog.themed
+local neutral = Timeline.neutral
+local partsOf = Selection.partsOf
+local pivotOf = Selection.pivotOf
+local refreshHighlights = Selection.refreshHighlights
+local selectObject = Selection.selectObject
+local selectedList = Selection.selectedList
+local setPivot = Selection.setPivot
+local serialize = History.serialize
+local snapshot = History.snapshot
+
+local Actions = {}
+
+-- El estado del editor abierto (nil si esta cerrado); lo pone init.
+local S = nil
+function Actions.bind(state)
+	S = state
+end
+
+----------------------------------------------------------------------
+-- Acciones
+----------------------------------------------------------------------
+
+-- Donde se apoya lo que se coloca: encima de la pieza que hay bajo el
+-- mouse (si su cara mira hacia arriba) o en la capa.
+local function baseAt(onPlane, hit)
+	if hit and hit.Normal.Y > 0.7 then
+		return Vector3.new(hit.Position.X, hit.Position.Y, hit.Position.Z)
+	end
+	return onPlane
+end
+
+local function placePiece(at)
+	local piece = S.piece
+	if not piece then
+		return
+	end
+	snapshot()
+	local x, z = snap(at.X, S.step), snap(at.Z, S.step)
+	local y = at.Y
+	local yaw = CFrame.Angles(0, math.rad(S.yaw), 0)
+	local placed
+
+	if piece.shape then
+		local size = piece.size
+		local part
+		if piece.shape == "Wedge" then
+			part = Instance.new("WedgePart")
+		else
+			part = Instance.new("Part")
+			part.Shape = Enum.PartType[piece.shape]
+		end
+		part.Name = piece.label
+		part.Anchored = true
+		part.CanCollide = false
+		part.TopSurface = Enum.SurfaceType.Smooth
+		part.BottomSurface = Enum.SurfaceType.Smooth
+		part.Size = size
+		local tilt = piece.tilt and PathBuilder.DIAMOND_TILT or CFrame.new()
+		part.CFrame = CFrame.new(x, y + size.Y / 2 + (piece.tilt and 0.4 or 0), z) * yaw * tilt
+		part.Color = S.color
+		part.Material = Enum.Material[piece.material or S.material]
+		if piece.floor then
+			part:SetAttribute("Floor", true)
+		end
+		if piece.solid then
+			part:SetAttribute("Solid", true)
+		end
+		if piece.key then
+			-- Una clave nace en el segundo del cursor con los valores que el
+			-- juego usa por defecto: cambiarla es ajustar a partir de ahi.
+			part.Transparency = 0.35
+			part.CanQuery = true
+			part:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
+			local theme = S.theme or themed(Config.defaultTheme)
+			if piece.key == "Trigger" then
+				-- Apunta al ultimo grupo usado; la animacion se elige en Editar.
+				part.Color = theme.trail or Config.colors.trail
+				part:SetAttribute("Target", S.group or 1)
+			elseif piece.key == "CameraKey" then
+				part:SetAttribute(piece.key, true)
+				part:SetAttribute("Blend", 1.5)
+				part.Color = theme.corner or Config.colors.corner
+				local offset, lookAhead, fov = GameCamera.base(LevelData.toLevel(S.data, S.id))
+				part:SetAttribute("Offset", offset)
+				part:SetAttribute("LookAhead", lookAhead)
+				part:SetAttribute("Fov", fov)
+			else
+				part:SetAttribute(piece.key, true)
+				part:SetAttribute("Blend", 1.5)
+				part.Color = theme.fog
+				part:SetAttribute("Fog", theme.fog)
+				part:SetAttribute("Ambient", theme.ambient)
+			end
+		end
+		part.Parent = S.scene
+		placed = part
+	elseif piece.build then
+		-- Un prop de varias partes: se construye en su sitio con el tema de
+		-- su mundo (o el del nivel) y una semilla propia, y se gira entero.
+		local model = Instance.new("Model")
+		model.Name = piece.label
+		local theme = (piece.world and themed(piece.world)) or S.theme or themed(Config.defaultTheme)
+		local seed = math.floor(x * 7 + z * 13 + S.layer * 3) + #S.scene:GetChildren()
+		piece.build(model, Vector3.new(x, y, z), Random.new(seed), theme)
+		model.WorldPivot = CFrame.new(x, y, z)
+		model:PivotTo(CFrame.new(x, y, z) * yaw)
+		model.Parent = S.scene
+		placed = model
+	elseif piece.prefab then
+		-- Por referencia (ver LevelData.clonePrefab): el pivote esta en la
+		-- base, asi que apoyarlo es ponerlo en la altura elegida.
+		local clone = LevelData.clonePrefab(piece.prefab.Name)
+		if clone then
+			clone:PivotTo(CFrame.new(x, y, z) * yaw)
+			clone.Parent = S.scene
+			placed = clone
+		end
+	end
+	if placed then
+		selectObject(placed, false)
+	end
+end
+
+local function deleteSelection()
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		obj:Destroy()
+	end
+	S.selected = {}
+	refreshHighlights()
+end
+
+local function moveSelection(delta)
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		setPivot(obj, pivotOf(obj) + delta)
+	end
+end
+
+local function rotateSelection(axis, degrees)
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	local rotation = axis == "y" and CFrame.Angles(0, math.rad(degrees), 0) or CFrame.Angles(math.rad(degrees), 0, 0)
+	for _, obj in ipairs(list) do
+		local pivot = pivotOf(obj)
+		setPivot(obj, CFrame.new(pivot.Position) * rotation * (pivot - pivot.Position))
+	end
+end
+
+local function scaleSelection(axis, delta)
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		if obj:IsA("BasePart") then
+			local s = obj.Size
+			local nx = axis == "x" and math.max(s.X + delta, 0.2) or s.X
+			local ny = axis == "y" and math.max(s.Y + delta, 0.2) or s.Y
+			local nz = axis == "z" and math.max(s.Z + delta, 0.2) or s.Z
+			-- Crece hacia arriba en Y (la base se queda en su sitio).
+			local lift = axis == "y" and (ny - s.Y) / 2 or 0
+			obj.Size = Vector3.new(nx, ny, nz)
+			obj.CFrame = obj.CFrame * CFrame.new(0, lift, 0)
+		end
+	end
+end
+
+local function paintSelection(color, material)
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		for _, part in ipairs(partsOf(obj)) do
+			if color then
+				part.Color = color
+			end
+			if material then
+				part.Material = Enum.Material[material]
+			end
+		end
+	end
+end
+
+----------------------------------------------------------------------
+-- Animar: los atributos de Stage sobre los objetos elegidos. Van en el
+-- objeto entero (la parte suelta o el Model), que es lo que Stage anima.
+----------------------------------------------------------------------
+
+local function setAnimation(animId)
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		if animId then
+			obj:SetAttribute("Anim", animId)
+			-- Sin instante propio, ocurre donde esta el cursor: pones el
+			-- cursor en el momento y eliges la animacion.
+			if obj:GetAttribute("At") == nil then
+				obj:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
+			end
+		else
+			for _, name in ipairs(ANIM_ATTRS) do
+				obj:SetAttribute(name, nil)
+			end
+		end
+	end
+	if S.onSelectionChanged then
+		S.onSelectionChanged()
+	end
+end
+
+local function setAnimAttr(name, value)
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		obj:SetAttribute(name, value)
+	end
+	if S.onSelectionChanged then
+		S.onSelectionChanged()
+	end
+end
+
+local function copySelection()
+	local list = selectedList()
+	if #list == 0 then
+		return
+	end
+	neutral()
+	local holder = Instance.new("Model")
+	for _, obj in ipairs(list) do
+		obj:Clone().Parent = holder
+	end
+	S.clipboard = LevelData.objectsFromModel(holder)
+	holder:Destroy()
+end
+
+local function paste()
+	if not S.clipboard or #S.clipboard == 0 then
+		return
+	end
+	snapshot()
+	local built = LevelData.buildModel({ objects = S.clipboard }, "Paste")
+	S.selected = {}
+	for _, obj in ipairs(built:GetChildren()) do
+		setPivot(obj, pivotOf(obj) + Vector3.new(S.step, 0, S.step))
+		obj.Parent = S.scene
+		S.selected[obj] = true
+	end
+	built:Destroy()
+	refreshHighlights()
+end
+
+----------------------------------------------------------------------
+-- Guardar y probar
+----------------------------------------------------------------------
+
+local function collectData()
+	local data = deepCopy(S.data)
+	data.objects = serialize()
+	data.meta.updated = os.time()
+	return data
+end
+
+local function save(status)
+	local data = collectData()
+	local ok, result = pcall(function()
+		return S.ctx.remotes.save:InvokeServer(S.id, data)
+	end)
+	if ok and typeof(result) == "table" and result.ok then
+		S.id = result.id
+		S.data = data
+		S.dirty = false
+		if status then
+			status("Guardado.", "success")
+		end
+		return true
+	end
+	if status then
+		status((ok and typeof(result) == "table" and result.error) or "No se pudo guardar.", "danger")
+	end
+	return false
+end
+
+Actions.baseAt = baseAt
+Actions.placePiece = placePiece
+Actions.deleteSelection = deleteSelection
+Actions.moveSelection = moveSelection
+Actions.rotateSelection = rotateSelection
+Actions.scaleSelection = scaleSelection
+Actions.paintSelection = paintSelection
+Actions.setAnimation = setAnimation
+Actions.setAnimAttr = setAnimAttr
+Actions.copySelection = copySelection
+Actions.paste = paste
+Actions.collectData = collectData
+Actions.save = save
+
+return Actions

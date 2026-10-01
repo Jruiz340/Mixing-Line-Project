@@ -1,0 +1,200 @@
+--[[
+	Timeline
+	La linea de tiempo: el cursor de la cancion, donde esta la linea en ese
+	segundo (Track), la pose del escenario en ese instante (Stage), la
+	camara del juego (GameCamera) y la niebla del taller.
+
+	Parte del editor (ver Editor/init.luau).
+]]
+
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local World = require(Modules:WaitForChild("World"))
+local Theme = require(Modules:WaitForChild("Theme"))
+local Stage = require(Modules:WaitForChild("Stage"))
+local Track = require(Modules:WaitForChild("Track"))
+local GameCamera = require(Modules:WaitForChild("GameCamera"))
+local Config = require(Modules:WaitForChild("Config"))
+
+local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local themed = Catalog.themed
+
+local Timeline = {}
+
+-- El estado del editor abierto (nil si esta cerrado); lo pone init.
+local S = nil
+function Timeline.bind(state)
+	S = state
+end
+
+----------------------------------------------------------------------
+-- Linea de tiempo: el cursor de la cancion, el marcador y la pose del
+-- escenario en ese instante
+----------------------------------------------------------------------
+
+-- Donde esta la cabeza de la linea (y hacia donde va) en el segundo t,
+-- siguiendo la ruta del nivel como la sigue el juego (Track).
+local function positionAt(t)
+	if not S.track then
+		return Vector3.zero, World.directionFor(1)
+	end
+	return Track.positionAt(S.track, t)
+end
+
+local function beatSeconds()
+	local bpm = tonumber(S.data.meta.bpm)
+	return bpm and bpm > 0 and 60 / bpm or nil
+end
+
+-- Devuelve el escenario a su pose base. Se llama antes de editar o de
+-- derivar datos de las instancias; el proximo frame vuelve a registrar.
+local function neutral()
+	if S.stage then
+		Stage.reset(S.stage)
+		S.stage = nil
+	end
+	S.stageDirty = true
+end
+
+-- Coloca el escenario y el marcador en S.time (cada frame).
+local function poseScene()
+	if S.stageDirty then
+		S.stageDirty = false
+		S.stage = Stage.attach(S.scene)
+	end
+	Stage.update(S.stage, S.time, beatSeconds())
+	local pos = positionAt(S.time)
+	S.marker.CFrame = CFrame.new(pos.X, S.surface + Config.lineHeight / 2, pos.Z)
+	-- Las claves de cielo se ven en el editor igual que en el juego; si se
+	-- quitan todas, el cielo vuelve al del tema.
+	local theme = S.theme or themed(Config.defaultTheme)
+	if #S.stage.skyKeys > 0 then
+		Stage.sky(S.stage, S.time, theme.fog, theme.ambient)
+		S.skyApplied = true
+	elseif S.skyApplied then
+		S.skyApplied = false
+		Theme.apply(theme)
+	end
+end
+
+--[[
+	La niebla del tema esta pensada para la camara del juego, que va pegada
+	a la linea: en el editor, que mira desde lejos, lo taparia todo. Con la
+	camara libre se aleja (taller) y con "Cam. juego" vuelve la del tema,
+	que es la que vera quien juegue.
+]]
+local function applyFog()
+	local Lighting = game:GetService("Lighting")
+	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
+	if S.gameCam then
+		-- Tal cual la deja el tema (Theme.apply pone niebla, luz y cielo).
+		Theme.apply(S.theme or themed(Config.defaultTheme))
+	else
+		Lighting.FogStart = 600
+		Lighting.FogEnd = 6000
+		if atmosphere then
+			atmosphere.Density = 0.08
+			atmosphere.Haze = 0
+		end
+	end
+end
+
+-- Donde estaria la cabeza de la linea en t, como la pone el juego.
+local function headAt(t)
+	return Track.head((positionAt(t)))
+end
+
+-- La camara del juego en S.time: la misma de LineClient (GameCamera), con
+-- las claves de camara del escenario.
+local function gameCameraCFrame()
+	return GameCamera.at(S.level, S.stage, S.time, headAt(S.time))
+end
+
+local function setTime(t, fromSlider)
+	S.time = math.clamp(t, 0, math.max(S.duration or 0, 0.01))
+	if S.sound and S.playing then
+		S.sound.TimePosition = S.time
+		S.playStart, S.playClock = S.time, os.clock()
+	end
+	if S.onTimeChanged then
+		S.onTimeChanged(fromSlider)
+	end
+end
+
+local function setPlaying(on)
+	if on == (S.playing == true) then
+		return
+	end
+	if on and S.time >= (S.duration or 0) - 0.05 then
+		setTime(0)
+	end
+	S.playing = on
+	S.playStart, S.playClock = S.time, os.clock()
+	if S.sound then
+		if on then
+			S.sound.TimePosition = S.time
+			S.sound:Play()
+		else
+			S.sound:Pause()
+		end
+	end
+	if S.onTimeChanged then
+		S.onTimeChanged()
+	end
+end
+
+-- El giro anterior (-1) o siguiente (+1) respecto al cursor.
+local function jumpCorner(direction)
+	local times = S.times or {}
+	local target = direction > 0 and (S.duration or 0) or 0
+	if direction > 0 then
+		for _, t in ipairs(times) do
+			if t > S.time + 0.01 then
+				target = t
+				break
+			end
+		end
+	else
+		for _, t in ipairs(times) do
+			if t < S.time - 0.01 then
+				target = t
+			end
+		end
+	end
+	setTime(target)
+end
+
+-- Avanza el reloj mientras suena: la cancion manda, el reloj local cubre
+-- los frames en que el sonido aun no reporta posicion (o no hay audio).
+local function tickClock()
+	if not S.playing then
+		return
+	end
+	local t = S.playStart + (os.clock() - S.playClock)
+	local sound = S.sound
+	if sound and sound.IsPlaying and sound.TimePosition > 0 then
+		t = sound.TimePosition
+	end
+	if t >= (S.duration or 0) then
+		S.time = S.duration or 0
+		setPlaying(false)
+		return
+	end
+	S.time = t
+	if S.onTimeChanged then
+		S.onTimeChanged()
+	end
+end
+
+Timeline.positionAt = positionAt
+Timeline.beatSeconds = beatSeconds
+Timeline.neutral = neutral
+Timeline.poseScene = poseScene
+Timeline.applyFog = applyFog
+Timeline.headAt = headAt
+Timeline.gameCameraCFrame = gameCameraCFrame
+Timeline.setTime = setTime
+Timeline.setPlaying = setPlaying
+Timeline.jumpCorner = jumpCorner
+Timeline.tickClock = tickClock
+
+return Timeline

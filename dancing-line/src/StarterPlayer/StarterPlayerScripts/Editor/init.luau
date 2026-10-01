@@ -1,0 +1,251 @@
+--[[
+	Editor
+	El editor de niveles dentro del juego (Bloque 2, E2): la version 3D del
+	editor de Geometry Dash, adaptada a la linea. Camara libre, rejilla y
+	capas de altura, catalogo de piezas basicas, colocar, seleccionar, mover,
+	rotar, escalar, propiedades, borrar, deshacer/rehacer, copiar/pegar,
+	guardar y probar.
+
+	Como funciona por dentro: el nivel (LevelData) se construye como un Model
+	en el Workspace y TODO se edita sobre las instancias; los datos se
+	vuelven a derivar de las instancias al guardar (LevelData.objectsFromModel)
+	y en cada punto de deshacer (una foto de los datos). Asi no hay que
+	mantener sincronizados datos e instancias a mano, y los atributos de
+	Stage (animaciones, solido, suelo...) viajan solos.
+
+	La linea de tiempo (E4): abajo hay un cursor de tiempo con la cancion.
+	Un marcador ensena donde esta la linea en ese segundo y el escenario se
+	coloca como se veria entonces (Stage.update sobre las mismas
+	instancias). Antes de cualquier edicion o foto, todo vuelve a su pose
+	neutra (Stage.reset) y despues se vuelve a registrar: asi lo que se
+	edita y lo que se guarda es siempre la pose base, nunca la animada.
+
+	Se abre con Editor.start(ctx) y se cierra con Editor.stop(). Mientras
+	esta abierto, el juego (LineClient) esta en estado "editing" y no toca
+	nada: el editor tiene su propia camara, su propio input y su interfaz.
+
+	Las partes (una por responsabilidad; cada una solo usa las de arriba):
+	  Common      medidas de la interfaz, aviso de errores, utilidades
+	  Catalog     piezas, materiales, animaciones con su nombre
+	  Scene       ruta, escenario, rejilla y marcador
+	  Timeline    cursor de la cancion, pose del escenario, camara del juego
+	  FreeCamera  camara libre y raycast del mouse
+	  Selection   objetos, pivotes y seleccion
+	  History     deshacer / rehacer
+	  Actions     colocar, transformar, pintar, animar, copiar, guardar
+	  Interface   la interfaz (buildUI)
+	  Input       el frame, el teclado y el raton
+	  init        (este archivo) abrir y cerrar
+
+	El estado del editor abierto es una sola tabla, S. Al abrir, init se la
+	da a cada parte (bind) y al cerrar se la quita; asi todas ven el mismo
+	estado sin pasarlo de mano en mano.
+
+	Controles:
+	  Clic izquierdo      colocar (Construir) / seleccionar (Editar) / borrar (Borrar)
+	  Shift + clic        sumar a la seleccion
+	  Clic derecho + mover  orbitar la camara
+	  Rueda               acercar / alejar
+	  W A S D             desplazar la camara      Q / E  girar 45 grados
+	  I / O               subir / bajar la camara  Shift  mas rapido
+	  Flechas             mover la seleccion un paso     Re Pag / Av Pag  subir / bajar
+	  R                   rotar 90 grados               T  volcar 90 grados
+	  Supr                borrar la seleccion           F  centrar en la seleccion
+	  Ctrl+Z / Ctrl+Y     deshacer / rehacer            Ctrl+C / Ctrl+V  copiar / pegar
+	  Ctrl+S              guardar                       Esc  soltar la seleccion
+	  Espacio             reproducir / pausar la cancion desde el cursor
+	  , / .               cursor al giro anterior / siguiente
+	  G                   ver el nivel entero          H    plegar el dock
+]]
+
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local Config = require(Modules:WaitForChild("Config"))
+local camera = workspace.CurrentCamera
+
+-- Las partes del editor, en el orden en que se apoyan unas en otras.
+local Common = require(script:WaitForChild("Common"))
+local Catalog = require(script:WaitForChild("Catalog"))
+local Scene = require(script:WaitForChild("Scene"))
+local Timeline = require(script:WaitForChild("Timeline"))
+local FreeCamera = require(script:WaitForChild("FreeCamera"))
+local Selection = require(script:WaitForChild("Selection"))
+local History = require(script:WaitForChild("History"))
+local Actions = require(script:WaitForChild("Actions"))
+local Interface = require(script:WaitForChild("Interface"))
+local Input = require(script:WaitForChild("Input"))
+
+local deepCopy = Common.deepCopy
+local guard = Common.guard
+local findItem = Catalog.findItem
+local buildGrid = Scene.buildGrid
+local buildRoute = Scene.buildRoute
+local rebuildScene = Scene.rebuildScene
+local applyFog = Timeline.applyFog
+local setTime = Timeline.setTime
+local frameLevel = FreeCamera.frameLevel
+local collectData = Actions.collectData
+local save = Actions.save
+local buildUI = Interface.buildUI
+local onInputBegan = Input.onInputBegan
+local onInputChanged = Input.onInputChanged
+local onInputEnded = Input.onInputEnded
+local step = Input.step
+
+local Editor = {}
+
+local S = nil
+
+-- Cada parte del editor ve el mismo estado: se lo damos al abrir y se
+-- lo quitamos al cerrar.
+local function bindAll(state)
+	Common.bind(state)
+	Scene.bind(state)
+	Timeline.bind(state)
+	FreeCamera.bind(state)
+	Selection.bind(state)
+	History.bind(state)
+	Actions.bind(state)
+	Interface.bind(state)
+	Input.bind(state)
+end
+
+----------------------------------------------------------------------
+-- Abrir y cerrar
+----------------------------------------------------------------------
+
+--[[
+	ctx: { id, data, remotes = { save }, onExit(), onPlay(id, data),
+	       view = lo que devolvio Editor.view() al cerrar, para volver al
+	       mismo sitio (camara, capa, rejilla, pieza, modo) despues de probar }
+]]
+function Editor.start(ctx)
+	if S then
+		Editor.stop()
+	end
+	local view = ctx.view or {}
+	S = {
+		ctx = ctx,
+		id = ctx.id,
+		data = deepCopy(ctx.data),
+		mode = view.mode or "build",
+		step = view.step or 2,
+		layer = view.layer or 0,
+		yaw = view.yaw or 0,
+		color = view.color or Color3.fromRGB(242, 244, 248),
+		material = view.material or "SmoothPlastic",
+		piece = nil,
+		selected = {},
+		boxes = {},
+		undo = {},
+		redo = {},
+		clipboard = view.clipboard,
+		dirty = false,
+		showScenery = view.showScenery ~= false,
+		cam = view.cam and deepCopy(view.cam) or { target = Vector3.new(20, 0, 20), yaw = math.rad(225), pitch = math.rad(40), distance = 70 },
+		connections = {},
+		time = view.time or 0,
+		playing = false,
+		stageDirty = true,
+	}
+	bindAll(S)
+	if view.pieceId then
+		S.piece = findItem(view.pieceId)
+	end
+	S.category = view.category
+	camera.CameraType = Enum.CameraType.Scriptable
+	camera.FieldOfView = 60
+
+	-- La cancion del nivel, para la linea de tiempo (si el nivel tiene).
+	local audioId = S.data.meta.audioId
+	if typeof(audioId) == "string" and audioId ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = "EditorMusic"
+		sound.SoundId = audioId
+		sound.Volume = Config.musicVolume
+		sound.Parent = workspace
+		S.sound = sound
+	end
+
+	buildRoute()
+	rebuildScene()
+	buildGrid()
+	buildUI()
+	setTime(S.time)
+	applyFog()
+	-- Sin vista guardada, se abre viendo el nivel entero: nadie quiere
+	-- empezar mirando un descampado.
+	if not view.cam then
+		frameLevel()
+	end
+
+	-- Todo lo que corre por evento va envuelto: un fallo en un frame no
+	-- puede dejar la herramienta muerta sin decir nada.
+	table.insert(S.connections, RunService.RenderStepped:Connect(guard("el dibujado", step)))
+	table.insert(S.connections, UserInputService.InputBegan:Connect(guard("una acción", onInputBegan)))
+	table.insert(S.connections, UserInputService.InputChanged:Connect(guard("el ratón", onInputChanged)))
+	table.insert(S.connections, UserInputService.InputEnded:Connect(guard("soltar el ratón", onInputEnded)))
+
+	-- Autoguardado cada dos minutos si hay cambios.
+	table.insert(S.connections, task.spawn(function()
+		while S do
+			task.wait(120)
+			if S and S.dirty then
+				save(S.status)
+			end
+		end
+	end))
+end
+
+function Editor.stop()
+	if not S then
+		return
+	end
+	for _, c in ipairs(S.connections) do
+		if typeof(c) == "RBXScriptConnection" then
+			c:Disconnect()
+		elseif typeof(c) == "thread" then
+			pcall(task.cancel, c)
+		end
+	end
+	if S.sound then S.sound:Destroy() end
+	if S.route then S.route:Destroy() end
+	if S.scene then S.scene:Destroy() end
+	if S.grid then S.grid:Destroy() end
+	if S.gui then S.gui:Destroy() end
+	S = nil
+	bindAll(nil)
+end
+
+function Editor.isOpen()
+	return S ~= nil
+end
+
+-- Donde estabas: para reabrir el editor en el mismo sitio tras probar.
+function Editor.view()
+	if not S then
+		return nil
+	end
+	return {
+		cam = deepCopy(S.cam),
+		mode = S.mode,
+		step = S.step,
+		layer = S.layer,
+		yaw = S.yaw,
+		color = S.color,
+		material = S.material,
+		pieceId = S.piece and S.piece.id or nil,
+		category = S.category,
+		showScenery = S.showScenery,
+		clipboard = S.clipboard,
+		time = S.time,
+	}
+end
+
+-- Que datos tiene ahora mismo (para probar sin cerrar).
+function Editor.currentData()
+	return S and collectData() or nil
+end
+
+return Editor
