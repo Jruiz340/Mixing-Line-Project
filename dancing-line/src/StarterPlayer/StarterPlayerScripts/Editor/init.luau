@@ -101,6 +101,9 @@ local step = Input.step
 
 local Editor = {}
 
+-- Lo copiado sobrevive a cerrar el editor: se puede pegar en otro nivel.
+local lastClipboard = nil
+
 local S = nil
 
 -- Cada parte del editor ve el mismo estado: se lo damos al abrir y se
@@ -149,7 +152,7 @@ function Editor.start(ctx)
 		boxes = {},
 		undo = {},
 		redo = {},
-		clipboard = view.clipboard,
+		clipboard = view.clipboard or lastClipboard,
 		-- Al volver de probar sin poder guardar, siguen habiendo cambios.
 		dirty = view.dirty == true,
 		showScenery = view.showScenery ~= false,
@@ -228,6 +231,7 @@ function Editor.stop()
 	if S.scene then S.scene:Destroy() end
 	if S.grid then S.grid:Destroy() end
 	if S.gui then S.gui:Destroy() end
+	lastClipboard = S.clipboard
 	S = nil
 	bindAll(nil)
 end

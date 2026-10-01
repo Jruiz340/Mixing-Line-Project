@@ -858,7 +858,7 @@ local function buildUI()
 	-- Organizar: repetir, alinear, repartir, reflejar y elegir (Arrange).
 	-- Todo se deshace con Ctrl+Z, como cualquier otra accion.
 	local po = page("arrange")
-	local repeatCol = column(po, 1, 210, "Repetir la selección")
+	local repeatCol = column(po, 1, 200, "Repetir la selección")
 	local countRow = box(repeatCol, 1, UDim2.new(1, 0, 0, 26), true, 4)
 	UI.text(countRow, { text = "Copias", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 46, 1, 0), align = "Left" })
 	ui.copiesBox = UI.textBox(countRow, { name = "Copies", text = "3", width = UDim2.new(0, 40, 1, 0), size = 12, radius = 8, placeholder = "3" })
@@ -898,7 +898,7 @@ local function buildUI()
 	end
 	UI.text(repeatCol, { text = "Cada copia queda pegada a la anterior (más el hueco). La rejilla usa Copias × Copias.", size = 10, tone = "inkDim", order = 3, height = 28, wrap = true, align = "Left" })
 
-	local alignCol = column(po, 2, 200, "Alinear")
+	local alignCol = column(po, 2, 180, "Alinear")
 	local alignGrid = grid(alignCol, 1, 3, 3, 26)
 	for i, a in ipairs({
 		{ "X ←", "x", "min" }, { "X ·", "x", "center" }, { "X →", "x", "max" },
@@ -912,7 +912,7 @@ local function buildUI()
 		end, "soft")
 	end
 
-	local shapeCol = column(po, 3, 180, "Repartir y reflejar")
+	local shapeCol = column(po, 3, 170, "Repartir y reflejar")
 	local shapeGrid = grid(shapeCol, 1, 2, 2, 26)
 	tile(shapeGrid, "Repartir X", 1, function() if needs(3, "Repartir") then Arrange.distribute("x") end end, "soft")
 	tile(shapeGrid, "Repartir Z", 2, function() if needs(3, "Repartir") then Arrange.distribute("z") end end, "soft")
@@ -920,20 +920,40 @@ local function buildUI()
 	tile(shapeGrid, "Espejo Z", 4, function() if needs(1, "Reflejar") then Arrange.mirror("z") end end, "soft")
 	UI.text(shapeCol, { text = "Repartir deja huecos iguales; los extremos no se mueven.", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
 
-	local pickCol = column(po, 4, 180, "Elegir")
-	local pickGrid = grid(pickCol, 1, 2, 2, 26)
+	local pickCol = column(po, 4, 150, "Elegir")
+	local pickGrid = grid(pickCol, 1, 1, 3, 26)
 	tile(pickGrid, "Todo", 1, function() Arrange.selectAll() end, "soft")
 	tile(pickGrid, "Invertir", 2, function() Arrange.invert() end, "soft")
-	tile(pickGrid, "Iguales", 3, function()
+	tile(pickGrid, "Iguales (mismo nombre)", 3, function()
 		if needs(1, "Elegir iguales") then Arrange.selectSimilar() end
 	end, "soft")
-	tile(pickGrid, "A la línea", 4, function()
-		if needs(1, "Llevar a la línea") then
-			Arrange.toLine()
-			status(string.format("A la línea en el segundo %.2f.", S.time), "success")
-		end
-	end, "soft")
-	UI.text(pickCol, { text = "Iguales: lo que se llama igual. A la línea: donde pasa en el segundo del cursor.", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
+
+	-- La ruta: llevar la seleccion a la linea (encima o al lado) en el
+	-- segundo del cursor, o vestir el camino entero con ella.
+	local routeCol = column(po, 5, 200, "Con la ruta (en el cursor)")
+	local routeGrid = grid(routeCol, 1, 3, 1, 26)
+	for i, r in ipairs({ { "← lado", -1 }, { "Encima", false }, { "lado →", 1 } }) do
+		tile(routeGrid, r[1], i, function()
+			if needs(1, "Llevar a la línea") then
+				Arrange.toLine(r[2] or nil, gap())
+				status(string.format("A la línea en el segundo %.2f.", S.time), "success")
+			end
+		end, "soft")
+	end
+	local spacingRow = box(routeCol, 2, UDim2.new(1, 0, 0, 24), true, 4)
+	UI.text(spacingRow, { text = "Vestir cada", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 70, 1, 0), align = "Left" })
+	ui.spacingBox = UI.textBox(spacingRow, { name = "Spacing", text = "12", width = UDim2.new(0, 44, 1, 0), size = 12, radius = 8, placeholder = "12" })
+	ui.spacingBox.LayoutOrder = 2
+	UI.text(spacingRow, { text = "studs", size = 11, tone = "inkDim", order = 3, width = UDim2.new(0, 40, 1, 0), align = "Left" })
+	local dressGrid = grid(routeCol, 3, 3, 1, 26)
+	for i, d in ipairs({ { "Vestir ←", -1 }, { "Ambos", 0 }, { "Vestir →", 1 } }) do
+		tile(dressGrid, d[1], i, function()
+			if not needs(1, "Vestir la ruta") then return end
+			local spacing = math.max(parseNumber(ui.spacingBox.Text) or 12, 2)
+			local n = Arrange.dressRoute(spacing, d[2], gap())
+			status(n > 0 and string.format("%d copias a lo largo de la ruta (Ctrl+Z las quita).", n) or "No cupo ninguna copia.", n > 0 and "success" or "inkSoft")
+		end, "soft")
+	end
 
 	local editTabs = {
 		{ "transform", "Transformar", 96 }, { "arrange", "Organizar", 88 }, { "anim", "Animar", 72 },

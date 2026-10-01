@@ -474,6 +474,16 @@ Plan original:
 - Aviso de giros demasiado juntos para la ventana de tiempo.
 
 #### E2 — Construir rápido
+
+**Hecho (01/10/2026)**: en Organizar, columna **Con la ruta**: "← lado /
+Encima / lado →" lleva la selección a la línea en el segundo del cursor,
+encima o justo al lado del camino (más el hueco); y **Vestir la ruta**
+("Vestir ←", "Ambos", "Vestir →", cada N studs): la selección es una
+plantilla (pensada para un tramo en +X) que se repite por todo el camino,
+girando con cada tramo y sin ponerse donde pisaría el camino (esquinas).
+Lo copiado sobrevive a cerrar el editor (se pega en otro nivel). Con
+pruebas (`EditorArrange.spec`).
+
 - Catálogo con **iconos** (vista en miniatura de cada pieza con
   `ViewportFrame`), búsqueda, favoritos y recientes.
 - **Capas del editor**: ocultar, aislar y bloquear (no se guardan en el

@@ -262,6 +262,57 @@ return function(t)
 		t.near(at(S.scene:FindFirstChild("A")), Vector3.new(10, 4, 5), 1e-4, "la altura no cambia")
 	end)
 
+	t.test("al lado de la linea: justo fuera del camino, a la derecha o a la izquierda", function()
+		local S = newState()
+		S.track = Track.of({ 1, 2 }, 10)
+		S.time = 0.5
+		local a = block(S, "A", Vector3.new(-30, 4, 7), Vector3.new(2, 2, 2))
+		choose(S, { a })
+		t.ok(Arrange.toLine(1, 0))
+		-- En 0.5 s la linea va por (5, 0, 0) hacia +X: su derecha es +Z.
+		-- Medio camino (3) + media pieza (1) = 4.
+		t.near(at(S.scene:FindFirstChild("A")), Vector3.new(5, 4, 4))
+		Arrange.toLine(-1, 1)
+		t.near(at(S.scene:FindFirstChild("A")), Vector3.new(5, 4, -5), 1e-4, "a la izquierda y con un stud de hueco")
+	end)
+
+	t.test("vestir la ruta: copias a lo largo del camino sin pisarlo", function()
+		local S = newState()
+		-- Un tramo de 40 studs en +X, otro de 40 en +Z y la cola.
+		S.track = Track.of({ 4, 8 }, 10)
+		local a = block(S, "Farol", Vector3.new(0, 3, 0), Vector3.new(2, 6, 2))
+		choose(S, { a })
+		local n = Arrange.dressRoute(10, 0, 0)
+		t.ok(n > 8, "deberian ser varias, salieron " .. n)
+		local World = require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("World"))
+		local route = table.clone(S.track.corners)
+		route[3] = S.track.corners[2] + Vector3.new(20, 0, 0)
+		for _, obj in ipairs(S.scene:GetChildren()) do
+			if obj ~= a and obj.Name == "Farol" then
+				local p = at(obj)
+				t.ok(World.distanceToRoute(route, p.X, p.Z) >= 3 + 1 - 0.01, "una copia pisa el camino en " .. tostring(p))
+				t.near(p.Y, 3, 1e-4, "a la altura de la plantilla")
+			end
+		end
+		History.undo()
+		t.eq(count(S), 1, "se deshace de una vez")
+	end)
+
+	t.test("vestir la ruta: un solo lado y solo un tramo de tiempo", function()
+		local S = newState()
+		S.track = Track.of({ 4, 8 }, 10)
+		local a = block(S, "Farol", Vector3.new(0, 3, 0), Vector3.new(2, 6, 2))
+		choose(S, { a })
+		local n = Arrange.dressRoute(10, 1, 0, 0, 3)
+		-- De 0 a 3 s cada 1 s: 4 puntos, todos en el primer tramo (+X), a la derecha (+Z).
+		t.eq(n, 4)
+		for _, obj in ipairs(S.scene:GetChildren()) do
+			if obj ~= a then
+				t.near(at(obj).Z, 4, 1e-4)
+			end
+		end
+	end)
+
 	t.test("sin seleccion no hace nada (ni deja un paso de historial)", function()
 		local S = newState()
 		block(S, "A", Vector3.new(0, 1, 0))
