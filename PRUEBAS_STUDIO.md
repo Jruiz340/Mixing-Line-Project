@@ -1,0 +1,90 @@
+# Lista de pruebas en Studio
+
+Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
+automáticas pasan (177), pero hay que verlo con los ojos. Ve marcando
+[x] y anota lo que falle, con captura si puedes; luego se lo pasas a
+Claude.
+
+**Antes de empezar:** en la carpeta `dancing-line` ejecuta `rojo serve`,
+abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
+`[Pruebas] 177/177 bien`. En "Game Settings → Security" activa "Enable
+Studio Access to API Services" (sin eso no se guarda nada).
+
+## 1. Entrada
+- [ ] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
+      camino, recoge diamantes, llega a la corona y cae. Nada cortado.
+- [ ] El porcentaje sube y los 4 pasos (Mundo, Música, Escenario,
+      Jugadores) se van marcando con ✓.
+- [ ] Los consejos de abajo cambian solos.
+- [ ] Se ve bien en vista de teléfono (Studio: Test → Device).
+
+## 2. La plaza
+- [ ] Apareces al sur del tocadiscos, mirando al pedestal "Empieza aquí".
+- [ ] El disco gira (el brillo de la etiqueta) y las baldosas de colores
+      laten.
+- [ ] La línea viva da la vuelta a la plaza, recoge diamantes y vuelve a
+      empezar.
+- [ ] Las 4 salas de mundo: arco, letrero, pedestales ("Pronto" porque
+      aún no hay niveles), tablero de récords.
+- [ ] Tienda, Pista de baile (baldosas que cambian de color), Salón de la
+      fama, Desafío diario y Taller: se puede llegar caminando a todas.
+- [ ] Nada flota raro, nada parpadea, no hay huecos para caerse en las
+      pasarelas. Si te caes, reapareces en la plaza.
+- [ ] Botones de abajo: Jugar, Tienda, Logros, Comunidad, Récords, Perfil.
+
+## 3. Lo diario
+- [ ] Pisar delante del cofre (junto al tocadiscos): sale "🎁 Cofre
+      diario · racha de 1 día" y suben las notas.
+- [ ] Pisarlo otra vez: "Ya abriste el cofre hoy".
+- [ ] Entrar al arco de la sala Desafío: panel con el nivel, la regla y el
+      premio. "Jugar" abre ese nivel. Cumplir la regla: sale "⭐ Desafío
+      diario" con el premio, y el panel dice "Cumplido hoy".
+
+## 4. Tutorial (el único nivel)
+- [ ] Pisar el círculo "Empieza aquí" lo abre.
+- [ ] Tema de sala de práctica (suelo claro, cubos de colores, pizarras).
+- [ ] Los textos salen en el momento justo y no se pisan.
+- [ ] Hay 3 coronas y 2 cajas con corazón en el camino.
+- [ ] Morir después de una caja: sale **Continuar**. Al continuar empiezas
+      con 0 diamantes y 0 coronas; si llegas al final cuenta como
+      completado.
+- [ ] Al completarlo: logros "Primer paso" y "¡Lo lograste!" (pastilla
+      dorada) y "+N notas" en los resultados.
+
+## 5. Líneas, tienda y logros
+- [ ] Botón **Línea** junto a JUGAR: eliges y ves la línea correr en la
+      vista previa.
+- [ ] Tienda: pestañas Líneas / Estelas / Cabezas / Especiales; comprar
+      con notas; "Ponérmela".
+- [ ] Jugar con una línea de patrón (Caramelo), una estela (Fuego, con
+      luz) y una cabeza (Diamante girando sobre la punta).
+- [ ] Botón **Logros**: la lista con barras de progreso; los cumplidos con ✓.
+
+## 6. Modo oscuro
+- [ ] Perfil → Modo oscuro: los menús se oscurecen y la plaza pasa a ser
+      de noche. Al volver a entrar al juego, la carga también sale oscura.
+
+## 7. Editor (lo más importante)
+- [ ] Botón **Guía**: los 30 pasos marcan bien cada botón (el borde que
+      late cae justo encima) y la tarjeta no tapa lo que explica.
+- [ ] Pasar el ratón por los botones: sale la descripción con el atajo.
+- [ ] Cámara: WASD, rueda acerca **hacia el ratón**, F encuadra, doble
+      clic encuadra una pieza, Ctrl+S guarda **sin** mover la cámara.
+- [ ] **P** (probar aquí): juegas sin salir del editor; al morir vuelves
+      justo antes, con tu línea dibujada y una bola roja.
+- [ ] Resaltado bajo el ratón en Editar (blanco) y Borrar (rojo).
+- [ ] **V**: el recuadro dorado de lo que ve el jugador; se mueve con el
+      cursor de la línea de tiempo.
+- [ ] Ritmo: poner la canción (número del audio), **Detectar golpes**
+      (marcas verdes) y "Golpes → giros". Arrastrar una marca de giro.
+- [ ] Marcador **Texto**: sale arriba al mover la línea de tiempo y en el
+      juego.
+- [ ] Ctrl+Shift+C / V: copiar y pegar estado. Ctrl+Shift+1 guarda la
+      cámara, Ctrl+1 vuelve.
+- [ ] Velocidad 0.5x al probar.
+- [ ] En pantalla de teléfono: la interfaz cabe y los botones se pueden
+      tocar.
+
+## 8. Si algo falla
+Copia el error de Output (en rojo) y dile a Claude qué estabas haciendo.
+Los archivos de cada parte están listados en `CLAUDE.md`.

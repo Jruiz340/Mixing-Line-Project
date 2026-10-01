@@ -57,7 +57,9 @@
           "EditorRestore": { "$className": "RemoteFunction" },
           "BuySkin": { "$className": "RemoteFunction" },
           "EquipSkin": { "$className": "RemoteEvent" },
-          "AchievementUnlocked": { "$className": "RemoteEvent" }
+          "AchievementUnlocked": { "$className": "RemoteEvent" },
+          "ClaimChest": { "$className": "RemoteFunction" },
+          "GetDaily": { "$className": "RemoteFunction" }
         }
       }
     },

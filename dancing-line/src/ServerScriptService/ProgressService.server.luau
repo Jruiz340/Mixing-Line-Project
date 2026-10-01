@@ -17,6 +17,7 @@ local World = require(Modules:WaitForChild("World"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local Skins = require(Modules:WaitForChild("Skins"))
 local Achievements = require(Modules:WaitForChild("Achievements"))
+local Daily = require(Modules:WaitForChild("Daily"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
 
 local CommunityLevels = require(script.Parent:WaitForChild("CommunityLevels"))
@@ -30,6 +31,8 @@ local setSettings = Remotes:WaitForChild("SetSettings")
 local buySkin = Remotes:WaitForChild("BuySkin")
 local equipSkin = Remotes:WaitForChild("EquipSkin")
 local achievementUnlocked = Remotes:WaitForChild("AchievementUnlocked")
+local claimChest = Remotes:WaitForChild("ClaimChest")
+local getDaily = Remotes:WaitForChild("GetDaily")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -224,6 +227,43 @@ local function statsOf(player)
 	local data = cache[player.UserId]
 	data._stats = Achievements.counters(data._stats)
 	return data._stats, data
+end
+
+--[[
+	Lo diario (ver Daily): el cofre con racha y el desafio del dia. El
+	desafio es el mismo para todos ese dia; se calcula una vez por dia y
+	servidor (contar las coronas de un nivel arma su mundo).
+]]
+local function dailyOf(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._daily = Daily.record(data._daily)
+	return data._daily
+end
+
+local challengeCache: { day: number?, value: any } = {}
+local function challengeToday()
+	local today = Daily.day()
+	if challengeCache.day ~= today then
+		local levels = {}
+		for _, id in ipairs(Chart.listLevels()) do
+			table.insert(levels, id)
+		end
+		for _, id in ipairs(Chart.listRegistered()) do
+			if Chart.getLevel(id).official then
+				table.insert(levels, id)
+			end
+		end
+		challengeCache = { day = today, value = Daily.challenge(today, levels, function(id)
+			local ok, crowns = pcall(function()
+				local level = Chart.getLevel(id)
+				local times = Chart.build(level)
+				return #World.of(level, times, Chart.speed(level), id).crowns
+			end)
+			return ok and crowns or 0
+		end) }
+	end
+	return challengeCache.value
 end
 
 local function checkAchievements(player)
@@ -438,6 +478,20 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		stats.deaths += 1
 	end
 
+	-- El desafio del dia: una vez por dia, completando con lo que pide.
+	local challenge = challengeToday()
+	if challenge and challenge.levelId == levelId and Daily.passes(challenge.rule, finished, from ~= nil, diamonds, crowns) then
+		local record = dailyOf(player)
+		local today = Daily.day()
+		if record.challenge ~= today then
+			record.challenge = today
+			local wallet = walletOf(player)
+			wallet.notas += challenge.reward
+			player:SetAttribute("Notas", wallet.notas)
+			achievementUnlocked:FireClient(player, { id = "daily", daily = true, name = "Desafío diario", reward = challenge.reward })
+		end
+	end
+
 	-- Notas por la corrida (ya aceptada), tambien al continuar.
 	local earned = Skins.reward(finished, fraction, diamonds, crowns)
 	stats.notasEarned += earned
@@ -513,6 +567,44 @@ equipSkin.OnServerEvent:Connect(function(player, id)
 		syncWallet(player)
 	end
 end)
+
+-- Abrir el cofre diario.
+claimChest.OnServerInvoke = function(player)
+	local record = dailyOf(player)
+	local after, notas = Daily.claim(record, Daily.day())
+	if not after then
+		return { ok = false, streak = record.streak }
+	end
+	local data = cache[player.UserId]
+	data._daily = after
+	local wallet = walletOf(player)
+	wallet.notas += notas
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, reward = notas, streak = after.streak }
+end
+
+-- Lo de hoy, para la plaza: el desafio y como esta el cofre.
+getDaily.OnServerInvoke = function(player)
+	local record = dailyOf(player)
+	local today = Daily.day()
+	local challenge = challengeToday()
+	local nextStreak = (record.last == today - 1) and record.streak + 1 or 1
+	local out = {
+		chestReady = record.last ~= today,
+		streak = record.last >= today - 1 and record.streak or 0,
+		chestReward = Daily.chestReward(record.last == today and record.streak + 1 or nextStreak),
+	}
+	if challenge then
+		local ok, level = pcall(Chart.getLevel, challenge.levelId)
+		out.levelId = challenge.levelId
+		out.levelName = ok and level.name or challenge.levelId
+		out.rule = challenge.rule.text
+		out.reward = challenge.reward
+		out.done = record.challenge == today
+	end
+	return out
+end
 
 getProgress.OnServerInvoke = function(player)
 	ensureLoaded(player)

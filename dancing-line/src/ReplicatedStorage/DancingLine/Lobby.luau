@@ -73,7 +73,7 @@ Lobby.ROOMS = {
 		colors = { rgb(255, 214, 226), rgb(255, 194, 212), rgb(242, 138, 178) } },
 	{ id = "baile", kind = "music", label = "Pista y música", sub = "escucha las canciones", rect = { 31, 15, 39, 25 },
 		colors = { rgb(233, 226, 255), rgb(220, 210, 255), rgb(156, 123, 234) } },
-	{ id = "desafio", kind = "daily", label = "Desafío diario", sub = "pronto", rect = { 14, 31, 21, 39 },
+	{ id = "desafio", kind = "daily", label = "Desafío diario", sub = "un reto nuevo cada día", rect = { 14, 31, 21, 39 },
 		colors = { rgb(255, 240, 194), rgb(255, 230, 160), rgb(227, 154, 18) } },
 	{ id = "taller", kind = "community", label = "Taller", sub = "crea y comparte niveles", rect = { 23, 31, 28, 36 },
 		colors = { rgb(217, 245, 240), rgb(198, 238, 231), rgb(70, 205, 190) } },

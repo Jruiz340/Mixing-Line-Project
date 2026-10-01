@@ -2847,10 +2847,10 @@ local function stepLobby()
 		lobbyUI.openShop()
 		return
 	elseif inside.kind == "daily" then
-		lobbyUI.lobbyToast("El desafío diario llega pronto")
+		lobbyUI.openDaily()
 		return
 	elseif inside.kind == "chest" then
-		lobbyUI.lobbyToast("El cofre diario llega pronto")
+		lobbyUI.openChest()
 		return
 	elseif inside.kind == "level" and inside.world then
 		openWorld(inside.world, inside.levelId)
@@ -3450,13 +3450,17 @@ home.achievementTitle.AutomaticSize = Enum.AutomaticSize.X
 home.achievementSub = UI.text(home.achievementToast, { text = "", size = 13, font = UI.font.bold, color = Color3.fromRGB(80, 60, 30), height = 18, order = 2, width = UDim2.new(0, 0, 0, 18) })
 home.achievementSub.AutomaticSize = Enum.AutomaticSize.X
 home.achievementQueue = {}
-Remotes:WaitForChild("AchievementUnlocked").OnClientEvent:Connect(function(info)
+-- Celebrar algo (un logro, el desafio del dia, el cofre): la pastilla
+-- dorada, en cola si llegan varios.
+function home.celebrate(info)
 	if typeof(info) ~= "table" then
 		return
 	end
 	-- Lo que se sabe aqui (para la lista de logros y los diseños ganados).
 	progress._achievements = typeof(progress._achievements) == "table" and progress._achievements or {}
-	progress._achievements[info.id] = true
+	if typeof(info.id) == "string" and not info.daily then
+		progress._achievements[info.id] = true
+	end
 	if typeof(info.skin) == "string" then
 		home.wallet.skins[info.skin] = true
 	end
@@ -3468,7 +3472,7 @@ Remotes:WaitForChild("AchievementUnlocked").OnClientEvent:Connect(function(info)
 		while #home.achievementQueue > 0 do
 			local a = home.achievementQueue[1]
 			local extra = a.skin and home.Skins.byId(a.skin) and (" + " .. home.Skins.byId(a.skin).name) or ""
-			home.achievementTitle.Text = "🏆  Logro: " .. tostring(a.name)
+			home.achievementTitle.Text = (a.daily and "⭐  " or a.chest and "🎁  " or "🏆  Logro: ") .. tostring(a.name)
 			home.achievementSub.Text = string.format("+%d notas%s", a.reward or 0, extra)
 			home.achievementToast.Visible = true
 			UI.pop(home.achievementToast, 1.3)
@@ -3482,7 +3486,72 @@ Remotes:WaitForChild("AchievementUnlocked").OnClientEvent:Connect(function(info)
 			table.remove(home.achievementQueue, 1)
 		end
 	end)
-end)
+end
+Remotes:WaitForChild("AchievementUnlocked").OnClientEvent:Connect(home.celebrate)
+
+--[[
+	Lo diario en la plaza: el cofre (junto al tocadiscos) y el panel del
+	desafio (sala Desafio). Los datos los da el servidor (GetDaily).
+]]
+function lobbyUI.openChest()
+	local ok, result = pcall(function()
+		return Remotes:WaitForChild("ClaimChest"):InvokeServer()
+	end)
+	if ok and typeof(result) == "table" and result.ok then
+		home.celebrate({ chest = true, name = string.format("Cofre diario · racha de %d día%s", result.streak, result.streak == 1 and "" or "s"), reward = result.reward })
+	elseif ok and typeof(result) == "table" then
+		lobbyUI.lobbyToast(string.format("Ya abriste el cofre hoy (racha de %d). ¡Vuelve mañana!", result.streak or 0))
+	end
+end
+
+function lobbyUI.openDaily()
+	local ok, info = pcall(function()
+		return Remotes:WaitForChild("GetDaily"):InvokeServer()
+	end)
+	if not ok or typeof(info) ~= "table" or not info.levelId then
+		lobbyUI.lobbyToast("Hoy no hay desafío")
+		return
+	end
+	if not lobbyUI.daily then
+		local panel = UI.panel(gui, { name = "DailyPanel", size = UDim2.new(0, 420, 0, 0), anchor = Vector2.new(0.5, 0.5), position = UDim2.new(0.5, 0, 0.5, 0), padding = 18, paddingX = 22, radius = 22, transparency = 0 })
+		panel.AutomaticSize = Enum.AutomaticSize.Y
+		panel.ZIndex = 25
+		UI.list(panel, 8)
+		UI.text(panel, { text = "DESAFÍO DIARIO", size = 26, font = UI.font.display, tone = "accent", order = 1, height = 32 })
+		local level = UI.text(panel, { size = 20, font = UI.font.display, order = 2, height = 26 })
+		local rule = UI.text(panel, { size = 15, font = UI.font.bold, tone = "inkSoft", order = 3, height = 40, wrap = true })
+		local reward = UI.text(panel, { size = 15, font = UI.font.bold, tone = "success", order = 4, height = 22 })
+		local chest = UI.text(panel, { size = 13, tone = "inkDim", order = 5, height = 34, wrap = true })
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, 0, 0, 46)
+		row.LayoutOrder = 6
+		row.Parent = panel
+		UI.list(row, 10, true)
+		local play = UI.button(row, { text = "Jugar", size = 18, font = UI.font.display, role = "primary", order = 1, width = UDim2.new(0.5, -5, 1, 0), radius = 16 })
+		UI.button(row, { text = "Cerrar", size = 16, order = 2, width = UDim2.new(0.5, -5, 1, 0), radius = 16, onClick = function()
+			panel.Visible = false
+		end })
+		lobbyUI.daily = { panel = panel, level = level, rule = rule, reward = reward, chest = chest, play = play }
+		play.MouseButton1Click:Connect(function()
+			panel.Visible = false
+			local id = lobbyUI.daily.levelId
+			local okLevel, lvl = pcall(Chart.getLevel, id)
+			if okLevel and state == "lobby" then
+				openWorld(lvl.world or lvl.theme or Config.defaultTheme, id)
+			end
+		end)
+	end
+	local d = lobbyUI.daily
+	d.levelId = info.levelId
+	d.level.Text = info.levelName
+	d.rule.Text = info.rule
+	d.reward.Text = info.done and "✓ Cumplido hoy · vuelve mañana por otro" or string.format("Premio: ♪ %d notas", info.reward or 0)
+	d.chest.Text = info.chestReady and string.format("🎁 El cofre del tocadiscos te espera (♪ %d, racha %d).", info.chestReward or 0, info.streak or 0)
+		or string.format("🎁 Cofre abierto hoy · racha de %d día%s.", info.streak or 0, info.streak == 1 and "" or "s")
+	d.panel.Visible = true
+	UI.pop(d.panel, 1.06)
+end
 
 home.lineButton.MouseButton1Click:Connect(function()
 	local id = shown()[selectedIndex]

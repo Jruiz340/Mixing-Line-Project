@@ -752,6 +752,19 @@ chispas al girar y al morir, con sus colores. La tarjeta de resultados
 dice "+N notas" y la plaza muestra cuántas tienes. Con pruebas
 (`Skins.spec`).
 
+**Hecho: cofre diario y desafío diario** (01/10/2026, a probar en
+Studio). `Daily.luau` (día = día UTC, igual para todos). **Cofre** (junto
+al tocadiscos): una vez al día, notas según la racha de días seguidos
+(50, 75, 100, 150, 200, 300, 500); saltarse un día la rompe. **Desafío**
+(sala Desafío): cada día un nivel de los del juego y una regla
+(completarlo sin continuar, con los 10 diamantes, con 5, o con las 3
+coronas si el nivel las tiene); cumplirlo da 250 notas una vez al día.
+Registro `_daily = { last, streak, challenge }`; remotos `ClaimChest` y
+`GetDaily`; el desafío lo juzga `ProgressService` con la corrida ya
+validada. En la plaza: el cofre celebra con la pastilla dorada y el
+desafío abre un panel con el nivel, la regla, el premio y el estado del
+cofre. Con pruebas (`Daily.spec`).
+
 **Hecho: diseños únicos, personalización por partes y logros**
 (01/10/2026, a probar en Studio).
 - Se llevan **tres partes a la vez** (`Skins.SLOTS`): **línea** (color,

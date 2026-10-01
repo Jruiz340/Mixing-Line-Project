@@ -75,8 +75,12 @@ resaltado bajo el ratón, vista del jugador (V), marcas de golpe (K),
 posiciones de cámara (Ctrl+1..4), **detectar golpes** de la canción, y
 comodidad de cámara (tiempo real, zoom al ratón, F encuadra, seguir línea).
 Al final: diseños por partes (línea con patrones + estela de partículas +
-adorno de cabeza) y un sistema de 12 **logros** con premios (notas y
-diseños que no se compran).
+adorno de cabeza), un sistema de 12 **logros** con premios (notas y
+diseños que no se compran), el **cofre diario con racha** y el **desafío
+diario** (`Daily.luau`, remotos `ClaimChest` y `GetDaily`).
+
+**Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
+raíz). Pídele al dueño que la recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
 
@@ -87,8 +91,8 @@ diseños que no se compran).
 3. E6: calibración de latencia, portada del nivel, importar/exportar,
    altura y velocidad por tramo, teletransporte; retirar `LevelEditor`
    (el editor viejo de toques) cuando el 3D publique en la comunidad.
-4. Plaza: estatuas con los avatares del podio, cofre diario y desafío
-   diario (hoy dicen "pronto").
+4. Plaza: estatuas con los avatares del podio; tabla de récords del
+   desafío diario; emotes de baile en la pista.
 5. "Tu avatar corriendo" con Robux (DeveloperProduct/GamePass).
 6. Filtrado de texto: ya se filtran los textos de jugadores al guardar
    (`EditorService.filterTexts`); revisar nombres de nivel cuando se abra
