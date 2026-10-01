@@ -32,6 +32,8 @@ local Layers = require(script.Parent:WaitForChild("Layers"))
 local Channels = require(script.Parent:WaitForChild("Channels"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Thumbs = require(script.Parent:WaitForChild("Thumbs"))
+local Tour = require(script.Parent:WaitForChild("Tour"))
+local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -133,6 +135,42 @@ local function buildUI()
 		S.uiScale = s
 	end
 	fitScale()
+
+	--[[
+		Descripciones al pasar el raton: que hace cada boton y su atajo,
+		como en Geometry Dash. tip(objeto, texto). La pastilla sigue al
+		raton y nunca se sale de la pantalla.
+	]]
+	ui.tooltip = UI.panel(gui, { name = "Tooltip", size = UDim2.new(0, 0, 0, 26), anchor = Vector2.new(0, 0), radius = 8, visible = false, transparency = 0 })
+	ui.tooltip.AutomaticSize = Enum.AutomaticSize.X
+	ui.tooltip.ZIndex = 60
+	UI.pad(ui.tooltip, 0, 10)
+	local tooltipLabel = UI.text(ui.tooltip, { size = 12, font = UI.font.bold, height = 26, width = UDim2.new(0, 0, 1, 0) })
+	tooltipLabel.AutomaticSize = Enum.AutomaticSize.X
+	tooltipLabel.ZIndex = 61
+	local function placeTooltip()
+		local k = S.uiScale or 1
+		local mouse = UserInputService:GetMouseLocation() / k
+		local screen = gui.AbsoluteSize / k
+		local w = ui.tooltip.AbsoluteSize.X / k
+		ui.tooltip.Position = UDim2.new(0, math.min(mouse.X + 14, screen.X - w - 8), 0, math.min(mouse.Y + 18, screen.Y - 34))
+	end
+	local function tip(obj, text)
+		obj.MouseEnter:Connect(function()
+			if Tour.isRunning() then
+				return
+			end
+			tooltipLabel.Text = text
+			ui.tooltip.Visible = true
+			placeTooltip()
+		end)
+		obj.MouseMoved:Connect(placeTooltip)
+		obj.MouseLeave:Connect(function()
+			ui.tooltip.Visible = false
+		end)
+		return obj
+	end
+	S.tip = tip
 	table.insert(S.connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitScale))
 
 	-- El rectangulo de la seleccion por barrido.
@@ -237,18 +275,23 @@ local function buildUI()
 	-- izquierda y el editor ignora el inset: lo nuestro empieza despues de
 	-- ellos para que no quede nada debajo.
 	local robloxBar = game:GetService("GuiService"):GetGuiInset().Y > 0 and 200 or 0
-	local topLeft = box(ui.top, 1, UDim2.new(0, 226, 1, 0), true, 5)
+	local topLeft = box(ui.top, 1, UDim2.new(0, 288, 1, 0), true, 5)
 	topLeft.Position = UDim2.new(0, robloxBar, 0, 0)
 	topLeft.Position = UDim2.new(0, 0, 0, 0)
 	local topRight = box(ui.top, 2, UDim2.new(0, 392, 1, 0), true, 5)
 	topRight.AnchorPoint = Vector2.new(1, 0)
 	topRight.Position = UDim2.new(1, 0, 0, 0)
-	UI.button(topLeft, { text = "Deshacer", size = 12, order = 1, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = undo })
-	UI.button(topLeft, { text = "Rehacer", size = 12, order = 2, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = redo })
+	tip(UI.button(topLeft, { name = "Undo", text = "Deshacer", size = 12, order = 1, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = undo }), "Deshacer el último paso (Ctrl+Z)")
+	tip(UI.button(topLeft, { name = "Redo", text = "Rehacer", size = 12, order = 2, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = redo }), "Rehacer (Ctrl+Y)")
 	-- La ayuda (Editor/Help): primeros pasos y todos los controles.
-	UI.button(topLeft, { text = "?", size = 13, order = 3, width = UDim2.new(0, 31, 1, 0), radius = 9, onClick = function()
+	tip(UI.button(topLeft, { name = "HelpButton", text = "?", size = 13, order = 3, width = UDim2.new(0, 31, 1, 0), radius = 9, onClick = function()
 		ui.help.Visible = not ui.help.Visible
-	end })
+	end }), "Todos los atajos y controles")
+	-- La guia paso a paso (Editor/Tour): solo cuando se pide.
+	tip(UI.button(topLeft, { name = "GuideButton", text = "Guía", size = 12, order = 4, width = UDim2.new(0, 56, 1, 0), radius = 9, role = "primary", onClick = function()
+		ui.help.Visible = false
+		Tour.start(UI)
+	end }), "Guía paso a paso: te enseña todas las herramientas")
 	ui.help = UI.panel(gui, {
 		name = "Help", size = UDim2.new(0, 520, 0, 420), position = UDim2.new(0.5, 0, 0.5, 0),
 		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
@@ -280,7 +323,7 @@ local function buildUI()
 		ui.help.Visible = false
 	end })
 
-	ui.nameBox = UI.textBox(ui.top, { name = "Name", text = S.data.meta.name, width = UDim2.new(0, 220, 1, 0), size = 14, radius = 9 })
+	ui.nameBox = UI.textBox(ui.top, { name = "LevelName", text = S.data.meta.name, width = UDim2.new(0, 220, 1, 0), size = 14, radius = 9 })
 	ui.nameBox.AnchorPoint = Vector2.new(0.5, 0)
 	ui.nameBox.Position = UDim2.new(0.5, 0, 0, 0)
 	ui.nameBox.TextXAlignment = Enum.TextXAlignment.Center
@@ -318,7 +361,7 @@ local function buildUI()
 		return true
 	end
 
-	UI.button(topRight, { text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end })
+	tip(UI.button(topRight, { name = "Save", text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end }), "Guardar el nivel (Ctrl+S)")
 	--[[
 		Probar guarda antes. Si no se puede guardar (por ejemplo, la espera
 		entre guardados de un jugador) pero el nivel ya existe, se prueba
@@ -333,23 +376,23 @@ local function buildUI()
 			S.ctx.onPlay(S.id, collectData(), from, S.testSpeed)
 		end
 	end
-	UI.button(topRight, { text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
+	tip(UI.button(topRight, { name = "Play", text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
 		playTest(nil)
-	end })
+	end }), "Jugar desde el principio (guarda antes)")
 	-- Probar desde el segundo del cursor: la linea arranca ahi y no cuenta.
-	UI.button(topRight, { text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
+	tip(UI.button(topRight, { name = "PlayHere", text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
 		playTest(S.time)
-	end })
+	end }), "Jugar desde el segundo del cursor (no cuenta)")
 	-- Velocidad de la prueba: 1x, 0.75x, 0.5x (lento para practicar un
 	-- pasaje; no cuenta como corrida ni verifica el nivel).
 	S.testSpeed = S.testSpeed or 1
 	local speedButton
-	speedButton = UI.button(topRight, { text = string.format("%.2gx", S.testSpeed), size = 12, order = 4, width = UDim2.new(0, 52, 1, 0), radius = 9, onClick = function()
+	speedButton = UI.button(topRight, { name = "Speed", text = string.format("%.2gx", S.testSpeed), size = 12, order = 4, width = UDim2.new(0, 52, 1, 0), radius = 9, onClick = function()
 		S.testSpeed = S.testSpeed == 1 and 0.75 or (S.testSpeed == 0.75 and 0.5 or 1)
 		speedButton.Text = string.format("%.2gx", S.testSpeed)
 		status(S.testSpeed == 1 and "Probar a velocidad normal." or string.format("Probar a %.2gx: más lento, no cuenta ni verifica.", S.testSpeed), "inkSoft")
 	end })
-	UI.button(topRight, { text = "Salir", size = 12, order = 5, width = UDim2.new(0, 60, 1, 0), radius = 9, role = "ghost", onClick = function()
+	ui.exitButton = UI.button(topRight, { name = "Exit", text = "Salir", size = 12, order = 5, width = UDim2.new(0, 60, 1, 0), radius = 9, role = "ghost", onClick = function()
 		if S.dirty then
 			if S.exitArmed then
 				S.ctx.onExit()
@@ -362,6 +405,8 @@ local function buildUI()
 			S.ctx.onExit()
 		end
 	end })
+	tip(speedButton, "Velocidad de la prueba: 1x, 0.75x, 0.5x (lento no cuenta)")
+	tip(ui.exitButton, "Volver al menú")
 
 	------------------------------------------------------------------
 	-- Columna izquierda: modos y vista
@@ -373,23 +418,29 @@ local function buildUI()
 	UI.list(ui.left, 6)
 	ui.modeButtons = {}
 	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
-		ui.modeButtons[mode[1]] = UI.button(ui.left, {
-			text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
+		ui.modeButtons[mode[1]] = tip(UI.button(ui.left, {
+			name = "Mode_" .. mode[1], text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
 			onClick = function() S.setMode(mode[1]) end,
-		})
+		}), ({
+			build = "Construir (1): coloca piezas del catálogo",
+			edit = "Editar (2): elige y cambia lo que ya está",
+			delete = "Borrar (3): toca una pieza para quitarla",
+			rhythm = "Ritmo (4): marca los giros con la música",
+		})[mode[1]])
 	end
 	-- Girar la pieza antes de colocarla (Q/E con teclado).
 	S.turnPiece = function(degrees)
 		S.yaw = (S.yaw + degrees) % 360
 		S.status(string.format("La pieza se colocará girada %d°.", S.yaw), "inkSoft")
 	end
-	ui.turnPieceButton = UI.button(ui.left, { text = "↻ Girar pieza", size = 12, order = 5, height = 28, radius = 9, onClick = function()
+	ui.turnPieceButton = UI.button(ui.left, { name = "TurnPiece", text = "↻ Girar pieza", size = 12, order = 5, height = 28, radius = 9, onClick = function()
 		S.turnPiece(90)
 	end })
 	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 6, height = 72, wrap = true, align = "Left" })
 	ui.hint.TextYAlignment = Enum.TextYAlignment.Top
 	ui.hint.LineHeight = 1.25
-	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 7, height = 14, align = "Left" })
+	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 7, height = 14, align = "Left" }).Name = "ViewLabel"
+	tip(ui.turnPieceButton, "Girar la pieza antes de colocarla (Q / E)")
 	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 8, height = 28, radius = 9, onClick = function()
 		local i = table.find(GRID_STEPS, S.step) or 3
 		S.step = GRID_STEPS[(i % #GRID_STEPS) + 1]
@@ -405,7 +456,7 @@ local function buildUI()
 		S.layer += S.step
 		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
 	end })
-	ui.sceneryButton = UI.button(ui.left, { text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
+	ui.sceneryButton = UI.button(ui.left, { name = "SceneryButton", text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
 		buildRoute()
@@ -413,6 +464,8 @@ local function buildUI()
 		applyFog()
 	end })
 	UI.setActive(ui.sceneryButton, S.showScenery)
+	tip(ui.stepButton, "Paso de la rejilla al mover y colocar")
+	tip(ui.sceneryButton, "Mostrar u ocultar el paisaje del tema")
 
 	------------------------------------------------------------------
 	-- Columna derecha: acciones sobre la seleccion
@@ -434,8 +487,31 @@ local function buildUI()
 			if #list > 0 then focusOn(pivotOf(list[1]).Position) end
 		end },
 		{ "Ver todo (G)", frameLevel },
+		{ "Copiar estado", function()
+			if Actions.copyState() then
+				status("Estado copiado: elige otras piezas y pulsa Pegar estado.", "success")
+			else
+				status("Elige una pieza para copiar su estado.", "inkSoft")
+			end
+		end },
+		{ "Pegar estado", function()
+			if Actions.pasteState() then
+				status("Estado pegado (Ctrl+Z lo deshace).", "success")
+			else
+				status(S.stateClipboard and "Elige las piezas donde pegarlo." or "Primero copia el estado de una pieza.", "inkSoft")
+			end
+		end },
 	}) do
-		UI.button(ui.right, { text = action[1], size = 12, order = i, height = 30, radius = 9, onClick = action[2] })
+		local b = UI.button(ui.right, { text = action[1], size = 12, order = i, height = 30, radius = 9, onClick = action[2] })
+		local tips = {
+			Copiar = "Copiar lo elegido (Ctrl+C)", Pegar = "Pegar (Ctrl+V)", Duplicar = "Copiar y pegar a la vez",
+			Borrar = "Borrar lo elegido (Supr)", Soltar = "Dejar de elegir (Esc)",
+			["Copiar estado"] = "Copiar cómo se comporta la pieza: animaciones, grupos, color (Ctrl+Shift+C)",
+			["Pegar estado"] = "Dar ese comportamiento a lo elegido, sin moverlo (Ctrl+Shift+V)",
+		}
+		if tips[action[1]] then
+			tip(b, tips[action[1]])
+		end
 	end
 	-- Para pantallas sin teclado: lo que hacen Shift y el barrido del raton.
 	ui.addButton = UI.button(ui.right, { text = "Sumar (Shift)", size = 12, order = 10, height = 30, radius = 9, role = "choice", onClick = function()
@@ -571,7 +647,9 @@ local function buildUI()
 	})
 	UI.list(ui.dock, 6)
 	ui.tabs = box(ui.dock, 1, UDim2.new(1, 0, 0, 26), true, 4)
+	ui.tabs.Name = "Tabs"
 	ui.pageHolder = box(ui.dock, 2, UDim2.new(1, 0, 1, -32), false, 0)
+	ui.pageHolder.Name = "PageHolder"
 	ui.tabButtons = {}
 	ui.pages = {}
 
@@ -624,7 +702,7 @@ local function buildUI()
 		ui.tabButtons = {}
 		for i, tab in ipairs(list) do
 			ui.tabButtons[tab[1]] = UI.button(ui.tabs, {
-				text = tab[2], size = 11, order = i, width = UDim2.new(0, tab[3] or 92, 1, 0), role = "tab", radius = 8,
+				name = "Tab_" .. tab[1], text = tab[2], size = 11, order = i, width = UDim2.new(0, tab[3] or 92, 1, 0), role = "tab", radius = 8,
 				onClick = function() showPage(tab[1]) end,
 			})
 		end
@@ -1382,11 +1460,11 @@ local function buildUI()
 		anchor = Vector2.new(0.5, 1), padding = 4, paddingX = 8, radius = 12,
 	})
 	UI.list(ui.timeline, 6, true)
-	ui.playButton = UI.button(ui.timeline, { text = "▶", size = 13, order = 1, width = UDim2.new(0, 36, 1, 0), radius = 9, role = "primary", onClick = function()
+	ui.playButton = tip(UI.button(ui.timeline, { text = "▶", size = 13, order = 1, width = UDim2.new(0, 36, 1, 0), radius = 9, role = "primary", onClick = function()
 		setPlaying(not S.playing)
-	end })
-	UI.button(ui.timeline, { text = "|◀", size = 11, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(-1) end })
-	UI.button(ui.timeline, { text = "▶|", size = 11, order = 3, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(1) end })
+	end }), "Reproducir / pausar la canción (Espacio)")
+	tip(UI.button(ui.timeline, { text = "|◀", size = 11, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(-1) end }), "Giro anterior ( , )")
+	tip(UI.button(ui.timeline, { text = "▶|", size = 11, order = 3, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(1) end }), "Giro siguiente ( . )")
 	ui.timeLabel = UI.text(ui.timeline, { text = "0.00 s", size = 12, font = UI.font.bold, order = 4, width = UDim2.new(0, 110, 1, 0), align = "Left" })
 	ui.timeSlider = UI.slider(ui.timeline, { value = 0, onChange = function(rel)
 		setTime(rel * (S.duration or 0), true)
@@ -1433,7 +1511,7 @@ local function buildUI()
 		end
 		ui.timeBox.Text = ""
 	end)
-	ui.gameCamButton = UI.button(ui.timeline, { text = "Cám. juego", size = 11, order = 7, width = UDim2.new(0, 88, 1, 0), radius = 9, role = "choice", onClick = function()
+	ui.gameCamButton = UI.button(ui.timeline, { name = "GameCam", text = "Cám. juego", size = 11, order = 7, width = UDim2.new(0, 88, 1, 0), radius = 9, role = "choice", onClick = function()
 		S.gameCam = not S.gameCam
 		UI.setActive(ui.gameCamButton, S.gameCam)
 		applyFog()
@@ -1443,6 +1521,7 @@ local function buildUI()
 		end
 	end })
 	UI.setActive(ui.gameCamButton, S.gameCam == true)
+	tip(ui.gameCamButton, "Ver con la cámara del juego en este segundo")
 	-- Plegar el dock: en pantallas bajas el catalogo se come el mundo.
 	S.setDockHidden = function(hidden)
 		S.dockHidden = hidden
@@ -1450,9 +1529,10 @@ local function buildUI()
 		ui.dockButton.Text = hidden and "▲" or "▼"
 		ui.timeline.Position = hidden and UDim2.new(0.5, 0, 1, -MARGIN) or UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6))
 	end
-	ui.dockButton = UI.button(ui.timeline, { text = "▼", size = 12, order = 8, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function()
+	ui.dockButton = UI.button(ui.timeline, { name = "DockToggle", text = "▼", size = 12, order = 8, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function()
 		S.setDockHidden(not S.dockHidden)
 	end })
+	tip(ui.dockButton, "Plegar o abrir el panel de abajo (H)")
 	-- En una pantalla baja (movil apaisado) el dock se come el mundo: se
 	-- empieza plegado.
 	S.setDockHidden(camera.ViewportSize.Y < 560)
@@ -1480,6 +1560,59 @@ local function buildUI()
 		f.Parent = ticks
 		UI.bind(f, function(p) f.BackgroundColor3 = p[tone] end)
 	end
+	--[[
+		En Ritmo cada giro de la pista se puede arrastrar: una agarradera
+		invisible un poco mas ancha que la marca. Arrastrar mueve el giro
+		(cuantizado si esta encendido) y el cursor con el; soltar redibuja
+		la ruta. Todo el arrastre es un solo Ctrl+Z.
+	]]
+	local dragConn, endConn = nil, nil
+	local function dragHandle(index, at)
+		local duration = math.max(S.duration or 0, 0.01)
+		local h = Instance.new("TextButton")
+		h.Name = "TurnHandle"
+		h.Text = ""
+		h.AutoButtonColor = false
+		h.BackgroundTransparency = 1
+		h.AnchorPoint = Vector2.new(0.5, 0.5)
+		h.Position = UDim2.new(math.clamp(at / duration, 0, 1), 0, 0.5, 0)
+		h.Size = UDim2.new(0, 12, 1, 6)
+		h.ZIndex = 4
+		h.Parent = ticks
+		h.MouseButton1Down:Connect(function()
+			if dragConn then
+				return
+			end
+			setPlaying(false)
+			S.turnDragging = index
+			local first = true
+			dragConn = game:GetService("RunService").RenderStepped:Connect(function()
+				local mouse = UserInputService:GetMouseLocation()
+				local rel = math.clamp((mouse.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
+				local t = rel * duration
+				if Rhythm.dragTurn(index, t, first) then
+					first = false
+					h.Position = UDim2.new(math.clamp(S.data.turns[index] / duration, 0, 1), 0, 0.5, 0)
+					status(string.format("Giro %d en %.2f s", index, S.data.turns[index]), "inkSoft")
+				end
+			end)
+			endConn = UserInputService.InputEnded:Connect(function(input)
+				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+					if dragConn then
+						dragConn:Disconnect()
+						dragConn = nil
+					end
+					if endConn then
+						endConn:Disconnect()
+						endConn = nil
+					end
+					Rhythm.endDrag()
+					S.drawTicks()
+				end
+			end)
+		end)
+		tip(h, "Arrastra para mover este giro")
+	end
 	S.drawTicks = function()
 		ticks:ClearAllChildren()
 		local meta = S.data.meta
@@ -1494,6 +1627,9 @@ local function buildUI()
 		local every = math.max(1, math.ceil(#turns / 400))
 		for i = 1, #turns, every do
 			tick(turns[i], 2, 0.7, 0, "accent")
+			if S.mode == "rhythm" and every == 1 then
+				dragHandle(i, turns[i])
+			end
 		end
 	end
 

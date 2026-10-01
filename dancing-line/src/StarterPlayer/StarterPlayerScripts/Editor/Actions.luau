@@ -307,6 +307,63 @@ local function setAnimAttr(name, value)
 	end
 end
 
+--[[
+	Copiar y pegar ESTADO, como en Geometry Dash: todo lo que dice como se
+	comporta una pieza (sus atributos: animaciones, grupos, canal, solido o
+	suelo, lo que hace un marcador) y su color y material, sin moverla ni
+	cambiarle la forma. Para dar a diez piezas la misma animacion de golpe.
+	No se copia su identidad (EditorId) ni que prefab es.
+]]
+local STATE_SKIP = { [Common.EDITOR_ID] = true, Prefab = true }
+
+local function copyState()
+	local first = selectedList()[1]
+	if not first then
+		return false
+	end
+	local attrs = {}
+	for key, value in pairs(first:GetAttributes()) do
+		if not STATE_SKIP[key] then
+			attrs[key] = value
+		end
+	end
+	local part = first:IsA("BasePart") and first or first:FindFirstChildWhichIsA("BasePart", true)
+	S.stateClipboard = { attrs = attrs, color = part and part.Color, material = part and part.Material }
+	return true
+end
+
+local function pasteState()
+	local state = S.stateClipboard
+	local list = selectedList()
+	if not state or #list == 0 then
+		return false
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		for key in pairs(obj:GetAttributes()) do
+			if not STATE_SKIP[key] then
+				obj:SetAttribute(key, nil)
+			end
+		end
+		for key, value in pairs(state.attrs) do
+			obj:SetAttribute(key, value)
+		end
+		if state.color then
+			for _, part in ipairs(partsOf(obj)) do
+				part.Color = state.color
+				part.Material = state.material
+			end
+		end
+	end
+	if S.reapplyLayers then
+		S.reapplyLayers()
+	end
+	if S.onSelectionChanged then
+		S.onSelectionChanged()
+	end
+	return true
+end
+
 local function copySelection()
 	local list = selectedList()
 	if #list == 0 then
@@ -378,6 +435,8 @@ Actions.paintSelection = paintSelection
 Actions.setAnimation = setAnimation
 Actions.setAnimAttr = setAnimAttr
 Actions.copySelection = copySelection
+Actions.copyState = copyState
+Actions.pasteState = pasteState
 Actions.paste = paste
 Actions.collectData = collectData
 Actions.save = save

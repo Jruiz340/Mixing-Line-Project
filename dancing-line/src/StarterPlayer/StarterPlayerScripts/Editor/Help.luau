@@ -28,7 +28,8 @@ return {
 			"Flechas: mover la selección. Re Pág / Av Pág: subir y bajar. R: girar 90°. T: volcar.",
 			"Ctrl+Z / Ctrl+Y: deshacer / rehacer. Ctrl+C / Ctrl+V: copiar / pegar. Supr: borrar. Esc: soltar.",
 			"Espacio: reproducir la canción. , y .: giro anterior / siguiente. G: ver todo. F: centrar. H: plegar abajo.",
-			"Ctrl+S: guardar.",
+			"Ctrl+S: guardar. Ctrl+Shift+C / Ctrl+Shift+V: copiar / pegar estado (animación, grupos, color) sin mover.",
+			"Ritmo: arrastra las marcas de la línea de tiempo para mover un giro.",
 		},
 	},
 	{
@@ -48,6 +49,7 @@ return {
 			"Sólido (mata) y Suelo (se pisa) están en Transformar: el resto es decoración.",
 			"Un grupo (número) une piezas; un Trigger anima a todo su grupo a la vez.",
 			"Copias… guarda las versiones anteriores de cada guardado: puedes volver a una.",
+			"Pasa el ratón por encima de un botón para ver qué hace. El botón Guía te enseña todo paso a paso.",
 		},
 	},
 }

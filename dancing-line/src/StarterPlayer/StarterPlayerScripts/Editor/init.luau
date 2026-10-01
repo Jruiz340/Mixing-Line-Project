@@ -39,6 +39,7 @@
 	  Motion      grabar fotogramas clave (posar y guardar)
 	  Arrange     repetir, alinear, repartir, reflejar, elegir, a la linea
 	  Gizmo       mover, girar y cambiar el tamano con el raton
+	  Tour        la guia paso a paso (boton Guia): marca cada herramienta
 	  Interface   la interfaz (buildUI)
 	  Input       el frame, el teclado y el raton
 	  init        (este archivo) abrir y cerrar
@@ -85,6 +86,7 @@ local Channels = require(script:WaitForChild("Channels"))
 local Motion = require(script:WaitForChild("Motion"))
 local Arrange = require(script:WaitForChild("Arrange"))
 local Gizmo = require(script:WaitForChild("Gizmo"))
+local Tour = require(script:WaitForChild("Tour"))
 local Interface = require(script:WaitForChild("Interface"))
 local Input = require(script:WaitForChild("Input"))
 
@@ -128,6 +130,7 @@ local function bindAll(state)
 	Motion.bind(state)
 	Arrange.bind(state)
 	Gizmo.bind(state)
+	Tour.bind(state)
 	Interface.bind(state)
 	Input.bind(state)
 end
@@ -233,6 +236,7 @@ function Editor.stop()
 	if S.route then S.route:Destroy() end
 	if S.scene then S.scene:Destroy() end
 	if S.grid then S.grid:Destroy() end
+	Tour.stop(true)
 	if S.gui then S.gui:Destroy() end
 	lastClipboard = S.clipboard
 	S = nil

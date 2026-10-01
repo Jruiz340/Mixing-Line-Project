@@ -381,6 +381,8 @@ end
 
 local function onInputBegan(input, processed)
 	if not S then return end
+	-- Con la guia abierta, las teclas son de la guia (flechas, Esc).
+	if S.tourRunning and input.UserInputType == Enum.UserInputType.Keyboard then return end
 	S.typing = UserInputService:GetFocusedTextBox() ~= nil
 	if input.UserInputType == Enum.UserInputType.Touch then
 		touchBegan(input, processed)
@@ -433,7 +435,12 @@ local function onInputBegan(input, processed)
 			return
 		end
 	end
-	if ctrl and key == Enum.KeyCode.Z then undo()
+	local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+	if ctrl and shift and key == Enum.KeyCode.C then
+		S.status(Actions.copyState() and "Estado copiado." or "Elige una pieza para copiar su estado.", "inkSoft")
+	elseif ctrl and shift and key == Enum.KeyCode.V then
+		S.status(Actions.pasteState() and "Estado pegado." or "Nada que pegar.", "inkSoft")
+	elseif ctrl and key == Enum.KeyCode.Z then undo()
 	elseif ctrl and key == Enum.KeyCode.Y then redo()
 	elseif ctrl and key == Enum.KeyCode.C then copySelection()
 	elseif ctrl and key == Enum.KeyCode.V then paste()

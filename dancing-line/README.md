@@ -469,8 +469,11 @@ studs por beat juntos). Arreglos de paso: un nivel sin giros (recién
 creado) ya no rompe la ruta (`Chart.build` devuelve una recta), y la
 línea de tiempo dura lo que dure la canción, no solo la ruta (antes,
 con pocos giros, la canción se paraba a los pocos segundos).
-Falta de esta lista: arrastrar un giro sobre la línea de tiempo con el
-ratón y los marcadores de golpe que no son giros. El editor de tap viejo
+**Arrastrar giros** (01/10/2026): en Ritmo, cada marca de giro de la
+línea de tiempo se agarra y se arrastra (cuantizada si está encendido,
+nunca más allá de sus vecinos; el cursor la sigue). Todo el arrastre es
+un Ctrl+Z y la ruta se redibuja al soltar (`Rhythm.dragTurn`,
+`Rhythm.endDrag`). Falta: marcadores de golpe que no son giros. El editor de tap viejo
 (`LevelEditor`) sigue existiendo para publicar en la comunidad; se
 retira cuando el editor 3D publique (E6).
 
@@ -1056,8 +1059,20 @@ Organización de Geometry Dash con el acabado limpio de Dancing Line
 (paneles del tema, esquinas 12, fichas con fondo suave y acento al
 elegir). Todo en `buildUI` de `Editor/Interface.luau`, dentro de la tabla `ui`:
 
-- **Barra superior**: Deshacer · Rehacer | nombre del nivel | Guardar ·
-  Probar · Probar aquí · Salir.
+- **Barra superior**: Deshacer · Rehacer · ? · **Guía** | nombre del
+  nivel | Guardar · Probar · Probar aquí · velocidad (1x/0.75x/0.5x) ·
+  Salir.
+- **Guía paso a paso** (`Editor/Tour.luau`, botón Guía; nunca sale sola):
+  29 pasos que recorren todas las herramientas. Oscurece la pantalla menos
+  lo que explica, lo marca con un borde que late y pone al lado una
+  tarjeta con Atrás / Siguiente / Salir (← → Esc). Algunos pasos cambian
+  de modo o de pestaña para enseñar lo de dentro; al salir vuelve al modo
+  en que estabas. Los objetivos se buscan por `Name` (Interface nombra
+  lo que la guía señala: `Undo`, `Save`, `Mode_build`, `Tab_anim`,
+  `Timeline`...), así que si un botón se mueve la guía lo sigue
+  encontrando. Mientras está abierta, las teclas son de la guía.
+- **Descripciones al pasar el ratón** (`tip` en Interface, `S.tip`): qué
+  hace cada botón y su atajo, en una pastilla que sigue al ratón.
 - **Columna izquierda**: los modos **Construir / Editar / Borrar** (1, 2,
   3), la pista del modo y la vista: rejilla, capa ▼▲, paisaje.
 - **Columna derecha**: acciones sobre la selección (Copiar, Pegar,
@@ -1097,6 +1112,10 @@ elegir). Todo en `buildUI` de `Editor/Interface.luau`, dentro de la tabla `ui`:
     *Espejo* en X o Z: un reflejo de verdad en el plano del centro de la
     selección (las rampas miran al otro lado; un Model se refleja pieza
     por pieza, un prefab entero).
+  - *Copiar estado / Pegar estado* (columna derecha, Ctrl+Shift+C/V),
+    como en Geometry Dash: los atributos de una pieza (animaciones,
+    grupos, canal, sólido/suelo, lo que hace un marcador) y su color y
+    material pasan a lo elegido sin moverlo ni cambiarle la forma.
   - *Elegir*: todo, invertir, iguales (lo que se llama igual, es decir,
     la misma ficha del catálogo) y *A la línea*: el centro de la
     selección va a donde pasa la línea en el segundo del cursor (la

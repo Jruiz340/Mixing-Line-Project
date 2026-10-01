@@ -1,0 +1,323 @@
+--[[
+	Tour
+	La guia paso a paso del editor (boton "Guía" arriba). No sale sola:
+	solo cuando se pide. Recorre todas las herramientas en orden: oscurece
+	la pantalla menos lo que explica, lo marca con un borde que late y pone
+	al lado una tarjeta con que es y como se usa, con Atras / Siguiente /
+	Salir (y las flechas del teclado). Algunos pasos cambian de modo o de
+	pestana para ensenar lo que hay dentro; al salir, el editor vuelve al
+	modo en que estaba.
+
+	Los pasos son datos (STEPS): el objetivo se busca por Name dentro del
+	ScreenGui del editor (Interface nombra lo que la guia necesita), asi
+	que si un boton se mueve, la guia lo sigue encontrando. Un paso sin
+	objetivo sale en el centro.
+
+	Parte del editor (ver Editor/init.luau).
+]]
+
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+
+local Tour = {}
+
+local S = nil
+function Tour.bind(state)
+	S = state
+end
+
+--[[
+	{ target = Name, lista de Names (se marca la caja que los cubre a
+	  todos) o nil, title, text, prepare = function(S) o nil }
+	prepare corre antes de mostrar el paso (cambiar de modo o pestana).
+]]
+Tour.STEPS = {
+	{ title = "Bienvenido al editor",
+		text = "Esta guía te enseña todas las herramientas, una por una. Usa Siguiente y Atrás (o las flechas ← →). Puedes salir cuando quieras y volver con el botón Guía." },
+	{ target = { "Undo", "Redo" }, title = "Deshacer y rehacer",
+		text = "Todo se deshace: cada acción es un paso. Ctrl+Z deshace y Ctrl+Y rehace." },
+	{ target = "LevelName", title = "El nombre del nivel",
+		text = "Toca aquí para cambiarle el nombre. Se guarda con el nivel." },
+	{ target = "Save", title = "Guardar",
+		text = "Guarda el nivel en tu cuenta (Ctrl+S). Cada guardado aparta la versión anterior en Copias, por si quieres volver atrás." },
+	{ target = "Play", title = "Probar",
+		text = "Juega el nivel desde el principio. Si lo completas desde el inicio queda verificado: solo así se puede hacer oficial." },
+	{ target = "PlayHere", title = "Probar aquí",
+		text = "Empieza a jugar en el segundo del cursor de la línea de tiempo: para revisar un pasaje sin jugar todo el nivel." },
+	{ target = "Speed", title = "Velocidad de prueba",
+		text = "1x, 0.75x o 0.5x: prueba más despacio para practicar un pasaje difícil. A menos de 1x no cuenta ni verifica." },
+	{ target = "Exit", title = "Salir",
+		text = "Vuelve al menú. Si hay cambios sin guardar te avisa antes." },
+	{ target = { "Mode_build", "Mode_rhythm" }, title = "Los cuatro modos",
+		text = "Construir (1) coloca piezas. Editar (2) elige y cambia lo que ya está. Borrar (3) quita piezas. Ritmo (4) marca los giros con la música." },
+	{ target = "Tabs", title = "Construir: el catálogo",
+		prepare = function(st) st.setMode("build") end,
+		text = "Cada pestaña es una categoría: básicos, estructuras, cada mundo, marcadores y tus prefabs. Elige una pieza y toca el mundo para colocarla." },
+	{ target = "Tab_cat:keys", title = "Marcadores",
+		prepare = function(st) st.setMode("build") st.showPage("cat:keys") end,
+		text = "No se ven al jugar: dicen cosas al juego. Cámara, cielo, trigger, partículas, sonido, texto en pantalla, diamante, corona y checkpoint (caja con corazón)." },
+	{ target = "TurnPiece", title = "Girar la pieza",
+		prepare = function(st) st.setMode("build") end,
+		text = "Gira la pieza antes de colocarla (Q / E con teclado)." },
+	{ target = { "ViewLabel", "SceneryButton" }, title = "La vista",
+		text = "Rejilla: el paso al mover y colocar. Capa ▼▲: a qué altura se construye. Paisaje: muestra u oculta el paisaje del tema." },
+	{ target = "Mode_edit", title = "Editar",
+		prepare = function(st) st.setMode("edit") end,
+		text = "Toca una pieza para elegirla. Shift + clic suma o quita. Arrastrar sobre el vacío barre y elige todo lo que quede dentro." },
+	{ target = "Right", title = "Lo elegido",
+		text = "Copiar, pegar, duplicar, borrar, soltar y centrar la cámara. En pantallas táctiles, Sumar y Barrer hacen lo de Shift y el arrastre." },
+	{ target = "Tab_transform", title = "Transformar",
+		prepare = function(st) st.setMode("edit") st.showPage("transform") end,
+		text = "Mover, girar y cambiar el tamaño con números o con las flechas que aparecen sobre la pieza. Aquí también decides si es Sólido (mata) o Suelo (se pisa)." },
+	{ target = "Tab_arrange", title = "Organizar",
+		prepare = function(st) st.setMode("edit") st.showPage("arrange") end,
+		text = "Repetir en fila o en rejilla, alinear, repartir, espejo, elegir iguales y \"A la línea\": lleva la pieza a donde pasa la línea en el segundo del cursor." },
+	{ target = "Tab_anim", title = "Animar",
+		prepare = function(st) st.setMode("edit") st.showPage("anim") end,
+		text = "Pon el cursor en el golpe de la música y elige qué hace la pieza: aparecer, caer, subir, girar, latir, moverse, cambiar de color… También poses: mueve la pieza y guarda dónde está en ese segundo." },
+	{ target = "Tab_group", title = "Grupos y triggers",
+		prepare = function(st) st.setMode("edit") st.showPage("group") end,
+		text = "Un grupo (número) une piezas. Un trigger anima a todo su grupo a la vez, como en Geometry Dash. Los canales cambian el color de muchas piezas juntas." },
+	{ target = "Tab_key", title = "Cámara y cielo",
+		prepare = function(st) st.setMode("edit") st.showPage("key") end,
+		text = "Ajusta lo que eligieras de Marcadores: zoom, giro y temblor de la cámara; color del cielo y efectos de imagen; partículas, sonidos y los textos en pantalla." },
+	{ target = "Tab_style", title = "Color y material",
+		prepare = function(st) st.setMode("edit") st.showPage("style") end,
+		text = "El color y el material de lo nuevo y de lo elegido." },
+	{ target = "Tab_layers", title = "Capas",
+		prepare = function(st) st.setMode("edit") st.showPage("layers") end,
+		text = "Oculta o bloquea capas para trabajar sin tocar el resto del nivel." },
+	{ target = "Mode_rhythm", title = "Ritmo",
+		prepare = function(st) st.setMode("rhythm") end,
+		text = "El nivel nace de la canción. Pon la canción (número del audio), dale a Espacio y marca un giro en cada golpe (clic, toque o M)." },
+	{ target = "PageHolder", title = "Las herramientas de ritmo",
+		prepare = function(st) st.setMode("rhythm") end,
+		text = "Canción, marcar y quitar giros, ajustar 0.01 s, BPM y desfase, tap tempo (B), cuantizar al beat y metrónomo. Avisa si dos giros quedan demasiado juntos." },
+	{ target = "Timeline", title = "La línea de tiempo",
+		text = "Es la canción. ▶ reproduce (Espacio), |◀ ▶| saltan de giro en giro, la barra mueve el cursor. Las marcas son los giros: en Ritmo puedes arrastrarlas para corregirlas." },
+	{ target = "GameCam", title = "Cámara del juego",
+		text = "Mira el nivel con la misma cámara que verá quien juegue, en ese segundo." },
+	{ target = "DockToggle", title = "Plegar el panel",
+		text = "Pliega el panel de abajo para ver más mundo (H)." },
+	{ title = "La cámara",
+		text = "WASD mueve, I / O sube y baja, Shift acelera, Q / E gira, la rueda acerca. Clic derecho orbita, botón central desplaza. G muestra todo el nivel, F centra lo elegido. Con el dedo: uno orbita, dos desplazan, pellizcar acerca." },
+	{ target = "HelpButton", title = "Ayuda",
+		text = "La chuleta con todos los atajos. Y si pasas el ratón por encima de un botón, te dice qué hace." },
+	{ target = "GuideButton", title = "¡Listo!",
+		text = "Esa es la guía. Vuelve a abrirla aquí cuando quieras. Ahora, a crear." },
+}
+
+local ui = nil
+local index = 0
+local conn = nil
+local inputConn = nil
+local modeBefore = nil
+
+local function find(name)
+	if not name or not S or not S.gui then
+		return nil
+	end
+	local obj = S.gui:FindFirstChild(name, true)
+	if obj and obj:IsA("GuiObject") and obj.Visible and obj.AbsoluteSize.X > 0 then
+		return obj
+	end
+	return nil
+end
+
+-- Cuatro paneles oscuros alrededor del hueco, el marco que late y la
+-- tarjeta. Se colocan cada frame: si la interfaz se mueve, la guia sigue.
+local function build(UI)
+	local holder = Instance.new("Frame")
+	holder.Name = "Tour"
+	holder.BackgroundTransparency = 1
+	holder.Size = UDim2.new(1, 0, 1, 0)
+	holder.ZIndex = 50
+	holder.Parent = S.gui
+	local shades = {}
+	for i = 1, 4 do
+		local f = Instance.new("Frame")
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = Color3.new(0, 0, 0)
+		f.BackgroundTransparency = 0.45
+		f.ZIndex = 50
+		f.Active = true
+		f.Parent = holder
+		shades[i] = f
+	end
+	local ring = Instance.new("Frame")
+	ring.BackgroundTransparency = 1
+	ring.ZIndex = 51
+	ring.Parent = holder
+	UI.corner(ring, 10)
+	local stroke = Instance.new("UIStroke")
+	stroke.Thickness = 3
+	stroke.Parent = ring
+	UI.bind(stroke, function(p) stroke.Color = p.accent end)
+
+	local card = UI.panel(holder, { name = "TourCard", size = UDim2.new(0, 340, 0, 0), anchor = Vector2.new(0, 0), padding = 14, paddingX = 16, radius = 14, transparency = 0 })
+	card.AutomaticSize = Enum.AutomaticSize.Y
+	card.ZIndex = 52
+	UI.list(card, 8)
+	local count = UI.text(card, { size = 11, font = UI.font.bold, tone = "inkDim", order = 1, height = 14, align = "Left" })
+	local title = UI.text(card, { size = 18, font = UI.font.display, tone = "accent", order = 2, height = 24, align = "Left" })
+	local body = UI.text(card, { size = 13, tone = "inkSoft", order = 3, height = 0, wrap = true, align = "Left" })
+	body.AutomaticSize = Enum.AutomaticSize.Y
+	body.Size = UDim2.new(1, 0, 0, 0)
+	local row = Instance.new("Frame")
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, 32)
+	row.LayoutOrder = 4
+	row.Parent = card
+	UI.list(row, 6, true)
+	local exit = UI.button(row, { text = "Salir", size = 12, order = 1, width = UDim2.new(0, 70, 1, 0), radius = 9, role = "ghost" })
+	local back = UI.button(row, { text = "‹ Atrás", size = 12, order = 2, width = UDim2.new(0, 96, 1, 0), radius = 9 })
+	local nextButton = UI.button(row, { text = "Siguiente ›", size = 12, order = 3, width = UDim2.new(0, 120, 1, 0), radius = 9, role = "primary" })
+	for _, obj in ipairs(card:GetDescendants()) do
+		if obj:IsA("GuiObject") then
+			obj.ZIndex = 53
+		end
+	end
+	return { holder = holder, shades = shades, ring = ring, card = card, count = count, title = title, body = body, back = back, nextButton = nextButton, exit = exit }
+end
+
+local function layout()
+	if not ui then
+		return
+	end
+	local step = Tour.STEPS[index]
+	-- El ScreenGui del editor lleva un UIScale: las medidas de pantalla
+	-- (Absolute*) son pixeles reales y los Offset, pixeles "virtuales".
+	local k = S.uiScale or 1
+	local screen = S.gui.AbsoluteSize / k
+	local names = step and step.target
+	if typeof(names) == "string" then
+		names = { names }
+	end
+	local target = nil
+	local pad = 6
+	local x0, y0, x1, y1 = math.huge, math.huge, -math.huge, -math.huge
+	for _, name in ipairs(names or {}) do
+		local obj = find(name)
+		if obj then
+			target = obj
+			local p, s = obj.AbsolutePosition / k, obj.AbsoluteSize / k
+			x0, y0 = math.min(x0, p.X - pad), math.min(y0, p.Y - pad)
+			x1, y1 = math.max(x1, p.X + s.X + pad), math.max(y1, p.Y + s.Y + pad)
+		end
+	end
+	if target then
+		-- (la caja ya cubre todos los objetivos)
+	else
+		x0, y0, x1, y1 = screen.X / 2, screen.Y / 2, screen.X / 2, screen.Y / 2
+	end
+	local sh = ui.shades
+	sh[1].Position, sh[1].Size = UDim2.new(0, 0, 0, 0), UDim2.new(1, 0, 0, math.max(y0, 0))
+	sh[2].Position, sh[2].Size = UDim2.new(0, 0, 0, y1), UDim2.new(1, 0, 1, -y1)
+	sh[3].Position, sh[3].Size = UDim2.new(0, 0, 0, y0), UDim2.new(0, math.max(x0, 0), 0, y1 - y0)
+	sh[4].Position, sh[4].Size = UDim2.new(0, x1, 0, y0), UDim2.new(1, -x1, 0, y1 - y0)
+	ui.ring.Visible = target ~= nil
+	ui.ring.Position = UDim2.new(0, x0, 0, y0)
+	ui.ring.Size = UDim2.new(0, x1 - x0, 0, y1 - y0)
+	ui.ring:FindFirstChildOfClass("UIStroke").Transparency = 0.2 + math.sin(os.clock() * 5) * 0.2
+
+	-- La tarjeta: debajo del objetivo si cabe, si no encima; sin objetivo,
+	-- en el centro. Siempre dentro de la pantalla.
+	local cw, ch = ui.card.AbsoluteSize.X / k, math.max(ui.card.AbsoluteSize.Y / k, 120)
+	local cx, cy
+	if target then
+		cx = (x0 + x1) / 2 - cw / 2
+		cy = y1 + 12
+		if cy + ch > screen.Y - 8 then
+			cy = y0 - ch - 12
+		end
+		if cy < 8 then
+			-- Ni arriba ni abajo: al lado.
+			cy = math.clamp((y0 + y1) / 2 - ch / 2, 8, screen.Y - ch - 8)
+			cx = x1 + 12
+			if cx + cw > screen.X - 8 then
+				cx = x0 - cw - 12
+			end
+		end
+	else
+		cx, cy = screen.X / 2 - cw / 2, screen.Y / 2 - ch / 2
+	end
+	ui.card.Position = UDim2.new(0, math.clamp(cx, 8, math.max(8, screen.X - cw - 8)), 0, math.clamp(cy, 8, math.max(8, screen.Y - ch - 8)))
+end
+
+local function show(i)
+	index = math.clamp(i, 1, #Tour.STEPS)
+	local step = Tour.STEPS[index]
+	if step.prepare then
+		pcall(step.prepare, S)
+	end
+	ui.count.Text = string.format("Paso %d de %d", index, #Tour.STEPS)
+	ui.title.Text = step.title
+	ui.body.Text = step.text
+	ui.back.Visible = index > 1
+	ui.nextButton.Text = index == #Tour.STEPS and "Terminar" or "Siguiente ›"
+	layout()
+end
+
+function Tour.stop(closing)
+	if conn then
+		conn:Disconnect()
+		conn = nil
+	end
+	if inputConn then
+		inputConn:Disconnect()
+		inputConn = nil
+	end
+	if ui then
+		ui.holder:Destroy()
+		ui = nil
+	end
+	if S then
+		S.tourRunning = false
+	end
+	if not closing and S and modeBefore and S.setMode then
+		S.setMode(modeBefore)
+	end
+	modeBefore = nil
+end
+
+function Tour.isRunning()
+	return ui ~= nil
+end
+
+function Tour.start(UI)
+	Tour.stop()
+	modeBefore = S.mode
+	S.tourRunning = true
+	ui = build(UI)
+	ui.nextButton.MouseButton1Click:Connect(function()
+		if index >= #Tour.STEPS then
+			Tour.stop()
+		else
+			show(index + 1)
+		end
+	end)
+	ui.back.MouseButton1Click:Connect(function()
+		show(index - 1)
+	end)
+	ui.exit.MouseButton1Click:Connect(Tour.stop)
+	conn = RunService.RenderStepped:Connect(layout)
+	inputConn = UserInputService.InputBegan:Connect(function(input)
+		if not ui then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.Right or input.KeyCode == Enum.KeyCode.Return then
+			if index >= #Tour.STEPS then
+				Tour.stop()
+			else
+				show(index + 1)
+			end
+		elseif input.KeyCode == Enum.KeyCode.Left then
+			show(index - 1)
+		elseif input.KeyCode == Enum.KeyCode.Escape then
+			Tour.stop()
+		end
+	end)
+	show(1)
+end
+
+return Tour

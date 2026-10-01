@@ -347,6 +347,36 @@ local function setSong(text, initial)
 	return true
 end
 
+--[[
+	Arrastrar un giro sobre la linea de tiempo (Interface). El primer
+	movimiento abre el paso de historial (todo el arrastre es un Ctrl+Z);
+	con cuantizar encendido, el giro salta de golpe en golpe; nunca pasa
+	por encima de sus vecinos. La ruta se redibuja al soltar.
+]]
+local function dragTurn(index, t, first)
+	if first then
+		snapshot({}, true)
+	end
+	local meta = S.data.meta
+	local sub = subdivision()
+	if sub > 0 then
+		t = Rhythm.quantize(t, meta.bpm, meta.firstBeatOffset, sub)
+	end
+	if Rhythm.move(S.data.turns, index, t) then
+		S.routeStale = true
+		Timeline.setTime(t)
+		return true
+	end
+	return false
+end
+
+local function endDrag()
+	S.turnDragging = nil
+	if S.routeStale then
+		rebuild()
+	end
+end
+
 -- Cada frame (desde Input.step): al parar la cancion se cierra la sesion
 -- de marcado y se redibuja la ruta; el metronomo suena en cada beat.
 local function update()
@@ -357,7 +387,8 @@ local function update()
 	end
 	if not S.playing then
 		S.markSession = false
-		if S.routeStale then
+		-- Arrastrando un giro no: se redibuja al soltar (endDrag).
+		if S.routeStale and not S.turnDragging then
 			rebuild()
 		end
 		S.lastBeat = nil
@@ -383,6 +414,8 @@ Rhythm.quantizeAllTurns = quantizeAll
 Rhythm.clearAll = clearAll
 Rhythm.setTempo = setTempo
 Rhythm.setSong = setSong
+Rhythm.dragTurn = dragTurn
+Rhythm.endDrag = endDrag
 Rhythm.update = update
 Rhythm.rebuild = rebuild
 
