@@ -23,6 +23,7 @@ local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
 local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
+local Arrange = require(script.Parent:WaitForChild("Arrange"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Touch = require(script.Parent:WaitForChild("Touch"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
@@ -35,7 +36,6 @@ local poseScene = Timeline.poseScene
 local setPlaying = Timeline.setPlaying
 local tickClock = Timeline.tickClock
 local cameraCFrame = FreeCamera.cameraCFrame
-local focusOn = FreeCamera.focusOn
 local frameLevel = FreeCamera.frameLevel
 local pick = FreeCamera.pick
 local clearSelection = Selection.clearSelection
@@ -101,15 +101,19 @@ local function ensureGhost()
 	S.ghost.Color = S.color
 end
 
-local function step()
+local function step(frameDt)
 	if not S then return end
-	-- Camara: teclado para desplazar.
-	local dt = 1 / 60
+	-- Camara: teclado para desplazar. Con el tiempo REAL del frame: a 30 o
+	-- a 144 fps la camara va igual de rapido y se suaviza igual.
+	local dt = math.clamp(typeof(frameDt) == "number" and frameDt or 1 / 60, 1 / 240, 1 / 15)
+	local smooth = 1 - 0.65 ^ (dt * 60)
 	local c = S.cam
 	local forward = Vector3.new(math.sin(c.yaw), 0, math.cos(c.yaw))
 	local right = Vector3.new(forward.Z, 0, -forward.X)
 	local speed = c.distance * 0.9 * dt
-	if not S.typing then
+	-- Con Ctrl apretado las letras son atajos (Ctrl+S, Ctrl+D...), no camara.
+	local ctrlHeld = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
+	if not S.typing and not ctrlHeld then
 		-- Shift acelera; I/O suben y bajan la camara (el punto que mira).
 		if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
 			speed *= 3
@@ -130,9 +134,13 @@ local function step()
 		-- Ver lo que vera el jugador en este segundo.
 		local goal, fov = gameCameraCFrame()
 		camera.FieldOfView = fov
-		camera.CFrame = camera.CFrame:Lerp(goal, 0.35)
+		camera.CFrame = camera.CFrame:Lerp(goal, smooth)
 	else
-		camera.CFrame = camera.CFrame:Lerp(cameraCFrame(), 0.35)
+		-- Seguir la linea: mientras suena, la camara va con la cabeza.
+		if S.follow and S.playing then
+			c.target = c.target:Lerp(Timeline.headAt(S.time), math.min(1, smooth * 1.5))
+		end
+		camera.CFrame = camera.CFrame:Lerp(cameraCFrame(), smooth)
 	end
 
 	local onPlane, hit = pick()
@@ -236,9 +244,33 @@ local function pan(delta)
 	c.target += right * (-delta.X * k) + forward * (delta.Y * k)
 end
 
--- factor < 1 acerca, > 1 aleja.
+-- factor < 1 acerca, > 1 aleja. Hacia el raton: el punto bajo el cursor
+-- se queda bajo el cursor (como en los editores 3D), en vez de acercarse
+-- siempre al centro.
 local function zoom(factor)
+	local before = S.cam.distance
 	S.cam.distance = math.clamp(S.cam.distance * factor, 8, MAX_ZOOM)
+	local real = S.cam.distance / before
+	if real ~= 1 and not S.gameCam then
+		local onPlane, hit = pick()
+		local point = (hit and hit.Position) or onPlane
+		if point and (point - S.cam.target).Magnitude < S.cam.distance * 6 then
+			S.cam.target = point + (S.cam.target - point) * real
+		end
+	end
+end
+
+-- Encuadrar lo elegido (F): el centro y la distancia justa para verlo
+-- entero. Sin nada elegido, el nivel entero.
+local function frameSelection()
+	local list = selectedList()
+	if #list == 0 then
+		frameLevel()
+		return
+	end
+	local lo, hi = Arrange.boundsOfAll(list)
+	S.cam.target = (lo + hi) / 2
+	S.cam.distance = math.clamp((hi - lo).Magnitude * 1.6 + 14, 14, MAX_ZOOM)
 end
 
 ----------------------------------------------------------------------
@@ -269,6 +301,15 @@ local function clickAt(at, add)
 	elseif S.mode == "edit" then
 		if hit then
 			local obj = objectOf(hit.Instance)
+			-- Doble clic sobre una pieza: la elige y la encuadra.
+			local now = os.clock()
+			if not add and S.lastClickObj == obj and now - (S.lastClickAt or 0) < 0.35 then
+				selectObject(obj, false)
+				frameSelection()
+				S.lastClickObj = nil
+				return false
+			end
+			S.lastClickObj, S.lastClickAt = obj, now
 			if add and S.selected[obj] then
 				S.selected[obj] = nil
 				refreshHighlights()
@@ -440,6 +481,11 @@ local function onInputBegan(input, processed)
 		S.status(Actions.copyState() and "Estado copiado." or "Elige una pieza para copiar su estado.", "inkSoft")
 	elseif ctrl and shift and key == Enum.KeyCode.V then
 		S.status(Actions.pasteState() and "Estado pegado." or "Nada que pegar.", "inkSoft")
+	elseif ctrl and key == Enum.KeyCode.D then
+		copySelection()
+		paste()
+	elseif ctrl and key == Enum.KeyCode.A then
+		Arrange.selectAll()
 	elseif ctrl and key == Enum.KeyCode.Z then undo()
 	elseif ctrl and key == Enum.KeyCode.Y then redo()
 	elseif ctrl and key == Enum.KeyCode.C then copySelection()
@@ -453,15 +499,31 @@ local function onInputBegan(input, processed)
 		if S.mode == "build" then S.turnPiece(-90) else S.cam.yaw -= math.rad(45) end
 	elseif key == Enum.KeyCode.R then rotateSelection("y", 90)
 	elseif key == Enum.KeyCode.T then rotateSelection("x", 90)
-	elseif key == Enum.KeyCode.F then
-		local list = selectedList()
-		if #list > 0 then focusOn(pivotOf(list[1]).Position) end
-	elseif key == Enum.KeyCode.Left then moveSelection(Vector3.new(-S.step, 0, 0))
-	elseif key == Enum.KeyCode.Right then moveSelection(Vector3.new(S.step, 0, 0))
-	elseif key == Enum.KeyCode.Up then moveSelection(Vector3.new(0, 0, -S.step))
-	elseif key == Enum.KeyCode.Down then moveSelection(Vector3.new(0, 0, S.step))
-	elseif key == Enum.KeyCode.PageUp then moveSelection(Vector3.new(0, S.step, 0))
-	elseif key == Enum.KeyCode.PageDown then moveSelection(Vector3.new(0, -S.step, 0))
+	elseif key == Enum.KeyCode.F then frameSelection()
+	elseif key == Enum.KeyCode.Left or key == Enum.KeyCode.Right or key == Enum.KeyCode.Up or key == Enum.KeyCode.Down
+		or key == Enum.KeyCode.PageUp or key == Enum.KeyCode.PageDown then
+		-- Shift: pasos de 4 rejillas; Alt: de media (ajuste fino).
+		local alt = UserInputService:IsKeyDown(Enum.KeyCode.LeftAlt) or UserInputService:IsKeyDown(Enum.KeyCode.RightAlt)
+		local d = S.step * (shift and 4 or (alt and 0.5 or 1))
+		local delta = ({
+			[Enum.KeyCode.Left] = Vector3.new(-d, 0, 0), [Enum.KeyCode.Right] = Vector3.new(d, 0, 0),
+			[Enum.KeyCode.Up] = Vector3.new(0, 0, -d), [Enum.KeyCode.Down] = Vector3.new(0, 0, d),
+			[Enum.KeyCode.PageUp] = Vector3.new(0, d, 0), [Enum.KeyCode.PageDown] = Vector3.new(0, -d, 0),
+		})[key]
+		moveSelection(delta)
+	elseif key == Enum.KeyCode.LeftBracket then
+		if S.setLayer then S.setLayer(S.layer - S.step) end
+	elseif key == Enum.KeyCode.RightBracket then
+		if S.setLayer then S.setLayer(S.layer + S.step) end
+	elseif key == Enum.KeyCode.P then
+		if S.playTest then S.playTest(shift and S.time or nil) end
+	elseif key == Enum.KeyCode.L then
+		if S.setFollow then S.setFollow(not S.follow) end
+	elseif key == Enum.KeyCode.Home then
+		Timeline.setTime(0)
+	elseif key == Enum.KeyCode.End then
+		local turns = S.data.turns or {}
+		Timeline.setTime(turns[#turns] or S.duration or 0)
 	elseif key == Enum.KeyCode.One then S.setMode("build")
 	elseif key == Enum.KeyCode.Two then S.setMode("edit")
 	elseif key == Enum.KeyCode.Three then S.setMode("delete")
@@ -471,8 +533,17 @@ local function onInputBegan(input, processed)
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.
 		S.setDockHidden(not S.dockHidden)
 	elseif key == Enum.KeyCode.Space then setPlaying(not S.playing)
-	elseif key == Enum.KeyCode.Comma then jumpCorner(-1)
-	elseif key == Enum.KeyCode.Period then jumpCorner(1)
+	elseif key == Enum.KeyCode.Comma or key == Enum.KeyCode.Period then
+		-- , y . saltan de giro en giro; con Shift, de beat en beat.
+		local dir = key == Enum.KeyCode.Comma and -1 or 1
+		local beat = shift and S.data.meta.bpm and 60 / S.data.meta.bpm
+		if beat then
+			local offset = S.data.meta.firstBeatOffset or 0
+			local index = math.floor((S.time - offset) / beat + 0.5) + dir
+			Timeline.setTime(math.clamp(offset + index * beat, 0, S.duration or math.huge))
+		else
+			jumpCorner(dir)
+		end
 	end
 end
 

@@ -1132,9 +1132,21 @@ arriba de Roblox), y el ratón y el dedo terminan en la misma función,
 `clickAt`.
 
 Cámara libre: WASD desplaza, **I/O sube y baja**, **Shift acelera ×3**,
-Q/E gira, rueda acerca (hasta `MAX_ZOOM`, 2500 studs), botón derecho
-orbita, botón central desplaza. **G** encuadra el nivel entero
-(`frameLevel`) y **H** pliega el dock (Tab no: Roblox lo reserva).
+Q/E gira, rueda acerca **hacia donde apunta el ratón** (el punto bajo el
+cursor no se mueve; hasta `MAX_ZOOM`, 2500 studs), botón derecho orbita,
+botón central desplaza. **G** encuadra el nivel entero (`frameLevel`),
+**F** encuadra lo elegido (centro y distancia justa; también **doble
+clic** sobre una pieza) y **H** pliega el dock (Tab no: Roblox lo
+reserva). **Seguir línea** (botón en Vista o **L**): al reproducir, la
+cámara va con la cabeza de la línea.
+
+Comodidad (01/10/2026): la cámara usa el tiempo **real** del frame (antes
+asumía 60 fps: a 30 iba a la mitad y a 144 al doble) y su suavizado
+también; con **Ctrl** apretado WASD no mueve la cámara (antes Ctrl+S
+guardaba y además la tiraba hacia atrás). Atajos nuevos: Ctrl+D duplicar,
+Ctrl+A elegir todo, flechas con Shift (×4) o Alt (fino), [ ] capa, P
+probar, Shift+P probar aquí, Shift + , . de beat en beat, Inicio / Fin.
+Están en la ayuda (?) y en la guía.
 
 Dos reglas que se ganaron a pulso:
 

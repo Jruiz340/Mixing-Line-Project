@@ -376,6 +376,8 @@ local function buildUI()
 			S.ctx.onPlay(S.id, collectData(), from, S.testSpeed)
 		end
 	end
+	-- P prueba, Shift+P prueba aqui (Input).
+	S.playTest = playTest
 	tip(UI.button(topRight, { name = "Play", text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
 		playTest(nil)
 	end }), "Jugar desde el principio (guarda antes)")
@@ -447,15 +449,18 @@ local function buildUI()
 		ui.stepButton.Text = "Rejilla " .. tostring(S.step)
 	end })
 	local layerRow = box(ui.left, 9, UDim2.new(1, 0, 0, 28), true, 4)
-	UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
-		S.layer -= S.step
+	-- La capa de construccion (la altura del plano): botones y [ ].
+	S.setLayer = function(value)
+		S.layer = value
 		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
-	end })
+	end
+	tip(UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
+		S.setLayer(S.layer - S.step)
+	end }), "Bajar la capa de construcción ( [ )")
 	ui.layerLabel = UI.text(layerRow, { text = "Capa 0", size = 11, order = 2, width = UDim2.new(1, -60, 1, 0) })
-	UI.button(layerRow, { text = "▲", size = 12, order = 3, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
-		S.layer += S.step
-		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
-	end })
+	tip(UI.button(layerRow, { text = "▲", size = 12, order = 3, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
+		S.setLayer(S.layer + S.step)
+	end }), "Subir la capa de construcción ( ] )")
 	ui.sceneryButton = UI.button(ui.left, { name = "SceneryButton", text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
@@ -465,6 +470,16 @@ local function buildUI()
 	end })
 	UI.setActive(ui.sceneryButton, S.showScenery)
 	tip(ui.stepButton, "Paso de la rejilla al mover y colocar")
+	-- Seguir la linea: mientras suena la cancion, la camara va con ella.
+	ui.followButton = tip(UI.button(ui.left, { name = "FollowButton", text = "Seguir línea", size = 12, order = 11, height = 28, radius = 9, role = "choice", onClick = function()
+		S.setFollow(not S.follow)
+	end }), "La cámara sigue a la línea mientras suena la canción (L)")
+	S.setFollow = function(on)
+		S.follow = on == true
+		UI.setActive(ui.followButton, S.follow)
+		status(S.follow and "La cámara sigue a la línea al reproducir." or "Cámara libre.", "inkSoft")
+	end
+	UI.setActive(ui.followButton, S.follow == true)
 	tip(ui.sceneryButton, "Mostrar u ocultar el paisaje del tema")
 
 	------------------------------------------------------------------
