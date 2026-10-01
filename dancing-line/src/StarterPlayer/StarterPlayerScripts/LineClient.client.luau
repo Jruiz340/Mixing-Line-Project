@@ -1134,6 +1134,22 @@ home.profileAvatar.Parent = home.profileCard
 UI.text(home.profileCard, { text = player.DisplayName, size = 26, font = UI.font.display, order = 1, height = 34 })
 UI.text(home.profileCard, { text = "@" .. player.Name, size = 13, tone = "inkDim", order = 2, height = 18 })
 home.profileStats = UI.text(home.profileCard, { size = 15, tone = "inkSoft", order = 3, height = 24 })
+-- Las cifras de toda tu vida en el juego (lo que lleva el servidor en
+-- _stats), en dos columnas.
+home.profileNumbers = Instance.new("Frame")
+home.profileNumbers.Name = "Numbers"
+home.profileNumbers.BackgroundTransparency = 1
+home.profileNumbers.Size = UDim2.new(1, 0, 0, 0)
+home.profileNumbers.AutomaticSize = Enum.AutomaticSize.Y
+home.profileNumbers.LayoutOrder = 3
+home.profileNumbers.Parent = home.profileCard
+do
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0.5, -4, 0, 46)
+	grid.CellPadding = UDim2.new(0, 8, 0, 6)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.Parent = home.profileNumbers
+end
 
 -- El mismo interruptor de la guia que hay en el HUD, para que se descubra
 -- desde el inicio. Se conecta al final, cuando toggleGuide ya existe.
@@ -1166,6 +1182,55 @@ function home.refreshProfile()
 		gems += entry.diamonds
 	end
 	home.profileStats.Text = string.format("%d de %d niveles completados   ·   %d diamantes", done, total, gems)
+	home.renderNumbers()
+	-- Las cifras cambian en cada partida y el servidor es quien las lleva:
+	-- se piden al dia y se repinta.
+	task.spawn(function()
+		local ok, result = pcall(function()
+			return getProgress:InvokeServer()
+		end)
+		if ok and typeof(result) == "table" then
+			progress = result
+			home.renderNumbers()
+		end
+	end)
+end
+
+function home.renderNumbers()
+	local Achievements = require(Modules:WaitForChild("Achievements"))
+	local data = table.clone(progress)
+	data._wallet = home.wallet
+	local st = Achievements.stats(data, Config.currentLevel)
+	local unlocked = 0
+	for _, def in ipairs(Achievements.LIST) do
+		if typeof(progress._achievements) == "table" and progress._achievements[def.id] == true then
+			unlocked += 1
+		end
+	end
+	local daily = typeof(progress._daily) == "table" and progress._daily or {}
+	for _, child in ipairs(home.profileNumbers:GetChildren()) do
+		if child:IsA("GuiObject") then
+			child:Destroy()
+		end
+	end
+	for i, cell in ipairs({
+		{ "🎮 Partidas", st.runs },
+		{ "🏁 Completadas", st.finishes },
+		{ "💥 Caídas", st.deaths },
+		{ "👑 Coronas", st.crowns },
+		{ "♪ Notas ganadas", st.notasEarned },
+		{ "🏅 Logros", string.format("%d / %d", unlocked, #Achievements.LIST) },
+		{ "🔥 Racha del cofre", typeof(daily.streak) == "number" and daily.streak or 0 },
+		{ "⭐ Puntos de fama", Achievements.fame(st) },
+	}) do
+		local box = UI.panel(home.profileNumbers, {
+			size = UDim2.new(1, 0, 1, 0), order = i, tone = "panelSoft", transparency = 0, radius = 10,
+			anchor = Vector2.new(0, 0), position = UDim2.new(), padding = 4, paddingX = 10,
+		})
+		UI.text(box, { text = cell[1], size = 11, font = UI.font.bold, tone = "inkDim", align = "Left", height = 16 })
+		local value = UI.text(box, { text = tostring(cell[2]), size = 18, font = UI.font.display, align = "Left", height = 22 })
+		value.Position = UDim2.new(0, 0, 0, 16)
+	end
 end
 
 ----------------------------------------------------------------------
