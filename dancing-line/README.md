@@ -620,6 +620,19 @@ juez. Se ajustan en Cámara y cielo. Con pruebas (`StageMotion.spec`).
 - **Verificar**: un nivel solo se publica o se hace oficial si su autor
   lo completó.
 
+**Hecho (01/10/2026)**: dos marcadores en el catálogo (Marcadores).
+**Diamante** (`Diamond`): ocupa el lugar del diamante automático más
+cercano en la ruta (siempre hay 10; `World.mixDiamonds`), a la altura
+donde se puso. **Corona** (`Checkpoint`, hasta `World.MAX_CHECKPOINTS`):
+su segundo sale de su sitio en la ruta (`World.routeTime`), no del
+cursor. `World.of` devuelve `diamonds` y `checkpoints`, así que cliente y
+servidor (que valida diamantes) leen lo mismo. En el juego las coronas se
+ven doradas y se apagan al pasarlas; al morir con una atrás, la tarjeta
+ofrece **Desde la corona**: modo práctica (la línea arranca en ese
+segundo, el nombre dice "práctica", no se guarda marca ni se reporta);
+ahí el botón pasa a **Desde el inicio**. Con pruebas (`World.spec`,
+`Stage.spec`).
+
 #### E6 — Probar y publicar
 - Probar desde cualquier segundo (existe), a velocidad lenta, con la ruta
   ideal como fantasma.

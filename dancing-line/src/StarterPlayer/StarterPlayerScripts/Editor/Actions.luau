@@ -94,9 +94,18 @@ local function placePiece(at)
 			-- juego usa por defecto: cambiarla es ajustar a partir de ahi.
 			part.Transparency = 0.35
 			part.CanQuery = true
-			part:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
 			local theme = S.theme or themed(Config.defaultTheme)
-			if piece.key == "Trigger" then
+			-- Diamantes y coronas no llevan segundo: lo da su sitio en la ruta.
+			if piece.key ~= "Diamond" and piece.key ~= "Checkpoint" then
+				part:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
+			end
+			if piece.key == "Diamond" then
+				part:SetAttribute("Diamond", true)
+				part.Color = theme.corner or Config.colors.corner
+			elseif piece.key == "Checkpoint" then
+				part:SetAttribute("Checkpoint", true)
+				part.Color = PathBuilder.CROWN_COLOR
+			elseif piece.key == "Trigger" then
 				-- Apunta al ultimo grupo usado; la animacion se elige en Editar.
 				part.Color = theme.trail or Config.colors.trail
 				part:SetAttribute("Target", S.group or 1)

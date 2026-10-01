@@ -321,6 +321,14 @@ results.toEditor = UI.button(results.actions, {
 	name = "Editor", text = "Editor", width = UDim2.new(1 / 3, -7, 1, 0), order = 2,
 })
 results.toEditor.Visible = false
+-- Practica: repetir desde la ultima corona pasada (sin record), o volver
+-- a jugar desde el inicio si ya se esta practicando.
+results.practice = UI.button(results.actions, {
+	name = "Practice", text = "Desde la corona", width = UDim2.new(1 / 3, -7, 1, 0), order = 4,
+})
+results.practice.Visible = false
+results.checkpoint = nil -- la corona desde donde practicar ({ x, z, t })
+results.practicing = false
 results.menu = UI.button(results.actions, {
 	name = "Menu", text = "Menú", width = UDim2.new(0.5, -5, 1, 0), order = 3,
 })
@@ -1225,9 +1233,11 @@ local function clearScene()
 	end
 	if guideModel then guideModel:Destroy() end
 	if gems.model then gems.model:Destroy() end
+	if gems.crowns then gems.crowns:Destroy() end
 	pathModel, trailFolder, headPart, trailPart, ghostPart, sceneryModel, guideModel =
 		nil, nil, nil, nil, nil, nil, nil
 	gems.model, gems.parts, gems.collected, gems.count = nil, nil, {}, 0
+	gems.crowns, gems.crownParts, gems.crowned = nil, nil, {}
 end
 
 ----------------------------------------------------------------------
@@ -1245,6 +1255,12 @@ local function buildDiamonds()
 	local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
 	gems.model, gems.parts = PathBuilder.buildDiamonds(workspace, world.diamonds, theme, surface)
 	gems.collected, gems.count = {}, 0
+	-- Las coronas (checkpoints de practica) van con los diamantes.
+	if gems.crowns then
+		gems.crowns:Destroy()
+	end
+	gems.crowns, gems.crownParts = PathBuilder.buildCrowns(workspace, world.checkpoints, surface)
+	gems.crowned = {}
 	hud.diamond.Visible = true
 	for i = 1, World.DIAMONDS do
 		hud.gems[i]:SetAttribute("Filled", false)
@@ -1266,7 +1282,7 @@ local function animateDiamonds()
 		if not gems.collected[i] then
 			local d = world.diamonds[i]
 			local bob = math.sin(now * 2.2 + i) * 0.25
-			part.CFrame = CFrame.new(d.x, y + bob, d.z)
+			part.CFrame = CFrame.new(d.x, (d.y or y) + bob, d.z)
 				* CFrame.Angles(0, now * 1.6 + i, 0)
 				* PathBuilder.DIAMOND_TILT
 		end
@@ -1297,6 +1313,19 @@ local function collectDiamonds(x, z)
 			UI.setFilled(hud.gems[gems.count], true)
 			refreshDiamondLabel()
 			UI.pop(hud.diamondLabel, 1.4)
+		end
+	end
+	-- Pasar por una corona la apaga: ya es un punto desde donde practicar.
+	for i, c in ipairs(world.checkpoints or {}) do
+		local crown = gems.crownParts and gems.crownParts[i]
+		if crown and not gems.crowned[i] and (x - c.x) ^ 2 + (z - c.z) ^ 2 <= reach * reach then
+			gems.crowned[i] = true
+			spawnBurst(crown:GetPivot().Position, PathBuilder.CROWN_COLOR, 14)
+			for _, piece in ipairs(crown:GetChildren()) do
+				if piece:IsA("BasePart") then
+					piece.Transparency = 0.75
+				end
+			end
 		end
 	end
 end
@@ -1561,9 +1590,13 @@ local function showResults(finished, fraction, diamonds, reason)
 	local token = resultToken
 
 	-- La marca anterior, para decir si esta corrida la supero.
+	-- Una corrida que no empezo en el segundo 0 (practica, o probar desde
+	-- un punto del editor) no es una marca: el servidor tampoco la guarda.
 	local entry = progressOf(currentLevelId)
-	local improved = fraction > entry.best or diamonds > entry.diamonds
-	recordRun(currentLevelId, fraction, diamonds, finished)
+	local improved = not previewStart and (fraction > entry.best or diamonds > entry.diamonds)
+	if not previewStart then
+		recordRun(currentLevelId, fraction, diamonds, finished)
+	end
 	local perfect = finished and diamonds >= World.DIAMONDS
 
 	results.title.TextColor3 = finished and UI.color.success or UI.color.danger
@@ -1579,13 +1612,19 @@ local function showResults(finished, fraction, diamonds, reason)
 	local percent = math.floor(fraction * 100 + 0.5)
 	local accuracy = finished and runAccuracy()
 
-	-- Probando desde el editor hay tres salidas; si no, dos.
+	-- Reintentar y Menu siempre; Editor si se esta probando desde el
+	-- editor; la practica si hay una corona atras o si ya se practica.
 	local testing = results.editorReturn ~= nil
 	results.toEditor.Visible = testing
-	local w = testing and UDim2.new(1 / 3, -7, 1, 0) or UDim2.new(0.5, -5, 1, 0)
+	local practice = results.practicing or (not finished and results.checkpoint ~= nil)
+	results.practice.Visible = practice
+	results.practice.Text = results.practicing and "Desde el inicio" or "Desde la corona"
+	local n = 2 + (testing and 1 or 0) + (practice and 1 or 0)
+	local w = UDim2.new(1 / n, -(10 * (n - 1)) / n, 1, 0)
 	results.retry.Size = w
 	results.menu.Size = w
 	results.toEditor.Size = w
+	results.practice.Size = w
 
 	results.card.Visible = true
 	UI.pop(results.card, 1.08)
@@ -1699,6 +1738,13 @@ local function die(reason, crashed)
 
 	local fraction = math.clamp(elapsed / times[#times], 0, 1)
 	local diamonds = gems.count
+	-- La ultima corona que quedo atras: desde ahi se puede practicar.
+	results.checkpoint = nil
+	for _, c in ipairs(world.checkpoints or {}) do
+		if c.t <= elapsed then
+			results.checkpoint = c
+		end
+	end
 	-- Una vista previa desde el segundo X no es una corrida: no se reporta.
 	if not previewStart then
 		reportRun:FireServer(currentLevelId, elapsed, runTurns, false)
@@ -1946,6 +1992,7 @@ local function showMenu()
 	-- Una prueba desde el segundo X del editor termina aqui; lo que se
 	-- juegue desde el menu arranca desde el principio.
 	previewStart = nil
+	results.practicing = false
 	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
@@ -2003,6 +2050,7 @@ local function loadLevel(id)
 	hideResults()
 	hud.statusLabel.TextColor3 = UI.color.ink
 	hud.levelName.Text = level.name
+	results.practicing = false
 	setStatus("", "")
 
 	-- Jugando eres la linea: el avatar se va de la plaza.
@@ -2948,6 +2996,22 @@ results.menu.MouseButton1Click:Connect(function()
 	if state == "dead" or state == "won" or state == "ready" then
 		showMenu()
 	end
+end)
+results.practice.MouseButton1Click:Connect(function()
+	if state ~= "dead" and state ~= "won" then
+		return
+	end
+	if results.practicing then
+		results.practicing = false
+		previewStart = nil
+	elseif results.checkpoint then
+		results.practicing = true
+		previewStart = results.checkpoint.t
+	else
+		return
+	end
+	hud.levelName.Text = results.practicing and (level.name .. "   ·   práctica") or level.name
+	startRun()
 end)
 results.toEditor.MouseButton1Click:Connect(function()
 	local back = results.editorReturn

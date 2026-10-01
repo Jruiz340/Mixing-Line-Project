@@ -137,6 +137,10 @@ local CATEGORIES = {
 		-- E4: el volumen de la pieza es de donde salen las particulas.
 		{ id = "emitter", label = "Partículas", shape = "Block", size = Vector3.new(6, 2, 6), key = "Emit", material = "Neon" },
 		{ id = "sfx", label = "Sonido", shape = "Ball", size = Vector3.new(2, 2, 2), key = "Sfx", material = "Neon" },
+		-- E5: donde va un diamante (reemplaza al automatico mas cercano) y
+		-- una corona de practica. Su tiempo sale de la ruta, no del cursor.
+		{ id = "diamond", label = "Diamante", shape = "Block", size = Vector3.new(1.6, 1.6, 1.6), key = "Diamond", material = "Neon" },
+		{ id = "crown", label = "Corona", shape = "Cylinder", size = Vector3.new(0.6, 2.2, 2.2), key = "Checkpoint", material = "Neon" },
 	} },
 	{ id = "prefabs", label = "Mis prefabs", dynamic = true, items = {} },
 }
