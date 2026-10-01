@@ -40,6 +40,14 @@ local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
 -- podio las estatuas de los tres primeros.
 local fameStore = DataStoreService:GetOrderedDataStore("MixingLine_Fame_v1")
 local fameWritten = {}
+-- La tabla del desafio de cada dia: un OrderedDataStore con el dia de
+-- ambito (UserId -> mejores puntos de hoy).
+local function dailyBoard(day)
+	return DataStoreService:GetOrderedDataStore("MixingLine_Daily_v1", tostring(day))
+end
+-- Lo ultimo leido de la tabla de hoy, para no leerla en cada apertura.
+local boardCache: { day: number?, at: number, top: any } = { at = -math.huge, top = {} }
+local namesCache = {}
 
 -- Cache en memoria por jugador: es lo que de verdad se lee y se escribe
 -- durante la sesion, para no golpear el DataStore en cada apertura del menu.
@@ -506,6 +514,22 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 			player:SetAttribute("Notas", wallet.notas)
 			achievementUnlocked:FireClient(player, { id = "daily", daily = true, name = "Desafío diario", reward = challenge.reward })
 		end
+		-- A la tabla del dia, si mejora lo suyo. Cuenta cada vez que se
+		-- cumple, no solo la primera.
+		local points = Daily.score(diamonds, crowns, checkRun(times, turns))
+		task.spawn(pcall, function()
+			dailyBoard(today):UpdateAsync(tostring(player.UserId), function(old)
+				if typeof(old) == "number" and old >= points then
+					return nil
+				end
+				return points
+			end)
+		end)
+		local best = record.best
+		if record.bestDay ~= today or typeof(best) ~= "number" or points > best then
+			record.best, record.bestDay = points, today
+		end
+		boardCache.at = -math.huge
 	end
 
 	-- Notas por la corrida (ya aceptada), tambien al continuar.
@@ -622,6 +646,33 @@ getDaily.OnServerInvoke = function(player)
 		out.rule = challenge.rule.text
 		out.reward = challenge.reward
 		out.done = record.challenge == today
+		out.myBest = record.bestDay == today and record.best or nil
+		-- Los 5 mejores de hoy (se relee como mucho cada 30 s).
+		if boardCache.day ~= today or os.clock() - boardCache.at > 30 then
+			local okTop, page = pcall(function()
+				return dailyBoard(today):GetSortedAsync(false, 5):GetCurrentPage()
+			end)
+			local top = {}
+			if okTop then
+				for _, row in ipairs(page) do
+					local userId = tonumber(row.key)
+					if userId then
+						if namesCache[userId] == nil then
+							local okName, name = pcall(function()
+								return Players:GetNameFromUserIdAsync(userId)
+							end)
+							namesCache[userId] = okName and name or "?"
+						end
+						table.insert(top, { name = namesCache[userId], score = row.value })
+					end
+				end
+			end
+			boardCache.day, boardCache.at, boardCache.top = today, os.clock(), top
+		end
+		out.top = {}
+		for i, row in ipairs(boardCache.top) do
+			out.top[i] = { name = row.name, score = row.score, me = row.name == player.Name }
+		end
 	end
 	return out
 end

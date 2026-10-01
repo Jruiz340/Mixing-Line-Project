@@ -9,6 +9,7 @@
 	  last      ultimo dia en que abrio el cofre
 	  streak    dias seguidos abriendolo
 	  challenge ultimo dia en que cumplio el desafio
+	  best      sus mejores puntos en el desafio de bestDay (la tabla del dia)
 ]]
 
 local Daily = {}
@@ -34,7 +35,7 @@ function Daily.day(now)
 end
 
 function Daily.record(raw)
-	local r = { last = -1, streak = 0, challenge = -1 }
+	local r = { last = -1, streak = 0, challenge = -1, best = 0, bestDay = -1 }
 	if typeof(raw) == "table" then
 		for key in pairs(r) do
 			if typeof(raw[key]) == "number" and raw[key] == raw[key] then
@@ -81,6 +82,19 @@ function Daily.challenge(today, levels, crownsOf)
 		end
 	end
 	return { day = today, levelId = levelId, rule = rules[(today * 7) % #rules + 1], reward = Daily.CHALLENGE_REWARD }
+end
+
+--[[
+	Puntos de una corrida que cumple el desafio, para la tabla del dia:
+	diamantes y coronas, y hasta 100 por precision (accuracy = error medio
+	de los giros en segundos; nil = no se pudo medir, sin bonus).
+]]
+function Daily.score(diamonds, crowns, accuracy)
+	local precision = 0
+	if typeof(accuracy) == "number" and accuracy == accuracy then
+		precision = math.floor(math.clamp(100 - accuracy * 1000, 0, 100))
+	end
+	return (diamonds or 0) * 10 + (crowns or 0) * 30 + precision
 end
 
 -- Si una corrida cumple la regla (completada desde el inicio).

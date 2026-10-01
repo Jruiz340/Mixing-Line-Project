@@ -3607,17 +3607,20 @@ function lobbyUI.openDaily()
 		local rule = UI.text(panel, { size = 15, font = UI.font.bold, tone = "inkSoft", order = 3, height = 40, wrap = true })
 		local reward = UI.text(panel, { size = 15, font = UI.font.bold, tone = "success", order = 4, height = 22 })
 		local chest = UI.text(panel, { size = 13, tone = "inkDim", order = 5, height = 34, wrap = true })
+		-- La tabla de hoy: los 5 mejores y tus puntos.
+		local board = UI.text(panel, { size = 14, font = UI.font.bold, tone = "ink", order = 6, height = 0, wrap = true, align = "Left" })
+		board.AutomaticSize = Enum.AutomaticSize.Y
 		local row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
 		row.Size = UDim2.new(1, 0, 0, 46)
-		row.LayoutOrder = 6
+		row.LayoutOrder = 7
 		row.Parent = panel
 		UI.list(row, 10, true)
 		local play = UI.button(row, { text = "Jugar", size = 18, font = UI.font.display, role = "primary", order = 1, width = UDim2.new(0.5, -5, 1, 0), radius = 16 })
 		UI.button(row, { text = "Cerrar", size = 16, order = 2, width = UDim2.new(0.5, -5, 1, 0), radius = 16, onClick = function()
 			panel.Visible = false
 		end })
-		lobbyUI.daily = { panel = panel, level = level, rule = rule, reward = reward, chest = chest, play = play }
+		lobbyUI.daily = { panel = panel, level = level, rule = rule, reward = reward, chest = chest, play = play, board = board }
 		play.MouseButton1Click:Connect(function()
 			panel.Visible = false
 			local id = lobbyUI.daily.levelId
@@ -3634,6 +3637,19 @@ function lobbyUI.openDaily()
 	d.reward.Text = info.done and "✓ Cumplido hoy · vuelve mañana por otro" or string.format("Premio: ♪ %d notas", info.reward or 0)
 	d.chest.Text = info.chestReady and string.format("🎁 El cofre del tocadiscos te espera (♪ %d, racha %d).", info.chestReward or 0, info.streak or 0)
 		or string.format("🎁 Cofre abierto hoy · racha de %d día%s.", info.streak or 0, info.streak == 1 and "" or "s")
+	local lines = { "🏆 Los mejores de hoy" }
+	local medals = { "🥇", "🥈", "🥉", "4.", "5." }
+	for i, r in ipairs(info.top or {}) do
+		table.insert(lines, string.format("%s  %s  ·  %d", medals[i] or (i .. "."), r.me and (r.name .. " (tú)") or r.name, r.score or 0))
+	end
+	if #lines == 1 then
+		table.insert(lines, "Nadie todavía. ¡Sé el primero!")
+	end
+	if info.myBest then
+		table.insert(lines, string.format("Tus mejores puntos hoy: %d", info.myBest))
+	end
+	table.insert(lines, "Puntos: diamantes ×10, coronas ×30 y hasta 100 por precisión.")
+	d.board.Text = table.concat(lines, "\n")
 	d.panel.Visible = true
 	UI.pop(d.panel, 1.06)
 end

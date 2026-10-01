@@ -36,4 +36,12 @@ return function(t)
 		t.no(Daily.passes(rule, true, true, 10, 0), "continuando no vale")
 		t.no(Daily.passes({}, false, false, 10, 3))
 	end)
+
+	t.test("score: diamantes, coronas y precision, nunca negativo", function()
+		t.eq(Daily.score(0, 0, nil), 0)
+		t.eq(Daily.score(10, 3, 0), 100 + 90 + 100)
+		t.eq(Daily.score(5, 0, 0.05), 50 + 50)
+		t.eq(Daily.score(0, 0, 1), 0, "muy impreciso no resta")
+		t.eq(Daily.score(0, 0, 0 / 0), 0)
+	end)
 end
