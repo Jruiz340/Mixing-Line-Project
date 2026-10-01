@@ -2646,6 +2646,9 @@ end
 
 -- Entrar (o volver) a la plaza. worldId dice de que portal se vuelve.
 local function enterLobby(worldId)
+	if lobbyUI.dance then
+		lobbyUI.dance.stop()
+	end
 	clearScene()
 	hideResults()
 	setStatus("", "")
@@ -2801,6 +2804,64 @@ for i, tab in ipairs({
 		end,
 	})
 end
+
+-- Bailar en la plaza: cada toque pasa al siguiente baile (los tres de
+-- Roblox) y el ultimo lo para. Caminar tambien lo para. La animacion se
+-- toca en el avatar propio, asi que los demas la ven.
+lobbyUI.dance = { ids = { "rbxassetid://507771019", "rbxassetid://507776043", "rbxassetid://507777268" }, index = 0 }
+function lobbyUI.dance.stop()
+	local d = lobbyUI.dance
+	if d.track then
+		d.track:Stop(0.3)
+		d.track = nil
+	end
+	if d.moveConn then
+		d.moveConn:Disconnect()
+		d.moveConn = nil
+	end
+	d.index = 0
+	d.button.Text = "💃 Bailar"
+end
+function lobbyUI.dance.next()
+	local d = lobbyUI.dance
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
+	local nextIndex = d.index + 1
+	d.stop()
+	if not animator or nextIndex > #d.ids then
+		return
+	end
+	local animation = Instance.new("Animation")
+	animation.AnimationId = d.ids[nextIndex]
+	local ok, track = pcall(function()
+		return animator:LoadAnimation(animation)
+	end)
+	if not ok or not track then
+		return
+	end
+	track.Looped = true
+	track.Priority = Enum.AnimationPriority.Action
+	track:Play(0.3)
+	d.track, d.index = track, nextIndex
+	d.button.Text = nextIndex < #d.ids and string.format("💃 Baile %d", nextIndex) or "✋ Parar"
+	d.moveConn = humanoid:GetPropertyChangedSignal("MoveDirection"):Connect(function()
+		if humanoid.MoveDirection.Magnitude > 0.1 then
+			d.stop()
+		end
+	end)
+end
+lobbyUI.dance.button = UI.button(lobbyUI.frame, {
+	name = "Dance", text = "💃 Bailar", size = 15, width = UDim2.new(0, 130, 0, 48), radius = 18,
+	onClick = function()
+		if state == "lobby" then
+			lobbyUI.dance.next()
+		end
+	end,
+})
+-- Encima de la barra, a la derecha (abajo a la izquierda va el joystick del movil).
+lobbyUI.dance.button.AnchorPoint = Vector2.new(1, 1)
+lobbyUI.dance.button.Position = UDim2.new(1, -24, 1, -88)
 
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then

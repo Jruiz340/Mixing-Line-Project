@@ -1,13 +1,13 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (177), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (179), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta `rojo serve`,
 abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
-`[Pruebas] 177/177 bien`. En "Game Settings → Security" activa "Enable
+`[Pruebas] 179/179 bien`. En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
 ## 1. Entrada
@@ -31,6 +31,13 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Nada flota raro, nada parpadea, no hay huecos para caerse en las
       pasarelas. Si te caes, reapareces en la plaza.
 - [ ] Botones de abajo: Jugar, Tienda, Logros, Comunidad, Récords, Perfil.
+- [ ] Botón **💃 Bailar** (encima de la barra): cada toque cambia de baile,
+      el tercero dice "✋ Parar". Al caminar deja de bailar. Con otra
+      cuenta (Test → 2 jugadores) se ve bailar al otro.
+- [ ] Salón de la fama: después de jugar el tutorial y salir del juego
+      (para que guarde), al volver a entrar tu avatar aparece como estatua
+      en el podio, de pie sobre el escalón, mirando a la plaza, con
+      "🥇 tu nombre / N puntos". (Tarda hasta 5 minutos en renovarse.)
 
 ## 3. Lo diario
 - [ ] Pisar delante del cofre (junto al tocadiscos): sale "🎁 Cofre
@@ -63,6 +70,13 @@ Studio Access to API Services" (sin eso no se guarda nada).
 ## 6. Modo oscuro
 - [ ] Perfil → Modo oscuro: los menús se oscurecen y la plaza pasa a ser
       de noche. Al volver a entrar al juego, la carga también sale oscura.
+
+## 6b. Calibrar ritmo
+- [ ] Perfil → **Calibrar ritmo**: suenan 12 clics; tocas el botón o
+      Espacio en cada uno. Sale "Tu retraso: N ms".
+- [ ] Con audífonos Bluetooth el número debe salir más alto que con
+      parlantes. Los giros en el juego se sienten más justos.
+- [ ] "Sin retraso" lo deja en 0; al volver a entrar se recuerda.
 
 ## 7. Editor (lo más importante)
 - [ ] Botón **Guía**: los 30 pasos marcan bien cada botón (el borde que

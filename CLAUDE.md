@@ -78,6 +78,13 @@ Al final: diseños por partes (línea con patrones + estela de partículas +
 adorno de cabeza), un sistema de 12 **logros** con premios (notas y
 diseños que no se compran), el **cofre diario con racha** y el **desafío
 diario** (`Daily.luau`, remotos `ClaimChest` y `GetDaily`).
+Lo último: **calibrar ritmo** en Perfil (`Calibrate.luau`, guarda
+`_settings.offset`, `LineClient.turn()` lo resta), **estatuas del Salón de
+la fama** (OrderedDataStore `MixingLine_Fame_v1` con
+`Achievements.fame`; `ProgressService.save` escribe, `LobbyService` pone
+los 3 primeros avatares en `Podium1..3` cada 5 min, carpeta
+`Lobby.FameStatues`) y botón **Bailar** en la plaza (`lobbyUI.dance`,
+3 bailes de Roblox, caminar lo para).
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
 raíz). Pídele al dueño que la recorra y empieza por lo que falle.
@@ -88,11 +95,11 @@ raíz). Pídele al dueño que la recorra y empieza por lo que falle.
    todo: la guía marca bien los botones, probar dentro del editor, la
    plaza nueva, la tienda, la pantalla de carga).
 2. Mando de consola en el editor y en la tienda/plaza.
-3. E6: calibración de latencia, portada del nivel, importar/exportar,
+3. E6: portada del nivel, importar/exportar,
    altura y velocidad por tramo, teletransporte; retirar `LevelEditor`
    (el editor viejo de toques) cuando el 3D publique en la comunidad.
-4. Plaza: estatuas con los avatares del podio; tabla de récords del
-   desafío diario; emotes de baile en la pista.
+4. Plaza: tabla de récords del desafío diario; compartir niveles por
+   código.
 5. "Tu avatar corriendo" con Robux (DeveloperProduct/GamePass).
 6. Filtrado de texto: ya se filtran los textos de jugadores al guardar
    (`EditorService.filterTexts`); revisar nombres de nivel cuando se abra

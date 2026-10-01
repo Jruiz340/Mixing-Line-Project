@@ -49,4 +49,9 @@ return function(t)
 			end
 		end
 	end)
+
+	t.test("fame: los records valen mas que repetir, y sin nada es 0", function()
+		t.eq(Achievements.fame(Achievements.stats(nil, "tutorial")), 0)
+		t.eq(Achievements.fame({ diamonds = 10, crowns = 3, finishes = 2 }), 10 + 9 + 4)
+	end)
 end

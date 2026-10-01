@@ -1539,3 +1539,22 @@ su retraso, guardado en `_settings.offset` (0 a 0.3 s). `LineClient.turn()`
 lo resta al tiempo de la música, así el giro cuenta cuando el jugador *creyó*
 oír el golpe (útil en móvil y con audífonos Bluetooth). Código en
 `StarterPlayerScripts/Calibrate.luau`; prueba en `Tests/Calibrate.spec.luau`.
+
+### Estatuas del Salón de la fama
+
+Cada vez que se guarda el progreso, `ProgressService` calcula los puntos
+del jugador con `Achievements.fame` (diamantes + 3·coronas + 2·veces
+completado) y, si cambiaron, los escribe en el OrderedDataStore
+`MixingLine_Fame_v1`. `LobbyService` lee los tres primeros cada 5 minutos y
+pone su avatar real (`Players:CreateHumanoidModelFromUserId`, anclado y sin
+colisión) sobre los escalones `Podium1..3` de `Room_fama`, mirando hacia
+donde mira el tablero de récords, con medalla, nombre y puntos. Quedan en
+`workspace.Lobby.FameStatues`. Sin datos el podio queda vacío.
+
+### Bailar en la plaza
+
+Botón **💃 Bailar** encima de la barra de la plaza (`lobbyUI.dance`). Cada
+toque pone el siguiente de los tres bailes de Roblox en el Animator del
+avatar propio (se replica a los demás); el cuarto toque lo para, y caminar
+también. Va a la derecha porque abajo a la izquierda está el joystick del
+móvil.

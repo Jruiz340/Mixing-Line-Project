@@ -86,6 +86,15 @@ function Achievements.stats(data, tutorialId)
 	return st
 end
 
+--[[
+	Puntos del Salon de la fama (las estatuas del podio). Los records de
+	cada nivel (diamantes y coronas, que no se pueden repetir) y cuantas
+	veces se ha completado algo, para que con un solo nivel no empaten todos.
+]]
+function Achievements.fame(st)
+	return (st.diamonds or 0) + 3 * (st.crowns or 0) + 2 * (st.finishes or 0)
+end
+
 -- Cuanto lleva de un logro: actual (sin pasarse de la meta) y meta.
 function Achievements.progress(def, st)
 	return math.min(st[def.stat] or 0, def.goal), def.goal

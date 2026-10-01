@@ -36,6 +36,10 @@ local getDaily = Remotes:WaitForChild("GetDaily")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
+-- Puntos del Salon de la fama (UserId -> puntos); LobbyService pone en el
+-- podio las estatuas de los tres primeros.
+local fameStore = DataStoreService:GetOrderedDataStore("MixingLine_Fame_v1")
+local fameWritten = {}
 
 -- Cache en memoria por jugador: es lo que de verdad se lee y se escribe
 -- durante la sesion, para no golpear el DataStore en cada apertura del menu.
@@ -82,6 +86,18 @@ local function save(player)
 	end)
 	if not ok then
 		warn("No se pudo guardar el progreso de " .. player.Name .. ": " .. tostring(err))
+		return
+	end
+
+	-- Solo se escribe si los puntos cambiaron (cada escritura cuesta).
+	local points = Achievements.fame(Achievements.stats(data, Config.currentLevel))
+	if points > 0 and fameWritten[player.UserId] ~= points then
+		local okFame = pcall(function()
+			fameStore:SetAsync(tostring(player.UserId), points)
+		end)
+		if okFame then
+			fameWritten[player.UserId] = points
+		end
 	end
 end
 
