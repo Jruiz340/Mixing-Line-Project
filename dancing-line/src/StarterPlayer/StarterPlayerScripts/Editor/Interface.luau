@@ -9,6 +9,7 @@ local Players = game:GetService("Players")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
+local Groups = require(Modules:WaitForChild("Groups"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
 local UI = require(script.Parent.Parent:WaitForChild("UI"))
@@ -737,7 +738,20 @@ local function buildUI()
 			selectGroup(math.floor(n))
 		end
 	end)
-	UI.text(groupCol, { text = "Un número (1..9999). Las piezas del mismo grupo se eligen juntas y reciben los triggers que apunten a él.", size = 10, tone = "inkDim", order = 2, height = 40, wrap = true, align = "Left" })
+	-- Hasta nueve grupos mas por pieza (ver Groups): "3, 7, 12".
+	local moreRow = box(groupCol, 2, UDim2.new(1, 0, 0, 26), true, 4)
+	ui.moreGroupsRow = moreRow
+	UI.text(moreRow, { text = "Más grupos", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
+	ui.moreGroupsBox = UI.textBox(moreRow, { name = "Groups", width = UDim2.new(1, -64, 1, 0), size = 12, radius = 8, placeholder = "3, 7, 12" })
+	ui.moreGroupsBox.LayoutOrder = 2
+	ui.moreGroupsBox.FocusLost:Connect(function()
+		local first = selectedList()[1]
+		local list = Groups.clean(ui.moreGroupsBox.Text, first and first:GetAttribute("Group"))
+		if #selectedList() > 0 then
+			setAnimAttr("Groups", #list > 0 and Groups.format(list) or nil)
+		end
+	end)
+	UI.text(groupCol, { text = "Un número (1..9999). Las piezas del mismo grupo se eligen juntas y reciben los triggers que apunten a él. Una pieza puede estar en hasta 10.", size = 10, tone = "inkDim", order = 3, height = 40, wrap = true, align = "Left" })
 	local triggerCol = column(pg, 2, 300, "Trigger")
 	ui.targetRow, ui.targetBox = numberRow(triggerCol, 1, "Grupo →", "Target")
 	ui.keyLabel = UI.text(triggerCol, { size = 11, tone = "inkDim", order = 2, height = 30, wrap = true, align = "Left" })
@@ -1312,6 +1326,7 @@ local function buildUI()
 		ui.extraLabel.Visible = anim == "slide" or anim == "spin" or anim == "bob"
 		-- Grupo y trigger.
 		ui.groupRow.Visible = kind == nil
+		ui.moreGroupsRow.Visible = kind == nil
 		ui.targetRow.Visible = kind == "trigger"
 		ui.keyLabel.Visible = kind == "trigger"
 		-- Clave.
@@ -1338,6 +1353,7 @@ local function buildUI()
 			ui.lookBox.Text = tostring(first:GetAttribute("LookAhead") or Config.cameraLookAhead)
 			ui.fovBox.Text = tostring(first:GetAttribute("Fov") or Config.cameraFov)
 			ui.groupBox.Text = tostring(first:GetAttribute("Group") or "")
+			ui.moreGroupsBox.Text = Groups.format(Groups.clean(first:GetAttribute("Groups"), first:GetAttribute("Group"))):gsub(",", ", ")
 			ui.targetBox.Text = tostring(first:GetAttribute("Target") or "")
 			local easing = first:GetAttribute("Easing") or "out"
 			for _, e in ipairs(EASINGS) do
@@ -1349,7 +1365,7 @@ local function buildUI()
 			local target = tonumber(first:GetAttribute("Target")) or 0
 			local members = 0
 			for _, obj in ipairs(S.scene:GetChildren()) do
-				if obj:GetAttribute("Group") == target then
+				if Groups.has(obj, target) then
 					members += 1
 				end
 			end

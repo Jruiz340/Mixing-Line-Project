@@ -64,6 +64,7 @@ src/
     GameCamera.luau    La camara del juego: base, claves y encuadre (juego, editor y plugin).
     LevelData.luau     Niveles del EDITOR como datos: formato, validacion, Studio<->datos, datos->Model.
     EditorAccess.luau  Quien usa el editor, quien marca oficial y los topes de un jugador.
+    Groups.luau        Los grupos de una pieza (hasta 10): formato y consultas.
     Levels/            Un archivo de datos por nivel (turns o sections + audioId + bpm).
       Level01.luau
       Level02.luau
@@ -496,6 +497,14 @@ y `CanQuery`, que no viajan a los datos. Se recuerdan por id
 de `History`: darle id a un objeto cierra antes el paso abierto; si no,
 algo colocado y ocultado en el mismo paso no se deshacía. Con pruebas
 (`EditorLayers.spec`).
+
+**Varios grupos por pieza** (01/10/2026, `Groups.luau`): hasta 10, como
+en GD. Instancia: `Group` (el principal) + `Groups = "3,7,12"`; datos:
+`g` + `gs`. Un trigger anima a una pieza por cualquiera de sus grupos, y
+el juez (`Stage.judge`) le da la ventana del primer trigger de entrada y
+del primero de salida de cualquiera de ellos. `LevelData.sanitize` limpia
+`gs`; los niveles viejos (solo `g`) no cambian. En el editor: "Más
+grupos" en Grupo y trigger. Con pruebas (`Groups.spec`).
 
 - Catálogo con **iconos** (vista en miniatura de cada pieza con
   `ViewportFrame`), búsqueda, favoritos y recientes.

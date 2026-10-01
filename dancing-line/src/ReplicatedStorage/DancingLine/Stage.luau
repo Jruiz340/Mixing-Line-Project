@@ -20,7 +20,7 @@
 	    Amplitude (bob) studs de vaiven (1 si falta)
 
 	  Grupos y triggers: un objeto con Group = N (numero) pertenece a ese
-	  grupo. Una parte con Target = N es un TRIGGER: no se ve ni se
+	  grupo (y con Groups = "3,7" tambien a esos: hasta 10, ver Groups). Una parte con Target = N es un TRIGGER: no se ve ni se
 	  anima; su Anim/At/Duration... se aplican a cada objeto del grupo. Asi
 	  un objeto puede tener varias animaciones a lo largo de la cancion
 	  (sube a los 10 s, late en el drop, se esfuma a los 40 s): se aplican
@@ -46,6 +46,8 @@
 
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
+
+local Groups = require(script.Parent.Groups)
 
 local Stage = {}
 
@@ -183,11 +185,24 @@ function Stage.judge(level, levelId)
 				elseif EXIT_ANIMS[anim] then
 					rect.until_ = at
 				end
-				local group = attrUp(part, model.Parent, "Group")
-				local window = group and groupWindow[group]
-				if window then
-					rect.from = rect.from or window.from
-					rect.until_ = rect.until_ or window.until_
+				-- Sus grupos (los del objeto o del Model que lo contiene): entra
+				-- con el primer trigger de entrada de cualquiera y se va con
+				-- el primero de salida.
+				local holder = part
+				while holder and holder ~= model.Parent and not Groups.any(holder) do
+					holder = holder.Parent
+				end
+				if holder and holder ~= model.Parent then
+					local from, until_
+					for _, group in ipairs(Groups.of(holder)) do
+						local window = groupWindow[group]
+						if window then
+							from = window.from and math.min(from or window.from, window.from) or from
+							until_ = window.until_ and math.min(until_ or window.until_, window.until_) or until_
+						end
+					end
+					rect.from = rect.from or from
+					rect.until_ = rect.until_ or until_
 				end
 				table.insert(solids, rect)
 			end
@@ -404,20 +419,21 @@ function Stage.attach(model)
 	for _, inst in ipairs(model:GetDescendants()) do
 		if inst:IsA("BasePart") and inst:GetAttribute("Target") ~= nil then
 			table.insert(triggers, inst)
-		elseif (inst:IsA("BasePart") or inst:IsA("Model")) and typeof(inst:GetAttribute("Group")) == "number" then
+		elseif (inst:IsA("BasePart") or inst:IsA("Model")) and Groups.any(inst) then
 			local owned = false
 			local node = inst.Parent
 			while node and node ~= model do
-				if node:GetAttribute("Group") ~= nil then
+				if Groups.any(node) then
 					owned = true
 					break
 				end
 				node = node.Parent
 			end
 			if not owned then
-				local name = inst:GetAttribute("Group")
-				groups[name] = groups[name] or {}
-				table.insert(groups[name], inst)
+				for _, name in ipairs(Groups.of(inst)) do
+					groups[name] = groups[name] or {}
+					table.insert(groups[name], inst)
+				end
 			end
 		end
 	end

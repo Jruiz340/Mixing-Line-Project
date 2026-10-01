@@ -6,6 +6,7 @@
 	Parte del editor (ver Editor/init.luau).
 ]]
 
+local Groups = require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("Groups"))
 local Common = require(script.Parent:WaitForChild("Common"))
 local EDITOR_ID = Common.EDITOR_ID
 
@@ -120,7 +121,7 @@ end
 local function selectGroup(n)
 	S.selected = {}
 	for _, obj in ipairs(S.scene:GetChildren()) do
-		if obj:GetAttribute("Group") == n and pickable(obj) then
+		if Groups.has(obj, n) and pickable(obj) then
 			S.selected[obj] = true
 		end
 	end

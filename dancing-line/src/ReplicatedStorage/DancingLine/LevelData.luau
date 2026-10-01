@@ -20,18 +20,20 @@
 	  { t = "part", shape = "Block"|"Wedge"|"Cylinder"|"Ball"|"CornerWedge",
 	    p = {x,y,z}, r = {rx,ry,rz} (grados), s = {sx,sy,sz},
 	    c = {r,g,b} (0..255), m = "SmoothPlastic", tr = 0,
-	    n = "nombre", g = grupo, a = { atributos de Stage } }
+	    n = "nombre", g = grupo, gs = { mas grupos }, a = { atributos de Stage } }
 	  { t = "model", n = "nombre", g = grupo, a = {...}, parts = { part, ... } }
 
 	Los atributos (a) son exactamente los que documenta Stage.luau: Anim, At,
 	Duration, Easing, From, Speed, Amplitude, Solid, Floor, CameraKey,
 	SkyKey, Offset, LookAhead, Fov, Blend, Fog, Ambient, Target (una parte con
 	Target = numero de grupo es un trigger sobre los objetos con ese g). Los
-	grupos son numeros (1..9999), como en Geometry Dash. Los Vector3 y
+	grupos son numeros (1..9999), como en Geometry Dash; una pieza tiene uno
+	principal (g) y hasta nueve mas (gs, ver Groups). Los Vector3 y
 	Color3 viajan como listas de numeros.
 ]]
 
 local Config = require(script.Parent.Config)
+local Groups = require(script.Parent.Groups)
 
 local LevelData = {}
 
@@ -203,6 +205,12 @@ local function cleanAttributes(a)
 	return any and out or nil
 end
 
+-- Los grupos extra de un objeto (gs), limpios; nil si no tiene.
+local function cleanGs(raw, primary)
+	local list = Groups.clean(raw, primary)
+	return #list > 0 and list or nil
+end
+
 local function cleanPart(obj, counter)
 	counter.parts += 1
 	if counter.parts > LevelData.MAX_PARTS then
@@ -228,6 +236,7 @@ local function cleanPart(obj, counter)
 		g = number(obj.g, 0, 9999, nil),
 		a = cleanAttributes(obj.a),
 	}
+	part.gs = cleanGs(obj.gs, part.g)
 	-- Material: solo los que existen.
 	if not pcall(function() return Enum.Material[part.m] end) then
 		part.m = "SmoothPlastic"
@@ -294,10 +303,12 @@ function LevelData.sanitize(raw)
 						end
 					end
 					if #parts > 0 then
+						local g = number(obj.g, 0, 9999, nil)
 						table.insert(objects, {
 							t = "model",
 							n = (typeof(obj.n) == "string" and #obj.n <= 40) and obj.n or nil,
-							g = number(obj.g, 0, 9999, nil),
+							g = g,
+							gs = cleanGs(obj.gs, g),
 							a = cleanAttributes(obj.a),
 							parts = parts,
 						})
@@ -308,12 +319,14 @@ function LevelData.sanitize(raw)
 					local p = cleanVector(obj.p)
 					if p then
 						counter.parts += 1
+						local g = number(obj.g, 0, 9999, nil)
 						table.insert(objects, {
 							t = "prefab",
 							name = obj.name,
 							p = p,
 							r = cleanVector(obj.r) or { 0, 0, 0 },
-							g = number(obj.g, 0, 9999, nil),
+							g = g,
+							gs = cleanGs(obj.gs, g),
 							a = cleanAttributes(obj.a),
 						})
 					end
@@ -405,6 +418,7 @@ local function partToData(part)
 		tr = round(part.Transparency, 2),
 		n = part.Name ~= "Part" and part.Name or nil,
 		g = part:GetAttribute("Group"),
+		gs = cleanGs(part:GetAttribute("Groups"), part:GetAttribute("Group")),
 		a = readAttributes(part),
 	}
 end
@@ -428,6 +442,7 @@ function LevelData.objectToData(child)
 			p = { round(pivot.Position.X), round(pivot.Position.Y), round(pivot.Position.Z) },
 			r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
 			g = child:GetAttribute("Group"),
+			gs = cleanGs(child:GetAttribute("Groups"), child:GetAttribute("Group")),
 			a = readAttributes(child),
 		}
 	elseif child:IsA("Model") then
@@ -442,6 +457,7 @@ function LevelData.objectToData(child)
 				t = "model",
 				n = child.Name,
 				g = child:GetAttribute("Group"),
+				gs = cleanGs(child:GetAttribute("Groups"), child:GetAttribute("Group")),
 				a = readAttributes(child),
 				parts = parts,
 			}
@@ -518,6 +534,9 @@ local function buildPart(obj, parent)
 	if obj.g then
 		part:SetAttribute("Group", obj.g)
 	end
+	if obj.gs then
+		part:SetAttribute("Groups", Groups.format(obj.gs))
+	end
 	applyAttributes(part, obj.a)
 	part.Parent = parent
 	return part
@@ -532,6 +551,9 @@ function LevelData.buildObject(obj, parent)
 		if obj.g then
 			group:SetAttribute("Group", obj.g)
 		end
+		if obj.gs then
+			group:SetAttribute("Groups", Groups.format(obj.gs))
+		end
 		applyAttributes(group, obj.a)
 		for _, sub in ipairs(obj.parts or {}) do
 			buildPart(sub, group)
@@ -544,6 +566,9 @@ function LevelData.buildObject(obj, parent)
 			clone:PivotTo(CFrame.new(v3(obj.p)) * CFrame.fromOrientation(math.rad(obj.r[1]), math.rad(obj.r[2]), math.rad(obj.r[3])))
 			if obj.g then
 				clone:SetAttribute("Group", obj.g)
+			end
+			if obj.gs then
+				clone:SetAttribute("Groups", Groups.format(obj.gs))
 			end
 			applyAttributes(clone, obj.a)
 			clone.Parent = parent
