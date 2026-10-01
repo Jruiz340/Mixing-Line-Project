@@ -503,6 +503,18 @@ local function onInputBegan(input, processed)
 		elseif key == Enum.KeyCode.B then
 			S.tapTempo()
 			return
+		elseif key == Enum.KeyCode.J then
+			--[[
+				Girar al otro lado. Normalmente la linea alterna un giro a
+				cada lado; con esto el giro mas cercano dobla al MISMO lado
+				que el anterior, y la ruta puede volver sobre si misma.
+			]]
+			if Rhythm.flipTurn() then
+				S.status("Giro cambiado de lado.", "inkSoft")
+			else
+				S.status("Pon el cursor cerca de un giro para cambiarlo de lado.", "inkSoft")
+			end
+			return
 		end
 	end
 	-- K marca un golpe (no un giro), en cualquier modo; Shift+K quita el

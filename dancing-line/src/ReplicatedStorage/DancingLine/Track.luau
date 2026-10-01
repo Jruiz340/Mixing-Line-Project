@@ -20,11 +20,14 @@ local Track = {}
 
 -- La ruta de unos instantes de giro: se calcula una vez y se consulta cada
 -- frame. corners[0] es el origen (ver World.corners).
-function Track.of(times, speed)
+function Track.of(times, speed, spins)
 	return {
 		times = times,
 		speed = speed,
-		corners = World.corners(times, speed),
+		-- El sentido de cada giro (ver World.directionFor). Sin el, la
+		-- ruta alterna como siempre.
+		spins = spins,
+		corners = World.corners(times, speed, spins),
 	}
 end
 
@@ -39,7 +42,7 @@ function Track.positionAt(track, t)
 	while i <= #times and t >= times[i] do
 		i += 1
 	end
-	local dir = World.directionFor(i)
+	local dir = World.directionFor(i, track.spins)
 	local since = (i > 1) and times[i - 1] or 0
 	return track.corners[i - 1] + dir * track.speed * math.max(t - since, 0), dir, i
 end

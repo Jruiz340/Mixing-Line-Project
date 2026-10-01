@@ -1729,7 +1729,7 @@ local function fetchGhost(levelId)
 		ghost = {
 			turns = run.turns,
 			name = run.name,
-			corners = World.corners(run.turns, Chart.speed(level)),
+			corners = World.corners(run.turns, Chart.speed(level), level.spins),
 		}
 	end)
 end
@@ -1784,7 +1784,7 @@ local function updateGhost(t)
 	local segment = ghostCursor
 	local startTime = (segment > 1) and ghost.turns[segment - 1] or 0
 	local pos = ghost.corners[segment - 1]
-		+ PathBuilder.directionFor(segment) * speed * (t - startTime)
+		+ PathBuilder.directionFor(segment, level.spins) * speed * (t - startTime)
 
 	ghostPart.Position = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
 end
@@ -2107,7 +2107,9 @@ local function buildScene()
 
 	anchorPos = Vector3.new(0, 0, 0)
 	anchorTime = 0
-	direction = PathBuilder.directionFor(1)
+	-- Por donde dobla la linea en cada giro: el nivel manda (sin spins,
+	-- alterna como siempre). Ver World.directionFor.
+	direction = PathBuilder.directionFor(1, level.spins)
 	nextTurn = 1
 	metroIndex = 1
 	home.segments = 0
@@ -2129,7 +2131,7 @@ local function buildScene()
 			anchorPos = corner
 			anchorTime = times[nextTurn]
 			nextTurn += 1
-			direction = PathBuilder.directionFor(nextTurn)
+			direction = PathBuilder.directionFor(nextTurn, level.spins)
 			trailPart = newTrailPart(corner, direction, false)
 		end
 		metroIndex = nextTurn
@@ -3263,7 +3265,7 @@ local function turn()
 	anchorPos = pos
 	anchorTime = t
 	nextTurn += 1
-	direction = PathBuilder.directionFor(nextTurn)
+	direction = PathBuilder.directionFor(nextTurn, level.spins)
 	trailPart = newTrailPart(pos, direction, false)
 	table.insert(runTurns, t)
 	local skin = home.skin()

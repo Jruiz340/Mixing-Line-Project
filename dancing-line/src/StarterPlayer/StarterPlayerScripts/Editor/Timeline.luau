@@ -35,6 +35,7 @@ end
 -- siguiendo la ruta del nivel como la sigue el juego (Track).
 local function positionAt(t)
 	if not S.track then
+		-- Sin ruta todavia: el primer tramo siempre sale hacia +X.
 		return Vector3.zero, World.directionFor(1)
 	end
 	return Track.positionAt(S.track, t)

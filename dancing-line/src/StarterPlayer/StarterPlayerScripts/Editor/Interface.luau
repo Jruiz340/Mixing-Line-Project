@@ -1329,6 +1329,16 @@ local function buildUI()
 			status("No hay ningún giro cerca del cursor.", "inkSoft")
 		end
 	end })
+	--[[
+		Giros libres: por defecto la linea alterna un giro a cada lado. Con
+		esto, el giro de aqui dobla al MISMO lado que el anterior, y la ruta
+		deja de avanzar siempre en diagonal.
+	]]
+	UI.button(markCol, { text = "Girar al otro lado (J)", size = 12, order = 3, height = 28, radius = 10, onClick = function()
+		if not Rhythm.flipTurn() then
+			status("Pon el cursor cerca de un giro para cambiarlo de lado.", "inkSoft")
+		end
+	end })
 	-- Marcas de golpe: un punto de la musica que no es un giro.
 	local beatRow = grid(markCol, 4, 2, 1, 26)
 	tip(tile(beatRow, "Golpe (K)", 1, function()

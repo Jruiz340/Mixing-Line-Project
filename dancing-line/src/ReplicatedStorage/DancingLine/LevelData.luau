@@ -150,6 +150,9 @@ function LevelData.toLevel(data, id)
 		studsPerBeat = data.meta.studsPerBeat,
 		fieldWidth = data.meta.fieldWidth,
 		turns = data.turns,
+		-- El sentido de cada giro (ver World.directionFor): va con el nivel
+		-- para que el juez del servidor doble por donde dobla el jugador.
+		spins = data.spins,
 		scene = data,
 		dataId = id,
 	}
@@ -352,6 +355,25 @@ function LevelData.sanitize(raw)
 		end
 	end
 
+	--[[
+		El sentido de cada giro: 1 o -1 (ver World.directionFor). Es lo que
+		permite doblar dos veces al mismo lado en vez de alternar siempre.
+		Se guarda solo si dice algo distinto de la alternancia de siempre,
+		para no engordar cada nivel con una lista que no hace falta.
+	]]
+	local spins = nil
+	if typeof(raw.spins) == "table" then
+		local lista, distinto = {}, false
+		for i = 1, #turns do
+			local s = raw.spins[i]
+			lista[i] = (s == 1 or s == -1) and s or ((i % 2 == 1) and 1 or -1)
+			if lista[i] ~= ((i % 2 == 1) and 1 or -1) then
+				distinto = true
+			end
+		end
+		spins = distinto and lista or nil
+	end
+
 	local objects: { any } = {}
 	local counter = { parts = 0 }
 	if typeof(raw.objects) == "table" then
@@ -431,6 +453,7 @@ function LevelData.sanitize(raw)
 			beats = cleanBeats(meta.beats),
 		},
 		turns = turns,
+		spins = spins,
 		objects = objects,
 	}
 end

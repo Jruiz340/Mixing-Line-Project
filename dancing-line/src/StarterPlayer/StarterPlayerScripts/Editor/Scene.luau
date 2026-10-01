@@ -50,7 +50,7 @@ local function buildRoute()
 		S.theme = theme
 		-- La linea de tiempo necesita saber donde esta la linea en cada segundo.
 		S.level = level
-		S.track = Track.of(times, speed)
+		S.track = Track.of(times, speed, level.spins)
 		S.corners = corners
 		S.times = times
 		S.speed = speed

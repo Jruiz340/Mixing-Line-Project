@@ -15,6 +15,41 @@ return function(t)
 		t.near(Rhythm.quantize(1.12, nil, 0, 2), 1.12, 1e-6, "sin bpm no hay rejilla")
 	end)
 
+	--[[
+		Giros libres: el sentido de cada giro. Sin lista, alterna como
+		siempre; la lista solo existe si dice algo distinto.
+	]]
+	t.test("spinList: rellena con la alternancia de siempre", function()
+		local lista = Rhythm.spinList(nil, 4)
+		t.eq(table.concat(lista, ","), "1,-1,1,-1")
+		local mezcla = Rhythm.spinList({ [2] = 1 }, 3)
+		t.eq(table.concat(mezcla, ","), "1,1,1")
+	end)
+
+	t.test("spinsOrNil: la alternancia pura no se guarda", function()
+		t.no(Rhythm.spinsOrNil({ 1, -1, 1 }), "es lo de siempre: nil")
+		t.ok(Rhythm.spinsOrNil({ 1, 1, 1 }), "dice algo distinto: se guarda")
+	end)
+
+	t.test("flipSpin: cambia de lado un giro y deja los demas", function()
+		local lista = Rhythm.flipSpin(nil, 2, 3)
+		t.eq(table.concat(lista, ","), "1,1,1")
+		-- Volver a cambiarlo deja la alternancia, o sea nil.
+		t.no(Rhythm.flipSpin(lista, 2, 3))
+	end)
+
+	t.test("spinsInsert / spinsRemove: los sentidos se corren con los giros", function()
+		-- Sin lista propia no hay nada que correr.
+		t.no(Rhythm.spinsInsert(nil, 2, 4))
+		local lista = { 1, 1, 1 }
+		local conNuevo = Rhythm.spinsInsert(lista, 2, 4)
+		t.eq(#conNuevo, 4)
+		t.eq(conNuevo[1], 1)
+		t.eq(conNuevo[3], 1, "lo que estaba en 2 se corrio a 3")
+		local sinEl = Rhythm.spinsRemove(conNuevo, 2, 3)
+		t.eq(table.concat(sinEl, ","), "1,1,1")
+	end)
+
 	t.test("insert: en orden, sin dobles toques ni segundos invalidos", function()
 		local turns = { 1, 3 }
 		t.eq(Rhythm.insert(turns, 2), 2)

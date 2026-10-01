@@ -428,7 +428,7 @@ local function dressRoute(spacing, side, gap, from, to)
 	local reach = besideDistance(half, gap)
 	-- La ruta entera (con la cola) para saber si una copia pisa el camino.
 	local route = table.clone(track.corners)
-	route[#times + 1] = (track.corners[#times] or Vector3.zero) + World.directionFor(#times + 1) * speed * World.TAIL_SECONDS
+	route[#times + 1] = (track.corners[#times] or Vector3.zero) + World.directionFor(#times + 1, track.spins) * speed * World.TAIL_SECONDS
 	local clearance = Config.pathWidth / 2 + half - 0.01
 
 	local data = {}

@@ -69,8 +69,9 @@ function PathBuilder.build(parent, level)
 	local height = field and PathBuilder.FIELD_ROUTE_HEIGHT or Config.pathHeight
 	local top = field and PathBuilder.FIELD_ROUTE_HEIGHT or 0
 
+	local spins = level.spins
 	for i = 1, #times do
-		local dir = World.directionFor(i)
+		local dir = World.directionFor(i, spins)
 		local dt = times[i] - prevTime
 		local length = speed * dt
 
@@ -81,7 +82,11 @@ function PathBuilder.build(parent, level)
 		local half = Config.pathWidth / 2
 		local startOffset = (i == 1) and -half or half
 		local len = math.max(length + half - startOffset, 0.1)
-		local size = (dir == DIR_A)
+		-- A lo largo del eje por el que va el tramo. Se mira el EJE y no si
+		-- la direccion es DIR_A: con giros libres tambien puede ir en -X o
+		-- -Z, y comparando con DIR_A esos tramos salian girados.
+		local alongX = math.abs(dir.X) > 0.5
+		local size = alongX
 			and Vector3.new(len, height, Config.pathWidth)
 			or Vector3.new(Config.pathWidth, height, len)
 
@@ -115,10 +120,10 @@ function PathBuilder.build(parent, level)
 	end
 
 	-- tramo final para que la linea no muera en el vacio al terminar
-	local lastDir = World.directionFor(#times + 1)
+	local lastDir = World.directionFor(#times + 1, spins)
 	local half = Config.pathWidth / 2
 	local tailLen = speed * World.TAIL_SECONDS - half
-	local tailSize = (lastDir == DIR_A)
+	local tailSize = (math.abs(lastDir.X) > 0.5)
 		and Vector3.new(tailLen, height, Config.pathWidth)
 		or Vector3.new(Config.pathWidth, height, tailLen)
 	local tailMid = pos + lastDir * (half + tailLen / 2)
@@ -144,7 +149,7 @@ function PathBuilder.buildGuide(parent, corners, theme, surface)
 	local y = (surface or 0) + 0.1
 	local armLength = 3.2
 	for i, corner in ipairs(corners) do
-		local outDir = World.directionFor(i + 1)
+		local outDir = World.directionFor(i + 1, spins)
 		-- lookAt apunta el -Z local hacia el objetivo: la flecha mira a -Z.
 		local at = Vector3.new(corner.X, y, corner.Z)
 		local base = CFrame.lookAt(at, at + outDir)

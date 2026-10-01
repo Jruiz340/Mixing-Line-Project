@@ -183,7 +183,7 @@ function Playtest.start(from)
 	run = {
 		level = level, times = times, speed = speed, world = world, theme = theme,
 		color = theme.trail, from = from, start = from, clock = os.clock(), rate = S.testSpeed or 1,
-		anchor = Vector3.zero, anchorTime = 0, dir = World.directionFor(1), nextTurn = 1, turns = {},
+		anchor = Vector3.zero, anchorTime = 0, dir = World.directionFor(1, level.spins), nextTurn = 1, turns = {},
 	}
 	run.folder = Instance.new("Folder")
 	run.folder.Name = "EditorPlaytest"
@@ -199,7 +199,7 @@ function Playtest.start(from)
 		run.anchor = corner
 		run.anchorTime = times[run.nextTurn]
 		run.nextTurn += 1
-		run.dir = World.directionFor(run.nextTurn)
+		run.dir = World.directionFor(run.nextTurn, run.level.spins)
 		newSegment(corner, run.dir, false)
 	end
 	updateSegment(positionAt(from))
@@ -224,7 +224,7 @@ local function turn()
 	run.anchor = pos
 	run.anchorTime = t
 	run.nextTurn += 1
-	run.dir = World.directionFor(run.nextTurn)
+	run.dir = World.directionFor(run.nextTurn, run.level.spins)
 	newSegment(pos, run.dir, false)
 	table.insert(run.turns, t)
 	-- Precision contra el giro de la ruta mas cercano.

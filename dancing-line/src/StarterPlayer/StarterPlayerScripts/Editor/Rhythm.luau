@@ -133,6 +133,74 @@ function Rhythm.nearest(turns, t, maxDistance)
 	return nil
 end
 
+--[[
+	EL SENTIDO DE CADA GIRO (giros libres).
+
+	Por defecto la linea alterna: un giro a un lado, el siguiente al otro.
+	Eso es `defaultSpin` y es lo que pasa cuando el nivel no dice nada
+	(`spins` = nil), igual que siempre. Marcando un giro "al mismo lado"
+	que el anterior, la linea puede volver sobre si misma en vez de avanzar
+	siempre en diagonal.
+
+	La lista solo existe cuando dice algo distinto de la alternancia; si
+	coincide entera, se guarda nil y el nivel queda como los de siempre
+	(ver LevelData.sanitize).
+]]
+function Rhythm.defaultSpin(index)
+	return (index % 2 == 1) and 1 or -1
+end
+
+-- La lista completa de sentidos para `count` giros, rellenando lo que
+-- falte con la alternancia.
+function Rhythm.spinList(spins, count)
+	local out = {}
+	for i = 1, count do
+		local s = spins and spins[i]
+		out[i] = (s == 1 or s == -1) and s or Rhythm.defaultSpin(i)
+	end
+	return out
+end
+
+-- nil si la lista es exactamente la alternancia de siempre.
+function Rhythm.spinsOrNil(list)
+	for i, s in ipairs(list) do
+		if s ~= Rhythm.defaultSpin(i) then
+			return list
+		end
+	end
+	return nil
+end
+
+-- Cambia de lado el giro `index`.
+function Rhythm.flipSpin(spins, index, count)
+	local list = Rhythm.spinList(spins, count)
+	if not list[index] then
+		return spins
+	end
+	list[index] = -list[index]
+	return Rhythm.spinsOrNil(list)
+end
+
+-- Al meter un giro nuevo en medio, los sentidos se corren con el.
+function Rhythm.spinsInsert(spins, index, count)
+	if not spins then
+		return nil
+	end
+	local list = Rhythm.spinList(spins, math.max(count - 1, 0))
+	table.insert(list, index, Rhythm.defaultSpin(index))
+	return Rhythm.spinsOrNil(list)
+end
+
+-- Y al quitarlo, se quita el suyo.
+function Rhythm.spinsRemove(spins, index, count)
+	if not spins then
+		return nil
+	end
+	local list = Rhythm.spinList(spins, count + 1)
+	table.remove(list, index)
+	return Rhythm.spinsOrNil(list)
+end
+
 -- Mueve el giro index a t sin saltarse a sus vecinos. false si no cabe.
 function Rhythm.move(turns, index, t, minGap)
 	minGap = minGap or Rhythm.MIN_GAP
@@ -261,6 +329,8 @@ local function mark()
 	if not index then
 		return nil
 	end
+	-- Si el nivel lleva sentidos propios, se corren con el giro nuevo.
+	S.data.spins = Rhythm.spinsInsert(S.data.spins, index, #S.data.turns)
 	S.dirty = true
 	if S.playing then
 		S.routeStale = true
@@ -329,6 +399,26 @@ local function removeNear()
 	end
 	snapshot({}, true)
 	table.remove(S.data.turns, index)
+	S.data.spins = Rhythm.spinsRemove(S.data.spins, index, #S.data.turns)
+	rebuild()
+	return true
+end
+
+--[[
+	Cambiar de lado un giro (giros libres). Normalmente la linea alterna:
+	si un giro va a un lado, el siguiente va al otro. Con esto, el giro
+	mas cercano al cursor dobla al MISMO lado que el anterior, y la ruta
+	deja de avanzar siempre en diagonal: puede volver sobre si misma,
+	hacer eses, rodear algo.
+]]
+local function flipTurn()
+	local index = Rhythm.nearest(S.data.turns, S.time, Rhythm.NEAR)
+	if not index then
+		return false
+	end
+	snapshot({}, true)
+	S.data.spins = Rhythm.flipSpin(S.data.spins, index, #S.data.turns)
+	S.dirty = true
 	rebuild()
 	return true
 end
@@ -564,6 +654,7 @@ local function update()
 end
 
 Rhythm.mark = mark
+Rhythm.flipTurn = flipTurn
 Rhythm.removeNear = removeNear
 Rhythm.nudgeNear = nudgeNear
 Rhythm.quantizeAllTurns = quantizeAll

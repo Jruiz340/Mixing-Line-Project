@@ -29,6 +29,56 @@ return function(t)
 		t.near(corners[2], Vector3.new(10, 0, 20))
 	end)
 
+	--[[
+		Giros libres: un nivel puede decir el sentido de cada giro (spins)
+		en vez de alternar siempre. Lo de siempre tiene que seguir saliendo
+		igual cuando no se dice nada.
+	]]
+	t.test("directionFor: sin spins alterna como toda la vida", function()
+		t.near(World.directionFor(1), Vector3.new(1, 0, 0))
+		t.near(World.directionFor(2), Vector3.new(0, 0, 1))
+		t.near(World.directionFor(3), Vector3.new(1, 0, 0))
+		t.near(World.directionFor(4), Vector3.new(0, 0, 1))
+	end)
+
+	t.test("directionFor: spins alternos dan exactamente lo de siempre", function()
+		local spins = { 1, -1, 1, -1 }
+		for i = 1, 5 do
+			t.near(World.directionFor(i, spins), World.directionFor(i))
+		end
+	end)
+
+	t.test("directionFor: dos giros al mismo lado dan media vuelta", function()
+		-- +X, giro, +Z, mismo giro otra vez: vuelve sobre si misma (-X).
+		local spins = { 1, 1, 1 }
+		t.near(World.directionFor(1, spins), Vector3.new(1, 0, 0))
+		t.near(World.directionFor(2, spins), Vector3.new(0, 0, 1))
+		t.near(World.directionFor(3, spins), Vector3.new(-1, 0, 0))
+		t.near(World.directionFor(4, spins), Vector3.new(0, 0, -1))
+	end)
+
+	t.test("directions: la lista de una pasada dice lo mismo que una a una", function()
+		local spins = { 1, 1, -1, 1, -1 }
+		local dirs = World.directions(6, spins)
+		for i = 1, 6 do
+			t.near(dirs[i], World.directionFor(i, spins))
+		end
+	end)
+
+	t.test("corners: con spins la ruta dobla donde toca", function()
+		-- Dos giros al mismo lado: el tercer tramo vuelve hacia atras en X.
+		local corners = World.corners({ 1, 2, 3 }, 10, { 1, 1, 1 })
+		t.near(corners[1], Vector3.new(10, 0, 0))
+		t.near(corners[2], Vector3.new(10, 0, 10))
+		t.near(corners[3], Vector3.new(0, 0, 10))
+	end)
+
+	t.test("corners: sin spins sale igual que antes", function()
+		local libre = World.corners({ 1, 3 }, 10, nil)
+		t.near(libre[1], Vector3.new(10, 0, 0))
+		t.near(libre[2], Vector3.new(10, 0, 20))
+	end)
+
 	t.test("isField: solo con fieldWidth mas ancho que el camino", function()
 		t.ok(World.isField(FIELD))
 		t.no(World.isField(CORRIDOR))

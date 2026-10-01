@@ -27,19 +27,74 @@ local World = {}
 local DIR_A = Vector3.new(1, 0, 0)
 local DIR_B = Vector3.new(0, 0, 1)
 
--- La direccion alterna en cada giro: ese es el nucleo de Dancing Line.
-function World.directionFor(segmentIndex)
-	return (segmentIndex % 2 == 1) and DIR_A or DIR_B
+--[[
+	A DONDE VA LA LINEA EN CADA TRAMO.
+
+	Dancing Line clasico alterna: +X, +Z, +X, +Z... o sea, cada giro dobla
+	al lado contrario del anterior. Eso es `World.directionFor(i)` y sigue
+	siendo lo que pasa cuando un nivel no dice otra cosa.
+
+	Un nivel puede traer `spins`: el sentido de CADA giro, 1 o -1. Con eso
+	se pueden encadenar dos giros al mismo lado, que es lo que da variedad
+	(la linea puede volver sobre si misma en vez de avanzar siempre en
+	diagonal). La alternancia de toda la vida es, en este lenguaje,
+	spins = { 1, -1, 1, -1, ... }.
+
+	Girar es rotar 90 grados en el plano: (x, z) -> (-z, x) o su contrario.
+]]
+local function rotate(dir, spin)
+	if spin < 0 then
+		return Vector3.new(dir.Z, 0, -dir.X)
+	end
+	return Vector3.new(-dir.Z, 0, dir.X)
+end
+
+-- El sentido del giro numero `i` segun la lista del nivel; sin lista (o
+-- sin ese giro), el que toca para alternar como siempre.
+local function spinAt(spins, i)
+	local given = spins and spins[i]
+	if given == 1 or given == -1 then
+		return given
+	end
+	return (i % 2 == 1) and 1 or -1
+end
+
+-- La direccion del tramo `segmentIndex` (1 es el primero, antes de girar).
+function World.directionFor(segmentIndex, spins)
+	if not spins then
+		return (segmentIndex % 2 == 1) and DIR_A or DIR_B
+	end
+	local dir = DIR_A
+	for i = 1, segmentIndex - 1 do
+		dir = rotate(dir, spinAt(spins, i))
+	end
+	return dir
+end
+
+--[[
+	Las direcciones de los tramos 1..count, de una pasada. Es lo que hay
+	que usar cuando se recorre la ruta entera: pedir `directionFor` tramo a
+	tramo con `spins` recalcularia todo cada vez.
+]]
+function World.directions(count, spins)
+	local dirs = table.create(math.max(count, 0))
+	local dir = DIR_A
+	for i = 1, count do
+		dirs[i] = dir
+		dir = rotate(dir, spinAt(spins, i))
+	end
+	return dirs
 end
 
 -- Las esquinas de una lista de instantes de giro (del nivel o de una
 -- corrida real). El indice 0 es el origen, para que el tramo i siempre
 -- empiece en i-1.
-function World.corners(turns, speed)
+function World.corners(turns, speed, spins)
 	local corners = { [0] = Vector3.new(0, 0, 0) }
+	local dirs = World.directions(#turns, spins)
 	local previous = 0
 	for i, t in ipairs(turns) do
-		corners[i] = corners[i - 1] + World.directionFor(i) * speed * (t - previous)
+		corners[i] = corners[i - 1] + dirs[i] * speed * (t - previous)
 		previous = t
 	end
 	return corners
@@ -66,7 +121,7 @@ end
 	Rectangulos (en XZ) donde hay suelo: { x0, x1, z0, z1 }. Uno por tramo de
 	la ruta, mas la cola final. Se solapan; el terreno es la union.
 ]]
-function World.walkable(level, corners, speed)
+function World.walkable(level, corners, speed, spins)
 	local half = World.isField(level) and level.fieldWidth / 2 or Config.pathWidth / 2
 	local field = World.isField(level)
 	local rects = {}
@@ -85,7 +140,7 @@ function World.walkable(level, corners, speed)
 	end
 
 	local last = corners[#corners] or corners[0]
-	add(last, last + World.directionFor(#corners + 1) * speed * World.TAIL_SECONDS)
+	add(last, last + World.directionFor(#corners + 1, spins) * speed * World.TAIL_SECONDS)
 
 	return rects
 end
@@ -217,7 +272,7 @@ World.DIAMONDS = 10
 -- A que distancia (en XZ) del centro de la linea se recoge un diamante.
 World.DIAMOND_REACH = Config.lineWidth / 2 + 1.0
 
-function World.diamonds(corners, times, speed)
+function World.diamonds(corners, times, speed, spins)
 	local list = {}
 	local last = times[#times] or 0
 	if last <= 0 then
@@ -236,7 +291,7 @@ function World.diamonds(corners, times, speed)
 		if t - t0 < margin or t1 - t < margin then
 			t = (t0 + t1) / 2
 		end
-		local pos = corners[k - 1] + World.directionFor(k) * speed * (t - t0)
+		local pos = corners[k - 1] + World.directionFor(k, spins) * speed * (t - t0)
 		list[i] = { x = pos.X, z = pos.Z, t = t }
 	end
 
@@ -276,7 +331,7 @@ World.AUTO_CHECKPOINTS = { 0.25, 0.5, 0.75 }
 
 -- Donde pasa la linea ideal en el segundo t (sin tocar esquinas: si t cae
 -- a menos de margin de un giro, se corre al medio del tramo).
-local function pointAt(corners, times, speed, t, margin)
+local function pointAt(corners, times, speed, t, margin, spins)
 	local k = 1
 	while k < #times and t > times[k] do
 		k += 1
@@ -286,7 +341,7 @@ local function pointAt(corners, times, speed, t, margin)
 	if margin and (t - t0 < margin or t1 - t < margin) and t1 > t0 then
 		t = (t0 + t1) / 2
 	end
-	local pos = corners[k - 1] + World.directionFor(k) * speed * (t - t0)
+	local pos = corners[k - 1] + World.directionFor(k, spins) * speed * (t - t0)
 	return pos, t
 end
 
@@ -295,7 +350,7 @@ end
 	(o las automaticas si no hay ninguna) y las coronas, que tambien lo son.
 	Cada uno { x, z, y?, t, kind = "heart" | "auto" | "crown" }.
 ]]
-function World.checkpointsOf(hearts, crowns, corners, times, speed)
+function World.checkpointsOf(hearts, crowns, corners, times, speed, spins)
 	local list = {}
 	for _, c in ipairs(hearts) do
 		table.insert(list, { x = c.x, z = c.z, y = c.y, t = c.t, kind = "heart" })
@@ -303,7 +358,7 @@ function World.checkpointsOf(hearts, crowns, corners, times, speed)
 	local last = times[#times] or 0
 	if #hearts == 0 and last > 0 then
 		for _, fraction in ipairs(World.AUTO_CHECKPOINTS) do
-			local pos, t = pointAt(corners, times, speed, last * fraction, 0.4)
+			local pos, t = pointAt(corners, times, speed, last * fraction, 0.4, spins)
 			table.insert(list, { x = pos.X, z = pos.Z, t = t, kind = "auto" })
 		end
 	end
@@ -364,8 +419,10 @@ end
 	el cliente al armar la escena y el servidor al recibir un reporte.
 ]]
 function World.of(level, times, speed, levelId)
-	local corners = World.corners(times, speed)
-	local rects = World.walkable(level, corners, speed)
+	-- El sentido de los giros es del nivel: sin el, alterna como siempre.
+	local spins = level.spins
+	local corners = World.corners(times, speed, spins)
+	local rects = World.walkable(level, corners, speed, spins)
 
 	-- El escenario construido a mano aporta suelos (se suman al terreno) y
 	-- solidos (cajas que matan, algunas solo desde su instante).
@@ -378,10 +435,10 @@ function World.of(level, times, speed, levelId)
 	-- de obstaculos llega hasta donde termina la linea, no hasta el ultimo
 	-- giro.
 	local route = table.clone(corners)
-	route[#corners + 1] = corners[#corners] + World.directionFor(#corners + 1) * speed * World.TAIL_SECONDS
+	route[#corners + 1] = corners[#corners] + World.directionFor(#corners + 1, spins) * speed * World.TAIL_SECONDS
 
 	local obstacles = World.obstacles(level, corners, rects, World.seed(times), route)
-	local diamonds = World.diamonds(corners, times, speed)
+	local diamonds = World.diamonds(corners, times, speed, spins)
 	if marks and #marks.diamonds > 0 and #diamonds > 0 then
 		diamonds = World.mixDiamonds(diamonds, marks.diamonds, route, times, speed)
 	end
@@ -404,7 +461,7 @@ function World.of(level, times, speed, levelId)
 	local function byTime(list, into, max)
 		for _, t in ipairs(list or {}) do
 			if typeof(t) == "number" and #into < max then
-				local pos, at = pointAt(corners, times, speed, t, 0.3)
+				local pos, at = pointAt(corners, times, speed, t, 0.3, spins)
 				table.insert(into, { x = pos.X, z = pos.Z, t = at })
 			end
 		end
@@ -412,7 +469,7 @@ function World.of(level, times, speed, levelId)
 	end
 	byTime(level.crownTimes, crowns, World.CROWNS)
 	byTime(level.checkpointTimes, hearts, World.MAX_CHECKPOINTS)
-	local checkpoints = World.checkpointsOf(hearts, crowns, corners, times, speed)
+	local checkpoints = World.checkpointsOf(hearts, crowns, corners, times, speed, spins)
 	return {
 		corners = corners,
 		route = route,
@@ -423,16 +480,19 @@ function World.of(level, times, speed, levelId)
 		crowns = crowns,
 		checkpoints = checkpoints,
 		speed = speed,
+		-- El sentido de los giros viaja con el mundo: el juez del servidor
+		-- tiene que recorrer la corrida con la MISMA regla que el cliente.
+		spins = spins,
 	}
 end
 
 -- Las esquinas de una corrida real, con el ultimo tramo llegando hasta
 -- donde termino (elapsed). Es lo que recorren check y collected.
-local function runCorners(turns, speed, elapsed)
-	local corners = World.corners(turns, speed)
+local function runCorners(turns, speed, elapsed, spins)
+	local corners = World.corners(turns, speed, spins)
 	local previous = turns[#turns] or 0
 	corners[#turns + 1] = corners[#turns]
-		+ World.directionFor(#turns + 1) * speed * (elapsed - previous)
+		+ World.directionFor(#turns + 1, spins) * speed * (elapsed - previous)
 	return corners
 end
 
@@ -446,7 +506,7 @@ end
 	cuenta). list: otra lista en vez de los diamantes (world.crowns).
 ]]
 function World.collected(world, turns, elapsed, from, list)
-	local corners = runCorners(turns, world.speed, elapsed)
+	local corners = runCorners(turns, world.speed, elapsed, world.spins)
 	local count = 0
 	for _, d in ipairs(list or world.diamonds) do
 		-- Seguir desde un checkpoint: lo que quedo atras no cuenta.
@@ -477,7 +537,7 @@ function World.check(world, turns, elapsed)
 	end
 
 	local radius = Config.lineWidth / 2
-	local corners = runCorners(turns, world.speed, elapsed)
+	local corners = runCorners(turns, world.speed, elapsed, world.spins)
 
 	for i = 1, #corners do
 		local a, b = corners[i - 1], corners[i]
