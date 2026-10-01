@@ -71,12 +71,23 @@ local function statue(userId, place, points, podium, facing)
 			humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
 			humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
 		end)
-		-- La pose de estar de pie, en vez de la pose de T con la que nace.
+		--[[
+			La pose: si el jugador tiene comprada una animacion de estar de
+			pie (su paquete de animaciones), se usa LA SUYA; es parte de su
+			personaje y por eso se ve en su estatua. Si no tiene, la de
+			siempre. Sin esto nace en pose de T.
+		]]
 		pcall(function()
 			local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
 			local pose = Instance.new("Animation")
 			pose.AnimationId = humanoid.RigType == Enum.HumanoidRigType.R6
 				and "rbxassetid://180435571" or "rbxassetid://507766666"
+			local propia = select(2, pcall(function()
+				return Players:GetHumanoidDescriptionFromUserId(userId).IdleAnimation
+			end))
+			if typeof(propia) == "number" and propia ~= 0 then
+				pose.AnimationId = "rbxassetid://" .. propia
+			end
 			animator:LoadAnimation(pose):Play()
 		end)
 	end
@@ -88,11 +99,16 @@ local function statue(userId, place, points, podium, facing)
 		end
 	end
 	model.Name = "Statue" .. place
-	-- Los pies sobre el escalon, mirando a la plaza.
-	local spot = podium.CFrame.Position
-	model:PivotTo(CFrame.lookAt(spot, spot + facing))
-	local box, size = model:GetBoundingBox()
-	model:PivotTo(model:GetPivot() + Vector3.new(0, spot.Y - (box.Position.Y - size.Y / 2), 0))
+	--[[
+		Los pies sobre el escalon, mirando a la plaza. La altura NO se saca
+		de la caja que ocupa el modelo (con las piernas colgando del rig
+		sale mal y la estatua queda flotando), sino del propio avatar: el
+		pivote esta en la cadera, a HipHeight + media pierna del suelo.
+	]]
+	local spot = podium.CFrame.Position + Vector3.new(0, podium.Size.Y / 2, 0)
+	local rootHeight = root and (root.Size.Y / 2) or 1
+	local hip = (humanoid and humanoid.HipHeight or 2) + rootHeight
+	model:PivotTo(CFrame.lookAt(spot + Vector3.new(0, hip, 0), spot + Vector3.new(0, hip, 0) + facing))
 
 	local head = model:FindFirstChild("Head")
 	if head then
