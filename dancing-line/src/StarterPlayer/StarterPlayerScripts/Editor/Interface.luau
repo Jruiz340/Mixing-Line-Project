@@ -111,6 +111,21 @@ local function buildUI()
 	local ui: { [string]: any } = {}
 	S.ui = ui
 
+	-- En pantallas pequenas (tablet, movil) toda la interfaz se encoge a la
+	-- vez. Las medidas de Common siguen siendo las de 1280 x 720; lo que
+	-- tapa la interfaz se multiplica por S.uiScale (FreeCamera). Nunca
+	-- menos de 0.75: mas chico ya no se lee ni se acierta con el dedo.
+	ui.scale = Instance.new("UIScale")
+	ui.scale.Parent = gui
+	local function fitScale()
+		local viewport = camera.ViewportSize
+		local s = math.clamp(math.min(viewport.X / 1280, viewport.Y / 720), 0.75, 1)
+		ui.scale.Scale = s
+		S.uiScale = s
+	end
+	fitScale()
+	table.insert(S.connections, camera:GetPropertyChangedSignal("ViewportSize"):Connect(fitScale))
+
 	-- El rectangulo de la seleccion por barrido.
 	ui.marquee = Instance.new("Frame")
 	ui.marquee.Name = "Marquee"
@@ -285,16 +300,24 @@ local function buildUI()
 			onClick = function() S.setMode(mode[1]) end,
 		})
 	end
-	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 4, height = 72, wrap = true, align = "Left" })
+	-- Girar la pieza antes de colocarla (Q/E con teclado).
+	S.turnPiece = function(degrees)
+		S.yaw = (S.yaw + degrees) % 360
+		S.status(string.format("La pieza se colocará girada %d°.", S.yaw), "inkSoft")
+	end
+	ui.turnPieceButton = UI.button(ui.left, { text = "↻ Girar pieza", size = 12, order = 4, height = 28, radius = 9, onClick = function()
+		S.turnPiece(90)
+	end })
+	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 5, height = 72, wrap = true, align = "Left" })
 	ui.hint.TextYAlignment = Enum.TextYAlignment.Top
 	ui.hint.LineHeight = 1.25
-	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 5, height = 14, align = "Left" })
-	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 6, height = 28, radius = 9, onClick = function()
+	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 6, height = 14, align = "Left" })
+	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 7, height = 28, radius = 9, onClick = function()
 		local i = table.find(GRID_STEPS, S.step) or 3
 		S.step = GRID_STEPS[(i % #GRID_STEPS) + 1]
 		ui.stepButton.Text = "Rejilla " .. tostring(S.step)
 	end })
-	local layerRow = box(ui.left, 7, UDim2.new(1, 0, 0, 28), true, 4)
+	local layerRow = box(ui.left, 8, UDim2.new(1, 0, 0, 28), true, 4)
 	UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
 		S.layer -= S.step
 		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
@@ -304,7 +327,7 @@ local function buildUI()
 		S.layer += S.step
 		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
 	end })
-	ui.sceneryButton = UI.button(ui.left, { text = "Paisaje", size = 12, order = 8, height = 28, radius = 9, role = "choice", onClick = function()
+	ui.sceneryButton = UI.button(ui.left, { text = "Paisaje", size = 12, order = 9, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
 		buildRoute()
@@ -336,6 +359,18 @@ local function buildUI()
 	}) do
 		UI.button(ui.right, { text = action[1], size = 12, order = i, height = 30, radius = 9, onClick = action[2] })
 	end
+	-- Para pantallas sin teclado: lo que hacen Shift y el barrido del raton.
+	ui.addButton = UI.button(ui.right, { text = "Sumar (Shift)", size = 12, order = 10, height = 30, radius = 9, role = "choice", onClick = function()
+		S.addMode = not S.addMode
+		UI.setActive(ui.addButton, S.addMode == true)
+	end })
+	ui.sweepButton = UI.button(ui.right, { text = "Barrer", size = 12, order = 11, height = 30, radius = 9, role = "choice", onClick = function()
+		S.sweepMode = not S.sweepMode
+		UI.setActive(ui.sweepButton, S.sweepMode == true)
+		if S.sweepMode then
+			status("Barrer: arrastra el dedo sobre el vacío para elegir lo que quede dentro.", "inkSoft")
+		end
+	end })
 	ui.selectionLabel = UI.text(ui.right, { size = 10, tone = "inkDim", order = 20, height = 60, wrap = true, align = "Left" })
 	ui.selectionLabel.TextYAlignment = Enum.TextYAlignment.Top
 
@@ -852,6 +887,7 @@ local function buildUI()
 	------------------------------------------------------------------
 	local function setMode(mode)
 		S.mode = mode
+		ui.turnPieceButton.Visible = mode == "build"
 		for id, b in pairs(ui.modeButtons) do
 			UI.setActive(b, id == mode)
 		end
@@ -942,12 +978,18 @@ local function buildUI()
 	end })
 	UI.setActive(ui.gameCamButton, S.gameCam == true)
 	-- Plegar el dock: en pantallas bajas el catalogo se come el mundo.
+	S.setDockHidden = function(hidden)
+		S.dockHidden = hidden
+		ui.dock.Visible = not hidden
+		ui.dockButton.Text = hidden and "▲" or "▼"
+		ui.timeline.Position = hidden and UDim2.new(0.5, 0, 1, -MARGIN) or UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6))
+	end
 	ui.dockButton = UI.button(ui.timeline, { text = "▼", size = 12, order = 8, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function()
-		S.dockHidden = not S.dockHidden
-		ui.dock.Visible = not S.dockHidden
-		ui.dockButton.Text = S.dockHidden and "▲" or "▼"
-		ui.timeline.Position = S.dockHidden and UDim2.new(0.5, 0, 1, -MARGIN) or UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6))
+		S.setDockHidden(not S.dockHidden)
 	end })
+	-- En una pantalla baja (movil apaisado) el dock se come el mundo: se
+	-- empieza plegado.
+	S.setDockHidden(camera.ViewportSize.Y < 560)
 
 	S.onTimeChanged = function(fromSlider)
 		ui.timeLabel.Text = string.format("%.2f / %.1f s", S.time, S.duration or 0)

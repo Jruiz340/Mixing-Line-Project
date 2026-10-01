@@ -83,6 +83,9 @@ local function begin()
 	if #list == 0 or S.gizmoDrag then
 		return
 	end
+	-- Con el dedo no hay "pasar por encima": Input mira cuando se agarro
+	-- una flecha para no tomar ese mismo toque como un toque en el mundo.
+	S.gizmoPressedAt = os.clock()
 	-- La foto (y la pose base) antes de tocar nada.
 	snapshot(list)
 	S.holdPose = true

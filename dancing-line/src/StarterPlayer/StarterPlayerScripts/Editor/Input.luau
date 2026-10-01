@@ -1,11 +1,16 @@
 --[[
 	Input
 	Lo que corre por evento: el frame (camara, reloj, pieza fantasma,
-	barrido) y el teclado y el raton.
+	barrido), el teclado, el raton y la pantalla tactil.
+
+	Todo punto de pantalla va en las coordenadas de GetMouseLocation (con
+	la franja de arriba de Roblox incluida); los de un dedo se convierten
+	(viewportOf). Asi el raton y el dedo llegan a lo mismo: clickAt.
 
 	Parte del editor (ver Editor/init.luau).
 ]]
 
+local GuiService = game:GetService("GuiService")
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local player = Players.LocalPlayer
@@ -19,8 +24,7 @@ local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
-local DOCK_H = Common.DOCK_H
-local MARGIN = Common.MARGIN
+local Touch = require(script.Parent:WaitForChild("Touch"))
 local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
@@ -136,7 +140,8 @@ local function step()
 		updateGrid(onPlane)
 	end
 	local base = baseAt(onPlane, hit)
-	if S.mode == "build" and base and not overUI and S.piece then
+	-- Con el dedo no hay "pasar por encima": el fantasma solo estorbaria.
+	if S.mode == "build" and base and not overUI and S.piece and not S.lastTouch then
 		ensureGhost()
 		local size = S.piece.size
 		S.ghost.CFrame = CFrame.new(snap(base.X, S.step), base.Y + size.Y / 2, snap(base.Z, S.step)) * CFrame.Angles(0, math.rad(S.yaw), 0)
@@ -147,27 +152,29 @@ local function step()
 	S.hover = hit and objectOf(hit.Instance) or nil
 	Gizmo.update()
 
-	-- Seleccion por barrido: el rectangulo sigue al mouse.
+	-- Seleccion por barrido: el rectangulo sigue al mouse (o al dedo). El
+	-- marco vive dentro de la interfaz escalada: se divide por la escala.
 	if S.marquee then
-		local now = UserInputService:GetMouseLocation()
+		local now = S.marquee.now or UserInputService:GetMouseLocation()
 		local a, b = S.marquee.start, now
 		local x0, y0 = math.min(a.X, b.X), math.min(a.Y, b.Y)
-		S.ui.marquee.Position = UDim2.new(0, x0, 0, y0)
-		S.ui.marquee.Size = UDim2.new(0, math.abs(a.X - b.X), 0, math.abs(a.Y - b.Y))
+		local scale = S.uiScale or 1
+		S.ui.marquee.Position = UDim2.new(0, x0 / scale, 0, y0 / scale)
+		S.ui.marquee.Size = UDim2.new(0, math.abs(a.X - b.X) / scale, 0, math.abs(a.Y - b.Y) / scale)
 		S.ui.marquee.Visible = (a - b).Magnitude > 6
 	end
 end
 
 -- Cierra el barrido: selecciona lo que cae dentro del rectangulo (por el
 -- punto del pivote en pantalla). Un barrido diminuto es un clic en vacio.
-local function finishMarquee(add)
+local function finishMarquee(add, at)
 	local m = S.marquee
 	S.marquee = nil
 	S.ui.marquee.Visible = false
 	if not m then
 		return
 	end
-	local a, b = m.start, UserInputService:GetMouseLocation()
+	local a, b = m.start, at or m.now or UserInputService:GetMouseLocation()
 	if (a - b).Magnitude <= 6 then
 		if not add then
 			clearSelection()
@@ -192,8 +199,8 @@ end
 -- Input
 ----------------------------------------------------------------------
 
-local function isOverUI()
-	local pos = UserInputService:GetMouseLocation()
+local function isOverUI(at)
+	local pos = at or UserInputService:GetMouseLocation()
 	local objects = player.PlayerGui:GetGuiObjectsAtPosition(pos.X, pos.Y - 0)
 	for _, obj in ipairs(objects) do
 		if obj:IsDescendantOf(S.gui) and obj.Visible then
@@ -203,9 +210,175 @@ local function isOverUI()
 	return false
 end
 
+-- Un dedo en las coordenadas de GetMouseLocation (InputObject.Position no
+-- cuenta la franja de arriba de Roblox).
+local function viewportOf(input)
+	local inset = GuiService:GetGuiInset()
+	return Vector2.new(input.Position.X + inset.X, input.Position.Y + inset.Y)
+end
+
+----------------------------------------------------------------------
+-- La camara a mano (raton y dedos usan las mismas)
+----------------------------------------------------------------------
+
+local function orbit(delta)
+	S.cam.yaw -= delta.X * 0.006
+	S.cam.pitch = math.clamp(S.cam.pitch + delta.Y * 0.005, math.rad(8), math.rad(85))
+end
+
+local function pan(delta)
+	local c = S.cam
+	local forward = Vector3.new(math.sin(c.yaw), 0, math.cos(c.yaw))
+	local right = Vector3.new(forward.Z, 0, -forward.X)
+	local k = c.distance * 0.0016
+	c.target += right * (-delta.X * k) + forward * (delta.Y * k)
+end
+
+-- factor < 1 acerca, > 1 aleja.
+local function zoom(factor)
+	S.cam.distance = math.clamp(S.cam.distance * factor, 8, MAX_ZOOM)
+end
+
+----------------------------------------------------------------------
+-- Clic (o toque) en el mundo
+----------------------------------------------------------------------
+
+--[[
+	Lo que hace un clic en `at` segun el modo. add: sumar a la seleccion
+	(Shift, o el boton "Sumar" en pantallas sin teclado). Devuelve true si
+	en Editar cayo en vacio (ahi el raton empieza un barrido).
+]]
+local function clickAt(at, add)
+	local onPlane, hit = pick(at)
+	if S.mode == "build" then
+		if hit and add then
+			selectObject(objectOf(hit.Instance), false)
+		else
+			local base = baseAt(onPlane, hit)
+			if base then
+				placePiece(base)
+			end
+		end
+	elseif S.mode == "edit" then
+		if hit then
+			local obj = objectOf(hit.Instance)
+			if add and S.selected[obj] then
+				S.selected[obj] = nil
+				refreshHighlights()
+			else
+				selectObject(obj, add)
+			end
+		else
+			return true
+		end
+	elseif S.mode == "delete" then
+		if hit then
+			local obj = objectOf(hit.Instance)
+			snapshot({ obj })
+			obj:Destroy()
+			refreshHighlights()
+		end
+	end
+	return false
+end
+
+local function shiftHeld()
+	return UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
+end
+
+----------------------------------------------------------------------
+-- Pantalla tactil
+----------------------------------------------------------------------
+
+-- Si el gizmo acaba de agarrar el dedo, ese toque no es del mundo.
+local function gizmoBusy()
+	return S.gizmoDrag ~= nil or (S.gizmoPressedAt ~= nil and os.clock() - S.gizmoPressedAt < 0.5)
+end
+
+local function gestures()
+	if S.gestures then
+		return S.gestures
+	end
+	S.gestures = Touch.new({
+		onTap = function(at)
+			if S.marquee then
+				S.marquee = nil
+				S.ui.marquee.Visible = false
+			end
+			if gizmoBusy() then
+				return
+			end
+			clickAt(at, S.addMode == true and S.mode == "edit")
+		end,
+		onDrag = function(delta)
+			if S.gizmoDrag then
+				return
+			end
+			if S.marquee then
+				S.marquee.now = (S.marquee.now or S.marquee.start) + delta
+			else
+				orbit(delta)
+			end
+		end,
+		onDragEnd = function(at)
+			if S.marquee then
+				finishMarquee(S.marquee.add, at)
+			end
+		end,
+		onPan = function(delta)
+			if not S.gizmoDrag then
+				pan(delta)
+			end
+		end,
+		onPinch = function(factor)
+			zoom(1 / factor)
+		end,
+	})
+	return S.gestures
+end
+
+local function touchBegan(input, processed)
+	local at = viewportOf(input)
+	S.lastTouch = true
+	if processed or isOverUI(at) then
+		return
+	end
+	local g = gestures()
+	-- "Barrer" encendido: en Editar, un dedo sobre el vacio dibuja el
+	-- rectangulo en vez de orbitar (si resulta ser un toque, es un toque).
+	if S.sweepMode and S.mode == "edit" and not g:active() then
+		local _, hit = pick(at)
+		if not hit then
+			S.marquee = { start = at, now = at, add = S.addMode == true }
+		end
+	end
+	g:began(input, at, os.clock())
+end
+
+local function touchMoved(input)
+	if S.gestures then
+		S.gestures:moved(input, viewportOf(input))
+	end
+end
+
+local function touchEnded(input)
+	if S.gestures then
+		S.gestures:ended(input, viewportOf(input), os.clock())
+	end
+	Gizmo.finish()
+end
+
+----------------------------------------------------------------------
+-- Raton y teclado
+----------------------------------------------------------------------
+
 local function onInputBegan(input, processed)
 	if not S then return end
 	S.typing = UserInputService:GetFocusedTextBox() ~= nil
+	if input.UserInputType == Enum.UserInputType.Touch then
+		touchBegan(input, processed)
+		return
+	end
 	S.overUI = isOverUI()
 
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then
@@ -219,42 +392,18 @@ local function onInputBegan(input, processed)
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
+		S.lastTouch = false
 		-- Sobre una flecha del gizmo el clic es del gizmo, no del mundo.
 		if S.overUI or processed or S.gizmoHover then
 			return
 		end
-		local onPlane, hit = pick()
-		local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift)
-		if S.mode == "build" then
-			if hit and shift then
-				selectObject(objectOf(hit.Instance), false)
-			else
-				local base = baseAt(onPlane, hit)
-				if base then
-					placePiece(base)
-				end
-			end
-		elseif S.mode == "edit" then
-			if hit then
-				local obj = objectOf(hit.Instance)
-				if shift and S.selected[obj] then
-					S.selected[obj] = nil
-					refreshHighlights()
-				else
-					selectObject(obj, shift)
-				end
-			else
-				-- En vacio empieza un barrido; al soltar se decide si fue
-				-- un clic (soltar la seleccion) o un rectangulo.
-				S.marquee = { start = UserInputService:GetMouseLocation(), add = shift }
-			end
-		elseif S.mode == "delete" then
-			if hit then
-				local obj = objectOf(hit.Instance)
-				snapshot({ obj })
-				obj:Destroy()
-				refreshHighlights()
-			end
+		-- "Sumar" (para pantallas sin Shift) solo cuenta al editar: al
+		-- construir, un clic siempre coloca.
+		local add = shiftHeld() or (S.addMode == true and S.mode == "edit")
+		if clickAt(nil, add) then
+			-- En vacio empieza un barrido; al soltar se decide si fue un
+			-- clic (soltar la seleccion) o un rectangulo.
+			S.marquee = { start = UserInputService:GetMouseLocation(), add = add }
 		end
 		return
 	end
@@ -272,9 +421,9 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.Delete or key == Enum.KeyCode.Backspace then deleteSelection()
 	elseif key == Enum.KeyCode.Escape then clearSelection()
 	elseif key == Enum.KeyCode.Q then
-		if S.mode == "build" then S.yaw = (S.yaw + 90) % 360 else S.cam.yaw += math.rad(45) end
+		if S.mode == "build" then S.turnPiece(90) else S.cam.yaw += math.rad(45) end
 	elseif key == Enum.KeyCode.E then
-		if S.mode == "build" then S.yaw = (S.yaw - 90) % 360 else S.cam.yaw -= math.rad(45) end
+		if S.mode == "build" then S.turnPiece(-90) else S.cam.yaw -= math.rad(45) end
 	elseif key == Enum.KeyCode.R then rotateSelection("y", 90)
 	elseif key == Enum.KeyCode.T then rotateSelection("x", 90)
 	elseif key == Enum.KeyCode.F then
@@ -292,12 +441,7 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.G then frameLevel()
 	elseif key == Enum.KeyCode.H then
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.
-		if S.ui.dockButton then
-			S.ui.dockButton.Text = S.dockHidden and "▼" or "▲"
-		end
-		S.dockHidden = not S.dockHidden
-		S.ui.dock.Visible = not S.dockHidden
-		S.ui.timeline.Position = S.dockHidden and UDim2.new(0.5, 0, 1, -MARGIN) or UDim2.new(0.5, 0, 1, -(MARGIN + DOCK_H + 6))
+		S.setDockHidden(not S.dockHidden)
 	elseif key == Enum.KeyCode.Space then setPlaying(not S.playing)
 	elseif key == Enum.KeyCode.Comma then jumpCorner(-1)
 	elseif key == Enum.KeyCode.Period then jumpCorner(1)
@@ -306,31 +450,31 @@ end
 
 local function onInputChanged(input)
 	if not S then return end
-	if input.UserInputType == Enum.UserInputType.MouseMovement then
+	if input.UserInputType == Enum.UserInputType.Touch then
+		touchMoved(input)
+	elseif input.UserInputType == Enum.UserInputType.MouseMovement then
+		S.lastTouch = false
 		S.overUI = isOverUI()
 		if S.orbiting or S.panning then
 			local now = UserInputService:GetMouseLocation()
 			local delta = now - (S.lastMouse or now)
 			S.lastMouse = now
 			if S.orbiting then
-				S.cam.yaw -= delta.X * 0.006
-				S.cam.pitch = math.clamp(S.cam.pitch + delta.Y * 0.005, math.rad(8), math.rad(85))
+				orbit(delta)
 			else
-				local c = S.cam
-				local forward = Vector3.new(math.sin(c.yaw), 0, math.cos(c.yaw))
-				local right = Vector3.new(forward.Z, 0, -forward.X)
-				local k = c.distance * 0.0016
-				c.target += right * (-delta.X * k) + forward * (delta.Y * k)
+				pan(delta)
 			end
 		end
 	elseif input.UserInputType == Enum.UserInputType.MouseWheel then
-		S.cam.distance = math.clamp(S.cam.distance * (input.Position.Z > 0 and 0.85 or 1.18), 8, MAX_ZOOM)
+		zoom(input.Position.Z > 0 and 0.85 or 1.18)
 	end
 end
 
 local function onInputEnded(input)
 	if not S then return end
-	if input.UserInputType == Enum.UserInputType.MouseButton2 then
+	if input.UserInputType == Enum.UserInputType.Touch then
+		touchEnded(input)
+	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
 		S.orbiting = false
 	elseif input.UserInputType == Enum.UserInputType.MouseButton3 then
 		S.panning = false
@@ -348,6 +492,10 @@ Input.ensureGhost = ensureGhost
 Input.step = step
 Input.finishMarquee = finishMarquee
 Input.isOverUI = isOverUI
+Input.clickAt = clickAt
+Input.orbit = orbit
+Input.pan = pan
+Input.zoom = zoom
 Input.onInputBegan = onInputBegan
 Input.onInputChanged = onInputChanged
 Input.onInputEnded = onInputEnded

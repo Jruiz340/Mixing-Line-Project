@@ -396,7 +396,18 @@ cierra con su commit y una nota aquí.
 #### E0 — Base firme
 - Probar en Studio lo hecho sin poder verlo (gizmos, Organizar, historial
   por pasos) y arreglar lo que falle. **Pendiente: el dueño lo prueba.**
-- **Táctil y pantallas pequeñas**: cámara con un dedo (orbitar), dos
+- ✓ (primera parte, 01/10/2026, a probar en un móvil) **Táctil y
+  pantallas pequeñas**: `Editor/Touch.luau` reconoce los gestos (con
+  pruebas, `EditorTouch.spec`) e `Input` los usa: tocar = clic (coloca,
+  elige o borra), un dedo orbita, dos dedos desplazan, pellizcar acerca.
+  Botones nuevos para lo que era solo tecla o ratón: "↻ Girar pieza" (Q/E
+  al construir), "Sumar" (Shift: sumar a la selección) y "Barrer" (con el
+  dedo, arrastrar sobre el vacío elige lo que quede dentro). La interfaz
+  se encoge con `UIScale` en pantallas pequeñas (nunca menos de 0.75) y
+  el dock empieza plegado si la pantalla es baja. **Falta**: una
+  disposición propia para móvil (las columnas laterales en un cajón), que
+  hace falta para pantallas de teléfono. Plan original:
+  cámara con un dedo (orbitar), dos
   dedos (desplazar y pellizcar para acercar); tocar elige / coloca;
   botones para todo lo que hoy es solo tecla (deshacer, copiar, borrar,
   mover a pasos, girar, tocar la línea de tiempo); interfaz que escala
@@ -804,6 +815,14 @@ elegir). Todo en `buildUI` de `Editor/Interface.luau`, dentro de la tabla `ui`:
     altura no cambia). Es la forma rápida de poner un obstáculo en un
     golpe de la música.
 - **Línea de tiempo** justo encima del dock.
+
+Pantalla táctil (`Editor/Touch.luau` + `Input`): tocar es un clic; un
+dedo orbita; dos dedos desplazan; pellizcar acerca o aleja. Un toque solo
+cuenta si es corto, quieto y con un dedo, para que orbitar no coloque
+nada al soltar. Los puntos de pantalla van siempre en coordenadas de
+`GetMouseLocation` (los de un dedo se convierten sumando la franja de
+arriba de Roblox), y el ratón y el dedo terminan en la misma función,
+`clickAt`.
 
 Cámara libre: WASD desplaza, **I/O sube y baja**, **Shift acelera ×3**,
 Q/E gira, rueda acerca (hasta `MAX_ZOOM`, 2500 studs), botón derecho

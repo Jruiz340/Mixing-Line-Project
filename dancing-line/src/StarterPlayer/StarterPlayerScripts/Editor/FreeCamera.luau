@@ -36,8 +36,11 @@ end
 	detras del dock.
 ]]
 local function blockedPixels()
-	local top = MARGIN * 2 + TOP_H
-	local bottom = S.dockHidden and (MARGIN + TIMELINE_H + 6) or (MARGIN + DOCK_H + 6 + TIMELINE_H)
+	-- Las medidas son de la interfaz sin escalar; en pantallas pequenas la
+	-- interfaz se encoge (UIScale, ver Interface) y lo que tapa tambien.
+	local scale = S.uiScale or 1
+	local top = (MARGIN * 2 + TOP_H) * scale
+	local bottom = (S.dockHidden and (MARGIN + TIMELINE_H + 6) or (MARGIN + DOCK_H + 6 + TIMELINE_H)) * scale
 	return top, bottom
 end
 
@@ -89,15 +92,17 @@ end
 -- Raycast: donde apunta el mouse
 ----------------------------------------------------------------------
 
-local function mouseRay()
-	local pos = UserInputService:GetMouseLocation()
+-- at: un punto de la pantalla en las mismas coordenadas que
+-- GetMouseLocation (las de un dedo las convierte Input). Sin at, el raton.
+local function mouseRay(at)
+	local pos = at or UserInputService:GetMouseLocation()
 	return camera:ViewportPointToRay(pos.X, pos.Y)
 end
 
 -- Punto sobre el plano de la capa, y la pieza (del escenario) bajo el
--- mouse si la hay.
-local function pick()
-	local ray = mouseRay()
+-- mouse (o bajo `at`) si la hay.
+local function pick(at)
+	local ray = mouseRay(at)
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Include
 	params.FilterDescendantsInstances = { S.scene }
