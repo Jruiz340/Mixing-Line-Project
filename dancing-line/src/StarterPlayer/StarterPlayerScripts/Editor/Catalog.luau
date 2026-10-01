@@ -182,7 +182,9 @@ end
 
 local MATERIALS = { "SmoothPlastic", "Neon", "Glass", "Wood", "Marble", "Ice", "Metal", "Grass", "Sand", "Slate" }
 
-local GRID_STEPS = { 0.5, 1, 2, 4 }
+-- Pasos de rejilla, de fino a grueso. Los dos primeros son para rematar
+-- detalles (encajar una pieza con otra); 2 y 4 para montar deprisa.
+local GRID_STEPS = { 0.1, 0.25, 0.5, 1, 2, 4 }
 
 -- Animaciones de Stage con su nombre para la gente; nil = sin animacion.
 local ANIMS = {

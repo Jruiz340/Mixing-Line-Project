@@ -227,6 +227,82 @@ local function scaleSelection(axis, delta)
 	end
 end
 
+--[[
+	VALORES EXACTOS. Los botones de arriba mueven "un paso" y van bien para
+	tantear, pero para que dos piezas queden al milimetro hace falta
+	escribir el numero. Estas tres ponen el valor pedido en un eje:
+
+	  pos   la pieza se planta en esa coordenada
+	  size  ese lado mide eso (la base no se mueve: crece hacia arriba)
+	  rot   ese es su angulo, no un giro relativo
+
+	Con varias piezas elegidas se aplica a todas (util para alinearlas en
+	un eje de una vez).
+]]
+local AXES = { x = 1, y = 2, z = 3 }
+
+local function setExactPosition(axis, value)
+	local list = selectedList()
+	if #list == 0 or not AXES[axis] then
+		return false
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		local pivot = pivotOf(obj)
+		local p = pivot.Position
+		local nuevo = Vector3.new(
+			axis == "x" and value or p.X,
+			axis == "y" and value or p.Y,
+			axis == "z" and value or p.Z
+		)
+		setPivot(obj, CFrame.new(nuevo) * (pivot - p))
+	end
+	return true
+end
+
+local function setExactSize(axis, value)
+	local list = selectedList()
+	if #list == 0 or not AXES[axis] then
+		return false
+	end
+	value = math.max(value, 0.2)
+	snapshot()
+	for _, obj in ipairs(list) do
+		if obj:IsA("BasePart") then
+			local s = obj.Size
+			local nuevo = Vector3.new(
+				axis == "x" and value or s.X,
+				axis == "y" and value or s.Y,
+				axis == "z" and value or s.Z
+			)
+			-- Al cambiar el alto, la base se queda donde estaba.
+			local lift = axis == "y" and (nuevo.Y - s.Y) / 2 or 0
+			obj.Size = nuevo
+			obj.CFrame = obj.CFrame * CFrame.new(0, lift, 0)
+		end
+	end
+	return true
+end
+
+local function setExactRotation(axis, degrees)
+	local list = selectedList()
+	if #list == 0 or not AXES[axis] then
+		return false
+	end
+	snapshot()
+	for _, obj in ipairs(list) do
+		local pivot = pivotOf(obj)
+		local x, y, z = pivot:ToEulerAnglesYXZ()
+		local nuevo = CFrame.fromEulerAnglesYXZ(
+			axis == "x" and math.rad(degrees) or x,
+			axis == "y" and math.rad(degrees) or y,
+			axis == "z" and math.rad(degrees) or z
+		)
+		setPivot(obj, CFrame.new(pivot.Position) * nuevo)
+	end
+	return true
+end
+
 local function paintSelection(color, material)
 	local list = selectedList()
 	if #list == 0 then
@@ -431,6 +507,9 @@ Actions.deleteSelection = deleteSelection
 Actions.moveSelection = moveSelection
 Actions.rotateSelection = rotateSelection
 Actions.scaleSelection = scaleSelection
+Actions.setExactPosition = setExactPosition
+Actions.setExactSize = setExactSize
+Actions.setExactRotation = setExactRotation
 Actions.paintSelection = paintSelection
 Actions.setAnimation = setAnimation
 Actions.setAnimAttr = setAnimAttr

@@ -802,7 +802,44 @@ local function buildUI()
 	}) do
 		tile(sizeGrid, s[1], i, function() scaleSelection(s[2], s[3] * S.step) end, "soft")
 	end
-	local judgeCol = column(pt, 4, 150, "Para el juez")
+	--[[
+		VALORES EXACTOS. Los botones de arriba van bien para tantear, pero
+		para dejar dos piezas al milimetro hace falta escribir el numero.
+		Tres filas (sitio, tamano, giro) con una caja por eje: se escribe,
+		Enter, y la seleccion entera va a ese valor. Las cajas ensenan lo
+		que hay cuando se elige una pieza.
+	]]
+	local exactCol = column(pt, 4, 250, "Valores exactos")
+	ui.exactBoxes = {}
+	local function exactRow(order, label, kind, apply)
+		local row = box(exactCol, order, UDim2.new(1, 0, 0, 26), true, 4)
+		UI.text(row, { text = label, size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 46, 1, 0), align = "Left" })
+		for i, axis in ipairs({ "x", "y", "z" }) do
+			local input = UI.textBox(row, {
+				name = kind .. axis, width = UDim2.new(0, 58, 1, 0), size = 12, radius = 8, placeholder = string.upper(axis),
+			})
+			input.LayoutOrder = i + 1
+			ui.exactBoxes[kind .. axis] = input
+			input.FocusLost:Connect(function()
+				local v = parseNumber(input.Text)
+				if v then
+					apply(axis, v)
+				end
+				if S.onSelectionChanged then
+					S.onSelectionChanged()
+				end
+			end)
+		end
+	end
+	exactRow(1, "Sitio", "pos", Actions.setExactPosition)
+	exactRow(2, "Tamaño", "size", Actions.setExactSize)
+	exactRow(3, "Giro°", "rot", Actions.setExactRotation)
+	UI.text(exactCol, {
+		text = "Escribe y pulsa Enter. Con varias piezas elegidas, todas van a ese valor (sirve para alinearlas).",
+		size = 10, tone = "inkDim", order = 4, height = 28, wrap = true, align = "Left",
+	})
+
+	local judgeCol = column(pt, 5, 150, "Para el juez")
 	local function toggleAttr(name)
 		local list = selectedList()
 		if #list == 0 then return end
@@ -819,7 +856,7 @@ local function buildUI()
 	ui.solidButton = UI.button(judgeCol, { text = "Sólido (mata)", size = 12, order = 1, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Solid") end })
 	ui.floorButton = UI.button(judgeCol, { text = "Suelo (se pisa)", size = 12, order = 2, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Floor") end })
 	-- Con el raton: el gizmo que aparece sobre la seleccion (ver Gizmo).
-	local gizmoCol = column(pt, 5, 150, "Con el ratón")
+	local gizmoCol = column(pt, 6, 150, "Con el ratón")
 	local gizmoGrid = grid(gizmoCol, 1, 2, 2, 30)
 	ui.gizmoButtons = {}
 	local function setGizmo(mode)
@@ -1812,6 +1849,35 @@ local function buildUI()
 		S.refreshCount()
 		local list = selectedList()
 		local first = list[1]
+
+		--[[
+			Las cajas de valores exactos ensenan lo que tiene la pieza
+			elegida (la primera, si hay varias). Vacias cuando no hay nada:
+			mas honesto que ensenar ceros que no son de nadie.
+		]]
+		if ui.exactBoxes then
+			local pivot = first and (first:IsA("Model") and first:GetPivot() or first.CFrame)
+			local size = (first and first:IsA("BasePart")) and first.Size or nil
+			local rx, ry, rz = 0, 0, 0
+			if pivot then
+				rx, ry, rz = pivot:ToEulerAnglesYXZ()
+			end
+			local function escribe(name, value)
+				local caja = ui.exactBoxes[name]
+				if caja and not caja:IsFocused() then
+					caja.Text = value and string.format("%.2f", value) or ""
+				end
+			end
+			escribe("posx", pivot and pivot.Position.X)
+			escribe("posy", pivot and pivot.Position.Y)
+			escribe("posz", pivot and pivot.Position.Z)
+			escribe("sizex", size and size.X)
+			escribe("sizey", size and size.Y)
+			escribe("sizez", size and size.Z)
+			escribe("rotx", pivot and math.deg(rx))
+			escribe("roty", pivot and math.deg(ry))
+			escribe("rotz", pivot and math.deg(rz))
+		end
 		local kind = first and ((first:GetAttribute("CameraKey") == true and "camera")
 			or (first:GetAttribute("SkyKey") == true and "sky")
 			or (first:GetAttribute("Emit") ~= nil and "emit")
