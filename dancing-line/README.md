@@ -217,7 +217,7 @@ El editor no escribe en disco a propósito, para no crear una segunda fuente de
 verdad: el texto que imprime se pega a mano en un archivo nuevo dentro de
 `src/ReplicatedStorage/DancingLine/Levels/`.
 
-## El editor es el centro (plan vigente, 29/09/2026)
+## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 
 Decisión del proyecto: **todo el trabajo se centra en el modo editor**,
 porque es la herramienta con la que se van a hacer los niveles oficiales.
@@ -339,7 +339,9 @@ Los problemas, por gravedad:
   cerca de una esquina); en los niveles actuales no pasa y la prueba de
   cada nivel lo vigila.
 
-### Fase 2 — Herramientas de construcción (lo que falta para construir de verdad)
+### Fase 2 — Herramientas de construcción. Absorbida por la Fase E (01/10/2026)
+
+Lo hecho queda aquí como registro; lo pendiente pasó a la Fase E (E0 y E2).
 
 - ✓ Gizmos de arrastre (mover, rotar y escalar con el ratón, no a golpe
   de botón). 01/10/2026, `Editor/Gizmo.luau`, con las flechas y aros de
@@ -363,29 +365,117 @@ Los problemas, por gravedad:
 - Iconos 2D en las fichas del catálogo (la plantilla de botones que hay
   como referencia) y atajos visibles.
 
-### Fase 3 — El ritmo dentro del editor (E7 adelantada)
+### Fase E — El Editor (mega proyecto, plan vigente desde el 01/10/2026)
 
-Integrar el editor de tap (`LevelEditor`) como la pestaña **Ritmo** del
-editor 3D: marcar los giros con la canción, BPM, desfase del primer
-golpe, y ver los giros sobre la misma línea de tiempo que las
-animaciones. Hoy son dos herramientas separadas y eso parte el trabajo en
-dos.
+Decisión del 01/10/2026: **el siguiente trabajo es un único gran proyecto
+para pulir el modo editor al máximo**. Absorbe las antiguas fases 3
+(ritmo), 4 (vida), 5 (jugabilidad) y 6 (publicar). Referencia de ideas:
+el editor de Geometry Dash 2.2 (grupos, triggers, triggers de área,
+keyframes, cámara, auto-build), traducido a Dancing Line.
 
-### Fase 4 — Vida (E5)
+**Para quién y dónde** (decidido):
+- Primero lo usa el dueño del proyecto para hacer los **niveles
+  oficiales**. Después se abre a **todos los jugadores** para crear
+  niveles de la comunidad. Desde ya: todo lo que llega del editor pasa
+  por la frontera (`LevelData.sanitize`), con topes, y la interfaz se
+  diseña para alguien que no leyó este README.
+- **Todas las plataformas**: PC, móvil, tablet y consola. Ningún paso
+  puede depender solo de teclado o de ratón: cada acción tiene botón, la
+  cámara se maneja con el dedo (arrastrar, pellizcar) y la interfaz se
+  adapta a pantallas pequeñas.
+- **Descartado**: caminos que se ramifican o con azar (Random, Item,
+  contadores de GD). Dancing Line es lineal y el juez del servidor
+  (`World.check`) se queda así.
 
-Partículas, sonidos puntuales, animar prefabs por nombre, "seguir a la
-línea", zonas y "al pasar por aquí".
+**Reglas que no cambian**: un nivel es datos; la música es el reloj; lo
+que se ve en el editor es lo que verá el jugador (`Track`, `GameCamera`,
+`Stage` compartidos); toda acción se deshace (`History.snapshot`); cada
+regla nueva del motor lleva su prueba (`Tests/*.spec`). Cada bloque se
+cierra con su commit y una nota aquí.
 
-### Fase 5 — Jugabilidad (E6)
+#### E0 — Base firme
+- Probar en Studio lo hecho sin poder verlo (gizmos, Organizar, historial
+  por pasos) y arreglar lo que falle. **Pendiente: el dueño lo prueba.**
+- **Táctil y pantallas pequeñas**: cámara con un dedo (orbitar), dos
+  dedos (desplazar y pellizcar para acercar); tocar elige / coloca;
+  botones para todo lo que hoy es solo tecla (deshacer, copiar, borrar,
+  mover a pasos, girar, tocar la línea de tiempo); interfaz que escala
+  con el tamaño de pantalla (`UIScale`) y dock plegable por defecto en
+  móvil. Detectar plataforma con `UserInputService.TouchEnabled` /
+  `GamepadEnabled` y `GuiService:IsTenFootInterface()`.
+- Mando de consola: mover el cursor, elegir y las acciones principales.
+- Rendimiento con niveles grandes (4000 objetos): nada que recorra todo el
+  escenario cada frame; medir con el microprofiler.
+- Atajos visibles (cada botón dice su tecla) y una ayuda dentro del
+  editor (primeros pasos para quien lo abre por primera vez).
+- Límites para jugadores: objetos, partes, tamaño, ritmo de guardado, y
+  qué piezas del catálogo pueden usar.
 
-Diamantes a mano, coronas y checkpoints, posición de inicio y modo
-práctica.
+#### E1 — Ritmo primero
+El nivel nace de la canción: primero los golpes, después la geometría.
+- Pestaña/modo **Ritmo** en el editor 3D (sustituye a `LevelEditor`):
+  reproducir, marcar giros tocando al ritmo (clic, tecla o toque), quitar
+  y mover giros, cuantizar (beat, medio, cuarto), BPM, desfase del primer
+  golpe, tap tempo, metrónomo, studs por beat.
+- Los giros y una **rejilla de beats** sobre la línea de tiempo;
+  arrastrar un giro lo mueve (y la ruta se redibuja al soltar).
+- Marcadores de golpes que **no** son giros (para atar animaciones a un
+  golpe sin girar).
+- Un paso de historial por sesión de marcado (no uno por toque).
+- Aviso de giros demasiado juntos para la ventana de tiempo.
 
-### Fase 6 — Publicar (E7/E8 restantes)
+#### E2 — Construir rápido
+- Catálogo con **iconos** (vista en miniatura de cada pieza con
+  `ViewportFrame`), búsqueda, favoritos y recientes.
+- **Capas del editor**: ocultar, aislar y bloquear (no se guardan en el
+  nivel, son de la sesión).
+- **Varios grupos por pieza** (hasta 10, como GD) y elegir por grupo, por
+  categoría y por capa.
+- **Canales de color**: piezas que toman su color de un canal (suelo,
+  fondo, acento 1..N); cambiar el canal cambia todas, y se puede animar.
+- Colocar **a un lado de la línea** (izquierda/derecha, a N studs) y desde
+  el catálogo directamente en el segundo del cursor.
+- **Vestir la ruta** (auto-build): plantillas de borde, bajo-ruta y
+  decoración que se repiten solas a lo largo de todo el camino o de un
+  tramo de tiempo.
+- Copiar y pegar entre niveles; prefabs propios desde el editor.
 
-Portada del nivel, verificar completándolo, marcar oficial, importar y
-exportar, y las extensiones del núcleo (altura y velocidad por tramo,
-teletransporte).
+#### E3 — Animación (el corazón visual)
+- Triggers generales por grupo: **mover, girar, escalar, desvanecer,
+  color**, con suavizado, duración y "desde/hasta" (generalizar las
+  `Anim` de `Stage`).
+- **Keyframes**: varias poses de un grupo en segundos de la canción y el
+  motor interpola entre ellas (curvas suaves).
+- **Triggers de área**: la animación depende de la **distancia de la
+  línea**, no del reloj (el camino que surge, crece o cae al acercarse).
+  Determinista en cliente y servidor: es lo que juzga `World`.
+- **Seguir a la línea**, encadenar (un trigger dispara otros con
+  retardo), repetir en bucle.
+- Ver en la línea de tiempo cada animación como una barra que se arrastra.
+- Todo con pruebas: `Stage` es el juez de lo sólido.
+
+#### E4 — Cámara y ambiente
+- Claves de cámara ampliadas: zoom, desplazamiento, giro, cámara fija o
+  mirando un grupo, temblor; **rectángulo de lo que ve el jugador** en el
+  editor.
+- Post-proceso de Roblox animable: Bloom, Blur, ColorCorrection, niebla,
+  luz y cielo.
+- **Partículas** (editor de emisores con presets: chispas, lluvia, polvo,
+  pétalos) y **sonidos** en un segundo de la canción.
+
+#### E5 — Jugabilidad desde el editor
+- Diamantes colocados a mano (el servidor los valida igual).
+- Coronas / checkpoints, punto de inicio, modo práctica.
+- **Verificar**: un nivel solo se publica o se hace oficial si su autor
+  lo completó.
+
+#### E6 — Probar y publicar
+- Probar desde cualquier segundo (existe), a velocidad lenta, con la ruta
+  ideal como fantasma.
+- Calibración de latencia del dispositivo.
+- Portada del nivel, publicar para la comunidad, marcar oficial,
+  importar y exportar.
+- Extensiones del núcleo: altura y velocidad por tramo, teletransporte.
 
 ## Estado actual
 
