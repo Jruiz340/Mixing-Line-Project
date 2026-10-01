@@ -561,9 +561,12 @@ siempre, y "Guardar clave" la devuelve a su sitio y crea un trigger `key`
 en el segundo del cursor con ese desplazamiento y giro (si las piezas no
 tienen grupo común, reciben uno libre). Las páginas del dock se desplazan
 en horizontal si no caben (pantallas estrechas).
-Falta: animar canales de color, "seguir a la línea", encadenar con
-retardo, y ver cada animación como una barra arrastrable en la línea de
-tiempo.
+**Animar un canal** (01/10/2026): un trigger con `TargetChannel = N` (y
+`Target = 0`) anima todo lo del canal de color N; en el editor, Color y
+material → "Cambio de color aquí" lo crea en el segundo del cursor con
+el color elegido (el cambio de color en el drop). Con prueba.
+Falta: "seguir a la línea", encadenar con retardo, y ver cada animación
+como una barra arrastrable en la línea de tiempo.
 
 - Triggers generales por grupo: **mover, girar, escalar, desvanecer,
   color**, con suavizado, duración y "desde/hasta" (generalizar las

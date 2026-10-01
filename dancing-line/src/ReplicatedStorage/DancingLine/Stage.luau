@@ -37,6 +37,9 @@
 	                  a la pose base; se llega a el en At (viajando durante
 	                  Duration desde la clave anterior, o desde la base)
 
+	  Canales (E3): un trigger con TargetChannel = N (y Target = 0) anima a
+	  todo lo del canal de color N (ver LevelData); sobre todo con "tint".
+
 	  Area (E3): con Area = R (studs) en cualquier animacion, su avance no
 	  depende del reloj sino de lo cerca que pasa la linea: 0 lejos, 1 a
 	  menos de R - Spread (Spread = R / 2 si falta). Asi el camino surge,
@@ -666,6 +669,28 @@ function Stage.attach(model)
 	for _, trigger in ipairs(triggers) do
 		for _, member in ipairs(groups[trigger:GetAttribute("Target")] or {}) do
 			register(member, trigger)
+		end
+		-- Un trigger de canal (TargetChannel = N, Target = 0) anima a todo lo
+		-- que esta en ese canal de color (ver LevelData): el cambio de color
+		-- en el drop.
+		local channel = tonumber(trigger:GetAttribute("TargetChannel"))
+		if channel then
+			for _, obj in ipairs(model:GetChildren()) do
+				if (obj:IsA("BasePart") or obj:IsA("Model")) and obj:GetAttribute("Target") == nil then
+					local inChannel = tonumber(obj:GetAttribute("Channel")) == channel
+					if not inChannel and obj:IsA("Model") then
+						for _, d in ipairs(obj:GetDescendants()) do
+							if d:IsA("BasePart") and tonumber(d:GetAttribute("Channel")) == channel then
+								inChannel = true
+								break
+							end
+						end
+					end
+					if inChannel then
+						register(obj, trigger)
+					end
+				end
+			end
 		end
 	end
 

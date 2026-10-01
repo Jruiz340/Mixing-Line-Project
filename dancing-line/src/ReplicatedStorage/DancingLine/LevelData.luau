@@ -63,7 +63,7 @@ local ATTRIBUTES = {
 	Channel = "number",
 	-- E3: transformaciones y animaciones por cercania (ver Stage).
 	Move = "vector", Turn = "vector", Scale = "number", Fade = "number", Tint = "color",
-	Area = "number", Spread = "number",
+	Area = "number", Spread = "number", TargetChannel = "number",
 }
 
 local ANIMS = {

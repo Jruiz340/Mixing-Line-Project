@@ -13,6 +13,7 @@
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local LevelData = require(Modules:WaitForChild("LevelData"))
+local Track = require(Modules:WaitForChild("Track"))
 
 local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
@@ -133,6 +134,40 @@ local function selectMembers(id)
 	refreshHighlights()
 end
 
+--[[
+	Un cambio de color del canal en el segundo del cursor (el "drop"): un
+	trigger de canal (TargetChannel = id, Target = 0) que tine todas sus
+	piezas a `color` durante `duration` segundos (ver Stage).
+]]
+local function colorTrigger(id, color, duration)
+	snapshot({})
+	local marker = Instance.new("Part")
+	marker.Name = "Cambio de color"
+	marker.Shape = Enum.PartType.Ball
+	marker.Size = Vector3.new(3, 3, 3)
+	marker.Material = Enum.Material.Neon
+	marker.Color = color
+	marker.Transparency = 0.35
+	marker.Anchored = true
+	marker.CanCollide = false
+	local at = S.track and Track.positionAt(S.track, S.time) or Vector3.zero
+	marker.CFrame = CFrame.new(at + Vector3.new(0, 8, 0))
+	marker:SetAttribute("Target", 0)
+	marker:SetAttribute("TargetChannel", id)
+	marker:SetAttribute("Anim", "tint")
+	marker:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
+	marker:SetAttribute("Duration", math.max(duration or 0.5, 0.01))
+	marker:SetAttribute("Easing", "inout")
+	marker:SetAttribute("Tint", color)
+	marker.Parent = S.scene
+	S.selected = { [marker] = true }
+	refreshHighlights()
+	S.stageDirty = true
+	S.dirty = true
+	return marker
+end
+
+Channels.colorTrigger = colorTrigger
 Channels.channelOf = channelOf
 Channels.members = members
 Channels.assign = assign

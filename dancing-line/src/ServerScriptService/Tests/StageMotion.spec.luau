@@ -153,6 +153,40 @@ return function(t)
 		t.ok(Stage.blockedAt(solids, 30, 0, 0.5, 0), "subio antes de llegar: mata")
 	end)
 
+	t.test("un trigger de canal tine todo el canal desde su segundo", function()
+		local model = Instance.new("Model")
+		local inChannel = Instance.new("Part")
+		inChannel.Color = Color3.new(1, 1, 1)
+		inChannel:SetAttribute("Channel", 2)
+		inChannel.Parent = model
+		local group = Instance.new("Model")
+		local inside = Instance.new("Part")
+		inside.Color = Color3.new(1, 1, 1)
+		inside:SetAttribute("Channel", 2)
+		inside.Parent = group
+		group.Parent = model
+		local other = Instance.new("Part")
+		other.Color = Color3.new(1, 1, 1)
+		other:SetAttribute("Channel", 3)
+		other.Parent = model
+		local tr = Instance.new("Part")
+		tr:SetAttribute("Target", 0)
+		tr:SetAttribute("TargetChannel", 2)
+		tr:SetAttribute("Anim", "tint")
+		tr:SetAttribute("At", 4)
+		tr:SetAttribute("Duration", 1)
+		tr:SetAttribute("Tint", Color3.new(1, 0, 0))
+		tr.Parent = model
+		local stage = Stage.attach(model)
+		Stage.update(stage, 1, nil)
+		t.near(inChannel.Color.G, 1, 1e-3, "antes del segundo, como era")
+		Stage.update(stage, 10, nil)
+		t.near(inChannel.Color.G, 0, 1e-3, "rojo")
+		t.near(inside.Color.G, 0, 1e-3, "tambien dentro de un Model")
+		t.near(other.Color.G, 1, 1e-3, "otro canal no cambia")
+		t.ok(tr.Color.G > 0.5, "el trigger no se tine a si mismo")
+	end)
+
 	t.test("la frontera acepta las animaciones y atributos nuevos", function()
 		local data = LevelData.sanitize({ meta = {}, turns = {}, objects = {
 			part({ 0, 0, 0 }, { Anim = "key", Move = { 1, 2, 3 }, Turn = { 0, 90, 0 }, Scale = 2, Fade = 0.5, Tint = { 255, 0, 0 }, Area = 10, Spread = 4 }),

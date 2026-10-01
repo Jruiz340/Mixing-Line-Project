@@ -966,7 +966,7 @@ local function buildUI()
 	end
 	S.onChannelsChanged = paintChannelButtons
 	paintChannelButtons()
-	local channelActions = grid(channelCol, 2, 2, 2, 26)
+	local channelActions = grid(channelCol, 2, 2, 3, 22)
 	tile(channelActions, "Al canal", 1, function()
 		if needs(1, "Poner en un canal") then
 			Channels.assign(S.channel)
@@ -981,6 +981,10 @@ local function buildUI()
 	tile(channelActions, "Elegir canal", 3, function() Channels.selectMembers(S.channel) end, "soft")
 	tile(channelActions, "Sacar del canal", 4, function()
 		if needs(1, "Sacar del canal") then Channels.clear() end
+	end, "soft")
+	tile(channelActions, "Cambio de color aquí", 5, function()
+		Channels.colorTrigger(S.channel, S.color, 0.5)
+		status(string.format("En %.2f s el canal %d pasa al color elegido.", S.time, S.channel), "success")
 	end, "soft")
 
 	local materialCol = column(ps, 2, 330, "Material")
