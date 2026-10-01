@@ -49,7 +49,7 @@ function Theme.apply(theme)
 
 	-- Sol alto y suave: sombras cortas y definidas, sin caras quemadas.
 	Lighting.ClockTime = 13.5
-	Lighting.Brightness = 1.7
+	Lighting.Brightness = theme.brightness or 1.7
 	Lighting.GlobalShadows = true
 	Lighting.ShadowSoftness = 0.35
 

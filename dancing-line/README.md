@@ -716,6 +716,15 @@ palomita, diamante) son piezas, no símbolos de fuente. Si el jugador
 tiene el modo oscuro, el servidor pone el atributo `DarkMode` al entrar
 (`ProgressService`, ajuste `dark`) y la carga pasa a la paleta de noche.
 
+**Hecho: modo oscuro** (01/10/2026, a probar en Studio). Interruptor en
+Perfil ("Modo oscuro"), guardado con los ajustes (`_settings.dark`). En
+`UI.paletteFor` el fondo del tema se hunde hacia la noche (`UI.NIGHT`) y
+paneles y tinta lo siguen solos; `UI.setDark` repinta todo. En el lobby
+se aplica `Lobby.nightTheme` (cielo violeta oscuro, luz baja, el neón
+destaca; `Theme.apply` acepta `brightness`). Solo cambia la luz en el
+cliente de quien lo elige. Los niveles conservan los colores de su mundo.
+Con pruebas (`UI.spec`).
+
 ## Estado actual
 
 Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,

@@ -65,8 +65,16 @@ end
 	sobre uno oscuro son el fondo apenas mas claro. El acento es la linea:
 	el unico color que grita, y grita lo mismo en el juego que en el menu.
 ]]
+-- Modo oscuro (ajuste del jugador): el fondo del tema se hunde hacia la
+-- noche y, como todo sale de el, paneles y tinta lo siguen solos.
+UI.dark = false
+UI.NIGHT = Color3.fromRGB(23, 22, 43)
+
 function UI.paletteFor(theme)
 	local bg = theme.fog
+	if UI.dark then
+		bg = bg:Lerp(UI.NIGHT, 0.86)
+	end
 	local light = luminance(bg) > 0.55
 	local white = Color3.new(1, 1, 1)
 	local ink, inkSoft = UI.inkFor(bg)
@@ -112,6 +120,7 @@ function UI.setActive(button, active)
 end
 
 function UI.setTheme(theme)
+	UI.lastTheme = theme
 	local palette = UI.paletteFor(theme)
 	for key, value in pairs(palette) do
 		UI.color[key] = value
@@ -120,6 +129,14 @@ function UI.setTheme(theme)
 		if instance.Parent then
 			apply(UI.color)
 		end
+	end
+end
+
+-- Enciende o apaga el modo oscuro y repinta todo con el ultimo tema.
+function UI.setDark(on)
+	UI.dark = on == true
+	if UI.lastTheme then
+		UI.setTheme(UI.lastTheme)
 	end
 end
 

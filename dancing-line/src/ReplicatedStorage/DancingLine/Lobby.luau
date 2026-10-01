@@ -83,6 +83,19 @@ Lobby.theme = {
 	props = "bosque",
 }
 
+-- El lobby de noche (modo oscuro): cielo violeta oscuro, luz baja y fria;
+-- lo de neon (lineas, gemas, umbrales) brilla mas. La geometria es la
+-- misma: solo cambia la luz, en el cliente de quien lo eligio.
+Lobby.nightTheme = table.clone(Lobby.theme)
+Lobby.nightTheme.fog = Color3.fromRGB(24, 22, 46)
+Lobby.nightTheme.skyDecay = Color3.fromRGB(62, 40, 90)
+Lobby.nightTheme.ambient = Color3.fromRGB(92, 98, 138)
+Lobby.nightTheme.brightness = 0.9
+
+function Lobby.themeFor(dark)
+	return dark and Lobby.nightTheme or Lobby.theme
+end
+
 -- Los letreros: placa oscura con borde cian y texto blanco.
 local SIGN_BG = Color3.fromRGB(34, 58, 72)
 local SIGN_STROKE = Color3.fromRGB(110, 232, 255)

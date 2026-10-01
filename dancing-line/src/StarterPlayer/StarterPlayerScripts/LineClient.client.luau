@@ -394,7 +394,7 @@ end
 -- Ajustes del jugador, guardados en el servidor junto al progreso.
 -- guide: flechas en cada giro de la ruta. Viene encendida: la guia es
 -- para aprender, y apagarla es la decision de quien ya no la necesita.
-local settings = { guide = true, music = 0.8 }
+local settings = { guide = true, music = 0.8, dark = false }
 
 -- Todos los niveles jugables, en el orden del carrusel: primero los del
 -- juego, despues los de la comunidad. authors solo tiene los de la comunidad.
@@ -1049,6 +1049,10 @@ home.profileGuideButton = UI.button(home.profileCard, {
 	name = "GuideToggle", text = "", size = 15, order = 4, height = 44,
 })
 UI.text(home.profileCard, { text = "Música", size = 13, font = UI.font.bold, tone = "inkDim", align = "Left", order = 5, height = 18 })
+-- Modo oscuro: menus oscuros y el lobby de noche (se conecta al final).
+home.profileDarkButton = UI.button(home.profileCard, {
+	name = "DarkToggle", text = "", size = 15, order = 7, height = 44,
+})
 home.profileMusic = nil -- se crea al final, junto al de pausa
 
 function home.refreshProfile()
@@ -1419,6 +1423,18 @@ local function refreshGuideButton()
 		and "Guía de giros: activada   ·   tocar para apagar"
 		or "Guía de giros: apagada   ·   tocar para activar"
 	pauseUI.guide.Text = home.profileGuideButton.Text
+end
+
+-- Modo oscuro: repinta los menus y, si se esta en el lobby, pone la noche.
+function home.applyDark()
+	UI.setDark(settings.dark)
+	home.profileDarkButton.Text = settings.dark
+		and "Modo oscuro: activado   ·   tocar para apagar"
+		or "Modo oscuro: apagado   ·   tocar para activar"
+	if state == "lobby" then
+		Theme.apply(Lobby.themeFor(settings.dark))
+		UI.setTheme(Lobby.themeFor(settings.dark))
+	end
 end
 
 local function toggleGuide()
@@ -2473,8 +2489,8 @@ local function enterLobby(worldId)
 	lobbyUI.music.Visible = false
 	lobbyUI.triggerLock = nil
 
-	Theme.apply(Lobby.theme)
-	UI.setTheme(Lobby.theme)
+	Theme.apply(Lobby.themeFor(settings.dark))
+	UI.setTheme(Lobby.themeFor(settings.dark))
 	lobbyUI.frame.Visible = true
 	lobbyUI.refreshLobbyPlayers()
 
@@ -2518,7 +2534,7 @@ local function openWorld(worldId)
 		humanoid.WalkSpeed = 0
 	end
 	currentLevelId = nil
-	lobbyUI.withCurtain(Lobby.theme.fog, showMenu)
+	lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, showMenu)
 end
 
 -- Las pestanas que no son de un mundo (comunidad, records, perfil) se
@@ -2531,7 +2547,7 @@ local function openHome(tab)
 	if humanoid then
 		humanoid.WalkSpeed = 0
 	end
-	lobbyUI.withCurtain(Lobby.theme.fog, function()
+	lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, function()
 		showMenu()
 		home.showTab(tab)
 	end)
@@ -2560,7 +2576,7 @@ end
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then
 		local world = worldFilter
-		lobbyUI.withCurtain(Lobby.theme.fog, function()
+		lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, function()
 			enterLobby(world)
 		end)
 	end
@@ -3099,6 +3115,11 @@ results.toEditor.MouseButton1Click:Connect(function()
 end)
 hud.guideButton.MouseButton1Click:Connect(toggleGuide)
 home.profileGuideButton.MouseButton1Click:Connect(toggleGuide)
+home.profileDarkButton.MouseButton1Click:Connect(function()
+	settings.dark = not settings.dark
+	home.applyDark()
+	setSettings:FireServer(settings)
+end)
 pauseUI.guide.MouseButton1Click:Connect(toggleGuide)
 hud.pauseButton.MouseButton1Click:Connect(pauseUI.pauseGame)
 pauseUI.resume.MouseButton1Click:Connect(pauseUI.resumeGame)
@@ -3146,10 +3167,15 @@ task.spawn(function()
 			if typeof(result._settings.music) == "number" then
 				settings.music = math.clamp(result._settings.music, 0, 1)
 			end
+			if typeof(result._settings.dark) == "boolean" then
+				settings.dark = result._settings.dark
+				home.applyDark()
+			end
 		end
 		sfx.applyMusic()
 	end
 	refreshGuideButton()
+	home.applyDark()
 
 	buildMenu()
 
