@@ -183,10 +183,17 @@ local ANIMS = {
 	{ id = "spin", label = "Gira" },
 	{ id = "pulse", label = "Late" },
 	{ id = "bob", label = "Flota" },
+	-- E3: se suman en orden (ver Stage).
+	{ id = "move", label = "Mover" },
+	{ id = "turn", label = "Rotar" },
+	{ id = "scale", label = "Escalar" },
+	{ id = "fade", label = "Fundir" },
+	{ id = "tint", label = "Color" },
+	{ id = "key", label = "Clave" },
 }
 local EASINGS = { { "out", "suave al final" }, { "in", "suave al inicio" }, { "inout", "suave ambos" }, { "back", "con rebote" }, { "linear", "lineal" } }
 -- Los atributos que viajan con una animacion; se limpian al quitarla.
-local ANIM_ATTRS = { "Anim", "At", "Duration", "Easing", "From", "Speed", "Amplitude" }
+local ANIM_ATTRS = { "Anim", "At", "Duration", "Easing", "From", "Speed", "Amplitude", "Move", "Turn", "Scale", "Fade", "Tint", "Area", "Spread" }
 local SLIDE_DISTANCE = 20
 
 Catalog.themed = themed

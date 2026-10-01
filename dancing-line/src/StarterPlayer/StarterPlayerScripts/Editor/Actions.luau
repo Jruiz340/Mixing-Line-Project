@@ -245,6 +245,18 @@ local function setAnimation(animId)
 			if obj:GetAttribute("At") == nil then
 				obj:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
 			end
+			-- Las transformaciones nacen con un valor que se ve (luego se ajusta).
+			if animId == "move" and obj:GetAttribute("Move") == nil then
+				obj:SetAttribute("Move", Vector3.new(0, 4, 0))
+			elseif animId == "turn" and obj:GetAttribute("Turn") == nil then
+				obj:SetAttribute("Turn", Vector3.new(0, 90, 0))
+			elseif animId == "scale" and obj:GetAttribute("Scale") == nil then
+				obj:SetAttribute("Scale", 1.5)
+			elseif animId == "fade" and obj:GetAttribute("Fade") == nil then
+				obj:SetAttribute("Fade", 1)
+			elseif animId == "tint" and obj:GetAttribute("Tint") == nil then
+				obj:SetAttribute("Tint", S.color)
+			end
 		else
 			for _, name in ipairs(ANIM_ATTRS) do
 				obj:SetAttribute(name, nil)

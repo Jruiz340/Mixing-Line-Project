@@ -103,6 +103,7 @@ src/
       Rhythm.luau            pestana Ritmo: marcar giros, tempo, cuantizar, metronomo
       Layers.luau            capas de la sesion: ocultar, aislar, bloquear
       Channels.luau          canales de color
+      Motion.luau            grabar fotogramas clave (posar y guardar)
       Touch.luau             gestos de la pantalla tactil
       Help.luau              el texto de la ayuda (boton ?)
       Interface.luau         la interfaz (buildUI)
@@ -549,8 +550,20 @@ Con pruebas (`Channels.spec`). Pendiente (E3): animar un canal (el
 - **El juez lo sabe**: `Stage.trackPose` es pura y la usan el dibujo y
   `Stage.blockedAt`, así que un sólido con `move`/`key` mata donde está en
   ese segundo; uno que se va por Area no mata y uno que llega por Area sí.
-Falta: la interfaz para todo esto en Animar, grabar claves desde el
-editor y animar canales de color.
+**Interfaz hecha (01/10/2026)**: en Animar, las animaciones nuevas
+(Mover, Rotar, Escalar, Fundir, Color, Clave) con sus valores en Detalles
+(vectores como "x, y, z"); columna **Por cercanía** (Radio y Suave = Area
+y Spread; 0 = por el segundo); y **Clave desde la vista**
+(`Editor/Motion.luau`, pruebas en `EditorMotion.spec`): "Posar" recuerda
+dónde está la selección (desde la pose base, y el escenario se queda
+quieto mientras se posa), se mueve y gira con las herramientas de
+siempre, y "Guardar clave" la devuelve a su sitio y crea un trigger `key`
+en el segundo del cursor con ese desplazamiento y giro (si las piezas no
+tienen grupo común, reciben uno libre). Las páginas del dock se desplazan
+en horizontal si no caben (pantallas estrechas).
+Falta: animar canales de color, "seguir a la línea", encadenar con
+retardo, y ver cada animación como una barra arrastrable en la línea de
+tiempo.
 
 - Triggers generales por grupo: **mover, girar, escalar, desvanecer,
   color**, con suavizado, duración y "desde/hasta" (generalizar las

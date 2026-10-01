@@ -30,6 +30,7 @@ local Help = require(script.Parent:WaitForChild("Help"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local Layers = require(script.Parent:WaitForChild("Layers"))
 local Channels = require(script.Parent:WaitForChild("Channels"))
+local Motion = require(script.Parent:WaitForChild("Motion"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -558,10 +559,25 @@ local function buildUI()
 	ui.pages = {}
 
 	-- Una pagina del dock: una fila de columnas.
+	-- Una pagina del dock: una fila de columnas que se desplaza en
+	-- horizontal si no cabe (pantallas estrechas, paginas con muchas
+	-- columnas como Animar).
 	local function page(name)
-		local p = box(ui.pageHolder, 0, UDim2.new(1, 0, 1, 0), true, 14)
+		local p = Instance.new("ScrollingFrame")
 		p.Name = name
+		p.BackgroundTransparency = 1
+		p.BorderSizePixel = 0
+		p.Size = UDim2.new(1, 0, 1, 0)
+		p.CanvasSize = UDim2.new()
+		p.AutomaticCanvasSize = Enum.AutomaticSize.X
+		p.ScrollingDirection = Enum.ScrollingDirection.X
+		p.ScrollBarThickness = 4
+		p.VerticalScrollBarInset = Enum.ScrollBarInset.None
+		p.HorizontalScrollBarInset = Enum.ScrollBarInset.ScrollBar
 		p.Visible = false
+		p.Parent = ui.pageHolder
+		UI.list(p, 14, true)
+		UI.bind(p, function(pal) p.ScrollBarImageColor3 = pal.accent end)
 		ui.pages[name] = p
 		return p
 	end
@@ -694,9 +710,9 @@ local function buildUI()
 
 	-- Animar: que hace con la musica (piezas y triggers).
 	local pa = page("anim")
-	local animCol = column(pa, 1, 330, "Animación con la música")
+	local animCol = column(pa, 1, 440, "Animación con la música")
 	ui.animLabel = animCol:FindFirstChildOfClass("TextLabel")
-	local animGrid = grid(animCol, 1, 5, 2, 26)
+	local animGrid = grid(animCol, 1, 8, 2, 26)
 	ui.animButtons = {}
 	for i, anim in ipairs(ANIMS) do
 		ui.animButtons[anim.id or "none"] = tile(animGrid, anim.label, i, function() setAnimation(anim.id) end)
@@ -736,6 +752,58 @@ local function buildUI()
 	end
 	ui.speedRow, ui.speedBox = numberRow(extraCol, 3, "Velocidad", "Speed")
 	ui.amplitudeRow, ui.amplitudeBox = numberRow(extraCol, 4, "Amplitud", "Amplitude")
+	-- E3: cuanto mueve, gira, escala, funde o tine (y las claves).
+	local function vectorRow(parent, order, label, attr)
+		local row = box(parent, order, UDim2.new(1, 0, 0, 26), true, 4)
+		UI.text(row, { text = label, size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
+		local input = UI.textBox(row, { name = attr, width = UDim2.new(1, -64, 1, 0), size = 12, radius = 8, placeholder = "x, y, z" })
+		input.LayoutOrder = 2
+		input.FocusLost:Connect(function()
+			-- Tres numeros (con punto decimal), separados por comas o espacios.
+			local nums = {}
+			for n in input.Text:gmatch("%-?%d*%.?%d+") do
+				table.insert(nums, tonumber(n))
+			end
+			if #nums == 3 then
+				setAnimAttr(attr, Vector3.new(nums[1], nums[2], nums[3]))
+			elseif S.onSelectionChanged then
+				S.onSelectionChanged()
+			end
+		end)
+		return row, input
+	end
+	ui.moveRow, ui.moveBox = vectorRow(extraCol, 5, "Mover", "Move")
+	ui.turnRow, ui.turnBox = vectorRow(extraCol, 6, "Rotar °", "Turn")
+	ui.scaleRow, ui.scaleBox = numberRow(extraCol, 7, "Escala ×", "Scale")
+	ui.fadeRow, ui.fadeBox = numberRow(extraCol, 8, "Fundir a", "Fade")
+	ui.tintButton = UI.button(extraCol, { text = "Color = el elegido", size = 11, order = 9, height = 26, radius = 8, onClick = function()
+		setAnimAttr("Tint", S.color)
+	end })
+
+	-- Por cercania (Area): avanza con la distancia de la linea, no con el reloj.
+	local areaCol = column(pa, 4, 170, "Por cercanía")
+	ui.areaRow, ui.areaBox = numberRow(areaCol, 1, "Radio", "Area")
+	ui.spreadRow, ui.spreadBox = numberRow(areaCol, 2, "Suave", "Spread")
+	UI.text(areaCol, { text = "Con radio, la animación ocurre cuando la línea se acerca (0 = por el segundo).", size = 10, tone = "inkDim", order = 3, height = 40, wrap = true, align = "Left" })
+
+	-- Grabar claves (Motion): posar, mover y guardar.
+	local keyRecCol = column(pa, 5, 170, "Clave desde la vista")
+	UI.button(keyRecCol, { text = "Posar", size = 12, order = 1, height = 26, radius = 8, onClick = function()
+		if needs(1, "Posar") and Motion.poseStart() then
+			status("Mueve y gira lo elegido a como debe estar en este segundo; luego Guardar clave.", "inkSoft")
+		end
+	end })
+	UI.button(keyRecCol, { text = "Guardar clave", size = 12, order = 2, height = 26, radius = 8, role = "primary", onClick = function()
+		local trigger, why = Motion.poseSave(1)
+		if trigger then
+			status(string.format("Clave en %.2f s para el grupo %d (Ctrl+Z la quita).", S.time, trigger:GetAttribute("Target")), "success")
+		else
+			status("No hay clave: " .. tostring(why) .. ".", "inkSoft")
+		end
+	end })
+	UI.button(keyRecCol, { text = "Cancelar", size = 12, order = 3, height = 26, radius = 8, onClick = function()
+		Motion.poseCancel()
+	end })
 
 	-- Grupo y trigger.
 	local pg = page("group")
@@ -1375,8 +1443,14 @@ local function buildUI()
 		ui.fromRow.Visible = anim == "slide"
 		ui.speedRow.Visible = anim == "spin" or anim == "bob"
 		ui.amplitudeRow.Visible = anim == "bob"
+		ui.moveRow.Visible = anim == "move" or anim == "key"
+		ui.turnRow.Visible = anim == "turn" or anim == "key"
+		ui.scaleRow.Visible = anim == "scale" or anim == "key"
+		ui.fadeRow.Visible = anim == "fade"
+		ui.tintButton.Visible = anim == "tint"
 		ui.animInfo.Visible = animated
 		ui.extraLabel.Visible = anim == "slide" or anim == "spin" or anim == "bob"
+			or anim == "move" or anim == "turn" or anim == "scale" or anim == "fade" or anim == "tint" or anim == "key"
 		-- Grupo y trigger.
 		ui.groupRow.Visible = kind == nil
 		ui.moreGroupsRow.Visible = kind == nil
@@ -1403,6 +1477,15 @@ local function buildUI()
 			ui.blendBox.Text = tostring(blend)
 			ui.speedBox.Text = tostring(first:GetAttribute("Speed") or 1)
 			ui.amplitudeBox.Text = tostring(first:GetAttribute("Amplitude") or 1)
+			local function vec(v)
+				return typeof(v) == "Vector3" and string.format("%g, %g, %g", v.X, v.Y, v.Z) or ""
+			end
+			ui.moveBox.Text = vec(first:GetAttribute("Move"))
+			ui.turnBox.Text = vec(first:GetAttribute("Turn"))
+			ui.scaleBox.Text = tostring(first:GetAttribute("Scale") or 1)
+			ui.fadeBox.Text = tostring(first:GetAttribute("Fade") or 1)
+			ui.areaBox.Text = tostring(first:GetAttribute("Area") or 0)
+			ui.spreadBox.Text = tostring(first:GetAttribute("Spread") or "")
 			ui.lookBox.Text = tostring(first:GetAttribute("LookAhead") or Config.cameraLookAhead)
 			ui.fovBox.Text = tostring(first:GetAttribute("Fov") or Config.cameraFov)
 			ui.groupBox.Text = tostring(first:GetAttribute("Group") or "")
@@ -1427,6 +1510,10 @@ local function buildUI()
 		end
 		if animated then
 			startAt, endAt = at, (not continuous) and at + duration or nil
+			-- Una clave viaja ANTES de su segundo: llega en At.
+			if anim == "key" then
+				startAt, endAt = math.max(at - duration, 0), at
+			end
 			ui.animInfo.Text = continuous and string.format("Desde el segundo %.2f de la canción", at)
 				or string.format("Empieza en %.2f s · termina en %.2f s", at, at + duration)
 		elseif kind == "camera" then

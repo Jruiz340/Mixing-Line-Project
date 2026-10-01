@@ -61,7 +61,8 @@ local function poseScene()
 	-- registrarlo y animarlo a la vez que se mueve pisaria lo que se mueve
 	-- (Stage escribe cada frame la pose que registro). Al soltar, el frame
 	-- siguiente lo vuelve a registrar.
-	if not S.holdPose then
+	-- Lo mismo mientras se posa una clave (Motion): se posa desde la base.
+	if not S.holdPose and not S.pose then
 		if S.stageDirty then
 			S.stageDirty = false
 			S.stage = Stage.attach(S.scene)
