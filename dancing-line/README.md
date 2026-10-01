@@ -533,6 +533,25 @@ Con pruebas (`Channels.spec`). Pendiente (E3): animar un canal (el
 - Copiar y pegar entre niveles; prefabs propios desde el editor.
 
 #### E3 — Animación (el corazón visual)
+
+**Motor hecho (01/10/2026, `Stage.luau`, pruebas en `StageMotion.spec`)**:
+- Transformaciones que **se suman en orden de segundo** sobre la pose
+  base, en una "pista" por objeto: `move` (Move, Vector3 del mundo),
+  `turn` (Turn, grados), `scale` (Scale), `fade` (Fade 0..1), `tint`
+  (Tint, Color3). Con At, Duration y Easing, en el objeto o por trigger.
+- **Fotogramas clave** (`key`): Move / Turn / Scale absolutos respecto a
+  la base; se llega a cada uno en su At viajando durante Duration desde
+  el anterior.
+- **Area**: en cualquier animación (también las viejas: rise, appear...),
+  `Area = R` hace que avance con la distancia de la línea y no con el
+  reloj (0 lejos, 1 a menos de R − Spread). `Stage.update` recibe la
+  cabeza: en el juego, la de verdad; en el editor, la de la ruta.
+- **El juez lo sabe**: `Stage.trackPose` es pura y la usan el dibujo y
+  `Stage.blockedAt`, así que un sólido con `move`/`key` mata donde está en
+  ese segundo; uno que se va por Area no mata y uno que llega por Area sí.
+Falta: la interfaz para todo esto en Animar, grabar claves desde el
+editor y animar canales de color.
+
 - Triggers generales por grupo: **mover, girar, escalar, desvanecer,
   color**, con suavizado, duración y "desde/hasta" (generalizar las
   `Anim` de `Stage`).

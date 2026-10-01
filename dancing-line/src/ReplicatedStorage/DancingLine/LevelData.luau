@@ -61,9 +61,15 @@ local ATTRIBUTES = {
 	SkyKey = "boolean", Fog = "color", Ambient = "color",
 	Target = "number",
 	Channel = "number",
+	-- E3: transformaciones y animaciones por cercania (ver Stage).
+	Move = "vector", Turn = "vector", Scale = "number", Fade = "number", Tint = "color",
+	Area = "number", Spread = "number",
 }
 
-local ANIMS = { rise = true, drop = true, appear = true, vanish = true, slide = true, grow = true, spin = true, pulse = true, bob = true }
+local ANIMS = {
+	rise = true, drop = true, appear = true, vanish = true, slide = true, grow = true, spin = true, pulse = true, bob = true,
+	move = true, turn = true, scale = true, fade = true, tint = true, key = true,
+}
 local EASINGS = { out = true, ["in"] = true, inout = true, back = true, linear = true }
 
 ----------------------------------------------------------------------

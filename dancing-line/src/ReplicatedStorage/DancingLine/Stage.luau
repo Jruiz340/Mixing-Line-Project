@@ -26,6 +26,22 @@
 	  (sube a los 10 s, late en el drop, se esfuma a los 40 s): se aplican
 	  por orden de segundo y las que aun no llegan no tocan nada.
 
+	  Transformaciones (E3): se SUMAN en orden de segundo sobre la pose base,
+	  asi que un grupo puede moverse, girar y volver a moverse:
+	    Anim "move"   Move  (Vector3, studs del mundo) desplaza
+	    Anim "turn"   Turn  (Vector3, grados en X Y Z del mundo) gira
+	    Anim "scale"  Scale (numero, factor) escala alrededor del pivote
+	    Anim "fade"   Fade  (0..1) lleva la transparencia a ese valor
+	    Anim "tint"   Tint  (Color3) lleva el color a ese
+	    Anim "key"    fotograma clave: Move / Turn / Scale ABSOLUTOS respecto
+	                  a la pose base; se llega a el en At (viajando durante
+	                  Duration desde la clave anterior, o desde la base)
+
+	  Area (E3): con Area = R (studs) en cualquier animacion, su avance no
+	  depende del reloj sino de lo cerca que pasa la linea: 0 lejos, 1 a
+	  menos de R - Spread (Spread = R / 2 si falta). Asi el camino surge,
+	  crece o cae justo cuando la linea llega. At no cuenta.
+
 	  Juez: lo que se construye tambien puede contar para morir o para pisar
 	    Solid  true  chocar con esta parte mata (caja en XZ)
 	    Floor  true  esta parte es suelo: la linea puede ir por encima
@@ -147,85 +163,9 @@ end
 
 local ENTRY_ANIMS = { rise = true, appear = true, grow = true, slide = true }
 local EXIT_ANIMS = { drop = true, vanish = true }
-
-function Stage.judge(level, levelId)
-	local model = Stage.find(level, levelId)
-	local floors, solids = {}, {}
-	if not model then
-		return floors, solids
-	end
-	-- Los triggers por grupo: desde cuando entra y desde cuando sale un
-	-- grupo, para los solidos que no tienen animacion propia.
-	local groupWindow = {}
-	for _, part in ipairs(model:GetDescendants()) do
-		if part:IsA("BasePart") and part:GetAttribute("Target") ~= nil then
-			local target = part:GetAttribute("Target")
-			local anim = part:GetAttribute("Anim")
-			local at = tonumber(part:GetAttribute("At")) or 0
-			local window = groupWindow[target] or {}
-			groupWindow[target] = window
-			if ENTRY_ANIMS[anim] then
-				window.from = math.min(window.from or at, at)
-			elseif EXIT_ANIMS[anim] then
-				window.until_ = math.min(window.until_ or at, at)
-			end
-		end
-	end
-	for _, part in ipairs(model:GetDescendants()) do
-		if part:IsA("BasePart") and part:GetAttribute("Target") == nil then
-			if part:GetAttribute("Floor") == true then
-				table.insert(floors, box(part))
-			end
-			if part:GetAttribute("Solid") == true then
-				local rect = box(part)
-				local anim, node = attrUp(part, model.Parent, "Anim")
-				local at = node and tonumber(node:GetAttribute("At")) or 0
-				if ENTRY_ANIMS[anim] then
-					rect.from = at
-				elseif EXIT_ANIMS[anim] then
-					rect.until_ = at
-				end
-				-- Sus grupos (los del objeto o del Model que lo contiene): entra
-				-- con el primer trigger de entrada de cualquiera y se va con
-				-- el primero de salida.
-				local holder = part
-				while holder and holder ~= model.Parent and not Groups.any(holder) do
-					holder = holder.Parent
-				end
-				if holder and holder ~= model.Parent then
-					local from, until_
-					for _, group in ipairs(Groups.of(holder)) do
-						local window = groupWindow[group]
-						if window then
-							from = window.from and math.min(from or window.from, window.from) or from
-							until_ = window.until_ and math.min(until_ or window.until_, window.until_) or until_
-						end
-					end
-					rect.from = rect.from or from
-					rect.until_ = rect.until_ or until_
-				end
-				table.insert(solids, rect)
-			end
-		end
-	end
-	return floors, solids
-end
-
--- Un solido bloquea el punto (x, z) con margen r en el instante t.
-function Stage.blockedAt(solids, x, z, r, t)
-	for _, s in ipairs(solids) do
-		if (not s.from or t >= s.from) and (not s.until_ or t < s.until_) then
-			if x >= s.x0 - r and x <= s.x1 + r and z >= s.z0 - r and z <= s.z1 + r then
-				return s
-			end
-		end
-	end
-	return nil
-end
-
-----------------------------------------------------------------------
--- Escena (cliente)
-----------------------------------------------------------------------
+-- Las que se suman en una pista por objeto (ver trackPose).
+local TRANSFORM = { move = true, turn = true, scale = true, fade = true, tint = true, key = true }
+Stage.TRANSFORM = TRANSFORM
 
 local function ease(k, style)
 	k = math.clamp(k, 0, 1)
@@ -242,6 +182,242 @@ local function ease(k, style)
 	end
 	return 1 - (1 - k) ^ 3
 end
+
+--[[
+	Lo que dice una animacion (sus atributos), leido de `source`: el objeto
+	mismo o un trigger que apunta a su grupo. center: donde esta el objeto
+	(para las de Area).
+]]
+local function readAnim(source, center)
+	local area = tonumber(source:GetAttribute("Area"))
+	if area and area <= 0 then
+		area = nil
+	end
+	local move = source:GetAttribute("Move")
+	local turn = source:GetAttribute("Turn")
+	local tint = source:GetAttribute("Tint")
+	return {
+		anim = source:GetAttribute("Anim"),
+		at = tonumber(source:GetAttribute("At")) or 0,
+		duration = math.max(tonumber(source:GetAttribute("Duration")) or 0.6, 0.01),
+		easing = source:GetAttribute("Easing") or "out",
+		from = source:GetAttribute("From"),
+		speed = tonumber(source:GetAttribute("Speed")) or 1,
+		amplitude = tonumber(source:GetAttribute("Amplitude")) or 1,
+		move = typeof(move) == "Vector3" and move or nil,
+		turn = typeof(turn) == "Vector3" and turn or nil,
+		scale = tonumber(source:GetAttribute("Scale")),
+		fade = tonumber(source:GetAttribute("Fade")),
+		tint = typeof(tint) == "Color3" and tint or nil,
+		area = area,
+		spread = area and math.max(tonumber(source:GetAttribute("Spread")) or area / 2, 0.01) or nil,
+		center = center,
+	}
+end
+Stage.readAnim = readAnim
+
+--[[
+	Cuanto ha avanzado una animacion (0..1, sin recortar) y si ya empezo:
+	por el reloj, o por la distancia de la linea (head, en XZ) si es de
+	Area.
+]]
+local function progress(item, t, head)
+	if item.area then
+		if not head or not item.center then
+			return 0, false
+		end
+		local dx, dz = head.X - item.center.X, head.Z - item.center.Z
+		local k = math.clamp((item.area - math.sqrt(dx * dx + dz * dz)) / item.spread, 0, 1)
+		return k, k > 0
+	end
+	return (t - item.at) / item.duration, t >= item.at
+end
+Stage.progress = progress
+
+local ZERO = Vector3.zero
+
+local function angles(degrees)
+	return CFrame.Angles(math.rad(degrees.X), math.rad(degrees.Y), math.rad(degrees.Z))
+end
+
+--[[
+	La pose de una pista (las transformaciones de un objeto, ordenadas por
+	segundo) en t. Pura: la usan el dibujo (update) y el juez (blockedAt),
+	asi que lo que se ve y lo que mata no pueden separarse.
+	Devuelve offset (Vector3, mundo), rotation (CFrame, sin posicion),
+	scale (numero), alpha (0..1 o nil) y tint (Color3 o nil).
+]]
+function Stage.trackPose(items, t, head, baseColor)
+	local offset, rotation, scale, alpha, tint = ZERO, CFrame.identity, 1, nil, nil
+	-- Fotogramas clave: absolutos, uno detras de otro.
+	local keyOffset, keyTurn, keyScale = ZERO, ZERO, 1
+	for _, item in ipairs(items) do
+		if item.anim == "key" then
+			local k
+			if item.area then
+				k = progress(item, t, head)
+			else
+				k = (t - (item.at - item.duration)) / item.duration
+			end
+			if k > 0 then
+				local e = ease(k, item.easing)
+				local targetOffset, targetTurn, targetScale = item.move or ZERO, item.turn or ZERO, item.scale or 1
+				keyOffset = keyOffset:Lerp(targetOffset, e)
+				keyTurn = keyTurn:Lerp(targetTurn, e)
+				keyScale = keyScale + (targetScale - keyScale) * e
+			end
+		else
+			local k, started = progress(item, t, head)
+			if started then
+				local e = ease(k, item.easing)
+				local anim = item.anim
+				if anim == "move" and item.move then
+					offset += item.move * e
+				elseif anim == "turn" and item.turn then
+					rotation = angles(item.turn * e) * rotation
+				elseif anim == "scale" then
+					scale *= 1 + ((item.scale or 1) - 1) * e
+				elseif anim == "fade" then
+					local from = alpha or 0
+					alpha = from + ((item.fade or 1) - from) * e
+				elseif anim == "tint" and item.tint then
+					tint = (tint or baseColor or item.tint):Lerp(item.tint, e)
+				end
+			end
+		end
+	end
+	return keyOffset + offset, angles(keyTurn) * rotation, keyScale * scale, alpha, tint
+end
+
+function Stage.judge(level, levelId)
+	local model = Stage.find(level, levelId)
+	local floors, solids = {}, {}
+	if not model then
+		return floors, solids
+	end
+	-- Los triggers por grupo: desde cuando entra y desde cuando sale un
+	-- grupo, para los solidos que no tienen animacion propia.
+	local groupWindow = {}
+	local groupMotion = {}
+	for _, part in ipairs(model:GetDescendants()) do
+		if part:IsA("BasePart") and part:GetAttribute("Target") ~= nil then
+			local target = part:GetAttribute("Target")
+			local anim = part:GetAttribute("Anim")
+			local at = tonumber(part:GetAttribute("At")) or 0
+			local area = tonumber(part:GetAttribute("Area"))
+			local window = groupWindow[target] or {}
+			groupWindow[target] = window
+			if area and area > 0 then
+				-- Por cercania: lo que entra ya esta cuando la linea llega
+				-- (no hay ventana); lo que se va, se fue (areaGone).
+				if EXIT_ANIMS[anim] then
+					window.areaGone = math.max(window.areaGone or 0, area)
+				end
+			elseif ENTRY_ANIMS[anim] then
+				window.from = math.min(window.from or at, at)
+			elseif EXIT_ANIMS[anim] then
+				window.until_ = math.min(window.until_ or at, at)
+			end
+			if anim == "move" or anim == "key" then
+				groupMotion[target] = groupMotion[target] or {}
+				table.insert(groupMotion[target], part)
+			end
+		end
+	end
+	for _, part in ipairs(model:GetDescendants()) do
+		if part:IsA("BasePart") and part:GetAttribute("Target") == nil then
+			if part:GetAttribute("Floor") == true then
+				table.insert(floors, box(part))
+			end
+			if part:GetAttribute("Solid") == true then
+				local rect = box(part)
+				local center = Vector3.new((rect.x0 + rect.x1) / 2, 0, (rect.z0 + rect.z1) / 2)
+				local motion = {}
+				local anim, node = attrUp(part, model.Parent, "Anim")
+				local at = node and tonumber(node:GetAttribute("At")) or 0
+				local area = node and tonumber(node:GetAttribute("Area"))
+				if area and area > 0 then
+					if EXIT_ANIMS[anim] then
+						rect.areaGone = area
+					end
+				elseif ENTRY_ANIMS[anim] then
+					rect.from = at
+				elseif EXIT_ANIMS[anim] then
+					rect.until_ = at
+				end
+				if node and (anim == "move" or anim == "key") then
+					table.insert(motion, readAnim(node, center))
+				end
+				-- Sus grupos (los del objeto o del Model que lo contiene): entra
+				-- con el primer trigger de entrada de cualquiera y se va con
+				-- el primero de salida.
+				local holder = part
+				while holder and holder ~= model.Parent and not Groups.any(holder) do
+					holder = holder.Parent
+				end
+				if holder and holder ~= model.Parent then
+					local from, until_
+					for _, group in ipairs(Groups.of(holder)) do
+						local window = groupWindow[group]
+						if window then
+							from = window.from and math.min(from or window.from, window.from) or from
+							until_ = window.until_ and math.min(until_ or window.until_, window.until_) or until_
+							if window.areaGone then
+								rect.areaGone = math.max(rect.areaGone or 0, window.areaGone)
+							end
+						end
+						for _, trigger in ipairs(groupMotion[group] or {}) do
+							table.insert(motion, readAnim(trigger, center))
+						end
+					end
+					rect.from = rect.from or from
+					rect.until_ = rect.until_ or until_
+				end
+				-- Un solido que se mueve (move / key) mata donde esta en cada
+				-- segundo: el juez desplaza su caja con la misma pose que el
+				-- dibujo (trackPose).
+				if #motion > 0 then
+					table.sort(motion, function(a, b) return a.at < b.at end)
+					rect.motion = motion
+					rect.center = center
+				end
+				table.insert(solids, rect)
+			end
+		end
+	end
+	return floors, solids
+end
+
+-- Un solido bloquea el punto (x, z) con margen r en el instante t.
+-- Un solido bloquea el punto (x, z) con margen r en el instante t. El
+-- punto es la cabeza de la linea: tambien decide los de Area (uno que se
+-- va al acercarse no bloquea dentro de su radio).
+function Stage.blockedAt(solids, x, z, r, t)
+	local head = nil
+	for _, s in ipairs(solids) do
+		if (not s.from or t >= s.from) and (not s.until_ or t < s.until_) then
+			local px, pz = x, z
+			local gone = false
+			if s.areaGone then
+				local cx, cz = (s.x0 + s.x1) / 2, (s.z0 + s.z1) / 2
+				gone = (x - cx) ^ 2 + (z - cz) ^ 2 < s.areaGone * s.areaGone
+			end
+			if s.motion then
+				head = head or Vector3.new(x, 0, z)
+				local offset = Stage.trackPose(s.motion, t, head)
+				px, pz = x - offset.X, z - offset.Z
+			end
+			if not gone and px >= s.x0 - r and px <= s.x1 + r and pz >= s.z0 - r and pz <= s.z1 + r then
+				return s
+			end
+		end
+	end
+	return nil
+end
+
+----------------------------------------------------------------------
+-- Escena (cliente)
+----------------------------------------------------------------------
 
 -- Todas las partes de un objeto (una parte o un Model), para moverlas y
 -- pintarlas juntas.
@@ -265,12 +441,15 @@ local function setTransparency(item, alpha)
 	end
 end
 
--- Devuelve un objeto a su sitio, tamano y transparencia base.
+-- Devuelve un objeto a su sitio, tamano, transparencia (y color) base.
 local function resetItem(item)
 	for i, part in ipairs(item.parts) do
 		part.Size = item.baseSize[i]
 		part.CFrame = item.pivot * item.relative[i]
 		part.Transparency = item.baseTransparency[i]
+		if item.baseColor then
+			part.Color = item.baseColor[i]
+		end
 	end
 end
 
@@ -373,7 +552,31 @@ end
 	devuelve a como estaba.
 ]]
 function Stage.attach(model)
-	local stage = { model = model, items = {}, resets = {}, cameraKeys = {}, skyKeys = {} }
+	local stage = { model = model, items = {}, resets = {}, tracks = {}, cameraKeys = {}, skyKeys = {} }
+	local trackOf = {}
+
+	-- Lo que hace falta para devolver un objeto a su pose base.
+	local function base(object, parts)
+		local pivot = object:IsA("Model") and object:GetPivot() or object.CFrame
+		local b = {
+			object = object,
+			pivot = pivot,
+			parts = parts,
+			relative = {},
+			baseSize = {},
+			baseTransparency = {},
+			baseColor = {},
+			height = 0,
+		}
+		for i, part in ipairs(parts) do
+			b.relative[i] = pivot:ToObjectSpace(part.CFrame)
+			b.baseSize[i] = part.Size
+			b.baseTransparency[i] = part.Transparency
+			b.baseColor[i] = part.Color
+			b.height = math.max(b.height, part.Size.Y)
+		end
+		return b
+	end
 
 	-- Un objeto (parte o Model) con la animacion que dice `source`: el
 	-- objeto mismo, o un trigger que apunta a su grupo.
@@ -383,28 +586,24 @@ function Stage.attach(model)
 		if not anim or #parts == 0 then
 			return
 		end
-		local pivot = object:IsA("Model") and object:GetPivot() or object.CFrame
-		local item = {
-			object = object,
-			anim = anim,
-			at = tonumber(source:GetAttribute("At")) or 0,
-			duration = math.max(tonumber(source:GetAttribute("Duration")) or 0.6, 0.01),
-			easing = source:GetAttribute("Easing") or "out",
-			from = source:GetAttribute("From"),
-			speed = tonumber(source:GetAttribute("Speed")) or 1,
-			amplitude = tonumber(source:GetAttribute("Amplitude")) or 1,
-			pivot = pivot,
-			parts = parts,
-			relative = {},
-			baseSize = {},
-			baseTransparency = {},
-			height = 0,
-		}
-		for i, part in ipairs(parts) do
-			item.relative[i] = pivot:ToObjectSpace(part.CFrame)
-			item.baseSize[i] = part.Size
-			item.baseTransparency[i] = part.Transparency
-			item.height = math.max(item.height, part.Size.Y)
+		local b = base(object, parts)
+		local item = readAnim(source, b.pivot.Position)
+		if TRANSFORM[anim] then
+			-- Las transformaciones de un objeto van juntas en su pista, que
+			-- parte cada frame de la pose base (ver update).
+			local track = trackOf[object]
+			if not track then
+				track = b
+				track.items = {}
+				trackOf[object] = track
+				table.insert(stage.tracks, track)
+				table.insert(stage.resets, track)
+			end
+			table.insert(track.items, item)
+			return
+		end
+		for k, v in pairs(b) do
+			item[k] = v
 		end
 		table.insert(stage.items, item)
 	end
@@ -473,6 +672,9 @@ function Stage.attach(model)
 	-- Por segundo: cuando un objeto tiene varias animaciones, la mas
 	-- reciente es la que manda (se aplica despues).
 	table.sort(stage.items, byTime)
+	for _, track in ipairs(stage.tracks) do
+		table.sort(track.items, byTime)
+	end
 	table.sort(stage.cameraKeys, byTime)
 	table.sort(stage.skyKeys, byTime)
 
@@ -503,18 +705,45 @@ end
 	Coloca todo el escenario como debe verse en el instante t. beat es la
 	duracion de un beat (para "pulse"); puede ser nil.
 ]]
-function Stage.update(stage, t, beat)
+-- Aplica la pose de una pista (trackPose) sobre como haya quedado el
+-- objeto tras sus otras animaciones.
+local function applyTrack(track, t, head)
+	local offset, rotation, scale, alpha, tint = Stage.trackPose(track.items, t, head, track.baseColor[1])
+	local pivot = track.pivot
+	local moved = CFrame.new(pivot.Position + offset) * rotation * (pivot - pivot.Position)
+	for _, part in ipairs(track.parts) do
+		local rel = pivot:ToObjectSpace(part.CFrame)
+		if scale ~= 1 then
+			part.Size = part.Size * scale
+			rel = CFrame.new(rel.Position * scale) * (rel - rel.Position)
+		end
+		part.CFrame = moved * rel
+		if alpha then
+			part.Transparency = part.Transparency + (1 - part.Transparency) * alpha
+		end
+		if tint then
+			part.Color = tint
+		end
+	end
+end
+
+--[[
+	head: donde esta la cabeza de la linea (Vector3; cuenta X y Z), para
+	las animaciones de Area. Puede ser nil (entonces las de Area no
+	empezaron).
+]]
+function Stage.update(stage, t, beat, head)
 	for _, item in ipairs(stage.resets) do
 		resetItem(item)
 	end
 	for _, item in ipairs(stage.items) do
 		local anim = item.anim
-		local k = (t - item.at) / item.duration
-		if not ENTRY[anim] and t < item.at then
+		local k, started = progress(item, t, head)
+		if not ENTRY[anim] and not started then
 			continue
 		end
 		-- Lo que entra, una vez entrado, se ve (aunque antes se hubiera ido).
-		if ENTRY[anim] and anim ~= "appear" and t >= item.at then
+		if ENTRY[anim] and anim ~= "appear" and started then
 			setTransparency(item, 0)
 		end
 		if anim == "rise" then
@@ -551,6 +780,9 @@ function Stage.update(stage, t, beat)
 			local since = math.max(t - item.at, 0)
 			place(item, Vector3.new(0, math.sin(since * item.speed * 2) * item.amplitude, 0))
 		end
+	end
+	for _, track in ipairs(stage.tracks) do
+		applyTrack(track, t, head)
 	end
 end
 
@@ -612,6 +844,9 @@ end
 function Stage.reset(stage)
 	for _, item in ipairs(stage.items) do
 		resetItem(item)
+	end
+	for _, track in ipairs(stage.tracks or {}) do
+		resetItem(track)
 	end
 end
 

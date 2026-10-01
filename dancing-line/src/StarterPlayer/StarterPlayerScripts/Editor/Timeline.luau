@@ -66,7 +66,8 @@ local function poseScene()
 			S.stageDirty = false
 			S.stage = Stage.attach(S.scene)
 		end
-		Stage.update(S.stage, S.time, beatSeconds())
+		-- Las de Area avanzan con la cabeza de la linea (la de la ruta).
+		Stage.update(S.stage, S.time, beatSeconds(), (positionAt(S.time)))
 	end
 	local pos = positionAt(S.time)
 	S.marker.CFrame = CFrame.new(pos.X, S.surface + Config.lineHeight / 2, pos.Z)

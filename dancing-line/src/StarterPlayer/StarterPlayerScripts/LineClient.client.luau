@@ -1816,7 +1816,7 @@ local function buildScene()
 		headPart.Position = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
 		updateTrail(pos)
 		if stageData then
-			Stage.update(stageData, previewStart, level.bpm and (60 / level.bpm) or nil)
+			Stage.update(stageData, previewStart, level.bpm and (60 / level.bpm) or nil, pos)
 		end
 	end
 
@@ -2846,7 +2846,8 @@ local function step()
 
 			-- El escenario con autoria se coloca como debe verse en t.
 			if stageData then
-				Stage.update(stageData, t, level.bpm and (60 / level.bpm) or nil)
+				-- La cabeza de la linea decide las animaciones de Area.
+				Stage.update(stageData, t, level.bpm and (60 / level.bpm) or nil, pos)
 				Stage.sky(stageData, t, theme.fog, theme.ambient)
 			end
 
