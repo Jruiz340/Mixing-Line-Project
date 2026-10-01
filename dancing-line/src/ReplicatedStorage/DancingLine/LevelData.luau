@@ -410,47 +410,61 @@ local function partToData(part)
 end
 
 --[[
-	Convierte un escenario (un Model) en la lista de objetos del formato.
-	Cada Model hijo se vuelve un objeto "model" con sus partes (un arbol, un
-	prefab: una sola pieza que se mueve junta y que puede animarse entera);
-	las carpetas se recorren; las partes sueltas quedan sueltas.
+	Un objeto del escenario en el formato: una parte suelta, un prefab (por
+	referencia) o un Model con sus partes (un arbol, un grupo: una sola
+	pieza que se mueve junta y que puede animarse entera). nil si no es
+	ninguna de esas cosas (o es un Model sin partes).
+]]
+function LevelData.objectToData(child)
+	if child:IsA("BasePart") then
+		return partToData(child)
+	elseif child:IsA("Model") and typeof(child:GetAttribute("Prefab")) == "string" then
+		-- Colocado desde el catalogo "Mis prefabs": se guarda la referencia.
+		local pivot = child:GetPivot()
+		local rx, ry, rz = pivot:ToOrientation()
+		return {
+			t = "prefab",
+			name = child:GetAttribute("Prefab"),
+			p = { round(pivot.Position.X), round(pivot.Position.Y), round(pivot.Position.Z) },
+			r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
+			g = child:GetAttribute("Group"),
+			a = readAttributes(child),
+		}
+	elseif child:IsA("Model") then
+		local parts = {}
+		for _, d in ipairs(child:GetDescendants()) do
+			if d:IsA("BasePart") then
+				table.insert(parts, partToData(d))
+			end
+		end
+		if #parts > 0 then
+			return {
+				t = "model",
+				n = child.Name,
+				g = child:GetAttribute("Group"),
+				a = readAttributes(child),
+				parts = parts,
+			}
+		end
+	end
+	return nil
+end
+
+--[[
+	Convierte un escenario (un Model) en la lista de objetos del formato
+	(ver objectToData); las carpetas se recorren.
 ]]
 function LevelData.objectsFromModel(model)
 	local objects = {}
 	local function scan(container)
 		for _, child in ipairs(container:GetChildren()) do
-			if child:IsA("BasePart") then
-				table.insert(objects, partToData(child))
-			elseif child:IsA("Model") and typeof(child:GetAttribute("Prefab")) == "string" then
-				-- Colocado desde el catalogo "Mis prefabs": se guarda la referencia.
-				local pivot = child:GetPivot()
-				local rx, ry, rz = pivot:ToOrientation()
-				table.insert(objects, {
-					t = "prefab",
-					name = child:GetAttribute("Prefab"),
-					p = { round(pivot.Position.X), round(pivot.Position.Y), round(pivot.Position.Z) },
-					r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
-					g = child:GetAttribute("Group"),
-					a = readAttributes(child),
-				})
-			elseif child:IsA("Model") then
-				local parts = {}
-				for _, d in ipairs(child:GetDescendants()) do
-					if d:IsA("BasePart") then
-						table.insert(parts, partToData(d))
-					end
-				end
-				if #parts > 0 then
-					table.insert(objects, {
-						t = "model",
-						n = child.Name,
-						g = child:GetAttribute("Group"),
-						a = readAttributes(child),
-						parts = parts,
-					})
-				end
-			elseif child:IsA("Folder") then
+			if child:IsA("Folder") then
 				scan(child)
+			else
+				local obj = LevelData.objectToData(child)
+				if obj then
+					table.insert(objects, obj)
+				end
 			end
 		end
 	end
@@ -509,36 +523,43 @@ local function buildPart(obj, parent)
 	return part
 end
 
+-- Un objeto de los datos, construido dentro de parent. Devuelve la
+-- instancia (nil si es un prefab que ya no existe).
+function LevelData.buildObject(obj, parent)
+	if obj.t == "model" then
+		local group = Instance.new("Model")
+		group.Name = obj.n or "Group"
+		if obj.g then
+			group:SetAttribute("Group", obj.g)
+		end
+		applyAttributes(group, obj.a)
+		for _, sub in ipairs(obj.parts or {}) do
+			buildPart(sub, group)
+		end
+		group.Parent = parent
+		return group
+	elseif obj.t == "prefab" then
+		local clone = LevelData.clonePrefab(obj.name)
+		if clone then
+			clone:PivotTo(CFrame.new(v3(obj.p)) * CFrame.fromOrientation(math.rad(obj.r[1]), math.rad(obj.r[2]), math.rad(obj.r[3])))
+			if obj.g then
+				clone:SetAttribute("Group", obj.g)
+			end
+			applyAttributes(clone, obj.a)
+			clone.Parent = parent
+		end
+		return clone
+	end
+	return buildPart(obj, parent)
+end
+
 -- El Model del escenario a partir de los datos. Es lo que Stage anima y
 -- lo que World juzga; identico en cliente y servidor.
 function LevelData.buildModel(data, name)
 	local model = Instance.new("Model")
 	model.Name = name or "Scene"
 	for _, obj in ipairs(data.objects or {}) do
-		if obj.t == "model" then
-			local group = Instance.new("Model")
-			group.Name = obj.n or "Group"
-			if obj.g then
-				group:SetAttribute("Group", obj.g)
-			end
-			applyAttributes(group, obj.a)
-			for _, sub in ipairs(obj.parts or {}) do
-				buildPart(sub, group)
-			end
-			group.Parent = model
-		elseif obj.t == "prefab" then
-			local clone = LevelData.clonePrefab(obj.name)
-			if clone then
-				clone:PivotTo(CFrame.new(v3(obj.p)) * CFrame.fromOrientation(math.rad(obj.r[1]), math.rad(obj.r[2]), math.rad(obj.r[3])))
-				if obj.g then
-					clone:SetAttribute("Group", obj.g)
-				end
-				applyAttributes(clone, obj.a)
-				clone.Parent = model
-			end
-		else
-			buildPart(obj, model)
-		end
+		LevelData.buildObject(obj, model)
 	end
 	return model
 end

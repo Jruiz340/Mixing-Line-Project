@@ -301,8 +301,23 @@ Los problemas, por gravedad:
   con una pieza de varias partes elegida (estructuras, props, prefabs) el
   fantasma se destruía y se volvía a crear **en cada frame** (`ghostShape`
   guardaba `piece.shape`, que es nil, en vez de `shape`).
-- **Historial por comandos** (cada acción sabe hacerse y deshacerse) en
-  lugar de instantáneas del nivel entero.
+- ✓ **Historial por pasos** (01/10/2026) en lugar de instantáneas del
+  nivel entero (`Editor/History.luau`). Cada paso guarda solo los objetos
+  que la acción tocó, antes y después, en el formato de `LevelData`, y
+  deshacer reconstruye solo esos. Cada objeto del escenario lleva un id en
+  el atributo `EditorId` (no viaja a los datos: `LevelData` solo copia los
+  atributos de `Stage`). Lo que una acción **crea** no hace falta decirlo:
+  al cerrar el paso, lo que no tiene id es nuevo. Los pasos que no cambian
+  nada no se guardan, lo que no cambió conserva su instancia, y deshacer
+  deja elegido lo que devolvió. Se eligió esto en vez de comandos con
+  "hacer/deshacer" por acción porque las acciones no cambian: siguen
+  llamando a `snapshot()` antes de tocar (con la lista de objetos si no
+  es la selección). Con pruebas (`EditorHistory.spec`). De paso:
+  - Abrir una copia de seguridad con otros giros no redibujaba la ruta, y
+    Ctrl+Z solo devolvía los objetos; ahora redibuja y el paso guarda
+    también los giros.
+  - Volver a dibujar la ruta (botón Paisaje) traía la niebla del juego a
+    la cámara libre; ahora se vuelve a poner la del taller (`applyFog`).
 - ✓ **Pruebas que corren en Studio** (01/10/2026) para el juez, `Stage` y
   `LevelData` (más `Track` y `GameCamera`), con un script que se ejecuta en
   Play y deja el resultado a la vista, y las mismas fuera de Studio con

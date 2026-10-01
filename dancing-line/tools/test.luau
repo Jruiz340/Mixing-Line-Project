@@ -163,16 +163,20 @@ end
 -- require de ModuleScripts
 ----------------------------------------------------------------------
 
+-- Por nombre completo y no por la instancia: Lune puede dar dos valores
+-- distintos para la misma instancia, y un modulo cargado dos veces tendria
+-- dos estados (Roblox carga cada ModuleScript una sola vez).
 local loaded = {}
 local loading = {}
 
 local function requireModule(module)
-	if loaded[module] ~= nil then
-		return loaded[module]
-	end
 	assert(typeof(module) == "Instance" and module:IsA("ModuleScript"), "require: no es un ModuleScript: " .. tostring(module))
-	assert(not loading[module], "require circular: " .. module:GetFullName())
-	loading[module] = true
+	local key = module:GetFullName()
+	if loaded[key] ~= nil then
+		return loaded[key]
+	end
+	assert(not loading[key], "require circular: " .. key)
+	loading[key] = true
 	-- Los tipos de Roblox (Vector3, CFrame, Instance, Enum...) van copiados:
 	-- Lune pone su propia metatabla al entorno.
 	local env = {}
@@ -188,8 +192,8 @@ local function requireModule(module)
 	env.task = task
 	local fn = luau.load(module.Source, { debugName = module:GetFullName(), environment = env })
 	local result = fn()
-	loading[module] = nil
-	loaded[module] = result
+	loading[key] = nil
+	loaded[key] = result
 	return result
 end
 

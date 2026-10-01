@@ -247,8 +247,9 @@ local function onInputBegan(input, processed)
 			end
 		elseif S.mode == "delete" then
 			if hit then
-				snapshot()
-				objectOf(hit.Instance):Destroy()
+				local obj = objectOf(hit.Instance)
+				snapshot({ obj })
+				obj:Destroy()
 				refreshHighlights()
 			end
 		end

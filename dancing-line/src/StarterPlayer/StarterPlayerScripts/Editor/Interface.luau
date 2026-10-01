@@ -306,6 +306,8 @@ local function buildUI()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
 		buildRoute()
+		-- buildRoute pone la niebla del tema; la del taller vuelve aqui.
+		applyFog()
 	end })
 	UI.setActive(ui.sceneryButton, S.showScenery)
 
@@ -409,11 +411,18 @@ local function buildUI()
 						S.status("No se pudo abrir esa copia.", "danger")
 						return
 					end
-					-- Se abre como un cambio mas: deshacer vuelve a lo de antes.
-					snapshot()
+					-- Se abre como un cambio mas: deshacer vuelve a lo de antes
+					-- (objetos y giros).
+					snapshot(S.scene:GetChildren(), true)
+					local turnsBefore = S.data.turns
 					S.data.objects = data.objects or {}
 					S.data.turns = data.turns or S.data.turns
 					rebuildScene()
+					-- Otros giros son otra ruta: se vuelve a dibujar.
+					if S.data.turns ~= turnsBefore then
+						buildRoute()
+						applyFog()
+					end
 					refreshHighlights()
 					S.dirty = true
 					ui.backups.Visible = false
