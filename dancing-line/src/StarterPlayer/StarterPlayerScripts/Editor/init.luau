@@ -33,6 +33,7 @@
 	  Selection   objetos, pivotes y seleccion
 	  History     deshacer / rehacer
 	  Actions     colocar, transformar, pintar, animar, copiar, guardar
+	  Arrange     repetir, alinear, repartir, reflejar, elegir, a la linea
 	  Interface   la interfaz (buildUI)
 	  Input       el frame, el teclado y el raton
 	  init        (este archivo) abrir y cerrar
@@ -73,6 +74,7 @@ local FreeCamera = require(script:WaitForChild("FreeCamera"))
 local Selection = require(script:WaitForChild("Selection"))
 local History = require(script:WaitForChild("History"))
 local Actions = require(script:WaitForChild("Actions"))
+local Arrange = require(script:WaitForChild("Arrange"))
 local Interface = require(script:WaitForChild("Interface"))
 local Input = require(script:WaitForChild("Input"))
 
@@ -107,6 +109,7 @@ local function bindAll(state)
 	Selection.bind(state)
 	History.bind(state)
 	Actions.bind(state)
+	Arrange.bind(state)
 	Interface.bind(state)
 	Input.bind(state)
 end

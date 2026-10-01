@@ -342,10 +342,18 @@ Los problemas, por gravedad:
 - Gizmos de arrastre (mover, rotar y escalar con el ratón, no a golpe de
   botón).
 - Selección de verdad: por grupo, por tipo, por categoría; invertir,
-  añadir y quitar; y aislar lo elegido.
-- Repetir en fila y en rejilla, alinear, distribuir, reflejar.
+  añadir y quitar; y aislar lo elegido. **En parte (01/10/2026)**: pestaña
+  Organizar → Elegir: todo, invertir, iguales (mismo nombre = mismo tipo
+  de pieza). Por grupo ya existía; Shift+clic suma y quita. Falta: por
+  categoría y aislar.
+- ✓ Repetir en fila y en rejilla, alinear, distribuir, reflejar
+  (01/10/2026, `Editor/Arrange.luau`, pestaña **Organizar**; ver "La
+  interfaz del editor"). Con pruebas (`EditorArrange.spec`).
 - Pegado a la ruta: colocar relativo al camino y al segundo de la
-  canción, no solo a la rejilla del mundo.
+  canción, no solo a la rejilla del mundo. **Primer paso (01/10/2026)**:
+  "A la línea" lleva la selección a donde pasa la línea en el segundo del
+  cursor (`Track`). Falta: a un lado de la línea, y colocar directamente
+  desde el catálogo en ese punto.
 - Iconos 2D en las fichas del catálogo (la plantilla de botones que hay
   como referencia) y atajos visibles.
 
@@ -663,9 +671,26 @@ elegir). Todo en `buildUI` de `Editor/Interface.luau`, dentro de la tabla `ui`:
   pestaña por categoría (Básicos, Estructuras, Bosque, Noche, Cueva,
   Desierto, Marcadores, Mis prefabs) con las piezas en fichas de 6
   columnas. Editar: **Transformar** (mover, rotar, tamaño, sólido/suelo),
-  **Animar** (animación, cuándo, detalles), **Grupo y trigger**, **Cámara
-  y cielo** (se abre sola al elegir una clave) y **Color y material**.
-  La pestaña se recuerda por modo (`S.category`, `S.editPage`).
+  **Organizar** (ver abajo), **Animar** (animación, cuándo, detalles),
+  **Grupo y trigger**, **Cámara y cielo** (se abre sola al elegir una
+  clave) y **Color y material**. La pestaña se recuerda por modo
+  (`S.category`, `S.editPage`).
+- **Organizar** (`Editor/Arrange.luau`), todo sobre la selección y todo
+  se deshace con Ctrl+Z:
+  - *Repetir*: N copias en fila hacia ±X, ±Z o arriba, cada una pegada a
+    la anterior más un hueco; o una rejilla N×N en el suelo. Quedan
+    elegidas la original y las copias, para mover la fila entera.
+  - *Alinear* en X, Y o Z: el borde menor, el centro o el borde mayor de
+    cada pieza con el de toda la selección (Y: abajo/arriba).
+  - *Repartir* en X o Z con huecos iguales (los extremos no se mueven) y
+    *Espejo* en X o Z: un reflejo de verdad en el plano del centro de la
+    selección (las rampas miran al otro lado; un Model se refleja pieza
+    por pieza, un prefab entero).
+  - *Elegir*: todo, invertir, iguales (lo que se llama igual, es decir,
+    la misma ficha del catálogo) y *A la línea*: el centro de la
+    selección va a donde pasa la línea en el segundo del cursor (la
+    altura no cambia). Es la forma rápida de poner un obstáculo en un
+    golpe de la música.
 - **Línea de tiempo** justo encima del dock.
 
 Cámara libre: WASD desplaza, **I/O sube y baja**, **Shift acelera ×3**,

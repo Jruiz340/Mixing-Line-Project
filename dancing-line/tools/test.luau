@@ -96,12 +96,18 @@ local function boundingBox(model)
 	return CFrame.new((lo + hi) / 2), hi - lo
 end
 
-local pivots = setmetatable({}, { __mode = "k" })
-roblox.implementProperty("Model", "WorldPivot", function(model)
-	return pivots[model] or (boundingBox(model))
-end, function(model, value)
-	pivots[model] = value
-end)
+-- WorldPivot tampoco se puede redefinir: se lee solo si alguien le dio
+-- valor (PivotTo o el propio codigo); si no, el centro de la caja, que es
+-- lo que pone Roblox al llenar un Model nuevo.
+local function worldPivot(model)
+	local ok, value = pcall(function()
+		return model.WorldPivot
+	end)
+	if ok and typeof(value) == "CFrame" then
+		return value
+	end
+	return (boundingBox(model))
+end
 roblox.implementMethod("Model", "GetBoundingBox", function(model)
 	return boundingBox(model)
 end)
@@ -109,7 +115,7 @@ roblox.implementMethod("Model", "GetPivot", function(model)
 	if model.PrimaryPart then
 		return model.PrimaryPart.CFrame
 	end
-	return model.WorldPivot
+	return worldPivot(model)
 end)
 roblox.implementMethod("Model", "PivotTo", function(model, target)
 	local delta = target * model:GetPivot():Inverse()
@@ -117,7 +123,7 @@ roblox.implementMethod("Model", "PivotTo", function(model, target)
 		part.CFrame = delta * part.CFrame
 	end
 	if not model.PrimaryPart then
-		pivots[model] = target
+		model.WorldPivot = target
 	end
 end)
 

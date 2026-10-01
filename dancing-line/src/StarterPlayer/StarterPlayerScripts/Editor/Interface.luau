@@ -22,6 +22,7 @@ local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
 local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
+local Arrange = require(script.Parent:WaitForChild("Arrange"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -742,9 +743,89 @@ local function buildUI()
 	for i, name in ipairs(MATERIALS) do
 		ui.materialButtons[name] = tile(materialGrid, name, i, function() setMaterial(name) end)
 	end
+	-- Organizar: repetir, alinear, repartir, reflejar y elegir (Arrange).
+	-- Todo se deshace con Ctrl+Z, como cualquier otra accion.
+	local po = page("arrange")
+	local repeatCol = column(po, 1, 210, "Repetir la selección")
+	local countRow = box(repeatCol, 1, UDim2.new(1, 0, 0, 26), true, 4)
+	UI.text(countRow, { text = "Copias", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 46, 1, 0), align = "Left" })
+	ui.copiesBox = UI.textBox(countRow, { name = "Copies", text = "3", width = UDim2.new(0, 40, 1, 0), size = 12, radius = 8, placeholder = "3" })
+	ui.copiesBox.LayoutOrder = 2
+	UI.text(countRow, { text = "hueco", size = 11, tone = "inkDim", order = 3, width = UDim2.new(0, 40, 1, 0), align = "Right" })
+	ui.gapBox = UI.textBox(countRow, { name = "Gap", text = "0", width = UDim2.new(0, 40, 1, 0), size = 12, radius = 8, placeholder = "0" })
+	ui.gapBox.LayoutOrder = 4
+	local function copies()
+		return math.clamp(math.floor(parseNumber(ui.copiesBox.Text) or 3), 1, 12)
+	end
+	local function gap()
+		return parseNumber(ui.gapBox.Text) or 0
+	end
+	local function needs(n, what)
+		if #selectedList() < n then
+			status(string.format("%s necesita %s.", what, n == 1 and "algo elegido" or (tostring(n) .. " piezas elegidas o más")), "inkSoft")
+			return false
+		end
+		return true
+	end
+	local repeatGrid = grid(repeatCol, 2, 3, 2, 26)
+	for i, d in ipairs({
+		{ "+X", "+x" }, { "+Z", "+z" }, { "▲ arriba", "+y" },
+		{ "−X", "-x" }, { "−Z", "-z" }, { "Rejilla", "grid" },
+	}) do
+		tile(repeatGrid, d[1], i, function()
+			if not needs(1, "Repetir") then return end
+			local n = copies()
+			if d[2] == "grid" then
+				Arrange.repeatGrid(n, n, gap())
+				status(string.format("Rejilla de %d × %d (en X y Z).", n, n), "success")
+			else
+				Arrange.repeatRow(d[2], n, gap())
+				status(string.format("%d copia%s en fila.", n, n == 1 and "" or "s"), "success")
+			end
+		end, "soft")
+	end
+	UI.text(repeatCol, { text = "Cada copia queda pegada a la anterior (más el hueco). La rejilla usa Copias × Copias.", size = 10, tone = "inkDim", order = 3, height = 28, wrap = true, align = "Left" })
+
+	local alignCol = column(po, 2, 200, "Alinear")
+	local alignGrid = grid(alignCol, 1, 3, 3, 26)
+	for i, a in ipairs({
+		{ "X ←", "x", "min" }, { "X ·", "x", "center" }, { "X →", "x", "max" },
+		{ "abajo", "y", "min" }, { "Y ·", "y", "center" }, { "arriba", "y", "max" },
+		{ "Z ←", "z", "min" }, { "Z ·", "z", "center" }, { "Z →", "z", "max" },
+	}) do
+		tile(alignGrid, a[1], i, function()
+			if needs(2, "Alinear") then
+				Arrange.align(a[2], a[3])
+			end
+		end, "soft")
+	end
+
+	local shapeCol = column(po, 3, 180, "Repartir y reflejar")
+	local shapeGrid = grid(shapeCol, 1, 2, 2, 26)
+	tile(shapeGrid, "Repartir X", 1, function() if needs(3, "Repartir") then Arrange.distribute("x") end end, "soft")
+	tile(shapeGrid, "Repartir Z", 2, function() if needs(3, "Repartir") then Arrange.distribute("z") end end, "soft")
+	tile(shapeGrid, "Espejo X", 3, function() if needs(1, "Reflejar") then Arrange.mirror("x") end end, "soft")
+	tile(shapeGrid, "Espejo Z", 4, function() if needs(1, "Reflejar") then Arrange.mirror("z") end end, "soft")
+	UI.text(shapeCol, { text = "Repartir deja huecos iguales; los extremos no se mueven.", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
+
+	local pickCol = column(po, 4, 180, "Elegir")
+	local pickGrid = grid(pickCol, 1, 2, 2, 26)
+	tile(pickGrid, "Todo", 1, function() Arrange.selectAll() end, "soft")
+	tile(pickGrid, "Invertir", 2, function() Arrange.invert() end, "soft")
+	tile(pickGrid, "Iguales", 3, function()
+		if needs(1, "Elegir iguales") then Arrange.selectSimilar() end
+	end, "soft")
+	tile(pickGrid, "A la línea", 4, function()
+		if needs(1, "Llevar a la línea") then
+			Arrange.toLine()
+			status(string.format("A la línea en el segundo %.2f.", S.time), "success")
+		end
+	end, "soft")
+	UI.text(pickCol, { text = "Iguales: lo que se llama igual. A la línea: donde pasa en el segundo del cursor.", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
+
 	local editTabs = {
-		{ "transform", "Transformar", 96 }, { "anim", "Animar", 72 }, { "group", "Grupo y trigger", 108 },
-		{ "key", "Cámara y cielo", 104 }, { "style", "Color y material", 112 },
+		{ "transform", "Transformar", 96 }, { "arrange", "Organizar", 88 }, { "anim", "Animar", 72 },
+		{ "group", "Grupo y trigger", 108 }, { "key", "Cámara y cielo", 104 }, { "style", "Color y material", 112 },
 	}
 
 	-- Borrar: solo una explicacion.
