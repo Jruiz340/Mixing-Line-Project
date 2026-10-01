@@ -70,7 +70,7 @@ local ATTRIBUTES = {
 	-- E4: particulas y sonidos (marcadores).
 	Emit = "string", Rate = "number", Sfx = "string", Volume = "number",
 	-- E5: marcadores de juego.
-	Diamond = "boolean", Checkpoint = "boolean",
+	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
 }
 
 local ANIMS = {

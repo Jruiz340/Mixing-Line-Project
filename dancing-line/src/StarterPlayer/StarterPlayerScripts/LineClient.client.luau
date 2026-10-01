@@ -123,6 +123,12 @@ hud.diamondLabel = UI.text(hud.frame, {
 	position = UDim2.new(0, 206, 0, 78), height = 20, width = UDim2.new(0, 60, 0, 20),
 })
 
+-- Coronas recogidas (World.CROWNS), debajo de los diamantes.
+hud.crownLabel = UI.text(hud.frame, {
+	size = 14, font = UI.font.bold, tone = "inkSoft", align = "Left",
+	position = UDim2.new(0, 0, 0, 100), height = 20, width = UDim2.new(0, 200, 0, 20),
+})
+
 -- Lectura de precision: cuantos milisegundos antes o despues del beat cayo el giro.
 hud.timing = UI.text(hud.frame, {
 	size = 14, font = UI.font.bold, align = "Left",
@@ -321,14 +327,17 @@ results.toEditor = UI.button(results.actions, {
 	name = "Editor", text = "Editor", width = UDim2.new(1 / 3, -7, 1, 0), order = 2,
 })
 results.toEditor.Visible = false
--- Practica: repetir desde la ultima corona pasada (sin record), o volver
--- a jugar desde el inicio si ya se esta practicando.
-results.practice = UI.button(results.actions, {
-	name = "Practice", text = "Desde la corona", width = UDim2.new(1 / 3, -7, 1, 0), order = 4,
+-- Continuar: al morir, seguir desde el ultimo checkpoint que se paso (una
+-- caja con corazon o una corona). Se empieza de nuevo con cero diamantes y
+-- cero coronas: lo recogido antes se perdio al morir. Si se llega al
+-- final, cuenta como completado (con lo recogido desde ahi).
+results.continue = UI.button(results.actions, {
+	name = "Continue", text = "Continuar", width = UDim2.new(1 / 3, -7, 1, 0), role = "primary", order = 0,
 })
-results.practice.Visible = false
-results.checkpoint = nil -- la corona desde donde practicar ({ x, z, t })
-results.practicing = false
+results.continue.Visible = false
+results.checkpoint = nil -- el ultimo checkpoint pasado en esta corrida ({ x, z, t, kind })
+results.resumeFrom = nil -- segundo del checkpoint si esta corrida es un "continuar"
+results.crowns = 0
 results.menu = UI.button(results.actions, {
 	name = "Menu", text = "Menú", width = UDim2.new(0.5, -5, 1, 0), order = 3,
 })
@@ -357,25 +366,27 @@ local progress = {}
 local function progressOf(levelId)
 	local raw = progress[levelId]
 	if raw == true then
-		return { done = true, best = 1, diamonds = 0 }
+		return { done = true, best = 1, diamonds = 0, crowns = 0 }
 	elseif typeof(raw) == "table" then
 		return {
 			done = raw.done == true,
 			best = typeof(raw.best) == "number" and raw.best or 0,
 			diamonds = typeof(raw.diamonds) == "number" and raw.diamonds or 0,
+			crowns = typeof(raw.crowns) == "number" and raw.crowns or 0,
 		}
 	end
-	return { done = false, best = 0, diamonds = 0 }
+	return { done = false, best = 0, diamonds = 0, crowns = 0 }
 end
 
 -- El cliente adelanta lo que el servidor va a guardar, para que el inicio
 -- lo muestre ya; si el servidor rechaza la corrida, la proxima carga del
 -- menu (GetProgress) lo corrige solo.
-local function recordRun(levelId, fraction, diamonds, finished)
+local function recordRun(levelId, fraction, diamonds, finished, crowns)
 	local entry = progressOf(levelId)
 	entry.done = entry.done or finished
 	entry.best = math.max(entry.best, fraction)
 	entry.diamonds = math.max(entry.diamonds, diamonds)
+	entry.crowns = math.max(entry.crowns, crowns or 0)
 	progress[levelId] = entry
 	return entry
 end
@@ -1234,10 +1245,12 @@ local function clearScene()
 	if guideModel then guideModel:Destroy() end
 	if gems.model then gems.model:Destroy() end
 	if gems.crowns then gems.crowns:Destroy() end
+	if gems.checks then gems.checks:Destroy() end
 	pathModel, trailFolder, headPart, trailPart, ghostPart, sceneryModel, guideModel =
 		nil, nil, nil, nil, nil, nil, nil
 	gems.model, gems.parts, gems.collected, gems.count = nil, nil, {}, 0
-	gems.crowns, gems.crownParts, gems.crowned = nil, nil, {}
+	gems.crowns, gems.crownParts, gems.crownGot, gems.crownCount = nil, nil, {}, 0
+	gems.checks, gems.checkParts, gems.passed = nil, nil, {}
 end
 
 ----------------------------------------------------------------------
@@ -1255,12 +1268,46 @@ local function buildDiamonds()
 	local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
 	gems.model, gems.parts = PathBuilder.buildDiamonds(workspace, world.diamonds, theme, surface)
 	gems.collected, gems.count = {}, 0
-	-- Las coronas (checkpoints de practica) van con los diamantes.
+	-- Las coronas (se recogen y son checkpoint) y las cajas checkpoint.
 	if gems.crowns then
 		gems.crowns:Destroy()
 	end
-	gems.crowns, gems.crownParts = PathBuilder.buildCrowns(workspace, world.checkpoints, surface)
-	gems.crowned = {}
+	if gems.checks then
+		gems.checks:Destroy()
+	end
+	gems.crowns, gems.crownParts = PathBuilder.buildCrowns(workspace, world.crowns or {}, surface)
+	gems.checks, gems.checkParts = PathBuilder.buildCheckpoints(workspace, world.checkpoints or {}, surface)
+	gems.crownGot, gems.crownCount, gems.passed = {}, 0, {}
+
+	-- Continuar desde un checkpoint: lo que quedo atras ya no se puede
+	-- recoger (se perdio al morir) y los checkpoints de antes ya pasaron.
+	local from = results.resumeFrom
+	results.checkpoint = nil
+	if from then
+		for i, d in ipairs(world.diamonds) do
+			if (d.t or 0) < from then
+				gems.collected[i] = true
+				if gems.parts[i] then
+					gems.parts[i]:Destroy()
+				end
+			end
+		end
+		for i, c in ipairs(world.crowns or {}) do
+			if c.t < from then
+				gems.crownGot[i] = true
+				if gems.crownParts[i] then
+					gems.crownParts[i]:Destroy()
+				end
+			end
+		end
+		for i, c in ipairs(world.checkpoints or {}) do
+			if c.t <= from + 0.02 then
+				gems.passed[i] = true
+				results.checkpoint = c
+			end
+		end
+	end
+	hud.crownLabel.Text = #(world.crowns or {}) > 0 and string.format("coronas 0 / %d", #world.crowns) or ""
 	hud.diamond.Visible = true
 	for i = 1, World.DIAMONDS do
 		hud.gems[i]:SetAttribute("Filled", false)
@@ -1294,7 +1341,7 @@ local spawnBurst -- definido mas abajo, con la linea
 -- La cabeza paso por encima: la gema estalla en particulas de su color,
 -- suena una nota (mas aguda por cada diamante, para que la serie se oiga
 -- subir) y el contador del HUD rebota.
-local function collectDiamonds(x, z)
+local function collectDiamonds(x, z, t)
 	if not gems.parts then
 		return
 	end
@@ -1315,15 +1362,37 @@ local function collectDiamonds(x, z)
 			UI.pop(hud.diamondLabel, 1.4)
 		end
 	end
-	-- Pasar por una corona la apaga: ya es un punto desde donde practicar.
-	for i, c in ipairs(world.checkpoints or {}) do
+	-- Coronas: se recogen como los diamantes, con mas fiesta.
+	for i, c in ipairs(world.crowns or {}) do
 		local crown = gems.crownParts and gems.crownParts[i]
-		if crown and not gems.crowned[i] and (x - c.x) ^ 2 + (z - c.z) ^ 2 <= reach * reach then
-			gems.crowned[i] = true
-			spawnBurst(crown:GetPivot().Position, PathBuilder.CROWN_COLOR, 14)
-			for _, piece in ipairs(crown:GetChildren()) do
-				if piece:IsA("BasePart") then
-					piece.Transparency = 0.75
+		if crown and not gems.crownGot[i] and (x - c.x) ^ 2 + (z - c.z) ^ 2 <= reach * reach then
+			gems.crownGot[i] = true
+			gems.crownCount += 1
+			spawnBurst(crown:GetPivot().Position, PathBuilder.CROWN_COLOR, 26)
+			crown:Destroy()
+			if sfx.collect then
+				sfx.collect.PlaybackSpeed = 0.8
+				sfx.collect:Play()
+			end
+			hud.crownLabel.Text = string.format("coronas %d / %d", gems.crownCount, #world.crowns)
+			UI.pop(hud.crownLabel, 1.5)
+		end
+	end
+	-- Checkpoints: se pasan por tiempo (estan sobre la ruta). El ultimo
+	-- pasado es desde donde se puede continuar al morir.
+	if t then
+		for i, c in ipairs(world.checkpoints or {}) do
+			if not gems.passed[i] and c.t <= t then
+				gems.passed[i] = true
+				results.checkpoint = c
+				local box = gems.checkParts and gems.checkParts[i]
+				if box then
+					spawnBurst(box:GetPivot().Position, PathBuilder.HEART_COLOR, 16)
+					for _, piece in ipairs(box:GetChildren()) do
+						if piece:IsA("BasePart") and piece.Name ~= "Box" then
+							piece.Color = theme.corner
+						end
+					end
 				end
 			end
 		end
@@ -1590,12 +1659,14 @@ local function showResults(finished, fraction, diamonds, reason)
 	local token = resultToken
 
 	-- La marca anterior, para decir si esta corrida la supero.
-	-- Una corrida que no empezo en el segundo 0 (practica, o probar desde
-	-- un punto del editor) no es una marca: el servidor tampoco la guarda.
+	-- Probar desde un punto del editor no es una marca (el servidor
+	-- tampoco la guarda); continuar desde un checkpoint si.
+	local counts = not previewStart or results.resumeFrom ~= nil
+	local crowns = results.crowns or 0
 	local entry = progressOf(currentLevelId)
-	local improved = not previewStart and (fraction > entry.best or diamonds > entry.diamonds)
-	if not previewStart then
-		recordRun(currentLevelId, fraction, diamonds, finished)
+	local improved = counts and (fraction > entry.best or diamonds > entry.diamonds or crowns > entry.crowns)
+	if counts then
+		recordRun(currentLevelId, fraction, diamonds, finished, crowns)
 	end
 	local perfect = finished and diamonds >= World.DIAMONDS
 
@@ -1613,18 +1684,18 @@ local function showResults(finished, fraction, diamonds, reason)
 	local accuracy = finished and runAccuracy()
 
 	-- Reintentar y Menu siempre; Editor si se esta probando desde el
-	-- editor; la practica si hay una corona atras o si ya se practica.
+	-- editor; Continuar si se murio con un checkpoint atras.
 	local testing = results.editorReturn ~= nil
 	results.toEditor.Visible = testing
-	local practice = results.practicing or (not finished and results.checkpoint ~= nil)
-	results.practice.Visible = practice
-	results.practice.Text = results.practicing and "Desde el inicio" or "Desde la corona"
-	local n = 2 + (testing and 1 or 0) + (practice and 1 or 0)
+	local canContinue = not finished and results.checkpoint ~= nil
+	results.continue.Visible = canContinue
+	results.retry.Text = results.resumeFrom and "Desde el inicio" or "Reintentar"
+	local n = 2 + (testing and 1 or 0) + (canContinue and 1 or 0)
 	local w = UDim2.new(1 / n, -(10 * (n - 1)) / n, 1, 0)
 	results.retry.Size = w
 	results.menu.Size = w
 	results.toEditor.Size = w
-	results.practice.Size = w
+	results.continue.Size = w
 
 	results.card.Visible = true
 	UI.pop(results.card, 1.08)
@@ -1656,8 +1727,10 @@ local function showResults(finished, fraction, diamonds, reason)
 		end
 		if token ~= resultToken then return end
 
-		results.diamondsLabel.Text = diamonds >= World.DIAMONDS and "todos los diamantes"
-			or string.format("%d de %d diamantes", diamonds, World.DIAMONDS)
+		results.diamondsLabel.Text = (diamonds >= World.DIAMONDS and "todos los diamantes"
+			or string.format("%d de %d diamantes", diamonds, World.DIAMONDS))
+			.. (#(world.crowns or {}) > 0 and string.format("   ·   %d de %d coronas", crowns, #world.crowns) or "")
+			.. (results.resumeFrom and "   ·   desde checkpoint" or "")
 
 		local parts = {}
 		if accuracy then
@@ -1738,16 +1811,11 @@ local function die(reason, crashed)
 
 	local fraction = math.clamp(elapsed / times[#times], 0, 1)
 	local diamonds = gems.count
-	-- La ultima corona que quedo atras: desde ahi se puede practicar.
-	results.checkpoint = nil
-	for _, c in ipairs(world.checkpoints or {}) do
-		if c.t <= elapsed then
-			results.checkpoint = c
-		end
-	end
+	results.crowns = gems.crownCount or 0
 	-- Una vista previa desde el segundo X no es una corrida: no se reporta.
-	if not previewStart then
-		reportRun:FireServer(currentLevelId, elapsed, runTurns, false)
+	-- Continuar desde un checkpoint si (con su segundo, ver ProgressService).
+	if not previewStart or results.resumeFrom then
+		reportRun:FireServer(currentLevelId, elapsed, runTurns, false, results.resumeFrom)
 	end
 
 	local token = resultToken + 1
@@ -1782,18 +1850,19 @@ local function win(elapsed)
 	-- Los giros reales van con el reporte: son la prueba de la corrida y,
 	-- si es la mejor, el fantasma que vera el proximo jugador. Una vista
 	-- previa desde el segundo X no cuenta.
-	if not previewStart then
-		reportRun:FireServer(currentLevelId, elapsed, runTurns, true)
+	if not previewStart or results.resumeFrom then
+		reportRun:FireServer(currentLevelId, elapsed, runTurns, true, results.resumeFrom)
 	end
 
 	local diamonds = gems.count
+	results.crowns = gems.crownCount or 0
 	local token = resultToken + 1
 	resultToken = token
 	task.delay(Config.winHoldSeconds, function()
 		if state ~= "won" or token ~= resultToken then return end
 		-- Completar desde el inicio un nivel que se prueba desde el editor lo
 		-- verifica en el servidor (ver EditorStore): ya puede ser oficial.
-		local verified = results.editorReturn ~= nil and not previewStart
+		local verified = results.editorReturn ~= nil and not previewStart and not results.resumeFrom
 		showResults(true, 1, diamonds, verified and "verificado" or nil)
 	end)
 end
@@ -1995,7 +2064,7 @@ local function showMenu()
 	-- Una prueba desde el segundo X del editor termina aqui; lo que se
 	-- juegue desde el menu arranca desde el principio.
 	previewStart = nil
-	results.practicing = false
+	results.resumeFrom = nil
 	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
@@ -2007,6 +2076,7 @@ local function showMenu()
 	hud.levelName.Text = ""
 	hud.timing.Text = ""
 	hud.diamondLabel.Text = ""
+	hud.crownLabel.Text = ""
 	hud.diamond.Visible = false
 	hud.bar.Visible = false
 	shake = 0
@@ -2053,7 +2123,7 @@ local function loadLevel(id)
 	hideResults()
 	hud.statusLabel.TextColor3 = UI.color.ink
 	hud.levelName.Text = level.name
-	results.practicing = false
+	results.resumeFrom = nil
 	setStatus("", "")
 
 	-- Jugando eres la linea: el avatar se va de la plaza.
@@ -2394,6 +2464,7 @@ local function enterLobby(worldId)
 	hud.levelName.Text = ""
 	hud.timing.Text = ""
 	hud.diamondLabel.Text = ""
+	hud.crownLabel.Text = ""
 	hud.diamond.Visible = false
 	hud.bar.Visible = false
 	hud.countdown.Text = ""
@@ -2637,6 +2708,7 @@ local function openEditor(level)
 	hud.progress.Text = ""
 	hud.timing.Text = ""
 	hud.diamondLabel.Text = ""
+	hud.crownLabel.Text = ""
 	hud.diamond.Visible = false
 
 	LevelEditor.start({
@@ -2671,6 +2743,7 @@ local function openLevelEditor(id, data, view)
 	hud.levelName.Text = ""
 	hud.timing.Text = ""
 	hud.diamondLabel.Text = ""
+	hud.crownLabel.Text = ""
 	hud.diamond.Visible = false
 	sfx.lobbyMusic(false)
 
@@ -2883,7 +2956,7 @@ local function step()
 
 			-- Se gana por llegar viva al final de la cancion, por la ruta que
 			-- sea. Se muere por lo que le pasa a la linea, no por el reloj.
-			collectDiamonds(pos.X, pos.Z)
+			collectDiamonds(pos.X, pos.Z, t)
 
 			if t >= times[#times] + World.TAIL_SECONDS * 0.9 then
 				win(t)
@@ -2992,6 +3065,12 @@ end
 -- startRun y showMenu se definen mas abajo que la interfaz.
 results.retry.MouseButton1Click:Connect(function()
 	if state == "dead" or state == "won" then
+		-- Despues de continuar, reintentar es empezar de cero.
+		if results.resumeFrom then
+			results.resumeFrom = nil
+			previewStart = nil
+			hud.levelName.Text = level.name
+		end
 		startRun()
 	end
 end)
@@ -3000,20 +3079,15 @@ results.menu.MouseButton1Click:Connect(function()
 		showMenu()
 	end
 end)
-results.practice.MouseButton1Click:Connect(function()
-	if state ~= "dead" and state ~= "won" then
+results.continue.MouseButton1Click:Connect(function()
+	local c = results.checkpoint
+	if state ~= "dead" or not c then
 		return
 	end
-	if results.practicing then
-		results.practicing = false
-		previewStart = nil
-	elseif results.checkpoint then
-		results.practicing = true
-		previewStart = results.checkpoint.t
-	else
-		return
-	end
-	hud.levelName.Text = results.practicing and (level.name .. "   ·   práctica") or level.name
+	-- La linea arranca en el checkpoint (como "probar desde aqui").
+	previewStart = c.t
+	results.resumeFrom = c.t
+	hud.levelName.Text = level.name .. "   ·   desde checkpoint"
 	startRun()
 end)
 results.toEditor.MouseButton1Click:Connect(function()

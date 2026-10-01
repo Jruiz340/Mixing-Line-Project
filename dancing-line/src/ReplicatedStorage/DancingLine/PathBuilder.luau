@@ -252,4 +252,63 @@ function PathBuilder.buildCrowns(parent, checkpoints, surface)
 	return model, parts
 end
 
+--[[
+	Las cajas checkpoint: un cubo blanco translucido con un corazon rojo
+	dentro, de cara a la camara (que mira por la diagonal +X +Z). Solo las
+	que no son coronas: las coronas ya se ven como coronas.
+	Devuelve model, parts (por indice de checkpoints; nil en las coronas).
+]]
+PathBuilder.HEART_COLOR = Color3.fromRGB(240, 70, 90)
+
+function PathBuilder.buildCheckpoints(parent, checkpoints, surface)
+	local model = Instance.new("Model")
+	model.Name = "Checkpoints"
+	local parts = {}
+	local facing = CFrame.Angles(0, math.rad(-135), 0)
+	for i, c in ipairs(checkpoints) do
+		if c.kind ~= "crown" then
+			local box = Instance.new("Model")
+			box.Name = string.format("Checkpoint%02d", i)
+			local y = (c.y or PathBuilder.diamondHeight(surface)) + 0.4
+			local center = CFrame.new(c.x, y, c.z) * facing
+			local shell = Instance.new("Part")
+			shell.Name = "Box"
+			shell.Anchored = true
+			shell.CanCollide = false
+			shell.CanQuery = false
+			shell.CastShadow = false
+			shell.Material = Enum.Material.Glass
+			shell.Color = Color3.new(1, 1, 1)
+			shell.Transparency = 0.45
+			shell.Size = Vector3.new(3, 3, 3)
+			shell.CFrame = center
+			shell.Parent = box
+			-- El corazon: un cuadrado girado 45 grados y dos bolas arriba.
+			local s = 1.1
+			local function piece(name, shape, size, cf)
+				local p = Instance.new("Part")
+				p.Name = name
+				p.Shape = shape
+				p.Anchored = true
+				p.CanCollide = false
+				p.CanQuery = false
+				p.CastShadow = false
+				p.Material = Enum.Material.Neon
+				p.Color = PathBuilder.HEART_COLOR
+				p.Size = size
+				p.CFrame = center * cf
+				p.Parent = box
+			end
+			local h = s / (2 * math.sqrt(2))
+			piece("Heart", Enum.PartType.Block, Vector3.new(s, s, 0.5), CFrame.new(0, -0.15, 0) * CFrame.Angles(0, 0, math.rad(45)))
+			piece("Lobe", Enum.PartType.Ball, Vector3.new(s, s, s), CFrame.new(-h, h - 0.15, 0))
+			piece("Lobe", Enum.PartType.Ball, Vector3.new(s, s, s), CFrame.new(h, h - 0.15, 0))
+			box.Parent = model
+			parts[i] = box
+		end
+	end
+	model.Parent = parent
+	return model, parts
+end
+
 return PathBuilder

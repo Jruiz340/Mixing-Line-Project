@@ -56,8 +56,9 @@
 
 	  Juego (E5), en partes marcador (invisibles al jugar):
 	    Diamond    = true  un diamante puesto a mano (ver World.of)
-	    Checkpoint = true  una corona: en modo practica se reaparece en la
-	                       ultima por la que se paso
+	    Crown      = true  una corona (hasta 3): se recoge y es checkpoint
+	    Checkpoint = true  una caja con corazon: al morir se puede seguir
+	                       desde la ultima que se paso (ver World.of)
 
 	  Juez: lo que se construye tambien puede contar para morir o para pisar
 	    Solid  true  chocar con esta parte mata (caja en XZ)
@@ -385,7 +386,7 @@ function Stage.judge(level, levelId)
 	local model = Stage.find(level, levelId)
 	local floors, solids = {}, {}
 	-- Marcadores de juego (E5): diamantes puestos a mano y coronas.
-	local marks = { diamonds = {}, checkpoints = {} }
+	local marks = { diamonds = {}, crowns = {}, checkpoints = {} }
 	if not model then
 		return floors, solids, marks
 	end
@@ -394,6 +395,8 @@ function Stage.judge(level, levelId)
 			local p = part.CFrame.Position
 			if part:GetAttribute("Diamond") == true then
 				table.insert(marks.diamonds, { x = p.X, z = p.Z, y = p.Y })
+			elseif part:GetAttribute("Crown") == true then
+				table.insert(marks.crowns, { x = p.X, z = p.Z, y = p.Y })
 			elseif part:GetAttribute("Checkpoint") == true then
 				table.insert(marks.checkpoints, { x = p.X, z = p.Z, y = p.Y })
 			end
@@ -600,7 +603,8 @@ function Stage.build(parent, level, levelId)
 			-- Las claves y los triggers son marcadores: no se ven ni estorban.
 			if part:GetAttribute("CameraKey") == true or part:GetAttribute("SkyKey") == true or part:GetAttribute("Target") ~= nil
 				or part:GetAttribute("Emit") ~= nil or part:GetAttribute("Sfx") ~= nil
-				or part:GetAttribute("Diamond") == true or part:GetAttribute("Checkpoint") == true then
+				or part:GetAttribute("Diamond") == true or part:GetAttribute("Checkpoint") == true
+				or part:GetAttribute("Crown") == true then
 				part.Transparency = 1
 				part.CanCollide = false
 			end

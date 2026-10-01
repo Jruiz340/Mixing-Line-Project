@@ -187,7 +187,7 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 --[[
-	El registro de un nivel: { done, best, diamonds }. best es la fraccion
+	El registro de un nivel: { done, best, diamonds, crowns }. best es la fraccion
 	de la cancion a la que se llego (1 = completado) y diamonds los que se
 	recogieron en la mejor pasada de diamantes, que no tiene por que ser la
 	misma corrida. Los registros viejos eran solo `true`; se leen como
@@ -197,15 +197,16 @@ end)
 local function entryOf(data, levelId)
 	local raw = data[levelId]
 	if raw == true then
-		return { done = true, best = 1, diamonds = 0 }
+		return { done = true, best = 1, diamonds = 0, crowns = 0 }
 	elseif typeof(raw) == "table" then
 		return {
 			done = raw.done == true,
 			best = typeof(raw.best) == "number" and raw.best or 0,
 			diamonds = typeof(raw.diamonds) == "number" and raw.diamonds or 0,
+			crowns = typeof(raw.crowns) == "number" and raw.crowns or 0,
 		}
 	end
-	return { done = false, best = 0, diamonds = 0 }
+	return { done = false, best = 0, diamonds = 0, crowns = 0 }
 end
 
 -- Una corrida que murio se revisa hasta un instante ANTES de morir: en el
@@ -213,14 +214,32 @@ end
 -- justamente lo que la validacion rechazaria.
 local DEATH_SLACK = 0.15
 
+-- Hasta que segundo llego cada jugador en cada nivel en esta sesion (por
+-- corridas aceptadas): solo se puede continuar desde un checkpoint al que
+-- de verdad se llego.
+local reached = {}
+Players.PlayerRemoving:Connect(function(player)
+	local prefix = player.UserId .. "|"
+	for key in pairs(reached) do
+		if key:sub(1, #prefix) == prefix then
+			reached[key] = nil
+		end
+	end
+end)
+
 --[[
 	Cada corrida se reporta, termine como termine: una que llego al final
 	(finished) cuenta como completada y compite por el fantasma; una que
 	murio solo puede mejorar el porcentaje y los diamantes. En los dos casos
 	el servidor no le cree al cliente: recorre los giros por el mundo del
 	nivel y deduce el mismo lo que se recogio.
+
+	from (opcional): la corrida siguio desde un checkpoint en ese segundo.
+	Tiene que ser un checkpoint de verdad del nivel; los giros anteriores
+	son los ideales (el cliente los pone), asi que lo recogido antes de
+	from no cuenta y la corrida no compite por el fantasma.
 ]]
-reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, finished)
+reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, finished, from)
 	if typeof(levelId) ~= "string" or typeof(elapsedTime) ~= "number"
 		or elapsedTime ~= elapsedTime or typeof(turns) ~= "table" then
 		return
@@ -262,6 +281,14 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 	-- El mismo mundo, los mismos numeros que el cliente: si la corrida no
 	-- sobrevive aqui, no sobrevivio alla.
 	local world = World.of(level, times, Chart.speed(level), levelId)
+	local reachKey = player.UserId .. "|" .. levelId
+	if from ~= nil then
+		local checkpoint = World.checkpointAt(world, from)
+		if not checkpoint or checkpoint.t > (reached[reachKey] or 0) + DEATH_SLACK + 0.05 then
+			return
+		end
+		from = checkpoint.t
+	end
 	local checkUntil = finished and elapsedTime or math.max(elapsedTime - DEATH_SLACK, 0)
 	local checked = turns
 	if not finished then
@@ -278,17 +305,20 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		return
 	end
 
-	-- La misma fraccion que muestra el HUD: cuanto de la cancion se recorrio.
-	-- Verificar (E5): el autor completo su nivel del editor.
-	if finished and EditorStore.isEditorId(levelId) then
+	reached[reachKey] = math.max(reached[reachKey] or 0, checkUntil)
+
+	-- Verificar (E5): el autor completo su nivel del editor, desde el inicio.
+	if finished and not from and EditorStore.isEditorId(levelId) then
 		EditorStore.verify(levelId, player.UserId)
 	end
 	if draft then
 		return
 	end
 
+	-- La misma fraccion que muestra el HUD: cuanto de la cancion se recorrio.
 	local fraction = finished and 1 or math.clamp(elapsedTime / lastTurn, 0, 1)
-	local diamonds = World.collected(world, checked, checkUntil)
+	local diamonds = World.collected(world, checked, checkUntil, from)
+	local crowns = World.collected(world, checked, checkUntil, from, world.crowns)
 
 	ensureLoaded(player)
 	local data = cache[player.UserId]
@@ -306,6 +336,10 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		entry.diamonds = diamonds
 		changed = true
 	end
+	if crowns > entry.crowns then
+		entry.crowns = crowns
+		changed = true
+	end
 	data[levelId] = entry
 	if changed then
 		queueSave(player)
@@ -313,7 +347,7 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 
 	-- Se evalua siempre, no solo la primera vez: repetir un nivel que ya
 	-- estaba completado es justamente como se mejora el fantasma.
-	if finished then
+	if finished and not from then
 		local accuracy = checkRun(times, turns)
 		if accuracy then
 			saveGhost(player, levelId, turns, accuracy)

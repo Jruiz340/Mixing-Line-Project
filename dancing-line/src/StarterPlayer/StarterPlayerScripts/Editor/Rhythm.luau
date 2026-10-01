@@ -302,9 +302,59 @@ local function setTempo(key, value)
 	return true
 end
 
+--[[
+	La cancion del nivel. Se pega el numero del audio de Roblox (o el
+	enlace, o "rbxassetid://..."): solo se guardan sus digitos, como en
+	LevelData.sanitize. songId devuelve el SoundId o "" si no hay numero.
+]]
+function Rhythm.songId(text)
+	if typeof(text) ~= "string" then
+		return ""
+	end
+	local digits = text:match("(%d+)")
+	if not digits or #digits > 20 then
+		return ""
+	end
+	return "rbxassetid://" .. digits
+end
+
+-- Pone la cancion (o la quita con ""): rehace el Sound del editor. La
+-- linea de tiempo toma su largo sola cuando termina de cargar.
+local function setSong(text, initial)
+	local id = Rhythm.songId(text)
+	if not initial then
+		if S.data.meta.audioId == id then
+			return false
+		end
+		if S.playing then
+			Timeline.setPlaying(false)
+		end
+		S.data.meta.audioId = id
+		S.dirty = true
+	end
+	if S.sound then
+		S.sound:Destroy()
+		S.sound = nil
+	end
+	if id ~= "" then
+		local sound = Instance.new("Sound")
+		sound.Name = "EditorMusic"
+		sound.SoundId = id
+		sound.Volume = S.musicVolume or 0.8
+		sound.Parent = workspace
+		S.sound = sound
+	end
+	return true
+end
+
 -- Cada frame (desde Input.step): al parar la cancion se cierra la sesion
 -- de marcado y se redibuja la ruta; el metronomo suena en cada beat.
 local function update()
+	-- Lo que dice la cancion (cargando, su largo) se mira cada medio segundo.
+	if S.mode == "rhythm" and S.songInfo and os.clock() - (S.songInfoAt or 0) > 0.5 then
+		S.songInfoAt = os.clock()
+		S.songInfo()
+	end
 	if not S.playing then
 		S.markSession = false
 		if S.routeStale then
@@ -332,6 +382,7 @@ Rhythm.nudgeNear = nudgeNear
 Rhythm.quantizeAllTurns = quantizeAll
 Rhythm.clearAll = clearAll
 Rhythm.setTempo = setTempo
+Rhythm.setSong = setSong
 Rhythm.update = update
 Rhythm.rebuild = rebuild
 

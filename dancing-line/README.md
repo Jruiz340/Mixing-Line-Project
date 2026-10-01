@@ -622,18 +622,34 @@ juez. Se ajustan en Cámara y cielo. Con pruebas (`StageMotion.spec`).
 - **Verificar**: un nivel solo se publica o se hace oficial si su autor
   lo completó.
 
-**Hecho (01/10/2026)**: dos marcadores en el catálogo (Marcadores).
-**Diamante** (`Diamond`): ocupa el lugar del diamante automático más
-cercano en la ruta (siempre hay 10; `World.mixDiamonds`), a la altura
-donde se puso. **Corona** (`Checkpoint`, hasta `World.MAX_CHECKPOINTS`):
-su segundo sale de su sitio en la ruta (`World.routeTime`), no del
-cursor. `World.of` devuelve `diamonds` y `checkpoints`, así que cliente y
-servidor (que valida diamantes) leen lo mismo. En el juego las coronas se
-ven doradas y se apagan al pasarlas; al morir con una atrás, la tarjeta
-ofrece **Desde la corona**: modo práctica (la línea arranca en ese
-segundo, el nombre dice "práctica", no se guarda marca ni se reporta);
-ahí el botón pasa a **Desde el inicio**. Con pruebas (`World.spec`,
-`Stage.spec`).
+**Hecho (01/10/2026)**: tres marcadores en el catálogo (Marcadores),
+todos con su segundo sacado de su sitio en la ruta (`World.routeTime`),
+no del cursor. `World.of` devuelve `diamonds`, `crowns` y `checkpoints`,
+así que cliente y servidor leen lo mismo.
+
+- **Diamante** (`Diamond`): ocupa el lugar del diamante automático más
+  cercano (siempre hay 10; `World.mixDiamonds`), a la altura donde se puso.
+- **Corona** (`Crown`, hasta `World.CROWNS` = 3): se recoge como un
+  diamante (la tarjeta dice "x de 3 coronas", el progreso guarda
+  `crowns`) y además es checkpoint.
+- **Checkpoint** (`Checkpoint`): una caja translúcida con un corazón
+  dentro (`PathBuilder.buildCheckpoints`). Si el autor no pone ninguna,
+  el nivel trae tres automáticas al 25, 50 y 75 % de la canción
+  (`World.AUTO_CHECKPOINTS`; `World.checkpointsOf`).
+
+**Continuar desde un checkpoint** (regla del dueño, 01/10/2026): al morir
+con un checkpoint atrás, la tarjeta ofrece **Continuar**. La línea sigue
+desde el último checkpoint pasado (caja o corona), pero **con cero
+diamantes y cero coronas**: lo recogido antes se perdió al morir, y lo que
+quedó atrás ya no se puede recoger. Si se llega al final cuenta como
+**nivel completado**, con solo lo recogido en ese último tramo. Después
+de continuar, "Reintentar" pasa a "Desde el inicio". El servidor lo
+revisa igual (`ReportRun` lleva `from`): tiene que ser un checkpoint real
+del nivel (`World.checkpointAt`) al que el jugador llegó en una corrida
+aceptada de esta sesión; lo anterior a `from` no cuenta
+(`World.collected(..., from)`) y esa corrida no compite por el fantasma ni
+verifica un nivel del editor. Reemplaza al "modo práctica" anterior.
+Con pruebas (`World.spec`, `Stage.spec`).
 
 **Verificar** (01/10/2026): `EditorStore` (servidor) guarda los datos de
 los niveles del editor y los comparte con ProgressService, que ahora
@@ -643,6 +659,21 @@ Si su autor lo completa desde el inicio y el servidor acepta la corrida,
 (`LevelData.isVerified`). "Hacer oficial" se niega si no está verificado
 (los que ya eran oficiales siguen siéndolo). Al ganar probando desde el
 editor la tarjeta dice "verificado". Con pruebas (`LevelData.spec`).
+
+**La canción del nivel** (01/10/2026): en Ritmo hay una columna
+**Canción**: pegas el número del audio (o su enlace) y "Poner"; se
+guardan solo los dígitos (`Rhythm.songId`). Dice si está cargando, cuánto
+dura o que no suena (casi siempre: el audio no tiene permiso para este
+juego). Antes el editor 3D no tenía forma de elegir la canción.
+
+Cómo subir música propia a Roblox (investigado el 01/10/2026):
+Creator Hub (create.roblox.com) → Creations → subir audio, o desde Studio
+con el Asset Manager. .mp3/.ogg/.wav/.flac, menos de 7 minutos y de 20 MB;
+10 subidas cada 30 días (100 con la cuenta verificada con documento). El
+audio queda privado: solo suena en los juegos de quien lo subió; si el
+juego es de un grupo, se sube a nombre del grupo o se le da permiso al
+juego desde el audio. Recortar el silencio del principio y nivelar el
+volumen antes de subir.
 
 #### E6 — Probar y publicar
 - Probar desde cualquier segundo (existe), a velocidad lenta, con la ruta

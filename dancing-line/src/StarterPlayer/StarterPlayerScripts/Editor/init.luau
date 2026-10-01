@@ -185,15 +185,8 @@ function Editor.start(ctx)
 	camera.FieldOfView = 60
 
 	-- La cancion del nivel, para la linea de tiempo (si el nivel tiene).
-	local audioId = S.data.meta.audioId
-	if typeof(audioId) == "string" and audioId ~= "" then
-		local sound = Instance.new("Sound")
-		sound.Name = "EditorMusic"
-		sound.SoundId = audioId
-		sound.Volume = Config.musicVolume
-		sound.Parent = workspace
-		S.sound = sound
-	end
+	S.musicVolume = Config.musicVolume
+	Rhythm.setSong(S.data.meta.audioId, true)
 
 	buildRoute()
 	rebuildScene()

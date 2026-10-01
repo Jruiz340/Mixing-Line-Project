@@ -1255,6 +1255,35 @@ local function buildUI()
 	S.metronomeSound.Volume = 0.6
 	S.metronomeSound.Parent = S.grid
 
+	-- La cancion: el numero del audio subido a Roblox (Creator Hub).
+	local songCol = column(pr, 0, 220, "Canción")
+	local songRow = box(songCol, 1, UDim2.new(1, 0, 0, 26), true, 4)
+	ui.songBox = UI.textBox(songRow, { name = "Song", width = UDim2.new(1, -60, 1, 0), size = 12, radius = 8, placeholder = "número del audio" })
+	ui.songBox.LayoutOrder = 1
+	ui.songBox.Text = (S.data.meta.audioId or ""):match("(%d+)") or ""
+	UI.button(songRow, { text = "Poner", size = 11, order = 2, width = UDim2.new(0, 54, 1, 0), radius = 8, role = "primary", onClick = function()
+		if Rhythm.setSong(ui.songBox.Text) then
+			status(S.data.meta.audioId ~= "" and "Canción puesta. Espacio la reproduce." or "Canción quitada.", "success")
+		end
+		ui.songBox.Text = (S.data.meta.audioId or ""):match("(%d+)") or ""
+	end })
+	ui.songInfo = UI.text(songCol, { size = 11, tone = "inkSoft", order = 2, height = 30, wrap = true, align = "Left" })
+	-- Lo que dice la cancion de si misma: cargando, su largo, o que no carga
+	-- (sin permiso para este juego, o numero equivocado).
+	S.songInfo = function()
+		local sound = S.sound
+		if not sound then
+			ui.songInfo.Text = "Sin canción: pega el número del audio y pulsa Poner."
+		elseif sound.TimeLength > 0 then
+			local len = sound.TimeLength
+			ui.songInfo.Text = string.format("Dura %d:%02d. Marca los giros tocando al ritmo.", math.floor(len / 60), math.floor(len % 60))
+		elseif sound.IsLoaded then
+			ui.songInfo.Text = "No suena: ¿el audio tiene permiso para este juego?"
+		else
+			ui.songInfo.Text = "Cargando la canción…"
+		end
+	end
+
 	local infoCol = column(pr, 4, 240, "El nivel")
 	ui.rhythmInfo = UI.text(infoCol, { size = 11, tone = "inkSoft", order = 1, height = 30, wrap = true, align = "Left" })
 	ui.rhythmWarn = UI.text(infoCol, { size = 11, tone = "danger", order = 2, height = 30, wrap = true, align = "Left" })
@@ -1439,6 +1468,9 @@ local function buildUI()
 
 	-- Cuando cambia el ritmo: las cajas, la informacion, los avisos y las marcas.
 	S.onRhythmChanged = function()
+		if S.songInfo then
+			S.songInfo()
+		end
 		local meta = S.data.meta
 		for key, input in pairs(ui.tempoBoxes) do
 			input.Text = tostring(meta[key] or "")

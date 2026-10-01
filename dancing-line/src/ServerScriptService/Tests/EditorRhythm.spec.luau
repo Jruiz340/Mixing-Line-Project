@@ -81,4 +81,13 @@ return function(t)
 		local list = Rhythm.crowded({ 1, 1.1, 2, 2.2, 2.3 }, 0.25)
 		t.eq(table.concat(list, ","), "2,4,5")
 	end)
+
+	t.test("songId: solo los digitos del audio, pegues lo que pegues", function()
+		t.eq(Rhythm.songId("91109027785901"), "rbxassetid://91109027785901")
+		t.eq(Rhythm.songId("rbxassetid://123"), "rbxassetid://123")
+		t.eq(Rhythm.songId("https://create.roblox.com/store/asset/456/mi-cancion"), "rbxassetid://456")
+		t.eq(Rhythm.songId(""), "")
+		t.eq(Rhythm.songId("sin numero"), "")
+		t.eq(Rhythm.songId(nil), "")
+	end)
 end

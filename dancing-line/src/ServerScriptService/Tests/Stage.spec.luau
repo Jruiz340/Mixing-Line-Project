@@ -83,17 +83,20 @@ return function(t)
 		t.no(Stage.blockedAt(solids, 3.5, 1, 1.4, 20), "fuera del margen")
 	end)
 
-	t.test("judge: marcadores de diamante y de corona", function()
+	t.test("judge: marcadores de diamante, checkpoint y corona", function()
 		local _, solids, marks = Stage.judge(levelWith({
 			part({ 10, 3, 2 }),
 			part({ 20, 4, 0 }, nil, { Diamond = true }),
 			part({ 30, 0, 0 }, nil, { Checkpoint = true }),
+			part({ 40, 0, 0 }, nil, { Crown = true }),
 		}))
 		t.eq(#solids, 0)
 		t.eq(#marks.diamonds, 1)
 		t.near(marks.diamonds[1].x, 20)
 		t.near(marks.diamonds[1].y, 4)
 		t.eq(#marks.checkpoints, 1)
+		t.eq(#marks.crowns, 1)
+		t.near(marks.crowns[1].x, 40)
 	end)
 
 	t.test("judge: un nivel sin escenario no aporta nada", function()

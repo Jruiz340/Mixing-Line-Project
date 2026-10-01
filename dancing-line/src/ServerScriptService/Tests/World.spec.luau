@@ -192,6 +192,47 @@ return function(t)
 		t.eq(World.collected(world, times, finish), World.DIAMONDS - 1, "por la ruta se pierde el de fuera")
 	end)
 
+	t.test("checkpoints: sin cajas hay tres automaticos; las coronas tambien cuentan", function()
+		local times = { 2, 4, 6, 8 }
+		local corners = World.corners(times, 10)
+		local list = World.checkpointsOf({}, { { x = 1, z = 1, t = 7 } }, corners, times, 10)
+		t.eq(#list, #World.AUTO_CHECKPOINTS + 1)
+		for i = 2, #list do
+			t.ok(list[i].t >= list[i - 1].t, "en orden de tiempo")
+		end
+		t.eq(list[#list].kind, "crown")
+		t.eq(list[1].kind, "auto")
+		-- Con una caja puesta a mano ya no hay automaticos.
+		local hand = World.checkpointsOf({ { x = 0, z = 0, t = 3 } }, {}, corners, times, 10)
+		t.eq(#hand, 1)
+		t.eq(hand[1].kind, "heart")
+	end)
+
+	t.test("checkpointAt: solo vale el segundo de un checkpoint real", function()
+		local world = { checkpoints = { { t = 2.5 }, { t = 5 } } }
+		t.ok(World.checkpointAt(world, 2.5))
+		t.ok(World.checkpointAt(world, 5.01))
+		t.eq(World.checkpointAt(world, 3), nil)
+		t.eq(World.checkpointAt(world, 0 / 0), nil)
+	end)
+
+	t.test("collected desde un checkpoint: lo anterior no cuenta", function()
+		local level = { bpm = 120, studsPerBeat = 7, turns = { 4, 8, 12 } }
+		local times = Chart.build(level)
+		local world = World.of(level, times, Chart.speed(level), "__spec_from")
+		local finish = times[#times] + World.TAIL_SECONDS * 0.9
+		local from = times[#times] / 2
+		local after = 0
+		for _, d in ipairs(world.diamonds) do
+			if d.t >= from then
+				after += 1
+			end
+		end
+		t.ok(after > 0 and after < World.DIAMONDS)
+		t.eq(World.collected(world, times, finish, from), after)
+		t.eq(World.collected(world, times, finish), World.DIAMONDS)
+	end)
+
 	t.test("seed: sale de los datos, no del reloj", function()
 		t.eq(World.seed({ 1.5, 2, 3 }), World.seed({ 1.5, 2, 3 }))
 		t.ok(World.seed({ 1.5, 2, 3 }) ~= World.seed({ 1.5, 2, 3, 4 }))

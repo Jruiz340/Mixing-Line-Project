@@ -96,15 +96,18 @@ local function placePiece(at)
 			part.CanQuery = true
 			local theme = S.theme or themed(Config.defaultTheme)
 			-- Diamantes y coronas no llevan segundo: lo da su sitio en la ruta.
-			if piece.key ~= "Diamond" and piece.key ~= "Checkpoint" then
+			if piece.key ~= "Diamond" and piece.key ~= "Checkpoint" and piece.key ~= "Crown" then
 				part:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
 			end
 			if piece.key == "Diamond" then
 				part:SetAttribute("Diamond", true)
 				part.Color = theme.corner or Config.colors.corner
+			elseif piece.key == "Crown" then
+				part:SetAttribute("Crown", true)
+				part.Color = PathBuilder.CROWN_COLOR
 			elseif piece.key == "Checkpoint" then
 				part:SetAttribute("Checkpoint", true)
-				part.Color = PathBuilder.CROWN_COLOR
+				part.Color = PathBuilder.HEART_COLOR
 			elseif piece.key == "Trigger" then
 				-- Apunta al ultimo grupo usado; la animacion se elige en Editar.
 				part.Color = theme.trail or Config.colors.trail

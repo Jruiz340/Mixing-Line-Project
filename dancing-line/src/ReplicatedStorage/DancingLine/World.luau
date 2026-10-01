@@ -266,8 +266,66 @@ function World.routeTime(route, times, speed, x, z)
 	return bestT, bestD
 end
 
--- Cuantas coronas como mucho tiene un nivel.
+-- Cuantas coronas tiene como mucho un nivel, y cuantas cajas checkpoint.
+World.CROWNS = 3
 World.MAX_CHECKPOINTS = 20
+-- Si el autor no puso ninguna caja checkpoint, el nivel trae estas, en
+-- estas fracciones de la cancion (como el original: unas cuantas ademas
+-- de las coronas).
+World.AUTO_CHECKPOINTS = { 0.25, 0.5, 0.75 }
+
+-- Donde pasa la linea ideal en el segundo t (sin tocar esquinas: si t cae
+-- a menos de margin de un giro, se corre al medio del tramo).
+local function pointAt(corners, times, speed, t, margin)
+	local k = 1
+	while k < #times and t > times[k] do
+		k += 1
+	end
+	local t0 = (k > 1) and times[k - 1] or 0
+	local t1 = times[k] or t0
+	if margin and (t - t0 < margin or t1 - t < margin) and t1 > t0 then
+		t = (t0 + t1) / 2
+	end
+	local pos = corners[k - 1] + World.directionFor(k) * speed * (t - t0)
+	return pos, t
+end
+
+--[[
+	Los checkpoints de un nivel, en orden de tiempo: las cajas con corazon
+	(o las automaticas si no hay ninguna) y las coronas, que tambien lo son.
+	Cada uno { x, z, y?, t, kind = "heart" | "auto" | "crown" }.
+]]
+function World.checkpointsOf(hearts, crowns, corners, times, speed)
+	local list = {}
+	for _, c in ipairs(hearts) do
+		table.insert(list, { x = c.x, z = c.z, y = c.y, t = c.t, kind = "heart" })
+	end
+	local last = times[#times] or 0
+	if #hearts == 0 and last > 0 then
+		for _, fraction in ipairs(World.AUTO_CHECKPOINTS) do
+			local pos, t = pointAt(corners, times, speed, last * fraction, 0.4)
+			table.insert(list, { x = pos.X, z = pos.Z, t = t, kind = "auto" })
+		end
+	end
+	for _, c in ipairs(crowns) do
+		table.insert(list, { x = c.x, z = c.z, y = c.y, t = c.t, kind = "crown" })
+	end
+	table.sort(list, function(a, b) return a.t < b.t end)
+	return list
+end
+
+-- El checkpoint que empieza en el segundo t (con un margen por redondeo), o nil.
+function World.checkpointAt(world, t)
+	if typeof(t) ~= "number" or t ~= t then
+		return nil
+	end
+	for _, c in ipairs(world.checkpoints or {}) do
+		if math.abs(c.t - t) <= 0.02 then
+			return c
+		end
+	end
+	return nil
+end
 
 --[[
 	Los diamantes del nivel con los puestos a mano: siempre DIAMONDS. Cada
@@ -327,15 +385,21 @@ function World.of(level, times, speed, levelId)
 	if marks and #marks.diamonds > 0 and #diamonds > 0 then
 		diamonds = World.mixDiamonds(diamonds, marks.diamonds, route, times, speed)
 	end
-	-- Coronas: en orden de tiempo (la practica reaparece en la ultima).
-	local checkpoints = {}
-	for _, c in ipairs(marks and marks.checkpoints or {}) do
-		if #checkpoints < World.MAX_CHECKPOINTS then
-			local t = World.routeTime(route, times, speed, c.x, c.z)
-			table.insert(checkpoints, { x = c.x, z = c.z, y = c.y, t = t })
+	-- Coronas y cajas checkpoint: su segundo sale de su sitio en la ruta.
+	local function timed(list, max)
+		local out = {}
+		for _, c in ipairs(list or {}) do
+			if #out < max then
+				local t = World.routeTime(route, times, speed, c.x, c.z)
+				table.insert(out, { x = c.x, z = c.z, y = c.y, t = t })
+			end
 		end
+		table.sort(out, function(a, b) return a.t < b.t end)
+		return out
 	end
-	table.sort(checkpoints, function(a, b) return a.t < b.t end)
+	local crowns = timed(marks and marks.crowns, World.CROWNS)
+	local hearts = timed(marks and marks.checkpoints, World.MAX_CHECKPOINTS)
+	local checkpoints = World.checkpointsOf(hearts, crowns, corners, times, speed)
 	return {
 		corners = corners,
 		route = route,
@@ -343,6 +407,7 @@ function World.of(level, times, speed, levelId)
 		obstacles = obstacles,
 		solids = solids,
 		diamonds = diamonds,
+		crowns = crowns,
 		checkpoints = checkpoints,
 		speed = speed,
 	}
@@ -364,12 +429,15 @@ end
 	hace el cliente cada frame (la cabeza paso a menos de DIAMOND_REACH),
 	pero sobre la corrida entera: por eso el cliente no necesita mandar
 	que recogio, el servidor lo deduce de los giros.
+	from: el segundo del checkpoint desde el que se siguio (lo anterior no
+	cuenta). list: otra lista en vez de los diamantes (world.crowns).
 ]]
-function World.collected(world, turns, elapsed)
+function World.collected(world, turns, elapsed, from, list)
 	local corners = runCorners(turns, world.speed, elapsed)
 	local count = 0
-	for _, d in ipairs(world.diamonds) do
-		if distanceToRoute(corners, d.x, d.z) <= World.DIAMOND_REACH then
+	for _, d in ipairs(list or world.diamonds) do
+		-- Seguir desde un checkpoint: lo que quedo atras no cuenta.
+		if (not from or (d.t or 0) >= from) and distanceToRoute(corners, d.x, d.z) <= World.DIAMOND_REACH then
 			count += 1
 		end
 	end
