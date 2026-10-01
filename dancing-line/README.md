@@ -704,6 +704,18 @@ dueño). Nombre del juego: **Mixing Line**. Decisiones del dueño:
   avatar con la animación clásica de Roblox en vez de la línea) costará
   Robux: queda para después.
 
+**Hecho: pantalla de carga nueva** (01/10/2026, a probar en Studio).
+`ReplicatedFirst/Loading.client.luau` reconstruye la maqueta sobre un
+lienzo de 1280 × 720 escalado a la pantalla: logo de Mixing Line (letras
+con contorno y relieve, zigzag y diamante, latiendo), el camino
+isométrico con la línea recogiendo diamantes hasta la corona y cayendo
+al final, el porcentaje con lo que se carga, cuatro pasos reales (Mundo:
+`game:IsLoaded`; Música: cola de assets vacía; Escenario: el lobby avisó
+`DancingLineReady`; Jugadores) y consejos que rotan. Las figuras (corona,
+palomita, diamante) son piezas, no símbolos de fuente. Si el jugador
+tiene el modo oscuro, el servidor pone el atributo `DarkMode` al entrar
+(`ProgressService`, ajuste `dark`) y la carga pasa a la paleta de noche.
+
 ## Estado actual
 
 Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,

@@ -180,7 +180,14 @@ local function saveGhost(player, levelId, turns, accuracy)
 	end
 end
 
-Players.PlayerAdded:Connect(ensureLoaded)
+-- Al entrar: cargar su registro y avisar a su cliente si usa el modo
+-- oscuro (la pantalla de carga lo lee del atributo DarkMode).
+Players.PlayerAdded:Connect(function(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	local saved = data and data._settings
+	player:SetAttribute("DarkMode", typeof(saved) == "table" and saved.dark == true)
+end)
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
 	cache[player.UserId] = nil
@@ -368,7 +375,8 @@ setSettings.OnServerEvent:Connect(function(player, incoming)
 	end
 	ensureLoaded(player)
 	local data = cache[player.UserId]
-	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1) }
+	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1), dark = incoming.dark == true }
+	player:SetAttribute("DarkMode", incoming.dark == true)
 	queueSave(player)
 end)
 
