@@ -60,6 +60,8 @@ src/
     Theme.luau         Colores y luz de cada lugar; Scenery.luau siembra el paisaje.
     Lobby.luau         La plaza: mundos, portales, geometria (servidor) y vida (cliente).
     Stage.luau         Escenarios con autoria: animaciones por atributos, claves de camara y cielo.
+    Track.luau         Donde esta la linea, siguiendo la ruta, en el segundo t (editor y plugin).
+    GameCamera.luau    La camara del juego: base, claves y encuadre (juego, editor y plugin).
     LevelData.luau     Niveles del EDITOR como datos: formato, validacion, Studio<->datos, datos->Model.
     Levels/            Un archivo de datos por nivel (turns o sections + audioId + bpm).
       Level01.luau
@@ -230,9 +232,17 @@ Los problemas, por gravedad:
 
 ### Fase 1 — Cimientos (que la herramienta no mienta ni estorbe)
 
-- **Una sola fuente de verdad**: un módulo compartido con la geometría de
-  la ruta (posición y dirección en el segundo t) y otro con la cámara del
-  juego, usados por `LineClient` y por el editor. Nada de copias.
+- ✓ **Una sola fuente de verdad** (01/10/2026). `Track.luau` responde
+  "dónde está la línea, siguiendo la ruta, en el segundo t" y
+  `GameCamera.luau` "dónde va la cámara del juego" (base del nivel, claves
+  de cámara del escenario y encuadre `lookAt(cabeza + offset, cabeza +
+  LOOK_DIR × lookAhead)`). Había **cuatro** copias: `LineClient`,
+  `Editor.luau`, y en el plugin `State.positionAt` y `Cursor`/`Keys`. Ahora
+  las cuatro llaman a estos dos módulos. Al unificar apareció una mentira
+  real: la cámara del juego del plugin (pestaña Tiempo) **ignoraba las
+  claves de cámara**; ahora las lee con `Stage.cameraKeys(model)`, que
+  recorre el escenario igual que `Stage.attach` pero sin moverlo. El
+  fantasma usa `World.corners` en vez de su propia copia.
 - **Partir `Editor.luau`** por responsabilidades, siguiendo las secciones
   que ya tiene: catálogo, escena y rejilla, línea de tiempo, cámara,
   selección, acciones, interfaz, entrada, ciclo de vida.

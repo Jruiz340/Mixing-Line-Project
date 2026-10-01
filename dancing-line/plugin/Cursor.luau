@@ -14,10 +14,9 @@ local SoundService = game:GetService("SoundService")
 
 local State = require(script.Parent.State)
 local Widgets = require(script.Parent.Widgets)
+local Route = require(script.Parent.Route)
 
 local Cursor = {}
-
-local LOOK_DIR = Vector3.new(1, 0, 1).Unit
 
 local marker = nil
 local sound = nil
@@ -52,16 +51,15 @@ function Cursor.clear()
 	Cursor.stop()
 end
 
--- La camara del juego en t: el mismo offset y mirada que usa el cliente.
+-- La camara del juego en t: la misma que pone el cliente (GameCamera),
+-- con las claves de camara del escenario (abierto o guardado).
 function Cursor.gameCameraAt(t)
 	local level, _, _, mods = State.level()
 	if not level then
 		return nil
 	end
-	local pos = State.positionAt(t)
-	local head = Vector3.new(pos.X, mods.Config.lineHeight / 2, pos.Z)
-	local offset = mods.World.isField(level) and mods.Config.fieldCameraOffset or mods.Config.cameraOffset
-	return CFrame.lookAt(head + offset, head + LOOK_DIR * mods.Config.cameraLookAhead), mods.Config.cameraFov
+	local keys = mods.Stage.cameraKeys((Route.scene()))
+	return mods.GameCamera.at(level, keys, t, mods.Track.head((State.positionAt(t))))
 end
 
 function Cursor.place(t)

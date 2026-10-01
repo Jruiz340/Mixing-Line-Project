@@ -52,6 +52,8 @@ local Theme = require(Modules:WaitForChild("Theme"))
 local Scenery = require(Modules:WaitForChild("Scenery"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local Stage = require(Modules:WaitForChild("Stage"))
+local Track = require(Modules:WaitForChild("Track"))
+local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local Editor = {}
@@ -184,8 +186,6 @@ local CATEGORIES = {
 	} },
 	{ id = "prefabs", label = "Mis prefabs", dynamic = true, items = {} },
 }
-local LOOK_DIR = Vector3.new(1, 0, 1).Unit
-
 -- Prefabs: Models guardados en ReplicatedStorage.Prefabs (desde Studio,
 -- con el plugin). Se leen cada vez que se abre la categoria.
 local function prefabItems()
@@ -311,13 +311,14 @@ local function buildRoute()
 
 	local level = LevelData.toLevel(S.data, S.id)
 	local ok, err = pcall(function()
-		local model, corners, segments, times, speed = PathBuilder.build(folder, level)
+		local model, corners, _segments, times, speed = PathBuilder.build(folder, level)
 		model.Name = "Path"
 		local world = World.of(level, times, speed, S.id)
 		local theme = Theme.get(level)
 		S.theme = theme
 		-- La linea de tiempo necesita saber donde esta la linea en cada segundo.
-		S.segments = segments
+		S.level = level
+		S.track = Track.of(times, speed)
 		S.corners = corners
 		S.times = times
 		S.speed = speed
@@ -440,20 +441,12 @@ end
 ----------------------------------------------------------------------
 
 -- Donde esta la cabeza de la linea (y hacia donde va) en el segundo t,
--- siguiendo la ruta del nivel como la sigue el juego.
+-- siguiendo la ruta del nivel como la sigue el juego (Track).
 local function positionAt(t)
-	local segments = S.segments
-	if not segments or #segments == 0 then
-		return Vector3.new(World.directionFor(1).X * S.speed * t, 0, 0), World.directionFor(1)
+	if not S.track then
+		return Vector3.zero, World.directionFor(1)
 	end
-	for _, seg in ipairs(segments) do
-		if t < seg.endTime then
-			return seg.startPos + seg.dir * S.speed * math.max(t - seg.startTime, 0), seg.dir
-		end
-	end
-	local last = segments[#segments]
-	local dir = World.directionFor(#segments + 1)
-	return S.corners[#segments] + dir * S.speed * (t - last.endTime), dir
+	return Track.positionAt(S.track, t)
 end
 
 local function beatSeconds()
@@ -516,20 +509,13 @@ end
 
 -- Donde estaria la cabeza de la linea en t, como la pone el juego.
 local function headAt(t)
-	local pos = positionAt(t)
-	return Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
+	return Track.head((positionAt(t)))
 end
 
--- La camara del juego en S.time: las claves de camara mandan sobre los
--- valores base, exactamente como en LineClient.
+-- La camara del juego en S.time: la misma de LineClient (GameCamera), con
+-- las claves de camara del escenario.
 local function gameCameraCFrame()
-	local offset = S.field and Config.fieldCameraOffset or Config.cameraOffset
-	local lookAhead, fov = Config.cameraLookAhead, Config.cameraFov
-	if S.stage and #S.stage.cameraKeys > 0 then
-		offset, lookAhead, fov = Stage.camera(S.stage, S.time, offset, lookAhead, fov)
-	end
-	local head = headAt(S.time)
-	return CFrame.lookAt(head + offset, head + LOOK_DIR * lookAhead), fov
+	return GameCamera.at(S.level, S.stage, S.time, headAt(S.time))
 end
 
 local function setTime(t, fromSlider)
@@ -922,10 +908,10 @@ local function placePiece(at)
 				part:SetAttribute(piece.key, true)
 				part:SetAttribute("Blend", 1.5)
 				part.Color = theme.corner or Config.colors.corner
-				local level = LevelData.toLevel(S.data, S.id)
-				part:SetAttribute("Offset", World.isField(level) and Config.fieldCameraOffset or Config.cameraOffset)
-				part:SetAttribute("LookAhead", Config.cameraLookAhead)
-				part:SetAttribute("Fov", Config.cameraFov)
+				local offset, lookAhead, fov = GameCamera.base(LevelData.toLevel(S.data, S.id))
+				part:SetAttribute("Offset", offset)
+				part:SetAttribute("LookAhead", lookAhead)
+				part:SetAttribute("Fov", fov)
 			else
 				part:SetAttribute(piece.key, true)
 				part:SetAttribute("Blend", 1.5)
@@ -1706,7 +1692,7 @@ local function buildUI()
 		local first = selectedList()[1]
 		local offset = first and first:GetAttribute("Offset")
 		if typeof(offset) ~= "Vector3" then
-			offset = S.field and Config.fieldCameraOffset or Config.cameraOffset
+			offset = GameCamera.base(S.level)
 		end
 		setAnimAttr("Offset", fn(offset))
 	end

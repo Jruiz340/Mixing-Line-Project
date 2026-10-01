@@ -316,6 +316,47 @@ end
 	animacion sobre el escenario que se esta editando; Stage.reset lo
 	devuelve a como estaba.
 ]]
+-- Una clave de camara tal como la guarda una parte con CameraKey = true.
+local function cameraKey(part)
+	return {
+		at = tonumber(part:GetAttribute("At")) or 0,
+		offset = part:GetAttribute("Offset"),
+		lookAhead = tonumber(part:GetAttribute("LookAhead")),
+		fov = tonumber(part:GetAttribute("Fov")),
+		blend = math.max(tonumber(part:GetAttribute("Blend")) or 1.5, 0.05),
+	}
+end
+
+local function byTime(a, b)
+	return a.at < b.at
+end
+
+--[[
+	Solo las claves de camara de un escenario, sin registrar ni mover nada:
+	devuelve algo que Stage.camera (y GameCamera) aceptan como stage. Recorre
+	el Model igual que attach, asi que ve exactamente las mismas claves.
+	Lo usa el plugin, que no anima el escenario para mirar por la camara.
+]]
+function Stage.cameraKeys(model)
+	local keys = {}
+	local function scan(container)
+		for _, child in ipairs(container:GetChildren()) do
+			if child:IsA("BasePart") then
+				if child:GetAttribute("CameraKey") == true then
+					table.insert(keys, cameraKey(child))
+				end
+			elseif (child:IsA("Model") and not child:GetAttribute("Anim")) or child:IsA("Folder") then
+				scan(child)
+			end
+		end
+	end
+	if model then
+		scan(model)
+	end
+	table.sort(keys, byTime)
+	return { cameraKeys = keys }
+end
+
 function Stage.attach(model)
 	local stage = { model = model, items = {}, resets = {}, cameraKeys = {}, skyKeys = {} }
 
@@ -386,13 +427,7 @@ function Stage.attach(model)
 		for _, child in ipairs(container:GetChildren()) do
 			if child:IsA("BasePart") then
 				if child:GetAttribute("CameraKey") == true then
-					table.insert(stage.cameraKeys, {
-						at = tonumber(child:GetAttribute("At")) or 0,
-						offset = child:GetAttribute("Offset"),
-						lookAhead = tonumber(child:GetAttribute("LookAhead")),
-						fov = tonumber(child:GetAttribute("Fov")),
-						blend = math.max(tonumber(child:GetAttribute("Blend")) or 1.5, 0.05),
-					})
+					table.insert(stage.cameraKeys, cameraKey(child))
 				elseif child:GetAttribute("SkyKey") == true then
 					table.insert(stage.skyKeys, {
 						at = tonumber(child:GetAttribute("At")) or 0,
@@ -421,9 +456,9 @@ function Stage.attach(model)
 
 	-- Por segundo: cuando un objeto tiene varias animaciones, la mas
 	-- reciente es la que manda (se aplica despues).
-	table.sort(stage.items, function(a, b) return a.at < b.at end)
-	table.sort(stage.cameraKeys, function(a, b) return a.at < b.at end)
-	table.sort(stage.skyKeys, function(a, b) return a.at < b.at end)
+	table.sort(stage.items, byTime)
+	table.sort(stage.cameraKeys, byTime)
+	table.sort(stage.skyKeys, byTime)
 
 	-- Las animaciones que aun no llegan no escriben nada (ver update), asi
 	-- que un objeto que tenga alguna asi, o varias, parte cada frame de su

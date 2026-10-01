@@ -56,8 +56,8 @@ local isEditor = Config.editors[Players.LocalPlayer.UserId] == true
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
--- El camino siempre avanza sobre la diagonal +X +Z.
-local LOOK_DIR = Vector3.new(1, 0, 1).Unit
+-- La camara del juego: la misma formula que usan el editor y el plugin.
+local GameCamera = require(Modules:WaitForChild("GameCamera"))
 
 ----------------------------------------------------------------------
 -- Interfaz
@@ -1424,19 +1424,6 @@ end
 	se haya grabado hace meses: los dos corren contra la misma cancion.
 ]]
 
-local function ghostCornersFor(turns, ghostSpeed)
-	-- El indice 0 es el origen, para que el tramo i siempre empiece en i-1.
-	local corners = { [0] = Vector3.new(0, 0, 0) }
-	local previous = 0
-
-	for i, t in ipairs(turns) do
-		corners[i] = corners[i - 1] + PathBuilder.directionFor(i) * ghostSpeed * (t - previous)
-		previous = t
-	end
-
-	return corners
-end
-
 local function fetchGhost(levelId)
 	task.spawn(function()
 		local ok, run = pcall(function()
@@ -1451,7 +1438,7 @@ local function fetchGhost(levelId)
 		ghost = {
 			turns = run.turns,
 			name = run.name,
-			corners = ghostCornersFor(run.turns, Chart.speed(level)),
+			corners = World.corners(run.turns, Chart.speed(level)),
 		}
 	end)
 end
@@ -1968,7 +1955,7 @@ local function showMenu()
 	hud.bar.Visible = false
 	shake = 0
 	camera.CameraType = Enum.CameraType.Scriptable
-	camera.CFrame = CFrame.lookAt(Config.cameraOffset, LOOK_DIR * Config.cameraLookAhead)
+	camera.CFrame = GameCamera.frame(Vector3.zero, Config.cameraOffset, Config.cameraLookAhead)
 	lobbyUI.frame.Visible = false
 
 	-- Si se viene de jugar un nivel, el inicio queda parado en ese nivel.
@@ -2865,21 +2852,14 @@ local function step()
 			hud.fill.Size = UDim2.new(fraction, 0, 1, 0)
 		end
 
-		-- La camara no apunta a la cabeza sino a un punto POR DELANTE de ella,
-		-- sobre la diagonal que sigue el camino. Asi la linea queda abajo en
-		-- pantalla y el espacio se gasta mostrando lo que viene.
-		local lookAhead = Config.cameraLookAhead
-		local offset = (level and World.isField(level)) and Config.fieldCameraOffset or Config.cameraOffset
-		local fov = Config.cameraFov
-		-- Las claves de camara del escenario mandan sobre los valores base.
-		if stageData and #stageData.cameraKeys > 0 then
-			offset, lookAhead, fov = Stage.camera(stageData, musicTime(), offset, lookAhead, fov)
-			if math.abs(camera.FieldOfView - fov) > 0.05 then
-				camera.FieldOfView = fov
-			end
+		-- La camara no apunta a la cabeza sino a un punto POR DELANTE de ella
+		-- (ver GameCamera). Las claves de camara del escenario mandan sobre
+		-- los valores base; sin claves, el campo de vision no se toca.
+		local offset, lookAhead, fov = GameCamera.params(level, stageData, musicTime())
+		if stageData and #stageData.cameraKeys > 0 and math.abs(camera.FieldOfView - fov) > 0.05 then
+			camera.FieldOfView = fov
 		end
-		local aim = headPos + LOOK_DIR * lookAhead
-		local goal = CFrame.lookAt(headPos + offset, aim)
+		local goal = GameCamera.frame(headPos, offset, lookAhead)
 		local smooth = camera.CFrame:Lerp(goal, Config.cameraSmoothing)
 
 		-- Golpe de camara al chocar: un temblor que se apaga en unos
@@ -2911,7 +2891,7 @@ end
 
 camera.CameraType = Enum.CameraType.Scriptable
 camera.FieldOfView = Config.cameraFov
-camera.CFrame = CFrame.lookAt(Config.cameraOffset, LOOK_DIR * Config.cameraLookAhead)
+camera.CFrame = GameCamera.frame(Vector3.zero, Config.cameraOffset, Config.cameraLookAhead)
 
 sound = Instance.new("Sound")
 sound.Name = "Track"

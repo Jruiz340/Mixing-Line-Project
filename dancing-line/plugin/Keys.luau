@@ -19,8 +19,6 @@ local Cursor = require(script.Parent.Cursor)
 
 local Keys = {}
 
-local LOOK_DIR = Vector3.new(1, 0, 1).Unit
-
 -- Donde se guardan las claves: dentro del escenario abierto, en una
 -- carpeta "Keys". Si el escenario no esta abierto, se abre.
 local function keysFolder(status)
@@ -81,7 +79,6 @@ function Keys.cameraTab(parent)
 	Widgets.title(col, "Claves de camara")
 	Widgets.hint(col, "Cada clave dice desde donde se mira a partir de un segundo. Entre clave y clave la camara pasa suavemente (Blend). Sin claves, el juego usa su camara de siempre.")
 
-	local _, _, _, mods = State.level()
 	local status = Widgets.status(col)
 	local listHolder = Widgets.column(col, 4)
 	local current = nil
@@ -158,9 +155,13 @@ function Keys.cameraTab(parent)
 		local part = marker(folder, "CameraKey", Color3.fromRGB(110, 232, 255), Vector3.new(pos.X, 4, pos.Z))
 		part:SetAttribute("CameraKey", true)
 		-- Arranca con la camara del juego, para editar desde algo razonable.
-		local level = State.level()
-		local base = (mods and level and mods.World.isField(level)) and mods.Config.fieldCameraOffset or (mods and mods.Config.cameraOffset) or values.Offset
-		values = { At = t, Offset = base, LookAhead = mods and mods.Config.cameraLookAhead or 17, Fov = mods and mods.Config.cameraFov or 65, Blend = 1.5 }
+		local level, _, _, m = State.level()
+		if level then
+			local offset, lookAhead, fov = m.GameCamera.base(level)
+			values = { At = t, Offset = offset, LookAhead = lookAhead, Fov = fov, Blend = 1.5 }
+		else
+			values.At = t
+		end
 		current = part
 		writeKey()
 		Selection:Set({ part })
@@ -190,18 +191,24 @@ function Keys.cameraTab(parent)
 	blendBox = Widgets.number(col, "Blend (s)", 1.5, function(n) values.Blend = n end)
 
 	Widgets.button(col, "Usar la vista actual de Studio", function()
+		local m = State.modules()
+		if not m then
+			return
+		end
 		local cam = workspace.CurrentCamera
-		local pos = State.positionAt(values.At)
-		local head = Vector3.new(pos.X, (mods and mods.Config.lineHeight or 2.8) / 2, pos.Z)
+		local head = m.Track.head((State.positionAt(values.At)))
 		values.Offset = cam.CFrame.Position - head
 		values.Fov = cam.FieldOfView
 		paintFields()
 		status("Offset y FOV tomados de la camara de Studio. Guarda la clave.", "ok")
 	end)
 	Widgets.button(col, "Ver desde esta clave", function()
-		local pos = State.positionAt(values.At)
-		local head = Vector3.new(pos.X, (mods and mods.Config.lineHeight or 2.8) / 2, pos.Z)
-		workspace.CurrentCamera.CFrame = CFrame.lookAt(head + values.Offset, head + LOOK_DIR * values.LookAhead)
+		local m = State.modules()
+		if not m then
+			return
+		end
+		local head = m.Track.head((State.positionAt(values.At)))
+		workspace.CurrentCamera.CFrame = m.GameCamera.frame(head, values.Offset, values.LookAhead)
 		workspace.CurrentCamera.FieldOfView = values.Fov
 	end, { height = 28, size = 12 })
 	Widgets.button(col, "Guardar clave", writeKey, { primary = true })

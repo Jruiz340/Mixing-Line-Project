@@ -30,6 +30,8 @@ function State.modules()
 			Theme = require(root:WaitForChild("Theme")),
 			Scenery = require(root:WaitForChild("Scenery")),
 			Stage = require(root:WaitForChild("Stage")),
+			Track = require(root:WaitForChild("Track")),
+			GameCamera = require(root:WaitForChild("GameCamera")),
 		}
 	end)
 	if not ok then
@@ -78,21 +80,14 @@ function State.duration()
 	return (times[#times] or 0) + mods.World.TAIL_SECONDS
 end
 
--- Donde esta la linea (siguiendo la ruta) en el segundo t.
+-- Donde esta la linea (siguiendo la ruta) en el segundo t: la misma
+-- respuesta que da el juego (Track).
 function State.positionAt(t)
 	local level, times, speed, mods = State.level()
 	if not level then
 		return Vector3.zero, Vector3.new(1, 0, 0)
 	end
-	local corners = mods.World.corners(times, speed)
-	local i = 1
-	while i <= #times and t >= times[i] do
-		i += 1
-	end
-	local dir = mods.World.directionFor(i)
-	local from = corners[i - 1]
-	local since = (i > 1) and times[i - 1] or 0
-	return from + dir * speed * (t - since), dir
+	return mods.Track.positionAt(mods.Track.of(times, speed), t)
 end
 
 -- Duracion de un beat y el beat mas cercano a t.
