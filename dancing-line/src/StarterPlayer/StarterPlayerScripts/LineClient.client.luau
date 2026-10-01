@@ -429,6 +429,20 @@ local bestRuns = {}
 -- tabla: son muchas piezas y el chunk principal solo admite 200 locales.
 local home = {}
 
+-- Las lineas y las notas (Skins); la pantalla para elegirlas y comprarlas
+-- (SkinShop) se arma mas abajo, cuando hay gui.
+home.Skins = require(Modules:WaitForChild("Skins"))
+home.wallet = home.Skins.wallet(nil)
+-- La linea que se lleva puesta. La cartera local manda (al elegir una se
+-- usa al instante); el servidor la confirma por el atributo Skin.
+function home.skin()
+	return home.Skins.byId(home.wallet.equipped) or home.Skins.byId(home.Skins.DEFAULT)
+end
+home.wallet.equipped = player:GetAttribute("Skin") or home.wallet.equipped
+player:GetAttributeChangedSignal("Skin"):Connect(function()
+	home.wallet.equipped = player:GetAttribute("Skin") or home.wallet.equipped
+end)
+
 home.homeFrame = Instance.new("Frame")
 home.homeFrame.Name = "Home"
 home.homeFrame.BackgroundColor3 = Config.themes[Config.defaultTheme].fog
@@ -713,6 +727,12 @@ home.playButton = UI.button(home.levelsCanvas, {
 })
 home.playButton.AnchorPoint = Vector2.new(0.5, 0)
 home.playButton.Position = UDim2.new(0.5, 0, 0, 412)
+-- Al lado, elegir la linea con la que jugar (se conecta al final).
+home.lineButton = UI.button(home.levelsCanvas, {
+	name = "Line", text = "Línea", size = 18, font = UI.font.display,
+	width = UDim2.new(0, 120, 0, 58), radius = 29,
+})
+home.lineButton.Position = UDim2.new(0.5, 124, 0, 412)
 
 function home.arrow(text, x, name)
 	local b = UI.button(home.levelsCanvas, {
@@ -1457,10 +1477,11 @@ local function linePart()
 	local p = Instance.new("Part")
 	p.Anchored = true
 	p.CanCollide = false
-	p.Material = Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
-	p.Color = theme.trail
+	-- La linea puesta (Skins): la Clasica es el color del mundo.
+	home.segments = (home.segments or 0) + 1
+	home.Skins.apply(p, home.skin(), theme, home.segments)
 	p.Parent = trailFolder
 	return p
 end
@@ -1761,6 +1782,14 @@ local function showResults(finished, fraction, diamonds, reason)
 		elseif entry.best > 0 then
 			table.insert(parts, string.format("tu mejor: %d%%  ·  %d diamantes", math.floor(entry.best * 100), entry.diamonds))
 		end
+		-- Las notas que da la corrida (las cuenta el servidor; aqui se
+		-- adelanta la misma cuenta para mostrarla).
+		if counts then
+			local earned = home.Skins.reward(finished, fraction, diamonds, crowns)
+			if earned > 0 then
+				table.insert(parts, string.format("+%d notas", earned))
+			end
+		end
 		results.best.Text = table.concat(parts, "     ")
 	end)
 end
@@ -1779,7 +1808,7 @@ local function playDeathAnimation(crashed)
 	if not headPart or not trailPart then return end
 
 	spawnBurst(headPart.Position, Config.colors.danger, Config.deathBurstCount)
-	spawnBurst(headPart.Position, theme.trail, Config.deathBurstCount)
+	spawnBurst(headPart.Position, home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
 
 	local falling = trailPart
 	trailPart = nil
@@ -1854,7 +1883,7 @@ local function win(elapsed)
 	clockStarted = false
 	fadeOutMusic()
 	if headPart then
-		spawnBurst(headPart.Position, theme.trail, Config.deathBurstCount)
+		spawnBurst(headPart.Position, home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
 		spawnBurst(headPart.Position, theme.corner, Config.deathBurstCount)
 	end
 
@@ -1924,6 +1953,7 @@ local function buildScene()
 	direction = PathBuilder.directionFor(1)
 	nextTurn = 1
 	metroIndex = 1
+	home.segments = 0
 	trailPart = newTrailPart(anchorPos, direction, true)
 	runTurns = {}
 
@@ -2205,7 +2235,7 @@ lobbyUI.frame.Visible = false
 lobbyUI.frame.Parent = gui
 
 lobbyUI.hint = UI.text(lobbyUI.frame, {
-	text = "Camina hasta un portal para elegir mundo", size = 16, font = UI.font.bold,
+	text = "Pisa el círculo de un pedestal para jugar, o toca Jugar", size = 16, font = UI.font.bold,
 	tone = "inkSoft", anchor = Vector2.new(0.5, 0), position = UDim2.new(0.5, 0, 0, 26),
 	width = UDim2.new(0, 520, 0, 24),
 })
@@ -2218,7 +2248,7 @@ lobbyUI.players = UI.text(lobbyUI.frame, {
 lobbyUI.players.TextStrokeTransparency = 0.7
 
 lobbyUI.nav = UI.panel(lobbyUI.frame, {
-	name = "Nav", size = UDim2.new(0, isEditor and 644 or 524, 0, 56),
+	name = "Nav", size = UDim2.new(0, isEditor and 768 or 648, 0, 56),
 	position = UDim2.new(1, -24, 1, -22), anchor = Vector2.new(1, 1),
 	padding = 6, paddingX = 8, radius = 18,
 })
@@ -2503,8 +2533,13 @@ end
 
 function lobbyUI.refreshLobbyPlayers()
 	local count = #Players:GetPlayers()
-	lobbyUI.players.Text = count == 1 and "solo tú en la plaza" or (count .. " en la plaza")
+	local notas = player:GetAttribute("Notas") or home.wallet.notas or 0
+	lobbyUI.players.Text = (count == 1 and "solo tú en la plaza" or (count .. " en la plaza"))
+		.. "   ·   ♪ " .. tostring(notas) .. " notas"
 end
+player:GetAttributeChangedSignal("Notas"):Connect(function()
+	lobbyUI.refreshLobbyPlayers()
+end)
 
 -- Un cambio de pantalla detras del telon: baja del color dado, se hace
 -- el cambio, y vuelve a subir. Para que ninguna transicion sea un corte.
@@ -2608,9 +2643,34 @@ local function openHome(tab)
 	end)
 end
 
+-- La tienda de lineas, desde el mostrador o desde la barra. El avatar se
+-- queda quieto mientras esta abierta.
+function lobbyUI.openShop()
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.WalkSpeed = 0
+	end
+	home.shop.onClose = function()
+		if humanoid and humanoid.Parent and state == "lobby" then
+			humanoid.WalkSpeed = 20
+		end
+	end
+	home.shop.open("shop")
+end
+UI.button(lobbyUI.nav, {
+	name = "Shop", text = "Tienda", size = 14, order = 0,
+	width = UDim2.new(0, 118, 1, 0), radius = 12,
+	onClick = function()
+		if state == "lobby" and not home.shop.isOpen() then
+			lobbyUI.openShop()
+		end
+	end,
+})
+
 -- Jugar, siempre a mano: no hace falta caminar hasta una sala.
 UI.button(lobbyUI.nav, {
-	name = "Play", text = "Jugar", size = 16, order = 0, role = "primary",
+	name = "Play", text = "Jugar", size = 16, order = -1, role = "primary",
 	width = UDim2.new(0, 118, 1, 0), radius = 12,
 	onClick = function()
 		if state == "lobby" then
@@ -2688,7 +2748,7 @@ local function stepLobby()
 		lobbyUI.openMusic()
 		return
 	elseif inside.kind == "shop" then
-		lobbyUI.lobbyToast("La tienda de líneas abre pronto")
+		lobbyUI.openShop()
 		return
 	elseif inside.kind == "daily" then
 		lobbyUI.lobbyToast("El desafío diario llega pronto")
@@ -2967,7 +3027,10 @@ local function turn()
 	direction = PathBuilder.directionFor(nextTurn)
 	trailPart = newTrailPart(pos, direction, false)
 	table.insert(runTurns, t)
-	spawnBurst(Vector3.new(pos.X, Config.lineHeight / 2, pos.Z), theme.corner, Config.turnBurstCount)
+	local skin = home.skin()
+	spawnBurst(Vector3.new(pos.X, Config.lineHeight / 2, pos.Z),
+		skin.id == home.Skins.DEFAULT and theme.corner or home.Skins.burstColor(skin, theme, home.segments),
+		Config.turnBurstCount)
 
 	-- Lectura de precision contra el giro de la ruta mas cercano. Lejos de
 	-- cualquiera no se dice nada: el jugador esta yendo por su cuenta.
@@ -3218,6 +3281,54 @@ home.playButton.MouseButton1Click:Connect(function()
 	end
 end)
 
+-- La pantalla de lineas: elegir antes de jugar, y la tienda.
+home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
+	UI = UI,
+	Skins = home.Skins,
+	wallet = function()
+		return home.wallet
+	end,
+	stats = function()
+		local levelsByWorld = {}
+		for _, world in ipairs(Lobby.WORLDS) do
+			levelsByWorld[world.id] = Lobby.levelsOf(world.id)
+		end
+		return home.Skins.stats(progress, levelsByWorld)
+	end,
+	buy = function(id)
+		local ok, result = pcall(function()
+			return Remotes:WaitForChild("BuySkin"):InvokeServer(id)
+		end)
+		if ok and typeof(result) == "table" and result.ok then
+			home.wallet.notas = result.notas
+			home.wallet.skins = result.skins
+			return result
+		end
+		return ok and result or { ok = false, error = "sin conexión" }
+	end,
+	equip = function(id)
+		home.wallet.equipped = id
+		Remotes:WaitForChild("EquipSkin"):FireServer(id)
+	end,
+	theme = function()
+		return UI.lastTheme or Lobby.theme
+	end,
+})
+home.lineButton.MouseButton1Click:Connect(function()
+	local id = shown()[selectedIndex]
+	if state == "menu" and id then
+		home.shop.onClose = nil
+		home.shop.open("pick", {
+			subtitle = Chart.getLevel(id).name,
+			onPlay = function()
+				if state == "menu" then
+					loadLevel(id)
+				end
+			end,
+		})
+	end
+end)
+
 -- Sin aviso de "conectando": la pantalla de carga cubre este momento.
 
 task.spawn(function()
@@ -3226,6 +3337,7 @@ task.spawn(function()
 	end)
 	if ok and typeof(result) == "table" then
 		progress = result
+		home.wallet = home.Skins.wallet(result._wallet)
 		if typeof(result._settings) == "table" then
 			if typeof(result._settings.guide) == "boolean" then
 				settings.guide = result._settings.guide

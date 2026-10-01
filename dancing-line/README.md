@@ -728,6 +728,28 @@ Con pruebas (`UI.spec`).
 **Hecho: la plaza grande** (01/10/2026, a probar en Studio). Ver "El
 lobby" más abajo.
 
+**Hecho: líneas, tienda y notas** (01/10/2026, a probar en Studio).
+`Skins.luau` (compartido) tiene el catálogo: Clásica (el color de cada
+mundo, de todos), Hielo, Menta, Noche, Oro, Neón, Píxel, Cristal y
+Arcoíris (con **notas**), Lava (completa la Cueva) y Estrellas (30 coronas)
+por logro, y "Tu avatar corriendo" (Robux, **pronto**: no se vende aún).
+Cada línea dice su color, material (neón, metal, cristal), transparencia
+y color de chispas; el Arcoíris cambia de color en cada tramo.
+**Notas**: cada corrida aceptada da `Skins.reward` (completar 20 + 3 por
+diamante + 6 por corona; morir, por lo recorrido; morir enseguida no da
+nada), también al continuar desde un checkpoint; las cuenta el
+**servidor** (`ProgressService`, cartera `_wallet` en el registro). El
+cliente las ve por los atributos `Notas` y `Skin`. Remotos `BuySkin`
+(comprar con notas o reclamar una de logro) y `EquipSkin`.
+`SkinShop.luau` (cliente) es la pantalla de las maquetas: modo **pick**
+(botón **Línea** junto a JUGAR: eliges, la ves correr en la vista previa
+3D y "Jugar con …") y modo **tienda** (pestañas, comprar, reclamar,
+ponérsela; se abre en el mostrador de la sala Tienda o con el botón
+Tienda de la plaza). La línea del juego se pinta con la puesta, y las
+chispas al girar y al morir, con sus colores. La tarjeta de resultados
+dice "+N notas" y la plaza muestra cuántas tienes. Con pruebas
+(`Skins.spec`).
+
 ## Estado actual
 
 Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,

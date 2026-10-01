@@ -54,7 +54,9 @@
           "EditorOfficial": { "$className": "RemoteFunction" },
           "GetOfficialLevels": { "$className": "RemoteFunction" },
           "EditorHistory": { "$className": "RemoteFunction" },
-          "EditorRestore": { "$className": "RemoteFunction" }
+          "EditorRestore": { "$className": "RemoteFunction" },
+          "BuySkin": { "$className": "RemoteFunction" },
+          "EquipSkin": { "$className": "RemoteEvent" }
         }
       }
     },

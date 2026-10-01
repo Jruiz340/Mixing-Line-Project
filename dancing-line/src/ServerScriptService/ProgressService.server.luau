@@ -15,6 +15,8 @@ local Chart = require(Modules:WaitForChild("Chart"))
 local Config = require(Modules:WaitForChild("Config"))
 local World = require(Modules:WaitForChild("World"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
+local Skins = require(Modules:WaitForChild("Skins"))
+local Lobby = require(Modules:WaitForChild("Lobby"))
 
 local CommunityLevels = require(script.Parent:WaitForChild("CommunityLevels"))
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
@@ -24,6 +26,8 @@ local reportRun = Remotes:WaitForChild("ReportRun")
 local getProgress = Remotes:WaitForChild("GetProgress")
 local getGhost = Remotes:WaitForChild("GetGhost")
 local setSettings = Remotes:WaitForChild("SetSettings")
+local buySkin = Remotes:WaitForChild("BuySkin")
+local equipSkin = Remotes:WaitForChild("EquipSkin")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -180,13 +184,40 @@ local function saveGhost(player, levelId, turns, accuracy)
 	end
 end
 
--- Al entrar: cargar su registro y avisar a su cliente si usa el modo
--- oscuro (la pantalla de carga lo lee del atributo DarkMode).
+--[[
+	Las lineas y las notas (ver Skins). La cartera vive en el registro del
+	jugador bajo _wallet; el cliente la ve por dos atributos que replican
+	solos: Notas (cuantas tiene) y Skin (la linea que lleva puesta).
+]]
+local function walletOf(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._wallet = Skins.wallet(data._wallet)
+	return data._wallet, data
+end
+
+local function skinStats(data)
+	local levelsByWorld = {}
+	for _, world in ipairs(Lobby.WORLDS) do
+		levelsByWorld[world.id] = Lobby.levelsOf(world.id)
+	end
+	return Skins.stats(data, levelsByWorld)
+end
+
+local function syncWallet(player)
+	local wallet = walletOf(player)
+	player:SetAttribute("Notas", wallet.notas)
+	player:SetAttribute("Skin", wallet.equipped)
+end
+
+-- Al entrar: cargar su registro, su cartera, y avisar a su cliente si usa
+-- el modo oscuro (la pantalla de carga lo lee del atributo DarkMode).
 Players.PlayerAdded:Connect(function(player)
 	ensureLoaded(player)
 	local data = cache[player.UserId]
 	local saved = data and data._settings
 	player:SetAttribute("DarkMode", typeof(saved) == "table" and saved.dark == true)
+	syncWallet(player)
 end)
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
@@ -348,6 +379,15 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		changed = true
 	end
 	data[levelId] = entry
+
+	-- Notas por la corrida (ya aceptada), tambien al continuar.
+	local earned = Skins.reward(finished, fraction, diamonds, crowns)
+	if earned > 0 then
+		local wallet = walletOf(player)
+		wallet.notas += earned
+		player:SetAttribute("Notas", wallet.notas)
+		changed = true
+	end
 	if changed then
 		queueSave(player)
 	end
@@ -378,6 +418,35 @@ setSettings.OnServerEvent:Connect(function(player, incoming)
 	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1), dark = incoming.dark == true }
 	player:SetAttribute("DarkMode", incoming.dark == true)
 	queueSave(player)
+end)
+
+-- Comprar una linea con notas, o reclamar una de logro.
+buySkin.OnServerInvoke = function(player, id)
+	if typeof(id) ~= "string" then
+		return { ok = false, error = "no existe" }
+	end
+	local wallet, data = walletOf(player)
+	local after, why = Skins.buy(wallet, id, skinStats(data))
+	if not after then
+		return { ok = false, error = why }
+	end
+	data._wallet = after
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, notas = after.notas, skins = after.skins }
+end
+
+-- Ponerse una linea que ya es suya.
+equipSkin.OnServerEvent:Connect(function(player, id)
+	if typeof(id) ~= "string" then
+		return
+	end
+	local wallet, data = walletOf(player)
+	if Skins.owns(wallet, Skins.byId(id), skinStats(data)) then
+		wallet.equipped = id
+		queueSave(player)
+		syncWallet(player)
+	end
 end)
 
 getProgress.OnServerInvoke = function(player)
