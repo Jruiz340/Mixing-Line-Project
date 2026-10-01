@@ -1,0 +1,152 @@
+-- World: el juez. Decide si una corrida sobrevive, en el cliente cada frame
+-- y en el servidor al recibir el reporte (World.check).
+
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local Config = require(Modules:WaitForChild("Config"))
+local Chart = require(Modules:WaitForChild("Chart"))
+local World = require(Modules:WaitForChild("World"))
+
+-- Niveles de prueba: el id no existe, asi que no tienen escenario.
+local CORRIDOR = { bpm = 120, studsPerBeat = 7, turns = { 1, 2, 3.5, 4.5, 6 } }
+local FIELD = { bpm = 120, studsPerBeat = 7, fieldWidth = 52, turns = { 2, 4, 6, 8, 10, 12 } }
+
+local function worldOf(level, id)
+	local times = Chart.build(level)
+	local speed = Chart.speed(level)
+	return World.of(level, times, speed, id), times
+end
+
+local function finish(times)
+	return times[#times] + World.TAIL_SECONDS * 0.9
+end
+
+return function(t)
+	t.test("corners: alterna +X / +Z, cada tramo mide tiempo x velocidad", function()
+		local corners = World.corners({ 1, 3 }, 10)
+		t.near(corners[0], Vector3.zero)
+		t.near(corners[1], Vector3.new(10, 0, 0))
+		t.near(corners[2], Vector3.new(10, 0, 20))
+	end)
+
+	t.test("isField: solo con fieldWidth mas ancho que el camino", function()
+		t.ok(World.isField(FIELD))
+		t.no(World.isField(CORRIDOR))
+		t.no(World.isField({ fieldWidth = Config.pathWidth }))
+	end)
+
+	t.test("check: seguir la ruta exacta en un pasillo sobrevive", function()
+		local world, times = worldOf(CORRIDOR, "__spec_corridor")
+		t.ok(World.check(world, times, finish(times)))
+	end)
+
+	t.test("check: girar muy tarde en un pasillo se sale del terreno", function()
+		local world, times = worldOf(CORRIDOR, "__spec_corridor")
+		local late = table.clone(times)
+		late[2] += 0.6
+		local ok, reason = World.check(world, late, finish(times))
+		t.no(ok)
+		t.eq(reason, "se salio del terreno")
+	end)
+
+	t.test("check: no girar nunca se sale del terreno", function()
+		local world, times = worldOf(CORRIDOR, "__spec_corridor")
+		t.no(World.check(world, {}, finish(times)))
+	end)
+
+	t.test("check: rechaza giros invalidos (no crecientes, NaN, despues del final)", function()
+		local world, times = worldOf(CORRIDOR, "__spec_corridor")
+		local elapsed = finish(times)
+		t.eq(select(2, World.check(world, "nada", elapsed)), "sin giros")
+		t.eq(select(2, World.check(world, { 2, 1 }, elapsed)), "giros invalidos")
+		t.eq(select(2, World.check(world, { 1, 0 / 0 }, elapsed)), "giros invalidos")
+		t.eq(select(2, World.check(world, { 1, elapsed + 1 }, elapsed)), "giros invalidos")
+		t.eq(select(2, World.check(world, { 0 }, elapsed)), "giros invalidos")
+	end)
+
+	t.test("check: en un campo, seguir la ruta nunca choca con un arbol", function()
+		local world, times = worldOf(FIELD, "__spec_field")
+		t.ok(#world.obstacles > 0, "un campo siembra obstaculos")
+		t.ok(World.check(world, times, finish(times)))
+	end)
+
+	t.test("check: en un campo, un camino distinto pero libre tambien sobrevive", function()
+		local world, times = worldOf(FIELD, "__spec_field")
+		-- Girar un poco antes deja la linea corrida dentro de la meseta.
+		local early = table.clone(times)
+		early[1] -= 0.1
+		-- 1.4 studs corrida: la meseta tiene 26 a cada lado y los arboles
+		-- estan a mas de 13 de la ruta, asi que no hay con que chocar.
+		local ok, reason = World.check(world, early, finish(times))
+		t.ok(ok, tostring(reason))
+	end)
+
+	t.test("obstacles: deterministas, en el terreno y lejos de la ruta", function()
+		local world = worldOf(FIELD, "__spec_field")
+		local again = worldOf(FIELD, "__spec_field")
+		t.eq(#world.obstacles, #again.obstacles, "misma semilla, misma siembra")
+		for i, o in ipairs(world.obstacles) do
+			t.eq(o.x, again.obstacles[i].x)
+			t.ok(World.contains(world.rects, o.x, o.z), "obstaculo fuera del terreno")
+			t.ok(World.distanceToRoute(world.route, o.x, o.z) > Config.pathWidth * 2.2, "obstaculo encima de la ruta")
+		end
+	end)
+
+	t.test("obstacles: un pasillo no tiene", function()
+		local world = worldOf(CORRIDOR, "__spec_corridor")
+		t.eq(#world.obstacles, 0)
+	end)
+
+	t.test("blocked: toca con el radio de la linea", function()
+		local list = { { x = 10, z = 0, r = 1.6 } }
+		t.ok(World.blocked(list, 10 - 1.6 - 1.3, 0, 1.4))
+		t.no(World.blocked(list, 10 - 1.6 - 1.5, 0, 1.4))
+	end)
+
+	t.test("diamonds: siempre diez, sobre la ruta y dentro de la cancion", function()
+		local world, times = worldOf(CORRIDOR, "__spec_corridor")
+		t.eq(#world.diamonds, World.DIAMONDS)
+		for _, d in ipairs(world.diamonds) do
+			t.ok(d.t > 0 and d.t <= times[#times])
+			t.ok(World.distanceToRoute(world.corners, d.x, d.z) < 1e-3, "sobre la ruta")
+		end
+	end)
+	-- Ojo: en un nivel MUY corto y denso dos diamantes pueden caer en el
+	-- mismo tramo, moverse los dos a su centro y quedar uno encima del otro
+	-- (se ven nueve). En los niveles del juego no pasa: lo comprueba la
+	-- prueba de cada nivel, mas abajo.
+
+	t.test("collected: la corrida perfecta recoge los diez; morir a la mitad no", function()
+		local world, times = worldOf(CORRIDOR, "__spec_corridor")
+		t.eq(World.collected(world, times, finish(times)), World.DIAMONDS)
+		local half = times[#times] / 2
+		local partial = {}
+		for _, turn in ipairs(times) do
+			if turn < half then
+				table.insert(partial, turn)
+			end
+		end
+		local got = World.collected(world, partial, half)
+		t.ok(got > 0 and got < World.DIAMONDS, "a la mitad recoge algunos, salio " .. got)
+	end)
+
+	t.test("seed: sale de los datos, no del reloj", function()
+		t.eq(World.seed({ 1.5, 2, 3 }), World.seed({ 1.5, 2, 3 }))
+		t.ok(World.seed({ 1.5, 2, 3 }) ~= World.seed({ 1.5, 2, 3, 4 }))
+	end)
+
+	-- Los niveles del juego: seguir su propia ruta tiene que llegar al
+	-- final. Si esto falla, hay un nivel que no se puede completar.
+	for _, id in ipairs(Chart.listLevels()) do
+		t.test("el nivel " .. id .. " se completa siguiendo su ruta", function()
+			local level = Chart.getLevel(id)
+			local world, times = worldOf(level, id)
+			local ok, reason = World.check(world, times, finish(times))
+			t.ok(ok, tostring(reason))
+			t.eq(World.collected(world, times, finish(times)), World.DIAMONDS, "diamantes")
+			for i = 2, #world.diamonds do
+				local a, b = world.diamonds[i - 1], world.diamonds[i]
+				t.ok(b.t > a.t, string.format("diamantes %d y %d fuera de orden o encimados", i - 1, i))
+			end
+		end)
+	end
+end

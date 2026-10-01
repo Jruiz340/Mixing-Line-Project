@@ -310,12 +310,6 @@ function Stage.build(parent, level, levelId)
 	return Stage.attach(model)
 end
 
---[[
-	Registra un Model ya colocado (sin clonarlo) para poder colocarlo en
-	cualquier t. Es lo que usa el plugin de Studio para previsualizar una
-	animacion sobre el escenario que se esta editando; Stage.reset lo
-	devuelve a como estaba.
-]]
 -- Una clave de camara tal como la guarda una parte con CameraKey = true.
 local function cameraKey(part)
 	return {
@@ -357,6 +351,12 @@ function Stage.cameraKeys(model)
 	return { cameraKeys = keys }
 end
 
+--[[
+	Registra un Model ya colocado (sin clonarlo) para poder colocarlo en
+	cualquier t. Es lo que usa el plugin de Studio para previsualizar una
+	animacion sobre el escenario que se esta editando; Stage.reset lo
+	devuelve a como estaba.
+]]
 function Stage.attach(model)
 	local stage = { model = model, items = {}, resets = {}, cameraKeys = {}, skyKeys = {} }
 

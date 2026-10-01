@@ -393,10 +393,11 @@ local function partToData(part)
 		end
 	end
 	local rx, ry, rz = part.CFrame:ToOrientation()
+	local position = part.CFrame.Position
 	return {
 		t = "part",
 		shape = shape,
-		p = { round(part.Position.X), round(part.Position.Y), round(part.Position.Z) },
+		p = { round(position.X), round(position.Y), round(position.Z) },
 		r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
 		s = { round(part.Size.X), round(part.Size.Y), round(part.Size.Z) },
 		c = listOfColor(part.Color),

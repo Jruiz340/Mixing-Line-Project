@@ -97,7 +97,7 @@ function PathBuilder.build(parent, level)
 			edge.Name = string.format("Edge%02d", i)
 			edge.Color = theme.edge
 			edge.Size = part.Size + Vector3.new(1.1, 0, 1.1)
-			edge.Position = part.Position - Vector3.new(0, 0.45, 0)
+			edge.CFrame = part.CFrame - Vector3.new(0, 0.45, 0)
 			edge.Parent = model
 		end
 

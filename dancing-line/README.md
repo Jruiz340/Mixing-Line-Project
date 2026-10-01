@@ -76,13 +76,46 @@ src/
     CommunityService.server.luau  Publicar y repartir niveles de la comunidad.
     CommunityLevels.luau          La frontera: revisa y reconstruye lo que
                                   manda un cliente antes de guardarlo.
+    Tests/                        Pruebas automaticas (ver "Pruebas").
+      RunTests.server.luau        Las corre al darle a Play en Studio.
+      Spec.luau                   La mini libreria de pruebas.
+      *.spec.luau                 Una por modulo: World, Stage, LevelData,
+                                  Track, GameCamera.
   StarterPlayer/StarterPlayerScripts/
     LineClient.client.luau   El juego: menu, reloj, input, giros, muerte, camara.
     LevelEditor.luau         Editor de niveles. Es un MODULO, no un script
                              suelto: el menu lo abre y lo cierra en caliente.
     EditorHome.luau          Pestana Editor del inicio (solo cuentas de Config.editors).
 plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
+tools/test.luau              Corre las mismas pruebas fuera de Studio (con Lune).
 ```
+
+## Pruebas
+
+Las reglas que deciden si mueres (`World.check`, `Stage.judge`), el
+formato de los niveles (`LevelData`) y lo que dibujan el editor y el
+plugin (`Track`, `GameCamera`) tienen pruebas automáticas en
+`src/ServerScriptService/Tests/`.
+
+- **En Studio**: corren solas al darle a Play y dejan una línea en la
+  ventana **Salida**: `[Pruebas] 50/50 bien` o, en amarillo, la lista de
+  lo que falla. Nunca corren en el juego publicado; se apagan con
+  `Config.runTests = false`.
+- **Fuera de Studio** (en la nube, o antes de abrir Studio): con
+  [Lune](https://lune-org.github.io/docs) instalado, desde `dancing-line/`:
+
+  ```bash
+  lune run tools/test
+  ```
+
+  Rojo construye el place y Lune ejecuta los mismos módulos. Lune imita
+  Roblox pero no del todo (ver la cabecera de `tools/test.luau`): en las
+  pruebas, `part.CFrame.Position` en vez de `part.Position`, y nunca
+  depender de los números exactos de un `Random` con semilla.
+
+Una prueba nueva es un archivo `Algo.spec.luau` en esa carpeta (ver
+`Spec.luau`). Cada nivel del juego tiene la suya automática: seguir su
+propia ruta tiene que llegar vivo al final con los diez diamantes.
 
 Una limitación de Luau que ya nos mordió: **máximo 200 variables locales
 por ámbito**. `LineClient` es un archivo largo y se pasó ("Out of local
@@ -248,8 +281,15 @@ Los problemas, por gravedad:
   selección, acciones, interfaz, entrada, ciclo de vida.
 - **Historial por comandos** (cada acción sabe hacerse y deshacerse) en
   lugar de instantáneas del nivel entero.
-- **Pruebas que corren en Studio** para el juez, `Stage` y `LevelData`,
-  con un script que se ejecuta en Play y deja el resultado a la vista.
+- ✓ **Pruebas que corren en Studio** (01/10/2026) para el juez, `Stage` y
+  `LevelData` (más `Track` y `GameCamera`), con un script que se ejecuta en
+  Play y deja el resultado a la vista, y las mismas fuera de Studio con
+  Lune. Ver "Pruebas". Se comprobó que fallan si se rompe la regla que
+  cuidan (girar en la esquina, la ventana de un grupo, salirse del
+  terreno). Hallazgo: en un nivel muy corto y denso dos diamantes pueden
+  caer encimados (`World.diamonds` mueve al centro del tramo los que caen
+  cerca de una esquina); en los niveles actuales no pasa y la prueba de
+  cada nivel lo vigila.
 
 ### Fase 2 — Herramientas de construcción (lo que falta para construir de verdad)
 

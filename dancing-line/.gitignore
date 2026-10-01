@@ -1,0 +1,13 @@
+# Archivos binarios de Studio: el place vive en el PC (ver assets/README.md).
+*.rbxl
+*.rbxlx
+*.rbxm
+*.rbxmx
+*.rbxl.lock
+*.rbxlx.lock
+
+# Excepcion: los prefabs con uniones solo se pueden guardar en binario.
+!assets/prefabs/*.rbxm
+
+# Lo que construye tools/test.luau para correr las pruebas fuera de Studio.
+build/

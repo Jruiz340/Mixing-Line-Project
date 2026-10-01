@@ -18,6 +18,11 @@ return {
 	-- Acuerdate de volverlo a false para jugar.
 	editorMode = false,
 
+	-- Las pruebas automaticas (ServerScriptService.Tests) corren al darle a
+	-- Play en Studio y dejan el resultado en Salida. Nunca en el juego
+	-- publicado. En false no corren.
+	runTests = true,
+
 	-- Margen de error para tocar, en segundos (hacia adelante y hacia atras).
 	-- Subelo si el juego castiga de mas, bajalo para hacerlo exigente.
 	hitWindow = 0.2,
