@@ -50,15 +50,41 @@ local function statue(userId, place, points, podium, facing)
 	local okName, name = pcall(function()
 		return Players:GetNameFromUserIdAsync(userId)
 	end)
+	--[[
+		Una estatua es un avatar quieto, y eso no sale solo: un modelo
+		recien creado viene en POSE DE T y, si se deja el Humanoid a su
+		aire, intenta caerse o caminar. Asi que se le pone la pose de estar
+		de pie y se congela en el primer fotograma, y luego se ancla.
+	]]
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		humanoid.AutoRotate = false
+		humanoid.BreakJointsOnDeath = false
+		for _, state in ipairs(Enum.HumanoidStateType:GetEnumItems()) do
+			if state ~= Enum.HumanoidStateType.None then
+				pcall(function()
+					humanoid:SetStateEnabled(state, false)
+				end)
+			end
+		end
+		pcall(function()
+			local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+			local pose = Instance.new("Animation")
+			-- Pose de pie de Roblox (R15); si no carga, se queda como estaba.
+			pose.AnimationId = humanoid.RigType == Enum.HumanoidRigType.R6
+				and "rbxassetid://180435571" or "rbxassetid://507766666"
+			local track = animator:LoadAnimation(pose)
+			track:Play()
+			track:AdjustSpeed(0)
+			task.wait(0.2)
+		end)
+	end
 	for _, part in ipairs(model:GetDescendants()) do
 		if part:IsA("BasePart") then
 			part.Anchored = true
 			part.CanCollide = false
 		end
-	end
-	local humanoid = model:FindFirstChildOfClass("Humanoid")
-	if humanoid then
-		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	end
 	model.Name = "Statue" .. place
 	-- Los pies sobre el escalon, mirando a la plaza.
@@ -164,6 +190,36 @@ local function removeCharacter(player)
 	end
 end
 
+--[[
+	La plaza no es una trampa: quien se cae por el borde vuelve arriba
+	sano y salvo, sin morir y sin pantalla de espera. Se rescata ANTES de
+	que la caida lo mate, por eso el umbral esta cerca del suelo y no en
+	el fondo del mundo.
+]]
+local RESCUE_Y = Lobby.ORIGIN.Y - 40
+
+local function rescue(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root or root.CFrame.Position.Y > RESCUE_Y then
+		return
+	end
+	character:PivotTo(Lobby.spawnFrame(nil))
+	root.AssemblyLinearVelocity = Vector3.zero
+	root.AssemblyAngularVelocity = Vector3.zero
+end
+
+task.spawn(function()
+	while true do
+		task.wait(0.4)
+		for player, where in pairs(presence) do
+			if where == "lobby" then
+				pcall(rescue, player)
+			end
+		end
+	end
+end)
+
 -- Caerse de la isla (o cualquier muerte) devuelve al jugador a la plaza,
 -- siempre que siga en el lobby.
 local function watch(player)
@@ -175,6 +231,25 @@ local function watch(player)
 			if player.Parent and presence[player] == "lobby" and not player.Character then
 				spawnAt(player, nil)
 			end
+		end)
+	end)
+
+	--[[
+		Morir NO quita el avatar por si solo: este juego carga los avatares
+		a mano (CharacterAutoLoads = false), asi que sin esto quien moria se
+		quedaba sin personaje para siempre. Pasaba al caer al vacio.
+	]]
+	player.CharacterAdded:Connect(function(character)
+		local humanoid = character:WaitForChild("Humanoid", 10)
+		if not humanoid then
+			return
+		end
+		humanoid.Died:Connect(function()
+			task.delay(RESPAWN_SECONDS, function()
+				if player.Parent and presence[player] == "lobby" then
+					spawnAt(player, nil)
+				end
+			end)
 		end)
 	end)
 end

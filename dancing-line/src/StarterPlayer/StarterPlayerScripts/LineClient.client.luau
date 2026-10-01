@@ -3430,14 +3430,48 @@ sfx.fall = systemSound(Config.sounds.fall, 0.6)
 UI.sounds.click = systemSound(Config.sounds.click, 0.18)
 UI.sounds.click.PlaybackSpeed = 1.7
 
--- La musica de la plaza: en bucle, bajita, entra y sale en fundido.
-if Config.lobbyMusic ~= "" then
-	lobbyTrack = Instance.new("Sound")
-	lobbyTrack.Name = "LobbyTrack"
-	lobbyTrack.SoundId = Config.lobbyMusic
-	lobbyTrack.Looped = true
-	lobbyTrack.Volume = 0
-	lobbyTrack.Parent = camera
+--[[
+	La musica de la plaza: bajita, entra y sale en fundido. Es una lista
+	barajada que se encadena (al acabar una suena la siguiente) y vuelve a
+	barajarse al dar la vuelta, para que no canse. Un solo id de toda la
+	vida tambien vale.
+]]
+do
+	local lista = Config.lobbyMusic
+	if typeof(lista) == "string" then
+		lista = lista ~= "" and { lista } or {}
+	end
+	if typeof(lista) == "table" and #lista > 0 then
+		local orden = table.clone(lista)
+		for i = #orden, 2, -1 do
+			local j = math.random(i)
+			orden[i], orden[j] = orden[j], orden[i]
+		end
+		local siguiente = 1
+		lobbyTrack = Instance.new("Sound")
+		lobbyTrack.Name = "LobbyTrack"
+		lobbyTrack.SoundId = orden[siguiente]
+		lobbyTrack.Looped = #orden == 1
+		lobbyTrack.Volume = 0
+		lobbyTrack.Parent = camera
+		if #orden > 1 then
+			lobbyTrack.Ended:Connect(function()
+				siguiente += 1
+				if siguiente > #orden then
+					siguiente = 1
+					for i = #orden, 2, -1 do
+						local j = math.random(i)
+						orden[i], orden[j] = orden[j], orden[i]
+					end
+				end
+				lobbyTrack.SoundId = orden[siguiente]
+				-- Solo sigue sonando si la plaza es donde esta el jugador.
+				if lobbyTrack.Volume > 0.001 then
+					lobbyTrack:Play()
+				end
+			end)
+		end
+	end
 end
 
 if Config.metronome then

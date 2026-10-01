@@ -1129,10 +1129,20 @@ function Lobby.buildLife(parent, lobbyModel)
 					if along <= 0 then
 						s.part.Transparency = 1
 					else
+						--[[
+							La regla de la esquina, igual que en el juego: el tramo
+							que TERMINA se queda con el cubo de la esquina (se alarga
+							medio ancho pasado su final) y el que empieza arranca en
+							su sitio, sin sobresalir hacia atras. Antes los dos
+							ocupaban ese mismo cubo y las caras peleaban entre si:
+							eso era el recorte que se veia en cada giro.
+						]]
 						local dir = (s.b - s.a).Unit
-						local p = s.a + dir * along
-						s.part.Size = Vector3.new(width, height, along + width)
-						s.part.CFrame = CFrame.lookAt((s.a + p) / 2, p + dir * 0.01)
+						local extend = (along >= s.length) and width / 2 or 0
+						local length = math.max(along + extend, 0.01)
+						local center = s.a + dir * (length / 2)
+						s.part.Size = Vector3.new(width, height, length)
+						s.part.CFrame = CFrame.lookAt(center, center + dir)
 						s.part.Transparency = fading and math.clamp((d - total) / (hold * speed), 0, 1) or 0
 					end
 				end

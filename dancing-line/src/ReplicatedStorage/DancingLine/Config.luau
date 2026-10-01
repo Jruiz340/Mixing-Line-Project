@@ -102,10 +102,18 @@ return {
 		click = "rbxasset://sounds/electronicpingshort.wav",
 	},
 
-	-- Musica de la plaza, en bucle y bajita. Por ahora es la pista del
-	-- primer nivel (licencia de Roblox); cuando haya una propia, va aqui.
-	-- Vacio = sin musica en el lobby.
-	lobbyMusic = "rbxassetid://91109027785901",
+	--[[
+		Musica de la plaza: una LISTA que se baraja y va sonando seguida,
+		para que no canse como cansaba una sola en bucle. Todas son del
+		catalogo gratuito de Roblox (Creator Store). Para cambiar una, pon
+		otro id aqui; lista vacia = plaza en silencio.
+	]]
+	lobbyMusic = {
+		"rbxassetid://84797666595507", -- Citrus Daydream
+		"rbxassetid://113019898826628", -- Little Fish
+		"rbxassetid://109013970903424", -- Arsilia Rich (Day)
+		"rbxassetid://110149923002565", -- smile
+	},
 
 	-- Volumen base de la musica de los niveles; el ajuste del jugador
 	-- (settings.music, 0..1) lo multiplica.
