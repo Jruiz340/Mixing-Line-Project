@@ -90,4 +90,26 @@ return function(t)
 		t.eq(Rhythm.songId("sin numero"), "")
 		t.eq(Rhythm.songId(nil), "")
 	end)
+
+	t.test("detectOnsets: encuentra los golpes de un volumen que late", function()
+		-- 60 muestras por segundo durante 4 s; un golpe fuerte cada 0.5 s.
+		local samples = {}
+		for i = 0, 240 do
+			local t = i / 60
+			local phase = t % 0.5
+			local v = phase < 1 / 60 and 200 or 40
+			table.insert(samples, { t, v })
+		end
+		local found = Rhythm.detectOnsets(samples)
+		t.ok(#found >= 6 and #found <= 8, tostring(#found))
+		for i = 2, #found do
+			t.near(found[i] - found[i - 1], 0.5, 0.05)
+		end
+		-- Silencio o volumen plano: nada.
+		local flat = {}
+		for i = 0, 120 do
+			table.insert(flat, { i / 60, 50 })
+		end
+		t.eq(#Rhythm.detectOnsets(flat), 0)
+	end)
 end

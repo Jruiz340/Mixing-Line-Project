@@ -1337,6 +1337,19 @@ local function buildUI()
 	tip(tile(beatRow, "Quitar golpe", 2, function()
 		status(Rhythm.removeBeat() and "Marca de golpe quitada." or "No hay marca de golpe cerca.", "inkSoft")
 	end, "soft"), "Quita la marca de golpe más cercana al cursor (Shift+K)")
+	-- Detectar golpes: escucha la cancion y marca sola donde golpea.
+	local autoRow = grid(markCol, 5, 2, 1, 26)
+	tip(tile(autoRow, "Detectar golpes", 1, function()
+		if Rhythm.startDetect() then
+			status("Escuchando la canción… para con Espacio cuando quieras (o deja que acabe).", "inkSoft")
+		else
+			status("Primero pon la canción (Canción → Poner).", "danger")
+		end
+	end, "soft"), "Escucha la canción desde el cursor y marca sola los golpes (marcas verdes)")
+	tip(tile(autoRow, "Golpes → giros", 2, function()
+		local added = Rhythm.beatsToTurns()
+		status(added > 0 and string.format("%d golpes convertidos en giros (Ctrl+Z lo deshace).", added) or "No hay marcas de golpe nuevas que convertir.", "inkSoft")
+	end, "soft"), "Convierte las marcas de golpe en giros de la línea")
 	local nudgeRow = grid(markCol, 3, 2, 1, 26)
 	tile(nudgeRow, "◀ 0.01 s", 1, function() Rhythm.nudgeNear(-0.01) end, "soft")
 	tile(nudgeRow, "0.01 s ▶", 2, function() Rhythm.nudgeNear(0.01) end, "soft")

@@ -1173,6 +1173,12 @@ Más comodidad (01/10/2026):
   la música que no son giros, para atar animaciones a un golpe. Se ven
   verdes en la línea de tiempo, Ctrl + , . salta entre ellas, entran en
   el historial y se guardan (`meta.beats`, `LevelData.cleanBeats`).
+- **Detectar golpes** (Ritmo → "Detectar golpes"): suena la canción desde
+  el cursor y el editor anota su volumen (`PlaybackLoudness`) cada frame;
+  al parar, donde el volumen salta sobre su media reciente
+  (`Rhythm.detectOnsets`, con pruebas) quedan **marcas de golpe**
+  (cuantizadas si está encendido), en un solo Ctrl+Z. "Golpes → giros"
+  las convierte en giros. Es un borrador para corregir a mano.
 - **Posiciones de cámara**: Ctrl+Shift+1..4 guarda, Ctrl+1..4 vuelve.
   Junto con Seguir línea y Vista jugador, se recuerdan al probar y volver.
 

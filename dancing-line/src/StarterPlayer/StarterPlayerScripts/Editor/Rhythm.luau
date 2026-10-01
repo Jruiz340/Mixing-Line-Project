@@ -85,6 +85,40 @@ function Rhythm.insert(turns, t, minGap)
 end
 
 -- El giro mas cercano a t (indice), si esta a menos de maxDistance.
+--[[
+	Detectar golpes: de una lista de muestras { t, loudness } (el volumen
+	de la cancion mientras suena, Sound.PlaybackLoudness) saca los
+	instantes donde algo GOLPEA: el volumen salta por encima de su media
+	reciente (window segundos) por un factor, y no hubo otro golpe en
+	minGap. Pura y con pruebas; el editor le da las muestras.
+]]
+function Rhythm.detectOnsets(samples, factor, window, minGap)
+	factor = factor or 1.35
+	window = window or 1.0
+	minGap = minGap or 0.28
+	local out = {}
+	local sum, first = 0, 1
+	local last = -math.huge
+	local previous = 0
+	for i, sample in ipairs(samples) do
+		local t, v = sample[1], sample[2]
+		-- Media de la ventana anterior (sin la muestra actual).
+		while first < i and samples[first][1] < t - window do
+			sum -= samples[first][2]
+			first += 1
+		end
+		local count = i - first
+		local mean = count > 0 and sum / count or v
+		if count >= 4 and v > mean * factor and v > previous and v > 5 and t - last >= minGap then
+			table.insert(out, t)
+			last = t
+		end
+		sum += v
+		previous = v
+	end
+	return out
+end
+
 function Rhythm.nearest(turns, t, maxDistance)
 	local best, bestDistance = nil, math.huge
 	for i, turn in ipairs(turns) do
@@ -429,7 +463,79 @@ end
 
 -- Cada frame (desde Input.step): al parar la cancion se cierra la sesion
 -- de marcado y se redibuja la ruta; el metronomo suena en cada beat.
+--[[
+	Detectar golpes en el editor: suena la cancion entera desde el cursor,
+	se anota su volumen cada frame y, al parar (o al acabar), los golpes
+	que se encuentran (cuantizados si esta encendido) se suman como
+	MARCAS DE GOLPE, en un solo paso de deshacer. Despues "Golpes → giros"
+	los convierte en giros. Es un primer borrador para corregir a mano.
+]]
+local function startDetect()
+	if not S.sound then
+		return false
+	end
+	S.detect = { samples = {} }
+	Timeline.setPlaying(true)
+	return true
+end
+
+local function finishDetect()
+	local session = S.detect
+	S.detect = nil
+	if not session then
+		return 0
+	end
+	local found = Rhythm.detectOnsets(session.samples)
+	if #found == 0 then
+		return 0
+	end
+	snapshot({}, true)
+	local meta = S.data.meta
+	local beats = meta.beats or {}
+	local added = 0
+	for _, t in ipairs(found) do
+		local q = subdivision() > 0 and Rhythm.quantize(t, meta.bpm, meta.firstBeatOffset, subdivision()) or t
+		if Rhythm.insert(beats, q, 0.1) then
+			added += 1
+		end
+	end
+	meta.beats = #beats > 0 and beats or nil
+	S.dirty = true
+	changed()
+	return added
+end
+
+-- Las marcas de golpe pasan a ser giros (las que caben: nunca dos giros
+-- a menos de MIN_GAP). Un paso de deshacer; las marcas se quedan.
+local function beatsToTurns()
+	local beats = S.data.meta.beats or {}
+	if #beats == 0 then
+		return 0
+	end
+	snapshot({}, true)
+	local added = 0
+	for _, t in ipairs(beats) do
+		if Rhythm.insert(S.data.turns, t) then
+			added += 1
+		end
+	end
+	rebuild()
+	return added
+end
+
 local function update()
+	-- Detectando golpes: el volumen de la cancion en este instante.
+	if S.detect then
+		if S.playing and S.sound then
+			table.insert(S.detect.samples, { S.time, S.sound.PlaybackLoudness })
+		elseif not S.playing then
+			local added = finishDetect()
+			if S.status then
+				S.status(added > 0 and string.format("Detectados %d golpes (marcas verdes). Revísalos y usa \"Golpes → giros\".", added)
+					or "No se encontraron golpes claros: prueba con otra parte de la canción.", added > 0 and "success" or "inkSoft")
+			end
+		end
+	end
 	-- Lo que dice la cancion (cargando, su largo) se mira cada medio segundo.
 	if S.mode == "rhythm" and S.songInfo and os.clock() - (S.songInfoAt or 0) > 0.5 then
 		S.songInfoAt = os.clock()
@@ -466,6 +572,8 @@ Rhythm.setTempo = setTempo
 Rhythm.setSong = setSong
 Rhythm.dragTurn = dragTurn
 Rhythm.markBeat = markBeat
+Rhythm.startDetect = startDetect
+Rhythm.beatsToTurns = beatsToTurns
 Rhythm.removeBeat = removeBeat
 Rhythm.beatNeighbor = beatNeighbor
 Rhythm.endDrag = endDrag
