@@ -592,6 +592,15 @@ que vuelve `Theme.apply`; el desenfoque es un `BlurEffect` "DL_Blur").
 En el editor: Cámara y cielo → "Movimiento de cámara" y "Efectos de
 imagen". Con pruebas (`GameCamera.spec`, `Stage.spec`).
 
+**Partículas y sonidos** (01/10/2026): dos marcadores nuevos en el
+catálogo (Marcadores). **Partículas** (`Emit`): emite desde el volumen de
+la pieza entre At y At + Duration con un preset de `Stage.PARTICLES`
+(chispas, lluvia, polvo, pétalos, nieve, confeti; texturas de Roblox) y
+`Rate`. **Sonido** (`Sfx`): uno de `Config.sounds` o el número de un audio,
+con `Volume`; suena una vez al pasar la canción por At (no al saltar en el
+tiempo). En el juego los marcadores son invisibles; no cuentan para el
+juez. Se ajustan en Cámara y cielo. Con pruebas (`StageMotion.spec`).
+
 - Claves de cámara ampliadas: zoom, desplazamiento, giro, cámara fija o
   mirando un grupo, temblor; **rectángulo de lo que ve el jugador** en el
   editor.

@@ -897,6 +897,36 @@ local function buildUI()
 	end
 	tile(ui.postGrid, "Tono = color", 6, function() setAnimAttr("Tint", S.color) end, "soft")
 
+	-- Particulas: el efecto, cuantas y cuanto dura (desde el segundo At).
+	local emitCol = column(pk, 7, 260, "Partículas")
+	ui.emitLabel = emitCol:FindFirstChildOfClass("TextLabel")
+	ui.emitGrid = grid(emitCol, 1, 3, 2, 24)
+	ui.emitButtons = {}
+	for i, preset in ipairs({ { "sparks", "Chispas" }, { "rain", "Lluvia" }, { "dust", "Polvo" }, { "petals", "Pétalos" }, { "snow", "Nieve" }, { "confetti", "Confeti" } }) do
+		ui.emitButtons[preset[1]] = tile(ui.emitGrid, preset[2], i, function() setAnimAttr("Emit", preset[1]) end)
+	end
+	ui.rateRow, ui.rateBox = numberRow(emitCol, 2, "Por seg.", "Rate")
+	ui.emitDurationRow, ui.emitDurationBox = numberRow(emitCol, 3, "Dura (s)", "Duration")
+
+	-- Sonido: uno del juego o el numero de un audio, al pasar por At.
+	local sfxCol = column(pk, 8, 240, "Sonido")
+	ui.sfxLabel = sfxCol:FindFirstChildOfClass("TextLabel")
+	ui.sfxGrid = grid(sfxCol, 1, 3, 1, 24)
+	for i, preset in ipairs({ { "collect", "Ping" }, { "crash", "Golpe" }, { "fall", "Caída" } }) do
+		tile(ui.sfxGrid, preset[2], i, function() setAnimAttr("Sfx", preset[1]) end)
+	end
+	ui.sfxIdRow = box(sfxCol, 2, UDim2.new(1, 0, 0, 24), true, 4)
+	UI.text(ui.sfxIdRow, { text = "Audio nº", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
+	ui.sfxIdBox = UI.textBox(ui.sfxIdRow, { name = "Sfx", width = UDim2.new(1, -64, 1, 0), size = 12, radius = 8, placeholder = "rbxassetid o número" })
+	ui.sfxIdBox.LayoutOrder = 2
+	ui.sfxIdBox.FocusLost:Connect(function()
+		local digits = ui.sfxIdBox.Text:match("(%d+)")
+		if digits then
+			setAnimAttr("Sfx", digits)
+		end
+	end)
+	ui.volumeRow, ui.volumeBox = numberRow(sfxCol, 3, "Volumen", "Volume")
+
 	-- Estilo: color y material (aplica a lo nuevo y, en Editar, a la seleccion).
 	local ps = page("style")
 	local colorCol = column(ps, 1, 300, "Color")
@@ -1444,8 +1474,10 @@ local function buildUI()
 		local first = list[1]
 		local kind = first and ((first:GetAttribute("CameraKey") == true and "camera")
 			or (first:GetAttribute("SkyKey") == true and "sky")
+			or (first:GetAttribute("Emit") ~= nil and "emit")
+			or (first:GetAttribute("Sfx") ~= nil and "sfx")
 			or (first:GetAttribute("Target") ~= nil and "trigger")) or nil
-		local isKey = kind == "camera" or kind == "sky"
+		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx"
 		local anim = (first and not isKey) and first:GetAttribute("Anim") or nil
 		local animated = anim ~= nil
 		local continuous = anim == "spin" or anim == "pulse" or anim == "bob"
@@ -1479,7 +1511,7 @@ local function buildUI()
 		ui.targetRow.Visible = kind == "trigger"
 		ui.keyLabel.Visible = kind == "trigger"
 		-- Clave.
-		ui.blendRow.Visible = isKey
+		ui.blendRow.Visible = kind == "camera" or kind == "sky"
 		ui.camLabel.Visible = kind == "camera"
 		ui.lookRow.Visible = kind == "camera"
 		ui.fovRow.Visible = kind == "camera"
@@ -1495,7 +1527,15 @@ local function buildUI()
 		ui.shakeRow.Visible = kind == "camera"
 		ui.postLabel.Visible = kind == "sky"
 		ui.postGrid.Visible = kind == "sky"
-		ui.keyInfo.Text = isKey and "" or "Elige una clave de cámara o de cielo (categoría Marcadores) para ajustarla aquí."
+		ui.emitLabel.Visible = kind == "emit"
+		ui.emitGrid.Visible = kind == "emit"
+		ui.rateRow.Visible = kind == "emit"
+		ui.emitDurationRow.Visible = kind == "emit"
+		ui.sfxLabel.Visible = kind == "sfx"
+		ui.sfxGrid.Visible = kind == "sfx"
+		ui.sfxIdRow.Visible = kind == "sfx"
+		ui.volumeRow.Visible = kind == "sfx"
+		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido) para ajustarlo aquí."
 
 		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
 		if first then
@@ -1516,6 +1556,15 @@ local function buildUI()
 			ui.lookBox.Text = tostring(first:GetAttribute("LookAhead") or Config.cameraLookAhead)
 			ui.fovBox.Text = tostring(first:GetAttribute("Fov") or Config.cameraFov)
 			ui.rollBox.Text = tostring(first:GetAttribute("Roll") or 0)
+			local emit = first:GetAttribute("Emit")
+			for id, b in pairs(ui.emitButtons) do
+				UI.setActive(b, id == emit)
+			end
+			ui.rateBox.Text = tostring(first:GetAttribute("Rate") or "")
+			ui.emitDurationBox.Text = tostring(first:GetAttribute("Duration") or "")
+			local sfx = first:GetAttribute("Sfx")
+			ui.sfxIdBox.Text = (typeof(sfx) == "string" and sfx:match("^%d+$")) and sfx or ""
+			ui.volumeBox.Text = tostring(first:GetAttribute("Volume") or 0.8)
 			ui.shakeBox.Text = tostring(first:GetAttribute("Shake") or 0)
 			for key, input in pairs(ui.postBoxes) do
 				local v = first:GetAttribute(key)
@@ -1560,6 +1609,13 @@ local function buildUI()
 			startAt, endAt = at, at + blend
 			ui.keyInfo.Text = string.format("Cielo · cambia en %.2f s, fundido %.1f s", at, blend)
 			ui.skyInfo.Text = string.format("Fondo %s · luz %s", rgb(first:GetAttribute("Fog")), rgb(first:GetAttribute("Ambient")))
+		elseif kind == "emit" then
+			local d = tonumber(first:GetAttribute("Duration"))
+			startAt, endAt = at, d and at + d or nil
+			ui.keyInfo.Text = d and string.format("Partículas · de %.2f a %.2f s", at, at + d) or string.format("Partículas · desde %.2f s hasta el final", at)
+		elseif kind == "sfx" then
+			startAt = at
+			ui.keyInfo.Text = string.format("Sonido · suena en %.2f s (al reproducir)", at)
 		end
 		if ui.updateAnimMarks then
 			ui.updateAnimMarks(startAt, endAt)

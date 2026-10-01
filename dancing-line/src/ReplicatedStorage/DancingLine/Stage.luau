@@ -45,6 +45,15 @@
 	  menos de R - Spread (Spread = R / 2 si falta). Asi el camino surge,
 	  crece o cae justo cuando la linea llega. At no cuenta.
 
+	  Particulas y sonidos (E4), en partes marcador (invisibles al jugar):
+	    Emit  = preset de Stage.PARTICLES ("sparks", "rain", "dust",
+	            "petals", "snow", "confetti"): emite desde el volumen de la
+	            parte entre At y At + Duration (sin Duration: hasta el
+	            final). Rate cambia cuantas por segundo.
+	    Sfx   = un sonido de Config.sounds ("collect", "crash"...) o el
+	            numero de un audio: suena una vez al pasar la cancion por
+	            At (no al saltar en el tiempo). Volume (0..1).
+
 	  Juez: lo que se construye tambien puede contar para morir o para pisar
 	    Solid  true  chocar con esta parte mata (caja en XZ)
 	    Floor  true  esta parte es suelo: la linea puede ir por encima
@@ -242,6 +251,77 @@ end
 Stage.progress = progress
 
 local ZERO = Vector3.zero
+
+--[[
+	Particulas con nombre: un emisor listo para cada efecto, con las
+	texturas que trae Roblox (sin assets propios que pedir).
+]]
+local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
+local SMOKE = "rbxasset://textures/particles/smoke_main.dds"
+local function seq(a, b)
+	return NumberSequence.new(a, b or a)
+end
+Stage.PARTICLES = {
+	sparks = { texture = SPARKLE, rate = 40, life = { 0.4, 0.8 }, speed = { 8, 14 }, size = seq(0.6, 0), color = Color3.fromRGB(255, 226, 120), light = 1, spread = 180 },
+	rain = { texture = SPARKLE, rate = 120, life = { 1.2, 1.6 }, speed = { 0, 0 }, size = seq(0.18), color = Color3.fromRGB(170, 200, 255), accel = Vector3.new(0, -60, 0), spread = 0 },
+	dust = { texture = SMOKE, rate = 12, life = { 3, 5 }, speed = { 0.5, 1.5 }, size = seq(1.4, 2.4), color = Color3.fromRGB(220, 210, 190), spread = 180, transparency = seq(0.7, 1) },
+	petals = { texture = SPARKLE, rate = 18, life = { 4, 6 }, speed = { 1, 2 }, size = seq(0.35), color = Color3.fromRGB(255, 160, 190), accel = Vector3.new(0.6, -1.5, 0), spread = 180, spin = { -120, 120 } },
+	snow = { texture = SPARKLE, rate = 40, life = { 4, 6 }, speed = { 0, 0.5 }, size = seq(0.25), color = Color3.fromRGB(255, 255, 255), accel = Vector3.new(0, -2, 0), spread = 180 },
+	confetti = { texture = SPARKLE, rate = 60, life = { 1.5, 2.5 }, speed = { 10, 18 }, size = seq(0.4), color = Color3.fromRGB(255, 120, 200), accel = Vector3.new(0, -18, 0), spread = 60, spin = { -360, 360 }, rainbow = true },
+}
+
+-- El emisor de una parte marcador (lo crea la primera vez).
+local function emitterFor(part, presetName)
+	local preset = Stage.PARTICLES[presetName]
+	if not preset then
+		return nil
+	end
+	local emitter = part:FindFirstChild("DL_Emit")
+	if not emitter then
+		emitter = Instance.new("ParticleEmitter")
+		emitter.Name = "DL_Emit"
+		emitter.Parent = part
+	end
+	emitter.Texture = preset.texture
+	emitter.Rate = tonumber(part:GetAttribute("Rate")) or preset.rate
+	emitter.Lifetime = NumberRange.new(preset.life[1], preset.life[2])
+	emitter.Speed = NumberRange.new(preset.speed[1], preset.speed[2])
+	emitter.Size = preset.size
+	emitter.Transparency = preset.transparency or seq(0)
+	emitter.LightEmission = preset.light or 0.3
+	emitter.Acceleration = preset.accel or ZERO
+	emitter.SpreadAngle = Vector2.new(preset.spread, preset.spread)
+	emitter.Shape = Enum.ParticleEmitterShape.Box
+	emitter.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+	if preset.spin then
+		emitter.RotSpeed = NumberRange.new(preset.spin[1], preset.spin[2])
+	end
+	if preset.rainbow then
+		emitter.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 96, 140)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 210, 255)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(255, 220, 90)),
+		})
+	else
+		emitter.Color = ColorSequence.new(preset.color)
+	end
+	emitter.Enabled = false
+	return emitter
+end
+
+-- El id de un sonido marcador: un nombre de Config.sounds o los digitos
+-- de un audio. nil si no es ninguno.
+function Stage.soundId(value)
+	if typeof(value) ~= "string" then
+		return nil
+	end
+	local Config = require(script.Parent.Config)
+	if Config.sounds[value] then
+		return Config.sounds[value]
+	end
+	local digits = value:match("^%s*(%d+)%s*$") or value:match("rbxassetid://(%d+)")
+	return digits and ("rbxassetid://" .. digits) or nil
+end
 
 local function angles(degrees)
 	return CFrame.Angles(math.rad(degrees.X), math.rad(degrees.Y), math.rad(degrees.Z))
@@ -501,7 +581,8 @@ function Stage.build(parent, level, levelId)
 		if part:IsA("BasePart") then
 			part.Anchored = true
 			-- Las claves y los triggers son marcadores: no se ven ni estorban.
-			if part:GetAttribute("CameraKey") == true or part:GetAttribute("SkyKey") == true or part:GetAttribute("Target") ~= nil then
+			if part:GetAttribute("CameraKey") == true or part:GetAttribute("SkyKey") == true or part:GetAttribute("Target") ~= nil
+				or part:GetAttribute("Emit") ~= nil or part:GetAttribute("Sfx") ~= nil then
 				part.Transparency = 1
 				part.CanCollide = false
 			end
@@ -561,7 +642,7 @@ end
 	devuelve a como estaba.
 ]]
 function Stage.attach(model)
-	local stage = { model = model, items = {}, resets = {}, tracks = {}, cameraKeys = {}, skyKeys = {} }
+	local stage = { model = model, items = {}, resets = {}, tracks = {}, cameraKeys = {}, skyKeys = {}, emitters = {}, sounds = {} }
 	local trackOf = {}
 
 	-- Lo que hace falta para devolver un objeto a su pose base.
@@ -714,6 +795,31 @@ function Stage.attach(model)
 	for _, track in ipairs(stage.tracks) do
 		table.sort(track.items, byTime)
 	end
+
+	-- Particulas y sonidos: partes marcador (pueden ademas animarse).
+	for _, part in ipairs(model:GetDescendants()) do
+		if part:IsA("BasePart") then
+			local emit = part:GetAttribute("Emit")
+			local emitter = emit and emitterFor(part, emit)
+			if emitter then
+				table.insert(stage.emitters, {
+					emitter = emitter,
+					at = tonumber(part:GetAttribute("At")) or 0,
+					duration = tonumber(part:GetAttribute("Duration")) or math.huge,
+				})
+			end
+			local id = Stage.soundId(part:GetAttribute("Sfx"))
+			if id then
+				local sound = Instance.new("Sound")
+				sound.Name = "DL_Sfx"
+				sound.SoundId = id
+				sound.Volume = math.clamp(tonumber(part:GetAttribute("Volume")) or 0.8, 0, 1)
+				-- Dentro del Model (no de la parte): suena igual en todas partes.
+				sound.Parent = model
+				table.insert(stage.sounds, { sound = sound, at = tonumber(part:GetAttribute("At")) or 0 })
+			end
+		end
+	end
 	table.sort(stage.cameraKeys, byTime)
 	table.sort(stage.skyKeys, byTime)
 
@@ -823,6 +929,22 @@ function Stage.update(stage, t, beat, head)
 	for _, track in ipairs(stage.tracks) do
 		applyTrack(track, t, head)
 	end
+	for _, e in ipairs(stage.emitters) do
+		local on = t >= e.at and t < e.at + e.duration
+		if e.emitter.Enabled ~= on then
+			e.emitter.Enabled = on
+		end
+	end
+	-- Un sonido suena al pasar por su segundo reproduciendo (no al saltar).
+	local last = stage.lastT
+	stage.lastT = t
+	if last and t > last and t - last < 0.5 then
+		for _, s in ipairs(stage.sounds) do
+			if last < s.at and t >= s.at then
+				s.sound:Play()
+			end
+		end
+	end
 end
 
 -- Interpola una lista de claves ordenadas: devuelve la clave "actual"
@@ -928,6 +1050,13 @@ function Stage.reset(stage)
 	for _, track in ipairs(stage.tracks or {}) do
 		resetItem(track)
 	end
+	for _, e in ipairs(stage.emitters or {}) do
+		e.emitter.Enabled = false
+	end
+	for _, s in ipairs(stage.sounds or {}) do
+		s.sound:Destroy()
+	end
+	stage.sounds = {}
 end
 
 function Stage.destroy(stage)

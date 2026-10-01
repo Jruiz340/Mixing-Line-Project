@@ -108,6 +108,15 @@ local function placePiece(at)
 				part:SetAttribute("Offset", offset)
 				part:SetAttribute("LookAhead", lookAhead)
 				part:SetAttribute("Fov", fov)
+			elseif piece.key == "Emit" then
+				-- Particulas: chispas durante dos segundos desde el cursor.
+				part.Color = theme.trail or Config.colors.trail
+				part:SetAttribute("Emit", "sparks")
+				part:SetAttribute("Duration", 2)
+			elseif piece.key == "Sfx" then
+				part.Color = theme.corner or Config.colors.corner
+				part:SetAttribute("Sfx", "collect")
+				part:SetAttribute("Volume", 0.8)
 			else
 				part:SetAttribute(piece.key, true)
 				part:SetAttribute("Blend", 1.5)

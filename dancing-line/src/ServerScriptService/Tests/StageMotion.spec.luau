@@ -187,6 +187,50 @@ return function(t)
 		t.ok(tr.Color.G > 0.5, "el trigger no se tine a si mismo")
 	end)
 
+	t.test("particulas: el emisor se enciende solo dentro de su tramo", function()
+		local model = Instance.new("Model")
+		local marker = Instance.new("Part")
+		marker:SetAttribute("Emit", "sparks")
+		marker:SetAttribute("At", 4)
+		marker:SetAttribute("Duration", 2)
+		marker.Parent = model
+		local stage = Stage.attach(model)
+		t.eq(#stage.emitters, 1)
+		local emitter = stage.emitters[1].emitter
+		Stage.update(stage, 3, nil)
+		t.eq(emitter.Enabled, false)
+		Stage.update(stage, 5, nil)
+		t.eq(emitter.Enabled, true)
+		Stage.update(stage, 7, nil)
+		t.eq(emitter.Enabled, false)
+		local unknown = Instance.new("Part")
+		unknown:SetAttribute("Emit", "lava")
+		unknown.Parent = model
+		t.eq(#Stage.attach(model).emitters, 1, "un efecto que no existe se ignora")
+	end)
+
+	t.test("sonidos: suenan una vez al pasar por su segundo, no al saltar", function()
+		local model = Instance.new("Model")
+		local marker = Instance.new("Part")
+		marker:SetAttribute("Sfx", "collect")
+		marker:SetAttribute("At", 5)
+		marker.Parent = model
+		local stage = Stage.attach(model)
+		t.eq(#stage.sounds, 1)
+		local plays = 0
+		stage.sounds[1].sound = { Play = function() plays += 1 end, Destroy = function() end }
+		Stage.update(stage, 4.8, nil)
+		Stage.update(stage, 5.1, nil)
+		t.eq(plays, 1, "al pasar")
+		Stage.update(stage, 5.3, nil)
+		t.eq(plays, 1, "una sola vez")
+		Stage.update(stage, 2, nil)
+		Stage.update(stage, 20, nil)
+		t.eq(plays, 1, "un salto no suena")
+		t.eq(Stage.soundId("123456"), "rbxassetid://123456")
+		t.no(Stage.soundId("nada"))
+	end)
+
 	t.test("la frontera acepta las animaciones y atributos nuevos", function()
 		local data = LevelData.sanitize({ meta = {}, turns = {}, objects = {
 			part({ 0, 0, 0 }, { Anim = "key", Move = { 1, 2, 3 }, Turn = { 0, 90, 0 }, Scale = 2, Fade = 0.5, Tint = { 255, 0, 0 }, Area = 10, Spread = 4 }),

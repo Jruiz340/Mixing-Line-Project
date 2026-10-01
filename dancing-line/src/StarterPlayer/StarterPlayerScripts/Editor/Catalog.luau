@@ -134,6 +134,9 @@ local CATEGORIES = {
 		{ id = "cameraKey", label = "Clave de cámara", shape = "Ball", size = Vector3.new(3, 3, 3), key = "CameraKey", material = "Neon" },
 		{ id = "skyKey", label = "Clave de cielo", shape = "Ball", size = Vector3.new(3, 3, 3), key = "SkyKey", material = "Neon" },
 		{ id = "trigger", label = "Trigger (grupo)", shape = "Block", size = Vector3.new(3, 3, 3), key = "Trigger", material = "Neon" },
+		-- E4: el volumen de la pieza es de donde salen las particulas.
+		{ id = "emitter", label = "Partículas", shape = "Block", size = Vector3.new(6, 2, 6), key = "Emit", material = "Neon" },
+		{ id = "sfx", label = "Sonido", shape = "Ball", size = Vector3.new(2, 2, 2), key = "Sfx", material = "Neon" },
 	} },
 	{ id = "prefabs", label = "Mis prefabs", dynamic = true, items = {} },
 }

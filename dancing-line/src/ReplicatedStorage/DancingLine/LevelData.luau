@@ -67,6 +67,8 @@ local ATTRIBUTES = {
 	-- E4: camara (Roll, Shake) y post-proceso de las claves de cielo.
 	Roll = "number", Shake = "number",
 	Bloom = "number", Blur = "number", Saturation = "number", Contrast = "number", Brightness = "number",
+	-- E4: particulas y sonidos (marcadores).
+	Emit = "string", Rate = "number", Sfx = "string", Volume = "number",
 }
 
 local ANIMS = {
