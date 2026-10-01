@@ -54,6 +54,11 @@
 	            numero de un audio: suena una vez al pasar la cancion por
 	            At (no al saltar en el tiempo). Volume (0..1).
 
+	  Juego (E5), en partes marcador (invisibles al jugar):
+	    Diamond    = true  un diamante puesto a mano (ver World.of)
+	    Checkpoint = true  una corona: en modo practica se reaparece en la
+	                       ultima por la que se paso
+
 	  Juez: lo que se construye tambien puede contar para morir o para pisar
 	    Solid  true  chocar con esta parte mata (caja en XZ)
 	    Floor  true  esta parte es suelo: la linea puede ir por encima
@@ -379,8 +384,20 @@ end
 function Stage.judge(level, levelId)
 	local model = Stage.find(level, levelId)
 	local floors, solids = {}, {}
+	-- Marcadores de juego (E5): diamantes puestos a mano y coronas.
+	local marks = { diamonds = {}, checkpoints = {} }
 	if not model then
-		return floors, solids
+		return floors, solids, marks
+	end
+	for _, part in ipairs(model:GetDescendants()) do
+		if part:IsA("BasePart") and part:GetAttribute("Target") == nil then
+			local p = part.CFrame.Position
+			if part:GetAttribute("Diamond") == true then
+				table.insert(marks.diamonds, { x = p.X, z = p.Z, y = p.Y })
+			elseif part:GetAttribute("Checkpoint") == true then
+				table.insert(marks.checkpoints, { x = p.X, z = p.Z, y = p.Y })
+			end
+		end
 	end
 	-- Los triggers por grupo: desde cuando entra y desde cuando sale un
 	-- grupo, para los solidos que no tienen animacion propia.
@@ -472,7 +489,7 @@ function Stage.judge(level, levelId)
 			end
 		end
 	end
-	return floors, solids
+	return floors, solids, marks
 end
 
 -- Un solido bloquea el punto (x, z) con margen r en el instante t.
@@ -582,7 +599,8 @@ function Stage.build(parent, level, levelId)
 			part.Anchored = true
 			-- Las claves y los triggers son marcadores: no se ven ni estorban.
 			if part:GetAttribute("CameraKey") == true or part:GetAttribute("SkyKey") == true or part:GetAttribute("Target") ~= nil
-				or part:GetAttribute("Emit") ~= nil or part:GetAttribute("Sfx") ~= nil then
+				or part:GetAttribute("Emit") ~= nil or part:GetAttribute("Sfx") ~= nil
+				or part:GetAttribute("Diamond") == true or part:GetAttribute("Checkpoint") == true then
 				part.Transparency = 1
 				part.CanCollide = false
 			end

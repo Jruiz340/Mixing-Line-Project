@@ -139,6 +139,59 @@ return function(t)
 		t.ok(World.check(world, {}, World.TAIL_SECONDS * 0.9))
 	end)
 
+	t.test("routeTime: el segundo en que la ruta pasa mas cerca", function()
+		local times = { 1, 2 }
+		local corners = World.corners(times, 10)
+		local route = table.clone(corners)
+		route[3] = corners[2] + Vector3.new(20, 0, 0)
+		local at, d = World.routeTime(route, times, 10, 5, 3)
+		t.near(at, 0.5)
+		t.near(d, 3)
+		at = World.routeTime(route, times, 10, 12, 5)
+		t.near(at, 1.5, 1e-6, "en el segundo tramo")
+		at = World.routeTime(route, times, 10, 25, 20)
+		t.near(at, 3.5, 1e-6, "en la cola")
+	end)
+
+	t.test("diamantes a mano: siempre diez, cada uno en lugar del automatico mas cercano", function()
+		local auto = {}
+		for i = 1, 10 do
+			auto[i] = { x = i, z = 0, t = i }
+		end
+		local times = { 20 }
+		local route = World.corners(times, 1)
+		route[2] = route[1] + Vector3.new(0, 0, 2)
+		-- Uno cerca del segundo 3 (x = 3.2) y otro fuera de la ruta cerca del 7.
+		local mixed = World.mixDiamonds(auto, { { x = 3.2, z = 0, y = 9 }, { x = 7.1, z = 5, y = 2 } }, route, times, 1)
+		t.eq(#mixed, 10)
+		local hand = 0
+		for i, d in ipairs(mixed) do
+			if d.hand then
+				hand += 1
+			end
+			if i > 1 then
+				t.ok(d.t >= mixed[i - 1].t, "en orden de tiempo")
+			end
+		end
+		t.eq(hand, 2)
+		for _, d in ipairs(mixed) do
+			t.ok(d.t ~= 3 and d.t ~= 7, "los automaticos de 3 y 7 se fueron")
+		end
+	end)
+
+	t.test("un diamante a mano fuera de la ruta solo lo recoge quien va a por el", function()
+		local level = { bpm = 120, studsPerBeat = 7, fieldWidth = 52, turns = { 4, 8 } }
+		local times = Chart.build(level)
+		local speed = Chart.speed(level)
+		local world = World.of(level, times, speed, "__spec_handgem")
+		local route = world.route
+		local auto = world.diamonds
+		local mixed = World.mixDiamonds(auto, { { x = 20, z = 8 } }, route, times, speed)
+		world.diamonds = mixed
+		local finish = times[#times] + World.TAIL_SECONDS * 0.9
+		t.eq(World.collected(world, times, finish), World.DIAMONDS - 1, "por la ruta se pierde el de fuera")
+	end)
+
 	t.test("seed: sale de los datos, no del reloj", function()
 		t.eq(World.seed({ 1.5, 2, 3 }), World.seed({ 1.5, 2, 3 }))
 		t.ok(World.seed({ 1.5, 2, 3 }) ~= World.seed({ 1.5, 2, 3, 4 }))

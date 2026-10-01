@@ -244,6 +244,64 @@ function World.diamonds(corners, times, speed)
 end
 
 --[[
+	En que segundo pasa la ruta lo mas cerca de (x, z), y a que distancia.
+	route son las esquinas con la cola (corners[0] el origen); times los
+	instantes de giro. Lo usan los diamantes y coronas puestos a mano.
+]]
+function World.routeTime(route, times, speed, x, z)
+	local bestT, bestD = 0, math.huge
+	for i = 1, #route do
+		local a, b = route[i - 1], route[i]
+		local dx, dz = b.X - a.X, b.Z - a.Z
+		local len2 = dx * dx + dz * dz
+		local k = len2 > 0 and math.clamp(((x - a.X) * dx + (z - a.Z) * dz) / len2, 0, 1) or 0
+		local px, pz = a.X + dx * k, a.Z + dz * k
+		local d = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
+		if d < bestD then
+			local t0 = (i > 1) and times[i - 1] or 0
+			bestD = d
+			bestT = t0 + math.sqrt(len2) * k / speed
+		end
+	end
+	return bestT, bestD
+end
+
+-- Cuantas coronas como mucho tiene un nivel.
+World.MAX_CHECKPOINTS = 20
+
+--[[
+	Los diamantes del nivel con los puestos a mano: siempre DIAMONDS. Cada
+	uno a mano (como mucho DIAMONDS, en orden de tiempo) ocupa el lugar del
+	automatico mas cercano en el tiempo que siga libre. Un diamante a mano
+	puede estar fuera de la ruta: ir a por el es el riesgo.
+]]
+function World.mixDiamonds(auto, hand, route, times, speed)
+	local placed = {}
+	for _, d in ipairs(hand) do
+		local t = World.routeTime(route, times, speed, d.x, d.z)
+		table.insert(placed, { x = d.x, z = d.z, y = d.y, t = t, hand = true })
+	end
+	table.sort(placed, function(a, b) return a.t < b.t end)
+	local out = table.clone(auto)
+	local used = {}
+	for i = 1, math.min(#placed, #out) do
+		local d = placed[i]
+		local best, bestGap = nil, math.huge
+		for j, a in ipairs(out) do
+			if not used[j] and math.abs(a.t - d.t) < bestGap then
+				best, bestGap = j, math.abs(a.t - d.t)
+			end
+		end
+		if best then
+			used[best] = true
+			out[best] = d
+		end
+	end
+	table.sort(out, function(a, b) return a.t < b.t end)
+	return out
+end
+
+--[[
 	Todo lo que hace falta para juzgar una corrida en este nivel. Lo llama
 	el cliente al armar la escena y el servidor al recibir un reporte.
 ]]
@@ -253,7 +311,7 @@ function World.of(level, times, speed, levelId)
 
 	-- El escenario construido a mano aporta suelos (se suman al terreno) y
 	-- solidos (cajas que matan, algunas solo desde su instante).
-	local floors, solids = Stage.judge(level, levelId)
+	local floors, solids, marks = Stage.judge(level, levelId)
 	for _, floor in ipairs(floors) do
 		table.insert(rects, floor)
 	end
@@ -265,13 +323,27 @@ function World.of(level, times, speed, levelId)
 	route[#corners + 1] = corners[#corners] + World.directionFor(#corners + 1) * speed * World.TAIL_SECONDS
 
 	local obstacles = World.obstacles(level, corners, rects, World.seed(times), route)
+	local diamonds = World.diamonds(corners, times, speed)
+	if marks and #marks.diamonds > 0 and #diamonds > 0 then
+		diamonds = World.mixDiamonds(diamonds, marks.diamonds, route, times, speed)
+	end
+	-- Coronas: en orden de tiempo (la practica reaparece en la ultima).
+	local checkpoints = {}
+	for _, c in ipairs(marks and marks.checkpoints or {}) do
+		if #checkpoints < World.MAX_CHECKPOINTS then
+			local t = World.routeTime(route, times, speed, c.x, c.z)
+			table.insert(checkpoints, { x = c.x, z = c.z, y = c.y, t = t })
+		end
+	end
+	table.sort(checkpoints, function(a, b) return a.t < b.t end)
 	return {
 		corners = corners,
 		route = route,
 		rects = rects,
 		obstacles = obstacles,
 		solids = solids,
-		diamonds = World.diamonds(corners, times, speed),
+		diamonds = diamonds,
+		checkpoints = checkpoints,
 		speed = speed,
 	}
 end

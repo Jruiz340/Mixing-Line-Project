@@ -195,11 +195,59 @@ function PathBuilder.buildDiamonds(parent, diamonds, theme, surface)
 		part.Material = Enum.Material.Neon
 		part.Color = theme.corner
 		part.Size = Vector3.new(size, size, size)
-		part.CFrame = CFrame.new(d.x, y, d.z) * PathBuilder.DIAMOND_TILT
+		-- Uno puesto a mano flota donde se puso (puede estar en alto).
+		part.CFrame = CFrame.new(d.x, d.y or y, d.z) * PathBuilder.DIAMOND_TILT
 		part.Parent = model
 		parts[i] = part
 	end
 
+	model.Parent = parent
+	return model, parts
+end
+
+--[[
+	Las coronas (checkpoints, E5): un aro dorado con cinco puntas, flotando
+	donde se puso el marcador. En modo practica se reaparece en la ultima
+	por la que se paso.
+]]
+PathBuilder.CROWN_COLOR = Color3.fromRGB(255, 205, 70)
+
+function PathBuilder.buildCrowns(parent, checkpoints, surface)
+	local model = Instance.new("Model")
+	model.Name = "Crowns"
+	local parts = {}
+	for i, c in ipairs(checkpoints) do
+		local crown = Instance.new("Model")
+		crown.Name = string.format("Crown%02d", i)
+		local y = c.y or PathBuilder.diamondHeight(surface)
+		local center = Vector3.new(c.x, y, c.z)
+		local band = Instance.new("Part")
+		band.Name = "Band"
+		band.Shape = Enum.PartType.Cylinder
+		band.Anchored = true
+		band.CanCollide = false
+		band.CastShadow = false
+		band.Material = Enum.Material.Neon
+		band.Color = PathBuilder.CROWN_COLOR
+		band.Size = Vector3.new(0.5, 2.2, 2.2)
+		band.CFrame = CFrame.new(center) * CFrame.Angles(0, 0, math.rad(90))
+		band.Parent = crown
+		for k = 0, 4 do
+			local angle = k * math.pi * 2 / 5
+			local spike = Instance.new("WedgePart")
+			spike.Name = "Spike"
+			spike.Anchored = true
+			spike.CanCollide = false
+			spike.CastShadow = false
+			spike.Material = Enum.Material.Neon
+			spike.Color = PathBuilder.CROWN_COLOR
+			spike.Size = Vector3.new(0.3, 0.8, 0.5)
+			spike.CFrame = CFrame.new(center) * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.6, -0.95)
+			spike.Parent = crown
+		end
+		crown.Parent = model
+		parts[i] = crown
+	end
 	model.Parent = parent
 	return model, parts
 end

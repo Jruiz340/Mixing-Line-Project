@@ -69,6 +69,8 @@ local ATTRIBUTES = {
 	Bloom = "number", Blur = "number", Saturation = "number", Contrast = "number", Brightness = "number",
 	-- E4: particulas y sonidos (marcadores).
 	Emit = "string", Rate = "number", Sfx = "string", Volume = "number",
+	-- E5: marcadores de juego.
+	Diamond = "boolean", Checkpoint = "boolean",
 }
 
 local ANIMS = {
