@@ -240,7 +240,7 @@ local function buildUI()
 	local topLeft = box(ui.top, 1, UDim2.new(0, 226, 1, 0), true, 5)
 	topLeft.Position = UDim2.new(0, robloxBar, 0, 0)
 	topLeft.Position = UDim2.new(0, 0, 0, 0)
-	local topRight = box(ui.top, 2, UDim2.new(0, 330, 1, 0), true, 5)
+	local topRight = box(ui.top, 2, UDim2.new(0, 392, 1, 0), true, 5)
 	topRight.AnchorPoint = Vector2.new(1, 0)
 	topRight.Position = UDim2.new(1, 0, 0, 0)
 	UI.button(topLeft, { text = "Deshacer", size = 12, order = 1, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = undo })
@@ -291,6 +291,13 @@ local function buildUI()
 		end
 	end)
 
+	-- Vista previa del texto en pantalla (marcadores Text), arriba al centro.
+	ui.textPreview = UI.panel(gui, { name = "TextPreview", size = UDim2.new(0, 0, 0, 44), position = UDim2.new(0.5, 0, 0, 70), anchor = Vector2.new(0.5, 0), radius = 22, visible = false })
+	ui.textPreview.AutomaticSize = Enum.AutomaticSize.X
+	UI.pad(ui.textPreview, 0, 20)
+	ui.textPreviewLabel = UI.text(ui.textPreview, { size = 18, font = UI.font.display, height = 44, width = UDim2.new(0, 0, 1, 0) })
+	ui.textPreviewLabel.AutomaticSize = Enum.AutomaticSize.X
+
 	ui.status = UI.text(gui, {
 		size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left",
 		position = UDim2.new(0, MARGIN + COL_W + 12, 0, MARGIN + TOP_H + 4), width = UDim2.new(0, 600, 0, 18),
@@ -321,9 +328,9 @@ local function buildUI()
 	]]
 	local function playTest(from)
 		if save(status) then
-			S.ctx.onPlay(S.id, S.data, from)
+			S.ctx.onPlay(S.id, S.data, from, S.testSpeed)
 		elseif S.id then
-			S.ctx.onPlay(S.id, collectData(), from)
+			S.ctx.onPlay(S.id, collectData(), from, S.testSpeed)
 		end
 	end
 	UI.button(topRight, { text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
@@ -333,7 +340,16 @@ local function buildUI()
 	UI.button(topRight, { text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
 		playTest(S.time)
 	end })
-	UI.button(topRight, { text = "Salir", size = 12, order = 4, width = UDim2.new(0, 60, 1, 0), radius = 9, role = "ghost", onClick = function()
+	-- Velocidad de la prueba: 1x, 0.75x, 0.5x (lento para practicar un
+	-- pasaje; no cuenta como corrida ni verifica el nivel).
+	S.testSpeed = S.testSpeed or 1
+	local speedButton
+	speedButton = UI.button(topRight, { text = string.format("%.2gx", S.testSpeed), size = 12, order = 4, width = UDim2.new(0, 52, 1, 0), radius = 9, onClick = function()
+		S.testSpeed = S.testSpeed == 1 and 0.75 or (S.testSpeed == 0.75 and 0.5 or 1)
+		speedButton.Text = string.format("%.2gx", S.testSpeed)
+		status(S.testSpeed == 1 and "Probar a velocidad normal." or string.format("Probar a %.2gx: más lento, no cuenta ni verifica.", S.testSpeed), "inkSoft")
+	end })
+	UI.button(topRight, { text = "Salir", size = 12, order = 5, width = UDim2.new(0, 60, 1, 0), radius = 9, role = "ghost", onClick = function()
 		if S.dirty then
 			if S.exitArmed then
 				S.ctx.onExit()
@@ -930,6 +946,21 @@ local function buildUI()
 	end)
 	ui.volumeRow, ui.volumeBox = numberRow(sfxCol, 3, "Volumen", "Volume")
 
+	-- Texto en pantalla: lo que dice y cuanto dura (desde el segundo At).
+	local textCol = column(pk, 9, 260, "Texto en pantalla")
+	ui.textLabel = textCol:FindFirstChildOfClass("TextLabel")
+	ui.textBox = UI.textBox(textCol, { name = "Text", width = UDim2.new(1, 0, 0, 48), size = 12, radius = 8, placeholder = "Lo que verá el jugador" })
+	ui.textBox.LayoutOrder = 1
+	ui.textBox.TextWrapped = true
+	ui.textBox.ClearTextOnFocus = false
+	ui.textBox.FocusLost:Connect(function()
+		local text = ui.textBox.Text:gsub("%s+", " "):sub(1, LevelData.MAX_TEXT)
+		if #text > 0 then
+			setAnimAttr("Text", text)
+		end
+	end)
+	ui.textDurationRow, ui.textDurationBox = numberRow(textCol, 2, "Dura (s)", "Duration")
+
 	-- Estilo: color y material (aplica a lo nuevo y, en Editar, a la seleccion).
 	local ps = page("style")
 	local colorCol = column(ps, 1, 300, "Color")
@@ -1498,6 +1529,23 @@ local function buildUI()
 			ui.timeSlider:Set((S.duration or 0) > 0 and S.time / S.duration or 0)
 		end
 		ui.playButton.Text = S.playing and "❚❚" or "▶"
+		-- El texto en pantalla que toca en este segundo, como lo vera el
+		-- jugador (marcadores Text de la escena).
+		local current, start = nil, -math.huge
+		if S.scene then
+			for _, part in ipairs(S.scene:GetDescendants()) do
+				local text = part:IsA("BasePart") and part:GetAttribute("Text")
+				if typeof(text) == "string" then
+					local at = tonumber(part:GetAttribute("At")) or 0
+					local d = tonumber(part:GetAttribute("Duration")) or 3
+					if at <= S.time and S.time < at + d and at > start then
+						current, start = text, at
+					end
+				end
+			end
+		end
+		ui.textPreview.Visible = current ~= nil
+		ui.textPreviewLabel.Text = current or ""
 	end
 
 	------------------------------------------------------------------
@@ -1511,8 +1559,9 @@ local function buildUI()
 			or (first:GetAttribute("SkyKey") == true and "sky")
 			or (first:GetAttribute("Emit") ~= nil and "emit")
 			or (first:GetAttribute("Sfx") ~= nil and "sfx")
+			or (first:GetAttribute("Text") ~= nil and "text")
 			or (first:GetAttribute("Target") ~= nil and "trigger")) or nil
-		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx"
+		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx" or kind == "text"
 		local anim = (first and not isKey) and first:GetAttribute("Anim") or nil
 		local animated = anim ~= nil
 		local continuous = anim == "spin" or anim == "pulse" or anim == "bob"
@@ -1570,7 +1619,10 @@ local function buildUI()
 		ui.sfxGrid.Visible = kind == "sfx"
 		ui.sfxIdRow.Visible = kind == "sfx"
 		ui.volumeRow.Visible = kind == "sfx"
-		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido) para ajustarlo aquí."
+		ui.textLabel.Visible = kind == "text"
+		ui.textBox.Visible = kind == "text"
+		ui.textDurationRow.Visible = kind == "text"
+		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido, texto) para ajustarlo aquí."
 
 		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
 		if first then
@@ -1600,6 +1652,8 @@ local function buildUI()
 			local sfx = first:GetAttribute("Sfx")
 			ui.sfxIdBox.Text = (typeof(sfx) == "string" and sfx:match("^%d+$")) and sfx or ""
 			ui.volumeBox.Text = tostring(first:GetAttribute("Volume") or 0.8)
+			ui.textBox.Text = tostring(first:GetAttribute("Text") or "")
+			ui.textDurationBox.Text = tostring(first:GetAttribute("Duration") or 3)
 			ui.shakeBox.Text = tostring(first:GetAttribute("Shake") or 0)
 			for key, input in pairs(ui.postBoxes) do
 				local v = first:GetAttribute(key)
@@ -1648,6 +1702,10 @@ local function buildUI()
 			local d = tonumber(first:GetAttribute("Duration"))
 			startAt, endAt = at, d and at + d or nil
 			ui.keyInfo.Text = d and string.format("Partículas · de %.2f a %.2f s", at, at + d) or string.format("Partículas · desde %.2f s hasta el final", at)
+		elseif kind == "text" then
+			local d = tonumber(first:GetAttribute("Duration")) or 3
+			startAt, endAt = at, at + d
+			ui.keyInfo.Text = string.format("Texto · de %.2f a %.2f s", at, at + d)
 		elseif kind == "sfx" then
 			startAt = at
 			ui.keyInfo.Text = string.format("Sonido · suena en %.2f s (al reproducir)", at)

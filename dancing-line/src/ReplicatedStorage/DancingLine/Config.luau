@@ -11,7 +11,7 @@ return {
 	-- Que nivel abre el EDITOR de niveles (editorMode = true). Debe coincidir
 	-- con un archivo de la carpeta Levels. En el juego normal el nivel se
 	-- elige desde el menu, esto no lo afecta.
-	currentLevel = "Level02",
+	currentLevel = "Tutorial",
 
 	-- Cuando esta en true, en vez del juego arranca el EDITOR DE NIVELES.
 	-- Sirve para marcar los giros escuchando la cancion.
@@ -215,6 +215,21 @@ return {
 			trail = Color3.fromRGB(255, 150, 70),
 			corner = Color3.fromRGB(255, 196, 92),
 			props = "cueva",
+		},
+
+		-- La sala de practica del tutorial: un suelo claro de baldosas,
+		-- cielo lila palido y cubos de colores, como una pizarra limpia.
+		-- La linea en rojo coral, la de siempre.
+		tutorial = {
+			ground = Color3.fromRGB(222, 228, 246),
+			fog = Color3.fromRGB(234, 236, 252),
+			ambient = Color3.fromRGB(196, 196, 210),
+			path = Color3.fromRGB(252, 252, 255),
+			pathAlt = Color3.fromRGB(226, 230, 246),
+			edge = Color3.fromRGB(148, 156, 214),
+			trail = Color3.fromRGB(240, 82, 66),
+			corner = Color3.fromRGB(255, 200, 70),
+			props = "tutorial",
 		},
 
 		desierto = {

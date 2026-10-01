@@ -177,6 +177,37 @@ function builders.desierto(model, at, rng, theme)
 		theme.corner, rng:NextNumber(0, 90))
 end
 
+-- Tutorial: cubos de colores apilados y pizarras con flechas, como una
+-- sala de practica.
+local TUTORIAL_COLORS = {
+	Color3.fromRGB(255, 154, 176), Color3.fromRGB(159, 216, 255), Color3.fromRGB(199, 166, 255),
+	Color3.fromRGB(255, 212, 122), Color3.fromRGB(124, 207, 188),
+}
+function builders.tutorial(model, at, rng, _theme)
+	local color = TUTORIAL_COLORS[rng:NextInteger(1, #TUTORIAL_COLORS)]
+	if rng:NextNumber() < 0.3 then
+		-- Una pizarra: tablero blanco con una flecha de color.
+		local yaw = rng:NextNumber(0, 360)
+		local base = CFrame.new(at) * CFrame.Angles(0, math.rad(yaw), 0)
+		local board = block(model, at, Vector3.new(6, 4, 0.4), Color3.fromRGB(250, 250, 255))
+		board.CFrame = base * CFrame.new(0, 4.2, 0)
+		local stick = block(model, at, Vector3.new(0.5, 2.4, 0.5), Color3.fromRGB(148, 156, 214))
+		stick.CFrame = base * CFrame.new(0, 1.2, 0)
+		local shaft = block(model, at, Vector3.new(2.6, 0.7, 0.2), color)
+		shaft.CFrame = base * CFrame.new(-0.5, 4.2, -0.25)
+		local tip = block(model, at, Vector3.new(1.3, 1.3, 0.2), color)
+		tip.CFrame = base * CFrame.new(0.9, 4.2, -0.25) * CFrame.Angles(0, 0, math.rad(45))
+		return
+	end
+	local size = rng:NextNumber(2.5, 4.5)
+	block(model, at + Vector3.new(0, size / 2, 0), Vector3.new(size, size, size), color, rng:NextNumber(0, 90))
+	if rng:NextNumber() < 0.5 then
+		local s2 = size * 0.6
+		block(model, at + Vector3.new(0, size + s2 / 2, 0), Vector3.new(s2, s2, s2),
+			TUTORIAL_COLORS[rng:NextInteger(1, #TUTORIAL_COLORS)], rng:NextNumber(0, 90))
+	end
+end
+
 -- Tema por defecto: cristales neon sobre suelo oscuro.
 function builders.cristales(model, at, rng, theme)
 	local height = rng:NextNumber(4, 12)

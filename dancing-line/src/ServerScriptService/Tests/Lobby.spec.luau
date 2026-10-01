@@ -66,6 +66,8 @@ return function(t)
 		for _, world in ipairs(Lobby.WORLDS) do
 			levels += math.min(Lobby.levelCount(world.id), Lobby.SLOTS)
 		end
+		-- Y el tutorial, en el centro de la plaza.
+		levels += math.min(Lobby.levelCount("tutorial"), 1)
 		t.eq(kinds.level or 0, levels)
 		for _, kind in ipairs({ "shop", "music", "daily", "community", "chest" }) do
 			t.eq(kinds[kind], 1, kind)

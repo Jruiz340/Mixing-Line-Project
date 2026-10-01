@@ -56,6 +56,8 @@
 
 	  Juego (E5), en partes marcador (invisibles al jugar):
 	    Diamond    = true  un diamante puesto a mano (ver World.of)
+	    Text       = "..." un texto en pantalla desde At durante Duration
+	                       (3 s si no dice): para ensenar o contar algo
 	    Crown      = true  una corona (hasta 3): se recoge y es checkpoint
 	    Checkpoint = true  una caja con corazon: al morir se puede seguir
 	                       desde la ultima que se paso (ver World.of)
@@ -382,6 +384,48 @@ function Stage.trackPose(items, t, head, baseColor)
 	return keyOffset + offset, angles(keyTurn) * rotation, keyScale * scale, alpha, tint
 end
 
+--[[
+	Los textos en pantalla de un nivel, en orden: los del archivo del nivel
+	(level.hints = { { t, text, dur? } }) y los marcadores Text de su
+	escenario. Cada uno { t, text, dur }.
+]]
+Stage.TEXT_SECONDS = 3
+
+function Stage.texts(level, levelId)
+	local list = {}
+	for _, h in ipairs(level.hints or {}) do
+		if typeof(h) == "table" and typeof(h.t) == "number" and typeof(h.text) == "string" then
+			table.insert(list, { t = h.t, text = h.text, dur = h.dur or Stage.TEXT_SECONDS })
+		end
+	end
+	local model = Stage.find(level, levelId)
+	if model then
+		for _, part in ipairs(model:GetDescendants()) do
+			local text = part:IsA("BasePart") and part:GetAttribute("Text")
+			if typeof(text) == "string" and text ~= "" then
+				table.insert(list, {
+					t = tonumber(part:GetAttribute("At")) or 0,
+					text = text,
+					dur = tonumber(part:GetAttribute("Duration")) or Stage.TEXT_SECONDS,
+				})
+			end
+		end
+	end
+	table.sort(list, function(a, b) return a.t < b.t end)
+	return list
+end
+
+-- El texto que toca en el segundo t (el ultimo que empezo y sigue), o nil.
+function Stage.textAt(list, t)
+	local current = nil
+	for _, h in ipairs(list) do
+		if h.t <= t and t < h.t + h.dur then
+			current = h
+		end
+	end
+	return current
+end
+
 function Stage.judge(level, levelId)
 	local model = Stage.find(level, levelId)
 	local floors, solids = {}, {}
@@ -604,7 +648,7 @@ function Stage.build(parent, level, levelId)
 			if part:GetAttribute("CameraKey") == true or part:GetAttribute("SkyKey") == true or part:GetAttribute("Target") ~= nil
 				or part:GetAttribute("Emit") ~= nil or part:GetAttribute("Sfx") ~= nil
 				or part:GetAttribute("Diamond") == true or part:GetAttribute("Checkpoint") == true
-				or part:GetAttribute("Crown") == true then
+				or part:GetAttribute("Crown") == true or part:GetAttribute("Text") ~= nil then
 				part.Transparency = 1
 				part.CanCollide = false
 			end

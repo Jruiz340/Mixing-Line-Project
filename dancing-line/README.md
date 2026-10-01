@@ -66,8 +66,7 @@ src/
     EditorAccess.luau  Quien usa el editor, quien marca oficial y los topes de un jugador.
     Groups.luau        Los grupos de una pieza (hasta 10): formato y consultas.
     Levels/            Un archivo de datos por nivel (turns o sections + audioId + bpm).
-      Level01.luau
-      Level02.luau
+      Tutorial.luau               El unico nivel del juego por ahora (los demas, con el editor).
   ReplicatedFirst/
     Loading.client.luau       Pantalla de carga propia. Autonoma: corre antes que todo.
   ServerScriptService/
@@ -750,11 +749,38 @@ chispas al girar y al morir, con sus colores. La tarjeta de resultados
 dice "+N notas" y la plaza muestra cuántas tienes. Con pruebas
 (`Skins.spec`).
 
+**Hecho: un solo nivel, el Tutorial** (01/10/2026, decisión del dueño:
+los demás niveles los hace él con el editor). `Level01` y `Level02` salen
+del juego (guardados en `assets/old-levels/` por si acaso; su escenario
+sigue en `assets/scenes/`). `Levels/Tutorial.luau`: tema nuevo
+**tutorial** (sala de práctica: suelo claro, cielo lila, cubos de colores
+y pizarras con flechas; `Scenery` builder `tutorial`), pasillo, 100 bpm.
+Enseña en orden: tocar para girar (cada 4 beats), las flechas del suelo,
+diamantes, coronas (`crownTimes`), la caja con corazón (`checkpointTimes`),
+más rápido con la música (cada 2 beats), cuatro seguidos y el final. Con
+**textos en pantalla** en el momento justo (`hints`), que nunca se pisan.
+En la plaza, el tutorial está en el centro del tocadiscos con el letrero
+**"Empieza aquí"**, delante de donde aparece todo el que entra. Los
+niveles de archivo ahora pueden dar coronas y cajas por segundo
+(`World.of`: `crownTimes`, `checkpointTimes`). Con pruebas (`World.spec`).
+
+**Hecho: mejoras del editor** (01/10/2026):
+- Marcador **Texto** (Marcadores): un texto en pantalla desde el segundo
+  del cursor durante `Duration` (3 s). Se escribe en Cámara y cielo →
+  "Texto en pantalla"; mientras se mueve la línea de tiempo se ve arriba
+  como lo verá el jugador. En el juego sale en la misma pastilla que los
+  textos del tutorial (`Stage.texts`, `Stage.textAt`). Hasta 90
+  caracteres (`LevelData.MAX_TEXT`). Los textos de jugadores pasan por el
+  **filtro de Roblox** al guardar (obligatorio; los del dueño no).
+- **Probar lento**: junto a "Probar aquí", un botón 1x / 0.75x / 0.5x. La
+  canción suena más despacio y el reloj del juego la sigue; sirve para
+  practicar un pasaje. No cuenta como corrida ni verifica el nivel.
+
 ## Estado actual
 
 Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,
 cámara isométrica, lectura de precisión en milisegundos por cada giro, editor
-de niveles, dos niveles jugables (`Level01`, `Level02`), sensación de juego
+de niveles, un nivel jugable (el **Tutorial**; `Level01` y `Level02` se apartaron a `assets/old-levels/`), sensación de juego
 (cuenta atrás, partículas al girar, caída al vacío), menú de seleccion
 de nivel, progreso guardado con validación en servidor (`ProgressService`),
 fantasma de la mejor corrida de cada nivel, niveles de la comunidad que se

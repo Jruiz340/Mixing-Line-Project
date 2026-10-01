@@ -819,7 +819,41 @@ local function plaza(model)
 	end
 	local label = disc(group, "Label", center + Vector3.new(0, 0.54, 0), 16, 0.04, rgb(240, 82, 66), nil, false)
 	label.CastShadow = false
-	disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
+	--[[
+		"Empieza aqui": el tutorial, en el centro del disco, delante de
+		donde aparece todo el que entra. Pedestal con su maqueta y el
+		circulo para jugarlo, como en las salas de mundo. Sin tutorial,
+		el eje del disco.
+	]]
+	local tutorial = Lobby.levelsOf("tutorial")[1]
+	if tutorial then
+		group:SetAttribute("World", "tutorial")
+		local base = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
+		local body = Scenery.block(group, center, Vector3.new(7, 2.8, 7), rgb(240, 82, 66))
+		body.CFrame = base + Vector3.new(0, 0.5 + 1.4, 0)
+		body.CanCollide = true
+		local top = Scenery.block(group, center, Vector3.new(6, 0.5, 6), white)
+		top.Name = "PedestalTop"
+		top.CFrame = base + Vector3.new(0, 0.5 + 3.05, 0)
+		top.CanCollide = true
+		top:SetAttribute("LevelId", tutorial)
+		top:SetAttribute("Slot", 1)
+		local pts = { Vector3.new(-2.2, 0, 1.4), Vector3.new(-0.6, 0, 1.4), Vector3.new(-0.6, 0, -0.2), Vector3.new(1, 0, -0.2), Vector3.new(1, 0, -1.8) }
+		for k = 1, #pts - 1 do
+			local a = (base * CFrame.new(pts[k])).Position + Vector3.new(0, 3.95, 0)
+			local b = (base * CFrame.new(pts[k + 1])).Position + Vector3.new(0, 3.95, 0)
+			local dir = (b - a).Unit
+			bar(group, "Road", (a + b) / 2, dir, (b - a).Magnitude + 1.3, 1.3, 0.25, rgb(226, 230, 246)).CastShadow = false
+			bar(group, "Line", (a + b) / 2 + Vector3.new(0, 0.2, 0), dir, (b - a).Magnitude + 0.5, 0.5, 0.2, rgb(240, 82, 66)).CastShadow = false
+		end
+		local padAt = center + Vector3.new(0, 0.5, 1.6 * U)
+		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, white, Enum.Material.SmoothPlastic, false)
+		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(255, 200, 70), Enum.Material.Neon, false)
+		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = "tutorial", LevelId = tutorial })
+		sign(anchor(group, "TutorialSign", center + Vector3.new(0, 4, 0)), "Empieza aquí", "tutorial", Vector3.new(0, 11, 0))
+	else
+		disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
+	end
 	-- Dos franjas de brillo sobre la etiqueta: son las que giran (cliente).
 	for k = 0, 1 do
 		local shine = Scenery.block(group, center + Vector3.new(0, 0.58, 0), Vector3.new(14, 0.02, 1.2), rgb(255, 150, 140))

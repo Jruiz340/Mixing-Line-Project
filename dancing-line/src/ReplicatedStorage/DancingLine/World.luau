@@ -399,6 +399,19 @@ function World.of(level, times, speed, levelId)
 	end
 	local crowns = timed(marks and marks.crowns, World.CROWNS)
 	local hearts = timed(marks and marks.checkpoints, World.MAX_CHECKPOINTS)
+	-- Un nivel de archivo (sin escenario) puede dar coronas y cajas por
+	-- segundo: van sobre la linea ideal en ese instante.
+	local function byTime(list, into, max)
+		for _, t in ipairs(list or {}) do
+			if typeof(t) == "number" and #into < max then
+				local pos, at = pointAt(corners, times, speed, t, 0.3)
+				table.insert(into, { x = pos.X, z = pos.Z, t = at })
+			end
+		end
+		table.sort(into, function(a, b) return a.t < b.t end)
+	end
+	byTime(level.crownTimes, crowns, World.CROWNS)
+	byTime(level.checkpointTimes, hearts, World.MAX_CHECKPOINTS)
 	local checkpoints = World.checkpointsOf(hearts, crowns, corners, times, speed)
 	return {
 		corners = corners,

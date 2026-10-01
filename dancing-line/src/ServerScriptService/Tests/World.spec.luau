@@ -5,6 +5,7 @@ local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Config = require(Modules:WaitForChild("Config"))
 local Chart = require(Modules:WaitForChild("Chart"))
 local World = require(Modules:WaitForChild("World"))
+local Stage = require(Modules:WaitForChild("Stage"))
 
 -- Niveles de prueba: el id no existe, asi que no tienen escenario.
 local CORRIDOR = { bpm = 120, studsPerBeat = 7, turns = { 1, 2, 3.5, 4.5, 6 } }
@@ -231,6 +232,34 @@ return function(t)
 		t.ok(after > 0 and after < World.DIAMONDS)
 		t.eq(World.collected(world, times, finish, from), after)
 		t.eq(World.collected(world, times, finish), World.DIAMONDS)
+	end)
+
+	t.test("el tutorial: tres coronas y dos cajas por segundo, todas sobre la ruta", function()
+		local level = Chart.getLevel("Tutorial")
+		local times = Chart.build(level)
+		local world = World.of(level, times, Chart.speed(level), "Tutorial")
+		t.eq(#world.crowns, 3)
+		local hearts = 0
+		for _, c in ipairs(world.checkpoints) do
+			if c.kind == "heart" then
+				hearts += 1
+			end
+		end
+		t.eq(hearts, 2, "con cajas propias no hay automaticas")
+		local finish = times[#times] + World.TAIL_SECONDS * 0.9
+		t.eq(World.collected(world, times, finish, nil, world.crowns), 3, "siguiendo la ruta se recogen las tres")
+	end)
+
+	t.test("textos del tutorial: en orden y sin pisarse", function()
+		local level = Chart.getLevel("Tutorial")
+		local list = Stage.texts(level, "Tutorial")
+		t.ok(#list >= 10)
+		for i = 2, #list do
+			t.ok(list[i].t >= list[i - 1].t + list[i - 1].dur - 1e-6,
+				string.format("el texto %d empieza antes de que acabe el %d", i, i - 1))
+		end
+		t.eq(Stage.textAt(list, list[2].t + 0.05), list[2])
+		t.eq(Stage.textAt(list, -1), nil)
 	end)
 
 	t.test("seed: sale de los datos, no del reloj", function()

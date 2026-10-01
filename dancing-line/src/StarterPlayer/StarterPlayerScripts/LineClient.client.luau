@@ -123,6 +123,30 @@ hud.diamondLabel = UI.text(hud.frame, {
 	position = UDim2.new(0, 206, 0, 78), height = 20, width = UDim2.new(0, 60, 0, 20),
 })
 
+-- Textos en pantalla (tutorial y marcadores Text del editor): una
+-- pastilla arriba al centro que entra con un rebote.
+hud.hint = UI.panel(gui, {
+	name = "Hint", size = UDim2.new(0, 0, 0, 52), position = UDim2.new(0.5, 0, 0, 96),
+	anchor = Vector2.new(0.5, 0), radius = 26, visible = false, transparency = 0.04,
+})
+hud.hint.AutomaticSize = Enum.AutomaticSize.X
+UI.pad(hud.hint, 0, 26)
+hud.hintLabel = UI.text(hud.hint, { size = 22, font = UI.font.display, height = 52, width = UDim2.new(0, 0, 1, 0) })
+hud.hintLabel.AutomaticSize = Enum.AutomaticSize.X
+hud.texts = {}
+hud.hintShown = nil
+function hud.showHint(t)
+	local current = Stage.textAt(hud.texts, t)
+	if current ~= hud.hintShown then
+		hud.hintShown = current
+		hud.hint.Visible = current ~= nil
+		if current then
+			hud.hintLabel.Text = current.text
+			UI.pop(hud.hint, 1.12)
+		end
+	end
+end
+
 -- Coronas recogidas (World.CROWNS), debajo de los diamantes.
 hud.crownLabel = UI.text(hud.frame, {
 	size = 14, font = UI.font.bold, tone = "inkSoft", align = "Left",
@@ -1249,7 +1273,9 @@ local function musicTime()
 	if not clockStarted then
 		return 0
 	end
-	return baseMusic + (os.clock() - baseClock)
+	-- Probar lento (editor): la cancion suena mas despacio y el reloj de
+	-- la cancion avanza igual de despacio.
+	return baseMusic + (os.clock() - baseClock) * (results.speed or 1)
 end
 
 ----------------------------------------------------------------------
@@ -1257,6 +1283,8 @@ end
 ----------------------------------------------------------------------
 
 local function clearScene()
+	hud.texts = {}
+	hud.showHint(-1)
 	if pathModel then pathModel:Destroy() end
 	if trailFolder then trailFolder:Destroy() end
 	if headPart then headPart:Destroy() end
@@ -1692,13 +1720,15 @@ local function runAccuracy()
 end
 
 local function showResults(finished, fraction, diamonds, reason)
+	hud.showHint(-1)
 	resultToken += 1
 	local token = resultToken
 
 	-- La marca anterior, para decir si esta corrida la supero.
 	-- Probar desde un punto del editor no es una marca (el servidor
 	-- tampoco la guarda); continuar desde un checkpoint si.
-	local counts = not previewStart or results.resumeFrom ~= nil
+	-- Probar lento tampoco cuenta.
+	local counts = (not previewStart or results.resumeFrom ~= nil) and not results.speed
 	local crowns = results.crowns or 0
 	local entry = progressOf(currentLevelId)
 	local improved = counts and (fraction > entry.best or diamonds > entry.diamonds or crowns > entry.crowns)
@@ -1849,6 +1879,7 @@ end
 local function die(reason, crashed)
 	if state ~= "playing" then return end
 	state = "dying"
+	hud.showHint(-1)
 	local elapsed = musicTime()
 	clockStarted = false
 	fadeOutMusic()
@@ -1859,7 +1890,7 @@ local function die(reason, crashed)
 	results.crowns = gems.crownCount or 0
 	-- Una vista previa desde el segundo X no es una corrida: no se reporta.
 	-- Continuar desde un checkpoint si (con su segundo, ver ProgressService).
-	if not previewStart or results.resumeFrom then
+	if (not previewStart or results.resumeFrom) and not results.speed then
 		reportRun:FireServer(currentLevelId, elapsed, runTurns, false, results.resumeFrom)
 	end
 
@@ -1895,7 +1926,7 @@ local function win(elapsed)
 	-- Los giros reales van con el reporte: son la prueba de la corrida y,
 	-- si es la mejor, el fantasma que vera el proximo jugador. Una vista
 	-- previa desde el segundo X no cuenta.
-	if not previewStart or results.resumeFrom then
+	if (not previewStart or results.resumeFrom) and not results.speed then
 		reportRun:FireServer(currentLevelId, elapsed, runTurns, true, results.resumeFrom)
 	end
 
@@ -1907,7 +1938,7 @@ local function win(elapsed)
 		if state ~= "won" or token ~= resultToken then return end
 		-- Completar desde el inicio un nivel que se prueba desde el editor lo
 		-- verifica en el servidor (ver EditorStore): ya puede ser oficial.
-		local verified = results.editorReturn ~= nil and not previewStart and not results.resumeFrom
+		local verified = results.editorReturn ~= nil and not previewStart and not results.resumeFrom and not results.speed
 		showResults(true, 1, diamonds, verified and "verificado" or nil)
 	end)
 end
@@ -1934,6 +1965,8 @@ local function buildScene()
 	world = World.of(level, times, speed, currentLevelId)
 	sceneryModel = Scenery.build(workspace, level, world, theme, times)
 	stageData = Stage.build(workspace, level, currentLevelId)
+	hud.texts = Stage.texts(level, currentLevelId)
+	hud.showHint(-1)
 	refreshGuide()
 	buildDiamonds()
 
@@ -2002,6 +2035,7 @@ local function beginPlaying()
 
 	sound.Volume = sfx.musicVolume()
 	sound.TimePosition = previewStart or 0
+	sound.PlaybackSpeed = results.speed or 1
 	sound:Play()
 
 	-- El reloj arranca cuando el audio realmente empieza a sonar,
@@ -2111,6 +2145,7 @@ local function showMenu()
 	-- juegue desde el menu arranca desde el principio.
 	previewStart = nil
 	results.resumeFrom = nil
+	results.speed = nil
 	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
@@ -2317,6 +2352,7 @@ function lobbyUI.previewSong(levelId)
 	sound.SoundId = lvl.audioId
 	sound.Volume = sfx.musicVolume()
 	-- Un trozo del medio, que es donde la cancion ya arranco.
+	sound.PlaybackSpeed = 1
 	sound.TimePosition = 12
 	sound:Play()
 	local row = lobbyUI.musicRows[levelId]
@@ -2900,7 +2936,7 @@ local function openLevelEditor(id, data, view)
 			showMenu()
 			home.showTab("editor")
 		end,
-		onPlay = function(savedId, savedData, startAt)
+		onPlay = function(savedId, savedData, startAt, speed)
 			-- Se recuerda de donde se vino, para que la tarjeta de resultados
 			-- ofrezca volver al editor en el mismo sitio.
 			results.editorReturn = { id = savedId, data = savedData, view = Editor.view() }
@@ -2919,7 +2955,12 @@ local function openLevelEditor(id, data, view)
 				end
 			end
 			state = "menu"
+			-- Probar lento: 0.75 o 0.5 (no cuenta ni verifica).
+			results.speed = (typeof(speed) == "number" and speed < 1) and math.max(speed, 0.25) or nil
 			loadLevel(savedId)
+			if results.speed then
+				hud.levelName.Text = string.format("%s   ·   %.2gx", level.name, results.speed)
+			end
 		end,
 	}
 	--[[
@@ -3102,6 +3143,7 @@ local function step()
 			-- Se gana por llegar viva al final de la cancion, por la ruta que
 			-- sea. Se muere por lo que le pasa a la linea, no por el reloj.
 			collectDiamonds(pos.X, pos.Z, t)
+			hud.showHint(t)
 
 			if t >= times[#times] + World.TAIL_SECONDS * 0.9 then
 				win(t)

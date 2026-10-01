@@ -137,6 +137,9 @@ local CATEGORIES = {
 		-- E4: el volumen de la pieza es de donde salen las particulas.
 		{ id = "emitter", label = "Partículas", shape = "Block", size = Vector3.new(6, 2, 6), key = "Emit", material = "Neon" },
 		{ id = "sfx", label = "Sonido", shape = "Ball", size = Vector3.new(2, 2, 2), key = "Sfx", material = "Neon" },
+		-- Un texto en pantalla desde el segundo del cursor (para ensenar,
+		-- contar algo o avisar de lo que viene).
+		{ id = "text", label = "Texto", shape = "Block", size = Vector3.new(4, 1, 2), key = "Text", material = "Neon" },
 		-- E5: donde va un diamante (reemplaza al automatico mas cercano), una
 		-- corona (hasta 3; se recoge y es checkpoint) y una caja checkpoint
 		-- (con corazon). Su tiempo sale de la ruta, no del cursor. Sin cajas,

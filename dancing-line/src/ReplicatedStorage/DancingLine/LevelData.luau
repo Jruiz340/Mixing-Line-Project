@@ -69,6 +69,7 @@ local ATTRIBUTES = {
 	Bloom = "number", Blur = "number", Saturation = "number", Contrast = "number", Brightness = "number",
 	-- E4: particulas y sonidos (marcadores).
 	Emit = "string", Rate = "number", Sfx = "string", Volume = "number",
+	Text = "string",
 	-- E5: marcadores de juego.
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
 }
@@ -187,6 +188,9 @@ local function cleanColor(v)
 	return { math.clamp(math.floor(r), 0, 255), math.clamp(math.floor(g), 0, 255), math.clamp(math.floor(b), 0, 255) }
 end
 
+-- Lo mas largo que puede ser un texto en pantalla (marcador Text).
+LevelData.MAX_TEXT = 90
+
 local function cleanAttributes(a)
 	if typeof(a) ~= "table" then
 		return nil
@@ -202,7 +206,7 @@ local function cleanAttributes(a)
 			elseif kind == "boolean" then
 				ok = v == true or nil
 			elseif kind == "string" then
-				if typeof(v) == "string" and #v <= 24 then
+				if typeof(v) == "string" and #v <= (key == "Text" and LevelData.MAX_TEXT or 24) then
 					if key == "Anim" then
 						ok = ANIMS[v] and v or nil
 					elseif key == "Easing" then

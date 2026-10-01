@@ -125,6 +125,10 @@ local function placePiece(at)
 				part.Color = theme.trail or Config.colors.trail
 				part:SetAttribute("Emit", "sparks")
 				part:SetAttribute("Duration", 2)
+			elseif piece.key == "Text" then
+				part.Color = theme.corner or Config.colors.corner
+				part:SetAttribute("Text", "Escribe aquí tu texto")
+				part:SetAttribute("Duration", 3)
 			elseif piece.key == "Sfx" then
 				part.Color = theme.corner or Config.colors.corner
 				part:SetAttribute("Sfx", "collect")

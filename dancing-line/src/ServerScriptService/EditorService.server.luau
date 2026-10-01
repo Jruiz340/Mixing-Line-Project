@@ -33,6 +33,7 @@ local Players = game:GetService("Players")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local HttpService = game:GetService("HttpService")
+local TextService = game:GetService("TextService")
 
 local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Config = require(Modules:WaitForChild("Config"))
@@ -57,6 +58,30 @@ local editorRestore = Remotes:WaitForChild("EditorRestore")
 local levelStore = EditorStore.store
 local indexStore = DataStoreService:GetDataStore("DancingLine_EditorIndex_v1")
 local officialStore = DataStoreService:GetDataStore("DancingLine_Official_v1")
+
+--[[
+	Los textos en pantalla (marcadores Text) que escribe un jugador los
+	veran otros: Roblox exige pasarlos por su filtro. Los del dueno son
+	contenido del juego y no se tocan. Si el filtro falla, el texto se
+	quita (mejor sin texto que sin filtrar).
+]]
+local function filterTexts(data, userId)
+	local function clean(a)
+		if typeof(a) ~= "table" or typeof(a.Text) ~= "string" then
+			return
+		end
+		local ok, result = pcall(function()
+			return TextService:FilterStringAsync(a.Text, userId, Enum.TextFilterContext.PublicChat):GetNonChatStringForBroadcastAsync()
+		end)
+		a.Text = ok and typeof(result) == "string" and result or nil
+	end
+	for _, obj in ipairs(data.objects or {}) do
+		clean(obj.a)
+		for _, part in ipairs(obj.parts or {}) do
+			clean(part.a)
+		end
+	end
+end
 
 local function isEditor(player)
 	return EditorAccess.canEdit(player.UserId)
@@ -247,6 +272,9 @@ editorSave.OnServerInvoke = function(player, id, raw)
 	local data, why = LevelData.sanitize(raw)
 	if not data then
 		return { ok = false, error = why }
+	end
+	if not EditorAccess.canMarkOfficial(player.UserId) then
+		filterTexts(data, player.UserId)
 	end
 	data.meta.author = { userId = player.UserId, name = player.DisplayName }
 	data.meta.updated = os.time()
