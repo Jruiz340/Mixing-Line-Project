@@ -63,6 +63,7 @@ src/
     Track.luau         Donde esta la linea, siguiendo la ruta, en el segundo t (editor y plugin).
     GameCamera.luau    La camara del juego: base, claves y encuadre (juego, editor y plugin).
     LevelData.luau     Niveles del EDITOR como datos: formato, validacion, Studio<->datos, datos->Model.
+    EditorAccess.luau  Quien usa el editor, quien marca oficial y los topes de un jugador.
     Levels/            Un archivo de datos por nivel (turns o sections + audioId + bpm).
       Level01.luau
       Level02.luau
@@ -419,8 +420,17 @@ cierra con su commit y una nota aquí.
   escenario cada frame; medir con el microprofiler.
 - Atajos visibles (cada botón dice su tecla) y una ayuda dentro del
   editor (primeros pasos para quien lo abre por primera vez).
-- Límites para jugadores: objetos, partes, tamaño, ritmo de guardado, y
-  qué piezas del catálogo pueden usar.
+- ✓ (01/10/2026) Límites para jugadores: `EditorAccess.luau` decide
+  quién edita (`Config.editors` siempre; todos si `Config.editorOpen`),
+  quién marca oficial (solo `Config.editors`) y los topes de un jugador
+  (`Config.playerEditorLimits`: 20 niveles, 1500 piezas, 3000 partes, 8 s
+  entre guardados). El servidor (`EditorService`) lo comprueba en cada
+  remoto; el cliente esconde la pestaña y el botón de oficial, y el editor
+  muestra "Piezas: N / tope". Si un jugador no puede guardar por la
+  espera, "Probar" prueba igual con lo que hay y el editor recuerda al
+  volver que quedan cambios sin guardar. Con pruebas
+  (`EditorAccess.spec`). **Abrir el editor a todos = `editorOpen = true`.**
+  Falta: qué piezas del catálogo puede usar un jugador (hoy todas).
 
 #### E1 — Ritmo primero
 El nivel nace de la canción: primero los golpes, después la geometría.

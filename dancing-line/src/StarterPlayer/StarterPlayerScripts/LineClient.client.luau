@@ -51,7 +51,9 @@ local editorRemotes = {
 	history = Remotes:WaitForChild("EditorHistory"),
 	restore = Remotes:WaitForChild("EditorRestore"),
 }
-local isEditor = Config.editors[Players.LocalPlayer.UserId] == true
+-- Quien ve la pestana del editor (ver EditorAccess: los duenos, y todos si
+-- Config.editorOpen). El servidor lo vuelve a comprobar en cada remoto.
+local isEditor = require(Modules:WaitForChild("EditorAccess")).canEdit(Players.LocalPlayer.UserId)
 
 local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
@@ -3059,6 +3061,8 @@ task.spawn(function()
 		home.editorHome = EditorHome.build(home.editorTab, {
 			UI = UI, Config = Config, Chart = Chart, LevelData = LevelData,
 			remotes = editorRemotes,
+			-- Lo oficial es solo de los duenos (el servidor tambien lo mira).
+			canMarkOfficial = require(Modules:WaitForChild("EditorAccess")).canMarkOfficial(Players.LocalPlayer.UserId),
 			template = function()
 				local id = shown()[selectedIndex]
 				return id and Chart.getLevel(id) or nil

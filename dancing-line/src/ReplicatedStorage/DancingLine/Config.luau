@@ -123,6 +123,21 @@ return {
 		[996849004] = true,
 	},
 
+	-- Abrir el editor completo a TODOS los jugadores (niveles de la
+	-- comunidad). En false, solo las cuentas de `editors`. Lo oficial sigue
+	-- siendo solo de `editors` aunque esto este en true (ver EditorAccess).
+	editorOpen = false,
+
+	-- Topes de un jugador que no esta en `editors` (cuando editorOpen):
+	-- cuantos niveles guarda, cuantas piezas y partes por nivel, y cuantos
+	-- segundos entre guardado y guardado (cada guardado gasta DataStore).
+	playerEditorLimits = {
+		levels = 20,
+		objects = 1500,
+		parts = 3000,
+		saveCooldown = 8,
+	},
+
 	-- Fantasma: la mejor corrida guardada de este nivel, corriendo al lado.
 	-- No se transmiten posiciones por la red: una corrida entera son sus
 	-- instantes de giro, y la posicion sale de la misma formula que la del

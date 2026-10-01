@@ -147,7 +147,8 @@ function Editor.start(ctx)
 		undo = {},
 		redo = {},
 		clipboard = view.clipboard,
-		dirty = false,
+		-- Al volver de probar sin poder guardar, siguen habiendo cambios.
+		dirty = view.dirty == true,
 		showScenery = view.showScenery ~= false,
 		cam = view.cam and deepCopy(view.cam) or { target = Vector3.new(20, 0, 20), yaw = math.rad(225), pitch = math.rad(40), distance = 70 },
 		connections = {},
@@ -249,6 +250,7 @@ function Editor.view()
 		clipboard = S.clipboard,
 		time = S.time,
 		gizmo = S.gizmo or false,
+		dirty = S.dirty == true,
 	}
 end
 

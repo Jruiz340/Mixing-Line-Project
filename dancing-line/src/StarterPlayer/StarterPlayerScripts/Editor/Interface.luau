@@ -8,6 +8,7 @@
 local Players = game:GetService("Players")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local LevelData = require(Modules:WaitForChild("LevelData"))
+local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
 local UI = require(script.Parent.Parent:WaitForChild("UI"))
@@ -56,6 +57,7 @@ local selectedList = Selection.selectedList
 local redo = History.redo
 local snapshot = History.snapshot
 local undo = History.undo
+local collectData = Actions.collectData
 local copySelection = Actions.copySelection
 local deleteSelection = Actions.deleteSelection
 local moveSelection = Actions.moveSelection
@@ -260,16 +262,26 @@ local function buildUI()
 	S.status = status
 
 	UI.button(topRight, { text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end })
-	UI.button(topRight, { text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
+	--[[
+		Probar guarda antes. Si no se puede guardar (por ejemplo, la espera
+		entre guardados de un jugador) pero el nivel ya existe, se prueba
+		igual con lo que hay ahora, sin guardarlo: el editor recuerda al
+		volver que quedan cambios sin guardar (view.dirty). Un nivel nuevo
+		necesita guardarse una vez para tener id.
+	]]
+	local function playTest(from)
 		if save(status) then
-			S.ctx.onPlay(S.id, S.data)
+			S.ctx.onPlay(S.id, S.data, from)
+		elseif S.id then
+			S.ctx.onPlay(S.id, collectData(), from)
 		end
+	end
+	UI.button(topRight, { text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
+		playTest(nil)
 	end })
 	-- Probar desde el segundo del cursor: la linea arranca ahi y no cuenta.
 	UI.button(topRight, { text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
-		if save(status) then
-			S.ctx.onPlay(S.id, S.data, S.time)
-		end
+		playTest(S.time)
 	end })
 	UI.button(topRight, { text = "Salir", size = 12, order = 4, width = UDim2.new(0, 60, 1, 0), radius = 9, role = "ghost", onClick = function()
 		if S.dirty then
@@ -379,6 +391,20 @@ local function buildUI()
 		servidor. Aqui se listan y se abre una; abrirla no pisa nada, carga
 		esa version en el editor y decides tu si la guardas.
 	]]
+	-- Cuantas piezas hay y cuantas caben (los topes de EditorAccess: los
+	-- de un jugador son menores que los de un dueno).
+	ui.countLabel = UI.text(ui.right, { size = 10, tone = "inkDim", order = 22, height = 14, align = "Left" })
+	local pieceLimit = EditorAccess.limits(player.UserId).objects
+	S.refreshCount = function()
+		local n = 0
+		for _, obj in ipairs(S.scene:GetChildren()) do
+			if obj:IsA("BasePart") or obj:IsA("Model") then
+				n += 1
+			end
+		end
+		ui.countLabel.Text = string.format("Piezas: %d / %d", n, pieceLimit)
+		UI.bind(ui.countLabel, function(p) ui.countLabel.TextColor3 = n > pieceLimit and p.danger or p.inkDim end)
+	end
 	UI.button(ui.right, { text = "Copias…", size = 12, order = 21, height = 30, radius = 9, onClick = function()
 		S.showBackups()
 	end })
@@ -1003,6 +1029,7 @@ local function buildUI()
 	-- Que se ve cuando cambia la seleccion
 	------------------------------------------------------------------
 	S.onSelectionChanged = function()
+		S.refreshCount()
 		local list = selectedList()
 		local first = list[1]
 		local kind = first and ((first:GetAttribute("CameraKey") == true and "camera")

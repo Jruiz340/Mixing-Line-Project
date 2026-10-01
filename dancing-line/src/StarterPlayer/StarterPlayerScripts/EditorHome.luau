@@ -1,6 +1,6 @@
 --[[
 	EditorHome
-	La pestana "Editor" del inicio, solo para las cuentas de Config.editors:
+	La pestana "Editor" del inicio, para quien puede editar (EditorAccess):
 	la lista de tus niveles del editor, con jugar, marcar como oficial (en
 	un mundo), borrar, y crear uno nuevo a partir de un nivel existente
 	como plantilla. Es la puerta al editor completo; el construir en si
@@ -23,6 +23,7 @@ local WORLD_LABELS = { bosque = "Bosque", noche = "Noche", cueva = "Cueva", desi
 	  play(id, level)         -- registra y carga un nivel del editor
 	  template()              -- el nivel elegido en el carrusel (tabla) o nil
 	  onOfficialsChanged()    -- para que el inicio y el lobby se repinten
+	  canMarkOfficial         -- false: sin el boton de oficial (jugadores)
 ]]
 function EditorHome.build(parent, ctx)
 	local UI = ctx.UI
@@ -135,7 +136,7 @@ function EditorHome.build(parent, ctx)
 				end
 			end,
 		})
-		UI.button(row, {
+		local officialButton = UI.button(row, {
 			name = "Official", text = entry.official and "Quitar oficial" or "Hacer oficial", size = 13,
 			width = UDim2.new(0.36, -5, 1, 0), radius = 10,
 			onClick = function()
@@ -153,6 +154,7 @@ function EditorHome.build(parent, ctx)
 				end
 			end,
 		})
+		officialButton.Visible = ctx.canMarkOfficial ~= false
 		UI.button(row, {
 			name = "Delete", text = "Borrar", size = 13, width = UDim2.new(0.22, -5, 1, 0), radius = 10, role = "ghost",
 			onClick = function()

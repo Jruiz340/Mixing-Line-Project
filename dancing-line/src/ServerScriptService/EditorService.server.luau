@@ -4,9 +4,11 @@
 	OFICIALES. Un nivel del editor es datos (LevelData) en un DataStore, por
 	eso persiste desde Play en Studio y desde el juego publicado.
 
-	Quien puede: solo las cuentas en Config.editors. Cada remoto lo comprueba
-	aqui; la interfaz solo esconde el boton. Lo que llega de un cliente pasa
-	por LevelData.sanitize: nunca se guarda la tabla original.
+	Quien puede: lo decide EditorAccess (las cuentas de Config.editors, y
+	todos si Config.editorOpen, con topes). Cada remoto lo comprueba aqui;
+	la interfaz solo esconde el boton. Marcar OFICIAL es solo de
+	Config.editors. Lo que llega de un cliente pasa por LevelData.sanitize:
+	nunca se guarda la tabla original.
 
 	Oficiales: un indice con los ids marcados. Al arrancar el servidor se
 	cargan, se registran en Chart (como los de la comunidad) y se reparten
@@ -36,6 +38,7 @@ local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Config = require(Modules:WaitForChild("Config"))
 local Chart = require(Modules:WaitForChild("Chart"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
+local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
 
 local Remotes = Modules:WaitForChild("Remotes")
 local editorSave = Remotes:WaitForChild("EditorSave")
@@ -52,8 +55,11 @@ local indexStore = DataStoreService:GetDataStore("DancingLine_EditorIndex_v1")
 local officialStore = DataStoreService:GetDataStore("DancingLine_Official_v1")
 
 local function isEditor(player)
-	return Config.editors[player.UserId] == true
+	return EditorAccess.canEdit(player.UserId)
 end
+
+-- Ultimo guardado de cada cuenta, para el tope de ritmo (EditorAccess).
+local lastSave = {}
 
 -- Cache de niveles cargados en esta sesion (por id) y de indices por usuario.
 local levels = {}
@@ -253,6 +259,13 @@ editorSave.OnServerInvoke = function(player, id, raw)
 	if not isEditor(player) then
 		return { ok = false, error = "sin permiso" }
 	end
+	-- Cada guardado gasta DataStore: un jugador espera unos segundos entre
+	-- uno y otro (los duenos no).
+	local cooldown = EditorAccess.limits(player.UserId).saveCooldown
+	local since = os.clock() - (lastSave[player.UserId] or -math.huge)
+	if since < cooldown then
+		return { ok = false, error = string.format("espera %d s para volver a guardar", math.ceil(cooldown - since)) }
+	end
 	local data, why = LevelData.sanitize(raw)
 	if not data then
 		return { ok = false, error = why }
@@ -270,6 +283,12 @@ editorSave.OnServerInvoke = function(player, id, raw)
 	if existing and existing.meta.author and existing.meta.author.userId ~= player.UserId then
 		return { ok = false, error = "ese nivel es de otra cuenta" }
 	end
+	-- Los topes de esta cuenta: cuantos niveles, cuantas piezas.
+	local allowed, reason = EditorAccess.check(player.UserId, data, #loadIndex(player.UserId), existing == nil)
+	if not allowed then
+		return { ok = false, error = reason }
+	end
+	lastSave[player.UserId] = os.clock()
 
 	-- Antes de pisar lo que habia, se aparta una copia.
 	backupLevel(id, existing)
@@ -383,7 +402,7 @@ end
 
 -- Marcar (o desmarcar) un nivel como oficial, en un mundo.
 editorOfficial.OnServerInvoke = function(player, id, on, world)
-	if not isEditor(player) or typeof(id) ~= "string" then
+	if not EditorAccess.canMarkOfficial(player.UserId) or typeof(id) ~= "string" then
 		return { ok = false, error = "sin permiso" }
 	end
 	local data = loadLevel(id)
@@ -454,4 +473,5 @@ end
 
 Players.PlayerRemoving:Connect(function(player)
 	indexes[player.UserId] = nil
+	lastSave[player.UserId] = nil
 end)
