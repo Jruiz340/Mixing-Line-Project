@@ -34,6 +34,7 @@
 	  History     deshacer / rehacer
 	  Actions     colocar, transformar, pintar, animar, copiar, guardar
 	  Arrange     repetir, alinear, repartir, reflejar, elegir, a la linea
+	  Gizmo       mover, girar y cambiar el tamano con el raton
 	  Interface   la interfaz (buildUI)
 	  Input       el frame, el teclado y el raton
 	  init        (este archivo) abrir y cerrar
@@ -75,6 +76,7 @@ local Selection = require(script:WaitForChild("Selection"))
 local History = require(script:WaitForChild("History"))
 local Actions = require(script:WaitForChild("Actions"))
 local Arrange = require(script:WaitForChild("Arrange"))
+local Gizmo = require(script:WaitForChild("Gizmo"))
 local Interface = require(script:WaitForChild("Interface"))
 local Input = require(script:WaitForChild("Input"))
 
@@ -110,6 +112,7 @@ local function bindAll(state)
 	History.bind(state)
 	Actions.bind(state)
 	Arrange.bind(state)
+	Gizmo.bind(state)
 	Interface.bind(state)
 	Input.bind(state)
 end
@@ -151,6 +154,8 @@ function Editor.start(ctx)
 		time = view.time or 0,
 		playing = false,
 		stageDirty = true,
+		-- El gizmo de Editar: "move", "rotate", "resize" o false (ninguno).
+		gizmo = view.gizmo == nil and "move" or view.gizmo,
 	}
 	bindAll(S)
 	if view.pieceId then
@@ -243,6 +248,7 @@ function Editor.view()
 		showScenery = S.showScenery,
 		clipboard = S.clipboard,
 		time = S.time,
+		gizmo = S.gizmo or false,
 	}
 end
 

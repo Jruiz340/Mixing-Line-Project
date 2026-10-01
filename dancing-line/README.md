@@ -96,6 +96,8 @@ src/
       Selection.luau         objetos, pivotes y seleccion
       History.luau           deshacer / rehacer
       Actions.luau           colocar, transformar, pintar, animar, copiar, guardar
+      Arrange.luau           repetir, alinear, repartir, reflejar, elegir, a la linea
+      Gizmo.luau             mover, girar y cambiar el tamano con el raton
       Interface.luau         la interfaz (buildUI)
       Input.luau             el frame, el teclado y el raton
 plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
@@ -339,8 +341,12 @@ Los problemas, por gravedad:
 
 ### Fase 2 — Herramientas de construcción (lo que falta para construir de verdad)
 
-- Gizmos de arrastre (mover, rotar y escalar con el ratón, no a golpe de
-  botón).
+- ✓ Gizmos de arrastre (mover, rotar y escalar con el ratón, no a golpe
+  de botón). 01/10/2026, `Editor/Gizmo.luau`, con las flechas y aros de
+  Roblox (`Handles`, `ArcHandles`). **Primera versión, a probar en
+  Studio**: la lógica tiene pruebas (`EditorGizmo.spec`) pero las flechas
+  en pantalla no se pudieron ver desde la nube. Ver "La interfaz del
+  editor" para cómo funciona y qué mirar si algo falla.
 - Selección de verdad: por grupo, por tipo, por categoría; invertir,
   añadir y quitar; y aislar lo elegido. **En parte (01/10/2026)**: pestaña
   Organizar → Elegir: todo, invertir, iguales (mismo nombre = mismo tipo
@@ -675,6 +681,22 @@ elegir). Todo en `buildUI` de `Editor/Interface.luau`, dentro de la tabla `ui`:
   **Grupo y trigger**, **Cámara y cielo** (se abre sola al elegir una
   clave) y **Color y material**. La pestaña se recuerda por modo
   (`S.category`, `S.editPage`).
+- **Con el ratón** (`Editor/Gizmo.luau`, en Transformar: Mover · Girar ·
+  Tamaño · Nada). Sobre la selección aparecen flechas (mover, en los ejes
+  del mundo y a pasos de rejilla), aros (girar alrededor del centro, de
+  15° en 15°) o flechas en las caras (tamaño: solo con UNA parte suelta,
+  en sus propios ejes; la cara contraria no se mueve). Un arrastre entero
+  es un solo Ctrl+Z. Por defecto, Mover. Dos reglas:
+  - Mientras se arrastra, el escenario se queda en su pose base
+    (`S.holdPose`, ver `Timeline.poseScene`): si la línea de tiempo
+    animara la pieza a la vez, `Stage` volvería a escribir la pose que
+    registró y la pieza no se movería (o volvería atrás al soltar).
+  - Con el ratón sobre una flecha (`S.gizmoHover`, de `MouseEnter`) el
+    clic es del gizmo: `Input` no elige ni empieza un barrido. Soltar en
+    cualquier sitio termina el arrastre.
+  Si en Studio algo no responde: lo primero a mirar es si las flechas
+  reciben el clic (deberían: van dentro del ScreenGui del editor, en
+  PlayerGui) y si `S.gizmoHover` se enciende al pasar por encima.
 - **Organizar** (`Editor/Arrange.luau`), todo sobre la selección y todo
   se deshace con Ctrl+Z:
   - *Repetir*: N copias en fila hacia ±X, ±Z o arriba, cada una pegada a

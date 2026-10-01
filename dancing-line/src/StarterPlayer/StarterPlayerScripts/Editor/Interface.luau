@@ -23,6 +23,7 @@ local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Arrange = require(script.Parent:WaitForChild("Arrange"))
+local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -567,6 +568,20 @@ local function buildUI()
 	end
 	ui.solidButton = UI.button(judgeCol, { text = "Sólido (mata)", size = 12, order = 1, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Solid") end })
 	ui.floorButton = UI.button(judgeCol, { text = "Suelo (se pisa)", size = 12, order = 2, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Floor") end })
+	-- Con el raton: el gizmo que aparece sobre la seleccion (ver Gizmo).
+	local gizmoCol = column(pt, 5, 150, "Con el ratón")
+	local gizmoGrid = grid(gizmoCol, 1, 2, 2, 30)
+	ui.gizmoButtons = {}
+	local function setGizmo(mode)
+		Gizmo.setMode(mode)
+		for id, b in pairs(ui.gizmoButtons) do
+			UI.setActive(b, id == (mode or "none"))
+		end
+	end
+	for i, g in ipairs({ { "move", "Mover" }, { "rotate", "Girar" }, { "resize", "Tamaño" }, { "none", "Nada" } }) do
+		ui.gizmoButtons[g[1]] = tile(gizmoGrid, g[2], i, function() setGizmo(g[1] ~= "none" and g[1] or false) end)
+	end
+	setGizmo(S.gizmo)
 
 	-- Animar: que hace con la musica (piezas y triggers).
 	local pa = page("anim")

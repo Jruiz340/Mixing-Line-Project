@@ -57,16 +57,25 @@ end
 
 -- Coloca el escenario y el marcador en S.time (cada frame).
 local function poseScene()
-	if S.stageDirty then
-		S.stageDirty = false
-		S.stage = Stage.attach(S.scene)
+	-- Mientras se arrastra un gizmo el escenario se queda en su pose base:
+	-- registrarlo y animarlo a la vez que se mueve pisaria lo que se mueve
+	-- (Stage escribe cada frame la pose que registro). Al soltar, el frame
+	-- siguiente lo vuelve a registrar.
+	if not S.holdPose then
+		if S.stageDirty then
+			S.stageDirty = false
+			S.stage = Stage.attach(S.scene)
+		end
+		Stage.update(S.stage, S.time, beatSeconds())
 	end
-	Stage.update(S.stage, S.time, beatSeconds())
 	local pos = positionAt(S.time)
 	S.marker.CFrame = CFrame.new(pos.X, S.surface + Config.lineHeight / 2, pos.Z)
 	-- Las claves de cielo se ven en el editor igual que en el juego; si se
 	-- quitan todas, el cielo vuelve al del tema.
 	local theme = S.theme or themed(Config.defaultTheme)
+	if not S.stage then
+		return
+	end
 	if #S.stage.skyKeys > 0 then
 		Stage.sky(S.stage, S.time, theme.fog, theme.ambient)
 		S.skyApplied = true

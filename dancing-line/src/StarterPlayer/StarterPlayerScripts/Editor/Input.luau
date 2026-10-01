@@ -18,6 +18,7 @@ local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
 local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
+local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
 local MAX_ZOOM = Common.MAX_ZOOM
@@ -144,6 +145,7 @@ local function step()
 		S.ghost.Transparency = 1
 	end
 	S.hover = hit and objectOf(hit.Instance) or nil
+	Gizmo.update()
 
 	-- Seleccion por barrido: el rectangulo sigue al mouse.
 	if S.marquee then
@@ -217,7 +219,8 @@ local function onInputBegan(input, processed)
 		return
 	end
 	if input.UserInputType == Enum.UserInputType.MouseButton1 then
-		if S.overUI or processed then
+		-- Sobre una flecha del gizmo el clic es del gizmo, no del mundo.
+		if S.overUI or processed or S.gizmoHover then
 			return
 		end
 		local onPlane, hit = pick()
@@ -331,8 +334,13 @@ local function onInputEnded(input)
 		S.orbiting = false
 	elseif input.UserInputType == Enum.UserInputType.MouseButton3 then
 		S.panning = false
-	elseif input.UserInputType == Enum.UserInputType.MouseButton1 and S.marquee then
-		finishMarquee(S.marquee.add)
+	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
+		-- Soltar en cualquier sitio termina el arrastre del gizmo (las
+		-- flechas no siempre se enteran si el raton se sale de ellas).
+		Gizmo.finish()
+		if S.marquee then
+			finishMarquee(S.marquee.add)
+		end
 	end
 end
 

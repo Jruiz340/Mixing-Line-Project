@@ -14,8 +14,8 @@
 	la ruta del binario.
 
 	Lune imita Roblox pero no del todo: aqui se completan las piezas que
-	usan los modulos (WaitForChild, GetPivot/PivotTo, WorldPivot, Random y un
-	CFrame.lookAt correcto). part.Position no se puede: usa CFrame.Position. Random
+	usan los modulos (WaitForChild, GetPivot/PivotTo, WorldPivot, Random) y
+	se corrigen dos fallos suyos (CFrame.lookAt y Vector3.fromNormalId). part.Position no se puede: usa CFrame.Position. Random
 	es otro generador que el de Roblox, asi que una prueba nunca debe
 	depender de los numeros exactos que salen de una semilla.
 ]]
@@ -142,6 +142,22 @@ local CFrameFixed = setmetatable({
 	end,
 }, { __index = CFrame })
 
+-- Vector3.fromNormalId de Lune tiene Right y Left cambiados. En Roblox
+-- Right es +X y Left es -X. Aqui van los de Roblox (con los dos nombres).
+local NORMALS = {
+	Right = Vector3.new(1, 0, 0), Left = Vector3.new(-1, 0, 0),
+	Top = Vector3.new(0, 1, 0), Bottom = Vector3.new(0, -1, 0),
+	Back = Vector3.new(0, 0, 1), Front = Vector3.new(0, 0, -1),
+}
+local function fromNormalId(normal)
+	return NORMALS[normal.Name]
+end
+local Vector3Fixed = setmetatable({
+	fromNormalId = fromNormalId,
+	FromNormalId = fromNormalId,
+	FromAxis = Vector3.fromAxis,
+}, { __index = Vector3 })
+
 -- Random: xorshift32. Otro generador que el de Roblox (ver arriba).
 local Random = {}
 Random.__index = Random
@@ -195,6 +211,7 @@ local function requireModule(module)
 	env.workspace = game:GetService("Workspace")
 	env.Random = Random
 	env.CFrame = CFrameFixed
+	env.Vector3 = Vector3Fixed
 	env.task = task
 	local fn = luau.load(module.Source, { debugName = module:GetFullName(), environment = env })
 	local result = fn()
