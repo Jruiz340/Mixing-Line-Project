@@ -33,21 +33,39 @@ end
 ]]
 function GameCamera.params(level, stage, t)
 	local offset, lookAhead, fov = GameCamera.base(level)
+	local roll, shake = 0, 0
 	if stage and #stage.cameraKeys > 0 then
-		offset, lookAhead, fov = Stage.camera(stage, t, offset, lookAhead, fov)
+		offset, lookAhead, fov, roll, shake = Stage.camera(stage, t, offset, lookAhead, fov)
 	end
-	return offset, lookAhead, fov
+	return offset, lookAhead, fov, roll, shake
 end
 
--- Donde va la camara mirando a una cabeza con esos parametros.
-function GameCamera.frame(head, offset, lookAhead)
-	return CFrame.lookAt(head + offset, head + GameCamera.LOOK_DIR * lookAhead)
+-- Donde va la camara mirando a una cabeza con esos parametros (roll:
+-- grados de inclinacion, opcional).
+function GameCamera.frame(head, offset, lookAhead, roll)
+	local cf = CFrame.lookAt(head + offset, head + GameCamera.LOOK_DIR * lookAhead)
+	if roll and roll ~= 0 then
+		cf *= CFrame.Angles(0, 0, math.rad(roll))
+	end
+	return cf
+end
+
+--[[
+	El temblor de una clave de camara en t: un desplazamiento que sale del
+	tiempo (ruido de Perlin), no del azar, asi que se ve igual en cada
+	intento y en el editor. amount en studs; 0 = nada.
+]]
+function GameCamera.shakeAt(t, amount)
+	if not amount or amount <= 0 then
+		return CFrame.identity
+	end
+	return CFrame.new(math.noise(t * 11, 0.31) * amount, math.noise(t * 11, 7.17) * amount, 0)
 end
 
 -- Todo junto: la camara del juego en t con la cabeza en head.
 function GameCamera.at(level, stage, t, head)
-	local offset, lookAhead, fov = GameCamera.params(level, stage, t)
-	return GameCamera.frame(head, offset, lookAhead), fov
+	local offset, lookAhead, fov, roll, shake = GameCamera.params(level, stage, t)
+	return GameCamera.frame(head, offset, lookAhead, roll) * GameCamera.shakeAt(t, shake), fov
 end
 
 return GameCamera

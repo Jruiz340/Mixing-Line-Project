@@ -878,6 +878,24 @@ local function buildUI()
 	tile(ui.skyRow, "Fondo = color", 1, function() setAnimAttr("Fog", S.color) end, "soft")
 	tile(ui.skyRow, "Luz = color", 2, function() setAnimAttr("Ambient", S.color) end, "soft")
 	ui.skyInfo = UI.text(skyCol, { size = 10, tone = "inkDim", order = 2, height = 14, align = "Left" })
+	-- E4: la camara se inclina y tiembla; el cielo trae post-proceso.
+	local shakeCol = column(pk, 5, 180, "Movimiento de cámara")
+	ui.shakeLabel = shakeCol:FindFirstChildOfClass("TextLabel")
+	ui.rollRow, ui.rollBox = numberRow(shakeCol, 1, "Inclinar °", "Roll")
+	ui.shakeRow, ui.shakeBox = numberRow(shakeCol, 2, "Temblor", "Shake")
+	local postCol = column(pk, 6, 360, "Efectos de imagen (cielo)")
+	ui.postLabel = postCol:FindFirstChildOfClass("TextLabel")
+	ui.postGrid = grid(postCol, 1, 2, 3, 26)
+	ui.postBoxes = {}
+	for i, field in ipairs({
+		{ "Bloom", "Brillo neón" }, { "Blur", "Desenfoque" }, { "Saturation", "Saturación" },
+		{ "Contrast", "Contraste" }, { "Brightness", "Luz" },
+	}) do
+		local row, input = numberRow(ui.postGrid, i, field[2], field[1])
+		row.Size = UDim2.new(1, 0, 1, 0)
+		ui.postBoxes[field[1]] = input
+	end
+	tile(ui.postGrid, "Tono = color", 6, function() setAnimAttr("Tint", S.color) end, "soft")
 
 	-- Estilo: color y material (aplica a lo nuevo y, en Editar, a la seleccion).
 	local ps = page("style")
@@ -1472,6 +1490,11 @@ local function buildUI()
 		ui.skyLabel.Visible = kind == "sky"
 		ui.skyRow.Visible = kind == "sky"
 		ui.skyInfo.Visible = kind == "sky"
+		ui.shakeLabel.Visible = kind == "camera"
+		ui.rollRow.Visible = kind == "camera"
+		ui.shakeRow.Visible = kind == "camera"
+		ui.postLabel.Visible = kind == "sky"
+		ui.postGrid.Visible = kind == "sky"
 		ui.keyInfo.Text = isKey and "" or "Elige una clave de cámara o de cielo (categoría Marcadores) para ajustarla aquí."
 
 		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
@@ -1492,6 +1515,12 @@ local function buildUI()
 			ui.spreadBox.Text = tostring(first:GetAttribute("Spread") or "")
 			ui.lookBox.Text = tostring(first:GetAttribute("LookAhead") or Config.cameraLookAhead)
 			ui.fovBox.Text = tostring(first:GetAttribute("Fov") or Config.cameraFov)
+			ui.rollBox.Text = tostring(first:GetAttribute("Roll") or 0)
+			ui.shakeBox.Text = tostring(first:GetAttribute("Shake") or 0)
+			for key, input in pairs(ui.postBoxes) do
+				local v = first:GetAttribute(key)
+				input.Text = v ~= nil and tostring(v) or ""
+			end
 			ui.groupBox.Text = tostring(first:GetAttribute("Group") or "")
 			ui.moreGroupsBox.Text = Groups.format(Groups.clean(first:GetAttribute("Groups"), first:GetAttribute("Group"))):gsub(",", ", ")
 			ui.targetBox.Text = tostring(first:GetAttribute("Target") or "")

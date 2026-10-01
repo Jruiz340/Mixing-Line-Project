@@ -51,10 +51,13 @@
 
 	  Claves de camara: cualquier parte con CameraKey = true
 	    At, Offset (Vector3), LookAhead (number), Fov (number), Blend (segundos)
+	    Roll (grados: inclinar) y Shake (studs: temblor) (E4)
 	    Entre clave y clave la camara pasa de una a otra durante Blend.
 
 	  Claves de cielo: cualquier parte con SkyKey = true
 	    At, Fog (Color3), Ambient (Color3), Blend
+	    y post-proceso (E4): Bloom, Blur, Saturation, Contrast, Brightness
+	    (numeros) y Tint (Color3), desde la base del tema (Theme.POST)
 	    Cambia el color del fondo y la luz: el "cambio de color en el drop".
 
 	Como todo sale del tiempo de la cancion, no hay estado acumulado: en
@@ -67,6 +70,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Lighting = game:GetService("Lighting")
 
 local Groups = require(script.Parent.Groups)
+local Theme = require(script.Parent.Theme)
 
 local Stage = {}
 
@@ -514,6 +518,8 @@ local function cameraKey(part)
 		offset = part:GetAttribute("Offset"),
 		lookAhead = tonumber(part:GetAttribute("LookAhead")),
 		fov = tonumber(part:GetAttribute("Fov")),
+		roll = tonumber(part:GetAttribute("Roll")),
+		shake = tonumber(part:GetAttribute("Shake")),
 		blend = math.max(tonumber(part:GetAttribute("Blend")) or 1.5, 0.05),
 	}
 end
@@ -647,10 +653,18 @@ function Stage.attach(model)
 				if child:GetAttribute("CameraKey") == true then
 					table.insert(stage.cameraKeys, cameraKey(child))
 				elseif child:GetAttribute("SkyKey") == true then
+					local tint = child:GetAttribute("Tint")
 					table.insert(stage.skyKeys, {
 						at = tonumber(child:GetAttribute("At")) or 0,
 						fog = child:GetAttribute("Fog"),
 						ambient = child:GetAttribute("Ambient"),
+						-- Post-proceso (E4)
+						bloom = tonumber(child:GetAttribute("Bloom")),
+						blur = tonumber(child:GetAttribute("Blur")),
+						saturation = tonumber(child:GetAttribute("Saturation")),
+						contrast = tonumber(child:GetAttribute("Contrast")),
+						brightness = tonumber(child:GetAttribute("Brightness")),
+						tint = typeof(tint) == "Color3" and tint or nil,
 						blend = math.max(tonumber(child:GetAttribute("Blend")) or 1.5, 0.05),
 					})
 				elseif child:GetAttribute("Target") ~= nil then
@@ -839,13 +853,18 @@ end
 
 -- Parametros de camara en t: offset, lookAhead, fov (los que no tienen
 -- clave se quedan en los que se pasan como base).
+-- Parametros de camara en t: offset, lookAhead, fov, roll (grados) y
+-- shake (temblor en studs); los que no tienen clave se quedan en la base
+-- (roll y shake: 0).
 function Stage.camera(stage, t, baseOffset, baseLookAhead, baseFov)
 	if #stage.cameraKeys == 0 then
-		return baseOffset, baseLookAhead, baseFov
+		return baseOffset, baseLookAhead, baseFov, 0, 0
 	end
 	return blendKeys(stage.cameraKeys, t, "offset", baseOffset),
 		blendKeys(stage.cameraKeys, t, "lookAhead", baseLookAhead),
-		blendKeys(stage.cameraKeys, t, "fov", baseFov)
+		blendKeys(stage.cameraKeys, t, "fov", baseFov),
+		blendKeys(stage.cameraKeys, t, "roll", 0),
+		blendKeys(stage.cameraKeys, t, "shake", 0)
 end
 
 -- Aplica las claves de cielo en t sobre los colores base del tema.
@@ -863,6 +882,42 @@ function Stage.sky(stage, t, baseFog, baseAmbient)
 		atmosphere.Color = fog
 		atmosphere.Decay = fog
 	end
+	-- Post-proceso: parte de la base del tema (Theme.POST).
+	local post = Stage.post(stage, t)
+	local correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	if correction then
+		correction.TintColor = post.tint
+		correction.Saturation = post.saturation
+		correction.Contrast = post.contrast
+		correction.Brightness = post.brightness
+	end
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	if bloom then
+		bloom.Intensity = post.bloom
+	end
+	local blur = Lighting:FindFirstChild("DL_Blur")
+	if post.blur > 0 or blur then
+		if not blur then
+			blur = Instance.new("BlurEffect")
+			blur.Name = "DL_Blur"
+			blur.Parent = Lighting
+		end
+		blur.Size = post.blur
+	end
+end
+
+-- El post-proceso en t (puro): la base del tema mezclada con las claves.
+function Stage.post(stage, t)
+	local base = Theme.POST
+	local keys = stage.skyKeys
+	return {
+		tint = blendKeys(keys, t, "tint", base.tint),
+		saturation = blendKeys(keys, t, "saturation", base.saturation),
+		contrast = blendKeys(keys, t, "contrast", base.contrast),
+		brightness = blendKeys(keys, t, "brightness", base.brightness),
+		bloom = blendKeys(keys, t, "bloom", base.bloom),
+		blur = blendKeys(keys, t, "blur", base.blur),
+	}
 end
 
 -- Devuelve cada objeto a su sitio, tamano y transparencia originales.

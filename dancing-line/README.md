@@ -582,6 +582,16 @@ como una barra arrastrable en la línea de tiempo.
 - Todo con pruebas: `Stage` es el juez de lo sólido.
 
 #### E4 — Cámara y ambiente
+
+**Hecho (01/10/2026)**: claves de cámara con **Roll** (inclinar, grados)
+y **Shake** (temblor en studs; sale del tiempo con ruido de Perlin, así
+que es igual en cada intento y en el editor: `GameCamera.shakeAt`).
+Claves de cielo con **post-proceso**: Bloom, Blur, Saturation, Contrast,
+Brightness y Tint, mezclados desde la base del tema (`Theme.POST`, a la
+que vuelve `Theme.apply`; el desenfoque es un `BlurEffect` "DL_Blur").
+En el editor: Cámara y cielo → "Movimiento de cámara" y "Efectos de
+imagen". Con pruebas (`GameCamera.spec`, `Stage.spec`).
+
 - Claves de cámara ampliadas: zoom, desplazamiento, giro, cámara fija o
   mirando un grupo, temblor; **rectángulo de lo que ve el jugador** en el
   editor.

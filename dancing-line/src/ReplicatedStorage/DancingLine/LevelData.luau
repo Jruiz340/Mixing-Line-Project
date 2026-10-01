@@ -64,6 +64,9 @@ local ATTRIBUTES = {
 	-- E3: transformaciones y animaciones por cercania (ver Stage).
 	Move = "vector", Turn = "vector", Scale = "number", Fade = "number", Tint = "color",
 	Area = "number", Spread = "number", TargetChannel = "number",
+	-- E4: camara (Roll, Shake) y post-proceso de las claves de cielo.
+	Roll = "number", Shake = "number",
+	Bloom = "number", Blur = "number", Saturation = "number", Contrast = "number", Brightness = "number",
 }
 
 local ANIMS = {

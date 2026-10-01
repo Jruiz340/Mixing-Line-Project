@@ -2862,12 +2862,14 @@ local function step()
 		-- La camara no apunta a la cabeza sino a un punto POR DELANTE de ella
 		-- (ver GameCamera). Las claves de camara del escenario mandan sobre
 		-- los valores base; sin claves, el campo de vision no se toca.
-		local offset, lookAhead, fov = GameCamera.params(level, stageData, musicTime())
+		local offset, lookAhead, fov, roll, keyShake = GameCamera.params(level, stageData, musicTime())
 		if stageData and #stageData.cameraKeys > 0 and math.abs(camera.FieldOfView - fov) > 0.05 then
 			camera.FieldOfView = fov
 		end
-		local goal = GameCamera.frame(headPos, offset, lookAhead)
-		local smooth = camera.CFrame:Lerp(goal, Config.cameraSmoothing)
+		local goal = GameCamera.frame(headPos, offset, lookAhead, roll)
+		-- El temblor de las claves va despues del suavizado (si no, se lo
+		-- comeria), igual que el golpe al chocar.
+		local smooth = camera.CFrame:Lerp(goal, Config.cameraSmoothing) * GameCamera.shakeAt(musicTime(), keyShake)
 
 		-- Golpe de camara al chocar: un temblor que se apaga en unos
 		-- frames. Es un desplazamiento encima del suavizado, no lo altera.

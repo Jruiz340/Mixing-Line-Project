@@ -13,6 +13,17 @@ local Config = require(script.Parent.Config)
 
 local Theme = {}
 
+-- El post-proceso de base de cada tema; las claves de cielo (Stage.sky)
+-- parten de aqui y Theme.apply vuelve aqui.
+Theme.POST = {
+	tint = Color3.fromRGB(255, 255, 255),
+	contrast = 0.1,
+	saturation = 0.05,
+	brightness = 0,
+	bloom = 0.5,
+	blur = 0,
+}
+
 function Theme.get(level)
 	local name = level and level.theme
 	local theme = Config.themes[name] or Config.themes[Config.defaultTheme]
@@ -75,9 +86,19 @@ function Theme.apply(theme)
 
 	local correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
 	if correction then
-		correction.TintColor = Color3.fromRGB(255, 255, 255)
-		correction.Contrast = 0.1
-		correction.Saturation = 0.05
+		correction.TintColor = Theme.POST.tint
+		correction.Contrast = Theme.POST.contrast
+		correction.Saturation = Theme.POST.saturation
+		correction.Brightness = Theme.POST.brightness
+	end
+	-- Lo que las claves de cielo pudieron cambiar vuelve a la base.
+	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
+	if bloom then
+		bloom.Intensity = Theme.POST.bloom
+	end
+	local blur = Lighting:FindFirstChild("DL_Blur")
+	if blur then
+		blur.Size = Theme.POST.blur
 	end
 end
 

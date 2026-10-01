@@ -136,6 +136,20 @@ return function(t)
 		model:Destroy()
 	end)
 
+	t.test("post: la base del tema y las claves de cielo mezcladas", function()
+		local Theme = require(Modules:WaitForChild("Theme"))
+		local stage = { skyKeys = {
+			{ at = 10, blend = 2, bloom = 2, saturation = -1 },
+		} }
+		local before = Stage.post(stage, 5)
+		t.eq(before.bloom, Theme.POST.bloom)
+		t.eq(before.blur, Theme.POST.blur)
+		local after = Stage.post(stage, 20)
+		t.eq(after.bloom, 2)
+		t.eq(after.saturation, -1)
+		t.eq(after.contrast, Theme.POST.contrast, "lo que la clave no dice queda en la base")
+	end)
+
 	t.test("cameraKeys: lee las mismas claves que attach, sin mover nada", function()
 		local model = Instance.new("Model")
 		local folder = Instance.new("Folder")
