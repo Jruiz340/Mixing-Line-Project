@@ -74,6 +74,9 @@ estado, marcador Texto, probar lento, **probar dentro del editor** (P),
 resaltado bajo el ratón, vista del jugador (V), marcas de golpe (K),
 posiciones de cámara (Ctrl+1..4), **detectar golpes** de la canción, y
 comodidad de cámara (tiempo real, zoom al ratón, F encuadra, seguir línea).
+Al final: diseños por partes (línea con patrones + estela de partículas +
+adorno de cabeza) y un sistema de 12 **logros** con premios (notas y
+diseños que no se compran).
 
 ## Pendiente (en orden de valor)
 

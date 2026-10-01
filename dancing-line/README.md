@@ -752,6 +752,30 @@ chispas al girar y al morir, con sus colores. La tarjeta de resultados
 dice "+N notas" y la plaza muestra cuántas tienes. Con pruebas
 (`Skins.spec`).
 
+**Hecho: diseños únicos, personalización por partes y logros**
+(01/10/2026, a probar en Studio).
+- Se llevan **tres partes a la vez** (`Skins.SLOTS`): **línea** (color,
+  material y ahora **patrones**: Caramelo, Eléctrica, Galaxia alternan
+  colores por tramo; Fantasma casi invisible), **estela** (partículas que
+  deja la punta: Chispas, Nieve, Fuego con luz, Confeti, Polvo de
+  estrellas; `Skins.FX`, `Skins.buildFx`) y **cabeza** (un adorno que
+  flota y gira sobre la punta: Cubo, Diamante, Halo, Corona;
+  `Skins.buildHead`). Cada parte tiene su pieza gratis ("Sin estela",
+  "Sin adorno"). En el juego, `home.buildFx` / `home.updateFx` las pegan a
+  la punta; la cartera guarda `equipped`, `trail` y `head` y el jugador
+  tiene los atributos `Skin`, `Trail` y `Head`.
+- **Logros** (`Achievements.luau`, 12): Primer paso, ¡Lo lograste!, Segunda
+  oportunidad, Coleccionista, Perfecto, Realeza, Ritmo puro (<40 ms),
+  Persistente, Maratonista, Ahorrador, Con estilo, Creador. Cada uno da
+  notas y algunos un diseño que **no se compra** (Confeti, Polvo de
+  estrellas, Halo, Corona). El servidor lleva contadores (`_stats`:
+  corridas, fallos, completados, continuar, notas ganadas, precisión,
+  niveles verificados) y lo cumplido (`_achievements`); al cumplir uno da
+  el premio y avisa con el remoto `AchievementUnlocked` (pastilla dorada
+  en pantalla). La lista con el progreso de cada logro se abre con el
+  botón **Logros** de la plaza (modo "logros" de `SkinShop`). Con pruebas
+  (`Skins.spec`, `Achievements.spec`).
+
 **Hecho: un solo nivel, el Tutorial** (01/10/2026, decisión del dueño:
 los demás niveles los hace él con el editor). `Level01` y `Level02` salen
 del juego (guardados en `assets/old-levels/` por si acaso; su escenario

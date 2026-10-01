@@ -56,7 +56,8 @@
           "EditorHistory": { "$className": "RemoteFunction" },
           "EditorRestore": { "$className": "RemoteFunction" },
           "BuySkin": { "$className": "RemoteFunction" },
-          "EquipSkin": { "$className": "RemoteEvent" }
+          "EquipSkin": { "$className": "RemoteEvent" },
+          "AchievementUnlocked": { "$className": "RemoteEvent" }
         }
       }
     },

@@ -16,6 +16,7 @@ local Config = require(Modules:WaitForChild("Config"))
 local World = require(Modules:WaitForChild("World"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local Skins = require(Modules:WaitForChild("Skins"))
+local Achievements = require(Modules:WaitForChild("Achievements"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
 
 local CommunityLevels = require(script.Parent:WaitForChild("CommunityLevels"))
@@ -28,6 +29,7 @@ local getGhost = Remotes:WaitForChild("GetGhost")
 local setSettings = Remotes:WaitForChild("SetSettings")
 local buySkin = Remotes:WaitForChild("BuySkin")
 local equipSkin = Remotes:WaitForChild("EquipSkin")
+local achievementUnlocked = Remotes:WaitForChild("AchievementUnlocked")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -207,7 +209,42 @@ end
 local function syncWallet(player)
 	local wallet = walletOf(player)
 	player:SetAttribute("Notas", wallet.notas)
-	player:SetAttribute("Skin", wallet.equipped)
+	for _, slot in pairs(Skins.SLOTS) do
+		player:SetAttribute(slot.attribute, wallet[slot.field])
+	end
+end
+
+--[[
+	Logros (ver Achievements): contadores en _stats y lo cumplido en
+	_achievements. Cada logro nuevo da sus notas (y su diseño, si tiene),
+	y se le avisa al cliente para que lo celebre.
+]]
+local function statsOf(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._stats = Achievements.counters(data._stats)
+	return data._stats, data
+end
+
+local function checkAchievements(player)
+	local _, data = statsOf(player)
+	data._achievements = typeof(data._achievements) == "table" and data._achievements or {}
+	local st = Achievements.stats(data, Config.currentLevel)
+	local fresh = Achievements.newlyDone(st, data._achievements)
+	if #fresh == 0 then
+		return
+	end
+	local wallet = walletOf(player)
+	for _, def in ipairs(fresh) do
+		data._achievements[def.id] = true
+		wallet.notas += def.reward or 0
+		if def.skin then
+			wallet.skins[def.skin] = true
+		end
+		achievementUnlocked:FireClient(player, { id = def.id, name = def.name, reward = def.reward, skin = def.skin })
+	end
+	queueSave(player)
+	syncWallet(player)
 end
 
 -- Al entrar: cargar su registro, su cartera, y avisar a su cliente si usa
@@ -347,7 +384,11 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 
 	-- Verificar (E5): el autor completo su nivel del editor, desde el inicio.
 	if finished and not from and EditorStore.isEditorId(levelId) then
-		EditorStore.verify(levelId, player.UserId)
+		if EditorStore.verify(levelId, player.UserId) then
+			local stats = statsOf(player)
+			stats.verified += 1
+			checkAchievements(player)
+		end
 	end
 	if draft then
 		return
@@ -380,8 +421,26 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 	end
 	data[levelId] = entry
 
+	-- Contadores para los logros.
+	local stats = statsOf(player)
+	stats.runs += 1
+	if finished then
+		stats.finishes += 1
+		if from then
+			stats.continues += 1
+		else
+			local accuracy = checkRun(times, turns)
+			if accuracy and accuracy < 0.04 then
+				stats.precise += 1
+			end
+		end
+	else
+		stats.deaths += 1
+	end
+
 	-- Notas por la corrida (ya aceptada), tambien al continuar.
 	local earned = Skins.reward(finished, fraction, diamonds, crowns)
+	stats.notasEarned += earned
 	if earned > 0 then
 		local wallet = walletOf(player)
 		wallet.notas += earned
@@ -391,6 +450,9 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 	if changed then
 		queueSave(player)
 	end
+	-- Los contadores de los logros cambian en cada corrida.
+	queueSave(player)
+	checkAchievements(player)
 
 	-- Se evalua siempre, no solo la primera vez: repetir un nivel que ya
 	-- estaba completado es justamente como se mejora el fantasma.
@@ -433,7 +495,9 @@ buySkin.OnServerInvoke = function(player, id)
 	data._wallet = after
 	queueSave(player)
 	syncWallet(player)
-	return { ok = true, notas = after.notas, skins = after.skins }
+	checkAchievements(player)
+	local now = walletOf(player)
+	return { ok = true, notas = now.notas, skins = now.skins }
 end
 
 -- Ponerse una linea que ya es suya.
@@ -442,8 +506,9 @@ equipSkin.OnServerEvent:Connect(function(player, id)
 		return
 	end
 	local wallet, data = walletOf(player)
-	if Skins.owns(wallet, Skins.byId(id), skinStats(data)) then
-		wallet.equipped = id
+	local skin = Skins.byId(id)
+	if Skins.owns(wallet, skin, skinStats(data)) then
+		wallet[Skins.SLOTS[Skins.kindOf(skin)].field] = id
 		queueSave(player)
 		syncWallet(player)
 	end

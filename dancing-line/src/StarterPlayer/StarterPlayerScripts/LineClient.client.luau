@@ -462,10 +462,56 @@ home.wallet = home.Skins.wallet(nil)
 function home.skin()
 	return home.Skins.byId(home.wallet.equipped) or home.Skins.byId(home.Skins.DEFAULT)
 end
-home.wallet.equipped = player:GetAttribute("Skin") or home.wallet.equipped
-player:GetAttributeChangedSignal("Skin"):Connect(function()
-	home.wallet.equipped = player:GetAttribute("Skin") or home.wallet.equipped
-end)
+-- Las tres partes que se llevan (linea, estela, cabeza): la cartera local
+-- manda y el servidor confirma por atributos (Skin, Trail, Head).
+for _, slot in pairs(home.Skins.SLOTS) do
+	home.wallet[slot.field] = player:GetAttribute(slot.attribute) or home.wallet[slot.field]
+	player:GetAttributeChangedSignal(slot.attribute):Connect(function()
+		home.wallet[slot.field] = player:GetAttribute(slot.attribute) or home.wallet[slot.field]
+	end)
+end
+function home.worn(kind)
+	local slot = home.Skins.SLOTS[kind]
+	return home.Skins.byId(home.wallet[slot.field]) or home.Skins.byId(slot.default)
+end
+
+--[[
+	La estela (particulas) y el adorno de la cabeza siguen a la punta de la
+	linea: se arman con la escena y se mueven cada frame.
+]]
+home.fx = {}
+function home.buildFx(lineTheme)
+	home.clearFx()
+	local holder = Instance.new("Part")
+	holder.Name = "LineFx"
+	holder.Anchored = true
+	holder.CanCollide = false
+	holder.CanQuery = false
+	holder.Transparency = 1
+	holder.Size = Vector3.new(0.4, 0.4, 0.4)
+	holder.Parent = workspace
+	home.fx.holder = holder
+	home.Skins.buildFx(holder, home.worn("trail"))
+	home.fx.deco = home.Skins.buildHead(workspace, home.worn("head"), home.Skins.lineColor(home.skin(), lineTheme, 1))
+end
+function home.clearFx()
+	if home.fx.holder then
+		home.fx.holder:Destroy()
+	end
+	if home.fx.deco then
+		home.fx.deco:Destroy()
+	end
+	home.fx = {}
+end
+function home.updateFx(pos)
+	if home.fx.holder then
+		home.fx.holder.CFrame = CFrame.new(pos)
+	end
+	if home.fx.deco then
+		local t = os.clock()
+		home.fx.deco:PivotTo(CFrame.new(pos + Vector3.new(0, 1.6 + math.sin(t * 3) * 0.15, 0)) * CFrame.Angles(0, t * 2.2, 0))
+	end
+end
 
 home.homeFrame = Instance.new("Frame")
 home.homeFrame.Name = "Home"
@@ -1283,6 +1329,7 @@ end
 ----------------------------------------------------------------------
 
 local function clearScene()
+	home.clearFx()
 	hud.texts = {}
 	hud.showHint(-1)
 	if pathModel then pathModel:Destroy() end
@@ -1980,6 +2027,8 @@ local function buildScene()
 	headPart.Size = Vector3.new(Config.headSize, Config.headSize, Config.headSize)
 	headPart.Position = Vector3.new(0, Config.headSize / 2, 0)
 	headPart.Parent = workspace
+	home.buildFx(theme)
+	home.updateFx(headPart.Position)
 
 	anchorPos = Vector3.new(0, 0, 0)
 	anchorTime = 0
@@ -2011,6 +2060,7 @@ local function buildScene()
 		metroIndex = nextTurn
 		local pos = anchorPos + direction * speed * (previewStart - anchorTime)
 		headPart.Position = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
+		home.updateFx(headPart.Position)
 		updateTrail(pos)
 		if stageData then
 			Stage.update(stageData, previewStart, level.bpm and (60 / level.bpm) or nil, pos)
@@ -2283,7 +2333,7 @@ lobbyUI.players = UI.text(lobbyUI.frame, {
 lobbyUI.players.TextStrokeTransparency = 0.7
 
 lobbyUI.nav = UI.panel(lobbyUI.frame, {
-	name = "Nav", size = UDim2.new(0, isEditor and 768 or 648, 0, 56),
+	name = "Nav", size = UDim2.new(0, isEditor and 892 or 772, 0, 56),
 	position = UDim2.new(1, -24, 1, -22), anchor = Vector2.new(1, 1),
 	padding = 6, paddingX = 8, radius = 18,
 })
@@ -2694,6 +2744,16 @@ function lobbyUI.openShop()
 	end
 	home.shop.open("shop")
 end
+UI.button(lobbyUI.nav, {
+	name = "Achievements", text = "Logros", size = 14, order = 0,
+	width = UDim2.new(0, 118, 1, 0), radius = 12,
+	onClick = function()
+		if state == "lobby" and not home.shop.isOpen() then
+			home.shop.onClose = nil
+			home.shop.open("logros")
+		end
+	end,
+})
 UI.button(lobbyUI.nav, {
 	name = "Shop", text = "Tienda", size = 14, order = 0,
 	width = UDim2.new(0, 118, 1, 0), radius = 12,
@@ -3137,6 +3197,7 @@ local function step()
 			local pos = anchorPos + direction * speed * (t - anchorTime)
 			headPos = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
 			headPart.Position = headPos
+			home.updateFx(headPos)
 			updateTrail(pos)
 			updateGhost(t)
 
@@ -3349,13 +3410,80 @@ home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
 		return ok and result or { ok = false, error = "sin conexión" }
 	end,
 	equip = function(id)
-		home.wallet.equipped = id
+		local skin = home.Skins.byId(id)
+		if skin then
+			home.wallet[home.Skins.SLOTS[home.Skins.kindOf(skin)].field] = id
+		end
 		Remotes:WaitForChild("EquipSkin"):FireServer(id)
+	end,
+	achievements = function()
+		local Achievements = require(Modules:WaitForChild("Achievements"))
+		local data = table.clone(progress)
+		data._wallet = home.wallet
+		local st = Achievements.stats(data, Config.currentLevel)
+		local done = typeof(progress._achievements) == "table" and progress._achievements or {}
+		local list = {}
+		for _, def in ipairs(Achievements.LIST) do
+			local cur, goal = Achievements.progress(def, st)
+			table.insert(list, { def = def, done = done[def.id] == true, cur = cur, goal = goal })
+		end
+		return list
 	end,
 	theme = function()
 		return UI.lastTheme or Lobby.theme
 	end,
 })
+--[[
+	Logro desbloqueado (lo avisa el servidor): una pastilla dorada arriba
+	que entra con rebote, dice el logro y lo que da, y se va sola.
+]]
+home.achievementToast = UI.panel(gui, {
+	name = "AchievementToast", size = UDim2.new(0, 0, 0, 64), position = UDim2.new(0.5, 0, 0, 150),
+	anchor = Vector2.new(0.5, 0), radius = 20, visible = false, color = Color3.fromRGB(255, 214, 102), transparency = 0,
+})
+home.achievementToast.AutomaticSize = Enum.AutomaticSize.X
+home.achievementToast.ZIndex = 30
+UI.pad(home.achievementToast, 8, 22)
+UI.list(home.achievementToast, 0)
+home.achievementTitle = UI.text(home.achievementToast, { text = "", size = 20, font = UI.font.display, color = Color3.fromRGB(42, 40, 56), height = 26, order = 1, width = UDim2.new(0, 0, 0, 26) })
+home.achievementTitle.AutomaticSize = Enum.AutomaticSize.X
+home.achievementSub = UI.text(home.achievementToast, { text = "", size = 13, font = UI.font.bold, color = Color3.fromRGB(80, 60, 30), height = 18, order = 2, width = UDim2.new(0, 0, 0, 18) })
+home.achievementSub.AutomaticSize = Enum.AutomaticSize.X
+home.achievementQueue = {}
+Remotes:WaitForChild("AchievementUnlocked").OnClientEvent:Connect(function(info)
+	if typeof(info) ~= "table" then
+		return
+	end
+	-- Lo que se sabe aqui (para la lista de logros y los diseños ganados).
+	progress._achievements = typeof(progress._achievements) == "table" and progress._achievements or {}
+	progress._achievements[info.id] = true
+	if typeof(info.skin) == "string" then
+		home.wallet.skins[info.skin] = true
+	end
+	table.insert(home.achievementQueue, info)
+	if #home.achievementQueue > 1 then
+		return
+	end
+	task.spawn(function()
+		while #home.achievementQueue > 0 do
+			local a = home.achievementQueue[1]
+			local extra = a.skin and home.Skins.byId(a.skin) and (" + " .. home.Skins.byId(a.skin).name) or ""
+			home.achievementTitle.Text = "🏆  Logro: " .. tostring(a.name)
+			home.achievementSub.Text = string.format("+%d notas%s", a.reward or 0, extra)
+			home.achievementToast.Visible = true
+			UI.pop(home.achievementToast, 1.3)
+			if sfx.collect then
+				sfx.collect.PlaybackSpeed = 1.4
+				sfx.collect:Play()
+			end
+			task.wait(3.6)
+			home.achievementToast.Visible = false
+			task.wait(0.25)
+			table.remove(home.achievementQueue, 1)
+		end
+	end)
+end)
+
 home.lineButton.MouseButton1Click:Connect(function()
 	local id = shown()[selectedIndex]
 	if state == "menu" and id then

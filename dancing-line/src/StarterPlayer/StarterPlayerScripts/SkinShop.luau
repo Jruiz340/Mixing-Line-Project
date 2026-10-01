@@ -8,6 +8,8 @@
 	  - "shop": la tienda. Pestanas por tipo, el especial de Robux arriba
 	    ("pronto"), y comprar con notas, reclamar las de logro o ponertela.
 
+	  - "logros": la lista de logros, cuanto llevas y lo que da cada uno.
+
 	La vista previa es un ViewportFrame con un tramo de camino en zigzag y
 	la linea dibujandose sobre el con la linea elegida, en bucle.
 
@@ -20,6 +22,7 @@
 	  buy(id)         -- pide al servidor; devuelve { ok, error?, notas?, skins? }
 	  equip(id)       -- pide al servidor ponerse la linea
 	  theme()         -- el tema del nivel elegido (para la Clasica)
+	  achievements()  -- { { def, done, cur, goal } } para el modo "logros"
 ]]
 
 local Players = game:GetService("Players")
@@ -125,6 +128,7 @@ function SkinShop.build(gui, ctx)
 	vcam.CFrame = CFrame.lookAt(center + Vector3.new(-30, 52, 46), center)
 
 	local previewSkin = nil
+	local previewHead = nil -- Model del adorno en la vista previa
 	local loopStart = os.clock()
 	local function paintPreview()
 		local theme = ctx.theme()
@@ -140,6 +144,7 @@ function SkinShop.build(gui, ctx)
 		end
 		local d = ((os.clock() - loopStart) * 14) % (total + 14)
 		local acc = 0
+		local headAt = PATH[#PATH] + Vector3.new(0, 0.6, 0)
 		for i, seg in ipairs(segments) do
 			local a, b = PATH[i], PATH[i + 1]
 			local len = (b - a).Magnitude
@@ -154,6 +159,13 @@ function SkinShop.build(gui, ctx)
 				seg.CFrame = CFrame.lookAt((a + p) / 2 + Vector3.new(0, 0.6, 0), p + Vector3.new(0, 0.6, 0) + dir * 0.01)
 			end
 			acc += len
+			if along > 0 and along < len then
+				headAt = p
+			end
+		end
+		if previewHead and headAt then
+			local t = os.clock()
+			previewHead:PivotTo(CFrame.new(headAt + Vector3.new(0, 2.6, 0)) * CFrame.Angles(0, t * 2.2, 0))
 		end
 	end
 
@@ -195,6 +207,38 @@ function SkinShop.build(gui, ctx)
 		holder.Size = UDim2.new(1, -16, 0, 74)
 		holder.Position = UDim2.new(0, 8, 0, 8)
 		holder.Parent = parent
+		local kind = Skins.kindOf(skin)
+		if kind ~= "line" then
+			-- Estela: puntos del color de sus particulas. Cabeza: su adorno.
+			local fx = skin.fx and Skins.FX[skin.fx]
+			if kind == "trail" then
+				for i = 1, 5 do
+					local dot = Instance.new("Frame")
+					dot.BorderSizePixel = 0
+					dot.AnchorPoint = Vector2.new(0.5, 0.5)
+					dot.Position = UDim2.new(0.15 + i * 0.13, 0, 0.5 + math.sin(i) * 0.18, 0)
+					dot.Size = UDim2.new(0, 14 - i * 2, 0, 14 - i * 2)
+					dot.BackgroundColor3 = fx and fx.color or Color3.fromRGB(200, 200, 210)
+					dot.BackgroundTransparency = fx and (i - 1) * 0.12 or 0.6
+					dot.Parent = holder
+					UI.corner(dot, 8)
+				end
+			else
+				local gem = Instance.new("Frame")
+				gem.BorderSizePixel = 0
+				gem.AnchorPoint = Vector2.new(0.5, 0.5)
+				gem.Position = UDim2.new(0.5, 0, 0.5, 0)
+				gem.Size = UDim2.new(0, 26, 0, 26)
+				gem.Rotation = 45
+				gem.BackgroundColor3 = skin.deco == "cubo" and Color3.fromRGB(240, 82, 66)
+					or skin.deco == "halo" and Color3.fromRGB(255, 245, 190)
+					or skin.deco and Color3.fromRGB(255, 200, 70) or Color3.fromRGB(200, 200, 210)
+				gem.BackgroundTransparency = skin.deco and 0 or 0.6
+				gem.Parent = holder
+				UI.corner(gem, skin.deco == "halo" and 13 or 4)
+			end
+			return
+		end
 		local theme = ctx.theme()
 		local pieces = {
 			{ UDim2.new(0.12, 0, 0.62, 0), UDim2.new(0.42, 0, 0, 12) },
@@ -242,7 +286,7 @@ function SkinShop.build(gui, ctx)
 
 	local function stateOf(skin)
 		local wallet, stats = ctx.wallet(), ctx.stats()
-		local equipped = player:GetAttribute("Skin") or wallet.equipped
+		local equipped = wallet[Skins.SLOTS[Skins.kindOf(skin)].field]
 		if skin.soon then
 			return "soon", string.format("R$ %d · pronto", skin.robux or 0)
 		elseif skin.id == equipped then
@@ -261,13 +305,25 @@ function SkinShop.build(gui, ctx)
 	local cards = {}
 	local refresh
 
+	-- Lo que se lleva puesto de una parte (en la cartera).
+	local function worn(kind)
+		local slot = Skins.SLOTS[kind]
+		return Skins.byId(ctx.wallet()[slot.field]) or Skins.byId(slot.default)
+	end
+
 	local function choose(skin)
 		self.selected = skin
-		previewSkin = skin
+		local kind = Skins.kindOf(skin)
+		-- La vista previa lleva lo elegido y, del resto, lo que tienes puesto.
+		previewSkin = kind == "line" and skin or worn("line")
+		if previewHead then
+			previewHead:Destroy()
+		end
+		previewHead = Skins.buildHead(viewport, kind == "head" and skin or worn("head"), Skins.lineColor(previewSkin, ctx.theme(), 1))
 		loopStart = os.clock()
 		paintPreview()
 		skinName.Text = skin.name
-		skinDesc.Text = skin.desc or ""
+		skinDesc.Text = (skin.desc or "") .. (kind == "trail" and skin.fx and "  ·  la estela se ve al jugar" or "")
 		for id, card in pairs(cards) do
 			local stroke = card:FindFirstChild("Pick")
 			if stroke then
@@ -384,9 +440,73 @@ function SkinShop.build(gui, ctx)
 	----------------------------------------------------------------
 	-- Abrir y cerrar
 
+	--[[
+		Modo "logros": la lista de logros (ctx.achievements()), cada uno con
+		lo que pide, cuanto llevas y lo que da. Los cumplidos, con borde de
+		color y ✓.
+	]]
+	local function buildAchievementCards()
+		for _, card in pairs(cards) do
+			card:Destroy()
+		end
+		cards = {}
+		for i, a in ipairs(ctx.achievements()) do
+			local card = UI.panel(grid, { name = a.def.id, size = UDim2.new(0, 300, 0, 112), anchor = Vector2.new(0, 0), radius = 16, tone = "panelSoft", transparency = a.done and 0 or 0.25 })
+			card.LayoutOrder = (a.done and 0 or 100) + i
+			UI.text(card, { text = (a.done and "✓  " or "") .. a.def.name, size = 18, font = UI.font.display, tone = a.done and "accent" or "ink", align = "Left", width = UDim2.new(1, -24, 0, 24), position = UDim2.new(0, 12, 0, 10) })
+			UI.text(card, { text = a.def.desc, size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left", wrap = true, width = UDim2.new(1, -24, 0, 30), position = UDim2.new(0, 12, 0, 36) })
+			local reward = string.format("♪ %d", a.def.reward or 0)
+			if a.def.skin and Skins.byId(a.def.skin) then
+				reward ..= "  +  " .. Skins.byId(a.def.skin).name
+			end
+			UI.text(card, { text = reward, size = 12, font = UI.font.bold, tone = "accent", align = "Left", width = UDim2.new(0.6, 0, 0, 18), position = UDim2.new(0, 12, 0, 84) })
+			UI.text(card, { text = a.done and "cumplido" or string.format("%d / %d", a.cur, a.goal), size = 12, font = UI.font.bold, tone = "inkDim", align = "Right", width = UDim2.new(0.4, -12, 0, 18), position = UDim2.new(0.6, 0, 0, 84) })
+			-- Barra de progreso.
+			local track = Instance.new("Frame")
+			track.BorderSizePixel = 0
+			track.Size = UDim2.new(1, -24, 0, 4)
+			track.Position = UDim2.new(0, 12, 0, 74)
+			track.Parent = card
+			UI.corner(track, 2)
+			UI.bind(track, function(pal) track.BackgroundColor3 = pal.panel end)
+			local fill = Instance.new("Frame")
+			fill.BorderSizePixel = 0
+			fill.Size = UDim2.new(a.goal > 0 and math.clamp(a.cur / a.goal, 0, 1) or 0, 0, 1, 0)
+			fill.Parent = track
+			UI.corner(fill, 2)
+			UI.bind(fill, function(pal) fill.BackgroundColor3 = pal.accent end)
+			cards[a.def.id] = card
+		end
+	end
+
 	function self.open(mode, opts)
 		opts = opts or {}
 		self.mode = mode
+		local logros = mode == "logros"
+		previewBox.Visible = not logros
+		action.Visible = not logros
+		note.Visible = not logros
+		if logros then
+			local list = ctx.achievements()
+			local done = 0
+			for _, a in ipairs(list) do
+				if a.done then
+					done += 1
+				end
+			end
+			title.Text = "LOGROS"
+			subtitle.Text = string.format("%d de %d cumplidos · cada uno da notas, y algunos un diseño único", done, #list)
+			tabsRow.Visible = false
+			grid.Position = UDim2.new(0, 24, 0, 110)
+			grid.Size = UDim2.new(1, -48, 0, 590)
+			layout.CellSize = UDim2.new(0, 300, 0, 112)
+			buildAchievementCards()
+			overlay.Visible = true
+			fit()
+			refreshNotas()
+			return
+		end
+		layout.CellSize = UDim2.new(0, 152, 0, 168)
 		self.onPlay = opts.onPlay
 		self.tab = "todo"
 		for id, b in pairs(tabButtons) do
@@ -398,7 +518,7 @@ function SkinShop.build(gui, ctx)
 		tabsRow.Visible = shop
 		grid.Position = UDim2.new(0, 608, 0, shop and 168 or 110)
 		grid.Size = UDim2.new(0, 660, 0, shop and 440 or 500)
-		local equipped = Skins.byId(player:GetAttribute("Skin") or ctx.wallet().equipped) or Skins.byId(Skins.DEFAULT)
+		local equipped = worn("line")
 		self.selected = equipped
 		buildCards()
 		overlay.Visible = true

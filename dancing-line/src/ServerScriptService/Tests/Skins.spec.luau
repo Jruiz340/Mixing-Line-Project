@@ -78,7 +78,28 @@ return function(t)
 		end
 		for _, skin in ipairs(Skins.LIST) do
 			t.ok(tabs[skin.tab], skin.id)
-			t.ok(skin.id == Skins.DEFAULT or skin.price or skin.unlock or skin.robux, skin.id)
+			local slot = Skins.SLOTS[Skins.kindOf(skin)]
+			t.ok(slot, skin.id .. ": parte valida")
+			t.ok(skin.id == slot.default or skin.price or skin.unlock or skin.robux, skin.id)
+		end
+	end)
+
+	t.test("partes: linea, estela y cabeza se llevan a la vez; las gratis son de todos", function()
+		local w = Skins.wallet({ equipped = "neon", trail = "fuego", head = "neon" })
+		t.eq(w.equipped, "neon")
+		t.eq(w.trail, "fuego")
+		t.eq(w.head, Skins.SLOTS.head.default, "una linea no va en la cabeza")
+		local stats = { crowns = 0, worlds = {}, achievements = {} }
+		t.ok(Skins.owns(w, Skins.byId("sinestela"), stats))
+		t.no(Skins.owns(w, Skins.byId("confeti"), stats))
+		stats.achievements.perfecto = true
+		t.ok(Skins.owns(w, Skins.byId("confeti"), stats), "se gana con su logro")
+		t.eq(Skins.lineColor(Skins.byId("caramelo"), nil, 1), Skins.byId("caramelo").palette[1])
+		t.eq(Skins.lineColor(Skins.byId("caramelo"), nil, 2), Skins.byId("caramelo").palette[2])
+		for _, skin in ipairs(Skins.LIST) do
+			if skin.fx then
+				t.ok(Skins.FX[skin.fx], skin.id .. " tiene estela")
+			end
 		end
 	end)
 end
