@@ -1,13 +1,13 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (181), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (182), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta `rojo serve`,
 abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
-`[Pruebas] 181/181 bien`. En "Game Settings → Security" activa "Enable
+`[Pruebas] 182/182 bien`. En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
 ## 1. Entrada
@@ -46,6 +46,10 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Entrar al arco de la sala Desafío: panel con el nivel, la regla y el
       premio. "Jugar" abre ese nivel. Cumplir la regla: sale "⭐ Desafío
       diario" con el premio, y el panel dice "Cumplido hoy".
+- [ ] Al volver a abrir el panel del desafío: sale "🏆 Los mejores de hoy"
+      con tu nombre "(tú)" y tus puntos. Si lo cumples mejor (más
+      diamantes, más preciso), los puntos suben; si lo haces peor, no
+      bajan.
 
 ## 4. Tutorial (el único nivel)
 - [ ] Pisar el círculo "Empieza aquí" lo abre.
@@ -66,6 +70,16 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Jugar con una línea de patrón (Caramelo), una estela (Fuego, con
       luz) y una cabeza (Diamante girando sobre la punta).
 - [ ] Botón **Logros**: la lista con barras de progreso; los cumplidos con ✓.
+
+## 5b. Perfil
+- [ ] Perfil muestra 8 cuadritos: Partidas, Completadas, Caídas, Coronas,
+      Notas ganadas, Logros, Racha del cofre, Puntos de fama. Juega una
+      partida, vuelve a Perfil y el número de Partidas sube.
+- [ ] Caben bien (dos columnas), también en vista de teléfono.
+
+## 5c. Mando y teclado en la plaza
+- [ ] Con mando (o emulador de mando de Studio): **X** abre Jugar, **Y**
+      baila. Con teclado, **B** baila.
 
 ## 6. Modo oscuro
 - [ ] Perfil → Modo oscuro: los menús se oscurecen y la plaza pasa a ser

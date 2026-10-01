@@ -3907,6 +3907,17 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 
+	-- En la plaza: X del mando abre Jugar; Y del mando o la tecla B, bailar.
+	if state == "lobby" then
+		if input.KeyCode == Enum.KeyCode.ButtonX then
+			openHome("niveles")
+			return
+		elseif input.KeyCode == Enum.KeyCode.ButtonY or input.KeyCode == Enum.KeyCode.B then
+			lobbyUI.dance.next()
+			return
+		end
+	end
+
 	if input.KeyCode == Enum.KeyCode.P then
 		if state == "playing" then
 			pauseUI.pauseGame()

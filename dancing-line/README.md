@@ -1573,3 +1573,27 @@ normal (`saveFor`: permisos, topes de `EditorAccess`, filtro de textos,
 autor = quien la abre); el nombre lleva "(de <autor>)". El original nunca
 se toca. Hay 6 s de espera entre pedidos por cuenta. Prueba en
 `Tests/ShareCode.spec.luau`.
+
+### Tabla del desafío diario
+
+Cada corrida que cumple el desafío de hoy da puntos (`Daily.score`:
+diamantes ×10, coronas ×30 y hasta 100 por precisión, con el error medio de
+los giros de `checkRun`). `ProgressService` guarda el mejor de cada jugador
+en el OrderedDataStore `MixingLine_Daily_v1` con el día UTC como ámbito (una
+tabla nueva cada día, sin borrar nada) y en `_daily.best/bestDay`.
+`GetDaily` devuelve el top 5 (releído como mucho cada 30 s, nombres en
+caché) y `myBest`; el panel del desafío los muestra.
+
+### Estadísticas en Perfil
+
+Debajo del nombre, 8 cuadritos en dos columnas (`home.profileNumbers`,
+`home.renderNumbers`): partidas, completadas, caídas, coronas, notas
+ganadas, logros, racha del cofre y puntos de fama. Salen de
+`Achievements.stats` sobre el progreso; al abrir Perfil se pide
+`GetProgress` para tenerlas al día y se repinta.
+
+### Mando y teclado en la plaza
+
+En la plaza, **X** del mando abre Jugar y **Y** (o la tecla **B**) hace
+bailar (`lobbyUI.dance.next`). Start no se usa: Roblox lo reserva para su
+menú.
