@@ -25,6 +25,7 @@ local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Arrange = require(script.Parent:WaitForChild("Arrange"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
+local Help = require(script.Parent:WaitForChild("Help"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -230,7 +231,7 @@ local function buildUI()
 	-- izquierda y el editor ignora el inset: lo nuestro empieza despues de
 	-- ellos para que no quede nada debajo.
 	local robloxBar = game:GetService("GuiService"):GetGuiInset().Y > 0 and 200 or 0
-	local topLeft = box(ui.top, 1, UDim2.new(0, 190, 1, 0), true, 5)
+	local topLeft = box(ui.top, 1, UDim2.new(0, 226, 1, 0), true, 5)
 	topLeft.Position = UDim2.new(0, robloxBar, 0, 0)
 	topLeft.Position = UDim2.new(0, 0, 0, 0)
 	local topRight = box(ui.top, 2, UDim2.new(0, 330, 1, 0), true, 5)
@@ -238,6 +239,40 @@ local function buildUI()
 	topRight.Position = UDim2.new(1, 0, 0, 0)
 	UI.button(topLeft, { text = "Deshacer", size = 12, order = 1, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = undo })
 	UI.button(topLeft, { text = "Rehacer", size = 12, order = 2, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = redo })
+	-- La ayuda (Editor/Help): primeros pasos y todos los controles.
+	UI.button(topLeft, { text = "?", size = 13, order = 3, width = UDim2.new(0, 31, 1, 0), radius = 9, onClick = function()
+		ui.help.Visible = not ui.help.Visible
+	end })
+	ui.help = UI.panel(gui, {
+		name = "Help", size = UDim2.new(0, 520, 0, 420), position = UDim2.new(0.5, 0, 0.5, 0),
+		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
+	})
+	UI.list(ui.help, 8)
+	UI.text(ui.help, { text = "Cómo se usa el editor", size = 15, font = UI.font.bold, order = 1, height = 22 })
+	local helpScroll = Instance.new("ScrollingFrame")
+	helpScroll.BackgroundTransparency = 1
+	helpScroll.BorderSizePixel = 0
+	helpScroll.Size = UDim2.new(1, 0, 1, -72)
+	helpScroll.CanvasSize = UDim2.new()
+	helpScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	helpScroll.ScrollBarThickness = 4
+	helpScroll.LayoutOrder = 2
+	helpScroll.Parent = ui.help
+	UI.list(helpScroll, 4)
+	local helpOrder = 0
+	for _, section in ipairs(Help) do
+		helpOrder += 1
+		UI.text(helpScroll, { text = section.title, size = 13, font = UI.font.bold, order = helpOrder, height = 20, align = "Left" })
+		for _, line in ipairs(section.lines) do
+			helpOrder += 1
+			local label = UI.text(helpScroll, { text = line, size = 11, tone = "inkSoft", order = helpOrder, height = 0, wrap = true, align = "Left" })
+			label.Size = UDim2.new(1, -8, 0, 0)
+			label.AutomaticSize = Enum.AutomaticSize.Y
+		end
+	end
+	UI.button(ui.help, { text = "Cerrar", size = 12, order = 3, height = 30, radius = 9, onClick = function()
+		ui.help.Visible = false
+	end })
 
 	ui.nameBox = UI.textBox(ui.top, { name = "Name", text = S.data.meta.name, width = UDim2.new(0, 220, 1, 0), size = 14, radius = 9 })
 	ui.nameBox.AnchorPoint = Vector2.new(0.5, 0)

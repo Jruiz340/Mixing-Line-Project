@@ -418,8 +418,14 @@ cierra con su commit y una nota aquí.
 - Mando de consola: mover el cursor, elegir y las acciones principales.
 - Rendimiento con niveles grandes (4000 objetos): nada que recorra todo el
   escenario cada frame; medir con el microprofiler.
-- Atajos visibles (cada botón dice su tecla) y una ayuda dentro del
-  editor (primeros pasos para quien lo abre por primera vez).
+- ✓ (01/10/2026) Ayuda dentro del editor: botón "?" arriba a la
+  izquierda, con primeros pasos y todos los controles (ratón y teclado, y
+  con el dedo). El texto vive en `Editor/Help.luau`: **si se añade un
+  atajo o un botón, se añade ahí**. Falta: que cada botón muestre su
+  tecla.
+- Pendiente de probar en Studio antes de seguir con la interfaz:
+  disposición propia para teléfono (columnas laterales en un cajón) y mando
+  de consola (mover el cursor, elegir, acciones principales).
 - ✓ (01/10/2026) Límites para jugadores: `EditorAccess.luau` decide
   quién edita (`Config.editors` siempre; todos si `Config.editorOpen`),
   quién marca oficial (solo `Config.editors`) y los topes de un jugador
