@@ -1597,3 +1597,11 @@ ganadas, logros, racha del cofre y puntos de fama. Salen de
 En la plaza, **X** del mando abre Jugar y **Y** (o la tecla **B**) hace
 bailar (`lobbyUI.dance.next`). Start no se usa: Roblox lo reserva para su
 menú.
+
+### Icono y miniatura de la experiencia
+
+En `assets/branding/`: `icono_512.png` (icono, 512×512) y
+`miniatura_1920x1080.png` (miniatura horizontal). Mismo estilo que la
+pantalla de carga: el logo con Fredoka One, el cielo en degradado, el
+camino isométrico con la línea, diamantes y la corona. Se suben en
+Creator Hub → la experiencia → Places/Basic info → Icon y Thumbnails.
