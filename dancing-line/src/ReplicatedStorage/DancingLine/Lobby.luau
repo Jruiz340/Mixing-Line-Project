@@ -311,7 +311,7 @@ local function walkway(model, from, to, width)
 end
 
 -- Letrero flotante: placa oscura con borde cian y texto blanco.
-local function sign(parent, text, subtext, offset)
+local function sign(parent, text, subtext, offset, facing, hang)
 	--[[
 		Los letreros ya no son carteles de pantalla flotando en el aire:
 		son un CARTEL DE PARQUE de verdad, una tabla de madera clavada en
@@ -320,35 +320,58 @@ local function sign(parent, text, subtext, offset)
 		distancia como todo lo demas y deja de comerse la plaza.
 	]]
 	local at = parent:IsA("BasePart") and parent.CFrame.Position or Vector3.zero
-	local lift = (offset or Vector3.new(0, 12, 0)).Y * 0.35
-	local base = at + Vector3.new(0, lift, 0)
 
-	local post = Scenery.block(parent, base, Vector3.new(0.45, 3.4, 0.45), rgb(126, 92, 62), 0, Enum.Material.Wood)
-	post.Name = "SignPost"
-	post.CastShadow = false
-	post.CanCollide = false
+	--[[
+		Hacia donde MIRA el cartel. Esto es lo que fallaba antes: la tabla
+		se ponia siempre con la misma orientacion del mundo, asi que la
+		mitad de los carteles daban la espalda a quien llegaba. Un cartel
+		mira a quien viene, y a la plaza se viene del centro.
+	]]
+	local dir = facing
+	if typeof(dir) ~= "Vector3" or dir.Magnitude < 0.01 then
+		dir = Lobby.ORIGIN - at
+		dir = Vector3.new(dir.X, 0, dir.Z)
+	end
+	dir = dir.Magnitude < 0.01 and Vector3.new(0, 0, 1) or dir.Unit
 
-	local w, h = 7.2, subtext and 2.6 or 1.9
-	local boardAt = base + Vector3.new(0, 1.7 + h / 2, 0)
-	local board = Scenery.block(parent, boardAt, Vector3.new(w, h, 0.35), rgb(236, 206, 158), 0, Enum.Material.Wood)
+	local w, h = 11, subtext and 3.8 or 2.7
+	local boardAt
+	if hang then
+		boardAt = at + (offset or Vector3.new(0, 6, 0))
+	else
+		-- Plantado en el suelo: poste y tabla a la altura de la vista.
+		local postH = 5.2
+		local post = Scenery.block(parent, at + Vector3.new(0, postH / 2, 0), Vector3.new(0.5, postH, 0.5), rgb(126, 92, 62), 0, Enum.Material.Wood)
+		post.Name = "SignPost"
+		post.CastShadow = false
+		post.CanCollide = false
+		boardAt = at + Vector3.new(0, postH + h / 2 - 0.3, 0)
+	end
+
+	local board = Scenery.block(parent, boardAt, Vector3.new(w, h, 0.4), rgb(240, 212, 166), 0, Enum.Material.Wood)
 	board.Name = "SignBoard"
 	board.CastShadow = false
 	board.CanCollide = false
-	board.CFrame = CFrame.new(boardAt) * CFrame.Angles(math.rad(-12), 0, 0)
+	board.CFrame = CFrame.lookAt(boardAt, boardAt + dir) * CFrame.Angles(math.rad(-8), 0, 0)
 
-	-- Un filo mas oscuro abajo: le da peso de tabla, no de pegatina.
-	local edge = Scenery.block(parent, boardAt, Vector3.new(w + 0.5, 0.35, 0.5), rgb(126, 92, 62), 0, Enum.Material.Wood)
-	edge.Name = "SignEdge"
-	edge.CastShadow = false
-	edge.CanCollide = false
-	edge.CFrame = board.CFrame * CFrame.new(0, -h / 2 - 0.1, 0)
+	-- Marco mas oscuro: le da peso de tabla, no de pegatina.
+	for _, borde in ipairs({
+		{ Vector3.new(w + 0.7, 0.45, 0.55), CFrame.new(0, -h / 2 - 0.1, 0) },
+		{ Vector3.new(w + 0.7, 0.45, 0.55), CFrame.new(0, h / 2 + 0.1, 0) },
+	}) do
+		local edge = Scenery.block(parent, boardAt, borde[1], rgb(126, 92, 62), 0, Enum.Material.Wood)
+		edge.Name = "SignEdge"
+		edge.CastShadow = false
+		edge.CanCollide = false
+		edge.CFrame = board.CFrame * borde[2]
+	end
 
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "Sign"
 	gui.Face = Enum.NormalId.Front
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
 	gui.PixelsPerStud = 50
-	gui.MaxDistance = 170
+	gui.MaxDistance = 260
 	gui.Parent = board
 
 	local title = Instance.new("TextLabel")
@@ -617,7 +640,9 @@ local function worldRoom(model, room, index)
 	anchor(group, "PortalGem", lintel.CFrame.Position + Vector3.new(0, 3.8, 0))
 	local levels = Lobby.levelsOf(room.id)
 	local count = #levels
-	sign(lintel, worldLabel(room.id), count == 0 and "próximamente" or (count == 1 and "1 nivel" or count .. " niveles"), Vector3.new(0, 7.5, 0))
+	-- El del arco va colgado encima del dintel, mirando a quien llega por
+	-- la pasarela (`toward` apunta a la plaza).
+	sign(lintel, worldLabel(room.id), count == 0 and "próximamente" or (count == 1 and "1 nivel" or count .. " niveles"), Vector3.new(0, 5.5, 0), toward, true)
 
 	-- Pedestales.
 	local spots = Lobby.pedestalSpots(room)
@@ -686,7 +711,13 @@ local function plainRoom(model, room)
 	local c = room.colors
 	local group, center = island(model, "Room_" .. room.id, room.rect, c[1], c[2], c[3])
 	local _, toward = Lobby.roomFrame(room)
-	sign(anchor(group, "RoomSign", center + Vector3.new(0, 1, 0)), room.label, room.sub, Vector3.new(0, 15, 0))
+	--[[
+		El cartel de la sala se planta en la ORILLA por la que se entra (no
+		en el centro de la isla, donde estorbaba y no se leia), mirando a la
+		plaza. `toward` apunta de la sala hacia el centro.
+	]]
+	local entrada = center + toward * (Lobby.U * 3.2)
+	sign(anchor(group, "RoomSign", entrada), room.label, room.sub, nil, toward)
 	return group, center, toward
 end
 
@@ -867,7 +898,8 @@ local function plaza(model)
 		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, white, Enum.Material.SmoothPlastic, false)
 		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(255, 200, 70), Enum.Material.Neon, false)
 		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = "tutorial", LevelId = tutorial })
-		sign(anchor(group, "TutorialSign", center + Vector3.new(0, 4, 0)), "Empieza aquí", "tutorial", Vector3.new(0, 11, 0))
+		-- Junto al circulo de jugar, mirando a quien se acerca desde la plaza.
+		sign(anchor(group, "TutorialSign", padAt + Vector3.new(0, 0.2, 2.6)), "Empieza aquí", "tutorial", nil, Vector3.new(0, 0, 1))
 	else
 		disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
 	end
@@ -1211,26 +1243,62 @@ function Lobby.buildLife(parent, lobbyModel)
 		Scenery.cloud) y un sol. Ya no hay nubes por debajo: ahi abajo hay
 		un parque, y verlas desde arriba quedaria raro.
 	]]
-	for _ = 1, 22 do
-		local z = top.Z + rng:NextNumber(-span * 1.6, span * 1.6)
-		Scenery.cloud(model, items, rng, top.X - span - 220, top.X + span + 220, z, top.Y + rng:NextNumber(70, 150))
+	--[[
+		Nubes del cielo, propias del lobby: las del paisaje miden 10-18
+		studs y a 100 de altura no se veian, parecian motas. Estas son
+		gordas (50-110 studs), de varios bultos, y cruzan despacio.
+	]]
+	for _ = 1, 18 do
+		local y = top.Y + rng:NextNumber(90, 190)
+		local z = top.Z + rng:NextNumber(-620, 620)
+		local minX, maxX = top.X - 780, top.X + 780
+		local group = Instance.new("Model")
+		group.Name = "SkyCloud"
+		group.Parent = model
+		local w = rng:NextNumber(50, 110)
+		local blanco = rgb(252, 253, 255)
+		local origin = Vector3.new(rng:NextNumber(minX, maxX), y, z)
+		-- Varios bultos de distinto tamano: una nube de dibujo, no un ladrillo.
+		for _, b in ipairs({
+			{ Vector3.zero, Vector3.new(w, w * 0.34, w * 0.6) },
+			{ Vector3.new(w * 0.3, w * 0.1, 0), Vector3.new(w * 0.52, w * 0.4, w * 0.5) },
+			{ Vector3.new(-w * 0.28, w * 0.07, w * 0.05), Vector3.new(w * 0.46, w * 0.34, w * 0.44) },
+			{ Vector3.new(w * 0.05, w * 0.17, -w * 0.04), Vector3.new(w * 0.4, w * 0.36, w * 0.38) },
+		}) do
+			local p = Scenery.block(group, origin + b[1], b[2], blanco, 0, Enum.Material.Neon)
+			p.CastShadow = false
+			p.CanCollide = false
+			p.Transparency = 0.06
+		end
+		local drift = rng:NextNumber(2.5, 5)
+		local ancho = maxX - minX
+		table.insert(items, {
+			update = function(now)
+				local x = minX + ((origin.X - minX) + now * drift) % ancho
+				group:PivotTo(CFrame.new(x, y, z))
+			end,
+		})
 	end
 
 	do
 		-- Un sol de dibujo: bola brillante con dos halos cada vez mas
 		-- tenues. Cruza el cielo muy despacio, pero lo justo para notarlo.
 		local sunAt = top + Vector3.new(0, 300, -620)
-		local sun = Scenery.block(model, sunAt, Vector3.new(90, 90, 90), rgb(255, 242, 196), 0, Enum.Material.Neon)
+		-- El nucleo, blanco puro: es lo que hace que se lea como sol y no
+		-- como una pelota amarilla pegada al cielo.
+		local sun = Scenery.block(model, sunAt, Vector3.new(120, 120, 120), rgb(255, 253, 240), 0, Enum.Material.Neon)
 		sun.Shape = Enum.PartType.Ball
 		sun.CastShadow = false
 		sun.CanCollide = false
 		local halos = {}
-		for i = 1, 2 do
-			local halo = Scenery.block(model, sunAt, Vector3.new(90 + i * 55, 90 + i * 55, 90 + i * 55), rgb(255, 236, 170), 0, Enum.Material.Neon)
+		for i = 1, 4 do
+			local d = 120 + i * 48
+			local halo = Scenery.block(model, sunAt, Vector3.new(d, d, d), rgb(255, 240, 186), 0, Enum.Material.Neon)
 			halo.Shape = Enum.PartType.Ball
 			halo.CastShadow = false
 			halo.CanCollide = false
-			halo.Transparency = 0.55 + i * 0.18
+			-- El resplandor se apaga hacia fuera, no de golpe.
+			halo.Transparency = 0.35 + (i - 1) * 0.15
 			halos[i] = halo
 		end
 		table.insert(items, {
