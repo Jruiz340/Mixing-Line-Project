@@ -10,20 +10,31 @@ abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
 `[Pruebas] 182/182 bien`. En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
-## 1. Entrada
-- [ ] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
+> **Probado el 01/10/2026** (jugando el juego publicado, no en Studio: el
+> PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
+> `dancing-line/README.md`, sección "El lobby".
+
+## 1. Entrada — ✓ bien
+- [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.
-- [ ] El porcentaje sube y los 4 pasos (Mundo, Música, Escenario,
+- [x] El porcentaje sube y los 4 pasos (Mundo, Música, Escenario,
       Jugadores) se van marcando con ✓.
-- [ ] Los consejos de abajo cambian solos.
+- [x] Los consejos de abajo cambian solos.
 - [ ] Se ve bien en vista de teléfono (Studio: Test → Device).
 
 ## 2. La plaza
-- [ ] Apareces al sur del tocadiscos, mirando al pedestal "Empieza aquí".
-- [ ] El disco gira (el brillo de la etiqueta) y las baldosas de colores
+- [x] Apareces al sur del tocadiscos, mirando al pedestal "Empieza aquí".
+- [x] El disco gira (el brillo de la etiqueta) y las baldosas de colores
       laten.
-- [ ] La línea viva da la vuelta a la plaza, recoge diamantes y vuelve a
-      empezar.
+- [x] La línea viva da la vuelta a la plaza, recoge diamantes y vuelve a
+      empezar. **Rehecha**: ahora las cuatro esquinas se turnan, una cada
+      vez, del color de su mundo, con giros redondeados y 10 diamantes.
+- [x] Caerse ya no deja sin avatar: te rescata antes de morir.
+- [x] Alrededor hay un parque pisable al nivel de la plaza, con montañas
+      en tres filas. **Pendiente**: darle más vida (detalles, plantas).
+- [ ] Los carteles de madera miran a quien llega y se leen (rehechos el
+      01/10: antes daban la espalda).
+- [ ] Nubes grandes cruzando el cielo y un sol con brillo.
 - [ ] Las 4 salas de mundo: arco, letrero, pedestales ("Pronto" porque
       aún no hay niveles), tablero de récords.
 - [ ] Tienda, Pista de baile (baldosas que cambian de color), Salón de la
