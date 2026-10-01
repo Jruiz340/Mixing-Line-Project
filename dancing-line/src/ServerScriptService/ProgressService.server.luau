@@ -531,7 +531,11 @@ setSettings.OnServerEvent:Connect(function(player, incoming)
 	end
 	ensureLoaded(player)
 	local data = cache[player.UserId]
-	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1), dark = incoming.dark == true }
+	local offset = incoming.offset
+	if typeof(offset) ~= "number" or offset ~= offset then
+		offset = 0
+	end
+	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1), dark = incoming.dark == true, offset = math.clamp(offset, 0, 0.3) }
 	player:SetAttribute("DarkMode", incoming.dark == true)
 	queueSave(player)
 end)

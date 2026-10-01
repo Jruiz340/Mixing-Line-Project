@@ -1529,3 +1529,13 @@ Para verificar el bpm de una canción nueva, la forma más confiable es tocar
 ritmo. `showTiming` muestra en pantalla el error en milisegundos de cada giro
 acertado: errores siempre positivos significan problema de lectura o velocidad,
 errores aleatorios en ambos sentidos significan que el bpm está mal.
+
+### Calibrar el retraso del dispositivo
+
+Perfil → **Calibrar ritmo** abre un metrónomo (100 bpm, 12 golpes, los 4
+primeros para entrar en ritmo). El jugador toca el botón o Espacio en cada
+golpe; la mediana de lo tarde que toca (ignorando toques a más de 300 ms) es
+su retraso, guardado en `_settings.offset` (0 a 0.3 s). `LineClient.turn()`
+lo resta al tiempo de la música, así el giro cuenta cuando el jugador *creyó*
+oír el golpe (útil en móvil y con audífonos Bluetooth). Código en
+`StarterPlayerScripts/Calibrate.luau`; prueba en `Tests/Calibrate.spec.luau`.

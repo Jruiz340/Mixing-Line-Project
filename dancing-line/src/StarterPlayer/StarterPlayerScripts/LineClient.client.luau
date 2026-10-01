@@ -418,7 +418,7 @@ end
 -- Ajustes del jugador, guardados en el servidor junto al progreso.
 -- guide: flechas en cada giro de la ruta. Viene encendida: la guia es
 -- para aprender, y apagarla es la decision de quien ya no la necesita.
-local settings = { guide = true, music = 0.8, dark = false }
+local settings = { guide = true, music = 0.8, dark = false, offset = 0 }
 
 -- Todos los niveles jugables, en el orden del carrusel: primero los del
 -- juego, despues los de la comunidad. authors solo tiene los de la comunidad.
@@ -1139,6 +1139,14 @@ home.profileGuideButton = UI.button(home.profileCard, {
 	name = "GuideToggle", text = "", size = 15, order = 4, height = 44,
 })
 UI.text(home.profileCard, { text = "Música", size = 13, font = UI.font.bold, tone = "inkDim", align = "Left", order = 5, height = 18 })
+-- Calibrar el retraso del dispositivo (Calibrate; se conecta al final).
+home.profileCalibrateButton = UI.button(home.profileCard, {
+	name = "CalibrateButton", text = "Calibrar ritmo", size = 15, order = 8, height = 44,
+})
+function home.refreshCalibrate()
+	home.profileCalibrateButton.Text = string.format("Calibrar ritmo   ·   retraso %d ms", math.floor((settings.offset or 0) * 1000 + 0.5))
+end
+home.refreshCalibrate()
 -- Modo oscuro: menus oscuros y el lobby de noche (se conecta al final).
 home.profileDarkButton = UI.button(home.profileCard, {
 	name = "DarkToggle", text = "", size = 15, order = 7, height = 44,
@@ -3115,7 +3123,9 @@ end
 	frames despues, que es como se muere en el original.
 ]]
 local function turn()
-	local t = musicTime()
+	-- El retraso calibrado del dispositivo (Calibrate): el giro cuenta en
+	-- el instante en que el jugador oyo el golpe, no cuando le llego.
+	local t = math.max(musicTime() - (settings.offset or 0), anchorTime + 0.001)
 
 	-- La linea gira exactamente donde esta el jugador en ese instante.
 	local pos = anchorPos + direction * speed * (t - anchorTime)
@@ -3347,6 +3357,18 @@ results.toEditor.MouseButton1Click:Connect(function()
 end)
 hud.guideButton.MouseButton1Click:Connect(toggleGuide)
 home.profileGuideButton.MouseButton1Click:Connect(toggleGuide)
+home.calibrate = require(script.Parent:WaitForChild("Calibrate")).build(gui, {
+	UI = UI,
+	clickSound = Config.sounds.click,
+	onDone = function(offset)
+		settings.offset = offset
+		home.refreshCalibrate()
+		setSettings:FireServer(settings)
+	end,
+})
+home.profileCalibrateButton.MouseButton1Click:Connect(function()
+	home.calibrate.open()
+end)
 home.profileDarkButton.MouseButton1Click:Connect(function()
 	settings.dark = not settings.dark
 	home.applyDark()
@@ -3583,6 +3605,10 @@ task.spawn(function()
 			end
 			if typeof(result._settings.music) == "number" then
 				settings.music = math.clamp(result._settings.music, 0, 1)
+			end
+			if typeof(result._settings.offset) == "number" then
+				settings.offset = math.clamp(result._settings.offset, 0, 0.3)
+				home.refreshCalibrate()
 			end
 			if typeof(result._settings.dark) == "boolean" then
 				settings.dark = result._settings.dark
