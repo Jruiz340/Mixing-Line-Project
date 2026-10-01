@@ -312,11 +312,16 @@ end
 
 -- Letrero flotante: placa oscura con borde cian y texto blanco.
 local function sign(parent, text, subtext, offset)
+	--[[
+		Los letreros son indicaciones, no vallas publicitarias: pequenos,
+		para leerse de cerca y no taparle a nadie la plaza. Antes ocupaban
+		250x84 pixeles con letra de 30 y se comian la pantalla.
+	]]
 	local billboard = Instance.new("BillboardGui")
 	billboard.Name = "Sign"
-	billboard.Size = UDim2.new(0, 250, 0, subtext and 84 or 62)
-	billboard.StudsOffset = offset or Vector3.new(0, 12, 0)
-	billboard.MaxDistance = 220
+	billboard.Size = UDim2.new(0, 150, 0, subtext and 50 or 34)
+	billboard.StudsOffset = (offset or Vector3.new(0, 12, 0)) * 0.75
+	billboard.MaxDistance = 130
 	billboard.Parent = parent
 
 	local plate = Instance.new("Frame")
@@ -336,10 +341,10 @@ local function sign(parent, text, subtext, offset)
 
 	local title = Instance.new("TextLabel")
 	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, -16, 0, 44)
-	title.Position = UDim2.new(0, 8, 0, subtext and 8 or 9)
+	title.Size = UDim2.new(1, -12, 0, 26)
+	title.Position = UDim2.new(0, 6, 0, subtext and 5 or 4)
 	title.Font = Enum.Font.FredokaOne
-	title.TextSize = 30
+	title.TextSize = 18
 	title.TextColor3 = Color3.fromRGB(255, 255, 255)
 	title.Text = text
 	title.Name = "Title"
@@ -348,10 +353,10 @@ local function sign(parent, text, subtext, offset)
 	if subtext then
 		local sub = Instance.new("TextLabel")
 		sub.BackgroundTransparency = 1
-		sub.Size = UDim2.new(1, -16, 0, 22)
-		sub.Position = UDim2.new(0, 8, 0, 52)
+		sub.Size = UDim2.new(1, -12, 0, 16)
+		sub.Position = UDim2.new(0, 6, 0, 31)
 		sub.Font = Enum.Font.GothamBold
-		sub.TextSize = 14
+		sub.TextSize = 11
 		sub.TextColor3 = SIGN_STROKE
 		sub.Text = subtext
 		sub.Name = "Sub"
@@ -878,12 +883,18 @@ local function plaza(model)
 	return center
 end
 
--- Una montana lejana: un prisma triangular palido, que la niebla desdibuja.
-local function mountain(model, angle, height, width, rng)
+--[[
+	Una montana lejana: un prisma triangular palido, que la niebla
+	desdibuja. `distance` y `drop` permiten varias filas a distintas
+	profundidades, y `tint` cambia su color (verdes cerca, azuladas al
+	fondo), que es lo que da sensacion de valle y no de telon pintado.
+]]
+local function mountain(model, angle, height, width, rng, distance, drop, tint)
 	local a = math.rad(angle)
 	local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-	local center = Lobby.ORIGIN + dir * Lobby.MOUNTAIN_DISTANCE - Vector3.new(0, 20, 0)
-	local color = rgb(196, 200, 232):Lerp(Lobby.theme.fog, rng:NextNumber(0.1, 0.35))
+	local center = Lobby.ORIGIN + dir * (distance or Lobby.MOUNTAIN_DISTANCE) - Vector3.new(0, drop or 20, 0)
+	local base = tint or rgb(196, 200, 232)
+	local color = base:Lerp(Lobby.theme.fog, rng:NextNumber(0.1, 0.35))
 	prism(model, color, CFrame.lookAt(center, center + dir), width * 1.4, height, width)
 end
 
@@ -928,8 +939,26 @@ function Lobby.build(parent)
 	end
 
 	local rng = Random.new(2024)
-	for _, m in ipairs({ { 90, 110, 150 }, { 270, 95, 130 }, { 0, 80, 120 }, { 180, 90, 140 }, { 45, 70, 90 }, { 225, 75, 100 } }) do
-		mountain(model, m[1], m[2], m[3], rng)
+	--[[
+		El horizonte: tres filas de montanas en vez de una. Las de delante
+		son verdes y bajas, las del medio medianas y las del fondo altas y
+		azuladas. Asi el valle se ve profundo y la plaza queda rodeada, no
+		recortada contra el cielo.
+	]]
+	local VERDE_CERCA = rgb(150, 206, 150)
+	local VERDE_MEDIO = rgb(172, 202, 198)
+	local AZUL_FONDO = rgb(186, 196, 232)
+	for i = 0, 11 do
+		local a = i * 30 + rng:NextNumber(-8, 8)
+		mountain(model, a, rng:NextNumber(42, 70), rng:NextNumber(70, 110), rng, 250, 46, VERDE_CERCA)
+	end
+	for i = 0, 9 do
+		local a = i * 36 + 18 + rng:NextNumber(-10, 10)
+		mountain(model, a, rng:NextNumber(80, 120), rng:NextNumber(100, 160), rng, 335, 30, VERDE_MEDIO)
+	end
+	for i = 0, 7 do
+		local a = i * 45 + rng:NextNumber(-12, 12)
+		mountain(model, a, rng:NextNumber(140, 200), rng:NextNumber(150, 230), rng, 460, 20, AZUL_FONDO)
 	end
 
 	--[[
@@ -940,17 +969,46 @@ function Lobby.build(parent)
 		rescata a quien se cae, asi que nadie muere aqui).
 	]]
 	do
-		local base = Lobby.ORIGIN - Vector3.new(0, 36, 0)
-		local manto = disc(model, "CloudFloor", base, 1100, 8, rgb(248, 250, 252), Enum.Material.SmoothPlastic, false)
-		manto.CastShadow = false
-		manto.Transparency = 0.06
-		for _ = 1, 30 do
+		local suelo = Lobby.ORIGIN - Vector3.new(0, 38, 0)
+		local pasto = disc(model, "ParkGround", suelo, 1000, 10, rgb(150, 206, 130), Enum.Material.Grass, false)
+		pasto.CastShadow = false
+		-- Lomas suaves: discos de verde un poco distinto, para que el pasto
+		-- no sea una alfombra plana de un solo color.
+		for _ = 1, 22 do
 			local a = rng:NextNumber(0, math.pi * 2)
-			local r = rng:NextNumber(30, 480)
-			local at = base + Vector3.new(math.cos(a) * r, rng:NextNumber(3, 20), math.sin(a) * r)
-			local puff = disc(model, "Puff", at, rng:NextNumber(70, 190), rng:NextNumber(10, 24), rgb(255, 255, 255), Enum.Material.SmoothPlastic, false)
-			puff.CastShadow = false
-			puff.Transparency = 0.12
+			local r = rng:NextNumber(40, 440)
+			local at = suelo + Vector3.new(math.cos(a) * r, rng:NextNumber(1, 5), math.sin(a) * r)
+			local verde = rgb(150, 206, 130):Lerp(rgb(120, 186, 112), rng:NextNumber(0, 1))
+			local loma = disc(model, "Hill", at, rng:NextNumber(60, 170), rng:NextNumber(6, 14), verde, Enum.Material.Grass, false)
+			loma.CastShadow = false
+		end
+		-- Un lago, para que el parque tenga un punto de descanso.
+		local lago = disc(model, "Pond", suelo + Vector3.new(170, 5.5, -130), 150, 8, rgb(130, 206, 226), Enum.Material.Glass, false)
+		lago.CastShadow = false
+		lago.Transparency = 0.25
+
+		--[[
+			El parque: arboles, matas y flores sobre el pasto, con la semilla
+			fija de siempre. No se ponen debajo de las islas (ahi no se ven y
+			solo costarian partes), sino en el anillo que se ve desde arriba.
+		]]
+		local parkTheme = Config.themes.bosque
+		for i = 1, 54 do
+			local a = rng:NextNumber(0, math.pi * 2)
+			local r = rng:NextNumber(110, 470)
+			local at = suelo + Vector3.new(math.cos(a) * r, 5, math.sin(a) * r)
+			-- Ni dentro del lago ni encima de otro arbol.
+			if (at - (suelo + Vector3.new(170, 5, -130))).Magnitude > 95 then
+				if i % 7 == 0 then
+					Scenery.tree(model, at, rng, parkTheme, rgb(240, 110, 120))
+				elseif i % 3 == 0 then
+					Scenery.bush(model, at, rng, parkTheme)
+				elseif i % 5 == 0 then
+					Scenery.flowers(model, at, rng, parkTheme)
+				else
+					Scenery.tree(model, at, rng, parkTheme, nil)
+				end
+			end
 		end
 	end
 
@@ -1034,6 +1092,45 @@ Lobby.BEAT_BPM = 120
 	delante, recoge los diamantes que hay en el camino, pasa por dos cajas
 	checkpoint, y al cerrar la vuelta se apaga y vuelve a empezar.
 ]]
+--[[
+	Redondea las esquinas de un camino cerrado: cada vertice se cambia por
+	un arco corto (Bezier) que entra y sale en la misma direccion. Un giro
+	de 90 grados en seco se ve agresivo aunque este bien dibujado; esto es
+	lo que lo hace suave. `radius` es cuanto se recorta de cada lado.
+]]
+local function roundCorners(points, radius, steps)
+	local closed = (points[1] - points[#points]).Magnitude < 0.01
+	local src = closed and table.move(points, 1, #points - 1, 1, {}) or points
+	local n = #src
+	if n < 3 then
+		return points
+	end
+	local out = {}
+	for i = 1, n do
+		local prev = src[(i - 2) % n + 1]
+		local v = src[i]
+		local next_ = src[i % n + 1]
+		local inDir, outDir = v - prev, next_ - v
+		local inLen, outLen = inDir.Magnitude, outDir.Magnitude
+		if inLen < 0.01 or outLen < 0.01 then
+			table.insert(out, v)
+		else
+			local r = math.min(radius, inLen / 2, outLen / 2)
+			local a = v - inDir.Unit * r
+			local b = v + outDir.Unit * r
+			for s = 0, steps do
+				local k = s / steps
+				-- Bezier cuadratica: a -> v -> b.
+				table.insert(out, (a:Lerp(v, k)):Lerp(v:Lerp(b, k), k))
+			end
+		end
+	end
+	if closed then
+		table.insert(out, out[1])
+	end
+	return out
+end
+
 function Lobby.livePath()
 	local points = {}
 	local lo, hi = 14.5, 25.5
@@ -1055,7 +1152,8 @@ function Lobby.livePath()
 		end
 	end
 	table.insert(points, points[1])
-	return points
+	-- Los giros se redondean: la linea gira como gira una linea de verdad.
+	return roundCorners(points, 2.2, 5)
 end
 
 function Lobby.buildLife(parent, lobbyModel)
@@ -1105,17 +1203,21 @@ function Lobby.buildLife(parent, lobbyModel)
 		se puede llegar a ellas: estan para que el mundo se sienta habitado
 		y no termine en el borde de la plaza.
 	]]
-	for k = 1, 3 do
-		local radius = (200 + k * 60)
-		local height = ({ 30, -16, 56 })[k]
-		local color = ({ rgb(90, 200, 255), rgb(255, 150, 80), rgb(170, 130, 245) })[k]
+	for k = 1, 6 do
+		local radius = 190 + k * 44
+		local height = ({ 34, -18, 62, 16, 90, -42 })[k]
+		local color = ({
+			rgb(90, 200, 255), rgb(255, 150, 80), rgb(170, 130, 245),
+			rgb(120, 230, 160), rgb(255, 110, 146), rgb(255, 208, 96),
+		})[k]
 		-- Un circuito en zigzag alrededor de la plaza, como una ruta de verdad.
-		local pts, steps = {}, 18
+		local pts, steps = {}, 14 + k
 		for i = 0, steps do
 			local a = (i / steps) * math.pi * 2
-			local rr = radius + ((i % 2 == 0) and 22 or -22)
+			local rr = radius + ((i % 2 == 0) and 30 or -30)
 			pts[i + 1] = top + Vector3.new(math.cos(a) * rr, height, math.sin(a) * rr)
 		end
+		pts = roundCorners(pts, 18, 4)
 		local lengths, total = {}, 0
 		for i = 1, #pts - 1 do
 			lengths[i] = (pts[i + 1] - pts[i]).Magnitude
@@ -1131,27 +1233,32 @@ function Lobby.buildLife(parent, lobbyModel)
 			end
 			return pts[1]
 		end
-		-- La cabeza y una estela corta detras.
+		-- La cabeza y la estela. Grandes: a esa distancia, algo pequeno no
+		-- se ve. La estela se afina y se apaga hacia atras.
 		local tail = {}
-		for i = 1, 9 do
-			local p = Scenery.block(model, top, Vector3.new(2.2, 0.7, 2.2), color, 0, Enum.Material.Neon)
+		local size = 6.5
+		for i = 1, 16 do
+			local s = size * (1 - (i - 1) / 22)
+			local p = Scenery.block(model, top, Vector3.new(s, s * 0.34, s), color, 0, Enum.Material.Neon)
 			p.CastShadow = false
 			p.CanCollide = false
-			p.Transparency = 0.1 + (i - 1) * 0.1
+			p.Transparency = 0.05 + (i - 1) * 0.055
 			tail[i] = p
 		end
 		-- Gemas repartidas por el circuito, que se apagan al pasar la linea.
 		local far = {}
-		for i = 1, 6 do
-			local at = posAt(total * (i / 6)) + Vector3.new(0, 2.6, 0)
-			far[i] = { gem = spinningGem(at, 1.8, rgb(255, 208, 96), 1.6), at = total * (i / 6) }
+		for i = 1, 7 do
+			local at = posAt(total * (i / 7)) + Vector3.new(0, 5, 0)
+			far[i] = { gem = spinningGem(at, 4.5, rgb(255, 208, 96), 1.6), at = total * (i / 7) }
 		end
 		local speed = 26 + k * 4
 		table.insert(items, {
 			update = function(now)
 				local d = now * speed + k * 180
 				for i, p in ipairs(tail) do
-					p.CFrame = CFrame.new(posAt(d - (i - 1) * 2.4))
+					local at = posAt(d - (i - 1) * 5)
+					local ahead = posAt(d - (i - 1) * 5 + 1)
+					p.CFrame = CFrame.lookAt(at, ahead)
 				end
 				local vuelta = math.floor((d % (total * 2)) / total)
 				for _, g in ipairs(far) do

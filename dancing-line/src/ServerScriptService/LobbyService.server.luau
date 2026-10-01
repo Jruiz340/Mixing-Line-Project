@@ -51,39 +51,40 @@ local function statue(userId, place, points, podium, facing)
 		return Players:GetNameFromUserIdAsync(userId)
 	end)
 	--[[
-		Una estatua es un avatar quieto, y eso no sale solo: un modelo
-		recien creado viene en POSE DE T y, si se deja el Humanoid a su
-		aire, intenta caerse o caminar. Asi que se le pone la pose de estar
-		de pie y se congela en el primer fotograma, y luego se ancla.
+		Una estatua es un avatar de pie y quieto. La clave: NO se anclan
+		todas las partes. Un avatar se sostiene por sus uniones (Motor6D)
+		colgando de la raiz; si se anclan todas, cada parte se queda donde
+		estaba y el cuerpo sale descosido, unas piezas arriba y otras
+		abajo. Se ancla SOLO la raiz y el esqueleto hace el resto.
 	]]
 	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
 	if humanoid then
 		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+		humanoid.WalkSpeed = 0
+		humanoid.JumpPower = 0
 		humanoid.AutoRotate = false
 		humanoid.BreakJointsOnDeath = false
-		for _, state in ipairs(Enum.HumanoidStateType:GetEnumItems()) do
-			if state ~= Enum.HumanoidStateType.None then
-				pcall(function()
-					humanoid:SetStateEnabled(state, false)
-				end)
-			end
-		end
+		-- Que no intente caerse, nadar ni trepar mientras esta en el podio.
+		pcall(function()
+			humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+			humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+			humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+		end)
+		-- La pose de estar de pie, en vez de la pose de T con la que nace.
 		pcall(function()
 			local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
 			local pose = Instance.new("Animation")
-			-- Pose de pie de Roblox (R15); si no carga, se queda como estaba.
 			pose.AnimationId = humanoid.RigType == Enum.HumanoidRigType.R6
 				and "rbxassetid://180435571" or "rbxassetid://507766666"
-			local track = animator:LoadAnimation(pose)
-			track:Play()
-			track:AdjustSpeed(0)
-			task.wait(0.2)
+			animator:LoadAnimation(pose):Play()
 		end)
 	end
 	for _, part in ipairs(model:GetDescendants()) do
 		if part:IsA("BasePart") then
-			part.Anchored = true
+			part.Anchored = (part == root)
 			part.CanCollide = false
+			part.Massless = part ~= root
 		end
 	end
 	model.Name = "Statue" .. place
