@@ -40,6 +40,7 @@
 	  Arrange     repetir, alinear, repartir, reflejar, elegir, a la linea
 	  Gizmo       mover, girar y cambiar el tamano con el raton
 	  Tour        la guia paso a paso (boton Guia): marca cada herramienta
+	  Playtest    probar dentro del editor, sin salir (como Geometry Dash)
 	  Interface   la interfaz (buildUI)
 	  Input       el frame, el teclado y el raton
 	  init        (este archivo) abrir y cerrar
@@ -87,6 +88,7 @@ local Motion = require(script:WaitForChild("Motion"))
 local Arrange = require(script:WaitForChild("Arrange"))
 local Gizmo = require(script:WaitForChild("Gizmo"))
 local Tour = require(script:WaitForChild("Tour"))
+local Playtest = require(script:WaitForChild("Playtest"))
 local Interface = require(script:WaitForChild("Interface"))
 local Input = require(script:WaitForChild("Input"))
 
@@ -131,6 +133,7 @@ local function bindAll(state)
 	Arrange.bind(state)
 	Gizmo.bind(state)
 	Tour.bind(state)
+	Playtest.bind(state)
 	Interface.bind(state)
 	Input.bind(state)
 end
@@ -237,6 +240,11 @@ function Editor.stop()
 	if S.scene then S.scene:Destroy() end
 	if S.grid then S.grid:Destroy() end
 	Tour.stop(true)
+	Playtest.stop("detenida")
+	if S.lastPlaytest then
+		S.lastPlaytest:Destroy()
+		S.lastPlaytest = nil
+	end
 	if S.gui then S.gui:Destroy() end
 	lastClipboard = S.clipboard
 	S = nil

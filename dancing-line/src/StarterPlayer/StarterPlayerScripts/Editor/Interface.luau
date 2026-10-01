@@ -33,6 +33,7 @@ local Channels = require(script.Parent:WaitForChild("Channels"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Thumbs = require(script.Parent:WaitForChild("Thumbs"))
 local Tour = require(script.Parent:WaitForChild("Tour"))
+local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
@@ -382,9 +383,11 @@ local function buildUI()
 		playTest(nil)
 	end }), "Jugar desde el principio (guarda antes)")
 	-- Probar desde el segundo del cursor: la linea arranca ahi y no cuenta.
+	-- Probar aqui: dentro del editor, sin salir, desde el cursor
+	-- (Editor/Playtest). Lo que hay en la escena ahora, sin guardar.
 	tip(UI.button(topRight, { name = "PlayHere", text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
-		playTest(S.time)
-	end }), "Jugar desde el segundo del cursor (no cuenta)")
+		Playtest.start(S.time)
+	end }), "Jugar aquí mismo desde el cursor, sin salir del editor (P; Shift+P desde el principio)")
 	-- Velocidad de la prueba: 1x, 0.75x, 0.5x (lento para practicar un
 	-- pasaje; no cuenta como corrida ni verifica el nivel).
 	S.testSpeed = S.testSpeed or 1

@@ -43,7 +43,7 @@ Tour.STEPS = {
 	{ target = "Play", title = "Probar",
 		text = "Juega el nivel desde el principio. Si lo completas desde el inicio queda verificado: solo así se puede hacer oficial." },
 	{ target = "PlayHere", title = "Probar aquí",
-		text = "Empieza a jugar en el segundo del cursor de la línea de tiempo: para revisar un pasaje sin jugar todo el nivel." },
+		text = "Juega aquí mismo, sin salir del editor, desde el segundo del cursor y con lo que hay ahora (sin guardar). Clic o Espacio giran, Esc para. Al morir vuelves al editor justo antes de ese punto y tu línea queda dibujada con una marca roja. Atajo: P (Shift+P desde el principio)." },
 	{ target = "Speed", title = "Velocidad de prueba",
 		text = "1x, 0.75x o 0.5x: prueba más despacio para practicar un pasaje difícil. A menos de 1x no cuenta ni verifica." },
 	{ target = "Exit", title = "Salir",

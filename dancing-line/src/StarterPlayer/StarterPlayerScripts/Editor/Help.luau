@@ -15,7 +15,7 @@ return {
 			"2. Editar: toca una pieza para elegirla y muévela con las flechas que aparecen, o con la pestaña Transformar.",
 			"3. La línea de tiempo (abajo) es la canción: mueve el cursor y verás dónde está la línea en ese segundo.",
 			"4. Animar: elige una pieza, pon el cursor en el golpe de la música y elige qué hace (sube, aparece...).",
-			"5. Probar o Probar aquí (arriba) para jugarlo. Guardar lo guarda en tu cuenta.",
+			"5. Probar aquí (o P) lo juega dentro del editor sin salir; Probar lo juega en el juego de verdad y lo verifica. Guardar lo guarda en tu cuenta.",
 		},
 	},
 	{
@@ -30,7 +30,7 @@ return {
 			"Ctrl+Z / Ctrl+Y: deshacer / rehacer. Ctrl+C / Ctrl+V: copiar / pegar. Ctrl+D: duplicar. Ctrl+A: elegir todo.",
 			"Supr: borrar. Esc: soltar. F: encuadrar lo elegido (sin nada, todo). G: ver todo el nivel. H: plegar abajo.",
 			"Espacio: reproducir. , y .: giro anterior / siguiente (con Shift, beat a beat). Inicio / Fin: principio / último giro.",
-			"L: la cámara sigue a la línea al reproducir. P: probar. Shift+P: probar aquí.",
+			"L: la cámara sigue a la línea al reproducir. P: probar aquí dentro del editor (Shift+P desde el principio); Esc para.",
 			"Ctrl+S: guardar. Ctrl+Shift+C / Ctrl+Shift+V: copiar / pegar estado (animación, grupos, color) sin mover.",
 			"Ritmo: arrastra las marcas de la línea de tiempo para mover un giro.",
 		},

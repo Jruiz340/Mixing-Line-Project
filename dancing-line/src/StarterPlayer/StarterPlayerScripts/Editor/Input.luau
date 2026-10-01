@@ -24,6 +24,7 @@ local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Arrange = require(script.Parent:WaitForChild("Arrange"))
+local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Touch = require(script.Parent:WaitForChild("Touch"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
@@ -103,6 +104,11 @@ end
 
 local function step(frameDt)
 	if not S then return end
+	-- Probando dentro del editor: el frame es de la prueba.
+	if Playtest.isRunning() then
+		Playtest.step(frameDt)
+		return
+	end
 	-- Camara: teclado para desplazar. Con el tiempo REAL del frame: a 30 o
 	-- a 144 fps la camara va igual de rapido y se suaviza igual.
 	local dt = math.clamp(typeof(frameDt) == "number" and frameDt or 1 / 60, 1 / 240, 1 / 15)
@@ -422,6 +428,10 @@ end
 
 local function onInputBegan(input, processed)
 	if not S then return end
+	if Playtest.isRunning() then
+		Playtest.input(input, processed)
+		return
+	end
 	-- Con la guia abierta, las teclas son de la guia (flechas, Esc).
 	if S.tourRunning and input.UserInputType == Enum.UserInputType.Keyboard then return end
 	S.typing = UserInputService:GetFocusedTextBox() ~= nil
@@ -516,7 +526,9 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.RightBracket then
 		if S.setLayer then S.setLayer(S.layer + S.step) end
 	elseif key == Enum.KeyCode.P then
-		if S.playTest then S.playTest(shift and S.time or nil) end
+		-- P: probar aqui dentro del editor desde el cursor; Shift+P, desde
+		-- el principio.
+		Playtest.start(shift and 0 or S.time)
 	elseif key == Enum.KeyCode.L then
 		if S.setFollow then S.setFollow(not S.follow) end
 	elseif key == Enum.KeyCode.Home then
