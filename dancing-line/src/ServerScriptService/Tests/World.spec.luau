@@ -129,6 +129,16 @@ return function(t)
 		t.ok(got > 0 and got < World.DIAMONDS, "a la mitad recoge algunos, salio " .. got)
 	end)
 
+	t.test("un nivel sin giros (recien creado en el editor) es una recta valida", function()
+		local level = { bpm = 120, studsPerBeat = 7, turns = {} }
+		local times = Chart.build(level)
+		t.eq(#times, 0)
+		local world = World.of(level, times, Chart.speed(level), "__spec_empty")
+		t.eq(#world.diamonds, 0)
+		t.ok(World.contains(world.rects, 5, 0), "hay suelo delante del origen")
+		t.ok(World.check(world, {}, World.TAIL_SECONDS * 0.9))
+	end)
+
 	t.test("seed: sale de los datos, no del reloj", function()
 		t.eq(World.seed({ 1.5, 2, 3 }), World.seed({ 1.5, 2, 3 }))
 		t.ok(World.seed({ 1.5, 2, 3 }) ~= World.seed({ 1.5, 2, 3, 4 }))

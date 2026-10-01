@@ -33,6 +33,7 @@
 	  Selection   objetos, pivotes y seleccion
 	  History     deshacer / rehacer
 	  Actions     colocar, transformar, pintar, animar, copiar, guardar
+	  Rhythm      marcar giros con la cancion, tempo, cuantizar, metronomo
 	  Arrange     repetir, alinear, repartir, reflejar, elegir, a la linea
 	  Gizmo       mover, girar y cambiar el tamano con el raton
 	  Interface   la interfaz (buildUI)
@@ -75,6 +76,7 @@ local FreeCamera = require(script:WaitForChild("FreeCamera"))
 local Selection = require(script:WaitForChild("Selection"))
 local History = require(script:WaitForChild("History"))
 local Actions = require(script:WaitForChild("Actions"))
+local Rhythm = require(script:WaitForChild("Rhythm"))
 local Arrange = require(script:WaitForChild("Arrange"))
 local Gizmo = require(script:WaitForChild("Gizmo"))
 local Interface = require(script:WaitForChild("Interface"))
@@ -111,6 +113,7 @@ local function bindAll(state)
 	Selection.bind(state)
 	History.bind(state)
 	Actions.bind(state)
+	Rhythm.bind(state)
 	Arrange.bind(state)
 	Gizmo.bind(state)
 	Interface.bind(state)
@@ -157,6 +160,8 @@ function Editor.start(ctx)
 		stageDirty = true,
 		-- El gizmo de Editar: "move", "rotate", "resize" o false (ninguno).
 		gizmo = view.gizmo == nil and "move" or view.gizmo,
+		-- Ritmo: a que se pegan las marcas (0 no, 1 beat, 2 medio, 4 cuarto).
+		rhythmSub = view.rhythmSub or 2,
 	}
 	bindAll(S)
 	if view.pieceId then
@@ -251,6 +256,7 @@ function Editor.view()
 		time = S.time,
 		gizmo = S.gizmo or false,
 		dirty = S.dirty == true,
+		rhythmSub = S.rhythmSub,
 	}
 end
 

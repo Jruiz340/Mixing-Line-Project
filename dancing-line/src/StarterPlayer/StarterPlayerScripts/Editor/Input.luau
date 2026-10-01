@@ -25,6 +25,7 @@ local History = require(script.Parent:WaitForChild("History"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Touch = require(script.Parent:WaitForChild("Touch"))
+local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
@@ -151,6 +152,7 @@ local function step()
 	end
 	S.hover = hit and objectOf(hit.Instance) or nil
 	Gizmo.update()
+	Rhythm.update()
 
 	-- Seleccion por barrido: el rectangulo sigue al mouse (o al dedo). El
 	-- marco vive dentro de la interfaz escalada: se divide por la escala.
@@ -249,6 +251,11 @@ end
 	en Editar cayo en vacio (ahi el raton empieza un barrido).
 ]]
 local function clickAt(at, add)
+	if S.mode == "rhythm" then
+		-- En Ritmo, tocar el mundo es marcar un giro en el segundo de ahora.
+		Rhythm.mark()
+		return false
+	end
 	local onPlane, hit = pick(at)
 	if S.mode == "build" then
 		if hit and add then
@@ -413,6 +420,19 @@ local function onInputBegan(input, processed)
 	end
 	local ctrl = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
 	local key = input.KeyCode
+	-- Teclas propias de Ritmo (las demas siguen valiendo).
+	if S.mode == "rhythm" and not ctrl then
+		if key == Enum.KeyCode.M or key == Enum.KeyCode.Return then
+			Rhythm.mark()
+			return
+		elseif key == Enum.KeyCode.Delete or key == Enum.KeyCode.Backspace then
+			Rhythm.removeNear()
+			return
+		elseif key == Enum.KeyCode.B then
+			S.tapTempo()
+			return
+		end
+	end
 	if ctrl and key == Enum.KeyCode.Z then undo()
 	elseif ctrl and key == Enum.KeyCode.Y then redo()
 	elseif ctrl and key == Enum.KeyCode.C then copySelection()
@@ -438,6 +458,7 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.One then S.setMode("build")
 	elseif key == Enum.KeyCode.Two then S.setMode("edit")
 	elseif key == Enum.KeyCode.Three then S.setMode("delete")
+	elseif key == Enum.KeyCode.Four then S.setMode("rhythm")
 	elseif key == Enum.KeyCode.G then frameLevel()
 	elseif key == Enum.KeyCode.H then
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.

@@ -1,0 +1,84 @@
+-- La pestana Ritmo del editor (Editor/Rhythm): las funciones puras sobre
+-- la lista de giros.
+
+local Editor = game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"):WaitForChild("Editor")
+local Rhythm = require(Editor:WaitForChild("Rhythm"))
+
+return function(t)
+	t.test("quantize: al beat, al medio beat, con desfase; 0 no toca", function()
+		-- 120 bpm: un beat es 0.5 s.
+		t.near(Rhythm.quantize(1.12, 120, 0, 1), 1.0)
+		t.near(Rhythm.quantize(1.12, 120, 0, 2), 1.0)
+		t.near(Rhythm.quantize(1.2, 120, 0, 4), 1.25)
+		t.near(Rhythm.quantize(1.12, 120, 0.1, 1), 1.1)
+		t.near(Rhythm.quantize(1.12, 120, 0, 0), 1.12)
+		t.near(Rhythm.quantize(1.12, nil, 0, 2), 1.12, 1e-6, "sin bpm no hay rejilla")
+	end)
+
+	t.test("insert: en orden, sin dobles toques ni segundos invalidos", function()
+		local turns = { 1, 3 }
+		t.eq(Rhythm.insert(turns, 2), 2)
+		t.eq(Rhythm.insert(turns, 0.5), 1)
+		t.eq(Rhythm.insert(turns, 5), 5)
+		t.eq(table.concat(turns, ","), "0.5,1,2,3,5")
+		t.no(Rhythm.insert(turns, 2.02), "a 0.02 s de otro: doble toque")
+		t.no(Rhythm.insert(turns, 0))
+		t.no(Rhythm.insert(turns, -1))
+		t.no(Rhythm.insert(turns, 0 / 0))
+		t.eq(#turns, 5)
+	end)
+
+	t.test("nearest: el mas cercano, dentro del radio", function()
+		local turns = { 1, 2, 3 }
+		t.eq(Rhythm.nearest(turns, 2.1, 0.3), 2)
+		t.eq(Rhythm.nearest(turns, 2.9, 0.3), 3)
+		t.no(Rhythm.nearest(turns, 2.5, 0.3))
+		t.no(Rhythm.nearest({}, 1, 1))
+	end)
+
+	t.test("move: entre sus vecinos y nunca antes de 0", function()
+		local turns = { 1, 2, 3 }
+		t.ok(Rhythm.move(turns, 2, 2.5))
+		t.eq(turns[2], 2.5)
+		t.no(Rhythm.move(turns, 2, 3.5), "no salta al siguiente")
+		t.no(Rhythm.move(turns, 1, 0), "no a 0")
+		t.eq(table.concat(turns, ","), "1,2.5,3")
+	end)
+
+	t.test("quantizeAll: los que caen juntos se funden", function()
+		local list, merged = Rhythm.quantizeAll({ 0.98, 1.02, 1.49, 2.2 }, 120, 0, 2)
+		t.eq(merged, 1)
+		t.eq(#list, 3)
+		t.near(list[1], 1)
+		t.near(list[2], 1.5)
+		t.near(list[3], 2.25, 1e-6, "medio beat a 120 bpm es 0.25 s")
+	end)
+
+	t.test("tap tempo: la mediana de los intervalos; una pausa larga empieza de nuevo", function()
+		local taps = {}
+		t.no(Rhythm.tap(taps, 0))
+		t.no(Rhythm.tap(taps, 0.5))
+		t.no(Rhythm.tap(taps, 1.0))
+		t.near(Rhythm.tap(taps, 1.5), 120)
+		-- Un toque torpe no tuerce la medida.
+		t.near(Rhythm.tap(taps, 1.9), 120)
+		t.near(Rhythm.tap(taps, 2.5), 120)
+		t.no(Rhythm.tap(taps, 10), "despues de 2 s sin tocar, medicion nueva")
+		t.eq(#taps, 1)
+	end)
+
+	t.test("beats: desde el desfase, hasta el final, con tope", function()
+		local beats = Rhythm.beats(2, 120, 0.25)
+		t.eq(#beats, 4)
+		t.near(beats[1], 0.25)
+		t.near(beats[4], 1.75)
+		t.eq(#Rhythm.beats(1000, 120, 0, 10), 10)
+		t.eq(#Rhythm.beats(10, nil, 0), 0)
+		t.near(Rhythm.beats(1, 120, -0.75)[1], 0.25, 1e-6, "un desfase negativo empieza en el primer beat positivo")
+	end)
+
+	t.test("crowded: los que llegan demasiado pronto tras el anterior", function()
+		local list = Rhythm.crowded({ 1, 1.1, 2, 2.2, 2.3 }, 0.25)
+		t.eq(table.concat(list, ","), "2,4,5")
+	end)
+end

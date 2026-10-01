@@ -54,7 +54,12 @@ local function buildRoute()
 		S.corners = corners
 		S.times = times
 		S.speed = speed
-		S.duration = (times[#times] or 0) + World.TAIL_SECONDS
+		-- Hasta donde llega la ruta; la linea de tiempo dura lo que sea mas
+		-- largo, la ruta o la cancion (ver Timeline.refreshDuration): un
+		-- nivel recien creado tiene la ruta corta y hay que poder escuchar
+		-- y marcar la cancion entera.
+		S.routeDuration = (times[#times] or 0) + World.TAIL_SECONDS
+		S.duration = math.max(S.routeDuration, S.sound and S.sound.TimeLength or 0)
 		S.field = World.isField(level)
 		S.surface = S.field and PathBuilder.FIELD_ROUTE_HEIGHT or 0
 		if S.showScenery then

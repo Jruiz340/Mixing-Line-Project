@@ -1,0 +1,338 @@
+--[[
+	Rhythm
+	La pestana Ritmo (E1): el nivel nace de la cancion. Marcar giros
+	tocando al ritmo (con la cancion sonando o en el cursor), quitarlos,
+	moverlos, cuantizarlos; el tempo (BPM, desfase del primer golpe, studs
+	por beat), tap tempo y metronomo.
+
+	Dos mitades:
+	  - funciones puras sobre una lista de giros (insert, nearest, move,
+	    quantize, tap...): no tocan el editor y tienen pruebas;
+	  - acciones del editor (mark, removeNear, setTempo...): cambian
+	    S.data y la ruta, y hacen su paso de historial con el ritmo
+	    (History.snapshot({}, true)).
+
+	Marcar mientras suena no redibuja la ruta en cada toque (es caro): se
+	redibuja al parar la cancion. Toda una sesion de marcado con la cancion
+	sonando es UN paso de deshacer.
+
+	Parte del editor (ver Editor/init.luau).
+]]
+
+local Scene = require(script.Parent:WaitForChild("Scene"))
+local Timeline = require(script.Parent:WaitForChild("Timeline"))
+local History = require(script.Parent:WaitForChild("History"))
+local buildRoute = Scene.buildRoute
+local applyFog = Timeline.applyFog
+local snapshot = History.snapshot
+
+local Rhythm = {}
+
+-- El estado del editor abierto (nil si esta cerrado); lo pone init.
+local S = nil
+function Rhythm.bind(state)
+	S = state
+end
+
+-- Dos giros a menos de esto son un doble toque, no dos giros.
+Rhythm.MIN_GAP = 0.05
+-- Giros mas juntos que esto se avisan: dificiles de tocar.
+Rhythm.CROWDED = 0.25
+-- Cuantizar: 0 = no; 1 = al beat; 2 = medio beat; 4 = cuarto.
+Rhythm.SUBDIVISIONS = { 0, 1, 2, 4 }
+-- Cuanto lejos del cursor (s) se busca el giro "de aqui".
+Rhythm.NEAR = 0.3
+-- Tap tempo: una pausa mas larga empieza una medicion nueva.
+Rhythm.TAP_RESET = 2
+Rhythm.TAP_MIN = 4
+
+----------------------------------------------------------------------
+-- Funciones puras
+----------------------------------------------------------------------
+
+function Rhythm.beatLength(bpm)
+	bpm = tonumber(bpm)
+	return (bpm and bpm > 0) and 60 / bpm or nil
+end
+
+-- Pega t a la subdivision del beat mas cercana (contando desde offset).
+function Rhythm.quantize(t, bpm, offset, subdivision)
+	local beat = Rhythm.beatLength(bpm)
+	if not beat or not subdivision or subdivision <= 0 then
+		return t
+	end
+	local step = beat / subdivision
+	offset = offset or 0
+	return offset + math.floor((t - offset) / step + 0.5) * step
+end
+
+-- Mete t en su sitio (la lista siempre creciente). nil si cae encima de
+-- otro giro (a menos de minGap) o no es un segundo valido.
+function Rhythm.insert(turns, t, minGap)
+	minGap = minGap or Rhythm.MIN_GAP
+	if typeof(t) ~= "number" or t ~= t or t <= 0 then
+		return nil
+	end
+	local i = 1
+	while i <= #turns and turns[i] < t do
+		i += 1
+	end
+	if (turns[i - 1] and t - turns[i - 1] < minGap) or (turns[i] and turns[i] - t < minGap) then
+		return nil
+	end
+	table.insert(turns, i, t)
+	return i
+end
+
+-- El giro mas cercano a t (indice), si esta a menos de maxDistance.
+function Rhythm.nearest(turns, t, maxDistance)
+	local best, bestDistance = nil, math.huge
+	for i, turn in ipairs(turns) do
+		local d = math.abs(turn - t)
+		if d < bestDistance then
+			best, bestDistance = i, d
+		end
+	end
+	if best and bestDistance <= (maxDistance or math.huge) then
+		return best
+	end
+	return nil
+end
+
+-- Mueve el giro index a t sin saltarse a sus vecinos. false si no cabe.
+function Rhythm.move(turns, index, t, minGap)
+	minGap = minGap or Rhythm.MIN_GAP
+	if not turns[index] or typeof(t) ~= "number" or t ~= t then
+		return false
+	end
+	local low = (turns[index - 1] or 0) + minGap
+	local high = turns[index + 1] and (turns[index + 1] - minGap) or math.huge
+	if t < low or t > high then
+		return false
+	end
+	turns[index] = t
+	return true
+end
+
+-- Todos los giros cuantizados; los que caen encima de otro se funden.
+-- Devuelve la lista nueva y cuantos se fundieron.
+function Rhythm.quantizeAll(turns, bpm, offset, subdivision, minGap)
+	local out = {}
+	local merged = 0
+	for _, t in ipairs(turns) do
+		local q = Rhythm.quantize(t, bpm, offset, subdivision)
+		if not Rhythm.insert(out, q, minGap) then
+			merged += 1
+		end
+	end
+	return out, merged
+end
+
+-- Tap tempo: anota un toque en `taps` (a `now` segundos) y devuelve el
+-- bpm medido con la mediana de los intervalos (un toque torpe no lo
+-- tuerce), o nil si aun faltan toques.
+function Rhythm.tap(taps, now)
+	if #taps > 0 and now - taps[#taps] > Rhythm.TAP_RESET then
+		table.clear(taps)
+	end
+	table.insert(taps, now)
+	if #taps < Rhythm.TAP_MIN then
+		return nil
+	end
+	local gaps = {}
+	for i = 2, #taps do
+		table.insert(gaps, taps[i] - taps[i - 1])
+	end
+	table.sort(gaps)
+	local mid = #gaps / 2
+	local median = (#gaps % 2 == 1) and gaps[math.ceil(mid)] or (gaps[mid] + gaps[mid + 1]) / 2
+	if median <= 0 then
+		return nil
+	end
+	return 60 / median
+end
+
+-- Los segundos de cada beat hasta duration (como mucho `cap`).
+function Rhythm.beats(duration, bpm, offset, cap)
+	local beat = Rhythm.beatLength(bpm)
+	local out = {}
+	if not beat then
+		return out
+	end
+	local t = offset or 0
+	while t < 0 do
+		t += beat
+	end
+	cap = cap or 4000
+	while t <= duration and #out < cap do
+		table.insert(out, t)
+		t += beat
+	end
+	return out
+end
+
+-- Los giros que llegan demasiado pronto tras el anterior (indices).
+function Rhythm.crowded(turns, gap)
+	gap = gap or Rhythm.CROWDED
+	local out = {}
+	for i = 2, #turns do
+		if turns[i] - turns[i - 1] < gap then
+			table.insert(out, i)
+		end
+	end
+	return out
+end
+
+----------------------------------------------------------------------
+-- Acciones del editor
+----------------------------------------------------------------------
+
+local function changed()
+	if S.onRhythmChanged then
+		S.onRhythmChanged()
+	end
+end
+
+-- Vuelve a dibujar la ruta con los giros de ahora.
+local function rebuild()
+	S.routeStale = false
+	buildRoute()
+	applyFog()
+	changed()
+end
+
+local function subdivision()
+	return S.rhythmSub or 0
+end
+
+-- El segundo del cursor, cuantizado si toca.
+local function cursorTime()
+	local meta = S.data.meta
+	return Rhythm.quantize(S.time, meta.bpm, meta.firstBeatOffset, subdivision())
+end
+
+-- Marca un giro en el segundo de ahora. Con la cancion sonando, toda la
+-- sesion es un paso de historial y la ruta espera a que pare.
+local function mark()
+	local t = cursorTime()
+	if S.playing then
+		if not S.markSession then
+			snapshot({}, true)
+			S.markSession = true
+		end
+	else
+		snapshot({}, true)
+	end
+	local index = Rhythm.insert(S.data.turns, t)
+	if not index then
+		return nil
+	end
+	S.dirty = true
+	if S.playing then
+		S.routeStale = true
+		changed()
+	else
+		rebuild()
+	end
+	return index
+end
+
+-- Quita el giro mas cercano al cursor (si hay uno cerca).
+local function removeNear()
+	local index = Rhythm.nearest(S.data.turns, S.time, Rhythm.NEAR)
+	if not index then
+		return false
+	end
+	snapshot({}, true)
+	table.remove(S.data.turns, index)
+	rebuild()
+	return true
+end
+
+-- Lleva el giro mas cercano al cursor un poco antes o despues (delta s)
+-- y el cursor con el.
+local function nudgeNear(delta)
+	local index = Rhythm.nearest(S.data.turns, S.time, Rhythm.NEAR)
+	if not index then
+		return false
+	end
+	snapshot({}, true)
+	local t = S.data.turns[index] + delta
+	if not Rhythm.move(S.data.turns, index, t) then
+		return false
+	end
+	S.time = t
+	rebuild()
+	return true
+end
+
+local function quantizeAll()
+	local meta = S.data.meta
+	local sub = subdivision() > 0 and subdivision() or 2
+	snapshot({}, true)
+	local list, merged = Rhythm.quantizeAll(S.data.turns, meta.bpm, meta.firstBeatOffset, sub)
+	S.data.turns = list
+	rebuild()
+	return merged
+end
+
+local function clearAll()
+	if #S.data.turns == 0 then
+		return
+	end
+	snapshot({}, true)
+	S.data.turns = {}
+	rebuild()
+end
+
+-- bpm, firstBeatOffset o studsPerBeat, con sus limites (los de sanitize).
+local LIMITS = { bpm = { 20, 400 }, firstBeatOffset = { -10, 60 }, studsPerBeat = { 1, 40 } }
+local function setTempo(key, value)
+	local range = LIMITS[key]
+	if not range or typeof(value) ~= "number" or value ~= value then
+		return false
+	end
+	value = math.clamp(value, range[1], range[2])
+	if S.data.meta[key] == value then
+		return false
+	end
+	snapshot({}, true)
+	S.data.meta[key] = value
+	rebuild()
+	return true
+end
+
+-- Cada frame (desde Input.step): al parar la cancion se cierra la sesion
+-- de marcado y se redibuja la ruta; el metronomo suena en cada beat.
+local function update()
+	if not S.playing then
+		S.markSession = false
+		if S.routeStale then
+			rebuild()
+		end
+		S.lastBeat = nil
+		return
+	end
+	if S.metronome and S.mode == "rhythm" then
+		local meta = S.data.meta
+		local beat = Rhythm.beatLength(meta.bpm)
+		if beat then
+			local index = math.floor((S.time - (meta.firstBeatOffset or 0)) / beat)
+			if S.lastBeat and index > S.lastBeat and S.metronomeSound then
+				S.metronomeSound:Play()
+			end
+			S.lastBeat = index
+		end
+	end
+end
+
+Rhythm.mark = mark
+Rhythm.removeNear = removeNear
+Rhythm.nudgeNear = nudgeNear
+Rhythm.quantizeAllTurns = quantizeAll
+Rhythm.clearAll = clearAll
+Rhythm.setTempo = setTempo
+Rhythm.update = update
+Rhythm.rebuild = rebuild
+
+return Rhythm

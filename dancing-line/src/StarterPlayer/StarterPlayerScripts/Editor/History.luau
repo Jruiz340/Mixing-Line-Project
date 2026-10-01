@@ -115,6 +115,26 @@ local function dataOf(obj)
 	return (obj and LevelData.objectToData(obj)) or false
 end
 
+-- El ritmo del nivel: los giros y lo que los convierte en ruta (tempo,
+-- desfase, studs por beat). Va junto porque cambiar cualquiera mueve la
+-- ruta; el resto de meta (nombre, tema...) no entra en el historial.
+local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat" }
+
+local function rhythmOf()
+	local r = { turns = deepCopy(S.data.turns) }
+	for _, key in ipairs(RHYTHM_META) do
+		r[key] = S.data.meta[key]
+	end
+	return r
+end
+
+local function setRhythm(r)
+	S.data.turns = deepCopy(r.turns)
+	for _, key in ipairs(RHYTHM_META) do
+		S.data.meta[key] = r[key]
+	end
+end
+
 -- Cierra el paso abierto: anota como quedo cada objeto que toco y los que
 -- aparecieron. Si nada cambio, el paso no se guarda.
 local function close()
@@ -143,7 +163,7 @@ local function close()
 
 	local turnsChanged = false
 	if step.turns then
-		step.turns.after = deepCopy(S.data.turns)
+		step.turns.after = rhythmOf()
 		turnsChanged = not sameData(step.turns.before, step.turns.after)
 		if not turnsChanged then
 			step.turns = nil
@@ -161,10 +181,11 @@ end
 
 --[[
 	Abre un paso: anota como estan `objects` (objetos del escenario; sin
-	lista, la seleccion) antes de cambiarlos. withTurns: la accion tambien
-	cambia los giros del nivel (abrir una copia de seguridad).
+	lista, la seleccion) antes de cambiarlos. withRhythm: la accion tambien
+	cambia el ritmo del nivel: giros, tempo, desfase o studs por beat
+	(pestana Ritmo, abrir una copia de seguridad).
 ]]
-local function snapshot(objects, withTurns)
+local function snapshot(objects, withRhythm)
 	close()
 	neutral()
 	index(nil)
@@ -180,8 +201,8 @@ local function snapshot(objects, withTurns)
 			end
 		end
 	end
-	if withTurns then
-		step.turns = { before = deepCopy(S.data.turns) }
+	if withRhythm then
+		step.turns = { before = rhythmOf() }
 	end
 	S.openStep = step
 	S.redo = {}
@@ -209,9 +230,12 @@ local function apply(step, side)
 		end
 	end
 	if step.turns then
-		S.data.turns = deepCopy(step.turns[side])
+		setRhythm(step.turns[side])
 		buildRoute()
 		applyFog()
+		if S.onRhythmChanged then
+			S.onRhythmChanged()
+		end
 	end
 	-- Instancias nuevas: la linea de tiempo las registra en el proximo frame.
 	S.stage = nil

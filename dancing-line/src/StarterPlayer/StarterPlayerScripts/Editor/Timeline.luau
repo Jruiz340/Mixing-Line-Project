@@ -174,7 +174,24 @@ end
 
 -- Avanza el reloj mientras suena: la cancion manda, el reloj local cubre
 -- los frames en que el sonido aun no reporta posicion (o no hay audio).
+-- La linea de tiempo dura lo mas largo: la ruta o la cancion. La cancion
+-- dice su largo cuando termina de cargar, asi que se mira cada frame.
+local function refreshDuration()
+	local song = S.sound and S.sound.TimeLength or 0
+	local total = math.max(S.routeDuration or 0, song)
+	if total ~= S.duration then
+		S.duration = total
+		if S.onTimeChanged then
+			S.onTimeChanged()
+		end
+		if S.drawTicks then
+			S.drawTicks()
+		end
+	end
+end
+
 local function tickClock()
+	refreshDuration()
 	if not S.playing then
 		return
 	end
@@ -205,5 +222,6 @@ Timeline.setTime = setTime
 Timeline.setPlaying = setPlaying
 Timeline.jumpCorner = jumpCorner
 Timeline.tickClock = tickClock
+Timeline.refreshDuration = refreshDuration
 
 return Timeline

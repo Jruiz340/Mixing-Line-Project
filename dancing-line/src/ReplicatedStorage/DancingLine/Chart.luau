@@ -81,6 +81,13 @@ function Chart.build(level)
 		return out
 	end
 
+	-- Un nivel del editor recien creado aun no tiene giros: se marcan en la
+	-- pestana Ritmo. Una ruta sin giros es una recta (y PathBuilder, World y
+	-- Track saben dibujarla).
+	if typeof(level.turns) == "table" and not level.sections then
+		return {}
+	end
+
 	assert(level.sections, "El nivel necesita una tabla turns o una tabla sections")
 
 	local secondsPerBeat = 60 / level.bpm

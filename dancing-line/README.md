@@ -440,6 +440,28 @@ cierra con su commit y una nota aquí.
 
 #### E1 — Ritmo primero
 El nivel nace de la canción: primero los golpes, después la geometría.
+
+**Hecho (01/10/2026, a probar en Studio)**: modo **Ritmo** (cuarto botón,
+tecla 4; `Editor/Rhythm.luau`, con pruebas en `EditorRhythm.spec`).
+Espacio reproduce; tocar el mundo, clic o **M** marca un giro en el
+segundo de ahora (cuantizado a nada / beat / ½ / ¼); **Supr** quita el más
+cercano al cursor; ◀ / ▶ lo mueven 0.01 s; **B** es tap tempo (mediana de
+los intervalos, "Usar" lo aplica); BPM, desfase y studs por beat
+editables; "Cuantizar todos"; metrónomo; aviso de giros a menos de 0.25 s
+con "Ir al aviso". Los giros se ven siempre como marcas sobre la línea de
+tiempo y, en Ritmo, también la rejilla de beats. Marcar con la canción
+sonando no redibuja la ruta en cada toque: se redibuja al parar, y toda
+la sesión es **un** Ctrl+Z (el historial guarda giros, BPM, desfase y
+studs por beat juntos). Arreglos de paso: un nivel sin giros (recién
+creado) ya no rompe la ruta (`Chart.build` devuelve una recta), y la
+línea de tiempo dura lo que dure la canción, no solo la ruta (antes,
+con pocos giros, la canción se paraba a los pocos segundos).
+Falta de esta lista: arrastrar un giro sobre la línea de tiempo con el
+ratón y los marcadores de golpe que no son giros. El editor de tap viejo
+(`LevelEditor`) sigue existiendo para publicar en la comunidad; se
+retira cuando el editor 3D publique (E6).
+
+Plan original:
 - Pestaña/modo **Ritmo** en el editor 3D (sustituye a `LevelEditor`):
   reproducir, marcar giros tocando al ritmo (clic, tecla o toque), quitar
   y mover giros, cuantizar (beat, medio, cuarto), BPM, desfase del primer

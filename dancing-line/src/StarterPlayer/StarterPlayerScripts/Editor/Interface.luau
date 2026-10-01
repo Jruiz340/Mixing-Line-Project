@@ -26,6 +26,7 @@ local Actions = require(script.Parent:WaitForChild("Actions"))
 local Arrange = require(script.Parent:WaitForChild("Arrange"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Help = require(script.Parent:WaitForChild("Help"))
+local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -341,7 +342,7 @@ local function buildUI()
 	})
 	UI.list(ui.left, 6)
 	ui.modeButtons = {}
-	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" } }) do
+	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
 		ui.modeButtons[mode[1]] = UI.button(ui.left, {
 			text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
 			onClick = function() S.setMode(mode[1]) end,
@@ -352,19 +353,19 @@ local function buildUI()
 		S.yaw = (S.yaw + degrees) % 360
 		S.status(string.format("La pieza se colocará girada %d°.", S.yaw), "inkSoft")
 	end
-	ui.turnPieceButton = UI.button(ui.left, { text = "↻ Girar pieza", size = 12, order = 4, height = 28, radius = 9, onClick = function()
+	ui.turnPieceButton = UI.button(ui.left, { text = "↻ Girar pieza", size = 12, order = 5, height = 28, radius = 9, onClick = function()
 		S.turnPiece(90)
 	end })
-	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 5, height = 72, wrap = true, align = "Left" })
+	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 6, height = 72, wrap = true, align = "Left" })
 	ui.hint.TextYAlignment = Enum.TextYAlignment.Top
 	ui.hint.LineHeight = 1.25
-	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 6, height = 14, align = "Left" })
-	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 7, height = 28, radius = 9, onClick = function()
+	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 7, height = 14, align = "Left" })
+	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 8, height = 28, radius = 9, onClick = function()
 		local i = table.find(GRID_STEPS, S.step) or 3
 		S.step = GRID_STEPS[(i % #GRID_STEPS) + 1]
 		ui.stepButton.Text = "Rejilla " .. tostring(S.step)
 	end })
-	local layerRow = box(ui.left, 8, UDim2.new(1, 0, 0, 28), true, 4)
+	local layerRow = box(ui.left, 9, UDim2.new(1, 0, 0, 28), true, 4)
 	UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
 		S.layer -= S.step
 		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
@@ -374,7 +375,7 @@ local function buildUI()
 		S.layer += S.step
 		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
 	end })
-	ui.sceneryButton = UI.button(ui.left, { text = "Paisaje", size = 12, order = 9, height = 28, radius = 9, role = "choice", onClick = function()
+	ui.sceneryButton = UI.button(ui.left, { text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
 		buildRoute()
@@ -939,6 +940,103 @@ local function buildUI()
 		{ "group", "Grupo y trigger", 108 }, { "key", "Cámara y cielo", 104 }, { "style", "Color y material", 112 },
 	}
 
+	---------------- Pagina de RITMO (Editor/Rhythm) ----------------
+	local pr = page("rhythm")
+	local markCol = column(pr, 1, 200, "Giros")
+	UI.button(markCol, { text = "Marcar giro (M)", size = 12, order = 1, height = 30, radius = 10, role = "primary", onClick = function()
+		if not Rhythm.mark() then
+			status("Ahí ya hay un giro (o el segundo no vale).", "inkSoft")
+		end
+	end })
+	UI.button(markCol, { text = "Quitar el de aquí (Supr)", size = 12, order = 2, height = 28, radius = 10, onClick = function()
+		if not Rhythm.removeNear() then
+			status("No hay ningún giro cerca del cursor.", "inkSoft")
+		end
+	end })
+	local nudgeRow = grid(markCol, 3, 2, 1, 26)
+	tile(nudgeRow, "◀ 0.01 s", 1, function() Rhythm.nudgeNear(-0.01) end, "soft")
+	tile(nudgeRow, "0.01 s ▶", 2, function() Rhythm.nudgeNear(0.01) end, "soft")
+
+	local tempoCol = column(pr, 2, 210, "Tempo")
+	ui.tempoBoxes = {}
+	for i, field in ipairs({ { "bpm", "BPM" }, { "firstBeatOffset", "Desfase (s)" }, { "studsPerBeat", "Studs / beat" } }) do
+		local row = box(tempoCol, i, UDim2.new(1, 0, 0, 24), true, 4)
+		UI.text(row, { text = field[2], size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 80, 1, 0), align = "Left" })
+		local input = UI.textBox(row, { name = field[1], width = UDim2.new(1, -84, 1, 0), size = 12, radius = 8 })
+		input.LayoutOrder = 2
+		input.FocusLost:Connect(function()
+			local v = parseNumber(input.Text)
+			if v then
+				Rhythm.setTempo(field[1], v)
+			end
+			input.Text = tostring(S.data.meta[field[1]] or "")
+		end)
+		ui.tempoBoxes[field[1]] = input
+	end
+	local tapRow = box(tempoCol, 4, UDim2.new(1, 0, 0, 26), true, 4)
+	S.taps = {}
+	S.tapTempo = function()
+		local bpm = Rhythm.tap(S.taps, os.clock())
+		S.measuredBpm = bpm
+		ui.tapLabel.Text = bpm and string.format("≈ %.1f bpm", bpm) or string.format("toca %d veces…", math.max(Rhythm.TAP_MIN - #S.taps, 1))
+	end
+	UI.button(tapRow, { text = "Tap (B)", size = 12, order = 1, width = UDim2.new(0, 64, 1, 0), radius = 8, onClick = function() S.tapTempo() end })
+	ui.tapLabel = UI.text(tapRow, { text = "tap tempo", size = 11, tone = "inkDim", order = 2, width = UDim2.new(1, -124, 1, 0) })
+	UI.button(tapRow, { text = "Usar", size = 11, order = 3, width = UDim2.new(0, 48, 1, 0), radius = 8, onClick = function()
+		if S.measuredBpm then
+			Rhythm.setTempo("bpm", math.floor(S.measuredBpm * 10 + 0.5) / 10)
+		end
+	end })
+
+	local quantCol = column(pr, 3, 190, "Cuantizar al marcar")
+	local quantGrid = grid(quantCol, 1, 4, 1, 26)
+	ui.quantButtons = {}
+	local function setSub(sub)
+		S.rhythmSub = sub
+		for id, b in pairs(ui.quantButtons) do
+			UI.setActive(b, id == sub)
+		end
+	end
+	for i, choice in ipairs({ { 0, "No" }, { 1, "1" }, { 2, "½" }, { 4, "¼" } }) do
+		ui.quantButtons[choice[1]] = tile(quantGrid, choice[2], i, function() setSub(choice[1]) end)
+	end
+	setSub(S.rhythmSub or 2)
+	UI.button(quantCol, { text = "Cuantizar todos", size = 12, order = 2, height = 28, radius = 10, onClick = function()
+		local merged = Rhythm.quantizeAllTurns()
+		status(merged > 0 and string.format("Cuantizados; %d giro(s) caían encima de otro y se fundieron.", merged) or "Cuantizados.", "success")
+	end })
+	ui.metronomeButton = UI.button(quantCol, { text = "Metrónomo", size = 12, order = 3, height = 28, radius = 10, role = "choice", onClick = function()
+		S.metronome = not S.metronome
+		UI.setActive(ui.metronomeButton, S.metronome == true)
+	end })
+	S.metronomeSound = Instance.new("Sound")
+	S.metronomeSound.Name = "Metronome"
+	S.metronomeSound.SoundId = Config.sounds.click
+	S.metronomeSound.Volume = 0.6
+	S.metronomeSound.Parent = S.grid
+
+	local infoCol = column(pr, 4, 240, "El nivel")
+	ui.rhythmInfo = UI.text(infoCol, { size = 11, tone = "inkSoft", order = 1, height = 30, wrap = true, align = "Left" })
+	ui.rhythmWarn = UI.text(infoCol, { size = 11, tone = "danger", order = 2, height = 30, wrap = true, align = "Left" })
+	local infoGrid = grid(infoCol, 3, 2, 1, 26)
+	tile(infoGrid, "Ir al aviso", 1, function()
+		local crowded = Rhythm.crowded(S.data.turns)
+		if #crowded > 0 then
+			setTime(S.data.turns[crowded[1]])
+		end
+	end, "soft")
+	tile(infoGrid, "Borrar todos", 2, function()
+		if S.clearArmed then
+			S.clearArmed = false
+			Rhythm.clearAll()
+			status("Giros borrados (Ctrl+Z los devuelve).", "inkSoft")
+		else
+			S.clearArmed = true
+			status("Pulsa Borrar todos otra vez para quitar todos los giros.", "danger")
+			task.delay(4, function() if S then S.clearArmed = false end end)
+		end
+	end, "soft")
+
 	-- Borrar: solo una explicacion.
 	local pd = page("delete")
 	UI.text(pd, { text = "Clic sobre una pieza para borrarla. Con Editar puedes elegir varias y pulsar Borrar (o Supr).", size = 12, tone = "inkDim", wrap = true, width = UDim2.new(1, 0, 1, 0), align = "Left" })
@@ -954,6 +1052,7 @@ local function buildUI()
 		end
 		ui.hint.Text = mode == "build" and "Clic en el suelo coloca la pieza elegida. Q/E la giran. Shift+clic elige."
 			or mode == "edit" and "Clic elige (Shift suma, arrastre en vacío barre). Flechas mueven, R rota, Supr borra."
+			or mode == "rhythm" and "Espacio reproduce. Toca el mundo o pulsa M en cada golpe: es un giro. Supr quita el más cercano."
 			or "Clic sobre una pieza para borrarla."
 		if mode == "build" then
 			setTabs(buildTabs)
@@ -962,6 +1061,12 @@ local function buildUI()
 		elseif mode == "edit" then
 			setTabs(editTabs)
 			showPage(ui.pages[S.editPage or "transform"] and (S.editPage or "transform") or "transform")
+		elseif mode == "rhythm" then
+			setTabs({})
+			showPage("rhythm")
+			if S.onRhythmChanged then
+				S.onRhythmChanged()
+			end
 		else
 			setTabs({})
 			showPage("delete")
@@ -1051,6 +1156,69 @@ local function buildUI()
 	-- En una pantalla baja (movil apaisado) el dock se come el mundo: se
 	-- empieza plegado.
 	S.setDockHidden(camera.ViewportSize.Y < 560)
+
+	--[[
+		Los giros sobre la pista de la linea de tiempo (siempre) y la
+		rejilla de beats (solo en Ritmo). Con muchos, se dibuja uno de cada
+		k: la pista mide pocos cientos de pixeles.
+	]]
+	local ticks = Instance.new("Frame")
+	ticks.Name = "Ticks"
+	ticks.BackgroundTransparency = 1
+	ticks.Size = UDim2.new(1, 0, 1, 0)
+	ticks.ZIndex = 2
+	ticks.Parent = track
+	local function tick(at, width, height, transparency, tone)
+		local duration = math.max(S.duration or 0, 0.01)
+		local f = Instance.new("Frame")
+		f.AnchorPoint = Vector2.new(0.5, 0.5)
+		f.Position = UDim2.new(math.clamp(at / duration, 0, 1), 0, 0.5, 0)
+		f.Size = UDim2.new(0, width, height, 0)
+		f.BorderSizePixel = 0
+		f.BackgroundTransparency = transparency
+		f.ZIndex = 2
+		f.Parent = ticks
+		UI.bind(f, function(p) f.BackgroundColor3 = p[tone] end)
+	end
+	S.drawTicks = function()
+		ticks:ClearAllChildren()
+		local meta = S.data.meta
+		if S.mode == "rhythm" then
+			local beats = Rhythm.beats(S.duration or 0, meta.bpm, meta.firstBeatOffset)
+			local every = math.max(1, math.ceil(#beats / 300))
+			for i = 1, #beats, every do
+				tick(beats[i], 1, 0.35, 0.55, "inkDim")
+			end
+		end
+		local turns = S.data.turns or {}
+		local every = math.max(1, math.ceil(#turns / 400))
+		for i = 1, #turns, every do
+			tick(turns[i], 2, 0.7, 0, "accent")
+		end
+	end
+
+	-- Cuando cambia el ritmo: las cajas, la informacion, los avisos y las marcas.
+	S.onRhythmChanged = function()
+		local meta = S.data.meta
+		for key, input in pairs(ui.tempoBoxes) do
+			input.Text = tostring(meta[key] or "")
+		end
+		local turns = S.data.turns or {}
+		local text = string.format("%d giro%s", #turns, #turns == 1 and "" or "s")
+		local beat = Rhythm.beatLength(meta.bpm)
+		if #turns >= 2 and beat then
+			local gap = turns[#turns] - turns[#turns - 1]
+			text ..= string.format(" · último intervalo %.2f s (%.2f beats)", gap, gap / beat)
+		elseif #turns == 0 then
+			text ..= " · el nivel es una recta: marca el primero"
+		end
+		ui.rhythmInfo.Text = text
+		local crowded = Rhythm.crowded(turns)
+		ui.rhythmWarn.Text = #crowded > 0
+			and string.format("⚠ %d giro%s a menos de %.2f s del anterior: difícil de tocar.", #crowded, #crowded == 1 and "" or "s", Rhythm.CROWDED)
+			or ""
+		S.drawTicks()
+	end
 
 	S.onTimeChanged = function(fromSlider)
 		ui.timeLabel.Text = string.format("%.2f / %.1f s", S.time, S.duration or 0)
@@ -1194,6 +1362,7 @@ local function buildUI()
 		setPiece(CATEGORIES[1].items[1])
 	end
 	setMode(S.mode or "build")
+	S.onRhythmChanged()
 	S.onTimeChanged()
 	S.onSelectionChanged()
 end
