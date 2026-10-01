@@ -227,6 +227,35 @@ El editor no escribe en disco a propósito, para no crear una segunda fuente de
 verdad: el texto que imprime se pega a mano en un archivo nuevo dentro de
 `src/ReplicatedStorage/DancingLine/Levels/`.
 
+## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
+
+Cinco peticiones, con el orden en que conviene hacerlas y por qué:
+
+1. **Giros libres: que la línea no alterne siempre.** Hoy la dirección
+   sale de `World.directionFor(i)`, que alterna +X/+Z sin más; es *la*
+   regla del núcleo y la usan `World.corners`/`walkable`/`check`,
+   `Track`, `PathBuilder`, `LineClient`, `Playtest`, `Arrange` y
+   `Scenery`. Para permitir girar dos veces al mismo lado hay que guardar
+   el **sentido de cada giro** en el nivel y que la dirección salga de esa
+   lista (con la alternancia como valor por defecto, para no romper lo que
+   ya existe). **Va primero** porque todo lo demás se construye encima: si
+   se cambia después, hay que rehacer el resto.
+2. **Lienzo de inicio y tramos anchos.** Un nivel nuevo no nace vacío sino
+   con una **plantilla plana** donde construir, y el camino deja de ser
+   siempre angosto: tramos anchos donde se pueda explorar un poco.
+3. **Precisión al construir**: colocar, mover, redimensionar y afinar
+   triggers con pasos finos y valores exactos, no a ojo.
+4. **Interfaz y ratón**: el manejo actual es incómodo. Rehacer la
+   disposición y la interacción (arrastre, selección, casillas).
+5. **Errores**: los que salgan al probar, y los que encuentren las pruebas.
+
+**Antes de tocar el núcleo (punto 1) tienen que correr las pruebas.** Son
+182 y cubren justo `World`, `Track`, `LevelData` y el editor: son la red
+que avisa si el juez deja de dar el mismo veredicto en cliente y
+servidor. Necesitan `lune` instalado (ver "Cómo comprobar"); el sandbox
+del MCP de Studio no puede correrlas (no deja `require` de
+`ServerScriptService`) y en este PC no se puede dar a Play.
+
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 
 Decisión del proyecto: **todo el trabajo se centra en el modo editor**,
