@@ -249,6 +249,35 @@ Cinco peticiones, con el orden en que conviene hacerlas y por qué:
    disposición y la interacción (arrastre, selección, casillas).
 5. **Errores**: los que salgan al probar, y los que encuentren las pruebas.
 
+### Hecho el 02/10/2026
+
+**1. Giros libres ✓.** `World.directionFor(i, spins)`: un nivel puede
+traer el sentido de cada giro (1 o -1) y la línea puede doblar dos veces
+al mismo lado, volver sobre sí misma o hacer eses. Sin `spins` alterna
+exactamente como siempre, así que ningún nivel viejo cambia. Propagado
+por `World` (corners, walkable, diamonds, checkpoints, of, collected,
+check), `Track`, `PathBuilder` (que además dibujaba mal los tramos hacia
+−X/−Z: decidía la forma comparando con `DIR_A` en vez de mirar el eje),
+`LevelData`, `LineClient`, `Playtest`, `Arrange` y `Timeline`. El mundo
+lleva sus `spins` para que **el juez del servidor doble por donde dobló
+el jugador**. En el editor: "Girar al otro lado" (tecla **J**) en Ritmo.
+
+**2. Lienzo en blanco y pintar el camino ✓.** Un nivel nuevo nace
+**vacío** (el botón de antes copiaba el nivel elegido; copiar sigue
+estando como segunda opción). Y hay un modo nuevo, **Camino** (tecla
+**5**, `Editor/Draw.luau`): cada clic en el suelo es la siguiente
+esquina. De cada clic salen dos cosas: **cuándo** dobla (la línea va a
+velocidad fija, así que el largo del tramo *es* el tiempo) y **hacia
+dónde** sigue (el lado del eje donde cayó el clic). Así no hay que elegir
+"izquierda o derecha" a mano: se deduce de dónde pinchas, que es como lo
+piensa quien dibuja. Retroceso deshace el último trazo. El cálculo vive
+aparte y sin interfaz, con 7 pruebas propias.
+
+Queda la tensión de fondo, dicha claro: **libertad de trazo y ritmo
+tiran en direcciones contrarias**. Pintando a mano, los giros caen donde
+caigan; para que caigan en la música está "Cuadrar todos" en Ritmo. El
+orden que funciona es pintar primero y cuadrar después.
+
 **Antes de tocar el núcleo (punto 1) tienen que correr las pruebas.** Son
 182 y cubren justo `World`, `Track`, `LevelData` y el editor: son la red
 que avisa si el juez deja de dar el mismo veredicto en cliente y

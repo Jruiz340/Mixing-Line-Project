@@ -19,9 +19,14 @@
 	Parte del editor (ver Editor/init.luau).
 ]]
 
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local Chart = require(Modules:WaitForChild("Chart"))
+local LevelData = require(Modules:WaitForChild("LevelData"))
+
 local Scene = require(script.Parent:WaitForChild("Scene"))
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
 local History = require(script.Parent:WaitForChild("History"))
+local Draw = require(script.Parent:WaitForChild("Draw"))
 local buildRoute = Scene.buildRoute
 local applyFog = Timeline.applyFog
 local snapshot = History.snapshot
@@ -305,6 +310,51 @@ end
 
 local function subdivision()
 	return S.rhythmSub or 0
+end
+
+--[[
+	PINTAR EL CAMINO (modo Camino). Cada clic en el suelo es la siguiente
+	esquina: el largo del tramo da el segundo del giro y el lado del clic
+	decide por donde sigue (ver Editor/Draw). Vive aqui porque lo que
+	cambia es la lista de giros, igual que en Ritmo.
+]]
+local function drawAt(point)
+	local speed = Chart.speed(LevelData.toLevel(S.data, S.id))
+	local turn, why = Draw.turnAt(S.data.turns, speed, S.data.spins, point)
+	if not turn then
+		S.status("Ahí no: " .. (why or "no vale") .. ". Pincha más adelante en la dirección de la línea.", "inkSoft")
+		return false
+	end
+	snapshot({}, true)
+	S.data.turns, S.data.spins = Draw.append(S.data.turns, S.data.spins, turn)
+	S.dirty = true
+	rebuild()
+	S.status(string.format("Giro %d en el segundo %.2f.", #S.data.turns, turn.t), "inkSoft")
+	return true
+end
+
+local function drawPop()
+	if #S.data.turns == 0 then
+		S.status("El camino ya está en blanco.", "inkSoft")
+		return false
+	end
+	snapshot({}, true)
+	S.data.turns, S.data.spins = Draw.pop(S.data.turns, S.data.spins)
+	S.dirty = true
+	rebuild()
+	return true
+end
+
+local function drawClear()
+	if #S.data.turns == 0 then
+		return false
+	end
+	snapshot({}, true)
+	S.data.turns, S.data.spins = {}, nil
+	S.dirty = true
+	rebuild()
+	S.status("Camino en blanco.", "inkSoft")
+	return true
 end
 
 -- El segundo del cursor, cuantizado si toca.
@@ -655,6 +705,9 @@ end
 
 Rhythm.mark = mark
 Rhythm.flipTurn = flipTurn
+Rhythm.drawAt = drawAt
+Rhythm.drawPop = drawPop
+Rhythm.drawClear = drawClear
 Rhythm.removeNear = removeNear
 Rhythm.nudgeNear = nudgeNear
 Rhythm.quantizeAllTurns = quantizeAll

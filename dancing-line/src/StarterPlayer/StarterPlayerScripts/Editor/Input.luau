@@ -313,6 +313,14 @@ local function clickAt(at, add)
 		Rhythm.mark()
 		return false
 	end
+	if S.mode == "route" then
+		-- Pintar el camino: cada clic en el suelo es la siguiente esquina.
+		local onPlane = (pick(at))
+		if onPlane then
+			S.drawAt(onPlane)
+		end
+		return false
+	end
 	local onPlane, hit = pick(at)
 	if S.mode == "build" then
 		if hit and add then
@@ -492,6 +500,11 @@ local function onInputBegan(input, processed)
 	end
 	local ctrl = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
 	local key = input.KeyCode
+	-- En Camino, Retroceso deshace el ultimo trazo.
+	if S.mode == "route" and not ctrl and (key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Delete) then
+		S.drawPop()
+		return
+	end
 	-- Teclas propias de Ritmo (las demas siguen valiendo).
 	if S.mode == "rhythm" and not ctrl then
 		if key == Enum.KeyCode.M or key == Enum.KeyCode.Return then
@@ -604,6 +617,7 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.Two then S.setMode("edit")
 	elseif key == Enum.KeyCode.Three then S.setMode("delete")
 	elseif key == Enum.KeyCode.Four then S.setMode("rhythm")
+	elseif key == Enum.KeyCode.Five then S.setMode("route")
 	elseif key == Enum.KeyCode.G then frameLevel()
 	elseif key == Enum.KeyCode.H then
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.

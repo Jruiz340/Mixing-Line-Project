@@ -58,8 +58,16 @@ function EditorHome.build(parent, ctx)
 
 	local status = UI.text(frame, { size = 13, tone = "inkSoft", order = 2, height = 20, wrap = true })
 
+	--[[
+		Un nivel nuevo nace EN BLANCO: sin giros y sin nada construido, para
+		trazar el camino donde y cuando se quiera. Copiar otro nivel para
+		partir de el sigue estando, pero como segunda opcion y dicho claro.
+	]]
 	local newButton = UI.button(frame, {
-		name = "New", text = "Nuevo nivel a partir del nivel elegido", size = 15, role = "primary", order = 3, height = 44,
+		name = "New", text = "Nivel nuevo (lienzo en blanco)", size = 15, role = "primary", order = 3, height = 44,
+	})
+	local copyButton = UI.button(frame, {
+		name = "Copy", text = "…o empezar copiando el nivel elegido", size = 13, order = 4, height = 32,
 	})
 
 	-- Abrir el nivel que otro compartio: escribes su codigo y te llega una
@@ -250,18 +258,7 @@ function EditorHome.build(parent, ctx)
 		end
 	end
 
-	newButton.MouseButton1Click:Connect(function()
-		local template = ctx.template()
-		local data = ctx.LevelData.new(template and {
-			name = (template.name or "Nivel") .. " (copia)",
-			theme = template.theme,
-			audioId = template.audioId,
-			bpm = template.bpm,
-			firstBeatOffset = template.firstBeatOffset,
-			studsPerBeat = template.studsPerBeat,
-			fieldWidth = template.fieldWidth,
-			turns = ctx.Chart.build(template),
-		} or nil, { userId = player.UserId, name = player.DisplayName })
+	local function crear(data)
 		setStatus("Guardando...")
 		local ok, result = pcall(function()
 			return ctx.remotes.save:InvokeServer(nil, data)
@@ -272,6 +269,29 @@ function EditorHome.build(parent, ctx)
 		else
 			setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo guardar.", "danger")
 		end
+	end
+
+	newButton.MouseButton1Click:Connect(function()
+		-- Sin plantilla: ni un giro ni una pieza. El camino se traza dentro.
+		crear(ctx.LevelData.new(nil, { userId = player.UserId, name = player.DisplayName }))
+	end)
+
+	copyButton.MouseButton1Click:Connect(function()
+		local template = ctx.template()
+		if not template then
+			setStatus("Elige antes un nivel en el carrusel de Niveles.", "inkSoft")
+			return
+		end
+		crear(ctx.LevelData.new({
+			name = (template.name or "Nivel") .. " (copia)",
+			theme = template.theme,
+			audioId = template.audioId,
+			bpm = template.bpm,
+			firstBeatOffset = template.firstBeatOffset,
+			studsPerBeat = template.studsPerBeat,
+			fieldWidth = template.fieldWidth,
+			turns = ctx.Chart.build(template),
+		}, { userId = player.UserId, name = player.DisplayName }))
 	end)
 
 	importButton.MouseButton1Click:Connect(function()

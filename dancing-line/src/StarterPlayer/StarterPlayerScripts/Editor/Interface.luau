@@ -422,11 +422,12 @@ local function buildUI()
 	})
 	UI.list(ui.left, 6)
 	ui.modeButtons = {}
-	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
+	for i, mode in ipairs({ { "route", "Camino" }, { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
 		ui.modeButtons[mode[1]] = tip(UI.button(ui.left, {
 			name = "Mode_" .. mode[1], text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
 			onClick = function() S.setMode(mode[1]) end,
 		}), ({
+			route = "Camino (5): pinta la ruta a mano, clic a clic",
 			build = "Construir (1): coloca piezas del catálogo",
 			edit = "Editar (2): elige y cambia lo que ya está",
 			delete = "Borrar (3): toca una pieza para quitarla",
@@ -1316,6 +1317,32 @@ local function buildUI()
 		{ "layers", "Capas", 64 },
 	}
 
+	--[[
+		Pagina de CAMINO (Editor/Draw): pintar la ruta a mano. Un nivel
+		nuevo es un lienzo en blanco; aqui se traza el camino clic a clic,
+		y de cada tramo sale su segundo (largo / velocidad). Cuando el
+		camino ya esta, en Ritmo se afinan los tiempos contra la cancion.
+	]]
+	local proute = page("route")
+	local routeCol = column(proute, 1, 300, "Pintar el camino")
+	UI.text(routeCol, {
+		text = "Clic en el suelo: ahí dobla la línea. El largo del tramo marca el segundo del giro, y el lado del clic decide hacia dónde sigue.",
+		size = 11, tone = "inkDim", order = 1, height = 52, wrap = true,
+	})
+	ui.routeInfo = UI.text(routeCol, { size = 12, order = 2, height = 34, wrap = true, align = "Left" })
+	local routeRow = grid(routeCol, 3, 2, 1, 28)
+	tip(tile(routeRow, "Deshacer trazo", 1, function()
+		S.drawPop()
+	end, "soft"), "Quita el último giro pintado (Retroceso)")
+	tip(tile(routeRow, "Borrar camino", 2, function()
+		S.drawClear()
+	end, "soft"), "Deja el camino en blanco otra vez")
+	local routeHelp = column(proute, 2, 300, "Cómo queda el ritmo")
+	UI.text(routeHelp, {
+		text = "La línea va a velocidad fija, así que un tramo largo es un giro tardío. Si quieres que los giros caigan justo en la música, píntalo primero y luego usa «Cuadrar todos» en Ritmo.",
+		size = 11, tone = "inkDim", order = 1, height = 70, wrap = true,
+	})
+
 	---------------- Pagina de RITMO (Editor/Rhythm) ----------------
 	local pr = page("rhythm")
 	local markCol = column(pr, 1, 200, "Giros")
@@ -1380,6 +1407,34 @@ local function buildUI()
 		end)
 		ui.tempoBoxes[field[1]] = input
 	end
+	-- Pintar el camino (modo Camino): las acciones viven en Rhythm, que es
+	-- quien sabe cambiar la lista de giros y redibujar la ruta.
+	S.drawAt = function(point)
+		Rhythm.drawAt(point)
+		if S.onRouteChanged then
+			S.onRouteChanged()
+		end
+	end
+	S.drawPop = function()
+		Rhythm.drawPop()
+		if S.onRouteChanged then
+			S.onRouteChanged()
+		end
+	end
+	S.drawClear = function()
+		Rhythm.drawClear()
+		if S.onRouteChanged then
+			S.onRouteChanged()
+		end
+	end
+	S.onRouteChanged = function()
+		local n = #S.data.turns
+		local fin = S.data.turns[n]
+		ui.routeInfo.Text = n == 0
+			and "Camino en blanco: pincha en el suelo para el primer giro."
+			or string.format("%d giro%s · el camino dura %.1f s", n, n == 1 and "" or "s", (fin or 0) + 2)
+	end
+
 	local tapRow = box(tempoCol, 4, UDim2.new(1, 0, 0, 26), true, 4)
 	S.taps = {}
 	S.tapTempo = function()
@@ -1489,8 +1544,12 @@ local function buildUI()
 		ui.hint.Text = mode == "build" and "Clic en el suelo coloca la pieza elegida. Q/E la giran. Shift+clic elige."
 			or mode == "edit" and "Clic elige (Shift suma, arrastre en vacío barre). Flechas mueven, R rota, Supr borra."
 			or mode == "rhythm" and "Espacio reproduce. Toca el mundo o pulsa M en cada golpe: es un giro. Supr quita el más cercano."
+			or mode == "route" and "Clic en el suelo: ahí dobla la línea. El largo del tramo es el tiempo. Retroceso deshace el último."
 			or "Clic sobre una pieza para borrarla."
-		if mode == "build" then
+		if mode == "route" then
+			setTabs({})
+			showPage("route")
+		elseif mode == "build" then
 			setTabs(buildTabs)
 			local pageId = "cat:" .. (S.category or CATEGORIES[1].id)
 			showPage(ui.pages[pageId] and pageId or buildTabs[1][1])
