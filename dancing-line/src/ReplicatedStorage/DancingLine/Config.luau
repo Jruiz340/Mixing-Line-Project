@@ -1,0 +1,212 @@
+--[[
+	Config
+	Ajustes GLOBALES del juego: como se siente, como se ve, que se diagnostica.
+
+	Lo que pertenece a una cancion concreta (audio, tempo, giros) ya NO vive
+	aqui: vive en su propio archivo dentro de Levels. Esa separacion es la que
+	permite tener muchos niveles sin tocar el codigo.
+]]
+
+return {
+	-- Que nivel abre el EDITOR de niveles (editorMode = true). Debe coincidir
+	-- con un archivo de la carpeta Levels. En el juego normal el nivel se
+	-- elige desde el menu, esto no lo afecta.
+	currentLevel = "Level02",
+
+	-- Cuando esta en true, en vez del juego arranca el EDITOR DE NIVELES.
+	-- Sirve para marcar los giros escuchando la cancion.
+	-- Acuerdate de volverlo a false para jugar.
+	editorMode = false,
+
+	-- Margen de error para tocar, en segundos (hacia adelante y hacia atras).
+	-- Subelo si el juego castiga de mas, bajalo para hacerlo exigente.
+	hitWindow = 0.2,
+
+	-- Geometria
+	-- El ancho importa para la lectura: un camino angosto visto desde lejos
+	-- se convierte en un hilo y deja de leerse como superficie.
+	pathWidth = 6,
+	pathHeight = 1,
+
+	-- La linea es una barra continua, mate, de seccion CUADRADA: ancho y alto
+	-- iguales, para que al girar 90 grados las esquinas formen una L perfecta
+	-- sin deformarse. No hay "cabeza" aparte, el frente de la barra es la
+	-- cabeza; headSize solo dimensiona el ancla invisible que sigue la camara.
+	lineWidth = 2.8,
+	lineHeight = 2.8,
+	headSize = 3,
+
+	-- Camara isometrica.
+	-- El camino avanza hacia +X y +Z, asi que la camara va en NEGATIVO:
+	-- si se pone en positivo queda por delante del jugador y solo se ve el
+	-- camino ya recorrido.
+	-- Mas cerca y mas baja que una isometrica pura: asi el camino se pierde en
+	-- perspectiva hacia el horizonte y se ve el mundo de los lados, en vez de
+	-- mirar un plano desde arriba.
+	cameraOffset = Vector3.new(-27, 20, -27),
+
+	-- En un campo la camara va mas alta: hay arboles a los lados de la
+	-- ruta y desde abajo taparian lo que viene. Mas alta ve por encima de
+	-- las copas y abarca mas meseta, que es lo que un campo quiere mostrar.
+	fieldCameraOffset = Vector3.new(-32, 30, -32),
+
+	-- Cuantos studs por delante de la cabeza apunta la camara.
+	-- Sube esto para ver mas camino por venir, a costa de perder de vista la linea.
+	cameraLookAhead = 17,
+	cameraFov = 65,
+	cameraSmoothing = 0.12,
+
+	-- Diagnostico: reproduce un click en cada giro esperado.
+	-- Sirve para verificar a oido si el tempo del nivel quedo bien calibrado.
+	metronome = false,
+
+	-- Diagnostico: la linea gira sola en cada instante de la ruta. Para
+	-- mirar un nivel entero sin jugarlo (revisar paisaje, camara, esquinas).
+	autoPlay = false,
+
+	-- Diagnostico: muestra en pantalla que tan lejos del beat quedo cada giro.
+	-- Si los errores son casi siempre positivos, el problema es de lectura o velocidad.
+	-- Si son aleatorios en ambos sentidos, el tempo esta mal.
+	showTiming = true,
+
+	-- Sensacion de juego
+	-- Segundos de cuenta atras antes de que arranque la cancion.
+	countdownSeconds = 3,
+
+	-- Cuantas particulas salen al acertar un giro.
+	turnBurstCount = 14,
+
+	-- Particulas al morir. La caida en si es fisica real sobre el bloque
+	-- que se desprende, no una animacion con duracion.
+	deathBurstCount = 24,
+
+	-- Cuanto se queda la camara mirando la caida antes de que entre la
+	-- tarjeta de resultados. El original deja ver el desastre un momento;
+	-- un corte inmediato se siente como un error del juego.
+	deathHoldSeconds = 1.3,
+	-- Lo mismo al ganar: un respiro con la linea quieta al final.
+	winHoldSeconds = 0.8,
+
+	-- Sonidos de sistema. Son los que trae Roblox (sin licencia que pedir);
+	-- para cambiarlos por unos propios basta con poner aqui su id.
+	sounds = {
+		collect = "rbxasset://sounds/electronicpingshort.wav",
+		crash = "rbxasset://sounds/collide.wav",
+		fall = "rbxasset://sounds/action_falling.mp3",
+		-- El clic de los botones es el mismo ping, corto y agudo.
+		click = "rbxasset://sounds/electronicpingshort.wav",
+	},
+
+	-- Musica de la plaza, en bucle y bajita. Por ahora es la pista del
+	-- primer nivel (licencia de Roblox); cuando haya una propia, va aqui.
+	-- Vacio = sin musica en el lobby.
+	lobbyMusic = "rbxassetid://91109027785901",
+
+	-- Volumen base de la musica de los niveles; el ajuste del jugador
+	-- (settings.music, 0..1) lo multiplica.
+	musicVolume = 0.6,
+	lobbyMusicVolume = 0.28,
+
+	--[[
+		Quien puede usar el EDITOR de niveles completo y marcar niveles como
+		oficiales. Por UserId. El boton solo se muestra a estas cuentas, y
+		cada remoto del editor lo vuelve a comprobar en el servidor: aunque
+		alguien fabricara la interfaz, el servidor le dice que no. El editor
+		de tap de la comunidad sigue abierto a todos.
+	]]
+	editors = {
+		[996849004] = true,
+	},
+
+	-- Fantasma: la mejor corrida guardada de este nivel, corriendo al lado.
+	-- No se transmiten posiciones por la red: una corrida entera son sus
+	-- instantes de giro, y la posicion sale de la misma formula que la del
+	-- jugador. Por eso el fantasma cuesta casi nada.
+	-- El fantasma corre SOBRE el camino claro, asi que un violeta palido y
+	-- muy translucido desaparece contra el. Saturado y menos transparente
+	-- se lee sin competir con la cabeza blanca del jugador.
+	showGhost = true,
+	ghostTransparency = 0.3,
+
+	colors = {
+		path = Color3.fromRGB(245, 246, 252),
+		pathAlt = Color3.fromRGB(196, 204, 232),
+		-- Borde oscuro debajo del camino: sin esto el camino claro se funde
+		-- con el fondo y no se distingue el borde ni la caida.
+		edge = Color3.fromRGB(24, 26, 48),
+		trail = Color3.fromRGB(255, 74, 120),
+		head = Color3.fromRGB(255, 255, 255),
+		corner = Color3.fromRGB(90, 230, 255),
+		danger = Color3.fromRGB(255, 70, 70),
+		ghost = Color3.fromRGB(120, 95, 255),
+	},
+
+	--[[
+		Temas: un nivel no corre en el vacio sino en un lugar. Igual que el
+		nivel, un tema es solo datos, y el nivel lo elige por nombre. Eso
+		tambien lo hace seguro para la comunidad: lo unico que viaja es un
+		nombre que se compara contra esta lista, nunca colores sueltos.
+
+		ground   color del suelo que se extiende bajo todo el nivel
+		fog      a que color se funde la distancia (el fondo, en la practica)
+		ambient  luz general; sube el brillo de TODO, no de una cara
+		route    (opcional) color de la ruta pintada sobre un campo
+		props    que se siembra al lado del camino (ver Scenery)
+	]]
+	defaultTheme = "noche",
+
+	themes = {
+		noche = {
+			ground = Color3.fromRGB(28, 26, 52),
+			fog = Color3.fromRGB(12, 12, 28),
+			ambient = Color3.fromRGB(150, 154, 182),
+			path = Color3.fromRGB(245, 246, 252),
+			pathAlt = Color3.fromRGB(212, 218, 240),
+			edge = Color3.fromRGB(24, 26, 48),
+			trail = Color3.fromRGB(255, 74, 120),
+			corner = Color3.fromRGB(90, 230, 255),
+			props = "cristales",
+		},
+
+		-- Un prado de tarde: pasto saturado, cielo palido y la linea en rojo
+		-- coral, el unico rojo grande de la escena.
+		bosque = {
+			ground = Color3.fromRGB(122, 196, 92),
+			fog = Color3.fromRGB(214, 238, 222),
+			ambient = Color3.fromRGB(176, 182, 168),
+			path = Color3.fromRGB(238, 241, 246),
+			pathAlt = Color3.fromRGB(214, 221, 231),
+			-- La ruta sugerida sobre el campo: pasto mas claro, como el surco
+			-- de la referencia. Solo se usa cuando el nivel es un campo.
+			route = Color3.fromRGB(168, 226, 132),
+			edge = Color3.fromRGB(86, 146, 58),
+			trail = Color3.fromRGB(240, 82, 66),
+			corner = Color3.fromRGB(255, 200, 70),
+			props = "bosque",
+		},
+
+		cueva = {
+			ground = Color3.fromRGB(64, 42, 78),
+			fog = Color3.fromRGB(58, 34, 80),
+			ambient = Color3.fromRGB(140, 130, 160),
+			path = Color3.fromRGB(248, 234, 214),
+			pathAlt = Color3.fromRGB(226, 208, 184),
+			edge = Color3.fromRGB(40, 24, 54),
+			trail = Color3.fromRGB(255, 150, 70),
+			corner = Color3.fromRGB(255, 196, 92),
+			props = "cueva",
+		},
+
+		desierto = {
+			ground = Color3.fromRGB(238, 206, 110),
+			fog = Color3.fromRGB(246, 226, 158),
+			ambient = Color3.fromRGB(196, 186, 160),
+			path = Color3.fromRGB(250, 244, 232),
+			pathAlt = Color3.fromRGB(232, 222, 200),
+			edge = Color3.fromRGB(196, 156, 72),
+			trail = Color3.fromRGB(228, 62, 62),
+			corner = Color3.fromRGB(90, 200, 130),
+			props = "desierto",
+		},
+	},
+}

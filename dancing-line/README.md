@@ -1,0 +1,886 @@
+# Dancing Line (Roblox)
+
+Juego rítmico: una línea avanza sola y el jugador toca para girar 90 grados
+en el momento exacto de la canción.
+
+## La regla que sostiene el proyecto
+
+**Los archivos de esta carpeta son la única fuente de verdad.**
+
+Con Rojo conectado, lo que está en disco se copia a Studio. Si editas un
+script dentro de Studio, Rojo lo va a sobrescribir y vas a perder el cambio.
+Studio queda solo para dos cosas: ver el juego y jugarlo.
+
+## Montaje
+
+Necesitas tres piezas instaladas en el computador:
+
+1. **git** — el historial del proyecto.
+2. **Rojo** — sincroniza estos archivos con Studio. La forma más simple es la
+   extensión *Rojo — Roblox Studio Sync* en VS Code, que ya trae el binario.
+   También hace falta el **plugin de Rojo dentro de Studio**, que se instala
+   desde la propia extensión o desde la librería de Roblox.
+3. **Claude Code** — ya lo tienes.
+
+Una vez instalado:
+
+```bash
+cd dancing-line
+git init
+git add .
+git commit -m "Prototipo inicial: nucleo ritmico funcionando"
+rojo serve
+```
+
+Luego, en Studio: abre el plugin de Rojo y dale **Connect**. Debe decir que
+está conectado y los scripts aparecen solos en el árbol.
+
+## Antes de conectar por primera vez
+
+Studio ya tiene copias de estos scripts, creadas durante el prototipo. Rojo
+va a crear las suyas y quedarían duplicadas. Borra a mano, dentro de Studio,
+estas cuatro cosas antes de conectar:
+
+- `ReplicatedStorage > DancingLine` (la carpeta completa)
+- `ServerScriptService > GameSetup`
+- `StarterPlayer > StarterPlayerScripts > LineClient`
+
+Después de conectar vuelven a aparecer, esta vez gestionadas por Rojo.
+
+## Estructura
+
+```
+src/
+  ReplicatedStorage/DancingLine/
+    Config.luau        Ajustes GLOBALES del juego: sensacion, look, diagnostico.
+    Chart.luau         Convierte los datos de un nivel en una lista de instantes de giro.
+    PathBuilder.luau   Genera la geometria del camino (y la guia) desde esos instantes.
+    World.luau         El mundo como DATOS: donde hay suelo, donde hay obstaculos,
+                       y si una corrida sobrevive. Lo consultan cliente y servidor.
+    Theme.luau         Colores y luz de cada lugar; Scenery.luau siembra el paisaje.
+    Lobby.luau         La plaza: mundos, portales, geometria (servidor) y vida (cliente).
+    Stage.luau         Escenarios con autoria: animaciones por atributos, claves de camara y cielo.
+    LevelData.luau     Niveles del EDITOR como datos: formato, validacion, Studio<->datos, datos->Model.
+    Levels/            Un archivo de datos por nivel (turns o sections + audioId + bpm).
+      Level01.luau
+      Level02.luau
+  ReplicatedFirst/
+    Loading.client.luau       Pantalla de carga propia. Autonoma: corre antes que todo.
+  ServerScriptService/
+    GameSetup.server.luau         Sin avatar, y el look visual (luz, niebla, bloom).
+    LobbyService.server.luau      Arma la plaza y carga/quita el avatar segun donde estes.
+    EditorService.server.luau     Niveles del editor: guardar/listar/cargar/borrar y marcar oficiales.
+    ProgressService.server.luau   Progreso, validacion de corridas y fantasmas.
+    CommunityService.server.luau  Publicar y repartir niveles de la comunidad.
+    CommunityLevels.luau          La frontera: revisa y reconstruye lo que
+                                  manda un cliente antes de guardarlo.
+  StarterPlayer/StarterPlayerScripts/
+    LineClient.client.luau   El juego: menu, reloj, input, giros, muerte, camara.
+    LevelEditor.luau         Editor de niveles. Es un MODULO, no un script
+                             suelto: el menu lo abre y lo cierra en caliente.
+    EditorHome.luau          Pestana Editor del inicio (solo cuentas de Config.editors).
+plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
+```
+
+Una limitación de Luau que ya nos mordió: **máximo 200 variables locales
+por ámbito**. `LineClient` es un archivo largo y se pasó ("Out of local
+registers", pantalla negra en Play sin más aviso en pantalla). Por eso los
+elementos que van juntos se agrupan en tablas (`hud`, `results`, `chips`,
+`gems`, `sfx`). Si vuelve a pasar, el síntoma es ese error en la ventana
+**Salida** de Studio, y la cura es agrupar o partir el archivo en módulos.
+
+## Las dos decisiones técnicas que no hay que romper
+
+**Un nivel es datos, no geometría.** `Chart` produce una lista de tiempos y
+todo lo demás se deriva de ahí. Por eso el editor pudo aparecer sin reescribir
+nada, y por eso los niveles de la comunidad —que no existen como archivo—
+funcionan igual que los del juego: al final todos son la misma tabla.
+
+**La música es el reloj maestro.** La posición de la línea se calcula desde el
+tiempo de la canción, nunca acumulando delta time por frame. Acumular por
+frame desincroniza unos milisegundos por segundo y al minuto la línea ya no
+coincide con la música. Si algún día alguien "optimiza" esto moviendo la línea
+con `deltaTime`, el juego se rompe de una forma difícil de diagnosticar.
+
+## Cómo se muere: el mundo juzga, no el reloj
+
+Girar nunca mata. La línea gira donde está y sigue; lo que mata es lo que le
+pasa **después**: se sale del terreno (cae al vacío) o se estrella contra un
+obstáculo. `World.luau` describe el mundo de un nivel como datos —rectángulos
+donde hay suelo y una lista de obstáculos— y responde `contains` y `blocked`.
+El cliente pregunta cada frame; el servidor, al recibir una corrida, la
+recorre entera por el mismo mundo (`World.check`) antes de creerle.
+
+Esto cambia la naturaleza de la ruta del nivel: los instantes de giro son una
+**sugerencia**, no una obligación. Un nivel tiene dos formas:
+
+- **Pasillo** (sin `fieldWidth`): el suelo es el camino, de `pathWidth` de
+  ancho. Un giro a destiempo deja la línea corrida y se cae unos frames después
+  — se muere igual que antes, pero por geometría y no por una ventana de tiempo.
+- **Campo** (`fieldWidth = 52` en `Level01`): una meseta ancha sigue la ruta,
+  con árboles sembrados encima (con semilla fija, así cliente y servidor
+  siembran los mismos). Se puede tomar otro camino y llegar vivo: eso cuenta
+  como **completado**. Solo una corrida que siguió la ruta compite por el
+  fantasma, porque el fantasma es "la mejor manera de seguir la ruta"
+  (`checkRun` en `ProgressService` mide eso; `hitWindow` ya solo sirve ahí).
+
+**La guía** (`PathBuilder.buildGuide`) es una capa aparte: una flecha plana en
+cada esquina de la ruta, apuntando hacia donde sigue. Dice dónde tocar y hacia
+dónde va a salir la línea; en un campo, además, dice por dónde "debería" ir
+quien tomó otro camino. Se enciende y apaga con `G`, desde el HUD o desde el
+perfil, y queda guardada en el servidor (`SetSettings`). Viene encendida: es
+para aprender, y apagarla es la decisión de quien ya no la necesita. El
+original hace lo mismo (las guías llegaron con la actualización *The Racing*
+y son opcionales).
+
+`Config.autoPlay = true` hace que la línea gire sola en cada instante de la
+ruta: sirve para revisar un nivel entero (paisaje, cámara, esquinas) sin
+jugarlo.
+
+## Editor de niveles
+
+Vive en `LevelEditor.client.luau` y se activa poniendo `editorMode = true` en
+`Config.luau` (recuerda volverlo a `false` para jugar). No es un plugin de
+Studio: corre como jugador, dentro del propio juego.
+
+Sirve para no tener que escribir a mano la lista de instantes de una canción.
+Reproduces el audio del nivel (`currentLevel` en `Config.luau`) y marcas cada
+giro al ritmo, igual que jugando:
+
+- `P` reproduce o detiene la canción (reiniciar también borra las marcas).
+- `Espacio`, clic o toque marca un giro.
+- `Retroceso` borra la última marca.
+- `Q` activa o desactiva cuantizar al medio beat (pega cada marca al beat más
+  cercano; solo ayuda si el bpm está bien medido).
+- `T` es tap tempo: tocar varias veces al ritmo mide el bpm real de la canción.
+- `Enter` imprime en la ventana **Salida** el archivo del nivel ya listo.
+
+El editor no escribe en disco a propósito, para no crear una segunda fuente de
+verdad: el texto que imprime se pega a mano en un archivo nuevo dentro de
+`src/ReplicatedStorage/DancingLine/Levels/`.
+
+## El editor es el centro (plan vigente, 29/09/2026)
+
+Decisión del proyecto: **todo el trabajo se centra en el modo editor**,
+porque es la herramienta con la que se van a hacer los niveles oficiales.
+El juego ya está terminado como juego; lo que falta es que la herramienta
+sea de fiar. Orden pensado como lo pensaría un estudio: primero no perder
+trabajo, luego cimientos, luego herramientas, y solo al final más
+funciones.
+
+### Auditoría del 29/09/2026 (lo que hay hoy)
+
+Lo sano: el nivel es **datos** (`LevelData`), el juez es **compartido**
+entre cliente y servidor (`World` + `Stage`), el servidor no confía en el
+cliente (`sanitize`), la música es el reloj, y el repo está limpio (una
+rama, un commit por fase, sin TODO/FIXME pendientes). La separación
+módulos compartidos / cliente / servidor / plugin es correcta.
+
+Los problemas, por gravedad:
+
+1. **Lo que construyes a mano no está respaldado.** `ReplicatedStorage.Scenes`
+   (`Level01`, `Level02`) y `ReplicatedStorage.Prefabs` (`Silla`) viven
+   solo dentro del archivo del place, que **no está en git**, y los
+   niveles del editor viven solo en el DataStore. Hoy no hay copia de
+   nada de eso: un archivo corrupto o un guardado malo se lleva el
+   trabajo por delante.
+2. **Dos archivos monolíticos**: `LineClient` (2836 líneas) y
+   `Editor.luau` (2200 líneas, 88 KB). El límite de 200 locales de Luau
+   ya mordió una vez; el editor va a crecer el doble con lo que falta.
+3. **La verdad del juego está escrita dos veces.** "Dónde está la línea
+   en el segundo t" y "cómo encuadra la cámara" existen en `LineClient` y
+   otra vez en `Editor.luau`. Si divergen, el editor **miente** sobre lo
+   que verá quien juegue: el peor fallo posible en una herramienta de
+   autoría. (Duplicados menores: `partsOf`, `snap`, `cloud`.)
+4. **Deshacer reconstruye el nivel entero** (instantánea completa de los
+   datos + `rebuildScene`), con 60 pasos guardados. Funciona con lo de
+   ahora; con miles de objetos será lento y se comerá la memoria.
+5. **Nombres que se pisan**: `LevelEditor` (el de tap, viejo) frente a
+   `Editor` (el 3D) y `EditorHome` (la pestaña del menú).
+6. **Sin pruebas.** Las reglas que deciden si mueres (`World.check`,
+   `Stage.judge`) se comprueban a mano. La prueba temporal que validó los
+   triggers (rise@10 + vanish@30) fue útil justo por eso.
+7. **Los errores del editor no se ven.** Hoy un fallo en `Editor.start`
+   abortaba a medias y la pantalla quedaba muda (el caso real de
+   `corners[0]`).
+
+### Fase 0 — No perder trabajo. ✓ Hecha (29/09/2026)
+
+- **El trabajo hecho a mano, en git** (carpeta `assets/`, con su propio
+  README). Los escenarios se guardan como **datos** (`Level01.json`,
+  sacado con `LevelData.objectsFromModel`): legible y con diff. Los
+  prefabs **no pueden** guardarse así —`Silla` son 10 `UnionOperation` y
+  una unión no se reconstruye desde datos—, así que van como `.rbxm`
+  binario y `.gitignore` hace una excepción para `assets/prefabs/`. Ese
+  export es manual (Save to File en Studio): no hay API para escribir
+  archivos desde un script. `Level02` está vacío, no hay nada que copiar.
+- **Copias rotativas al guardar** (`EditorService`): antes de pisar un
+  nivel, la versión anterior se aparta en `B_<id>_<n>` (5 copias por
+  nivel, puntero en `H_<id>`). Van en claves propias y no dentro del
+  nivel, porque el DataStore tiene tope por clave. Si la copia falla se
+  avisa pero **no** se impide guardar. Al borrar un nivel se borran sus
+  copias. Remotos `EditorHistory` y `EditorRestore`; en el editor, el
+  botón "Copias…" las lista y abre una (no pisa nada: la carga y decides
+  tú, y Ctrl+Z la descarta).
+- **Los errores se ven.** `openLevelEditor` abre el editor con `pcall`: si
+  no arranca, cierra lo que quedó, vuelve al menú y lo dice, en vez de
+  dejar la pantalla muda (el caso real de `corners[0]`). Dentro del
+  editor, el dibujado y la entrada van envueltos en `guard`, que avisa una
+  sola vez en la barra de estado y manda el detalle a la consola.
+
+### Fase 1 — Cimientos (que la herramienta no mienta ni estorbe)
+
+- **Una sola fuente de verdad**: un módulo compartido con la geometría de
+  la ruta (posición y dirección en el segundo t) y otro con la cámara del
+  juego, usados por `LineClient` y por el editor. Nada de copias.
+- **Partir `Editor.luau`** por responsabilidades, siguiendo las secciones
+  que ya tiene: catálogo, escena y rejilla, línea de tiempo, cámara,
+  selección, acciones, interfaz, entrada, ciclo de vida.
+- **Historial por comandos** (cada acción sabe hacerse y deshacerse) en
+  lugar de instantáneas del nivel entero.
+- **Pruebas que corren en Studio** para el juez, `Stage` y `LevelData`,
+  con un script que se ejecuta en Play y deja el resultado a la vista.
+
+### Fase 2 — Herramientas de construcción (lo que falta para construir de verdad)
+
+- Gizmos de arrastre (mover, rotar y escalar con el ratón, no a golpe de
+  botón).
+- Selección de verdad: por grupo, por tipo, por categoría; invertir,
+  añadir y quitar; y aislar lo elegido.
+- Repetir en fila y en rejilla, alinear, distribuir, reflejar.
+- Pegado a la ruta: colocar relativo al camino y al segundo de la
+  canción, no solo a la rejilla del mundo.
+- Iconos 2D en las fichas del catálogo (la plantilla de botones que hay
+  como referencia) y atajos visibles.
+
+### Fase 3 — El ritmo dentro del editor (E7 adelantada)
+
+Integrar el editor de tap (`LevelEditor`) como la pestaña **Ritmo** del
+editor 3D: marcar los giros con la canción, BPM, desfase del primer
+golpe, y ver los giros sobre la misma línea de tiempo que las
+animaciones. Hoy son dos herramientas separadas y eso parte el trabajo en
+dos.
+
+### Fase 4 — Vida (E5)
+
+Partículas, sonidos puntuales, animar prefabs por nombre, "seguir a la
+línea", zonas y "al pasar por aquí".
+
+### Fase 5 — Jugabilidad (E6)
+
+Diamantes a mano, coronas y checkpoints, posición de inicio y modo
+práctica.
+
+### Fase 6 — Publicar (E7/E8 restantes)
+
+Portada del nivel, verificar completándolo, marcar oficial, importar y
+exportar, y las extensiones del núcleo (altura y velocidad por tramo,
+teletransporte).
+
+## Estado actual
+
+Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,
+cámara isométrica, lectura de precisión en milisegundos por cada giro, editor
+de niveles, dos niveles jugables (`Level01`, `Level02`), sensación de juego
+(cuenta atrás, partículas al girar, caída al vacío), menú de seleccion
+de nivel, progreso guardado con validación en servidor (`ProgressService`),
+fantasma de la mejor corrida de cada nivel, niveles de la comunidad que se
+publican desde el editor y se comparten por código, un nivel de campo abierto
+con paisaje vivo, guía de giros activable, paleta de interfaz por tema,
+diez diamantes por nivel y fin de partida en dos tiempos con tarjeta de
+resultados (porcentaje, diamantes, mejor marca) validada en servidor.
+
+Pendiente, en fases. Cada fase se cierra con su commit y una nota aquí,
+para poder retomar el proyecto en cualquier máquina sin adivinar por dónde
+íbamos.
+
+### Bloque 1 — Arte y experiencia (antes de más niveles)
+
+El juego ya funciona; lo que falta es que se sienta como un juego terminado
+antes de invertir en niveles y música, que es lo caro. Referencias: las
+capturas del original (piano sobre arena, prado con mariposas, cinta blanca
+sobre verde) y la regla de siempre: cada cosa que se ve sale de datos.
+
+**Fase A — Fin de partida y diamantes. ✓ Hecha** (ver "Fin de partida y
+diamantes"). La muerte no es un corte: la línea
+choca o cae, estalla en partículas, la cámara se queda mirando un segundo y
+solo entonces entra la tarjeta de resultados con el **porcentaje** del nivel
+grande y los **diamantes** recogidos de 10. Cada nivel tiene siempre 10
+diamantes, sembrados por `World` (deterministas, con la semilla del nivel)
+a lo largo de la ruta; se recogen pasando por encima, y el servidor valida
+la recogida recorriendo la corrida igual que valida que sobrevivió. Un nivel
+se puede completar sin diamantes, pero la puntuación alta (nivel perfecto)
+exige los 10. El progreso guarda el mejor porcentaje y los diamantes por
+nivel; el inicio los muestra en la ficha del nivel.
+
+**Fase B — Entrada al juego. ✓ Hecha.** Pantalla de carga propia en
+`src/ReplicatedFirst/Loading.client.luau`: quita la de Roblox y pone la
+suya (fondo del tema noche con los discos que respiran, la línea
+dibujándose sola en zigzag, el título, un consejo que rota y una barra que
+mezcla la cola real de assets con un mínimo de 2.2 s). Es autónoma a
+propósito —no puede depender de `UI.luau` ni de `Config`, que aún no han
+llegado al cliente— y se retira en fundido cuando `LineClient` marca el
+atributo `DancingLineReady` al mostrar el menú.
+
+**Fase C — Lobby social. ✓ Hecha** (ver "El lobby"). Una plaza en el
+estilo del juego donde los jugadores caminan con su avatar de Roblox. Un
+**portal por mundo** (un mundo = un tema), cada uno con su color y un
+pedazo de su paisaje; cruzarlo abre la selección de niveles de ese mundo.
+Tableros de récords junto a cada portal. Mientras juegas, tu avatar
+desaparece del lobby y vuelve al salir, al pie del portal. Todo en un solo
+place. Pendiente de pulir en la Fase D: las caras en los tableros, sonido
+ambiente de la plaza y el aspecto del menú al abrirse desde un portal.
+
+**Fase D — HUD y pulido. ✓ Hecha** (ver "HUD, pausa y ajustes"). HUD de
+partida definitivo (porcentaje, los diez diamantes en fila, nombre del
+nivel), menú de pausa con cuenta corta al reanudar, ajustes de música y
+guía guardados en el servidor, sonidos de interfaz, entradas animadas
+(HUD que se desliza, paneles y pestañas que entran, telón entre lobby y
+menú), pantalla de carga v2 (la línea recoge diamantes y cae al terminar,
+título letra por letra, barrido de salida), y en el lobby: caras en los
+tableros, música ambiente en fundido y la estación Música con
+previsualización de canciones.
+
+### Bloque 2 — Autoría de niveles (el corazón del juego)
+
+Diagnóstico honesto al cerrar el Bloque 1: el núcleo rítmico y la tubería
+(progreso, fantasmas, comunidad, lobby, HUD) están bien, pero **los
+niveles son procedurales** y eso nunca va a parecerse al original, donde
+cada nivel es una obra: cosas que suben del suelo en el beat, la cámara
+que cambia en el estribillo, el escenario que cambia de color en el drop.
+La comunidad puede esperar; sin niveles buenos no hay nada que descubrir.
+
+La herramienta para construir es **Roblox Studio** (mover, escalar,
+colorear, agrupar): no tiene sentido rehacer eso dentro del juego. Lo que
+Studio no sabe —por dónde va la línea, en qué segundo pasa por cada
+esquina, cómo se ata un bloque a la música— lo pone un **plugin propio**.
+
+1. ✓ **Formato de nivel con autoría** (`Stage.luau`). Un nivel del juego
+   puede tener un **escenario** construido a mano: un Model en
+   `ReplicatedStorage.Scenes` con el nombre del nivel. Sus partes se atan
+   a la canción con **atributos** (`Anim`, `At`, `Duration`...), hay
+   **claves de cámara** y **claves de cielo** por tiempo, y las partes
+   marcadas `Solid` / `Floor` cuentan para el juez (`World`) en cliente y
+   servidor. Todo se mueve con el reloj de la canción, nunca por frame.
+2. ✓ **Plugin "Dancing Line Tools"** para Studio (primera version, a probar): dibuja la ruta con el
+   tiempo de cada esquina y una rejilla de beats, un cursor de tiempo que
+   muestra dónde está la línea en el segundo X, un panel para atar la
+   selección a la música sin escribir atributos a mano, claves de cámara
+   con vista previa desde Studio, y "reproducir desde el segundo X".
+3. **Partir `LineClient`** en módulos cuando haga falta sitio (ya se
+   agrupan cosas en tablas por el límite de 200 locales).
+4. **El primer nivel de verdad**, con música propia: giros marcados con
+   el editor de tap, escenario en Studio con la ruta dibujada, eventos y
+   cámara puestos entre los dos.
+
+5. **Editor dentro del juego, estilo Geometry Dash** (E1 ✓ datos, DataStore,
+   oficiales, pestaña Editor, puente con el plugin · E2 ✓ núcleo: cámara
+   libre, rejilla, capas, colocar/mover/rotar/escalar, deshacer, guardar,
+   probar y volver · E3 ✓ catálogo por categorías, prefabs por referencia
+   (`Editor.luau`, `LevelData.clonePrefab`), colocar encima, barrido ·
+   E4a ✓ línea de tiempo (cursor con la canción, marcador de la línea,
+   saltar de giro en giro, el escenario se ve como en ese segundo) y
+   panel Animación (las `Anim` de `Stage` sobre la selección, "Segundo"
+   = el cursor, duración, suavizado, desde dónde, velocidad/amplitud,
+   "Ver") · E4b ✓ "Probar aquí" (la corrida arranca en el segundo del
+   cursor y no se reporta), claves de cámara y de cielo desde el catálogo
+   ("Cámara y cielo") con sus propiedades, y "Cám. juego" para ver por la
+   cámara del jugador en ese segundo · E4c ✓ grupos (número, "Elegir el
+   grupo") y triggers (marcador con "grupo →" + animación; `Stage`
+   admite varias animaciones por objeto ordenadas por segundo; **pendiente
+   confirmar con el usuario cómo se usa**) · P1 ✓ interfaz reorganizada
+   como Geometry Dash (ver "La interfaz del editor") y cámara con I/O +
+   Shift · E5 pendiente: partículas, sonido, animar prefabs, seguir,
+   zonas. Pulido pendiente: gizmos de arrastre, filtros de selección,
+   iconos 2D para las fichas, menú y navegación del juego. Solo para
+   cuentas en `Config.editors`, verificado en el servidor). Catálogo de
+   piezas prefabricadas + rejilla de 2 studs + capas de altura, pestañas
+   Construir / Editar / Borrar / Ritmo / Triggers / Probar / Ajustes.
+   Grupos y triggers (los `Anim` de `Stage`, más cámara y cielo) que se
+   compilan a atributos al jugar. Nivel = JSON en DataStore
+   (`{ meta, turns, objects, triggers, keys }`), reconstruido por
+   `SceneData.build` en cliente y servidor; "oficial" lo marca un
+   administrador y exige haberlo completado una vez. Studio queda como
+   taller de prefabs (lo construido con el plugin aparece en el catálogo).
+   Persistencia: lo construido en Play NO son instancias sino DATOS en un
+   DataStore (con "Enable Studio Access to API Services"), asi que se
+   guarda desde Studio y desde el juego publicado en cualquier dispositivo;
+   el plugin importa/exporta niveles entre el DataStore y el place
+   (`ReplicatedStorage.LevelData`) para versionarlos en git.
+   Catalogo previsto: basicos con dimensiones/material/color libres,
+   estructuras parametricas, props por mundo, prefabs de Studio con
+   animaciones nombradas (el "monstruo" de GD), criaturas con rig,
+   pickeables (diamantes a mano, coronas/checkpoints, secretos), objetos
+   que matan, suelo que cae, plataformas moviles, portales de
+   teletransporte, marcadores (start pos, checkpoint, camara, cielo, zona).
+   Triggers previstos: mover, rotar, escalar, transparencia, activar/
+   desactivar, latir, color, encadenar (spawn), seguir, sacudir, animar
+   prefab, detener, camara, cielo/luz, particulas, sonido, velocidad por
+   tramo, checkpoint, zona, "al pasar". Practica con checkpoints; pruebas
+   de audio con tap tempo y offset.
+   Fases: E1 datos+DataStore+oficial · E2 nucleo (camara libre, rejilla,
+   capas, transformar, deshacer) · E3 catalogo, materiales, seleccion
+   multiple, copiar/pegar · E4 grupos y triggers, camara, cielo, linea de
+   tiempo · E5 particulas, sonido, animar, seguir, zonas · E6 pickeables,
+   checkpoints, practica · E7 Ritmo, ajustes, portada, publicar/verificar,
+   importar/exportar · E8 nucleo ampliado (altura por tramo, velocidad por
+   tramo, teletransporte).
+
+### Bloque 3 — Comunidad
+
+1. **Descubrir niveles**: lista de los mejores y los nuevos, con
+   moderación (propuesta: lista abierta con reportes; un nivel con N
+   reportes se oculta de la lista pero sigue accesible por código).
+2. **Manejar tus niveles publicados**: borrarlos o reemplazarlos.
+3. **Carrera en vivo** contra otro jugador (sala de espera y cuenta atrás
+   compartida).
+
+## Autoria de niveles: escenarios y el plugin
+
+Un nivel del juego puede tener un **escenario** construido a mano: un
+Model en `ReplicatedStorage.Scenes` con el nombre del nivel (o el que diga
+`level.scene`). `Stage.luau` lo clona junto al camino y lo anima con el
+reloj de la cancion segun **atributos** de sus partes (o de un Model
+entero, que se mueve junto):
+
+- `Anim` (`rise`, `drop`, `appear`, `vanish`, `slide`, `grow`, `spin`,
+  `pulse`, `bob`), `At` (segundo), `Duration`, `Easing`, y segun el caso
+  `From`, `Speed`, `Amplitude`.
+- `Solid = true`: chocar mata (una caja en XZ; si ademas sube o aparece,
+  solo mata desde su `At`). `Floor = true`: es suelo. Los lee `World` en
+  cliente y servidor, asi que lo construido cuenta para el juez.
+- Claves: una parte con `CameraKey = true` (`At`, `Offset`, `LookAhead`,
+  `Fov`, `Blend`) o `SkyKey = true` (`At`, `Fog`, `Ambient`, `Blend`).
+  Entre claves se interpola durante `Blend`.
+
+No hay estado acumulado: en cualquier instante t el escenario se ve igual,
+se llegue como se llegue. Por eso reintentar, pausar y previsualizar desde
+el segundo X funcionan solos.
+
+**El plugin "Dancing Line Tools"** vive en `plugin/` y se compila con:
+
+```bash
+rojo build plugin.project.json -o "%LOCALAPPDATA%RobloxPluginsDancingLineTools.rbxm"
+```
+
+Studio carga los plugins de esa carpeta y los recarga al cambiar el
+archivo. Aparece en la pestana **Plugins → Dancing Line → Herramientas**.
+Lee los modulos del juego desde el propio place (sincronizado por Rojo), asi
+que dibuja exactamente lo que el juego construye. Pestanas: **Ruta**
+(elegir nivel, dibujar la ruta con el segundo de cada esquina, una marca
+por beat y los diamantes; abrir/guardar el escenario), **Tiempo** (cursor:
+segundo, beat, donde esta la linea; escuchar desde ahi; camara del juego),
+**Objeto** (atar la seleccion a la musica y previsualizarla en Studio),
+**Camara** y **Cielo** (claves; "Usar la vista actual de Studio" toma la
+camara que tengas puesta), **Probar** (Play entra directo al nivel desde
+el segundo del cursor, por atributos `DL_Preview*` del Workspace) y **?**
+(el flujo paso a paso).
+
+El escenario se edita a la vista en `workspace.DancingLineEdit` y se
+guarda de vuelta a `Scenes`; si se le da a Play con el escenario abierto,
+`GameSetup` lo guarda solo y quita la ruta dibujada. El place (`.rbxl`)
+es donde viven los escenarios: commitealo cuando cambie uno.
+
+## Editor del juego (Bloque 2, E1)
+
+Un nivel del editor es **datos** (`LevelData.luau`): `{ version, meta,
+turns, objects }`, con objetos `part` (forma, posicion, rotacion, tamano,
+color, material, transparencia, grupo, atributos de `Stage`) o `model`
+(grupo de partes que se anima junto). `LevelData.sanitize` reconstruye
+desde cero lo que llega de un cliente (topes: 4000 objetos, 6000 partes,
+1500 giros); `LevelData.buildModel` levanta el Model que `Stage` anima y
+`World` juzga, identico en cliente y servidor; `Stage.find` lo cachea por
+id y marca de tiempo. `objectsFromModel` convierte un escenario de Studio.
+
+`EditorService` guarda en DataStore (`DancingLine_EditorLevels_v1` por
+nivel, `DancingLine_EditorIndex_v1` por cuenta, `DancingLine_Official_v1`
+el indice de oficiales). Solo las cuentas de `Config.editors` pueden
+guardar, borrar o marcar oficial; cada remoto lo comprueba. Los oficiales
+se registran en `Chart` al arrancar (el lobby espera `OfficialsLoaded`
+para contarlos), llegan a los clientes ligeros por `GetOfficialLevels` y
+el escenario se pide con `EditorLoad` al ir a jugar.
+
+En el juego, la pestana **Editor** (inicio y plaza, solo para editores)
+lista tus niveles: crear a partir del nivel elegido, jugar, hacer oficial
+(aparece en Niveles y en el portal de su mundo), borrar. En el plugin, la
+pestana **Editor** exporta el nivel elegido + su escenario al DataStore
+(id fijo `e<usuario>_<nivel>`) e importa uno al place para retocarlo.
+Para que funcione desde Studio: Game Settings → Security → Enable Studio
+Access to API Services.
+
+### La línea de tiempo y las animaciones (E4a)
+
+Abajo del editor hay un **cursor de tiempo** con la canción del nivel:
+reproducir/pausar (Espacio), saltar al giro anterior/siguiente (`,` y
+`.`), un deslizador por toda la canción y "ir a" un segundo. Un bloque del
+color de la línea marca dónde estaría la cabeza en ese instante (la misma
+regla de `PathBuilder`: tramos por tiempo × velocidad) y el escenario se
+coloca como se vería entonces con `Stage.attach`/`Stage.update` sobre las
+mismas instancias que se editan. Regla de oro: **antes de editar o de
+derivar datos, todo vuelve a su pose base** (`Stage.reset` en
+`serialize`/`copySelection`), y el frame siguiente se vuelve a registrar
+(`stageDirty`); así nunca se guarda ni se mueve una pose animada.
+
+En **Editar → Animación con la música** se elige qué hace la selección
+(las `Anim` de `Stage`: sube, cae, aparece, se esfuma, desliza, crece,
+gira, late, flota), el **segundo** en que ocurre (al elegir la animación
+toma el del cursor; "Usar el cursor" lo vuelve a poner), cuánto dura,
+el suavizado, desde dónde llega (desliza), velocidad y amplitud (gira,
+flota), y "Ver" reproduce desde un segundo antes. Los atributos van en
+el objeto entero (la parte o el Model), que es lo que `Stage` anima; el
+juez (`Stage.judge`) hereda la animación del Model para las partes
+sólidas de dentro.
+
+### Cámara, cielo y probar desde el cursor (E4b)
+
+En el catálogo, **Cámara y cielo** tiene dos marcadores (esferas que en
+el juego son invisibles): la **clave de cámara** nace en el segundo del
+cursor con la cámara del juego (`Offset`, `LookAhead`, `Fov`, fundido
+1.5 s) y se ajusta con "Tomar de la vista del editor" (el `Offset` pasa
+a ser donde está la cámara libre respecto a la línea en ese segundo) o
+con más alta/baja/lejos/cerca; la **clave de cielo** nace con el fondo y
+la luz del tema y toma el color elegido en la paleta como fondo o luz.
+El botón **Cám. juego** de la barra de tiempo enseña lo que verá el
+jugador en ese segundo (misma fórmula que `LineClient`: `lookAt(cabeza +
+offset, cabeza + LOOK_DIR × lookAhead)` con `Stage.camera`), y las
+claves de cielo se aplican al editor con `Stage.sky` (si se quitan
+todas, vuelve el tema). **Probar aquí** guarda y arranca la corrida en
+el segundo del cursor (el `previewStart` de la vista previa del plugin);
+esas corridas no se reportan al servidor.
+
+### La interfaz del editor (P1)
+
+Organización de Geometry Dash con el acabado limpio de Dancing Line
+(paneles del tema, esquinas 12, fichas con fondo suave y acento al
+elegir). Todo en `buildUI` de `Editor.luau`, dentro de la tabla `ui`:
+
+- **Barra superior**: Deshacer · Rehacer | nombre del nivel | Guardar ·
+  Probar · Probar aquí · Salir.
+- **Columna izquierda**: los modos **Construir / Editar / Borrar** (1, 2,
+  3), la pista del modo y la vista: rejilla, capa ▼▲, paisaje.
+- **Columna derecha**: acciones sobre la selección (Copiar, Pegar,
+  Duplicar, Borrar, Soltar, Centrar) y qué hay elegido.
+- **Dock inferior** con pestañas que cambian con el modo. Construir: una
+  pestaña por categoría (Básicos, Estructuras, Bosque, Noche, Cueva,
+  Desierto, Marcadores, Mis prefabs) con las piezas en fichas de 6
+  columnas. Editar: **Transformar** (mover, rotar, tamaño, sólido/suelo),
+  **Animar** (animación, cuándo, detalles), **Grupo y trigger**, **Cámara
+  y cielo** (se abre sola al elegir una clave) y **Color y material**.
+  La pestaña se recuerda por modo (`S.category`, `S.editPage`).
+- **Línea de tiempo** justo encima del dock.
+
+Cámara libre: WASD desplaza, **I/O sube y baja**, **Shift acelera ×3**,
+Q/E gira, rueda acerca (hasta `MAX_ZOOM`, 2500 studs), botón derecho
+orbita, botón central desplaza. **G** encuadra el nivel entero
+(`frameLevel`) y **H** pliega el dock (Tab no: Roblox lo reserva).
+
+Dos reglas que se ganaron a pulso:
+
+- **El centro óptico no es el centro de la pantalla.** La barra de arriba
+  y el dock de abajo tapan franjas, así que `cameraCFrame` desplaza la
+  cámara por su eje vertical lo que haga falta (`blockedPixels` →
+  studs/píxel según distancia y campo de visión) para que lo que miras
+  caiga en el hueco libre y no detrás del dock.
+- **La niebla del tema es para la cámara del juego, no para el editor**
+  (`applyFog`): va pegada a la línea, así que a 70+ studs lo blanquea
+  todo. Con la cámara libre se aleja (FogEnd 6000, atmósfera casi nula) y
+  con "Cám. juego" vuelve `Theme.apply`, que es lo que verá quien juegue.
+
+Al añadir un botón a la línea de tiempo hay que descontar su ancho del
+tamaño del deslizador, o el último se sale del panel y queda debajo de la
+columna derecha, donde no se puede pulsar.
+
+### Grupos y triggers (E4c)
+
+Como en Geometry Dash, una pieza pertenece a un **grupo** (un número
+1..9999, atributo `Group`, el `g` de los datos); en Editar, "Grupo nº" lo
+asigna a la selección y "Elegir el grupo" selecciona todo lo que lo
+tiene. Un **trigger** es un marcador (`Target` = número de grupo,
+invisible en el juego) con la misma rejilla de animaciones y el mismo
+"Segundo": `Stage.attach` lo aplica a cada objeto del grupo, así que una
+pieza puede subir a los 10 s por un trigger, latir por otro y esfumarse
+por un tercero, además de su animación propia.
+
+Regla del motor para que eso funcione (`Stage.update`): los ítems se
+ordenan por segundo; las animaciones de **entrada** (sube, aparece,
+crece, desliza) escriben siempre (antes de su segundo el objeto está
+escondido) y al entrar dejan el objeto visible; las de **salida** (cae,
+se esfuma) y las **continuas** (gira, late, flota) no tocan nada hasta su
+segundo. Un objeto que tenga alguna de estas últimas, o varias
+animaciones, parte cada frame de su pose base (`stage.resets`). El juez
+(`Stage.judge`) da a los sólidos sin animación propia la ventana del
+grupo: mortal desde el primer trigger de entrada hasta el primero de
+salida. Verificado con un script temporal en el servidor (rise@10 +
+vanish@30: escondido a los 5 s, en su sitio a los 20, esfumado a los 35,
+juez `from=10, until=30`).
+
+## Arte e interfaz
+
+Siguiendo las capturas del Dancing Line original (fuentes: [wiki](https://dancingline.fandom.com/wiki/Dancing_Line_Wiki),
+[coronas](https://dancingline.fandom.com/wiki/Crowns), [menú de niveles](https://dancingline.fandom.com/wiki/Level_Menu)).
+
+**La línea** es una barra continua, mate, de un solo color, de sección
+**cuadrada** (`lineWidth` = `lineHeight`): así al girar 90° las esquinas forman
+una L perfecta. No hay "cabeza" aparte: el frente de la barra es la cabeza. La
+regla de la esquina, que vale igual para el camino: el tramo que **termina** se
+queda con el cubo completo de la esquina y el que **empieza** arranca detrás de
+esa cara. Dos cajas que se tocan, nunca tres que se atraviesan (así se veía
+antes, con una pieza de unión y un tramo tintado). Al morir, el tramo activo se
+desprende y **cae rotando al vacío** con física real — el único momento en que
+la línea toca la física; el movimiento normal sigue siendo matemático desde el
+tiempo de la canción. Esa decisión NO se negocia por ningún prompt que diga
+"velocidad × deltaTime".
+
+**Temas**: un nivel elige un lugar por nombre (`theme = "bosque"`). El cielo de
+color liso se logra con la `Atmosphere` densa y sol y estrellas apagados,
+porque Roblox no tiene "cielo de color". `Scenery` construye el lugar desde el
+mismo `World` que juzga la partida: en un pasillo, suelo infinito con cosas a
+los lados; en un campo, la meseta **exacta** que se puede pisar (dibujada por
+filas de celdas para que ninguna losa se solape con otra), los árboles con los
+que de verdad se choca, y encima lo que le da vida y no se toca: matas, flores
+de colores, mariposas que vuelan en círculos batiendo las alas, nubes que
+derivan. Todo con semilla fija. Lo animado lo mueve un solo `Heartbeat` por
+escena que se desconecta al destruirla.
+
+**La pantalla de inicio** es la del original adaptada a Roblox: arriba tu
+avatar y cuántos hay en el servidor; en el centro un **diorama 3D real** del
+arranque del nivel (un `ViewportFrame` con el mismo generador del juego),
+girando sobre una sombra; debajo, fichas que salen de los datos del nivel
+(número, lugar, duración, dificultad por giros por minuto o "Campo abierto",
+completado), el título en el color de la línea, y la mejor corrida con la
+**cara** de quien la dejó. Pestañas abajo: Niveles · Comunidad · Récords ·
+Perfil.
+
+**La paleta sigue al tema** (`UI.paletteFor`): fondo, paneles, botones y
+tinta salen del color de fondo del nivel elegido y del color de su línea. Sobre
+un fondo claro los paneles son el fondo aclarado hacia blanco, como vidrio
+esmerilado; sobre uno oscuro, el fondo apenas más claro; el acento es siempre
+la línea. No hay ningún negro fijo: un panel negro sobre un prado era lo que
+rompía la armonía. Cada elemento que quiera seguir el tema se registra con
+`UI.bind` (botones por `role`, textos por `tone`) y `UI.setTheme` los repinta
+al cambiar de nivel. Detrás de todo derivan unos discos apenas más claros que
+el fondo, para que la pantalla respire.
+
+Todo el vocabulario visual vive en `UI.luau`: fuente redondeada gorda para
+títulos, paneles, botones con hover, cajas de texto. Cambiar la fuente o el
+radio de esquina es tocar un número.
+
+## Menu y progreso
+
+El cliente abre en el lobby; cruzar un portal lleva al menú de ese mundo.
+Al elegir un nivel se juega; `M` en cualquier momento de "listo",
+"fallaste" o "completado" vuelve al menú, y desde el menú "‹ Lobby"
+devuelve a la plaza.
+
+Cada corrida se reporta por `ReportRun` (RemoteEvent), termine como
+termine: `(levelId, elapsed, turns, finished)`. `ProgressService.server.luau`
+no le cree al cliente: recorre los giros por el mundo del nivel
+(`World.check`) y solo guarda si la línea sobrevivió hasta `elapsed` (una
+corrida que murió se revisa hasta un instante antes de morir). Por nivel se
+guarda `{ done, best, diamonds }`: si se completó, la mayor fracción de la
+canción alcanzada y los diamantes recogidos en la mejor pasada. Los
+registros viejos (`true`) se leen como completado sin diamantes.
+`GetProgress` (RemoteFunction) le devuelve al menú ese registro para pintar
+las fichas.
+
+## El lobby
+
+Al entrar no hay menú: hay un **hub** (`Lobby.luau`) con la distribución
+del lobby isométrico de referencia. Una **plaza** redonda en el centro con
+el **tablero de récords** de pie sobre un pedestal (gira despacio y se lee
+por las dos caras; el diamante flota encima). Alrededor, **estaciones** en
+plataformas separadas (tapa blanca, lados de color) unidas a la plaza por
+**pasarelas** blancas; por cada pasarela corre una **línea de color en
+zigzag** desde la estación hasta el centro: la línea del juego es lo que
+une el hub. Lejos, en las diagonales, asoman los **biomas** de cada mundo
+(un pedazo grande de ese lugar con su suelo y su paisaje), y detrás,
+montañas pálidas que la niebla desdibuja. Entre todo flotan **formas
+geométricas** de colores pastel (cubos apoyados en un vértice, cuñas,
+esferas) que giran y suben y bajan.
+
+Las estaciones (`Lobby.STATIONS`, por ángulo):
+
+- **Un portal por mundo** en las diagonales (un mundo = un tema de
+  `Config.themes`): arco grande del color de la línea de ese mundo con
+  chaflanes, umbral del color de su cielo que respira, diamante de su color
+  flotando encima, letrero con cuántos niveles ("próximamente" si no hay;
+  entonces avisa en vez de abrirse) y tablón de récords de sus niveles.
+  Cruzar el umbral abre la selección de niveles filtrada a ese mundo.
+- **Música** (este): cabina de DJ (mesa, tornamesas, parlantes) y un
+  **piano** cruzando la plataforma, como el nivel del piano. Por ahora
+  decorativa; es donde irá la previsualización de canciones.
+- **Comunidad** (oeste): la mesa de dibujo del editor, con un nivel
+  dibujado en líneas de colores y cubos apilados. Acercarse al tablero
+  abre la pestaña Comunidad.
+
+Los letreros son placas oscuras con borde cian y texto blanco (como la
+referencia), y el cielo es menta arriba y durazno en el horizonte
+(`theme.skyDecay`, que `Theme.apply` pasa a la `Atmosphere`).
+
+Quién construye qué: el **servidor** arma la geometría una vez
+(`LobbyService`, `Lobby.build`) y sobre eso caminan todos; cada
+**cliente** arma encima lo que se mueve (`Lobby.buildLife`: mariposas,
+nubes debajo y encima, diamantes, brillo de umbrales, formas flotantes, el
+giro del tablero) y escribe los tableros (`refreshBoards`). Lo animado
+nunca viaja por la red.
+
+El hub vive lejos del origen **en horizontal** (`Lobby.ORIGIN`), no en
+altura: la `Atmosphere` de Roblox se adelgaza al subir y a 800 studs el
+cielo salía azul en vez del color del tema. Los niveles se construyen en
+el origen hacia +X +Z, así que no se cruzan.
+
+El avatar: `CharacterAutoLoads` está apagado y `LobbyService` decide
+cuándo hay personaje según lo que el cliente informa por `SetPresence`:
+en `"lobby"` se carga (al pie del portal por el que se volvió, si lo
+hay); en `"playing"` se destruye, así en la plaza solo están los que están
+en la plaza. Caerse reaparece al sur de la plaza. La cámara es la normal de
+Roblox en el hub y vuelve a ser `Scriptable` en el menú y en los niveles.
+
+Los disparadores (`Lobby.triggers`) se revisan cada frame (`stepLobby`);
+al volver del menú el avatar sigue parado en el mismo umbral, así que ese
+disparador queda bloqueado hasta salir de él. Desde el menú, "‹ Lobby"
+devuelve a la plaza; Comunidad, Récords y Perfil también están en los
+botones de la plaza.
+
+## HUD, pausa y ajustes
+
+El HUD de partida entra deslizándose desde arriba al cargar un nivel:
+nombre del nivel, porcentaje grande, los **diez diamantes en fila** que se
+van llenando (la misma gema que en la tarjeta de resultados), el conteo, la
+lectura de precisión, y arriba a la derecha el interruptor de la guía y el
+botón de **pausa** (también `P`).
+
+Pausar detiene la canción y el reloj; la línea se queda donde está. El
+panel trae los ajustes que se tocan jugando (**música** y **guía**) y las
+tres salidas: continuar, reintentar, menú. Al continuar hay una cuenta
+corta (3-2-1, más rápida que la de inicio) y el reloj se vuelve a anclar a
+la posición real del audio: manda la canción, no el tiempo acumulado.
+
+Los ajustes (`settings`: `guide` y `music` 0..1) se guardan en el servidor
+por `SetSettings` junto al progreso, con escritura espaciada. La música se
+aplica al instante a lo que suene: la pista del nivel (`Config.musicVolume`
+por el ajuste), la de la plaza (`Config.lobbyMusic`, en bucle y bajita,
+que entra y sale en fundido y se apaga al cargar un nivel) y las
+previsualizaciones. El deslizador es `UI.slider`; el mismo aparece en
+Perfil y en pausa.
+
+Sonidos de interfaz: cada botón toca `UI.sounds.click` al pulsarse (el
+cliente lo registra desde `Config.sounds.click`). Transiciones: `UI.enter`
+(un panel aparece desde un poco más abajo), `UI.slideIn` (el HUD desde
+arriba) y `withCurtain` (un fundido del color del lugar entre lobby y
+menú), para que ningún cambio de pantalla sea un corte.
+
+## Fin de partida y diamantes
+
+Morir es en dos tiempos. La línea choca (el tramo rebota hacia atrás y la
+cámara se sacude) o cae (se desliza por el borde), estalla en partículas
+de su color y del de peligro, la música se apaga en un tercio de segundo y
+la cámara se queda mirando `deathHoldSeconds`. Solo entonces entra la
+**tarjeta de resultados**: el porcentaje enorme contando desde cero, los
+diez diamantes encendiéndose uno a uno con una nota que sube, y la mejor
+marca (o "¡nueva mejor marca!"). Ganar es la misma tarjeta en verde, con
+"¡Perfecto!" si se recogieron los diez. Mientras se ve la caída el input se
+ignora (`state = "dying"`), para que un toque nervioso no reinicie antes de
+ver qué pasó.
+
+**Diamantes**: siempre diez por nivel (`World.DIAMONDS`), sembrados por
+`World.diamonds` repartidos por la *canción* (no por la geometría) y
+siempre sobre la ruta sugerida, corridos al centro del tramo si caen
+demasiado cerca de una esquina. Quien sigue el ritmo los recoge todos;
+quien se desvía o muere antes los pierde. Se recogen al pasar la cabeza a
+menos de `World.DIAMOND_REACH`, y el servidor deduce cuántos se recogieron
+recorriendo la corrida (`World.collected`): el cliente no manda esa cifra.
+Se ven como un cubo apoyado en un vértice (`PathBuilder.buildDiamonds`),
+del color de acento del tema, girando y flotando sobre la ruta; en la
+interfaz son un cuadrado girado 45° (`UI.diamond`), lleno del acento o
+vacío. Un nivel se completa sin diamantes; la puntuación alta exige los
+diez.
+
+Para probar el guardado real entre sesiones hace falta activar **Enable
+Studio Access to API Services** en Game Settings → Security: sin eso,
+`DataStoreService` falla en Studio (capturado con `pcall`, no rompe nada,
+pero tampoco persiste mas alla de la sesion de Play).
+
+## El fantasma
+
+Al jugar aparece corriendo al lado la **mejor corrida guardada de ese nivel**,
+con el nombre de quien la dejó.
+
+Lo que lo hace barato es la misma decisión de siempre: como la posición sale
+de `f(tiempo de la canción, instantes de giro)`, una corrida entera cabe en su
+lista de giros. No se transmiten posiciones por la red ni se graba video: el
+fantasma son los mismos números que el servidor ya valida, pasados por la
+misma fórmula que mueve al jugador. Por eso además va perfectamente
+sincronizado aunque se haya grabado hace meses — los dos corren contra la
+misma canción, no contra el mismo reloj.
+
+Esa es también la razón por la que **no** se hizo "fantasma de otro jugador en
+tiempo real", que era lo que decía este README antes: como todo está anclado
+al tiempo de la canción y no al reloj de pared, dos jugadores que arrancaron
+en momentos distintos no son comparables en vivo (si el otro va atrasado en la
+canción, sus giros futuros todavía no existen). Una carrera en vivo de verdad
+necesitaría arrancarlos juntos, que es otra función.
+
+Un detalle que se nota jugando: como solo compite por fantasma una corrida
+que siguió la ruta dentro de `hitWindow` (0.2 s), el fantasma nunca puede
+separarse más de ~3 studs de una línea bien jugada. Siempre es una carrera
+apretada, por construcción.
+
+## Niveles de la comunidad
+
+Ahora un nivel puede venir de dos lados: de un archivo de `Levels/` (los del
+juego, que manda Rojo) o del servidor (los que hace la gente). Abajo de eso no
+cambia nada, porque un nivel sigue siendo solo datos: `Chart.register` mete los
+de la comunidad en el mismo lugar del que salen los de archivo, y `PathBuilder`,
+el progreso y el fantasma no se enteran de la diferencia.
+
+El circuito completo:
+
+1. En el menú, **"Crear un nivel"** abre el editor en blanco.
+2. Pegas el id del audio (un número pelado sirve), tocas `P` y marcas los
+   giros al ritmo con espacio.
+3. Le pones nombre y aprietas `S`: el servidor te devuelve un **código** de 6
+   caracteres (`6Z7QGD`), y el nivel aparece de una vez en tu menú.
+4. Quien tenga el código lo escribe en "Agregar nivel de la comunidad" y le
+   queda guardado para siempre en el suyo.
+
+Tus propios niveles publicados aparecen solos: el autor queda anotado como
+dueño para que no pueda perder su nivel por perder el código.
+
+`M` sale del editor y vuelve al menú. `editorMode` en `Config.luau` sigue
+existiendo como atajo de desarrollo: entra directo al editor partiendo de un
+nivel que ya existe, para re-marcarlo.
+
+### La frontera
+
+`CommunityLevels.luau` es el único lugar donde entran datos hechos por otra
+persona, y ahí no se cree nada: se revisa campo por campo y se **reconstruye la
+tabla desde cero** en vez de guardar la que llegó. El `audioId` se vuelve a
+armar a partir de los dígitos que se le sacaron con un patrón, nunca se guarda
+el texto original.
+
+Dos cosas que no son paranoia:
+
+- **El tope de 1500 giros.** `PathBuilder` crea partes por cada giro, así que un
+  nivel con cien mil giros congelaría a cualquiera que lo abra. El límite
+  protege al que juega, no al que publica.
+- **El filtro del nombre.** El nombre lo escribe una persona y lo ven otras, así
+  que pasa por `TextService:FilterStringAsync`. Si el filtro falla, no se
+  publica: es preferible perder una publicación que mostrar texto sin revisar.
+
+Publicar tiene además un límite de ritmo por jugador, porque cada publicación
+cuesta una escritura de DataStore y una revisión de texto.
+
+## Calibración
+
+El bpm ya está confirmado en 120 (medido con tap tempo en el editor sobre la
+pista actual). Sigue siendo un dato por nivel, no global: vive en el archivo
+de cada nivel dentro de `Levels/`, junto a `audioId`, `firstBeatOffset` y
+`studsPerBeat`.
+
+Para verificar el bpm de una canción nueva, la forma más confiable es tocar
+`T` varias veces al ritmo dentro del editor. También puedes poner
+`metronome = true` en `Config.luau` y escuchar si los clics caen sobre el
+ritmo. `showTiming` muestra en pantalla el error en milisegundos de cada giro
+acertado: errores siempre positivos significan problema de lectura o velocidad,
+errores aleatorios en ambos sentidos significan que el bpm está mal.

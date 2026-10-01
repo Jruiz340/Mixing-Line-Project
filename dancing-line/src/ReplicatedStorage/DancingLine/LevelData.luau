@@ -1,0 +1,573 @@
+--[[
+	LevelData
+	Un nivel del EDITOR es datos puros (una tabla que cabe en JSON), no
+	instancias: por eso se puede guardar en un DataStore desde Play, desde el
+	juego publicado en cualquier dispositivo, y volver a construir en
+	cualquier maquina. Aqui vive el formato, la validacion, y las dos
+	conversiones: de un escenario de Studio a datos, y de datos a un Model
+	que Stage anima y World juzga.
+
+	Formato (version 1):
+	  {
+	    version = 1,
+	    meta = { name, theme, audioId, bpm, firstBeatOffset, studsPerBeat,
+	             fieldWidth?, difficulty?, author = { userId, name }, updated },
+	    turns = { t1, t2, ... },              -- segundos de giro, crecientes
+	    objects = { obj, ... },               -- ver abajo
+	  }
+
+	Un objeto es una parte o un grupo de partes (un Model que se anima junto):
+	  { t = "part", shape = "Block"|"Wedge"|"Cylinder"|"Ball"|"CornerWedge",
+	    p = {x,y,z}, r = {rx,ry,rz} (grados), s = {sx,sy,sz},
+	    c = {r,g,b} (0..255), m = "SmoothPlastic", tr = 0,
+	    n = "nombre", g = grupo, a = { atributos de Stage } }
+	  { t = "model", n = "nombre", g = grupo, a = {...}, parts = { part, ... } }
+
+	Los atributos (a) son exactamente los que documenta Stage.luau: Anim, At,
+	Duration, Easing, From, Speed, Amplitude, Solid, Floor, CameraKey,
+	SkyKey, Offset, LookAhead, Fov, Blend, Fog, Ambient, Target (una parte con
+	Target = numero de grupo es un trigger sobre los objetos con ese g). Los
+	grupos son numeros (1..9999), como en Geometry Dash. Los Vector3 y
+	Color3 viajan como listas de numeros.
+]]
+
+local Config = require(script.Parent.Config)
+
+local LevelData = {}
+
+LevelData.VERSION = 1
+
+-- Topes: protegen a quien juega (partes por nivel) y al DataStore.
+LevelData.MAX_OBJECTS = 4000
+LevelData.MAX_PARTS = 6000
+LevelData.MAX_TURNS = 1500
+LevelData.MAX_NAME = 40
+
+local SHAPES = { Block = true, Wedge = true, Cylinder = true, Ball = true, CornerWedge = true }
+
+local ATTRIBUTES = {
+	Anim = "string", At = "number", Duration = "number", Easing = "string",
+	From = "vector", Speed = "number", Amplitude = "number",
+	Solid = "boolean", Floor = "boolean",
+	CameraKey = "boolean", Offset = "vector", LookAhead = "number", Fov = "number", Blend = "number",
+	SkyKey = "boolean", Fog = "color", Ambient = "color",
+	Target = "number",
+}
+
+local ANIMS = { rise = true, drop = true, appear = true, vanish = true, slide = true, grow = true, spin = true, pulse = true, bob = true }
+local EASINGS = { out = true, ["in"] = true, inout = true, back = true, linear = true }
+
+----------------------------------------------------------------------
+-- Conversiones de valores
+----------------------------------------------------------------------
+
+local function v3(list)
+	return Vector3.new(list[1], list[2], list[3])
+end
+
+local function listOf(v)
+	return { v.X, v.Y, v.Z }
+end
+
+local function c3(list)
+	return Color3.fromRGB(list[1], list[2], list[3])
+end
+
+local function listOfColor(c)
+	return { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) }
+end
+
+local function round(n, places)
+	local m = 10 ^ (places or 3)
+	return math.floor(n * m + 0.5) / m
+end
+
+----------------------------------------------------------------------
+-- Nuevo nivel
+----------------------------------------------------------------------
+
+-- Un nivel vacio con los datos de un nivel del juego como plantilla (o
+-- valores sensatos si no se da ninguno).
+function LevelData.new(template, author)
+	template = template or {}
+	local turns = {}
+	if typeof(template.turns) == "table" then
+		for i, t in ipairs(template.turns) do
+			turns[i] = t
+		end
+	end
+	return {
+		version = LevelData.VERSION,
+		meta = {
+			name = template.name or "Nivel nuevo",
+			theme = template.theme or Config.defaultTheme,
+			audioId = template.audioId or "",
+			bpm = template.bpm or 120,
+			firstBeatOffset = template.firstBeatOffset or 0,
+			studsPerBeat = template.studsPerBeat or 7,
+			fieldWidth = template.fieldWidth,
+			difficulty = template.difficulty or "media",
+			author = author,
+			updated = os.time(),
+		},
+		turns = turns,
+		objects = {},
+	}
+end
+
+-- La tabla de nivel que entiende Chart (y todo lo demas), con los datos
+-- del escenario colgados en `scene`.
+function LevelData.toLevel(data, id)
+	return {
+		name = data.meta.name,
+		theme = data.meta.theme,
+		audioId = data.meta.audioId,
+		bpm = data.meta.bpm,
+		firstBeatOffset = data.meta.firstBeatOffset,
+		studsPerBeat = data.meta.studsPerBeat,
+		fieldWidth = data.meta.fieldWidth,
+		turns = data.turns,
+		scene = data,
+		dataId = id,
+	}
+end
+
+----------------------------------------------------------------------
+-- Validacion (la frontera: lo que llega de un cliente no se cree)
+----------------------------------------------------------------------
+
+local function number(v, min, max, default)
+	if typeof(v) ~= "number" or v ~= v then
+		return default
+	end
+	return math.clamp(v, min, max)
+end
+
+local function cleanVector(v)
+	if typeof(v) ~= "table" then
+		return nil
+	end
+	local x, y, z = tonumber(v[1]), tonumber(v[2]), tonumber(v[3])
+	if not x or not y or not z or x ~= x or y ~= y or z ~= z then
+		return nil
+	end
+	return { math.clamp(x, -5000, 5000), math.clamp(y, -5000, 5000), math.clamp(z, -5000, 5000) }
+end
+
+local function cleanColor(v)
+	if typeof(v) ~= "table" then
+		return nil
+	end
+	local r, g, b = tonumber(v[1]), tonumber(v[2]), tonumber(v[3])
+	if not r or not g or not b then
+		return nil
+	end
+	return { math.clamp(math.floor(r), 0, 255), math.clamp(math.floor(g), 0, 255), math.clamp(math.floor(b), 0, 255) }
+end
+
+local function cleanAttributes(a)
+	if typeof(a) ~= "table" then
+		return nil
+	end
+	local out = {}
+	local any = false
+	for key, kind in pairs(ATTRIBUTES) do
+		local v = a[key]
+		if v ~= nil then
+			local ok = nil
+			if kind == "number" then
+				ok = number(v, -100000, 100000, nil)
+			elseif kind == "boolean" then
+				ok = v == true or nil
+			elseif kind == "string" then
+				if typeof(v) == "string" and #v <= 24 then
+					if key == "Anim" then
+						ok = ANIMS[v] and v or nil
+					elseif key == "Easing" then
+						ok = EASINGS[v] and v or nil
+					else
+						ok = v
+					end
+				end
+			elseif kind == "vector" then
+				ok = cleanVector(v)
+			elseif kind == "color" then
+				ok = cleanColor(v)
+			end
+			if ok ~= nil then
+				out[key] = ok
+				any = true
+			end
+		end
+	end
+	return any and out or nil
+end
+
+local function cleanPart(obj, counter)
+	counter.parts += 1
+	if counter.parts > LevelData.MAX_PARTS then
+		return nil
+	end
+	local shape = typeof(obj.shape) == "string" and SHAPES[obj.shape] and obj.shape or "Block"
+	local p = cleanVector(obj.p)
+	if not p then
+		return nil
+	end
+	local s = cleanVector(obj.s) or { 4, 1, 4 }
+	s = { math.clamp(s[1], 0.05, 2048), math.clamp(s[2], 0.05, 2048), math.clamp(s[3], 0.05, 2048) }
+	local part = {
+		t = "part",
+		shape = shape,
+		p = p,
+		r = cleanVector(obj.r) or { 0, 0, 0 },
+		s = s,
+		c = cleanColor(obj.c) or { 200, 200, 200 },
+		m = (typeof(obj.m) == "string" and #obj.m <= 24) and obj.m or "SmoothPlastic",
+		tr = number(obj.tr, 0, 1, 0),
+		n = (typeof(obj.n) == "string" and #obj.n <= 40) and obj.n or nil,
+		g = number(obj.g, 0, 9999, nil),
+		a = cleanAttributes(obj.a),
+	}
+	-- Material: solo los que existen.
+	if not pcall(function() return Enum.Material[part.m] end) then
+		part.m = "SmoothPlastic"
+	end
+	return part
+end
+
+--[[
+	Revisa un nivel que llego de un cliente y devuelve uno reconstruido
+	desde cero (nunca la tabla original), o nil y el motivo.
+]]
+function LevelData.sanitize(raw)
+	if typeof(raw) ~= "table" or typeof(raw.meta) ~= "table" then
+		return nil, "formato invalido"
+	end
+	local meta = raw.meta
+	local name = typeof(meta.name) == "string" and meta.name or "Nivel"
+	name = name:sub(1, LevelData.MAX_NAME)
+	if #name == 0 then
+		name = "Nivel"
+	end
+	local theme = (typeof(meta.theme) == "string" and Config.themes[meta.theme]) and meta.theme or Config.defaultTheme
+
+	-- El audio se reconstruye desde sus digitos: nunca se guarda el texto.
+	local audio = ""
+	if typeof(meta.audioId) == "string" then
+		local digits = meta.audioId:match("(%d+)")
+		if digits and #digits <= 20 then
+			audio = "rbxassetid://" .. digits
+		end
+	end
+
+	local turns = {}
+	if typeof(raw.turns) == "table" then
+		local previous = 0
+		for i, t in ipairs(raw.turns) do
+			if i > LevelData.MAX_TURNS then
+				return nil, "demasiados giros"
+			end
+			if typeof(t) ~= "number" or t ~= t or t <= previous or t > 3600 then
+				return nil, "giros invalidos"
+			end
+			turns[i] = round(t, 4)
+			previous = t
+		end
+	end
+
+	local objects: { any } = {}
+	local counter = { parts = 0 }
+	if typeof(raw.objects) == "table" then
+		for i, obj in ipairs(raw.objects) do
+			if i > LevelData.MAX_OBJECTS then
+				return nil, "demasiados objetos"
+			end
+			if typeof(obj) == "table" then
+				if obj.t == "model" and typeof(obj.parts) == "table" then
+					local parts = {}
+					for _, sub in ipairs(obj.parts) do
+						if typeof(sub) == "table" then
+							local part = cleanPart(sub, counter)
+							if part then
+								table.insert(parts, part)
+							end
+						end
+					end
+					if #parts > 0 then
+						table.insert(objects, {
+							t = "model",
+							n = (typeof(obj.n) == "string" and #obj.n <= 40) and obj.n or nil,
+							g = number(obj.g, 0, 9999, nil),
+							a = cleanAttributes(obj.a),
+							parts = parts,
+						})
+					end
+				elseif obj.t == "prefab" and typeof(obj.name) == "string" and #obj.name <= 40 then
+					-- Un prefab se guarda por referencia (mallas y uniones no se
+					-- reconstruyen desde datos): nombre, sitio y atributos.
+					local p = cleanVector(obj.p)
+					if p then
+						counter.parts += 1
+						table.insert(objects, {
+							t = "prefab",
+							name = obj.name,
+							p = p,
+							r = cleanVector(obj.r) or { 0, 0, 0 },
+							g = number(obj.g, 0, 9999, nil),
+							a = cleanAttributes(obj.a),
+						})
+					end
+				else
+					local part = cleanPart(obj, counter)
+					if part then
+						table.insert(objects, part)
+					end
+				end
+			end
+		end
+	end
+
+	return {
+		version = LevelData.VERSION,
+		meta = {
+			name = name,
+			theme = theme,
+			audioId = audio,
+			bpm = number(meta.bpm, 20, 400, 120),
+			firstBeatOffset = number(meta.firstBeatOffset, -10, 60, 0),
+			studsPerBeat = number(meta.studsPerBeat, 1, 40, 7),
+			fieldWidth = meta.fieldWidth ~= nil and number(meta.fieldWidth, 8, 400, nil) or nil,
+			difficulty = (typeof(meta.difficulty) == "string" and #meta.difficulty <= 12) and meta.difficulty or "media",
+			author = typeof(meta.author) == "table" and {
+				userId = number(meta.author.userId, 0, 1e12, 0),
+				name = typeof(meta.author.name) == "string" and meta.author.name:sub(1, 40) or "",
+			} or nil,
+			updated = number(meta.updated, 0, 1e12, 0),
+		},
+		turns = turns,
+		objects = objects,
+	}
+end
+
+----------------------------------------------------------------------
+-- Studio -> datos
+----------------------------------------------------------------------
+
+local function readAttributes(instance)
+	local a = {}
+	local any = false
+	for key, kind in pairs(ATTRIBUTES) do
+		local v = instance:GetAttribute(key)
+		if v ~= nil then
+			if kind == "vector" and typeof(v) == "Vector3" then
+				a[key] = listOf(v)
+				any = true
+			elseif kind == "color" and typeof(v) == "Color3" then
+				a[key] = listOfColor(v)
+				any = true
+			elseif kind == "number" and typeof(v) == "number" then
+				a[key] = v
+				any = true
+			elseif kind == "boolean" and typeof(v) == "boolean" then
+				a[key] = v
+				any = true
+			elseif kind == "string" and typeof(v) == "string" then
+				a[key] = v
+				any = true
+			end
+		end
+	end
+	return any and a or nil
+end
+
+local function partToData(part)
+	local shape = "Block"
+	if part:IsA("WedgePart") then
+		shape = "Wedge"
+	elseif part:IsA("CornerWedgePart") then
+		shape = "CornerWedge"
+	elseif part:IsA("Part") then
+		shape = part.Shape.Name
+		if not SHAPES[shape] then
+			shape = "Block"
+		end
+	end
+	local rx, ry, rz = part.CFrame:ToOrientation()
+	return {
+		t = "part",
+		shape = shape,
+		p = { round(part.Position.X), round(part.Position.Y), round(part.Position.Z) },
+		r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
+		s = { round(part.Size.X), round(part.Size.Y), round(part.Size.Z) },
+		c = listOfColor(part.Color),
+		m = part.Material.Name,
+		tr = round(part.Transparency, 2),
+		n = part.Name ~= "Part" and part.Name or nil,
+		g = part:GetAttribute("Group"),
+		a = readAttributes(part),
+	}
+end
+
+--[[
+	Convierte un escenario (un Model) en la lista de objetos del formato.
+	Cada Model hijo se vuelve un objeto "model" con sus partes (un arbol, un
+	prefab: una sola pieza que se mueve junta y que puede animarse entera);
+	las carpetas se recorren; las partes sueltas quedan sueltas.
+]]
+function LevelData.objectsFromModel(model)
+	local objects = {}
+	local function scan(container)
+		for _, child in ipairs(container:GetChildren()) do
+			if child:IsA("BasePart") then
+				table.insert(objects, partToData(child))
+			elseif child:IsA("Model") and typeof(child:GetAttribute("Prefab")) == "string" then
+				-- Colocado desde el catalogo "Mis prefabs": se guarda la referencia.
+				local pivot = child:GetPivot()
+				local rx, ry, rz = pivot:ToOrientation()
+				table.insert(objects, {
+					t = "prefab",
+					name = child:GetAttribute("Prefab"),
+					p = { round(pivot.Position.X), round(pivot.Position.Y), round(pivot.Position.Z) },
+					r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
+					g = child:GetAttribute("Group"),
+					a = readAttributes(child),
+				})
+			elseif child:IsA("Model") then
+				local parts = {}
+				for _, d in ipairs(child:GetDescendants()) do
+					if d:IsA("BasePart") then
+						table.insert(parts, partToData(d))
+					end
+				end
+				if #parts > 0 then
+					table.insert(objects, {
+						t = "model",
+						n = child.Name,
+						g = child:GetAttribute("Group"),
+						a = readAttributes(child),
+						parts = parts,
+					})
+				end
+			elseif child:IsA("Folder") then
+				scan(child)
+			end
+		end
+	end
+	scan(model)
+	return objects
+end
+
+----------------------------------------------------------------------
+-- Datos -> Model
+----------------------------------------------------------------------
+
+local function applyAttributes(instance, a)
+	if not a then
+		return
+	end
+	for key, kind in pairs(ATTRIBUTES) do
+		local v = a[key]
+		if v ~= nil then
+			if kind == "vector" then
+				instance:SetAttribute(key, v3(v))
+			elseif kind == "color" then
+				instance:SetAttribute(key, c3(v))
+			else
+				instance:SetAttribute(key, v)
+			end
+		end
+	end
+end
+
+local function buildPart(obj, parent)
+	local part
+	if obj.shape == "Wedge" then
+		part = Instance.new("WedgePart")
+	elseif obj.shape == "CornerWedge" then
+		part = Instance.new("CornerWedgePart")
+	else
+		part = Instance.new("Part")
+		part.Shape = Enum.PartType[obj.shape] or Enum.PartType.Block
+	end
+	part.Name = obj.n or "Part"
+	part.Anchored = true
+	part.CanCollide = false
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	part.Size = v3(obj.s)
+	part.CFrame = CFrame.new(v3(obj.p)) * CFrame.fromOrientation(math.rad(obj.r[1]), math.rad(obj.r[2]), math.rad(obj.r[3]))
+	part.Color = c3(obj.c)
+	local ok, material = pcall(function() return Enum.Material[obj.m] end)
+	part.Material = ok and material or Enum.Material.SmoothPlastic
+	part.Transparency = obj.tr or 0
+	if obj.g then
+		part:SetAttribute("Group", obj.g)
+	end
+	applyAttributes(part, obj.a)
+	part.Parent = parent
+	return part
+end
+
+-- El Model del escenario a partir de los datos. Es lo que Stage anima y
+-- lo que World juzga; identico en cliente y servidor.
+function LevelData.buildModel(data, name)
+	local model = Instance.new("Model")
+	model.Name = name or "Scene"
+	for _, obj in ipairs(data.objects or {}) do
+		if obj.t == "model" then
+			local group = Instance.new("Model")
+			group.Name = obj.n or "Group"
+			if obj.g then
+				group:SetAttribute("Group", obj.g)
+			end
+			applyAttributes(group, obj.a)
+			for _, sub in ipairs(obj.parts or {}) do
+				buildPart(sub, group)
+			end
+			group.Parent = model
+		elseif obj.t == "prefab" then
+			local clone = LevelData.clonePrefab(obj.name)
+			if clone then
+				clone:PivotTo(CFrame.new(v3(obj.p)) * CFrame.fromOrientation(math.rad(obj.r[1]), math.rad(obj.r[2]), math.rad(obj.r[3])))
+				if obj.g then
+					clone:SetAttribute("Group", obj.g)
+				end
+				applyAttributes(clone, obj.a)
+				clone.Parent = model
+			end
+		else
+			buildPart(obj, model)
+		end
+	end
+	return model
+end
+
+--[[
+	Un prefab listo para colocar: clonado de ReplicatedStorage.Prefabs,
+	anclado, sin scripts, con el pivote en la base (el centro de abajo de su
+	caja) para que apoyarlo en el suelo sea ponerlo en y = 0. nil si no
+	existe (por ejemplo, un prefab borrado despues de usarlo).
+]]
+function LevelData.clonePrefab(name)
+	local folder = game:GetService("ReplicatedStorage"):FindFirstChild("Prefabs")
+	local source = folder and folder:FindFirstChild(name)
+	if not source or not source:IsA("Model") then
+		warn("[LevelData] prefab no encontrado: " .. tostring(name))
+		return nil
+	end
+	local clone = source:Clone()
+	clone:SetAttribute("Prefab", name)
+	for _, d in ipairs(clone:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+		elseif d:IsA("BaseScript") then
+			d:Destroy()
+		end
+	end
+	local cf, size = clone:GetBoundingBox()
+	clone.WorldPivot = CFrame.new(cf.Position - Vector3.new(0, size.Y / 2, 0))
+	return clone
+end
+
+return LevelData

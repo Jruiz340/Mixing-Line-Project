@@ -1,0 +1,344 @@
+--[[
+	ProgressService
+	El cliente simula el juego entero (LineClient), pero lo que se guarda en
+	el DataStore pasa siempre por aqui. El cliente puede mentir sobre si gano;
+	este script recalcula cuanto deberia durar el nivel y solo guarda si el
+	tiempo reportado es compatible con haberlo completado de verdad.
+]]
+
+local Players = game:GetService("Players")
+local DataStoreService = game:GetService("DataStoreService")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local Modules = ReplicatedStorage:WaitForChild("DancingLine")
+local Chart = require(Modules:WaitForChild("Chart"))
+local Config = require(Modules:WaitForChild("Config"))
+local World = require(Modules:WaitForChild("World"))
+
+local CommunityLevels = require(script.Parent:WaitForChild("CommunityLevels"))
+
+local Remotes = Modules:WaitForChild("Remotes")
+local reportRun = Remotes:WaitForChild("ReportRun")
+local getProgress = Remotes:WaitForChild("GetProgress")
+local getGhost = Remotes:WaitForChild("GetGhost")
+local setSettings = Remotes:WaitForChild("SetSettings")
+
+local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
+local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
+
+-- Cache en memoria por jugador: es lo que de verdad se lee y se escribe
+-- durante la sesion, para no golpear el DataStore en cada apertura del menu.
+local cache = {}
+
+-- PlayerAdded y la primera llamada a GetProgress pueden disparar la carga
+-- casi al mismo tiempo; esto evita pedirle al DataStore lo mismo dos veces.
+local pending = {}
+
+local function keyFor(player)
+	return "Player_" .. player.UserId
+end
+
+local function ensureLoaded(player)
+	if cache[player.UserId] then
+		return
+	end
+
+	if pending[player.UserId] then
+		repeat
+			task.wait()
+		until not pending[player.UserId]
+		return
+	end
+
+	pending[player.UserId] = true
+	local ok, data = pcall(function()
+		return progressStore:GetAsync(keyFor(player))
+	end)
+	cache[player.UserId] = (ok and data) or {}
+	pending[player.UserId] = nil
+end
+
+local function save(player)
+	local data = cache[player.UserId]
+	if not data then
+		return
+	end
+
+	local ok, err = pcall(function()
+		progressStore:UpdateAsync(keyFor(player), function()
+			return data
+		end)
+	end)
+	if not ok then
+		warn("No se pudo guardar el progreso de " .. player.Name .. ": " .. tostring(err))
+	end
+end
+
+--[[
+	Guardado con retraso. Un jugador muere cada pocos segundos y alterna la
+	guia varias veces seguidas, y el DataStore no acepta mas de una escritura
+	cada pocos segundos por clave. Se guarda una sola vez, un rato despues
+	del ultimo cambio; al salir se guarda siempre (PlayerRemoving).
+]]
+local saveQueued = {}
+
+local function queueSave(player)
+	if saveQueued[player.UserId] then
+		return
+	end
+	saveQueued[player.UserId] = true
+	task.delay(8, function()
+		saveQueued[player.UserId] = nil
+		if cache[player.UserId] then
+			save(player)
+		end
+	end)
+end
+
+-- Cuanto se acepta por encima del final del nivel. El cliente ya exige
+-- t > ultimoGiro + 2 para declarar victoria (ver win() en LineClient);
+-- este margen extra solo cubre la latencia de red hasta que llega el evento.
+local COMPLETION_GRACE = 6
+
+----------------------------------------------------------------------
+-- Fantasmas: la mejor corrida guardada de cada nivel
+----------------------------------------------------------------------
+
+-- Mejor corrida por nivel, en memoria. false significa "ya pregunte y no
+-- hay ninguna", para no repetir el viaje al DataStore en cada partida.
+local ghostCache = {}
+
+--[[
+	Si el nivel se COMPLETO lo decide World.check: la corrida recorre el
+	mundo del nivel y tiene que llegar viva, por la ruta que sea. Esto de
+	aqui mide otra cosa: que tan PRECISA fue contra la ruta del nivel, giro
+	por giro. Devuelve la desviacion promedio en segundos, o nil si la
+	corrida no siguio la ruta (otro camino, o giros de mas o de menos): esa
+	corrida cuenta como completada pero no compite por el fantasma, porque
+	el fantasma es "la mejor manera de seguir la ruta".
+]]
+local function checkRun(times, turns)
+	if typeof(turns) ~= "table" or #turns ~= #times then
+		return nil
+	end
+
+	local total = 0
+	local previous = 0
+
+	for i = 1, #times do
+		local t = turns[i]
+		-- t ~= t descarta NaN, que pasa por el remoto y envenena las sumas.
+		if typeof(t) ~= "number" or t ~= t or t <= previous then
+			return nil
+		end
+
+		local diff = math.abs(t - times[i])
+		if diff > Config.hitWindow then
+			return nil
+		end
+
+		total += diff
+		previous = t
+	end
+
+	return total / #times
+end
+
+local function saveGhost(player, levelId, turns, accuracy)
+	local current = ghostCache[levelId]
+	if current and current.accuracy <= accuracy then
+		return
+	end
+
+	local run = {
+		name = player.DisplayName,
+		userId = player.UserId,
+		accuracy = accuracy,
+		turns = turns,
+	}
+
+	-- El cache manda durante la sesion; el DataStore es el mejor esfuerzo.
+	-- Asi el fantasma funciona aunque el guardado falle (por ejemplo en
+	-- Studio sin acceso a APIs).
+	ghostCache[levelId] = run
+
+	local ok, err = pcall(function()
+		ghostStore:UpdateAsync(levelId, function(old)
+			-- Devolver nil cancela la escritura: si otro servidor guardo una
+			-- mejor mientras tanto, esa gana.
+			if old and old.accuracy and old.accuracy <= accuracy then
+				return nil
+			end
+			return run
+		end)
+	end)
+
+	if not ok then
+		warn("No se pudo guardar el fantasma de " .. levelId .. ": " .. tostring(err))
+	end
+end
+
+Players.PlayerAdded:Connect(ensureLoaded)
+Players.PlayerRemoving:Connect(function(player)
+	save(player)
+	cache[player.UserId] = nil
+end)
+
+--[[
+	El registro de un nivel: { done, best, diamonds }. best es la fraccion
+	de la cancion a la que se llego (1 = completado) y diamonds los que se
+	recogieron en la mejor pasada de diamantes, que no tiene por que ser la
+	misma corrida. Los registros viejos eran solo `true`; se leen como
+	completado sin diamantes y se reescriben en el formato nuevo al primer
+	reporte.
+]]
+local function entryOf(data, levelId)
+	local raw = data[levelId]
+	if raw == true then
+		return { done = true, best = 1, diamonds = 0 }
+	elseif typeof(raw) == "table" then
+		return {
+			done = raw.done == true,
+			best = typeof(raw.best) == "number" and raw.best or 0,
+			diamonds = typeof(raw.diamonds) == "number" and raw.diamonds or 0,
+		}
+	end
+	return { done = false, best = 0, diamonds = 0 }
+end
+
+-- Una corrida que murio se revisa hasta un instante ANTES de morir: en el
+-- momento exacto de la muerte la linea ya esta fuera del terreno, y eso es
+-- justamente lo que la validacion rechazaria.
+local DEATH_SLACK = 0.15
+
+--[[
+	Cada corrida se reporta, termine como termine: una que llego al final
+	(finished) cuenta como completada y compite por el fantasma; una que
+	murio solo puede mejorar el porcentaje y los diamantes. En los dos casos
+	el servidor no le cree al cliente: recorre los giros por el mundo del
+	nivel y deduce el mismo lo que se recogio.
+]]
+reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, finished)
+	if typeof(levelId) ~= "string" or typeof(elapsedTime) ~= "number"
+		or elapsedTime ~= elapsedTime or typeof(turns) ~= "table" then
+		return
+	end
+	finished = finished == true
+
+	-- Un nivel puede venir de la carpeta Levels o de la comunidad. Progreso
+	-- y fantasmas funcionan igual en los dos: para este punto ya son la
+	-- misma tabla de datos.
+	local ok, level = pcall(Chart.getLevel, levelId)
+	if not ok then
+		level = CommunityLevels.get(levelId)
+	end
+	if not level then
+		return
+	end
+
+	local times = Chart.build(level)
+	local lastTurn = times[#times] or 0
+
+	if finished then
+		if elapsedTime < lastTurn or elapsedTime > lastTurn + COMPLETION_GRACE then
+			return
+		end
+	elseif elapsedTime <= 0 or elapsedTime > lastTurn + COMPLETION_GRACE then
+		return
+	end
+
+	-- El mismo mundo, los mismos numeros que el cliente: si la corrida no
+	-- sobrevive aqui, no sobrevivio alla.
+	local world = World.of(level, times, Chart.speed(level), levelId)
+	local checkUntil = finished and elapsedTime or math.max(elapsedTime - DEATH_SLACK, 0)
+	local checked = turns
+	if not finished then
+		-- Un giro en el ultimo instante antes de morir queda fuera de la
+		-- ventana revisada; se descarta en vez de invalidar la corrida.
+		checked = {}
+		for _, t in ipairs(turns) do
+			if typeof(t) == "number" and t <= checkUntil then
+				table.insert(checked, t)
+			end
+		end
+	end
+	if not World.check(world, checked, checkUntil) then
+		return
+	end
+
+	-- La misma fraccion que muestra el HUD: cuanto de la cancion se recorrio.
+	local fraction = finished and 1 or math.clamp(elapsedTime / lastTurn, 0, 1)
+	local diamonds = World.collected(world, checked, checkUntil)
+
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	local entry = entryOf(data, levelId)
+	local changed = data[levelId] == true or data[levelId] == nil
+	if finished and not entry.done then
+		entry.done = true
+		changed = true
+	end
+	if fraction > entry.best then
+		entry.best = fraction
+		changed = true
+	end
+	if diamonds > entry.diamonds then
+		entry.diamonds = diamonds
+		changed = true
+	end
+	data[levelId] = entry
+	if changed then
+		queueSave(player)
+	end
+
+	-- Se evalua siempre, no solo la primera vez: repetir un nivel que ya
+	-- estaba completado es justamente como se mejora el fantasma.
+	if finished then
+		local accuracy = checkRun(times, turns)
+		if accuracy then
+			saveGhost(player, levelId, turns, accuracy)
+		end
+	end
+end)
+
+-- Ajustes del jugador. Viven en el mismo registro que el progreso, bajo
+-- una clave que ningun nivel puede usar, y solo se guarda lo que se
+-- reconoce: un cliente no puede meter cualquier cosa en su registro.
+setSettings.OnServerEvent:Connect(function(player, incoming)
+	if typeof(incoming) ~= "table" or typeof(incoming.guide) ~= "boolean" then
+		return
+	end
+	local music = incoming.music
+	if typeof(music) ~= "number" or music ~= music then
+		music = 0.8
+	end
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1) }
+	queueSave(player)
+end)
+
+getProgress.OnServerInvoke = function(player)
+	ensureLoaded(player)
+	return cache[player.UserId]
+end
+
+getGhost.OnServerInvoke = function(_player, levelId)
+	if typeof(levelId) ~= "string" then
+		return nil
+	end
+
+	if ghostCache[levelId] == nil then
+		local ok, data = pcall(function()
+			return ghostStore:GetAsync(levelId)
+		end)
+		ghostCache[levelId] = (ok and data) or false
+	end
+
+	local run = ghostCache[levelId]
+	if not run then
+		return nil
+	end
+
+	return { name = run.name, userId = run.userId, accuracy = run.accuracy, turns = run.turns }
+end

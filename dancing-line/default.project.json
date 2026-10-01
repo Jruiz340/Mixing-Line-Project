@@ -1,0 +1,77 @@
+{
+  "name": "dancing-line",
+  "tree": {
+    "$className": "DataModel",
+
+    "ReplicatedStorage": {
+      "Scenes": {
+        "$className": "Folder",
+        "$ignoreUnknownInstances": true
+      },
+
+      "DancingLine": {
+        "$path": "src/ReplicatedStorage/DancingLine",
+
+        "Remotes": {
+          "$className": "Folder",
+
+          "ReportRun": {
+            "$className": "RemoteEvent"
+          },
+
+          "GetProgress": {
+            "$className": "RemoteFunction"
+          },
+
+          "GetGhost": {
+            "$className": "RemoteFunction"
+          },
+
+          "PublishLevel": {
+            "$className": "RemoteFunction"
+          },
+
+          "AddCommunityLevel": {
+            "$className": "RemoteFunction"
+          },
+
+          "GetCommunityLevels": {
+            "$className": "RemoteFunction"
+          },
+
+          "SetSettings": {
+            "$className": "RemoteEvent"
+          },
+
+          "SetPresence": {
+            "$className": "RemoteEvent"
+          },
+
+          "EditorSave": { "$className": "RemoteFunction" },
+          "EditorList": { "$className": "RemoteFunction" },
+          "EditorLoad": { "$className": "RemoteFunction" },
+          "EditorDelete": { "$className": "RemoteFunction" },
+          "EditorOfficial": { "$className": "RemoteFunction" },
+          "GetOfficialLevels": { "$className": "RemoteFunction" },
+          "EditorHistory": { "$className": "RemoteFunction" },
+          "EditorRestore": { "$className": "RemoteFunction" }
+        }
+      }
+    },
+
+    "ReplicatedFirst": {
+      "$path": "src/ReplicatedFirst"
+    },
+
+    "ServerScriptService": {
+      "$path": "src/ServerScriptService"
+    },
+
+    "StarterPlayer": {
+      "$className": "StarterPlayer",
+      "StarterPlayerScripts": {
+        "$path": "src/StarterPlayer/StarterPlayerScripts"
+      }
+    }
+  }
+}

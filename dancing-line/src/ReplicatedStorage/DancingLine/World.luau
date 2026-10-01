@@ -1,0 +1,355 @@
+--[[
+	World
+	El mundo de un nivel como DATOS: donde hay terreno y donde hay algo con
+	lo que chocar. No crea ninguna parte; responde preguntas.
+
+	Esto cambia que es morir. Antes morias por girar fuera de una ventana de
+	tiempo; ahora mueres por lo que le pasa a la linea: se sale del terreno
+	(cae) o se estrella contra algo. La ruta del nivel sigue siendo la lista
+	de instantes de giro, pero es una SUGERENCIA: en un nivel abierto se
+	puede tomar otro camino y sobrevivir, como en el original.
+
+	Como es solo datos, el servidor hace exactamente la misma pregunta que el
+	cliente con los mismos numeros (World.check), y por eso una corrida
+	inventada no se puede colar.
+
+	Un nivel tiene dos formas:
+	  pasillo  (sin fieldWidth)  el terreno es el camino, de pathWidth de ancho
+	  campo    (fieldWidth = N)  una meseta de N studs de ancho sigue la ruta,
+	                             y sobre ella se siembran obstaculos
+]]
+
+local Config = require(script.Parent.Config)
+local Stage = require(script.Parent.Stage)
+
+local World = {}
+
+local DIR_A = Vector3.new(1, 0, 0)
+local DIR_B = Vector3.new(0, 0, 1)
+
+-- La direccion alterna en cada giro: ese es el nucleo de Dancing Line.
+function World.directionFor(segmentIndex)
+	return (segmentIndex % 2 == 1) and DIR_A or DIR_B
+end
+
+-- Las esquinas de una lista de instantes de giro (del nivel o de una
+-- corrida real). El indice 0 es el origen, para que el tramo i siempre
+-- empiece en i-1.
+function World.corners(turns, speed)
+	local corners = { [0] = Vector3.new(0, 0, 0) }
+	local previous = 0
+	for i, t in ipairs(turns) do
+		corners[i] = corners[i - 1] + World.directionFor(i) * speed * (t - previous)
+		previous = t
+	end
+	return corners
+end
+
+function World.isField(level)
+	return typeof(level.fieldWidth) == "number" and level.fieldWidth > Config.pathWidth
+end
+
+-- Cuanto sobra el camino despues del ultimo giro, en segundos. La linea
+-- tiene que tener donde terminar.
+World.TAIL_SECONDS = 2
+
+-- Las mesetas se dibujan por celdas; los bordes del terreno se redondean a
+-- la celda para que lo que se ve y lo que se pisa sean lo mismo.
+World.CELL = 2
+
+local function snap(value, up)
+	local cell = World.CELL
+	return up and math.ceil(value / cell) * cell or math.floor(value / cell) * cell
+end
+
+--[[
+	Rectangulos (en XZ) donde hay suelo: { x0, x1, z0, z1 }. Uno por tramo de
+	la ruta, mas la cola final. Se solapan; el terreno es la union.
+]]
+function World.walkable(level, corners, speed)
+	local half = World.isField(level) and level.fieldWidth / 2 or Config.pathWidth / 2
+	local field = World.isField(level)
+	local rects = {}
+
+	local function add(from, to)
+		local x0, x1 = math.min(from.X, to.X) - half, math.max(from.X, to.X) + half
+		local z0, z1 = math.min(from.Z, to.Z) - half, math.max(from.Z, to.Z) + half
+		if field then
+			x0, x1, z0, z1 = snap(x0, false), snap(x1, true), snap(z0, false), snap(z1, true)
+		end
+		table.insert(rects, { x0 = x0, x1 = x1, z0 = z0, z1 = z1 })
+	end
+
+	for i = 1, #corners do
+		add(corners[i - 1], corners[i])
+	end
+
+	local last = corners[#corners] or corners[0]
+	add(last, last + World.directionFor(#corners + 1) * speed * World.TAIL_SECONDS)
+
+	return rects
+end
+
+function World.contains(rects, x, z)
+	for _, r in ipairs(rects) do
+		if x >= r.x0 and x <= r.x1 and z >= r.z0 and z <= r.z1 then
+			return true
+		end
+	end
+	return false
+end
+
+-- Distancia de un punto a la ruta (la polilinea de esquinas).
+local function distanceToRoute(corners, x, z)
+	local best = math.huge
+	for i = 1, #corners do
+		local a, b = corners[i - 1], corners[i]
+		local ax, az, bx, bz = a.X, a.Z, b.X, b.Z
+		local dx, dz = bx - ax, bz - az
+		local len2 = dx * dx + dz * dz
+		local t = len2 > 0 and math.clamp(((x - ax) * dx + (z - az) * dz) / len2, 0, 1) or 0
+		local px, pz = ax + dx * t, az + dz * t
+		local d = math.sqrt((x - px) ^ 2 + (z - pz) ^ 2)
+		if d < best then
+			best = d
+		end
+	end
+	return best
+end
+World.distanceToRoute = distanceToRoute
+
+-- Semilla del nivel: sale de sus datos y no del reloj, para que el mundo
+-- sea el mismo en cada intento y en cada maquina.
+function World.seed(times)
+	return math.floor((times[1] or 1) * 1000) + #times
+end
+
+--[[
+	Obstaculos de un campo: { x, z, r }. Se siembran con la semilla del nivel
+	sobre el terreno, lejos de la ruta (seguir el ritmo nunca choca) y sin
+	amontonarse. En un pasillo no hay: el pasillo ya es el obstaculo.
+
+	Determinista: cliente y servidor obtienen la misma lista.
+]]
+function World.obstacles(level, corners, rects, seed, route)
+	if not World.isField(level) then
+		return {}
+	end
+	route = route or corners
+
+	local rng = Random.new(seed)
+	-- Lejos de la ruta por dos razones: seguir el ritmo nunca choca, y la
+	-- camara, que va detras y arriba de la linea, no se llena de copas.
+	local safe = Config.pathWidth * 2.2
+	local spacing = 9
+	local list = {}
+
+	-- Un campo tan angosto que no deja sitio fuera de la franja segura
+	-- simplemente no tiene obstaculos.
+	local farthest = level.fieldWidth / 2 - 2
+	if farthest <= safe + 1 then
+		return list
+	end
+
+	for i = 1, #corners do
+		local a, b = corners[i - 1], corners[i]
+		local length = (b - a).Magnitude
+		-- Al menos uno por tramo: un prado sin arboles cerca no se lee como
+		-- prado. En tramos largos, uno cada doce studs.
+		local wanted = math.max(1, math.floor(length / 12))
+		local sideways = (i % 2 == 1) and DIR_B or DIR_A
+
+		for _ = 1, wanted do
+			-- Varios intentos por obstaculo: si el sitio no sirve se descarta,
+			-- y la semilla sigue avanzando igual en todas las maquinas.
+			for _ = 1, 6 do
+				local along = a:Lerp(b, rng:NextNumber(0.05, 0.95))
+				local side = rng:NextNumber(safe + 1, farthest) * (rng:NextNumber() < 0.5 and -1 or 1)
+				local at = along + sideways * side
+				local ok = World.contains(rects, at.X, at.Z)
+					and distanceToRoute(route, at.X, at.Z) > safe
+				if ok then
+					for _, other in ipairs(list) do
+						if (at.X - other.x) ^ 2 + (at.Z - other.z) ^ 2 < spacing * spacing then
+							ok = false
+							break
+						end
+					end
+				end
+				if ok then
+					table.insert(list, { x = at.X, z = at.Z, r = 1.6 })
+					break
+				end
+			end
+		end
+	end
+
+	return list
+end
+
+-- El obstaculo que toca un punto (con el radio de la linea), o nil.
+function World.blocked(obstacles, x, z, radius)
+	for _, o in ipairs(obstacles) do
+		local reach = o.r + radius
+		if (x - o.x) ^ 2 + (z - o.z) ^ 2 < reach * reach then
+			return o
+		end
+	end
+	return nil
+end
+
+--[[
+	Diamantes: siempre DIAMONDS por nivel, repartidos por la CANCION (no
+	por la geometria) y siempre sobre la ruta sugerida, asi que quien sigue
+	el ritmo los recoge todos y quien se desvia o muere antes los pierde.
+	Son la puntuacion alta: un nivel se completa sin ellos, pero el nivel
+	perfecto exige los diez.
+
+	Cada uno es { x, z, t }: donde esta y en que segundo de la cancion pasa
+	la linea por ahi. Se corren al centro de su tramo si caen demasiado
+	cerca de una esquina, para que no se confundan con el giro.
+
+	Determinista: sale solo de los instantes del nivel, sin semilla
+	siquiera, asi que cliente y servidor ven exactamente los mismos.
+]]
+World.DIAMONDS = 10
+
+-- A que distancia (en XZ) del centro de la linea se recoge un diamante.
+World.DIAMOND_REACH = Config.lineWidth / 2 + 1.0
+
+function World.diamonds(corners, times, speed)
+	local list = {}
+	local last = times[#times] or 0
+	if last <= 0 then
+		return list
+	end
+
+	local margin = 0.3
+	for i = 1, World.DIAMONDS do
+		local t = last * (i - 0.5) / World.DIAMONDS
+		local k = 1
+		while k < #times and t > times[k] do
+			k += 1
+		end
+		local t0 = (k > 1) and times[k - 1] or 0
+		local t1 = times[k]
+		if t - t0 < margin or t1 - t < margin then
+			t = (t0 + t1) / 2
+		end
+		local pos = corners[k - 1] + World.directionFor(k) * speed * (t - t0)
+		list[i] = { x = pos.X, z = pos.Z, t = t }
+	end
+
+	return list
+end
+
+--[[
+	Todo lo que hace falta para juzgar una corrida en este nivel. Lo llama
+	el cliente al armar la escena y el servidor al recibir un reporte.
+]]
+function World.of(level, times, speed, levelId)
+	local corners = World.corners(times, speed)
+	local rects = World.walkable(level, corners, speed)
+
+	-- El escenario construido a mano aporta suelos (se suman al terreno) y
+	-- solidos (cajas que matan, algunas solo desde su instante).
+	local floors, solids = Stage.judge(level, levelId)
+	for _, floor in ipairs(floors) do
+		table.insert(rects, floor)
+	end
+
+	-- La ruta completa, con la cola final: lo que tiene que quedar libre
+	-- de obstaculos llega hasta donde termina la linea, no hasta el ultimo
+	-- giro.
+	local route = table.clone(corners)
+	route[#corners + 1] = corners[#corners] + World.directionFor(#corners + 1) * speed * World.TAIL_SECONDS
+
+	local obstacles = World.obstacles(level, corners, rects, World.seed(times), route)
+	return {
+		corners = corners,
+		route = route,
+		rects = rects,
+		obstacles = obstacles,
+		solids = solids,
+		diamonds = World.diamonds(corners, times, speed),
+		speed = speed,
+	}
+end
+
+-- Las esquinas de una corrida real, con el ultimo tramo llegando hasta
+-- donde termino (elapsed). Es lo que recorren check y collected.
+local function runCorners(turns, speed, elapsed)
+	local corners = World.corners(turns, speed)
+	local previous = turns[#turns] or 0
+	corners[#turns + 1] = corners[#turns]
+		+ World.directionFor(#turns + 1) * speed * (elapsed - previous)
+	return corners
+end
+
+--[[
+	Cuantos diamantes recogio una corrida: los que quedan al alcance de la
+	polilinea que traza la linea. Es exactamente la misma pregunta que se
+	hace el cliente cada frame (la cabeza paso a menos de DIAMOND_REACH),
+	pero sobre la corrida entera: por eso el cliente no necesita mandar
+	que recogio, el servidor lo deduce de los giros.
+]]
+function World.collected(world, turns, elapsed)
+	local corners = runCorners(turns, world.speed, elapsed)
+	local count = 0
+	for _, d in ipairs(world.diamonds) do
+		if distanceToRoute(corners, d.x, d.z) <= World.DIAMOND_REACH then
+			count += 1
+		end
+	end
+	return count
+end
+
+--[[
+	Recorre una corrida (sus instantes de giro) por el mundo y dice si la
+	linea llego viva hasta elapsed. Muestrea cada stud: mas fino que eso no
+	cambia el veredicto y mas grueso podria saltarse un arbol.
+]]
+function World.check(world, turns, elapsed)
+	if typeof(turns) ~= "table" then
+		return false, "sin giros"
+	end
+
+	local previous = 0
+	for _, t in ipairs(turns) do
+		-- t ~= t descarta NaN, que pasa por el remoto y envenena las sumas.
+		if typeof(t) ~= "number" or t ~= t or t <= previous or t > elapsed then
+			return false, "giros invalidos"
+		end
+		previous = t
+	end
+
+	local radius = Config.lineWidth / 2
+	local corners = runCorners(turns, world.speed, elapsed)
+
+	for i = 1, #corners do
+		local a, b = corners[i - 1], corners[i]
+		-- El instante en cada extremo del tramo, para los solidos que solo
+		-- existen desde (o hasta) un momento.
+		local tA = (i > 1) and turns[i - 1] or 0
+		local tB = turns[i] or elapsed
+		local length = (a - b).Magnitude
+		local steps = math.max(1, math.ceil(length))
+		for s = 0, steps do
+			local p = a:Lerp(b, s / steps)
+			local t = tA + (tB - tA) * (s / steps)
+			if not World.contains(world.rects, p.X, p.Z) then
+				return false, "se salio del terreno"
+			end
+			if World.blocked(world.obstacles, p.X, p.Z, radius) then
+				return false, "choco"
+			end
+			if world.solids and Stage.blockedAt(world.solids, p.X, p.Z, radius, t) then
+				return false, "choco"
+			end
+		end
+	end
+
+	return true
+end
+
+return World

@@ -1,0 +1,231 @@
+--[[
+	EditorHome
+	La pestana "Editor" del inicio, solo para las cuentas de Config.editors:
+	la lista de tus niveles del editor, con jugar, marcar como oficial (en
+	un mundo), borrar, y crear uno nuevo a partir de un nivel existente
+	como plantilla. Es la puerta al editor completo; el construir en si
+	llega en fases siguientes (ver README, Bloque 2).
+
+	Es un modulo aparte para no cargar a LineClient de locales: recibe lo
+	que necesita en `ctx` y no sabe nada del resto del juego.
+]]
+
+local Players = game:GetService("Players")
+
+local EditorHome = {}
+
+local WORLD_LABELS = { bosque = "Bosque", noche = "Noche", cueva = "Cueva", desierto = "Desierto" }
+
+--[[
+	ctx:
+	  UI, Config, Chart, LevelData
+	  remotes: { save, list, load, delete, official }
+	  play(id, level)         -- registra y carga un nivel del editor
+	  template()              -- el nivel elegido en el carrusel (tabla) o nil
+	  onOfficialsChanged()    -- para que el inicio y el lobby se repinten
+]]
+function EditorHome.build(parent, ctx)
+	local UI = ctx.UI
+	local player = Players.LocalPlayer
+
+	local frame = Instance.new("ScrollingFrame")
+	frame.Name = "EditorList"
+	frame.AnchorPoint = Vector2.new(0.5, 0)
+	frame.Position = UDim2.new(0.5, 0, 0, 0)
+	frame.Size = UDim2.new(0, 520, 1, 0)
+	frame.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	frame.CanvasSize = UDim2.new()
+	frame.ScrollingDirection = Enum.ScrollingDirection.Y
+	frame.ScrollBarThickness = 5
+	frame.BackgroundTransparency = 0.06
+	frame.BorderSizePixel = 0
+	frame.Parent = parent
+	UI.corner(frame, 18)
+	UI.stroke(frame)
+	UI.pad(frame, 22, 22)
+	UI.list(frame, 8)
+	UI.bind(frame, function(p)
+		frame.BackgroundColor3 = p.panel
+		frame.ScrollBarImageColor3 = p.accent
+	end)
+
+	UI.text(frame, { text = "EDITOR", size = 26, font = UI.font.display, tone = "accent", order = 0, height = 34 })
+	UI.text(frame, {
+		text = "Tus niveles del editor. Se guardan como datos en el servidor: desde Studio o desde el juego publicado.",
+		size = 13, tone = "inkDim", order = 1, height = 36, wrap = true,
+	})
+
+	local status = UI.text(frame, { size = 13, tone = "inkSoft", order = 2, height = 20, wrap = true })
+
+	local newButton = UI.button(frame, {
+		name = "New", text = "Nuevo nivel a partir del nivel elegido", size = 15, role = "primary", order = 3, height = 44,
+	})
+
+	local listHolder = Instance.new("Frame")
+	listHolder.BackgroundTransparency = 1
+	listHolder.Size = UDim2.new(1, 0, 0, 0)
+	listHolder.AutomaticSize = Enum.AutomaticSize.Y
+	listHolder.LayoutOrder = 10
+	listHolder.Parent = frame
+	UI.list(listHolder, 8)
+
+	local entries = {}
+
+	local function setStatus(text, tone)
+		status.Text = text or ""
+		UI.bind(status, function(p)
+			status.TextColor3 = p[tone or "inkSoft"]
+		end)
+	end
+
+	local refresh
+
+	local function card(entry, order)
+		local c = UI.panel(listHolder, {
+			name = entry.id, size = UDim2.new(1, 0, 0, 0), order = order,
+			tone = "panelSoft", transparency = 0, radius = 12,
+			anchor = Vector2.new(0, 0), position = UDim2.new(), padding = 12, paddingX = 14,
+		})
+		c.AutomaticSize = Enum.AutomaticSize.Y
+		UI.list(c, 6)
+
+		local title = UI.text(c, {
+			text = entry.name .. (entry.official and ("   ·   OFICIAL (" .. (WORLD_LABELS[entry.official] or tostring(entry.official)) .. ")") or ""),
+			size = 16, font = UI.font.bold, align = "Left", order = 1, height = 22,
+		})
+		title.TextTruncate = Enum.TextTruncate.AtEnd
+		UI.text(c, {
+			text = entry.updated and os.date("guardado %d/%m/%Y %H:%M", entry.updated) or "",
+			size = 12, tone = "inkDim", align = "Left", order = 2, height = 16,
+		})
+
+		local row = Instance.new("Frame")
+		row.BackgroundTransparency = 1
+		row.Size = UDim2.new(1, 0, 0, 36)
+		row.LayoutOrder = 3
+		row.Parent = c
+		UI.list(row, 6, true)
+
+		local function load()
+			setStatus("Cargando " .. entry.name .. "...")
+			local ok, data = pcall(function()
+				return ctx.remotes.load:InvokeServer(entry.id)
+			end)
+			if not ok or typeof(data) ~= "table" then
+				setStatus("No se pudo cargar el nivel.", "danger")
+				return nil
+			end
+			return data
+		end
+		UI.button(row, {
+			name = "Edit", text = "Editar", size = 13, width = UDim2.new(0.22, -5, 1, 0), radius = 10, role = "primary",
+			onClick = function()
+				local data = load()
+				if data then
+					ctx.edit(entry.id, data)
+				end
+			end,
+		})
+		UI.button(row, {
+			name = "Play", text = "Jugar", size = 13, width = UDim2.new(0.2, -5, 1, 0), radius = 10,
+			onClick = function()
+				local data = load()
+				if data then
+					ctx.play(entry.id, ctx.LevelData.toLevel(data, entry.id))
+				end
+			end,
+		})
+		UI.button(row, {
+			name = "Official", text = entry.official and "Quitar oficial" or "Hacer oficial", size = 13,
+			width = UDim2.new(0.36, -5, 1, 0), radius = 10,
+			onClick = function()
+				local ok, result = pcall(function()
+					return ctx.remotes.official:InvokeServer(entry.id, not entry.official, nil)
+				end)
+				if ok and typeof(result) == "table" and result.ok then
+					setStatus(entry.official and "Quitado de oficiales." or "Ahora es oficial: aparece en Niveles y en su portal.", "success")
+					if ctx.onOfficialsChanged then
+						ctx.onOfficialsChanged()
+					end
+					refresh()
+				else
+					setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo cambiar.", "danger")
+				end
+			end,
+		})
+		UI.button(row, {
+			name = "Delete", text = "Borrar", size = 13, width = UDim2.new(0.22, -5, 1, 0), radius = 10, role = "ghost",
+			onClick = function()
+				-- Dos toques: el primero pide confirmar.
+				if c:GetAttribute("Confirm") ~= true then
+					c:SetAttribute("Confirm", true)
+					setStatus("Toca Borrar otra vez para confirmar: " .. entry.name, "danger")
+					task.delay(4, function()
+						if c.Parent then
+							c:SetAttribute("Confirm", nil)
+						end
+					end)
+					return
+				end
+				local ok, result = pcall(function()
+					return ctx.remotes.delete:InvokeServer(entry.id)
+				end)
+				if ok and typeof(result) == "table" and result.ok then
+					setStatus("Borrado.", "success")
+					if ctx.onOfficialsChanged then
+						ctx.onOfficialsChanged()
+					end
+					refresh()
+				else
+					setStatus("No se pudo borrar.", "danger")
+				end
+			end,
+		})
+	end
+
+	function refresh()
+		for _, child in ipairs(listHolder:GetChildren()) do
+			if child:IsA("Frame") then
+				child:Destroy()
+			end
+		end
+		local ok, list = pcall(function()
+			return ctx.remotes.list:InvokeServer()
+		end)
+		entries = (ok and typeof(list) == "table") and list or {}
+		if #entries == 0 then
+			UI.text(listHolder, { text = "Todavia no tienes niveles. Crea uno a partir del nivel elegido en el carrusel, o exporta uno desde el plugin de Studio.", size = 13, tone = "inkDim", wrap = true, height = 40 })
+		end
+		for i, entry in ipairs(entries) do
+			card(entry, i)
+		end
+	end
+
+	newButton.MouseButton1Click:Connect(function()
+		local template = ctx.template()
+		local data = ctx.LevelData.new(template and {
+			name = (template.name or "Nivel") .. " (copia)",
+			theme = template.theme,
+			audioId = template.audioId,
+			bpm = template.bpm,
+			firstBeatOffset = template.firstBeatOffset,
+			studsPerBeat = template.studsPerBeat,
+			fieldWidth = template.fieldWidth,
+			turns = ctx.Chart.build(template),
+		} or nil, { userId = player.UserId, name = player.DisplayName })
+		setStatus("Guardando...")
+		local ok, result = pcall(function()
+			return ctx.remotes.save:InvokeServer(nil, data)
+		end)
+		if ok and typeof(result) == "table" and result.ok then
+			setStatus("Creado: " .. data.meta.name, "success")
+			refresh()
+		else
+			setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo guardar.", "danger")
+		end
+	end)
+
+	return { frame = frame, refresh = refresh }
+end
+
+return EditorHome
