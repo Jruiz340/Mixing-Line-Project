@@ -106,6 +106,7 @@ src/
       Motion.luau            grabar fotogramas clave (posar y guardar)
       Touch.luau             gestos de la pantalla tactil
       Help.luau              el texto de la ayuda (boton ?)
+      Thumbs.luau            miniaturas 3D de las fichas del catalogo
       Interface.luau         la interfaz (buildUI)
       Input.luau             el frame, el teclado y el raton
 plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
@@ -370,8 +371,12 @@ Lo hecho queda aquí como registro; lo pendiente pasó a la Fase E (E0 y E2).
   "A la línea" lleva la selección a donde pasa la línea en el segundo del
   cursor (`Track`). Falta: a un lado de la línea, y colocar directamente
   desde el catálogo en ese punto.
-- Iconos 2D en las fichas del catálogo (la plantilla de botones que hay
-  como referencia) y atajos visibles.
+- ✓ (01/10/2026) Miniaturas en las fichas del catálogo
+  (`Editor/Thumbs.luau`): la pieza de verdad, construida con el mismo
+  código que la coloca, en un `ViewportFrame` visto desde la diagonal del
+  juego. Comprobado fuera de Studio que todas las piezas la generan (la
+  del árbol con fruta solo falla en Lune, por `part.Position`). Falta:
+  atajos visibles en cada botón.
 
 ### Fase E — El Editor (mega proyecto, plan vigente desde el 01/10/2026)
 

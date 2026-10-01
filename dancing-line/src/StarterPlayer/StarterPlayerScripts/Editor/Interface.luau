@@ -31,6 +31,7 @@ local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local Layers = require(script.Parent:WaitForChild("Layers"))
 local Channels = require(script.Parent:WaitForChild("Channels"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
+local Thumbs = require(script.Parent:WaitForChild("Thumbs"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -648,6 +649,8 @@ local function buildUI()
 		for i, piece in ipairs(items) do
 			piece.world = piece.world or category.world
 			ui.pieceButtons[piece.id] = tile(scroll, piece.label, i, function() setPiece(piece) end)
+			-- Su miniatura (si no se puede construir, la ficha queda solo con texto).
+			pcall(Thumbs.attach, ui.pieceButtons[piece.id], piece, S.theme)
 		end
 		table.insert(buildTabs, { "cat:" .. category.id, category.label, category.tabWidth })
 	end
