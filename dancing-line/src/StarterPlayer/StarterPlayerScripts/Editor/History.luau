@@ -116,14 +116,15 @@ local function dataOf(obj)
 end
 
 -- El ritmo del nivel: los giros y lo que los convierte en ruta (tempo,
--- desfase, studs por beat). Va junto porque cambiar cualquiera mueve la
--- ruta; el resto de meta (nombre, tema...) no entra en el historial.
-local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat" }
+-- desfase, studs por beat), y los canales de color. Va junto porque
+-- cambiarlos toca el nivel entero; el resto de meta (nombre, tema...) no
+-- entra en el historial.
+local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels" }
 
 local function rhythmOf()
 	local r = { turns = deepCopy(S.data.turns) }
 	for _, key in ipairs(RHYTHM_META) do
-		r[key] = S.data.meta[key]
+		r[key] = deepCopy(S.data.meta[key])
 	end
 	return r
 end
@@ -131,7 +132,7 @@ end
 local function setRhythm(r)
 	S.data.turns = deepCopy(r.turns)
 	for _, key in ipairs(RHYTHM_META) do
-		S.data.meta[key] = r[key]
+		S.data.meta[key] = deepCopy(r[key])
 	end
 end
 

@@ -102,6 +102,7 @@ src/
       Gizmo.luau             mover, girar y cambiar el tamano con el raton
       Rhythm.luau            pestana Ritmo: marcar giros, tempo, cuantizar, metronomo
       Layers.luau            capas de la sesion: ocultar, aislar, bloquear
+      Channels.luau          canales de color
       Touch.luau             gestos de la pantalla tactil
       Help.luau              el texto de la ayuda (boton ?)
       Interface.luau         la interfaz (buildUI)
@@ -505,6 +506,16 @@ el juez (`Stage.judge`) le da la ventana del primer trigger de entrada y
 del primero de salida de cualquiera de ellos. `LevelData.sanitize` limpia
 `gs`; los niveles viejos (solo `g`) no cambian. En el editor: "Más
 grupos" en Grupo y trigger. Con pruebas (`Groups.spec`).
+
+**Canales de color** (01/10/2026, `Editor/Channels.luau` + `LevelData`):
+una pieza (o un Model entero) con `Channel = N` toma al construirse el
+color del canal N de `meta.channels` (hasta 16; el editor ofrece 8). En
+Color y material → Canal de color: "Al canal" (no cambia el color: un
+canal nuevo toma el de la primera pieza), "Canal = color" (cambia todas
+sus piezas a la vez), "Elegir canal", "Sacar del canal". Pintar a mano
+saca la pieza de su canal. El historial guarda la paleta junto al ritmo.
+Con pruebas (`Channels.spec`). Pendiente (E3): animar un canal (el
+"cambio de color en el drop" con triggers).
 
 - Catálogo con **iconos** (vista en miniatura de cada pieza con
   `ViewportFrame`), búsqueda, favoritos y recientes.

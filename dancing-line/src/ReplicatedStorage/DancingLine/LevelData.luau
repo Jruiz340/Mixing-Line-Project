@@ -11,7 +11,8 @@
 	  {
 	    version = 1,
 	    meta = { name, theme, audioId, bpm, firstBeatOffset, studsPerBeat,
-	             fieldWidth?, difficulty?, author = { userId, name }, updated },
+	             fieldWidth?, difficulty?, author = { userId, name }, updated,
+	             channels? = { { id = 1..16, c = {r,g,b} }, ... } },
 	    turns = { t1, t2, ... },              -- segundos de giro, crecientes
 	    objects = { obj, ... },               -- ver abajo
 	  }
@@ -22,6 +23,10 @@
 	    c = {r,g,b} (0..255), m = "SmoothPlastic", tr = 0,
 	    n = "nombre", g = grupo, gs = { mas grupos }, a = { atributos de Stage } }
 	  { t = "model", n = "nombre", g = grupo, a = {...}, parts = { part, ... } }
+
+	Canales de color: una pieza (o un Model entero) con el atributo
+	Channel = N toma al construirse el color del canal N de meta.channels
+	(su `c` queda como respaldo). Cambiar un canal cambia todas sus piezas.
 
 	Los atributos (a) son exactamente los que documenta Stage.luau: Anim, At,
 	Duration, Easing, From, Speed, Amplitude, Solid, Floor, CameraKey,
@@ -44,6 +49,7 @@ LevelData.MAX_OBJECTS = 4000
 LevelData.MAX_PARTS = 6000
 LevelData.MAX_TURNS = 1500
 LevelData.MAX_NAME = 40
+LevelData.MAX_CHANNELS = 16
 
 local SHAPES = { Block = true, Wedge = true, Cylinder = true, Ball = true, CornerWedge = true }
 
@@ -54,6 +60,7 @@ local ATTRIBUTES = {
 	CameraKey = "boolean", Offset = "vector", LookAhead = "number", Fov = "number", Blend = "number",
 	SkyKey = "boolean", Fog = "color", Ambient = "color",
 	Target = "number",
+	Channel = "number",
 }
 
 local ANIMS = { rise = true, drop = true, appear = true, vanish = true, slide = true, grow = true, spin = true, pulse = true, bob = true }
@@ -203,6 +210,26 @@ local function cleanAttributes(a)
 		end
 	end
 	return any and out or nil
+end
+
+-- Los canales de color del nivel: { {id, c}, ... } con ids 1..MAX sin
+-- repetir. nil si no hay ninguno valido.
+local function cleanChannels(raw)
+	if typeof(raw) ~= "table" then
+		return nil
+	end
+	local out, seen = {}, {}
+	for _, entry in ipairs(raw) do
+		if typeof(entry) == "table" and #out < LevelData.MAX_CHANNELS then
+			local id = tonumber(entry.id)
+			local c = cleanColor(entry.c)
+			if id and id == math.floor(id) and id >= 1 and id <= LevelData.MAX_CHANNELS and not seen[id] and c then
+				seen[id] = true
+				table.insert(out, { id = id, c = c })
+			end
+		end
+	end
+	return #out > 0 and out or nil
 end
 
 -- Los grupos extra de un objeto (gs), limpios; nil si no tiene.
@@ -356,6 +383,7 @@ function LevelData.sanitize(raw)
 				name = typeof(meta.author.name) == "string" and meta.author.name:sub(1, 40) or "",
 			} or nil,
 			updated = number(meta.updated, 0, 1e12, 0),
+			channels = cleanChannels(meta.channels),
 		},
 		turns = turns,
 		objects = objects,
@@ -586,7 +614,68 @@ function LevelData.buildModel(data, name)
 	for _, obj in ipairs(data.objects or {}) do
 		LevelData.buildObject(obj, model)
 	end
+	LevelData.applyChannels(model, data.meta and data.meta.channels)
 	return model
+end
+
+-- El color de un canal (Color3) o nil.
+function LevelData.channelColor(channels, id)
+	for _, entry in ipairs(channels or {}) do
+		if entry.id == id then
+			return c3(entry.c)
+		end
+	end
+	return nil
+end
+
+--[[
+	Pinta cada pieza con el color de su canal. El canal puede estar en la
+	parte o en el objeto que la contiene (un Model entero en un canal); el
+	de la parte manda. Con `only`, solo toca las de ese canal. Devuelve
+	cuantas partes pinto.
+]]
+function LevelData.applyChannels(model, channels, only)
+	if not channels or #channels == 0 then
+		return 0
+	end
+	local n = 0
+	local function paint(part, inherited)
+		local id = tonumber(part:GetAttribute("Channel")) or inherited
+		if id and (not only or id == only) then
+			local color = LevelData.channelColor(channels, id)
+			if color then
+				part.Color = color
+				n += 1
+			end
+		end
+	end
+	for _, obj in ipairs(model:GetChildren()) do
+		if obj:IsA("BasePart") then
+			paint(obj, nil)
+		elseif obj:IsA("Model") then
+			local inherited = tonumber(obj:GetAttribute("Channel"))
+			for _, d in ipairs(obj:GetDescendants()) do
+				if d:IsA("BasePart") then
+					paint(d, inherited)
+				end
+			end
+		end
+	end
+	return n
+end
+
+-- Pone el color de un canal en la lista (lo crea si no existe).
+function LevelData.setChannel(channels, id, color)
+	local c = listOfColor(color)
+	for _, entry in ipairs(channels) do
+		if entry.id == id then
+			entry.c = c
+			return channels
+		end
+	end
+	table.insert(channels, { id = id, c = c })
+	table.sort(channels, function(a, b) return a.id < b.id end)
+	return channels
 end
 
 --[[

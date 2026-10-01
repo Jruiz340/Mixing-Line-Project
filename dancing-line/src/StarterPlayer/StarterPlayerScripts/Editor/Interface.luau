@@ -29,6 +29,7 @@ local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Help = require(script.Parent:WaitForChild("Help"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local Layers = require(script.Parent:WaitForChild("Layers"))
+local Channels = require(script.Parent:WaitForChild("Channels"))
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
 local MARGIN = Common.MARGIN
@@ -298,6 +299,15 @@ local function buildUI()
 		UI.bind(ui.status, function(p) ui.status.TextColor3 = p[tone or "inkSoft"] end)
 	end
 	S.status = status
+
+	-- Una accion que necesita algo elegido lo dice en vez de no hacer nada.
+	local function needs(n, what)
+		if #selectedList() < n then
+			status(string.format("%s necesita %s.", what, n == 1 and "algo elegido" or (tostring(n) .. " piezas elegidas o más")), "inkSoft")
+			return false
+		end
+		return true
+	end
 
 	UI.button(topRight, { text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end })
 	--[[
@@ -855,6 +865,56 @@ local function buildUI()
 			setColor(Color3.fromRGB(math.clamp(tonumber(r) or 0, 0, 255), math.clamp(tonumber(g) or 0, 0, 255), math.clamp(tonumber(b) or 0, 0, 255)))
 		end
 	end)
+	-- Canales de color (Channels): piezas que comparten un color del nivel.
+	local channelCol = column(ps, 3, 250, "Canal de color")
+	local channelGrid = grid(channelCol, 1, Channels.COUNT, 1, 24)
+	ui.channelButtons = {}
+	S.channel = S.channel or 1
+	local function paintChannelButtons()
+		for id, b in pairs(ui.channelButtons) do
+			local color = Channels.color(id)
+			b.BackgroundColor3 = color or Color3.fromRGB(90, 96, 110)
+			b.Text = tostring(id)
+			b.TextColor3 = (color and (color.R + color.G + color.B) / 3 > 0.55) and Color3.new(0, 0, 0) or Color3.new(1, 1, 1)
+			if b:FindFirstChildOfClass("UIStroke") then
+				b:FindFirstChildOfClass("UIStroke").Enabled = id == S.channel
+			end
+		end
+	end
+	for id = 1, Channels.COUNT do
+		local b = Instance.new("TextButton")
+		b.BorderSizePixel = 0
+		b.Font = UI.font.bold
+		b.TextSize = 12
+		b.LayoutOrder = id
+		b.Parent = channelGrid
+		UI.corner(b, 6)
+		UI.stroke(b, Color3.new(1, 1, 1), 2, 0)
+		b.MouseButton1Click:Connect(function()
+			S.channel = id
+			paintChannelButtons()
+		end)
+		ui.channelButtons[id] = b
+	end
+	S.onChannelsChanged = paintChannelButtons
+	paintChannelButtons()
+	local channelActions = grid(channelCol, 2, 2, 2, 26)
+	tile(channelActions, "Al canal", 1, function()
+		if needs(1, "Poner en un canal") then
+			Channels.assign(S.channel)
+			paintChannelButtons()
+			status(string.format("En el canal %d: cambiar su color cambia todas sus piezas.", S.channel), "success")
+		end
+	end, "soft")
+	tile(channelActions, "Canal = color", 2, function()
+		local n = Channels.setColor(S.channel, S.color)
+		status(string.format("Canal %d con el color elegido (%d pieza%s).", S.channel, n, n == 1 and "" or "s"), "success")
+	end, "soft")
+	tile(channelActions, "Elegir canal", 3, function() Channels.selectMembers(S.channel) end, "soft")
+	tile(channelActions, "Sacar del canal", 4, function()
+		if needs(1, "Sacar del canal") then Channels.clear() end
+	end, "soft")
+
 	local materialCol = column(ps, 2, 330, "Material")
 	local materialGrid = grid(materialCol, 1, 5, 2, 26)
 	ui.materialButtons = {}
@@ -886,13 +946,6 @@ local function buildUI()
 	end
 	local function gap()
 		return parseNumber(ui.gapBox.Text) or 0
-	end
-	local function needs(n, what)
-		if #selectedList() < n then
-			status(string.format("%s necesita %s.", what, n == 1 and "algo elegido" or (tostring(n) .. " piezas elegidas o más")), "inkSoft")
-			return false
-		end
-		return true
 	end
 	local repeatGrid = grid(repeatCol, 2, 3, 2, 26)
 	for i, d in ipairs({

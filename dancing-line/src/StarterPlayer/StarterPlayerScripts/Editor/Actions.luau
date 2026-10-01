@@ -209,9 +209,15 @@ local function paintSelection(color, material)
 	end
 	snapshot()
 	for _, obj in ipairs(list) do
+		-- Pintar a mano saca la pieza de su canal de color: si no, al
+		-- reconstruir el nivel volveria al color del canal.
+		if color then
+			obj:SetAttribute("Channel", nil)
+		end
 		for _, part in ipairs(partsOf(obj)) do
 			if color then
 				part.Color = color
+				part:SetAttribute("Channel", nil)
 			end
 			if material then
 				part.Material = Enum.Material[material]

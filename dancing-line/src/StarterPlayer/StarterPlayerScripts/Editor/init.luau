@@ -35,6 +35,7 @@
 	  Actions     colocar, transformar, pintar, animar, copiar, guardar
 	  Rhythm      marcar giros con la cancion, tempo, cuantizar, metronomo
 	  Layers      ocultar, aislar y bloquear piezas (solo en la sesion)
+	  Channels    canales de color: cambiar un color cambia todas sus piezas
 	  Arrange     repetir, alinear, repartir, reflejar, elegir, a la linea
 	  Gizmo       mover, girar y cambiar el tamano con el raton
 	  Interface   la interfaz (buildUI)
@@ -79,6 +80,7 @@ local History = require(script:WaitForChild("History"))
 local Actions = require(script:WaitForChild("Actions"))
 local Rhythm = require(script:WaitForChild("Rhythm"))
 local Layers = require(script:WaitForChild("Layers"))
+local Channels = require(script:WaitForChild("Channels"))
 local Arrange = require(script:WaitForChild("Arrange"))
 local Gizmo = require(script:WaitForChild("Gizmo"))
 local Interface = require(script:WaitForChild("Interface"))
@@ -120,6 +122,7 @@ local function bindAll(state)
 	Actions.bind(state)
 	Rhythm.bind(state)
 	Layers.bind(state)
+	Channels.bind(state)
 	Arrange.bind(state)
 	Gizmo.bind(state)
 	Interface.bind(state)
