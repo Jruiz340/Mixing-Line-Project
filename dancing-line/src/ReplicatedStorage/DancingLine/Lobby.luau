@@ -1,25 +1,28 @@
 --[[
 	Lobby
-	El hub donde los jugadores se encuentran con su avatar antes de jugar.
-	La distribucion sigue la referencia del lobby isometrico: una PLAZA
-	redonda en el centro con el tablero de records, y alrededor ESTACIONES
-	en plataformas separadas unidas por pasarelas blancas; por cada pasarela
-	corre una LINEA de color en zigzag desde la estacion hasta el centro (la
-	linea del juego es lo que une el hub). En las esquinas asoman los BIOMAS
-	de cada mundo, y entre todo flotan formas geometricas de colores.
+	El hub donde los jugadores se encuentran con su avatar antes de jugar
+	(la plaza grande de la maqueta aprobada, ver README, Fase V). Es un
+	archipielago: la PLAZA DEL TOCADISCOS en el centro y nueve SALAS en
+	islas alrededor, unidas por pasarelas blancas:
 
-	Estaciones:
-	  - un portal por mundo (un mundo = un tema), en las diagonales, con el
-	    bioma de ese mundo detras;
-	  - Musica (este): cabina de DJ y un piano, como el nivel del piano;
-	  - Comunidad (oeste): la mesa de dibujo del editor; acercarse abre la
-	    pestana de la comunidad.
+	  - 4 salas de mundo (en las diagonales): arco de entrada del color de
+	    la linea del mundo, un PEDESTAL por nivel con un circulo delante
+	    (pisarlo abre ese nivel) y el tablero de records del mundo;
+	  - Tienda de lineas (norte), Pista de baile y musica (este), Desafio
+	    diario y Taller (sur), Salon de la fama (oeste).
 
-	Como todo lo demas, es datos: los mundos salen de Config.themes y el
-	paisaje lo siembra Scenery con semilla fija; servidor y cliente arman lo
-	mismo. El servidor arma la geometria (build), sobre la que caminan los
-	personajes; cada cliente arma encima lo que se mueve (buildLife) y
-	escribe los tableros. Lo animado nunca viaja por la red.
+	Todo va sobre una rejilla de U studs (las islas, las pasarelas y lo
+	que hay encima caen en multiplos de U), asi que nada se cruza ni
+	parpadea. Las coordenadas de la rejilla son las de la maqueta: (gx, gy)
+	de 0 a 40, con el centro de la plaza en (20, 20).
+
+	Como todo lo demas, es datos: los mundos salen de Config.themes y los
+	niveles de Chart; servidor y cliente leen lo mismo. El servidor arma la
+	geometria (build), sobre la que caminan los personajes; cada cliente
+	arma encima lo que se mueve (buildLife: el disco que gira, las baldosas
+	que laten, la pista de baile, la linea viva que se dibuja sola, gemas,
+	nubes, mariposas) y escribe tableros y letreros. Lo animado nunca viaja
+	por la red.
 
 	Vive lejos del origen en horizontal (no en altura: la Atmosphere de
 	Roblox se adelgaza al subir y el cielo se vuelve azul), para no cruzarse
@@ -35,15 +38,14 @@ local Lobby = {}
 
 Lobby.ORIGIN = Vector3.new(-2600, 0, -2600)
 
--- Medidas del hub. Radio de la plaza, distancia del centro a cada tipo
--- de estacion, y a los biomas y montanas del fondo.
-Lobby.PLAZA_RADIUS = 24
-Lobby.WORLD_DISTANCE = 82
-Lobby.STATION_DISTANCE = 68
-Lobby.BIOME_DISTANCE = 128
-Lobby.MOUNTAIN_DISTANCE = 250
-Lobby.PLATFORM_RADIUS = 17
-Lobby.WALK_WIDTH = 8
+-- Lado de una celda de la rejilla, en studs. 40 celdas = 240 studs de
+-- punta a punta: grande, pero con el boton Jugar nadie tiene que caminar.
+Lobby.U = 6
+Lobby.WALK_WIDTH = 2 -- en celdas
+Lobby.MOUNTAIN_DISTANCE = 330
+-- Pedestales por sala de mundo (los niveles que no caben se juegan desde
+-- el menu).
+Lobby.SLOTS = 6
 
 -- Un mundo es un tema con nombre visible.
 Lobby.WORLDS = {
@@ -54,42 +56,64 @@ Lobby.WORLDS = {
 }
 
 --[[
-	Las estaciones alrededor de la plaza, por angulo (0 = +X, 90 = +Z). Los
-	mundos en las diagonales, musica al este, comunidad al oeste; norte y
-	sur quedan libres para respirar (al sur aparece quien entra).
+	Las salas: su rectangulo en la rejilla, que son y sus colores. Las de
+	mundo tienen el color de su tema; las demas, el suyo (tapa en dos
+	tonos y lado), los de la maqueta.
 ]]
-Lobby.STATIONS = {
-	{ id = "bosque", kind = "world", angle = 45 },
-	{ id = "noche", kind = "world", angle = 135 },
-	{ id = "cueva", kind = "world", angle = 225 },
-	{ id = "desierto", kind = "world", angle = 315 },
-	{ id = "musica", kind = "music", angle = 0, label = "Música", color = Color3.fromRGB(255, 150, 80) },
-	{ id = "comunidad", kind = "community", angle = 180, label = "Comunidad", color = Color3.fromRGB(70, 205, 190) },
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+Lobby.ROOMS = {
+	{ id = "plaza", kind = "plaza", rect = { 14, 14, 26, 26 } },
+	{ id = "bosque", kind = "world", rect = { 1, 1, 11, 11 } },
+	{ id = "noche", kind = "world", rect = { 29, 1, 39, 11 } },
+	{ id = "cueva", kind = "world", rect = { 29, 29, 39, 39 } },
+	{ id = "desierto", kind = "world", rect = { 1, 29, 11, 39 } },
+	{ id = "tienda", kind = "shop", label = "Tienda de líneas", sub = "pronto", rect = { 15, 1, 25, 9 },
+		colors = { rgb(255, 214, 226), rgb(255, 194, 212), rgb(242, 138, 178) } },
+	{ id = "baile", kind = "music", label = "Pista y música", sub = "escucha las canciones", rect = { 31, 15, 39, 25 },
+		colors = { rgb(233, 226, 255), rgb(220, 210, 255), rgb(156, 123, 234) } },
+	{ id = "desafio", kind = "daily", label = "Desafío diario", sub = "pronto", rect = { 14, 31, 21, 39 },
+		colors = { rgb(255, 240, 194), rgb(255, 230, 160), rgb(227, 154, 18) } },
+	{ id = "taller", kind = "community", label = "Taller", sub = "crea y comparte niveles", rect = { 23, 31, 28, 36 },
+		colors = { rgb(217, 245, 240), rgb(198, 238, 231), rgb(70, 205, 190) } },
+	{ id = "fama", kind = "fame", label = "Salón de la fama", sub = "los mejores", rect = { 1, 15, 9, 25 },
+		colors = { rgb(221, 246, 255), rgb(200, 238, 255), rgb(59, 184, 208) } },
+}
+
+-- Pasarelas rectas (rectangulos en la rejilla) y diagonales (de esquina
+-- de la plaza a esquina de la sala de mundo).
+Lobby.WALKS = {
+	{ 19, 9, 21, 14 }, { 26, 19, 31, 21 }, { 16.5, 26, 18.5, 31 }, { 24.5, 26, 26, 31 }, { 9, 19, 14, 21 },
+}
+Lobby.DIAGONALS = {
+	bosque = { { 14, 14 }, { 11, 11 } }, noche = { { 26, 14 }, { 29, 11 } },
+	cueva = { { 26, 26 }, { 29, 29 } }, desierto = { { 14, 26 }, { 11, 29 } },
 }
 
 -- Cielo menta arriba y durazno en el horizonte, como la referencia;
 -- plataformas blancas con los lados menta.
 Lobby.theme = {
-	ground = Color3.fromRGB(150, 216, 202),
-	fog = Color3.fromRGB(214, 240, 232),
-	skyDecay = Color3.fromRGB(255, 224, 206),
-	ambient = Color3.fromRGB(184, 190, 184),
-	path = Color3.fromRGB(242, 244, 248),
-	pathAlt = Color3.fromRGB(222, 228, 236),
-	route = Color3.fromRGB(232, 236, 242),
-	edge = Color3.fromRGB(122, 196, 184),
-	trail = Color3.fromRGB(255, 110, 146),
-	corner = Color3.fromRGB(255, 208, 96),
+	ground = rgb(150, 216, 202),
+	fog = rgb(214, 240, 232),
+	skyDecay = rgb(255, 224, 206),
+	ambient = rgb(184, 190, 184),
+	path = rgb(242, 244, 248),
+	pathAlt = rgb(222, 228, 236),
+	route = rgb(232, 236, 242),
+	edge = rgb(122, 196, 184),
+	trail = rgb(255, 110, 146),
+	corner = rgb(255, 208, 96),
 	props = "bosque",
 }
 
 -- El lobby de noche (modo oscuro): cielo violeta oscuro, luz baja y fria;
--- lo de neon (lineas, gemas, umbrales) brilla mas. La geometria es la
+-- lo de neon (lineas, gemas, baldosas) brilla mas. La geometria es la
 -- misma: solo cambia la luz, en el cliente de quien lo eligio.
 Lobby.nightTheme = table.clone(Lobby.theme)
-Lobby.nightTheme.fog = Color3.fromRGB(24, 22, 46)
-Lobby.nightTheme.skyDecay = Color3.fromRGB(62, 40, 90)
-Lobby.nightTheme.ambient = Color3.fromRGB(92, 98, 138)
+Lobby.nightTheme.fog = rgb(24, 22, 46)
+Lobby.nightTheme.skyDecay = rgb(62, 40, 90)
+Lobby.nightTheme.ambient = rgb(92, 98, 138)
 Lobby.nightTheme.brightness = 0.9
 
 function Lobby.themeFor(dark)
@@ -97,95 +121,127 @@ function Lobby.themeFor(dark)
 end
 
 -- Los letreros: placa oscura con borde cian y texto blanco.
-local SIGN_BG = Color3.fromRGB(34, 58, 72)
-local SIGN_STROKE = Color3.fromRGB(110, 232, 255)
+local SIGN_BG = rgb(34, 58, 72)
+local SIGN_STROKE = rgb(110, 232, 255)
 
 -- Formas que flotan: pasteles saturados.
 local FLOATER_COLORS = {
-	Color3.fromRGB(70, 205, 190),
-	Color3.fromRGB(255, 120, 150),
-	Color3.fromRGB(255, 150, 80),
-	Color3.fromRGB(255, 210, 90),
-	Color3.fromRGB(160, 120, 240),
-	Color3.fromRGB(90, 160, 255),
+	rgb(70, 205, 190), rgb(255, 120, 150), rgb(255, 150, 80),
+	rgb(255, 210, 90), rgb(160, 120, 240), rgb(90, 160, 255),
 }
+local BEAT_COLORS = { rgb(240, 82, 66), rgb(255, 200, 70), rgb(124, 207, 188), rgb(90, 230, 255) }
 
-local function dirOf(angle)
-	local a = math.rad(angle)
-	return Vector3.new(math.cos(a), 0, math.sin(a))
+-- De la rejilla al mundo: (gx, gy) a una posicion a altura y.
+function Lobby.at(gx, gy, y)
+	return Lobby.ORIGIN + Vector3.new((gx - 20) * Lobby.U, y or 0, (gy - 20) * Lobby.U)
 end
 
--- Centro de una estacion en el suelo y la direccion hacia la plaza.
-function Lobby.stationFrame(station)
-	local dir = dirOf(station.angle)
-	local distance = station.kind == "world" and Lobby.WORLD_DISTANCE or Lobby.STATION_DISTANCE
-	local at = Lobby.ORIGIN + dir * distance
-	return at, -dir
-end
-
-local function stationById(id)
-	for _, station in ipairs(Lobby.STATIONS) do
-		if station.id == id then
-			return station
+function Lobby.room(id)
+	for _, room in ipairs(Lobby.ROOMS) do
+		if room.id == id then
+			return room
 		end
 	end
 	return nil
 end
 
--- Donde reaparece quien vuelve de un mundo: delante de su portal, mirando
--- a la plaza, fuera del alcance del disparador. Sin mundo, al sur de la
--- plaza mirando al tablero.
-function Lobby.spawnFrame(worldId)
-	local station = worldId and stationById(worldId)
-	if station then
-		local at, inward = Lobby.stationFrame(station)
-		local pos = at + inward * 10 + Vector3.new(0, 3.5, 0)
-		return CFrame.lookAt(pos, pos + inward)
-	end
-	local pos = Lobby.ORIGIN + Vector3.new(0, 3.5, Lobby.PLAZA_RADIUS - 5)
-	return CFrame.lookAt(pos, Lobby.ORIGIN + Vector3.new(0, 3.5, 0))
+-- Centro de una sala (en el suelo) y la direccion hacia la plaza.
+function Lobby.roomFrame(room)
+	local r = room.rect
+	local center = Lobby.at((r[1] + r[3]) / 2, (r[2] + r[4]) / 2)
+	local toward = Lobby.ORIGIN - center
+	toward = toward.Magnitude > 0 and Vector3.new(toward.X, 0, toward.Z).Unit or Vector3.new(0, 0, 1)
+	return center, toward
 end
 
---[[
-	Disparadores: el punto que hay que cruzar en cada estacion y que hace.
-	{ id, kind, center, reach }. En un portal es el umbral; en comunidad,
-	el frente de la mesa de dibujo.
-]]
-Lobby.GATE_REACH = 4.6
+local function worldLabel(id)
+	for _, w in ipairs(Lobby.WORLDS) do
+		if w.id == id then
+			return w.label
+		end
+	end
+	return id
+end
 
-function Lobby.triggers()
+-- Los niveles del juego que transcurren en un mundo, en orden: los de la
+-- carpeta Levels y despues los oficiales del editor.
+function Lobby.levelsOf(worldId)
 	local list = {}
-	for _, station in ipairs(Lobby.STATIONS) do
-		local at, inward = Lobby.stationFrame(station)
-		if station.kind == "world" then
-			table.insert(list, { id = station.id, kind = "world", center = at + Vector3.new(0, 5, 0), reach = Lobby.GATE_REACH })
-		elseif station.kind == "community" then
-			table.insert(list, { id = station.id, kind = "community", center = at + inward * 5 + Vector3.new(0, 3, 0), reach = 4.2 })
-		elseif station.kind == "music" then
-			-- Delante del piano: acercarse abre la previsualizacion de canciones.
-			table.insert(list, { id = station.id, kind = "music", center = at + inward * 10 + Vector3.new(0, 3, 0), reach = 6.5 })
+	for _, id in ipairs(Chart.listLevels()) do
+		local level = Chart.getLevel(id)
+		if (level.theme or Config.defaultTheme) == worldId then
+			table.insert(list, id)
+		end
+	end
+	for _, id in ipairs(Chart.listRegistered()) do
+		local level = Chart.getLevel(id)
+		if level.official and (level.world or level.theme or Config.defaultTheme) == worldId then
+			table.insert(list, id)
 		end
 	end
 	return list
 end
 
--- Cuantos niveles del juego transcurren en un mundo.
 function Lobby.levelCount(worldId)
-	local count = 0
-	for _, id in ipairs(Chart.listLevels()) do
-		local level = Chart.getLevel(id)
-		if (level.theme or Config.defaultTheme) == worldId then
-			count += 1
+	return #Lobby.levelsOf(worldId)
+end
+
+-- Donde estan los pedestales de una sala de mundo: en arco, del lado
+-- opuesto a la entrada, mirando al centro de la sala.
+function Lobby.pedestalSpots(room)
+	local center, toward = Lobby.roomFrame(room)
+	local spots = {}
+	local back = -toward
+	local baseAngle = math.atan2(back.Z, back.X)
+	for i = 1, Lobby.SLOTS do
+		local a = baseAngle + math.rad(-75 + 150 * (i - 1) / (Lobby.SLOTS - 1))
+		local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * (3.3 * Lobby.U)
+		local inward = (center - at).Unit
+		table.insert(spots, { at = at, pad = at + inward * (1.15 * Lobby.U), inward = inward })
+	end
+	return spots
+end
+
+--[[
+	Donde aparece cada uno. Sin mundo: en la plaza, al sur del disco,
+	mirando al centro. Volviendo de un mundo: en su sala, entre la entrada
+	y los pedestales, mirando a los pedestales.
+]]
+function Lobby.spawnFrame(worldId)
+	local room = worldId and Lobby.room(worldId)
+	if room and room.kind == "world" then
+		local center, toward = Lobby.roomFrame(room)
+		local pos = center + toward * (1.2 * Lobby.U) + Vector3.new(0, 3.5, 0)
+		return CFrame.lookAt(pos, pos - toward)
+	end
+	local pos = Lobby.at(20, 25, 3.5)
+	return CFrame.lookAt(pos, Lobby.at(20, 20, 3.5))
+end
+
+--[[
+	Disparadores: { id, kind, center, reach, world?, levelId? }. Los lee el
+	cliente de la plaza construida (las partes con atributo Trigger), para
+	que el pedestal y su nivel salgan del mismo sitio que la geometria.
+]]
+function Lobby.triggers(model)
+	local list = {}
+	if not model then
+		return list
+	end
+	for _, part in ipairs(model:GetDescendants()) do
+		local kind = part:IsA("BasePart") and part:GetAttribute("Trigger")
+		if kind then
+			table.insert(list, {
+				id = part:GetAttribute("TriggerId") or kind,
+				kind = kind,
+				center = part.CFrame.Position + Vector3.new(0, 3, 0),
+				reach = part:GetAttribute("Reach") or 4,
+				world = part:GetAttribute("World"),
+				levelId = part:GetAttribute("LevelId"),
+			})
 		end
 	end
-	-- Los oficiales del editor tambien son del juego.
-	for _, id in ipairs(Chart.listRegistered()) do
-		local level = Chart.getLevel(id)
-		if level.official and (level.world or level.theme or Config.defaultTheme) == worldId then
-			count += 1
-		end
-	end
-	return count
+	return list
 end
 
 ----------------------------------------------------------------------
@@ -241,67 +297,17 @@ local function prism(model, color, base, width, height, depth)
 	end
 end
 
--- Una plataforma redonda: tapa blanca fina sobre un cuerpo de color, con
--- la cara superior en y = top.
-local function platform(model, name, center, diameter, bodyColor, bodyThickness)
-	local thick = bodyThickness or 6
-	disc(model, name .. "Body", center - Vector3.new(0, 0.6 + thick / 2, 0), diameter, thick, bodyColor)
-	return disc(model, name, center - Vector3.new(0, 0.3, 0), diameter, 0.6, Lobby.theme.path)
-end
-
 -- Una pasarela recta entre dos puntos, a ras de las plataformas.
 local function walkway(model, from, to, width)
 	local dir = (to - from).Unit
 	local length = (to - from).Magnitude
 	local mid = (from + to) / 2
 	bar(model, "WalkBody", mid - Vector3.new(0, 1.6, 0), dir, length, width, 2.2, Lobby.theme.edge).CanCollide = true
-	local top = bar(model, "Walk", mid - Vector3.new(0, 0.3, 0), dir, length, width, 0.6, Lobby.theme.path)
+	-- Un pelo por debajo de las islas: donde se montan no hay dos caras
+	-- a la misma altura (parpadearian).
+	local top = bar(model, "Walk", mid - Vector3.new(0, 0.35, 0), dir, length, width, 0.6, Lobby.theme.path)
 	top.CanCollide = true
 	return top
-end
-
---[[
-	La linea de color: desde una estacion hasta cerca del centro de la
-	plaza, en zigzag dentro de su pasarela, con la regla de esquina de
-	siempre (el tramo que termina se queda con la esquina). La forma sale
-	de una semilla, para que cada linea zigzaguee distinto.
-]]
-local LINE_WIDTH = 1.5
-local LINE_HEIGHT = 0.36
-
-local function zigzag(model, start, toward, color, stopRadius, seed)
-	local rng = Random.new(seed)
-	local side = Vector3.new(-toward.Z, 0, toward.X)
-	local pos = start
-	local half = LINE_WIDTH / 2
-	local sign = rng:NextNumber() < 0.5 and 1 or -1
-	local y = Lobby.ORIGIN.Y + LINE_HEIGHT / 2 + 0.02
-
-	local function segment(dir, length, first)
-		local startOffset = first and -half or half
-		local len = length + half - startOffset
-		local mid = pos + dir * (startOffset + len / 2)
-		local part = bar(model, "Line", Vector3.new(mid.X, y, mid.Z), dir, len, LINE_WIDTH, LINE_HEIGHT, color)
-		part.CastShadow = false
-		pos = pos + dir * length
-	end
-
-	local first = true
-	for _ = 1, 40 do
-		local remaining = (Lobby.ORIGIN - pos):Dot(toward) - stopRadius
-		if remaining <= 0.5 then
-			break
-		end
-		segment(toward, math.min(rng:NextNumber(5, 9), remaining), first)
-		first = false
-		if (Lobby.ORIGIN - pos):Dot(toward) - stopRadius > 3 then
-			segment(side * sign, rng:NextNumber(1.8, 2.8), false)
-			sign = -sign
-		end
-	end
-	-- Remate: el ultimo cubo de la linea, como la cabeza.
-	local head = Scenery.block(model, Vector3.new(pos.X, y, pos.Z) + toward * 0.2, Vector3.new(LINE_WIDTH, LINE_HEIGHT, LINE_WIDTH), color)
-	head.CastShadow = false
 end
 
 -- Letrero flotante: placa oscura con borde cian y texto blanco.
@@ -336,6 +342,7 @@ local function sign(parent, text, subtext, offset)
 	title.TextSize = 30
 	title.TextColor3 = Color3.fromRGB(255, 255, 255)
 	title.Text = text
+	title.Name = "Title"
 	title.Parent = plate
 
 	if subtext then
@@ -347,6 +354,7 @@ local function sign(parent, text, subtext, offset)
 		sub.TextSize = 14
 		sub.TextColor3 = SIGN_STROKE
 		sub.Text = subtext
+		sub.Name = "Sub"
 		sub.Parent = plate
 	end
 	return billboard
@@ -360,89 +368,9 @@ local function anchor(model, name, position)
 	part.CanCollide = false
 	part.Transparency = 1
 	part.Size = Vector3.new(1, 1, 1)
-	part.Position = position
+	part.CFrame = CFrame.new(position)
 	part.Parent = model
 	return part
-end
-
--- Pasarela y linea desde una estacion hasta la plaza.
-local function connect(group, at, inward, platformRadius, lineStart, color, seed)
-	local from = at + inward * (platformRadius - 2)
-	local to = Lobby.ORIGIN - inward * (Lobby.PLAZA_RADIUS - 2)
-	walkway(group, from, to, Lobby.WALK_WIDTH)
-	zigzag(group, at + inward * lineStart, inward, color, 11, seed)
-end
-
-----------------------------------------------------------------------
--- Estaciones
-----------------------------------------------------------------------
-
---[[
-	El portal de un mundo: plataforma con los lados del suelo de ese mundo,
-	un arco grande del color de su linea, el umbral del color de su cielo
-	(el cliente lo hace respirar), su diamante flotando encima, el letrero
-	con cuantos niveles y un tablon de records. Detras, lejos, el bioma.
-]]
-local function worldStation(model, station, index)
-	local theme = Config.themes[station.id]
-	local label = station.id
-	for _, w in ipairs(Lobby.WORLDS) do
-		if w.id == station.id then
-			label = w.label
-		end
-	end
-	local at, inward = Lobby.stationFrame(station)
-	local sideways = Vector3.new(-inward.Z, 0, inward.X)
-	local group = Instance.new("Model")
-	group.Name = "Portal_" .. station.id
-	group.Parent = model
-
-	platform(group, "Platform", at, Lobby.PLATFORM_RADIUS * 2, theme.ground)
-
-	-- El arco: pilares con base, chaflanes y dintel.
-	local pillarH = 14
-	local gap = 5.6
-	local w = 1.8
-	for _, k in ipairs({ -1, 1 }) do
-		local foot = Scenery.block(group, at + sideways * (k * gap) + Vector3.new(0, 0.5, 0), Vector3.new(w + 1.2, 1, w + 1.2), theme.trail)
-		foot.CFrame = CFrame.lookAt(foot.Position, foot.Position + inward)
-		local p = Scenery.block(group, at + sideways * (k * gap) + Vector3.new(0, pillarH / 2, 0), Vector3.new(w, pillarH, w), theme.trail)
-		p.CFrame = CFrame.lookAt(p.Position, p.Position + inward)
-		p.CanCollide = true
-		local c = Scenery.block(group, at, Vector3.new(w, 3.6, w), theme.trail)
-		c.CFrame = CFrame.lookAt(at, at + inward) * CFrame.new(k * (gap - 1.2), pillarH + 1.2, 0) * CFrame.Angles(0, 0, math.rad(k * 45))
-	end
-	local lintel = Scenery.block(group, at + Vector3.new(0, pillarH + 2.4, 0), Vector3.new(gap * 2 - 2.4, w, w), theme.trail)
-	lintel.CFrame = CFrame.lookAt(lintel.Position, lintel.Position + inward) * CFrame.Angles(0, math.rad(90), 0)
-
-	local gate = Scenery.block(group, at + Vector3.new(0, (pillarH + 2.4) / 2, 0),
-		Vector3.new(gap * 2 - w, pillarH + 1.6, 0.4), theme.fog, 0, Enum.Material.Neon)
-	gate.Name = "Gate"
-	gate.CFrame = CFrame.lookAt(gate.Position, gate.Position + inward)
-	gate.Transparency = 0.35
-	gate.CastShadow = false
-
-	anchor(group, "PortalGem", lintel.Position + Vector3.new(0, 3.8, 0))
-
-	local count = Lobby.levelCount(station.id)
-	sign(lintel, label, count == 0 and "próximamente" or (count == 1 and "1 nivel" or count .. " niveles"), Vector3.new(0, 7.5, 0))
-
-	-- Tablon de records, a un lado del arco; el cliente escribe encima.
-	local boardAt = at + sideways * (gap + 6.5) + Vector3.new(0, 4.4, 0)
-	local board = Scenery.block(group, boardAt, Vector3.new(7, 5, 0.5), SIGN_BG)
-	board.Name = "Board"
-	board.CFrame = CFrame.lookAt(boardAt, boardAt + inward) * CFrame.Angles(math.rad(-6), 0, 0)
-	board.CanCollide = true
-	local frame = Scenery.block(group, boardAt, Vector3.new(7.5, 5.5, 0.35), SIGN_STROKE, 0, Enum.Material.Neon)
-	frame.CFrame = board.CFrame * CFrame.new(0, 0, 0.12)
-	frame.Transparency = 0.25
-	frame.CastShadow = false
-	Scenery.block(group, boardAt - Vector3.new(0, 3.6, 0), Vector3.new(0.7, 3.4, 0.7), SIGN_BG)
-
-	connect(group, at, inward, Lobby.PLATFORM_RADIUS, 4, theme.trail, index * 131)
-
-	group:SetAttribute("World", station.id)
-	return group
 end
 
 -- Cabina de DJ: mesa, dos tornamesas, mezcladora y dos parlantes.
@@ -503,50 +431,320 @@ local function piano(model, at, facing, keys)
 	end
 end
 
-local function musicStation(model, station, index)
-	local at, inward = Lobby.stationFrame(station)
-	local sideways = Vector3.new(-inward.Z, 0, inward.X)
+----------------------------------------------------------------------
+-- Islas, pasarelas y lineas
+----------------------------------------------------------------------
+
+local U = Lobby.U
+
+local function trigger(part, kind, id, reach, extra)
+	part:SetAttribute("Trigger", kind)
+	part:SetAttribute("TriggerId", id)
+	part:SetAttribute("Reach", reach)
+	for k, v in pairs(extra or {}) do
+		part:SetAttribute(k, v)
+	end
+	return part
+end
+
+--[[
+	Una isla: tapa de baldosas en dos tonos (de 2 x 2 celdas) con la cara
+	de arriba en y = 0, cuerpo del color del lado y una raiz mas estrecha
+	debajo, para que se lea flotando.
+]]
+local function island(model, name, rect, top1, top2, side)
 	local group = Instance.new("Model")
-	group.Name = "Station_musica"
+	group.Name = name
 	group.Parent = model
+	local x0, y0, x1, y1 = rect[1], rect[2], rect[3], rect[4]
+	local w, d = (x1 - x0) * U, (y1 - y0) * U
+	local center = Lobby.at((x0 + x1) / 2, (y0 + y1) / 2)
+	local body = Scenery.block(group, center - Vector3.new(0, 0.6 + 3, 0), Vector3.new(w, 6, d), side)
+	body.Name = "Body"
+	body.CanCollide = true
+	local root = Scenery.block(group, center - Vector3.new(0, 9.6, 0), Vector3.new(w * 0.7, 6, d * 0.7), Scenery.tint(side, -0.08))
+	root.Name = "Root"
+	local gx = x0
+	while gx < x1 do
+		local tw = math.min(2, x1 - gx)
+		local gy = y0
+		while gy < y1 do
+			local th = math.min(2, y1 - gy)
+			local even = (math.floor((gx - x0) / 2) + math.floor((gy - y0) / 2)) % 2 == 0
+			local tile = Scenery.block(group, Lobby.at(gx + tw / 2, gy + th / 2, -0.3), Vector3.new(tw * U, 0.6, th * U), even and top1 or top2)
+			tile.Name = "Tile"
+			tile.CanCollide = true
+			gy += th
+		end
+		gx += tw
+	end
+	return group, center
+end
 
-	platform(group, "Platform", at, Lobby.PLATFORM_RADIUS * 2 + 4, station.color)
+-- Una pasarela recta de un rectangulo de la rejilla, metida media celda
+-- en las islas de cada punta para que no quede rendija.
+local function straightWalk(model, rect)
+	local x0, y0, x1, y1 = rect[1], rect[2], rect[3], rect[4]
+	if x1 - x0 > y1 - y0 then
+		local y = (y0 + y1) / 2
+		return walkway(model, Lobby.at(x0 - 0.5, y), Lobby.at(x1 + 0.5, y), (y1 - y0) * U)
+	end
+	local x = (x0 + x1) / 2
+	return walkway(model, Lobby.at(x, y0 - 0.5), Lobby.at(x, y1 + 0.5), (x1 - x0) * U)
+end
 
-	-- La cabina mira a la plaza; el piano cruza por delante, a un lado.
-	djBooth(group, at - inward * 6, inward)
-	piano(group, at + inward * 5 + sideways * 1, inward, 14)
-	sign(anchor(group, "StationSign", at + Vector3.new(0, 1, 0)), station.label, "cabina y piano", Vector3.new(0, 13, 0))
+--[[
+	Una linea del juego en zigzag de a hacia b, dentro de una pasarela:
+	tramos a lo largo y pasitos de lado, con la regla de esquina de
+	siempre. Es la linea que une el hub.
+]]
+local LINE_WIDTH = 1.5
+local LINE_HEIGHT = 0.36
 
-	connect(group, at, inward, Lobby.PLATFORM_RADIUS + 2, 12, station.color, index * 131)
+local function zigzag(model, a, b, color, seed)
+	local rng = Random.new(seed)
+	local toward = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
+	local total = toward.Magnitude
+	toward = toward.Unit
+	local side = Vector3.new(-toward.Z, 0, toward.X)
+	local y = Lobby.ORIGIN.Y + LINE_HEIGHT / 2 + 0.02
+	local pos = Vector3.new(a.X, y, a.Z)
+	local done = 0
+	local sign = rng:NextNumber() < 0.5 and 1 or -1
+	local offset = 0
+	local half = LINE_WIDTH / 2
+	local function segment(dir, length)
+		local mid = pos + dir * (length / 2)
+		local part = bar(model, "Line", mid, dir, length + LINE_WIDTH, LINE_WIDTH, LINE_HEIGHT, color)
+		part.CastShadow = false
+		pos += dir * length
+	end
+	while done < total - 1 do
+		local step = math.min(rng:NextNumber(5, 8), total - done)
+		segment(toward, step)
+		done += step
+		if done < total - 3 then
+			local side_step = rng:NextNumber(1.6, 2.6)
+			if math.abs(offset + sign * side_step) > U * 0.6 then
+				sign = -sign
+			end
+			segment(side * sign, side_step)
+			offset += sign * side_step
+			sign = -sign
+		end
+	end
+	local head = Scenery.block(model, pos + toward * half, Vector3.new(LINE_WIDTH, LINE_HEIGHT, LINE_WIDTH), color)
+	head.CastShadow = false
+end
+
+----------------------------------------------------------------------
+-- Salas
+----------------------------------------------------------------------
+
+-- Un arco (pilares, chaflanes, dintel) y su umbral de luz, mirando a
+-- `inward`. Devuelve el dintel.
+local function arch(group, at, inward, color, glow, gap, height)
+	local sideways = Vector3.new(-inward.Z, 0, inward.X)
+	local w = 1.8
+	for _, k in ipairs({ -1, 1 }) do
+		local foot = Scenery.block(group, at + sideways * (k * gap) + Vector3.new(0, 0.5, 0), Vector3.new(w + 1.2, 1, w + 1.2), color)
+		foot.CFrame = CFrame.lookAt(foot.CFrame.Position, foot.CFrame.Position + inward)
+		local p = Scenery.block(group, at + sideways * (k * gap) + Vector3.new(0, height / 2, 0), Vector3.new(w, height, w), color)
+		p.CFrame = CFrame.lookAt(p.CFrame.Position, p.CFrame.Position + inward)
+		p.CanCollide = true
+		local c = Scenery.block(group, at, Vector3.new(w, 3.6, w), color)
+		c.CFrame = CFrame.lookAt(at, at + inward) * CFrame.new(k * (gap - 1.2), height + 1.2, 0) * CFrame.Angles(0, 0, math.rad(k * 45))
+	end
+	local lintel = Scenery.block(group, at + Vector3.new(0, height + 2.4, 0), Vector3.new(gap * 2 - 2.4, w, w), color)
+	lintel.CFrame = CFrame.lookAt(lintel.CFrame.Position, lintel.CFrame.Position + inward) * CFrame.Angles(0, math.rad(90), 0)
+	local gate = Scenery.block(group, at + Vector3.new(0, (height + 2.4) / 2, 0), Vector3.new(gap * 2 - w, height + 1.6, 0.4), glow, 0, Enum.Material.Neon)
+	gate.Name = "Gate"
+	gate.CFrame = CFrame.lookAt(gate.CFrame.Position, gate.CFrame.Position + inward)
+	gate.Transparency = 0.35
+	gate.CastShadow = false
+	return lintel
+end
+
+-- Un tablero oscuro con marco de neon; el cliente escribe en su cara.
+local function board(group, name, at, facing, width, height)
+	local b = Scenery.block(group, at, Vector3.new(width, height, 0.5), SIGN_BG)
+	b.Name = name
+	b.CFrame = CFrame.lookAt(at, at + facing) * CFrame.Angles(math.rad(-6), 0, 0)
+	b.CanCollide = true
+	local frame = Scenery.block(group, at, Vector3.new(width + 0.5, height + 0.5, 0.35), SIGN_STROKE, 0, Enum.Material.Neon)
+	frame.CFrame = b.CFrame * CFrame.new(0, 0, 0.12)
+	frame.Transparency = 0.25
+	frame.CastShadow = false
+	Scenery.block(group, at - Vector3.new(0, height / 2 + 1.6, 0), Vector3.new(0.7, 3.4, 0.7), SIGN_BG)
+	return b
+end
+
+--[[
+	Sala de mundo: isla del suelo del mundo, arco de entrada mirando a la
+	plaza (por donde llega su pasarela), un pedestal por nivel con su
+	maqueta encima y un circulo delante para jugarlo, y el tablero de
+	records del mundo. Alrededor, el paisaje de ese mundo.
+]]
+local function worldRoom(model, room, index)
+	local theme = Config.themes[room.id]
+	local white = Color3.new(1, 1, 1)
+	local group, center = island(model, "Room_" .. room.id, room.rect,
+		theme.ground:Lerp(white, 0.22), theme.ground:Lerp(white, 0.12), theme.edge)
+	group:SetAttribute("World", room.id)
+	local _, toward = Lobby.roomFrame(room)
+	local sideways = Vector3.new(-toward.Z, 0, toward.X)
+
+	-- El arco, en la esquina que mira a la plaza.
+	local archAt = center + toward * (5.6 * U)
+	local lintel = arch(group, archAt, toward, theme.trail, theme.fog, 5.6, 14)
+	anchor(group, "PortalGem", lintel.CFrame.Position + Vector3.new(0, 3.8, 0))
+	local levels = Lobby.levelsOf(room.id)
+	local count = #levels
+	sign(lintel, worldLabel(room.id), count == 0 and "próximamente" or (count == 1 and "1 nivel" or count .. " niveles"), Vector3.new(0, 7.5, 0))
+
+	-- Pedestales.
+	local spots = Lobby.pedestalSpots(room)
+	for i, spot in ipairs(spots) do
+		local levelId = levels[i]
+		local base = CFrame.lookAt(spot.at, spot.at + spot.inward)
+		local body = Scenery.block(group, spot.at + Vector3.new(0, 1.4, 0), Vector3.new(7, 2.8, 7), levelId and theme.trail or Scenery.tint(theme.edge, 0.1))
+		body.CFrame = base + Vector3.new(0, 1.4, 0)
+		body.CanCollide = true
+		local top = Scenery.block(group, spot.at, Vector3.new(6, 0.5, 6), theme.ground:Lerp(white, 0.3))
+		top.Name = "PedestalTop"
+		top.CFrame = base + Vector3.new(0, 3.05, 0)
+		top.CanCollide = true
+		top:SetAttribute("Slot", i)
+		if levelId then
+			top:SetAttribute("LevelId", levelId)
+			-- La maqueta: un tramo del camino con la linea en zigzag.
+			local pts = { Vector3.new(-2.2, 0, 1.4), Vector3.new(-0.6, 0, 1.4), Vector3.new(-0.6, 0, -0.2), Vector3.new(1, 0, -0.2), Vector3.new(1, 0, -1.8) }
+			for k = 1, #pts - 1 do
+				local a = (base * CFrame.new(pts[k])).Position + Vector3.new(0, 3.45, 0)
+				local b = (base * CFrame.new(pts[k + 1])).Position + Vector3.new(0, 3.45, 0)
+				local dir = (b - a).Unit
+				local road = bar(group, "Road", (a + b) / 2, dir, (b - a).Magnitude + 1.3, 1.3, 0.25, Lobby.theme.path)
+				road.CastShadow = false
+				local line = bar(group, "Line", (a + b) / 2 + Vector3.new(0, 0.2, 0), dir, (b - a).Magnitude + 0.5, 0.5, 0.2, theme.trail)
+				line.CastShadow = false
+			end
+			-- El circulo para jugarlo.
+			local pad = disc(group, "PlayPad", spot.pad + Vector3.new(0, 0.08, 0), 6, 0.16, white, Enum.Material.SmoothPlastic, false)
+			disc(group, "PadRing", spot.pad + Vector3.new(0, 0.06, 0), 6.8, 0.12, theme.trail, Enum.Material.Neon, false)
+			trigger(pad, "level", "level:" .. levelId, 3.4, { World = room.id, LevelId = levelId })
+		end
+	end
+
+	-- El tablero de records del mundo, junto al arco, mirando adentro.
+	board(group, "Board", archAt - toward * (1.4 * U) + sideways * (2.2 * U) + Vector3.new(0, 4.4, 0), -toward, 7, 5)
+
+	-- Paisaje del mundo alrededor, lejos de pedestales, arco y paso.
+	local rng = Random.new(index * 7919)
+	local r = room.rect
+	for k = 1, 28 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local radius = rng:NextNumber(3.6, 5.2) * U
+		local p = center + Vector3.new(math.cos(a) * radius, 0, math.sin(a) * radius)
+		local inside = p.X > Lobby.at(r[1] + 0.6, 0).X and p.X < Lobby.at(r[3] - 0.6, 0).X
+			and p.Z > Lobby.at(0, r[2] + 0.6).Z and p.Z < Lobby.at(0, r[4] - 0.6).Z
+		local free = inside and (p - archAt).Magnitude > 2.4 * U
+		for _, spot in ipairs(spots) do
+			if (p - spot.at).Magnitude < 1.4 * U or (p - spot.pad).Magnitude < 1.2 * U then
+				free = false
+			end
+		end
+		if free then
+			if room.id == "bosque" and k % 3 == 0 then
+				Scenery.tree(group, p, rng, theme, rgb(232, 76, 70))
+			else
+				Scenery.prop(group, p, rng, theme)
+			end
+		end
+	end
 	return group
 end
 
--- La mesa de dibujo del editor: un tablero grande con un nivel dibujado
--- en lineas de colores, y cubos apilados al lado.
-local function communityStation(model, station, index)
-	local at, inward = Lobby.stationFrame(station)
-	local sideways = Vector3.new(-inward.Z, 0, inward.X)
-	local group = Instance.new("Model")
-	group.Name = "Station_comunidad"
-	group.Parent = model
+-- Isla de una sala que no es mundo, con su letrero.
+local function plainRoom(model, room)
+	local c = room.colors
+	local group, center = island(model, "Room_" .. room.id, room.rect, c[1], c[2], c[3])
+	local _, toward = Lobby.roomFrame(room)
+	sign(anchor(group, "RoomSign", center + Vector3.new(0, 1, 0)), room.label, room.sub, Vector3.new(0, 15, 0))
+	return group, center, toward
+end
 
-	platform(group, "Platform", at, Lobby.PLATFORM_RADIUS * 2 + 4, station.color)
-
-	-- El tablero, inclinado, mirando a la plaza.
-	local boardAt = at - inward * 3 + Vector3.new(0, 4.6, 0)
-	local base = CFrame.lookAt(boardAt, boardAt + inward) * CFrame.Angles(math.rad(-14), 0, 0)
-	local board = Scenery.block(group, boardAt, Vector3.new(12, 7, 0.6), Lobby.theme.path)
-	board.CFrame = base
-	board.CanCollide = true
-	local frame = Scenery.block(group, boardAt, Vector3.new(12.6, 7.6, 0.4), station.color)
-	frame.CFrame = base * CFrame.new(0, 0, 0.14)
-	for _, k in ipairs({ -1, 1 }) do
-		local leg = Scenery.block(group, boardAt, Vector3.new(0.7, 8.4, 0.7), Color3.fromRGB(122, 82, 52))
-		leg.CFrame = CFrame.new(boardAt + sideways * (k * 5.2) - Vector3.new(0, 4.2, 0) - inward * 1.2) * CFrame.Angles(math.rad(-10), 0, 0)
+-- Tienda: pedestales con muestras de linea (una L de cada diseno) y el
+-- mostrador; acercarse al mostrador abre la tienda.
+local SHOP_SAMPLES = { rgb(240, 82, 66), rgb(90, 200, 255), rgb(255, 200, 70), rgb(255, 74, 216), rgb(46, 204, 113) }
+local function shopRoom(model, room)
+	local group, center, toward = plainRoom(model, room)
+	local sideways = Vector3.new(-toward.Z, 0, toward.X)
+	for i, color in ipairs(SHOP_SAMPLES) do
+		local at = center - toward * (1.6 * U) + sideways * ((i - 3) * 1.5 * U)
+		local base = CFrame.lookAt(at, at + toward)
+		local stand = Scenery.block(group, at, Vector3.new(4.5, 3, 4.5), Lobby.theme.path)
+		stand.CFrame = base + Vector3.new(0, 1.5, 0)
+		stand.CanCollide = true
+		local a = (base * CFrame.new(-1.4, 0, 1)).Position + Vector3.new(0, 3.3, 0)
+		local b = (base * CFrame.new(0.4, 0, 1)).Position + Vector3.new(0, 3.3, 0)
+		local c = (base * CFrame.new(0.4, 0, -1.2)).Position + Vector3.new(0, 3.3, 0)
+		for _, seg in ipairs({ { a, b }, { b, c } }) do
+			local dir = (seg[2] - seg[1]).Unit
+			local part = bar(group, "Sample", (seg[1] + seg[2]) / 2, dir, (seg[2] - seg[1]).Magnitude + 0.8, 0.8, 0.6, color, Enum.Material.Neon)
+			part.CastShadow = false
+		end
 	end
+	local counterAt = center + toward * (1 * U)
+	local counter = Scenery.block(group, counterAt + Vector3.new(0, 1.6, 0), Vector3.new(14, 3.2, 3), Lobby.theme.path)
+	counter.CFrame = CFrame.lookAt(counter.CFrame.Position, counter.CFrame.Position + toward)
+	counter.CanCollide = true
+	local spot = anchor(group, "ShopSpot", counterAt + toward * 4.5)
+	trigger(spot, "shop", "shop", 5)
+end
 
-	-- El plano: tres lineas de colores en zigzag sobre el tablero.
-	local rng = Random.new(index * 17)
+-- Pista de baile (baldosas que el cliente enciende al ritmo), cabina de DJ
+-- y piano. Delante de la cabina se abren las canciones.
+local function musicRoom(model, room)
+	local group, center, toward = plainRoom(model, room)
+	local sideways = Vector3.new(-toward.Z, 0, toward.X)
+	local r = room.rect
+	for gx = r[1] + 1, r[3] - 3 do
+		for gy = r[2] + 1, r[4] - 2 do
+			local tile = Scenery.block(group, Lobby.at(gx + 0.5, gy + 0.5, 0.06), Vector3.new(U - 0.3, 0.12, U - 0.3), Lobby.theme.path)
+			tile.Name = "DanceTile"
+			tile.CastShadow = false
+			tile:SetAttribute("I", gx)
+			tile:SetAttribute("J", gy)
+		end
+	end
+	local boothAt = center - toward * (2.6 * U)
+	djBooth(group, boothAt, toward)
+	piano(group, center + sideways * (3.6 * U) - toward * (0.4 * U), sideways * -1, 12)
+	local spot = anchor(group, "MusicSpot", boothAt + toward * 7)
+	trigger(spot, "music", "music", 6.5)
+end
+
+-- Desafio diario: un arco dorado. Por ahora avisa que llega pronto.
+local function dailyRoom(model, room)
+	local group, center, toward = plainRoom(model, room)
+	arch(group, center, toward, rgb(255, 200, 70), rgb(255, 244, 200), 5, 12)
+	local spot = anchor(group, "DailySpot", center)
+	trigger(spot, "daily", "daily", 4.6)
+end
+
+-- Taller: la mesa de dibujo del editor, con un nivel dibujado en lineas
+-- de colores, y cubos apilados.
+local function workshopRoom(model, room)
+	local group, center, toward = plainRoom(model, room)
+	local sideways = Vector3.new(-toward.Z, 0, toward.X)
+	local boardAt = center - toward * 3 + Vector3.new(0, 4.6, 0)
+	local base = CFrame.lookAt(boardAt, boardAt + toward) * CFrame.Angles(math.rad(-14), 0, 0)
+	local desk = Scenery.block(group, boardAt, Vector3.new(12, 7, 0.6), Lobby.theme.path)
+	desk.CFrame = base
+	desk.CanCollide = true
+	local frame = Scenery.block(group, boardAt, Vector3.new(12.6, 7.6, 0.4), room.colors[3])
+	frame.CFrame = base * CFrame.new(0, 0, 0.14)
+	local rng = Random.new(17)
 	local colors = { Config.themes.bosque.trail, Config.themes.cueva.trail, Config.themes.noche.corner }
 	for c, color in ipairs(colors) do
 		local x, y = -5 + rng:NextNumber(0, 1.5), -2.6 + (c - 1) * 1.6
@@ -563,103 +761,96 @@ local function communityStation(model, station, index)
 			end
 		end
 	end
-
-	-- Cubos apilados a un lado.
-	local stackAt = at + sideways * 9 - inward * 2
 	local height = 0
 	for _, s in ipairs({ 3, 2.2, 1.5 }) do
-		local cube = Scenery.block(group, stackAt + Vector3.new(0, height + s / 2, 0), Vector3.new(s, s, s), station.color, rng:NextNumber(0, 45))
+		local cube = Scenery.block(group, center + sideways * 9 + Vector3.new(0, height + s / 2, 0), Vector3.new(s, s, s), room.colors[3], rng:NextNumber(0, 45))
 		cube.CanCollide = true
 		height += s
 	end
-	sign(anchor(group, "StationSign", at + Vector3.new(0, 1, 0)), station.label, "crea y comparte niveles", Vector3.new(0, 13, 0))
+	local spot = anchor(group, "WorkshopSpot", center + toward * 2 + Vector3.new(0, 0, 0))
+	trigger(spot, "community", "community", 4.2)
+end
 
-	connect(group, at, inward, Lobby.PLATFORM_RADIUS + 2, 9, station.color, index * 131)
-	return group
+-- Salon de la fama: podio de tres alturas y el tablero de records de
+-- todos los niveles, de pie detras, mirando a la plaza.
+local function fameRoom(model, room)
+	local group, center, toward = plainRoom(model, room)
+	local sideways = Vector3.new(-toward.Z, 0, toward.X)
+	local podium = { { 0, 4, rgb(255, 200, 70) }, { -1, 2.8, rgb(217, 221, 232) }, { 1, 2, rgb(232, 168, 106) } }
+	for i, p in ipairs(podium) do
+		local at = center + sideways * (p[1] * 7) - toward * 2
+		local step = Scenery.block(group, at + Vector3.new(0, p[2] / 2, 0), Vector3.new(6.6, p[2], 6.6), p[3])
+		step.CFrame = CFrame.lookAt(step.CFrame.Position, step.CFrame.Position + toward)
+		step.CanCollide = true
+		anchor(group, "Podium" .. i, at + Vector3.new(0, p[2], 0))
+	end
+	local boardAt = center - toward * (2.6 * U) + Vector3.new(0, 7.2, 0)
+	local records = Scenery.block(model, boardAt, Vector3.new(13, 8, 0.6), SIGN_BG)
+	records.Name = "RecordsBoard"
+	records.CFrame = CFrame.lookAt(boardAt, boardAt + toward)
+	records.CanCollide = true
+	local frame = Scenery.block(model, boardAt, Vector3.new(13.6, 8.6, 0.4), SIGN_STROKE, 0, Enum.Material.Neon)
+	frame.Name = "RecordsFrame"
+	frame.CFrame = records.CFrame * CFrame.new(0, 0, 0.12)
+	frame.Transparency = 0.3
+	frame.CastShadow = false
+	Scenery.block(group, boardAt - Vector3.new(0, 5.6, 0), Vector3.new(1.2, 3.4, 1.2), SIGN_BG).CanCollide = true
+	anchor(model, "GemAnchor", boardAt + Vector3.new(0, 7, 0))
 end
 
 --[[
-	El bioma de un mundo: un pedazo grande de ese lugar, mas alla de su
-	portal y un poco mas bajo, con su suelo y mucho de su paisaje. Es lo
-	que asoma en las esquinas de la referencia.
+	La plaza: el tocadiscos gigante (aparicion) con su etiqueta roja, los
+	surcos y el eje; un anillo de baldosas de colores que laten; y el
+	cofre diario. El disco se pisa (un escalon de medio stud); lo que gira
+	son piezas finas encima, en el cliente.
 ]]
-local function biome(model, station, index)
-	local theme = Config.themes[station.id]
-	local dir = dirOf(station.angle)
-	local side = Vector3.new(-dir.Z, 0, dir.X)
-	local center = Lobby.ORIGIN + dir * Lobby.BIOME_DISTANCE - Vector3.new(0, 3, 0)
-	local group = Instance.new("Model")
-	group.Name = "Biome_" .. station.id
-	group.Parent = model
-
-	local rng = Random.new(index * 7919)
-	local lobes = {
-		{ center, 52 }, { center + side * 22 + dir * 8, 36 }, { center - side * 20 + dir * 12, 32 }, { center - dir * 14 + side * 6, 30 },
-	}
-	for i, lobe in ipairs(lobes) do
-		disc(group, "Ground" .. i, lobe[1] - Vector3.new(0, 4, 0), lobe[2], 8, theme.ground)
-		disc(group, "Cliff" .. i, lobe[1] - Vector3.new(0, 10, 0), lobe[2] * 0.8, 5, theme.edge, nil, false)
+Lobby.DISC_RADIUS = 26
+Lobby.BEAT_RADIUS = 4.75 * Lobby.U
+local function plaza(model)
+	local white = Color3.new(1, 1, 1)
+	local group, center = island(model, "Plaza", Lobby.room("plaza").rect, rgb(251, 248, 242), rgb(241, 236, 227), Lobby.theme.edge)
+	local vinyl = disc(group, "Vinyl", center + Vector3.new(0, 0.25, 0), Lobby.DISC_RADIUS * 2, 0.5, rgb(42, 40, 56))
+	vinyl.CanCollide = true
+	for _, k in ipairs({ 0.9, 0.76, 0.62, 0.48 }) do
+		local groove = disc(group, "Groove", center + Vector3.new(0, 0.51, 0), Lobby.DISC_RADIUS * 2 * k, 0.02, rgb(74, 70, 100), nil, false)
+		groove.CastShadow = false
+		local inner = disc(group, "Groove", center + Vector3.new(0, 0.52, 0), Lobby.DISC_RADIUS * 2 * k - 0.5, 0.02, rgb(42, 40, 56), nil, false)
+		inner.CastShadow = false
 	end
-
-	local function spot()
-		local lobe = lobes[rng:NextInteger(1, #lobes)]
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(0, lobe[2] / 2 - 4)
-		return lobe[1] + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+	local label = disc(group, "Label", center + Vector3.new(0, 0.54, 0), 16, 0.04, rgb(240, 82, 66), nil, false)
+	label.CastShadow = false
+	disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
+	-- Dos franjas de brillo sobre la etiqueta: son las que giran (cliente).
+	for k = 0, 1 do
+		local shine = Scenery.block(group, center + Vector3.new(0, 0.58, 0), Vector3.new(14, 0.02, 1.2), rgb(255, 150, 140))
+		shine.Name = "Spin"
+		shine.CastShadow = false
+		shine.CFrame = CFrame.new(center + Vector3.new(0, 0.58, 0)) * CFrame.Angles(0, k * math.pi / 2, 0)
 	end
-
-	for _ = 1, 18 do
-		Scenery.prop(group, spot(), rng, theme)
+	for i = 1, 20 do
+		local a = (i - 1) / 20 * math.pi * 2
+		local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * Lobby.BEAT_RADIUS + Vector3.new(0, 0.05, 0)
+		local tile = disc(group, "BeatTile", at, 3.2, 0.1, BEAT_COLORS[(i - 1) % 4 + 1], Enum.Material.Neon, false)
+		tile.CastShadow = false
+		tile:SetAttribute("Index", i)
 	end
-	if station.id == "bosque" then
-		for _ = 1, 4 do
-			Scenery.tree(group, spot(), rng, theme, Color3.fromRGB(232, 76, 70))
-		end
-		for _ = 1, 14 do
-			Scenery.flowers(group, spot(), rng, theme)
-		end
-		for _ = 1, 6 do
-			Scenery.bush(group, spot(), rng, theme)
-		end
-	elseif station.id == "desierto" then
-		for _ = 1, 3 do
-			local p = spot()
-			local s = rng:NextNumber(10, 16)
-			prism(group, Scenery.tint(theme.ground, -0.1), CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0), s, s * 0.8, s)
-		end
-	end
-	return group
+	-- Cofre diario (por ahora decorado).
+	local chestAt = Lobby.at(24.3, 15.6)
+	Scenery.block(group, chestAt + Vector3.new(0, 1.2, 0), Vector3.new(4.2, 2.4, 3), rgb(255, 233, 168)).CanCollide = true
+	Scenery.block(group, chestAt + Vector3.new(0, 2.9, 0), Vector3.new(4.4, 1.1, 3.2), rgb(255, 200, 70))
+	Scenery.block(group, chestAt + Vector3.new(0, 1.9, -1.55), Vector3.new(0.9, 1.1, 0.2), rgb(227, 154, 18))
+	local spot = anchor(group, "ChestSpot", chestAt + Vector3.new(0, 0, 3.5))
+	trigger(spot, "chest", "chest", 3.6)
+	return center
 end
 
 -- Una montana lejana: un prisma triangular palido, que la niebla desdibuja.
 local function mountain(model, angle, height, width, rng)
-	local dir = dirOf(angle)
+	local a = math.rad(angle)
+	local dir = Vector3.new(math.cos(a), 0, math.sin(a))
 	local center = Lobby.ORIGIN + dir * Lobby.MOUNTAIN_DISTANCE - Vector3.new(0, 20, 0)
-	local color = Color3.fromRGB(196, 200, 232):Lerp(Lobby.theme.fog, rng:NextNumber(0.1, 0.35))
+	local color = rgb(196, 200, 232):Lerp(Lobby.theme.fog, rng:NextNumber(0.1, 0.35))
 	prism(model, color, CFrame.lookAt(center, center + dir), width * 1.4, height, width)
-end
-
--- El tablero de records del centro: de pie sobre un pedestal, con marco
--- que brilla, legible por las dos caras. El cliente escribe encima.
-local function centerBoard(model)
-	local top = Lobby.ORIGIN
-	disc(model, "Step", top + Vector3.new(0, 0.25, 0), 20, 0.5, Lobby.theme.pathAlt)
-	disc(model, "Pedestal", top + Vector3.new(0, 1.1, 0), 15, 1.6, Lobby.theme.edge)
-	disc(model, "PedestalTop", top + Vector3.new(0, 2, 0), 14.4, 0.2, Lobby.theme.path, nil, false)
-
-	local boardAt = top + Vector3.new(0, 7.2, 0)
-	local board = Scenery.block(model, boardAt, Vector3.new(13, 8, 0.6), SIGN_BG)
-	board.Name = "RecordsBoard"
-	board.CFrame = CFrame.lookAt(boardAt, boardAt + Vector3.new(0, 0, 1))
-	board.CanCollide = true
-	local frame = Scenery.block(model, boardAt, Vector3.new(13.6, 8.6, 0.4), SIGN_STROKE, 0, Enum.Material.Neon)
-	frame.Name = "RecordsFrame"
-	frame.CFrame = board.CFrame
-	frame.Transparency = 0.3
-	frame.CastShadow = false
-	local post = Scenery.block(model, top + Vector3.new(0, 2.6, 0), Vector3.new(1.2, 1.4, 1.2), SIGN_BG)
-	post.CanCollide = true
-	anchor(model, "GemAnchor", boardAt + Vector3.new(0, 7, 0))
 end
 
 ----------------------------------------------------------------------
@@ -670,72 +861,75 @@ function Lobby.build(parent)
 	local model = Instance.new("Model")
 	model.Name = "Lobby"
 
-	local top = Lobby.ORIGIN
-	local theme = Lobby.theme
-
-	-- La plaza: tapa blanca sobre un cuerpo menta, con una raiz debajo
-	-- para que flote.
-	platform(model, "Plaza", top, Lobby.PLAZA_RADIUS * 2, theme.edge, 7)
-	disc(model, "PlazaRoot", top - Vector3.new(0, 11.5, 0), Lobby.PLAZA_RADIUS * 1.3, 8, Scenery.tint(theme.edge, -0.08), nil, false)
-	disc(model, "PlazaRing", top + Vector3.new(0, 0.06, 0), Lobby.PLAZA_RADIUS * 2 - 4, 0.12, theme.pathAlt, nil, false)
-
-	centerBoard(model)
-
-	for i, station in ipairs(Lobby.STATIONS) do
-		if station.kind == "world" then
-			worldStation(model, station, i)
-			biome(model, station, i)
-		elseif station.kind == "music" then
-			musicStation(model, station, i)
-		elseif station.kind == "community" then
-			communityStation(model, station, i)
+	plaza(model)
+	for i, room in ipairs(Lobby.ROOMS) do
+		if room.kind == "world" then
+			worldRoom(model, room, i)
+		elseif room.kind == "shop" then
+			shopRoom(model, room)
+		elseif room.kind == "music" then
+			musicRoom(model, room)
+		elseif room.kind == "daily" then
+			dailyRoom(model, room)
+		elseif room.kind == "community" then
+			workshopRoom(model, room)
+		elseif room.kind == "fame" then
+			fameRoom(model, room)
 		end
+	end
+
+	local walks = Instance.new("Model")
+	walks.Name = "Walks"
+	walks.Parent = model
+	for _, rect in ipairs(Lobby.WALKS) do
+		straightWalk(walks, rect)
+	end
+	for i, world in ipairs(Lobby.WORLDS) do
+		local d = Lobby.DIAGONALS[world.id]
+		local a, b = Lobby.at(d[1][1], d[1][2]), Lobby.at(d[2][1], d[2][2])
+		local dir = (b - a).Unit
+		-- Se mete una celda y media en cada isla: llega hasta el arco.
+		walkway(walks, a - dir * (1.5 * U), b + dir * (1.5 * U), Lobby.WALK_WIDTH * U)
+		zigzag(walks, a - dir * (1.2 * U), b + dir * (1.2 * U), Config.themes[world.id].trail, i * 131)
 	end
 
 	local rng = Random.new(2024)
-	-- Montanas al norte y al sur, entre los biomas.
-	mountain(model, 90, 110, 150, rng)
-	mountain(model, 270, 95, 130, rng)
-	mountain(model, 105, 80, 100, rng)
-	mountain(model, 255, 70, 90, rng)
+	for _, m in ipairs({ { 90, 110, 150 }, { 270, 95, 130 }, { 0, 80, 120 }, { 180, 90, 140 }, { 45, 70, 90 }, { 225, 75, 100 } }) do
+		mountain(model, m[1], m[2], m[3], rng)
+	end
 
 	--[[
-		Formas que flotan entre las plataformas: cubos apoyados en un
-		vertice, cunas y esferas de colores pastel. El cliente las hace
-		girar y flotar; aqui se guarda su sitio como atributo.
+		Formas que flotan alrededor del archipielago: cubos apoyados en un
+		vertice, cunas y esferas de colores pastel, nunca encima de una
+		isla ni de una pasarela. El cliente las hace girar y flotar.
 	]]
-	local occupied = { { top, Lobby.PLAZA_RADIUS } }
-	for _, station in ipairs(Lobby.STATIONS) do
-		table.insert(occupied, { (Lobby.stationFrame(station)), Lobby.PLATFORM_RADIUS + 3 })
+	local function overIsland(p)
+		local gx, gy = (p.X - Lobby.ORIGIN.X) / U + 20, (p.Z - Lobby.ORIGIN.Z) / U + 20
+		for _, room in ipairs(Lobby.ROOMS) do
+			local r = room.rect
+			if gx > r[1] - 2 and gx < r[3] + 2 and gy > r[2] - 2 and gy < r[4] + 2 then
+				return true
+			end
+		end
+		for _, r in ipairs(Lobby.WALKS) do
+			if gx > r[1] - 1.5 and gx < r[3] + 1.5 and gy > r[2] - 1.5 and gy < r[4] + 1.5 then
+				return true
+			end
+		end
+		return math.abs(math.abs(gx - 20) - math.abs(gy - 20)) < 3 and math.abs(gx - 20) < 11
 	end
 	local placed = 0
-	for _ = 1, 200 do
-		if placed >= 22 then
+	for _ = 1, 400 do
+		if placed >= 30 then
 			break
 		end
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(30, 110)
-		local p = top + Vector3.new(math.cos(a) * r, rng:NextNumber(3, 16), math.sin(a) * r)
-		local free = true
-		for _, o in ipairs(occupied) do
-			local d = (Vector3.new(p.X, 0, p.Z) - Vector3.new(o[1].X, 0, o[1].Z)).Magnitude
-			if d < o[2] + 4 then
-				free = false
-				break
-			end
-		end
-		-- Tampoco encima de las pasarelas: un abanico de 7 grados sobre
-		-- cada estacion.
-		for _, station in ipairs(Lobby.STATIONS) do
-			local d = math.abs((a - math.rad(station.angle) + math.pi) % (2 * math.pi) - math.pi)
-			if d < math.rad(7) and r < Lobby.WORLD_DISTANCE then
-				free = false
-			end
-		end
-		if free then
+		local r = rng:NextNumber(8, 27) * U
+		local p = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, rng:NextNumber(4, 22), math.sin(a) * r)
+		if not overIsland(p) then
 			placed += 1
 			local color = FLOATER_COLORS[rng:NextInteger(1, #FLOATER_COLORS)]
-			local s = rng:NextNumber(2.4, 5)
+			local s = rng:NextNumber(3, 6.5)
 			local kind = rng:NextInteger(1, 3)
 			local part
 			if kind == 1 then
@@ -755,8 +949,7 @@ function Lobby.build(parent)
 		end
 	end
 
-	-- Donde aparece quien entra por primera vez: al sur de la plaza,
-	-- mirando al tablero.
+	-- Donde aparece quien entra: en la plaza, al sur del disco.
 	local spawn = Instance.new("SpawnLocation")
 	spawn.Name = "Spawn"
 	spawn.Anchored = true
@@ -776,38 +969,152 @@ end
 -- Vida (cliente)
 ----------------------------------------------------------------------
 
+-- El ritmo al que late la plaza (la musica del lobby va a este tempo).
+Lobby.BEAT_BPM = 120
+
+--[[
+	La linea viva: da la vuelta a la plaza por el borde, en zigzag, y se
+	dibuja sola como en el juego: crece tramo a tramo con su cabeza
+	delante, recoge los diamantes que hay en el camino, pasa por dos cajas
+	checkpoint, y al cerrar la vuelta se apaga y vuelve a empezar.
+]]
+function Lobby.livePath()
+	local points = {}
+	local lo, hi = 14.5, 25.5
+	local corners = { { lo, lo }, { hi, lo }, { hi, hi }, { lo, hi } }
+	for c = 1, 4 do
+		local a, b = corners[c], corners[c % 4 + 1]
+		local steps = 5
+		for s = 0, steps - 1 do
+			local k0, k1 = s / steps, (s + 1) / steps
+			local x0, y0 = a[1] + (b[1] - a[1]) * k0, a[2] + (b[2] - a[2]) * k0
+			local x1, y1 = a[1] + (b[1] - a[1]) * k1, a[2] + (b[2] - a[2]) * k1
+			-- Hacia adentro de la plaza, en los tramos impares.
+			local inward = (s % 2 == 1) and 0.45 or 0
+			local nx, ny = 20 - (x0 + x1) / 2, 20 - (y0 + y1) / 2
+			local len = math.sqrt(nx * nx + ny * ny)
+			nx, ny = nx / len * inward, ny / len * inward
+			table.insert(points, Lobby.at(x0 + nx, y0 + ny, 0.2))
+			table.insert(points, Lobby.at(x1 + nx, y1 + ny, 0.2))
+		end
+	end
+	table.insert(points, points[1])
+	return points
+end
+
 function Lobby.buildLife(parent, lobbyModel)
 	local model = Instance.new("Model")
 	model.Name = "LobbyLife"
 	local items = {}
 	local rng = Random.new(77)
 	local top = Lobby.ORIGIN
+	local span = 22 * Lobby.U
+	local beat = 60 / Lobby.BEAT_BPM
 
-	-- Mariposas sobre la plaza y las pasarelas, de los colores del hub.
-	for i = 1, 12 do
+	-- Mariposas sobre las islas, de los colores del hub.
+	for i = 1, 16 do
 		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(6, Lobby.STATION_DISTANCE)
+		local r = rng:NextNumber(4, 18) * Lobby.U
 		Scenery.butterfly(model, items, top + Vector3.new(math.cos(a) * r, rng:NextNumber(2, 4), math.sin(a) * r), rng, FLOATER_COLORS[(i % #FLOATER_COLORS) + 1])
 	end
 
-	-- Nubes por debajo de las plataformas (todo flota) y unas pocas altas.
-	for _ = 1, 12 do
-		local z = top.Z + rng:NextNumber(-200, 200)
-		Scenery.cloud(model, items, rng, top.X - 230, top.X + 230, z, top.Y - rng:NextNumber(16, 40))
+	-- Nubes por debajo de las islas (todo flota) y unas pocas altas.
+	for _ = 1, 16 do
+		local z = top.Z + rng:NextNumber(-span, span)
+		Scenery.cloud(model, items, rng, top.X - span - 60, top.X + span + 60, z, top.Y - rng:NextNumber(18, 44))
 	end
-	for _ = 1, 5 do
-		local z = top.Z + rng:NextNumber(-180, 180)
-		Scenery.cloud(model, items, rng, top.X - 230, top.X + 230, z, top.Y + rng:NextNumber(45, 70))
+	for _ = 1, 6 do
+		local z = top.Z + rng:NextNumber(-span, span)
+		Scenery.cloud(model, items, rng, top.X - span - 60, top.X + span + 60, z, top.Y + rng:NextNumber(50, 80))
 	end
 
 	local function spinningGem(at, size, color, speed)
-		local gem = Scenery.block(model, at.Position, Vector3.new(size, size, size), color, 0, Enum.Material.Neon)
+		local gem = Scenery.block(model, at, Vector3.new(size, size, size), color, 0, Enum.Material.Neon)
 		gem.CastShadow = false
 		local phase = rng:NextNumber(0, math.pi * 2)
 		table.insert(items, {
 			update = function(now)
-				gem.CFrame = CFrame.new(at.Position + Vector3.new(0, math.sin(now * 1.4 + phase) * 0.35, 0))
-					* CFrame.Angles(0, now * speed + phase, 0) * PathBuilder.DIAMOND_TILT
+				if gem.Transparency < 1 then
+					gem.CFrame = CFrame.new(at + Vector3.new(0, math.sin(now * 1.4 + phase) * 0.35, 0))
+						* CFrame.Angles(0, now * speed + phase, 0) * PathBuilder.DIAMOND_TILT
+				end
+			end,
+		})
+		return gem
+	end
+
+	-- La linea viva.
+	do
+		local path = Lobby.livePath()
+		local width, height = 1.5, 0.4
+		local color = rgb(240, 82, 66)
+		local segments = {}
+		local total = 0
+		for i = 1, #path - 1 do
+			local a, b = path[i], path[i + 1]
+			local length = (b - a).Magnitude
+			local part = Scenery.block(model, a, Vector3.new(width, height, width), color)
+			part.CastShadow = false
+			part.Transparency = 1
+			segments[i] = { part = part, a = a, b = b, length = length, from = total }
+			total += length
+		end
+		local head = Scenery.block(model, path[1], Vector3.new(width + 0.3, height + 0.2, width + 0.3), Scenery.tint(color, 0.12))
+		head.CastShadow = false
+		-- Diamantes cada pocos tramos y dos cajas checkpoint.
+		local gems = {}
+		for i = 3, #segments, 6 do
+			local s = segments[i]
+			local at = (s.a + s.b) / 2 + Vector3.new(0, 2.4, 0)
+			table.insert(gems, { gem = spinningGem(at, 1.3, rgb(255, 200, 70), 2), at = s.from + s.length / 2 })
+		end
+		local half = segments[math.floor(#segments / 2)]
+		local boxes = {
+			{ x = segments[8].a.X, z = segments[8].a.Z, y = top.Y + 1.6, kind = "heart" },
+			{ x = half.a.X, z = half.a.Z, y = top.Y + 1.6, kind = "heart" },
+		}
+		PathBuilder.buildCheckpoints(model, boxes, 0)
+
+		local speed = 16
+		local hold = 2.5
+		local loop = total / speed + hold
+		local lastLap = -1
+		table.insert(items, {
+			update = function(now)
+				local lap = math.floor(now / loop)
+				local d = (now - lap * loop) * speed
+				if lap ~= lastLap then
+					lastLap = lap
+					for _, g in ipairs(gems) do
+						g.gem.Transparency = 0
+					end
+				end
+				local fading = d > total
+				for _, s in ipairs(segments) do
+					local along = math.clamp(d - s.from, 0, s.length)
+					if along <= 0 then
+						s.part.Transparency = 1
+					else
+						local dir = (s.b - s.a).Unit
+						local p = s.a + dir * along
+						s.part.Size = Vector3.new(width, height, along + width)
+						s.part.CFrame = CFrame.lookAt((s.a + p) / 2, p + dir * 0.01)
+						s.part.Transparency = fading and math.clamp((d - total) / (hold * speed), 0, 1) or 0
+					end
+				end
+				local hd = math.clamp(d, 0, total)
+				for _, s in ipairs(segments) do
+					if hd >= s.from and hd <= s.from + s.length then
+						head.CFrame = CFrame.new(s.a + (s.b - s.a).Unit * (hd - s.from))
+						break
+					end
+				end
+				head.Transparency = fading and 1 or 0
+				for _, g in ipairs(gems) do
+					if g.gem.Transparency == 0 and d >= g.at then
+						g.gem.Transparency = 1
+					end
+				end
 			end,
 		})
 	end
@@ -815,7 +1122,7 @@ function Lobby.buildLife(parent, lobbyModel)
 	if lobbyModel then
 		for _, obj in ipairs(lobbyModel:GetDescendants()) do
 			if obj.Name == "GemAnchor" then
-				spinningGem(obj, 3.6, Lobby.theme.corner, 0.9)
+				spinningGem(obj.CFrame.Position, 3.6, Lobby.theme.corner, 0.9)
 			elseif obj.Name == "Gate" then
 				local phase = rng:NextNumber(0, math.pi * 2)
 				table.insert(items, {
@@ -826,7 +1133,7 @@ function Lobby.buildLife(parent, lobbyModel)
 			elseif obj.Name == "PortalGem" then
 				local worldId = obj.Parent and obj.Parent:GetAttribute("World")
 				local worldTheme = worldId and Config.themes[worldId] or Lobby.theme
-				spinningGem(obj, 2.4, worldTheme.corner, 1.3)
+				spinningGem(obj.CFrame.Position, 2.4, worldTheme.corner, 1.3)
 			elseif obj.Name == "Floater" then
 				local base = obj:GetAttribute("Base")
 				local spin = obj:GetAttribute("Spin") or 0.3
@@ -838,12 +1145,45 @@ function Lobby.buildLife(parent, lobbyModel)
 						end,
 					})
 				end
-			elseif obj.Name == "RecordsBoard" or obj.Name == "RecordsFrame" then
-				-- El tablero central gira despacio, para leerse desde todos lados.
-				local pos = obj.Position
+			elseif obj.Name == "Spin" then
+				-- El brillo del disco gira, como un vinilo sonando.
+				local base = obj.CFrame
 				table.insert(items, {
 					update = function(now)
-						obj.CFrame = CFrame.new(pos) * CFrame.Angles(0, now * 0.25, 0)
+						obj.CFrame = base * CFrame.Angles(0, now * 1.2, 0)
+					end,
+				})
+			elseif obj.Name == "BeatTile" then
+				-- Laten al pulso: cada golpe se encienden y se apagan, en ola.
+				local index = obj:GetAttribute("Index") or 0
+				local size = obj.Size
+				table.insert(items, {
+					update = function(now)
+						local k = 1 - ((now / beat + index / 20) % 1)
+						obj.Transparency = 0.55 - k * 0.55
+						obj.Size = Vector3.new(size.X, size.Y * (1 + k * 0.4), size.Z * (1 + k * 0.4))
+					end,
+				})
+			elseif obj.Name == "DanceTile" then
+				-- La pista: cada baldosa cambia de color en cada golpe, en un
+				-- patron que sale de su sitio (no del azar).
+				local i, j = obj:GetAttribute("I") or 0, obj:GetAttribute("J") or 0
+				local base = obj.Color
+				local lastBeat = -1
+				table.insert(items, {
+					update = function(now)
+						local b = math.floor(now / beat)
+						if b ~= lastBeat then
+							lastBeat = b
+							local pick = (i * 3 + j * 5 + b) % 6
+							if pick < #BEAT_COLORS and (i + j + b) % 2 == 0 then
+								obj.Color = BEAT_COLORS[pick + 1]
+								obj.Material = Enum.Material.Neon
+							else
+								obj.Color = base
+								obj.Material = Enum.Material.SmoothPlastic
+							end
+						end
 					end,
 				})
 			end

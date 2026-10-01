@@ -5,7 +5,7 @@
 	el avatar desaparece de la plaza para los demas. Por eso el avatar no se
 	carga solo (CharacterAutoLoads = false, en GameSetup): se carga cuando
 	el cliente dice que esta en el lobby, y se destruye cuando dice que va a
-	jugar. Al volver reaparece al pie del portal por el que se fue.
+	jugar. Al volver reaparece dentro de la sala del mundo del que vino.
 
 	El cliente solo informa donde esta; el servidor es quien mueve el avatar.
 ]]

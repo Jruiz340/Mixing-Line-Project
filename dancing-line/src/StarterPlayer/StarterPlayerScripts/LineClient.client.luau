@@ -2218,7 +2218,7 @@ lobbyUI.players = UI.text(lobbyUI.frame, {
 lobbyUI.players.TextStrokeTransparency = 0.7
 
 lobbyUI.nav = UI.panel(lobbyUI.frame, {
-	name = "Nav", size = UDim2.new(0, isEditor and 520 or 400, 0, 56),
+	name = "Nav", size = UDim2.new(0, isEditor and 644 or 524, 0, 56),
 	position = UDim2.new(1, -24, 1, -22), anchor = Vector2.new(1, 1),
 	padding = 6, paddingX = 8, radius = 18,
 })
@@ -2435,7 +2435,7 @@ function lobbyUI.refreshBoards()
 		lobbyUI.writeBoard(central, Enum.NormalId.Front, "RÉCORDS", levelOrder, 34)
 		lobbyUI.writeBoard(central, Enum.NormalId.Back, "RÉCORDS", levelOrder, 34)
 	end
-	-- El de cada portal: solo los niveles de su mundo.
+	-- El de cada sala de mundo: solo los niveles de su mundo.
 	for _, group in ipairs(lobbyUI.model:GetChildren()) do
 		local worldId = group:GetAttribute("World")
 		local board = worldId and group:FindFirstChild("Board")
@@ -2443,11 +2443,60 @@ function lobbyUI.refreshBoards()
 			local levels = {}
 			for _, id in ipairs(levelOrder) do
 				local lvl = Chart.getLevel(id)
-				if (lvl.theme or Config.defaultTheme) == worldId then
+				if (lvl.world or lvl.theme or Config.defaultTheme) == worldId then
 					table.insert(levels, id)
 				end
 			end
 			lobbyUI.writeBoard(board, Enum.NormalId.Front, "RÉCORDS", levels, 40)
+		end
+		if worldId then
+			lobbyUI.pedestalSigns(group)
+		end
+	end
+end
+
+--[[
+	El letrero de cada pedestal: el nombre del nivel y tu marca (completado,
+	porcentaje o nada), sobre la maqueta. Se rehace con cada cambio de
+	progreso; uno sin nivel dice "pronto".
+]]
+function lobbyUI.pedestalSigns(group)
+	for _, top in ipairs(group:GetChildren()) do
+		if top.Name == "PedestalTop" then
+			local levelId = top:GetAttribute("LevelId")
+			local billboard = top:FindFirstChild("PedestalSign")
+			if not billboard then
+				billboard = Instance.new("BillboardGui")
+				billboard.Name = "PedestalSign"
+				billboard.Size = UDim2.new(0, 170, 0, 62)
+				billboard.StudsOffset = Vector3.new(0, 6, 0)
+				billboard.MaxDistance = 90
+				billboard.Parent = top
+				local plate = Instance.new("Frame")
+				plate.Name = "Plate"
+				plate.BackgroundColor3 = Color3.fromRGB(34, 58, 72)
+				plate.BackgroundTransparency = 0.06
+				plate.Size = UDim2.new(1, 0, 1, 0)
+				plate.Parent = billboard
+				UI.corner(plate, 12)
+				local stroke = Instance.new("UIStroke")
+				stroke.Color = Color3.fromRGB(110, 232, 255)
+				stroke.Thickness = 2.5
+				stroke.Parent = plate
+				UI.text(plate, { text = "", size = 20, font = UI.font.display, color = Color3.fromRGB(255, 255, 255), height = 28, position = UDim2.new(0, 0, 0, 6) }).Name = "Title"
+				UI.text(plate, { text = "", size = 14, font = UI.font.bold, color = Color3.fromRGB(255, 200, 70), height = 20, position = UDim2.new(0, 0, 0, 34) }).Name = "Mark"
+			end
+			local plate = billboard.Plate
+			local ok, lvl = pcall(Chart.getLevel, levelId)
+			if levelId and ok then
+				local entry = progressOf(levelId)
+				plate.Title.Text = lvl.name
+				plate.Mark.Text = entry.done and string.format("completado · %d/10", entry.diamonds)
+					or (entry.best > 0 and string.format("%d%%", math.floor(entry.best * 100)) or "nuevo")
+			else
+				plate.Title.Text = "Pronto"
+				plate.Mark.Text = "nivel nuevo en camino"
+			end
 		end
 	end
 end
@@ -2517,12 +2566,18 @@ local function enterLobby(worldId)
 	end)
 end
 
--- Cruzar un portal: la seleccion de niveles de ese mundo.
-local function openWorld(worldId)
+-- Pisar el circulo de un pedestal (o cruzar a un mundo): la seleccion de
+-- niveles de ese mundo, parada en ese nivel si se dice cual.
+local function openWorld(worldId, levelId)
 	lobbyUI.stopPreview()
 	worldFilter = worldId
 	selectedIndex = 1
 	local list = shown()
+	for i, id in ipairs(list) do
+		if id == levelId then
+			selectedIndex = i
+		end
+	end
 	if #list == 0 then
 		lobbyUI.lobbyToast("Este mundo aún no tiene niveles")
 		return
@@ -2553,6 +2608,16 @@ local function openHome(tab)
 	end)
 end
 
+-- Jugar, siempre a mano: no hace falta caminar hasta una sala.
+UI.button(lobbyUI.nav, {
+	name = "Play", text = "Jugar", size = 16, order = 0, role = "primary",
+	width = UDim2.new(0, 118, 1, 0), radius = 12,
+	onClick = function()
+		if state == "lobby" then
+			openHome("niveles")
+		end
+	end,
+})
 for i, tab in ipairs({
 	{ id = "comunidad", text = "Comunidad" },
 	{ id = "records", text = "Récords" },
@@ -2596,7 +2661,11 @@ local function stepLobby()
 	-- Al volver del menu el avatar sigue parado en el mismo umbral: ese
 	-- disparador queda bloqueado hasta que se sale de el.
 	local inside = nil
-	for _, trigger in ipairs(Lobby.triggers()) do
+	if not lobbyUI.triggers or lobbyUI.triggersFor ~= lobbyUI.model then
+		lobbyUI.triggers = Lobby.triggers(lobbyUI.model)
+		lobbyUI.triggersFor = lobbyUI.model
+	end
+	for _, trigger in ipairs(lobbyUI.triggers) do
 		if (root.Position - trigger.center).Magnitude < trigger.reach then
 			inside = trigger
 			break
@@ -2618,20 +2687,17 @@ local function stepLobby()
 	elseif inside.kind == "music" then
 		lobbyUI.openMusic()
 		return
-	end
-
-	worldFilter = inside.id
-	if #shown() == 0 then
-		local label = inside.id
-		for _, world in ipairs(Lobby.WORLDS) do
-			if world.id == inside.id then
-				label = world.label
-			end
-		end
-		lobbyUI.lobbyToast(label .. ": este mundo aún no tiene niveles")
-		worldFilter = nil
-	else
-		openWorld(inside.id)
+	elseif inside.kind == "shop" then
+		lobbyUI.lobbyToast("La tienda de líneas abre pronto")
+		return
+	elseif inside.kind == "daily" then
+		lobbyUI.lobbyToast("El desafío diario llega pronto")
+		return
+	elseif inside.kind == "chest" then
+		lobbyUI.lobbyToast("El cofre diario llega pronto")
+		return
+	elseif inside.kind == "level" and inside.world then
+		openWorld(inside.world, inside.levelId)
 	end
 end
 

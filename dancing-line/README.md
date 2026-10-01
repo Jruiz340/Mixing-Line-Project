@@ -725,6 +725,9 @@ destaca; `Theme.apply` acepta `brightness`). Solo cambia la luz en el
 cliente de quien lo elige. Los niveles conservan los colores de su mundo.
 Con pruebas (`UI.spec`).
 
+**Hecho: la plaza grande** (01/10/2026, a probar en Studio). Ver "El
+lobby" más abajo.
+
 ## Estado actual
 
 Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,
@@ -1177,62 +1180,62 @@ las fichas.
 
 ## El lobby
 
-Al entrar no hay menú: hay un **hub** (`Lobby.luau`) con la distribución
-del lobby isométrico de referencia. Una **plaza** redonda en el centro con
-el **tablero de récords** de pie sobre un pedestal (gira despacio y se lee
-por las dos caras; el diamante flota encima). Alrededor, **estaciones** en
-plataformas separadas (tapa blanca, lados de color) unidas a la plaza por
-**pasarelas** blancas; por cada pasarela corre una **línea de color en
-zigzag** desde la estación hasta el centro: la línea del juego es lo que
-une el hub. Lejos, en las diagonales, asoman los **biomas** de cada mundo
-(un pedazo grande de ese lugar con su suelo y su paisaje), y detrás,
-montañas pálidas que la niebla desdibuja. Entre todo flotan **formas
-geométricas** de colores pastel (cubos apoyados en un vértice, cuñas,
-esferas) que giran y suben y bajan.
+Al entrar no hay menú: hay un **hub** (`Lobby.luau`), la plaza grande de la
+maqueta aprobada (Fase V). Es un **archipiélago** sobre una rejilla de
+`Lobby.U` = 6 studs (coordenadas de la maqueta: 0 a 40, centro en 20, 20;
+`Lobby.at(gx, gy)`), unas 240 studs de punta a punta. Cada isla tiene tapa
+de baldosas en dos tonos, cuerpo del color de su lado y una raíz debajo
+para que flote. Las pasarelas quedan un pelo por debajo de las islas
+donde se montan, así no parpadean.
 
-Las estaciones (`Lobby.STATIONS`, por ángulo):
+- **Plaza del tocadiscos** (centro): un disco de vinilo gigante (se pisa;
+  lo que gira es el brillo de la etiqueta), un anillo de 20 **baldosas que
+  laten** a `Lobby.BEAT_BPM`, el **cofre diario** (por ahora avisa
+  "pronto") y la **línea viva**: da la vuelta a la plaza en zigzag, se
+  dibuja sola, recoge diamantes, pasa por dos cajas checkpoint y vuelve a
+  empezar (`Lobby.livePath`). Aquí aparece quien entra.
+- **4 salas de mundo** (diagonales, unidas por pasarelas con la línea del
+  mundo en zigzag): arco de entrada del color de su línea con el umbral
+  que respira, letrero con cuántos niveles y el **tablero de récords** del
+  mundo. Dentro, hasta `Lobby.SLOTS` = 6 **pedestales** en arco, uno por
+  nivel (`Lobby.levelsOf`: los de Levels y los oficiales), con su maqueta
+  encima y un **círculo** delante: pisarlo abre la selección de ese mundo
+  parada en ese nivel. El cliente pone sobre cada pedestal el nombre y tu
+  marca. Alrededor, el paisaje del mundo.
+- **Tienda de líneas** (norte): pedestales con muestras de línea y el
+  mostrador (por ahora avisa "pronto"; llega con las líneas).
+- **Pista de baile y música** (este): baldosas que se encienden en cada
+  golpe, cabina de DJ y piano; delante de la cabina se escuchan las
+  canciones.
+- **Desafío diario** y **Taller** (sur): arco dorado ("pronto") y la mesa
+  de dibujo del editor (abre Comunidad).
+- **Salón de la fama** (oeste): podio de tres alturas y el tablero de
+  récords de todos los niveles.
 
-- **Un portal por mundo** en las diagonales (un mundo = un tema de
-  `Config.themes`): arco grande del color de la línea de ese mundo con
-  chaflanes, umbral del color de su cielo que respira, diamante de su color
-  flotando encima, letrero con cuántos niveles ("próximamente" si no hay;
-  entonces avisa en vez de abrirse) y tablón de récords de sus niveles.
-  Cruzar el umbral abre la selección de niveles filtrada a ese mundo.
-- **Música** (este): cabina de DJ (mesa, tornamesas, parlantes) y un
-  **piano** cruzando la plataforma, como el nivel del piano. Por ahora
-  decorativa; es donde irá la previsualización de canciones.
-- **Comunidad** (oeste): la mesa de dibujo del editor, con un nivel
-  dibujado en líneas de colores y cubos apilados. Acercarse al tablero
-  abre la pestaña Comunidad.
-
-Los letreros son placas oscuras con borde cian y texto blanco (como la
-referencia), y el cielo es menta arriba y durazno en el horizonte
-(`theme.skyDecay`, que `Theme.apply` pasa a la `Atmosphere`).
+Los disparadores salen de la propia geometría (partes con atributo
+`Trigger`: `level`, `shop`, `music`, `daily`, `community`, `chest`), así
+que el círculo y su nivel vienen del mismo sitio (`Lobby.triggers(model)`).
+En la barra de abajo hay un botón **Jugar** siempre visible: nadie tiene
+que caminar para jugar.
 
 Quién construye qué: el **servidor** arma la geometría una vez
-(`LobbyService`, `Lobby.build`) y sobre eso caminan todos; cada
-**cliente** arma encima lo que se mueve (`Lobby.buildLife`: mariposas,
-nubes debajo y encima, diamantes, brillo de umbrales, formas flotantes, el
-giro del tablero) y escribe los tableros (`refreshBoards`). Lo animado
-nunca viaja por la red.
+(`LobbyService`, `Lobby.build`, después de cargar los oficiales) y sobre
+eso caminan todos; cada **cliente** arma encima lo que se mueve
+(`Lobby.buildLife`) y escribe tableros y letreros. Lo animado nunca viaja
+por la red.
 
 El hub vive lejos del origen **en horizontal** (`Lobby.ORIGIN`), no en
-altura: la `Atmosphere` de Roblox se adelgaza al subir y a 800 studs el
-cielo salía azul en vez del color del tema. Los niveles se construyen en
-el origen hacia +X +Z, así que no se cruzan.
+altura: la `Atmosphere` de Roblox se adelgaza al subir. Los niveles se
+construyen en el origen hacia +X +Z, así que no se cruzan.
 
 El avatar: `CharacterAutoLoads` está apagado y `LobbyService` decide
 cuándo hay personaje según lo que el cliente informa por `SetPresence`:
-en `"lobby"` se carga (al pie del portal por el que se volvió, si lo
-hay); en `"playing"` se destruye, así en la plaza solo están los que están
-en la plaza. Caerse reaparece al sur de la plaza. La cámara es la normal de
-Roblox en el hub y vuelve a ser `Scriptable` en el menú y en los niveles.
-
-Los disparadores (`Lobby.triggers`) se revisan cada frame (`stepLobby`);
-al volver del menú el avatar sigue parado en el mismo umbral, así que ese
-disparador queda bloqueado hasta salir de él. Desde el menú, "‹ Lobby"
-devuelve a la plaza; Comunidad, Récords y Perfil también están en los
-botones de la plaza.
+en `"lobby"` se carga (dentro de la sala del mundo del que se vuelve, si
+lo hay; si no, en la plaza); en `"playing"` se destruye. Caerse reaparece
+en la plaza. La cámara es la normal de Roblox en el hub y vuelve a ser
+`Scriptable` en el menú y en los niveles. Con pruebas (`Lobby.spec`: las
+salas no se pisan, cada disparador y cada pedestal cae en su isla, la
+línea viva cierra la vuelta, aparición en su sitio, tope de partes).
 
 ## HUD, pausa y ajustes
 

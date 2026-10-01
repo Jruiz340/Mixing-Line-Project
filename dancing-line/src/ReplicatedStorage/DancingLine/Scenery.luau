@@ -90,7 +90,7 @@ local function tree(model, at, rng, theme, fruit)
 			local angle = rng:NextNumber(0, math.pi * 2)
 			local lift = rng:NextNumber(-0.2, 0.5)
 			local offset = Vector3.new(math.cos(angle) * radius * 0.92, lift * radius, math.sin(angle) * radius * 0.92)
-			block(model, crown.Position + offset, Vector3.new(1.1, 1.1, 1.1), fruit, rng:NextNumber(0, 90))
+			block(model, crown.CFrame.Position + offset, Vector3.new(1.1, 1.1, 1.1), fruit, rng:NextNumber(0, 90))
 		end
 	end
 end
