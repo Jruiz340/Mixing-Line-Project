@@ -396,11 +396,24 @@ function LevelData.sanitize(raw)
 				name = typeof(meta.author.name) == "string" and meta.author.name:sub(1, 40) or "",
 			} or nil,
 			updated = number(meta.updated, 0, 1e12, 0),
+			-- El guardado (updated) que su autor completo jugando; lo pone
+			-- el servidor (ver EditorStore), nunca un cliente.
+			verifiedAt = meta.verifiedAt ~= nil and number(meta.verifiedAt, 0, 1e12, nil) or nil,
 			channels = cleanChannels(meta.channels),
 		},
 		turns = turns,
 		objects = objects,
 	}
+end
+
+--[[
+	Verificado: su autor lo completo DESPUES del ultimo guardado. Cualquier
+	cambio guardado lo deja sin verificar hasta volver a completarlo; solo
+	un nivel verificado se puede hacer oficial (E5).
+]]
+function LevelData.isVerified(data)
+	local meta = typeof(data) == "table" and data.meta
+	return typeof(meta) == "table" and meta.verifiedAt ~= nil and meta.verifiedAt == meta.updated
 end
 
 ----------------------------------------------------------------------

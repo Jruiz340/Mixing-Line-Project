@@ -1791,7 +1791,10 @@ local function win(elapsed)
 	resultToken = token
 	task.delay(Config.winHoldSeconds, function()
 		if state ~= "won" or token ~= resultToken then return end
-		showResults(true, 1, diamonds, nil)
+		-- Completar desde el inicio un nivel que se prueba desde el editor lo
+		-- verifica en el servidor (ver EditorStore): ya puede ser oficial.
+		local verified = results.editorReturn ~= nil and not previewStart
+		showResults(true, 1, diamonds, verified and "verificado" or nil)
 	end)
 end
 

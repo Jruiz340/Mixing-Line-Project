@@ -158,4 +158,18 @@ return function(t)
 		t.eq(data.objects[1].a.Anim, "grow")
 		t.eq(data.objects[1].parts[1].m, "Plastic")
 	end)
+
+	t.test("verificar: solo vale para el guardado que se completo", function()
+		local data = LevelData.sanitize(raw({ meta = { name = "V", updated = 100, verifiedAt = 100 } }))
+		t.eq(data.meta.verifiedAt, 100)
+		t.ok(LevelData.isVerified(data))
+		-- Un guardado nuevo (otro updated) lo deja sin verificar.
+		data.meta.updated = 101
+		t.no(LevelData.isVerified(data))
+		-- Sin la marca, o con basura, no esta verificado.
+		t.no(LevelData.isVerified(LevelData.sanitize(raw({ meta = { name = "V", updated = 100 } }))))
+		t.eq(LevelData.sanitize(raw({ meta = { name = "V", verifiedAt = "100" } })).meta.verifiedAt, nil)
+		t.no(LevelData.isVerified(nil))
+		t.no(LevelData.isVerified({}))
+	end)
 end

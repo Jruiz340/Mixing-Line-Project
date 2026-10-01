@@ -14,8 +14,10 @@ local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Chart = require(Modules:WaitForChild("Chart"))
 local Config = require(Modules:WaitForChild("Config"))
 local World = require(Modules:WaitForChild("World"))
+local LevelData = require(Modules:WaitForChild("LevelData"))
 
 local CommunityLevels = require(script.Parent:WaitForChild("CommunityLevels"))
+local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
 local Remotes = Modules:WaitForChild("Remotes")
 local reportRun = Remotes:WaitForChild("ReportRun")
@@ -232,6 +234,16 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 	if not ok then
 		level = CommunityLevels.get(levelId)
 	end
+	-- Un nivel del editor que aun no es oficial: se juzga igual, pero solo
+	-- sirve para verificarlo (no da progreso ni fantasma).
+	local draft = false
+	if not level and EditorStore.isEditorId(levelId) then
+		local data = EditorStore.load(levelId)
+		if data then
+			level = LevelData.toLevel(data, levelId)
+			draft = true
+		end
+	end
 	if not level then
 		return
 	end
@@ -267,6 +279,14 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 	end
 
 	-- La misma fraccion que muestra el HUD: cuanto de la cancion se recorrio.
+	-- Verificar (E5): el autor completo su nivel del editor.
+	if finished and EditorStore.isEditorId(levelId) then
+		EditorStore.verify(levelId, player.UserId)
+	end
+	if draft then
+		return
+	end
+
 	local fraction = finished and 1 or math.clamp(elapsedTime / lastTurn, 0, 1)
 	local diamonds = World.collected(world, checked, checkUntil)
 

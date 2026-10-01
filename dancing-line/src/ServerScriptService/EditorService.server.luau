@@ -40,6 +40,8 @@ local Chart = require(Modules:WaitForChild("Chart"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
 
+local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
+
 local Remotes = Modules:WaitForChild("Remotes")
 local editorSave = Remotes:WaitForChild("EditorSave")
 local editorList = Remotes:WaitForChild("EditorList")
@@ -50,7 +52,9 @@ local getOfficialLevels = Remotes:WaitForChild("GetOfficialLevels")
 local editorHistory = Remotes:WaitForChild("EditorHistory")
 local editorRestore = Remotes:WaitForChild("EditorRestore")
 
-local levelStore = DataStoreService:GetDataStore("DancingLine_EditorLevels_v1")
+-- Los datos de los niveles (L_<id>) y su cache viven en EditorStore,
+-- compartidos con ProgressService; las copias van en el mismo DataStore.
+local levelStore = EditorStore.store
 local indexStore = DataStoreService:GetDataStore("DancingLine_EditorIndex_v1")
 local officialStore = DataStoreService:GetDataStore("DancingLine_Official_v1")
 
@@ -61,38 +65,12 @@ end
 -- Ultimo guardado de cada cuenta, para el tope de ritmo (EditorAccess).
 local lastSave = {}
 
--- Cache de niveles cargados en esta sesion (por id) y de indices por usuario.
-local levels = {}
+-- Cache de indices por usuario.
 local indexes = {}
 local official = nil -- { {id, world, order}, ... }
 
-local function loadLevel(id)
-	if levels[id] then
-		return levels[id]
-	end
-	local ok, data = pcall(function()
-		return levelStore:GetAsync("L_" .. id)
-	end)
-	if ok and typeof(data) == "table" then
-		local clean = LevelData.sanitize(data)
-		if clean then
-			levels[id] = clean
-			return clean
-		end
-	end
-	return nil
-end
-
-local function saveLevel(id, data)
-	levels[id] = data
-	local ok, err = pcall(function()
-		levelStore:SetAsync("L_" .. id, data)
-	end)
-	if not ok then
-		warn("No se pudo guardar el nivel " .. id .. ": " .. tostring(err))
-	end
-	return ok
-end
+local loadLevel = EditorStore.load
+local saveLevel = EditorStore.save
 
 ----------------------------------------------------------------------
 -- Copias de seguridad
@@ -272,6 +250,8 @@ editorSave.OnServerInvoke = function(player, id, raw)
 	end
 	data.meta.author = { userId = player.UserId, name = player.DisplayName }
 	data.meta.updated = os.time()
+	-- Guardar cambios quita la verificacion: hay que volver a completarlo.
+	data.meta.verifiedAt = nil
 
 	if typeof(id) ~= "string" or id == "" then
 		id = string.format("e%d_%s", player.UserId, HttpService:GenerateGUID(false):sub(1, 8):lower())
@@ -384,7 +364,7 @@ editorDelete.OnServerInvoke = function(player, id)
 		end
 	end
 	saveIndex(player.UserId)
-	levels[id] = nil
+	EditorStore.forget(id)
 	pcall(function()
 		levelStore:RemoveAsync("L_" .. id)
 	end)
@@ -408,6 +388,10 @@ editorOfficial.OnServerInvoke = function(player, id, on, world)
 	local data = loadLevel(id)
 	if not data then
 		return { ok = false, error = "no existe" }
+	end
+	-- Verificar (E5): solo se hace oficial lo que su autor ya completo.
+	if on and not LevelData.isVerified(data) then
+		return { ok = false, error = "Primero hay que completarlo jugando desde el inicio, después del último guardado." }
 	end
 	loadOfficial()
 	for i, entry in ipairs(official) do
@@ -463,7 +447,7 @@ end
 getOfficialLevels.OnServerInvoke = function()
 	local out = {}
 	for _, entry in ipairs(loadOfficial()) do
-		local data = levels[entry.id] or loadLevel(entry.id)
+		local data = loadLevel(entry.id)
 		if data then
 			table.insert(out, lightLevel(entry.id, data, entry))
 		end

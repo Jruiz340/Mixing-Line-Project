@@ -74,6 +74,8 @@ src/
     GameSetup.server.luau         Sin avatar, y el look visual (luz, niebla, bloom).
     LobbyService.server.luau      Arma la plaza y carga/quita el avatar segun donde estes.
     EditorService.server.luau     Niveles del editor: guardar/listar/cargar/borrar y marcar oficiales.
+    EditorStore.luau              Los datos de los niveles del editor (DataStore + cache), compartidos
+                                  con ProgressService; marca un nivel verificado.
     ProgressService.server.luau   Progreso, validacion de corridas y fantasmas.
     CommunityService.server.luau  Publicar y repartir niveles de la comunidad.
     CommunityLevels.luau          La frontera: revisa y reconstruye lo que
@@ -632,6 +634,15 @@ ofrece **Desde la corona**: modo práctica (la línea arranca en ese
 segundo, el nombre dice "práctica", no se guarda marca ni se reporta);
 ahí el botón pasa a **Desde el inicio**. Con pruebas (`World.spec`,
 `Stage.spec`).
+
+**Verificar** (01/10/2026): `EditorStore` (servidor) guarda los datos de
+los niveles del editor y los comparte con ProgressService, que ahora
+también juzga corridas de niveles del editor que aún no son oficiales.
+Si su autor lo completa desde el inicio y el servidor acepta la corrida,
+`meta.verifiedAt = meta.updated`; cada guardado nuevo lo borra
+(`LevelData.isVerified`). "Hacer oficial" se niega si no está verificado
+(los que ya eran oficiales siguen siéndolo). Al ganar probando desde el
+editor la tarjeta dice "verificado". Con pruebas (`LevelData.spec`).
 
 #### E6 — Probar y publicar
 - Probar desde cualquier segundo (existe), a velocidad lenta, con la ruta
