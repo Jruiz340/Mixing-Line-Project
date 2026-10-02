@@ -111,6 +111,29 @@ Nada de esto se ha visto en Studio.
       mira que el panel de Camino avise en naranja, y que al darle a P salga
       el aviso en vez de caerte sin saber por qué.
 
+## 0d. El Revisor (02/10, quinta vuelta) — 233 pruebas
+
+- [ ] **Botón «Revisar»** (arriba a la izquierda, al lado de Guía). Ábrelo
+      en el Tutorial: debería decir "El nivel está limpio" y, arriba,
+      cuántas partes y objetos lleva de las que caben.
+- [ ] Pon una pieza **marcada «Sólido»** justo encima del camino y vuelve a
+      revisar: tiene que salir en rojo "el nivel es imposible" con el
+      segundo. Pincha el problema: el cursor debe irse a ese segundo y la
+      cámara al sitio.
+- [ ] Con ese error puesto, dale a **Probar**: no debe salir del editor, debe
+      abrir el Revisor. **Probar aquí (P) sí debe funcionar.**
+- [ ] Quita la pieza, revisa otra vez: el error desaparece.
+- [ ] **Mapa libre sin suelo**: enciéndelo y revisa. Error en rojo que te
+      lleva al INICIO.
+- [ ] **Giros apretados**: marca dos giros muy seguidos y revisa: aviso
+      naranja (no rojo) con el segundo.
+- [ ] **El tope de partes** (esto es lo que arreglé): llena un nivel de
+      piezas hasta pasar de 6000 (con el pintar arrastrando y algún diseño
+      grande del catálogo se llega rápido; Revisar te dice cuántas llevas).
+      Al darle a **Guardar** debe decir que NO se ha guardado y cuánto
+      sobra, y **el nivel debe seguir entero en pantalla**. Antes se
+      guardaba y perdías las partes de más sin enterarte.
+
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.

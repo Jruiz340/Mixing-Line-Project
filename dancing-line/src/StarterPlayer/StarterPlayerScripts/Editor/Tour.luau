@@ -113,6 +113,8 @@ Tour.STEPS = {
 		text = "WASD mueve, I / O sube y baja, Shift acelera, Q / E gira. La rueda acerca hacia donde apunta el ratón. Clic derecho orbita, botón central desplaza. F encuadra lo elegido (o doble clic en una pieza), G muestra todo el nivel. Con el dedo: uno orbita, dos desplazan, pellizcar acerca." },
 	{ title = "Atajos que ahorran tiempo",
 		text = "Ctrl+D duplica, Ctrl+A elige todo. Flechas mueven lo elegido (Shift ×4, Alt fino). P prueba, Shift+P prueba aquí. , y . saltan de giro en giro (con Shift, de beat en beat). Inicio y Fin van al principio y al último giro. Ctrl+Shift+1..4 guarda una posición de cámara y Ctrl+1..4 vuelve a ella." },
+	{ target = "ReviewButton", title = "Revisar",
+		text = "Antes de publicar, esto te dice todo lo que está mal: cuántas partes llevas de las 6000 que caben, giros imposibles de tocar, mapa libre sin suelo, una pieza sólida encima del camino… Cada problema es un botón que te lleva al sitio. Y no se lo inventa: hace correr tu camino por el MISMO juez que juzga la partida, así que si dice que pasa, pasa." },
 	{ target = "HelpButton", title = "Ayuda",
 		text = "La chuleta con todos los atajos. Y si pasas el ratón por encima de un botón, te dice qué hace." },
 	{ target = "GuideButton", title = "¡Listo!",

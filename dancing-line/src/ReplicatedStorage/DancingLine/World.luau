@@ -627,15 +627,22 @@ function World.check(world, turns, elapsed)
 			local t = tA + (tB - tA) * (s / steps)
 			-- En el aire no hay suelo que pisar ni obstaculo que esquivar:
 			-- de eso va un salto. Ver World.jumpAt.
+			--[[
+				Ademas del veredicto se devuelve DONDE y CUANDO se acabo. A
+				juzgar una corrida no le hace falta, y nadie lo usaba; al
+				Revisor (ver Review) le hace toda la falta, porque sin eso
+				solo puede decir "tu nivel no se puede pasar" y dejarte
+				buscando a ciegas.
+			]]
 			if not World.jumpAt(world.jumps, t) then
 				if not World.contains(world.rects, p.X, p.Z) then
-					return false, "se salio del terreno"
+					return false, "se salio del terreno", t, p
 				end
 				if World.blocked(world.obstacles, p.X, p.Z, radius) then
-					return false, "choco"
+					return false, "choco", t, p
 				end
 				if world.solids and Stage.blockedAt(world.solids, p.X, p.Z, radius, t) then
-					return false, "choco"
+					return false, "choco", t, p
 				end
 			end
 		end

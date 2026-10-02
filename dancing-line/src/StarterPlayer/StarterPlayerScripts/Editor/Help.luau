@@ -53,6 +53,8 @@ return {
 	{
 		title = "Bueno saber",
 		lines = {
+			"Revisar (arriba a la izquierda) lista todo lo que está mal antes de publicar, y cada problema te lleva al sitio.",
+			"Un nivel admite 6000 partes y 4000 objetos. Si te pasas, NO se guarda y Revisar te dice cuánto sobra.",
 			"Todo se deshace: cada acción es un paso de Deshacer.",
 			"Sólido (mata) y Suelo (se pisa) están en Transformar: el resto es decoración.",
 			"Un grupo (número) une piezas; un Trigger anima a todo su grupo a la vez.",

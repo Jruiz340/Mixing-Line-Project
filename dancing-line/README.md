@@ -536,6 +536,65 @@ adelante y arrancas con "Probar aquí".
 lo que mide la pieza, que gira con ella y que el palo solo sale en el aire)
 y los 99 archivos compilando.
 
+### El Revisor, y un bug de perder trabajo (02/10/2026)
+
+**El bug primero, porque es el importante.** Un nivel admite 6000 partes
+(`LevelData.MAX_PARTS`). Si te pasabas, `cleanPart` devolvía `nil` y quien
+lo llama simplemente saltaba esa parte: **las partes de más se tiraban en
+silencio al guardar**. Guardabas, parecía que todo iba bien, y el nivel
+volvía con trozos menos. Y no había contador de partes en ningún sitio, así
+que no había forma de ver que te estabas acercando. Pasarse de **objetos**
+sí daba un error claro ("demasiados objetos"): el límite peligroso era justo
+el que fallaba callado. Con los diseños del catálogo (hasta 200 partes cada
+uno) y el pintar arrastrando, llegar ahí ahora es fácil.
+
+Arreglado donde importa: `Actions.save` **no guarda** si se pasaría, dice
+cuánto sobra y no toca nada, así que el nivel sigue entero en pantalla para
+que borres lo que quieras. Un tope que te hace perder trabajo no es un tope,
+es una trampa.
+
+**El Revisor** (`Review.luau`, botón *Revisar* arriba a la izquierda). Un
+sitio donde enterarse de todo lo que está mal antes de publicar, en vez de
+descubrirlo probando veinte veces:
+
+- cuántas partes y objetos llevas de los que caben, con aviso al 85%;
+- sin giros (el nivel es una recta), sin canción, nivel de menos de 20 s;
+- giros a menos de 0,25 s del anterior (un redoble imposible de tocar);
+- mapa libre sin suelo en el arranque;
+- **que la ruta del propio nivel se pueda recorrer**;
+- cuántos de los 10 diamantes caen fuera de la ruta;
+- impulsos más allá del final del nivel.
+
+Cada problema es un botón: lleva el cursor al segundo y la cámara al sitio,
+que es la mitad del trabajo de arreglarlo. *Probar* (el que guarda y puede
+dejar el nivel verificado) no sale si hay errores; *Probar aquí* sigue
+libre, que es el camino rápido cuando algo está roto.
+
+**La decisión de diseño que lo sostiene:** el Revisor **no tiene reglas
+propias** sobre si un nivel se puede jugar. Hace correr la ruta por el MISMO
+juez que juzga la partida (`World.check`) y cuenta lo que pasa. Así no puede
+contradecir al servidor, que es la regla de oro del proyecto: si el Revisor
+dice que pasa, pasa. Lo que sí tiene son reglas sobre lo que es *buena idea*
+(presupuesto, redobles, duración), y ésas son avisos, no errores. Para poder
+decir dónde, `World.check` devuelve ahora también **cuándo y dónde** se
+acabó la corrida; a juzgar no le hacía falta y nadie lo usaba, pero sin eso
+el Revisor solo podría decir "tu nivel es imposible" y dejarte buscando.
+
+Dos cosas que salieron al escribir las pruebas:
+
+- El Revisor **mutaba los datos del editor**. Para que el juez no use el
+  escenario que tenga en caché hay que darle una marca de tiempo nueva, y
+  `toLevel` deja `scene` apuntando a los mismos datos del editor: escribir
+  ahí le cambiaba al nivel su fecha de verdad. Ahora se copia el `meta` (los
+  objetos solo se leen) y la marca va en la copia. El id se queda fijo: con
+  un id distinto cada vez, la caché se llenaría de escenarios muertos.
+- El aviso de giros apretados estaba **en dos sitios** (el de la pestaña
+  Ritmo y el del Revisor). Ahora la regla y el número viven en `Review` y
+  `Rhythm` los usa: tenerlos duplicados era pedir que un día dijeran cosas
+  distintas.
+
+233 pruebas (11 nuevas del Revisor) y 101 archivos compilando.
+
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 
 Decisión del proyecto: **todo el trabajo se centra en el modo editor**,

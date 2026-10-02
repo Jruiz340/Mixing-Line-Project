@@ -12,6 +12,7 @@ local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
 local Groups = require(Modules:WaitForChild("Groups"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local World = require(Modules:WaitForChild("World"))
+local Review = require(Modules:WaitForChild("Review"))
 local Config = require(Modules:WaitForChild("Config"))
 local UI = require(script.Parent.Parent:WaitForChild("UI"))
 local player = Players.LocalPlayer
@@ -295,6 +296,12 @@ local function buildUI()
 		ui.help.Visible = false
 		Tour.start(UI)
 	end }), "Guía paso a paso: te enseña todas las herramientas")
+	-- El Revisor (ver Review y el panel de abajo).
+	tip(UI.button(topLeft, { name = "ReviewButton", text = "Revisar", size = 12, order = 5, width = UDim2.new(0, 72, 1, 0), radius = 9, onClick = function()
+		ui.help.Visible = false
+		ui.review.Visible = true
+		S.runReview()
+	end }), "Todo lo que está mal o es sospechoso en el nivel, antes de publicarlo")
 	ui.help = UI.panel(gui, {
 		name = "Help", size = UDim2.new(0, 520, 0, 420), position = UDim2.new(0.5, 0, 0.5, 0),
 		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
@@ -324,6 +331,96 @@ local function buildUI()
 	end
 	UI.button(ui.help, { text = "Cerrar", size = 12, order = 3, height = 30, radius = 9, onClick = function()
 		ui.help.Visible = false
+	end })
+
+	--[[
+		EL REVISOR (ver Review). Un sitio donde enterarse de todo lo que
+		está mal antes de publicar, en vez de descubrirlo probando veinte
+		veces. Cada problema es un botón: lleva el cursor al segundo y la
+		cámara al sitio, que es la mitad del trabajo de arreglarlo.
+
+		Lo importante: el Revisor no inventa reglas sobre si un nivel se
+		puede jugar. Hace correr la ruta por el MISMO juez que juzga la
+		partida, así que no puede contradecir al servidor.
+	]]
+	ui.review = UI.panel(gui, {
+		name = "Review", size = UDim2.new(0, 560, 0, 430), position = UDim2.new(0.5, 0, 0.5, 0),
+		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
+	})
+	UI.list(ui.review, 8)
+	UI.text(ui.review, { text = "Revisar el nivel", size = 15, font = UI.font.bold, order = 1, height = 22 })
+	ui.reviewSummary = UI.text(ui.review, { size = 12, tone = "inkSoft", order = 2, height = 18 })
+	local reviewScroll = Instance.new("ScrollingFrame")
+	reviewScroll.BackgroundTransparency = 1
+	reviewScroll.BorderSizePixel = 0
+	reviewScroll.Size = UDim2.new(1, 0, 1, -94)
+	reviewScroll.CanvasSize = UDim2.new()
+	reviewScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	reviewScroll.ScrollBarThickness = 4
+	reviewScroll.LayoutOrder = 3
+	reviewScroll.Parent = ui.review
+	UI.list(reviewScroll, 6)
+
+	local REVIEW_TONE = {
+		error = Color3.fromRGB(255, 110, 120),
+		warn = Color3.fromRGB(255, 196, 92),
+		info = Color3.fromRGB(150, 196, 230),
+	}
+	local REVIEW_MARK = { error = "✖", warn = "⚠", info = "•" }
+
+	S.runReview = function()
+		for _, child in ipairs(reviewScroll:GetChildren()) do
+			if not child:IsA("UIListLayout") then
+				child:Destroy()
+			end
+		end
+		local ok, problems = pcall(Review.check, collectData(), S.id or "review")
+		if not ok then
+			ui.reviewSummary.Text = "El Revisor falló: " .. tostring(problems)
+			return nil
+		end
+		local text, tone = Review.summary(problems)
+		ui.reviewSummary.Text = text
+		ui.reviewSummary.TextColor3 = tone == "danger" and REVIEW_TONE.error
+			or (tone == "success" and Color3.fromRGB(120, 230, 160) or REVIEW_TONE.warn)
+		for i, problem in ipairs(problems) do
+			local row = UI.button(reviewScroll, {
+				text = "", size = 11, order = i, height = 0, radius = 9, role = "ghost",
+				onClick = function()
+					--[[
+						Ir al problema: el cursor al segundo y la camara al
+						sitio. Un problema sin sitio (el presupuesto de
+						partes, por ejemplo) no mueve nada.
+					]]
+					if problem.at then
+						setTime(math.max(problem.at, 0))
+					end
+					if problem.where then
+						FreeCamera.focusOn(problem.where)
+					end
+					if problem.at or problem.where then
+						ui.review.Visible = false
+					end
+				end,
+			})
+			row.Size = UDim2.new(1, -8, 0, 0)
+			row.AutomaticSize = Enum.AutomaticSize.Y
+			row.TextXAlignment = Enum.TextXAlignment.Left
+			row.TextWrapped = true
+			row.TextColor3 = REVIEW_TONE[problem.kind] or REVIEW_TONE.info
+			local ir = (problem.at or problem.where) and "   →  ir ahí" or ""
+			row.Text = string.format("%s  %s%s", REVIEW_MARK[problem.kind] or "•", problem.text, ir)
+			UI.pad(row, 6, 8)
+		end
+		return problems
+	end
+
+	local reviewRow = box(ui.review, 4, UDim2.new(1, 0, 0, 30), true, 6)
+	UI.button(reviewRow, { text = "Volver a revisar", size = 12, order = 1, width = UDim2.new(0.5, -3, 1, 0), radius = 9, onClick = function()
+		S.runReview()
+	end })
+	UI.button(reviewRow, { text = "Cerrar", size = 12, order = 2, width = UDim2.new(0.5, -3, 1, 0), radius = 9, onClick = function()
+		ui.review.Visible = false
 	end })
 
 	ui.nameBox = UI.textBox(ui.top, { name = "LevelName", text = S.data.meta.name, width = UDim2.new(0, 220, 1, 0), size = 14, radius = 9 })
@@ -372,7 +469,23 @@ local function buildUI()
 		volver que quedan cambios sin guardar (view.dirty). Un nivel nuevo
 		necesita guardarse una vez para tener id.
 	]]
+	--[[
+		Probar en el juego de verdad: antes pasa el Revisor, y si hay ERRORES
+		no se sale. No es por mandón: un nivel cuya propia ruta no llega al
+		final no se arregla jugándolo veinte veces, y este botón además
+		guarda y puede dejar el nivel verificado. Los avisos no frenan nada.
+
+		"Probar aquí" (P, dentro del editor) sigue libre: ése es el camino
+		rápido para mirar qué pasa, y es justo lo que hace falta cuando algo
+		está roto.
+	]]
 	local function playTest(from)
+		local problems = S.runReview and S.runReview()
+		if problems and Review.blocking(problems) > 0 then
+			ui.review.Visible = true
+			status(select(1, Review.summary(problems)) .. " · mira el Revisor", "danger")
+			return
+		end
 		if save(status) then
 			S.ctx.onPlay(S.id, S.data, from, S.testSpeed)
 		elseif S.id then

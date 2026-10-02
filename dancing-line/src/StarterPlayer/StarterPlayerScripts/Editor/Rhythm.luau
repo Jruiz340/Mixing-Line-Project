@@ -22,6 +22,7 @@
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Chart = require(Modules:WaitForChild("Chart"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
+local Review = require(Modules:WaitForChild("Review"))
 
 local Scene = require(script.Parent:WaitForChild("Scene"))
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
@@ -41,8 +42,8 @@ end
 
 -- Dos giros a menos de esto son un doble toque, no dos giros.
 Rhythm.MIN_GAP = 0.05
--- Giros mas juntos que esto se avisan: dificiles de tocar.
-Rhythm.CROWDED = 0.25
+-- Giros mas juntos que esto se avisan: dificiles de tocar (la regla es de Review).
+Rhythm.CROWDED = Review.CROWDED
 -- Cuantizar: 0 = no; 1 = al beat; 2 = medio beat; 4 = cuarto.
 Rhythm.SUBDIVISIONS = { 0, 1, 2, 4 }
 -- Cuanto lejos del cursor (s) se busca el giro "de aqui".
@@ -278,17 +279,12 @@ function Rhythm.beats(duration, bpm, offset, cap)
 	return out
 end
 
--- Los giros que llegan demasiado pronto tras el anterior (indices).
-function Rhythm.crowded(turns, gap)
-	gap = gap or Rhythm.CROWDED
-	local out = {}
-	for i = 2, #turns do
-		if turns[i] - turns[i - 1] < gap then
-			table.insert(out, i)
-		end
-	end
-	return out
-end
+--[[
+	Los giros que llegan demasiado pronto tras el anterior (indices). La
+	regla y el numero viven en Review, que es quien revisa el nivel entero:
+	tenerlos en dos sitios era pedir que un dia dijeran cosas distintas.
+]]
+Rhythm.crowded = Review.crowded
 
 ----------------------------------------------------------------------
 -- Acciones del editor

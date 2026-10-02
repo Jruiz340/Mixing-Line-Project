@@ -12,6 +12,7 @@ local PathBuilder = require(Modules:WaitForChild("PathBuilder"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
+local Review = require(Modules:WaitForChild("Review"))
 
 local Common = require(script.Parent:WaitForChild("Common"))
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
@@ -529,6 +530,24 @@ end
 
 local function save(status)
 	local data = collectData()
+	--[[
+		NO GUARDAR SI SE VAN A PERDER PARTES.
+
+		`LevelData.sanitize` corta en MAX_PARTES y las que sobran las tira
+		SIN DECIR NADA: guardabas, parecia que todo iba bien, y el nivel
+		volvia con trozos menos. Eso no es un tope, es perder trabajo. Aqui
+		se para antes, se dice cuanto sobra, y nada se toca: el nivel sigue
+		entero en pantalla para que puedas borrar lo que quieras.
+	]]
+	local parts, objects = Review.count(data)
+	if parts > LevelData.MAX_PARTS or objects > LevelData.MAX_OBJECTS then
+		if status then
+			status(string.format(
+				"NO se ha guardado: %d partes y %d objetos, y el tope es %d y %d. Se perderían las que sobran. Mira «Revisar».",
+				parts, objects, LevelData.MAX_PARTS, LevelData.MAX_OBJECTS), "danger")
+		end
+		return false
+	end
 	local ok, result = pcall(function()
 		return S.ctx.remotes.save:InvokeServer(S.id, data)
 	end)
