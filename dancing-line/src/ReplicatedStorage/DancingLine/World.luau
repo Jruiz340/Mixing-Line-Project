@@ -118,10 +118,30 @@ local function snap(value, up)
 end
 
 --[[
+	MAPA LIBRE. La tercera forma de nivel (ver arriba): no hay camino que
+	regale suelo. El suelo es SOLO lo que se construye y se marca como
+	"Suelo" (Stage.judge lo suma en World.of), asi que un nivel puede ser
+	un campo enorme donde explorar, o nada mas que pilares sueltos sobre el
+	vacio.
+
+	La ruta sigue existiendo —los giros son el ritmo, y de ellos salen la
+	camara, los diamantes y el tiempo—, pero pasa a ser una GUIA: se ve en
+	el editor y, si el jugador quiere, antes de empezar; nunca como una
+	cinta blanca pintada en medio del mundo.
+]]
+function World.isFreeform(level)
+	return level.freeform == true
+end
+
+--[[
 	Rectangulos (en XZ) donde hay suelo: { x0, x1, z0, z1 }. Uno por tramo de
 	la ruta, mas la cola final. Se solapan; el terreno es la union.
 ]]
 function World.walkable(level, corners, speed, spins)
+	-- En mapa libre la ruta no pone suelo: lo pone quien construye.
+	if World.isFreeform(level) then
+		return {}
+	end
 	local half = World.isField(level) and level.fieldWidth / 2 or Config.pathWidth / 2
 	local field = World.isField(level)
 	local rects = {}

@@ -27,6 +27,7 @@
 	Las partes (una por responsabilidad; cada una solo usa las de arriba):
 	  Common      medidas de la interfaz, aviso de errores, utilidades
 	  Catalog     piezas, materiales, animaciones con su nombre
+	  Workshop    el taller: lienzo infinito, su luz y su clima
 	  Scene       ruta, escenario, rejilla y marcador
 	  Timeline    cursor de la cancion, pose del escenario, camara del juego
 	  FreeCamera  camara libre y raycast del mouse
@@ -76,6 +77,7 @@ local camera = workspace.CurrentCamera
 -- Las partes del editor, en el orden en que se apoyan unas en otras.
 local Common = require(script:WaitForChild("Common"))
 local Catalog = require(script:WaitForChild("Catalog"))
+local Workshop = require(script:WaitForChild("Workshop"))
 local Scene = require(script:WaitForChild("Scene"))
 local Timeline = require(script:WaitForChild("Timeline"))
 local FreeCamera = require(script:WaitForChild("FreeCamera"))
@@ -121,6 +123,7 @@ local S = nil
 -- lo quitamos al cerrar.
 local function bindAll(state)
 	Common.bind(state)
+	Workshop.bind(state)
 	Scene.bind(state)
 	Timeline.bind(state)
 	FreeCamera.bind(state)
@@ -189,6 +192,10 @@ function Editor.start(ctx)
 		camSlots = view.camSlots and deepCopy(view.camSlots) or {},
 		follow = view.follow == true,
 		playerView = view.playerView == true,
+		-- El taller: el lienzo de baldosas y el clima (ver Workshop). No son
+		-- parte del nivel, solo de como se trabaja.
+		showCanvas = view.showCanvas ~= false,
+		weather = view.weather or "nada",
 	}
 	bindAll(S)
 	S.reapplyLayers = Layers.apply
@@ -210,6 +217,9 @@ function Editor.start(ctx)
 	-- tema del nivel, con un nivel claro seria una pared de blanco.
 	UI.setEditorSkin(true)
 
+	-- El taller va PRIMERO: apaga la plaza y pone su luz antes de que se vea
+	-- nada, asi no se asoma el lobby ni medio frame.
+	Workshop.open()
 	buildRoute()
 	rebuildScene()
 	buildGrid()
@@ -252,6 +262,8 @@ function Editor.stop()
 		end
 	end
 	if S.sound then S.sound:Destroy() end
+	-- Devuelve la plaza como estaba y se lleva el lienzo y el clima.
+	Workshop.close()
 	if S.route then S.route:Destroy() end
 	if S.scene then S.scene:Destroy() end
 	if S.grid then S.grid:Destroy() end
@@ -299,6 +311,8 @@ function Editor.view()
 		camSlots = S.camSlots and deepCopy(S.camSlots) or nil,
 		follow = S.follow,
 		playerView = S.playerView,
+		showCanvas = S.showCanvas,
+		weather = S.weather,
 	}
 end
 

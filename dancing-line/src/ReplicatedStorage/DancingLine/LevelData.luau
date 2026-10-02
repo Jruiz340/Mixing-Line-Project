@@ -151,6 +151,7 @@ function LevelData.toLevel(data, id)
 		firstBeatOffset = data.meta.firstBeatOffset,
 		studsPerBeat = data.meta.studsPerBeat,
 		fieldWidth = data.meta.fieldWidth,
+		freeform = data.meta.freeform,
 		turns = data.turns,
 		-- El sentido de cada giro (ver World.directionFor): va con el nivel
 		-- para que el juez del servidor doble por donde dobla el jugador.
@@ -442,6 +443,9 @@ function LevelData.sanitize(raw)
 			firstBeatOffset = number(meta.firstBeatOffset, -10, 60, 0),
 			studsPerBeat = number(meta.studsPerBeat, 1, 40, 7),
 			fieldWidth = meta.fieldWidth ~= nil and number(meta.fieldWidth, 8, 400, nil) or nil,
+			-- Mapa libre: el camino no pone suelo, lo pone quien construye
+			-- (ver World.isFreeform). La ruta queda como guia.
+			freeform = meta.freeform == true or nil,
 			difficulty = (typeof(meta.difficulty) == "string" and #meta.difficulty <= 12) and meta.difficulty or "media",
 			author = typeof(meta.author) == "table" and {
 				userId = number(meta.author.userId, 0, 1e12, 0),

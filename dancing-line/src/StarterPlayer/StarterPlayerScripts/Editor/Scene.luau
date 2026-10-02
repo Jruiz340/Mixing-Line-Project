@@ -32,6 +32,106 @@ end
 -- Escena: ruta, piezas, rejilla, fantasma
 ----------------------------------------------------------------------
 
+--[[
+	DONDE EMPIEZA Y DONDE ACABA EL NIVEL.
+
+	La ruta siempre tuvo un principio (el origen) y un final (la ultima
+	esquina mas la cola), pero no se veian: en un nivel largo, o en mapa
+	libre (donde la cinta es apenas una guia), habia que adivinar hasta
+	donde hay que construir. Estas dos marcas lo dicen, con su segundo, y
+	solo existen dentro del editor.
+
+	La de META es ademas donde va el final del nivel (el tunel, la puerta o
+	lo que pongas): el arco marca el hueco por el que sale la linea.
+]]
+local START_COLOR = Color3.fromRGB(120, 230, 160)
+local END_COLOR = Color3.fromRGB(255, 196, 92)
+
+local function endLabel(parent, text, color, at, height)
+	local anchor = Instance.new("Part")
+	anchor.Name = "Label"
+	anchor.Anchored = true
+	anchor.CanCollide = false
+	anchor.CanQuery = false
+	anchor.Transparency = 1
+	anchor.Size = Vector3.new(1, 1, 1)
+	anchor.Position = at + Vector3.new(0, height, 0)
+	anchor.Parent = parent
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.new(0, 120, 0, 24)
+	billboard.AlwaysOnTop = true
+	billboard.MaxDistance = 1200
+	billboard.Parent = anchor
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, 0, 1, 0)
+	label.Font = Enum.Font.GothamBlack
+	label.TextSize = 14
+	label.TextColor3 = color
+	label.TextStrokeTransparency = 0.3
+	label.Text = text
+	label.Parent = billboard
+end
+
+local function endPlate(parent, name, color, at, size)
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
+	part.Transparency = 0.35
+	part.Size = size
+	part.Position = at
+	part.Parent = parent
+	return part
+end
+
+local function buildEnds(folder, corners, times, speed, level, surface)
+	local width = Config.pathWidth
+	local spins = level.spins
+
+	-- INICIO: donde arranca la linea, siempre en el origen.
+	local startAt = Vector3.new(0, surface + 0.1, 0)
+	endPlate(folder, "StartMark", START_COLOR, startAt, Vector3.new(width + 2, 0.2, width + 2))
+	-- Una flecha corta hacia donde sale la linea.
+	local firstDir = World.directionFor(1, spins)
+	local alongX = math.abs(firstDir.X) > 0.5
+	endPlate(folder, "StartArrow", START_COLOR,
+		startAt + firstDir * (width * 0.9),
+		alongX and Vector3.new(width, 0.2, 1.2) or Vector3.new(1.2, 0.2, width))
+	endLabel(folder, "INICIO", START_COLOR, startAt, 4)
+
+	-- META: la ultima esquina mas la cola, que es donde de verdad se acaba.
+	local last = corners[#corners] or Vector3.new(0, 0, 0)
+	local lastDir = World.directionFor(#times + 1, spins)
+	local finishAt = last + lastDir * (speed * World.TAIL_SECONDS)
+	local at = Vector3.new(finishAt.X, surface + 0.1, finishAt.Z)
+	endPlate(folder, "EndMark", END_COLOR, at, Vector3.new(width + 2, 0.2, width + 2))
+	--[[
+		El arco de la meta: dos postes y un dintel, del ancho del camino.
+		Marca el hueco por el que sale la linea, que es donde encaja el
+		final del nivel (el tunel).
+	]]
+	-- Lo ancho del arco cruza la direccion en la que SALE la linea, que no
+	-- tiene por que ser la del primer tramo.
+	local endAlongX = math.abs(lastDir.X) > 0.5
+	local across = endAlongX and Vector3.new(0, 0, 1) or Vector3.new(1, 0, 0)
+	local half = (width + 2) / 2
+	local tall = 14
+	for side = -1, 1, 2 do
+		endPlate(folder, "EndPost", END_COLOR,
+			at + across * (half * side) + Vector3.new(0, tall / 2, 0),
+			Vector3.new(0.6, tall, 0.6))
+	end
+	endPlate(folder, "EndBeam", END_COLOR, at + Vector3.new(0, tall, 0),
+		endAlongX and Vector3.new(0.6, 0.6, width + 2.6) or Vector3.new(width + 2.6, 0.6, 0.6))
+	local total = (times[#times] or 0) + World.TAIL_SECONDS
+	endLabel(folder, string.format("META · %.1f s", total), END_COLOR, at, tall + 3)
+end
+
 local function buildRoute()
 	if S.route then
 		S.route:Destroy()
@@ -43,7 +143,13 @@ local function buildRoute()
 
 	local level = LevelData.toLevel(S.data, S.id)
 	local ok, err = pcall(function()
-		local model, corners, _segments, times, speed = PathBuilder.build(folder, level)
+		--[[
+			El `true` es "dibuja la cinta aunque sea mapa libre". Dentro del
+			editor el camino SIEMPRE se ve: es el plano de trabajo, lo que
+			dice por donde va a pasar la linea y en que segundo. Lo que no lo
+			ve es el jugador (ver PathBuilder.build).
+		]]
+		local model, corners, _segments, times, speed = PathBuilder.build(folder, level, true)
 		model.Name = "Path"
 		local world = World.of(level, times, speed, S.id)
 		local theme = Theme.get(level)
@@ -79,6 +185,10 @@ local function buildRoute()
 			PathBuilder.buildGuide(folder, corners, theme, surface)
 			PathBuilder.buildDiamonds(folder, world.diamonds, theme, surface)
 		end
+
+		-- Donde empieza y donde acaba: esto no se apaga, es la forma del
+		-- nivel (ver buildEnds).
+		buildEnds(folder, corners, times, speed, level, surface)
 
 		--[[
 			Zonas del nivel: el camino partido en franjas de color cada 10%

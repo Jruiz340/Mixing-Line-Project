@@ -543,6 +543,30 @@ local function setTempo(key, value)
 end
 
 --[[
+	MAPA LIBRE (meta.freeform).
+
+	Un nivel normal es un pasillo: la cinta del camino ES el suelo, y fuera
+	de ella se cae. En mapa libre esa cinta deja de existir para quien juega
+	(no se dibuja y no cuenta como suelo): el suelo son las piezas marcadas
+	"Suelo", asi que caben explanadas anchas, islas, o un nivel de solo
+	pilares. El camino sigue mandando por donde va la linea y en que segundo
+	dobla; lo que cambia es que ya no regala terreno.
+
+	Dentro del editor la cinta se ve siempre, translucida: es el plano de
+	trabajo. Ver PathBuilder.build, World.walkable y Scenery.build.
+]]
+local function setFreeform(on)
+	on = on == true
+	if (S.data.meta.freeform == true) == on then
+		return false
+	end
+	snapshot({}, true)
+	S.data.meta.freeform = on or nil
+	rebuild()
+	return true
+end
+
+--[[
 	La cancion del nivel. Se pega el numero del audio de Roblox (o el
 	enlace, o "rbxassetid://..."): solo se guardan sus digitos, como en
 	LevelData.sanitize. songId devuelve el SoundId o "" si no hay numero.
@@ -729,6 +753,7 @@ Rhythm.nudgeNear = nudgeNear
 Rhythm.quantizeAllTurns = quantizeAll
 Rhythm.clearAll = clearAll
 Rhythm.setTempo = setTempo
+Rhythm.setFreeform = setFreeform
 Rhythm.setSong = setSong
 Rhythm.dragTurn = dragTurn
 Rhythm.markBeat = markBeat

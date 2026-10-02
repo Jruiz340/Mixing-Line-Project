@@ -17,6 +17,7 @@ local player = Players.LocalPlayer
 local camera = workspace.CurrentCamera
 
 local Common = require(script.Parent:WaitForChild("Common"))
+local Workshop = require(script.Parent:WaitForChild("Workshop"))
 local Scene = require(script.Parent:WaitForChild("Scene"))
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
 local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
@@ -148,6 +149,10 @@ local function step(frameDt)
 		end
 		camera.CFrame = camera.CFrame:Lerp(cameraCFrame(), smooth)
 	end
+
+	-- El taller sigue a la camara: el lienzo se rellena por delante y el
+	-- clima cae donde estas mirando (ver Workshop).
+	Workshop.update(c.target)
 
 	local onPlane, hit = pick()
 	local overUI = S.overUI

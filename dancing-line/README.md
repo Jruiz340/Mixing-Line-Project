@@ -137,6 +137,16 @@ plugin (`Track`, `GameCamera`) tienen pruebas automáticas en
   pruebas, `part.CFrame.Position` en vez de `part.Position`, y nunca
   depender de los números exactos de un `Random` con semilla.
 
+- **Que todo compile**, también sin Studio y sin `luau-lsp`:
+
+  ```bash
+  lune run tools/compile
+  ```
+
+  No ejecuta nada: le pide a Luau que compile los 97 archivos. Saca los
+  errores que no se ven leyendo y, sobre todo, el límite de 200 variables
+  locales por función del que habla el apartado siguiente.
+
 Una prueba nueva es un archivo `Algo.spec.luau` en esa carpeta (ver
 `Spec.luau`). Cada nivel del juego tiene la suya automática: seguir su
 propia ruta tiene que llegar vivo al final con los diez diamantes.
@@ -356,6 +366,101 @@ que avisa si el juez deja de dar el mismo veredicto en cliente y
 servidor. Necesitan `lune` instalado (ver "Cómo comprobar"); el sandbox
 del MCP de Studio no puede correrlas (no deja `require` de
 `ServerScriptService`) y en este PC no se puede dar a Play.
+
+### Mapa libre, el Taller, los extremos y el final (02/10/2026, tercera vuelta)
+
+Cuatro peticiones del dueño, en el orden en que se hicieron.
+
+**1. Mapa libre: el camino deja de ser el suelo ✓.** Hasta hoy un nivel
+era un pasillo: la cinta blanca del camino *era* el terreno y fuera de
+ella se caía. Eso es lo que hacía imposible una explanada ancha o un
+nivel de solo pilares. Ahora un nivel puede ser **mapa libre**
+(`meta.freeform`, botón *Mapa libre* en la pestaña Camino):
+
+- `World.walkable` **no devuelve nada** en mapa libre: el suelo son las
+  piezas marcadas "Suelo" y nada más. El juez del servidor hace lo mismo,
+  así que no hay forma de que cliente y servidor opinen distinto.
+- `Scenery.build` tampoco pinta la losa del pasillo. Esto importa más de
+  lo que parece: si la pintara, se vería un suelo por el que no se puede
+  andar, que es la peor mentira que puede contar un nivel.
+- `PathBuilder.build(parent, level, guide)` solo dibuja la cinta si se le
+  pide. **Para el jugador no existe**; dentro del editor se ve siempre
+  (translúcida y de neón) porque ahí es el plano de trabajo: dice por
+  dónde pasará la línea y en qué segundo.
+- La **guía** del jugador (las flechas de giro) ahora también le pinta la
+  cinta cuando el nivel es mapa libre: es justo lo que significa ahí.
+
+**El interruptor de la guía se fue del HUD a Perfil.** Estaba arriba a la
+derecha mientras jugabas, y así la guía era un botón de emergencia: en
+cuanto un pasaje costaba se encendía y el nivel ya no era el mismo nivel.
+Ahora se decide **antes de entrar** (Perfil, o la tecla **G** en el
+menú); en la pausa solo dice con qué entraste. El botón de pausa se corre
+a la esquina que ha quedado libre.
+
+**2. El Taller: una zona de trabajo que no se acaba ✓**
+(`Editor/Workshop.luau`). Antes el editor abría sobre una placa finita, y
+con un nivel nuevo esa placa era un pañuelo. Ahora:
+
+- **El lienzo.** Baldosas de 80 studs que aparecen y se tiran alrededor
+  de donde mira la cámara, en siete anillos, **desvaneciéndose hacia
+  fuera** hasta ser invisibles. Eso es lo que quita la sensación de
+  placa: no hay orilla que delate el tamaño, te vayas donde te vayas hay
+  suelo donde apoyar la vista. Van 2 studs por debajo del cero, así que
+  en un nivel de pasillo el suelo del paisaje las tapa y **solo se ven
+  donde no hay nivel**, que es cuando hacen falta.
+- **Su propia luz.** La niebla del taller acaba a 2300 studs. No es un
+  número bonito: la plaza está en `Lobby.ORIGIN` (3676 studs del origen,
+  con su borde a unos 2700), así que con esa niebla **no se asoma por el
+  horizonte**. Hay una prueba que lo comprueba contra `Lobby.ORIGIN`, por
+  si algún día se mueve la plaza.
+- **La plaza, apagada mientras construyes.** No se borra ni se mueve
+  (eso pelearía con el servidor, que es quien la puso): se apaga **solo
+  en esta pantalla** (`LocalTransparencyModifier` y los `Enabled` de
+  luces, partículas y carteles), se apunta lo que se apagó y al cerrar el
+  editor vuelve exactamente como estaba. Al revés no hace falta nada: el
+  taller es dibujado del cliente, **nadie más lo ve nunca**.
+- **Clima del taller**: nieve o motas, botón *Clima*. Decorado puro, no
+  se guarda en el nivel y no sale en la partida; está para que construir
+  no sea mirar un vacío negro.
+
+**3. Dónde empieza y dónde acaba el nivel ✓.** La ruta siempre tuvo
+principio (el origen) y final (la última esquina más la cola), pero no se
+veían, y en mapa libre menos. Ahora el editor planta dos marcas que no se
+apagan: **INICIO** con una flecha hacia donde sale la línea, y **META**
+con su segundo y un **arco** del ancho del camino. El arco no es adorno:
+marca el hueco por el que sale la línea, que es donde encaja el final.
+
+**4. El final del nivel, como en el original ✓.** En Dancing Line varios
+niveles acaban con la línea metiéndose en un tubo o túnel mientras la
+cámara se abre ([The Time](https://dancingline.fandom.com/wiki/The_Time)
+es el caso claro: entra en un cilindro, pasa una pirámide y sale por un
+portal). Dos piezas nuevas en *Estructuras*:
+
+- **Túnel final**: 84 studs de túnel con su boca de piedra. Trae **su
+  propio suelo marcado "Suelo"**, así que funciona también en mapa libre
+  (si no, la línea se caería justo al entrar, el peor sitio posible). La
+  profundidad no son 300 piezas: cada tramo es un poco más oscuro que el
+  anterior y el fondo se pierde solo.
+- **Boca de montaña**: la pared de roca con el hueco, para pegarla a la
+  boca y que parezca que la montaña se abre, no un tubo en el aire.
+
+Para que al entrar se apague la luz (lo que hace que parezca que te
+tragan) **no hacía falta nada nuevo**: se pone una *Clave de cielo* en el
+segundo en que la línea entra. Las piezas que ya había se combinan.
+
+**Dos arreglos que salieron por el camino.** `spins` (a qué lado dobla
+cada giro) vive al lado de `turns`, no en `meta`, y se había quedado
+**fuera del historial**: al deshacer volvían los giros pero no sus lados,
+así que el camino salía distinto del que había. Y la niebla del taller
+estaba escrita a mano dentro de `Timeline.applyFog`; ahora es
+`Workshop.applyLook`, un solo sitio.
+
+**Nuevo: `lune run tools/compile`.** En este PC no hay `luau-lsp`, así que
+no había forma de comprobar el código sin Studio más allá de las pruebas.
+Este comando compila los 97 archivos sin ejecutarlos: saca errores de
+sintaxis y, sobre todo, el **límite de Luau de 200 variables locales por
+función**, que es el que se roza en `LineClient` y en `Interface` del
+editor. 218 pruebas y los 97 archivos compilando.
 
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 

@@ -548,6 +548,18 @@ function Scenery.build(parent, level, world, theme, times, options)
 	local items = {}
 	local corners = world.corners
 
+	--[[
+		MAPA LIBRE: aqui el paisaje no pone nada. El suelo, el decorado y los
+		limites los pone quien construye el nivel, pieza a pieza. Si Scenery
+		siguiera pintando la losa del pasillo, se veria un suelo por el que
+		no se puede andar (World.walkable no lo cuenta), que es la peor
+		mentira que puede contar un nivel.
+	]]
+	if World.isFreeform(level) then
+		model.Parent = parent
+		return model
+	end
+
 	if World.isField(level) then
 		plateau(model, world.rects, theme)
 

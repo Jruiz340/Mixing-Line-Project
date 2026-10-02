@@ -179,23 +179,23 @@ hud.fill.BorderSizePixel = 0
 hud.fill.Size = UDim2.new(0, 0, 1, 0)
 hud.fill.Parent = hud.bar
 
--- Guia: el interruptor vive en el HUD, arriba a la derecha, porque es una
--- decision que se toma mirando el nivel, no desde un menu de ajustes.
-hud.guideButton = UI.button(gui, {
-	name = "GuideToggle", text = "", size = 14, height = 36,
-	width = UDim2.new(0, 150, 0, 36), radius = 18,
-})
-hud.guideButton.AnchorPoint = Vector2.new(1, 0)
-hud.guideButton.Position = UDim2.new(1, -24, 0, 24)
-hud.guideButton.Visible = false
+--[[
+	Guia: el interruptor vive en Perfil, y se decide ANTES de empezar.
 
--- Pausa: un boton redondo al lado de la guia (y la tecla P).
+	Antes estaba en el HUD y se podia encender a medio nivel. Eso convertia
+	la guia en un botin de emergencia: en cuanto un pasaje costaba, se
+	encendia, y el nivel ya no era el mismo nivel. Ahora es una decision que
+	se toma en el menu, como la dificultad: entras con guia o sin ella.
+]]
+
+-- Pausa: un boton redondo arriba a la derecha (y la tecla P).
 hud.pauseButton = UI.button(gui, {
 	name = "Pause", text = "II", size = 16, font = UI.font.display,
 	width = UDim2.new(0, 40, 0, 36), radius = 18,
 })
 hud.pauseButton.AnchorPoint = Vector2.new(1, 0)
-hud.pauseButton.Position = UDim2.new(1, -182, 0, 24)
+-- Donde estaba la guia (que ya no se toca jugando): la esquina es suya.
+hud.pauseButton.Position = UDim2.new(1, -24, 0, 24)
 hud.pauseButton.Visible = false
 
 --[[
@@ -225,7 +225,8 @@ UI.text(pauseUI.card, { text = "Pausa", size = 30, font = UI.font.display, order
 pauseUI.level = UI.text(pauseUI.card, { size = 14, font = UI.font.bold, tone = "inkSoft", order = 2, height = 20 })
 pauseUI.musicLabel = UI.text(pauseUI.card, { text = "Música", size = 13, font = UI.font.bold, tone = "inkDim", align = "Left", order = 3, height = 18 })
 -- pauseUI.music se crea al final, cuando ya existe la funcion que aplica el ajuste.
-pauseUI.guide = UI.button(pauseUI.card, { name = "Guide", text = "", size = 14, order = 5, height = 40 })
+-- La guia solo dice como entraste: cambiarla a medio nivel seria otro nivel.
+pauseUI.guide = UI.text(pauseUI.card, { text = "", size = 13, tone = "inkDim", order = 5, height = 34, wrap = true })
 pauseUI.resume = UI.button(pauseUI.card, { name = "Resume", text = "Continuar", size = 17, role = "primary", order = 6, height = 48 })
 pauseUI.row = Instance.new("Frame")
 pauseUI.row.BackgroundTransparency = 1
@@ -870,7 +871,9 @@ function home.buildDiorama(levelId)
 		turns = previewTurns,
 	}
 
-	local _, corners, _segments, previewTimes, previewSpeed = PathBuilder.build(home.diorama, preview)
+	-- En la maqueta del menu la cinta se dibuja siempre, tambien en mapa
+	-- libre: es lo unico que ensena de que forma es el nivel.
+	local _, corners, _segments, previewTimes, previewSpeed = PathBuilder.build(home.diorama, preview, true)
 	local previewTheme = Theme.get(lvl)
 	local previewWorld = World.of(preview, previewTimes, previewSpeed)
 	Scenery.build(home.diorama, preview, previewWorld, previewTheme, nil, { margin = 26, thickness = 12, noSky = true })
@@ -1582,17 +1585,29 @@ local function refreshGuide()
 	end
 	if settings.guide and world and pathModel then
 		local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
-		guideModel = PathBuilder.buildGuide(workspace, world.corners, theme, surface)
+		local folder = Instance.new("Folder")
+		folder.Name = "Guide"
+		folder.Parent = workspace
+		PathBuilder.buildGuide(folder, world.corners, theme, surface)
+		--[[
+			En MAPA LIBRE el camino no se dibuja (el nivel es un terreno
+			abierto, no un pasillo). Si el jugador pide la guia, entonces si
+			se le pinta la cinta, translucida: es justo lo que la guia
+			significa ahi, "por aqui va la linea".
+		]]
+		if World.isFreeform(level) then
+			PathBuilder.build(folder, level, true)
+		end
+		guideModel = folder
 	end
 end
 
 local function refreshGuideButton()
-	hud.guideButton.Text = settings.guide and "Guía: activada  (G)" or "Guía: apagada  (G)"
-	hud.guideButton.TextColor3 = settings.guide and UI.color.ink or UI.color.inkDim
 	home.profileGuideButton.Text = settings.guide
 		and "Guía de giros: activada   ·   tocar para apagar"
 		or "Guía de giros: apagada   ·   tocar para activar"
-	pauseUI.guide.Text = home.profileGuideButton.Text
+	pauseUI.guide.Text = (settings.guide and "Guía de giros: activada" or "Guía de giros: apagada")
+		.. "   ·   se cambia en Perfil antes de empezar"
 end
 
 -- Modo oscuro: repinta los menus y, si se esta en el lobby, pone la noche.
@@ -2273,7 +2288,6 @@ local function showMenu()
 	previewStart = nil
 	results.resumeFrom = nil
 	results.speed = nil
-	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
 	sfx.lobbyMusic(true)
@@ -2308,12 +2322,10 @@ end
 
 local function hideMenu()
 	home.homeFrame.Visible = false
-	hud.guideButton.Visible = true
 	hud.pauseButton.Visible = true
 	refreshGuideButton()
 	-- El HUD entra deslizandose desde arriba.
 	UI.slideIn(hud.frame, UDim2.new(0, 0, 0, -70))
-	UI.slideIn(hud.guideButton, UDim2.new(0, 0, 0, -70))
 	UI.slideIn(hud.pauseButton, UDim2.new(0, 0, 0, -70))
 end
 
@@ -2722,7 +2734,6 @@ local function enterLobby(worldId)
 	hideResults()
 	setStatus("", "")
 	home.homeFrame.Visible = false
-	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
 	sfx.lobbyMusic(true)
@@ -3072,7 +3083,6 @@ end
 -- sus propias teclas y su propia camara.
 local function openEditor(level)
 	hideMenu()
-	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	clearScene()
 	state = "editor"
@@ -3104,7 +3114,6 @@ end
 ]]
 local function openLevelEditor(id, data, view)
 	hideMenu()
-	hud.guideButton.Visible = false
 	hud.pauseButton.Visible = false
 	clearScene()
 	state = "editing"
@@ -3519,7 +3528,6 @@ results.toEditor.MouseButton1Click:Connect(function()
 		openLevelEditor(back.id, back.data, back.view)
 	end
 end)
-hud.guideButton.MouseButton1Click:Connect(toggleGuide)
 home.profileGuideButton.MouseButton1Click:Connect(toggleGuide)
 home.calibrate = require(script.Parent:WaitForChild("Calibrate")).build(gui, {
 	UI = UI,
@@ -3538,7 +3546,6 @@ home.profileDarkButton.MouseButton1Click:Connect(function()
 	home.applyDark()
 	setSettings:FireServer(settings)
 end)
-pauseUI.guide.MouseButton1Click:Connect(toggleGuide)
 hud.pauseButton.MouseButton1Click:Connect(pauseUI.pauseGame)
 pauseUI.resume.MouseButton1Click:Connect(pauseUI.resumeGame)
 pauseUI.retry.MouseButton1Click:Connect(function()
@@ -3938,7 +3945,8 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 
-	if input.KeyCode == Enum.KeyCode.G and hud.guideButton.Visible then
+	-- G enciende o apaga la guia, pero solo desde el menu: jugando no se toca.
+	if input.KeyCode == Enum.KeyCode.G and home.homeFrame.Visible then
 		toggleGuide()
 		return
 	end

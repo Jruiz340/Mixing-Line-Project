@@ -48,11 +48,21 @@ end
 	  times    : instantes de giro
 	  speed    : studs por segundo
 ]]
-function PathBuilder.build(parent, level)
+--[[
+	`guide`: dibujar la cinta aunque el nivel sea de MAPA LIBRE. En mapa
+	libre el camino no se pinta en el mundo (el jugador tiene un mapa
+	abierto, no un pasillo que seguir), pero el editor sí necesita verlo
+	para trabajar, y el jugador puede pedirlo antes de empezar.
+]]
+function PathBuilder.build(parent, level, guide)
 	local times = Chart.build(level)
 	local speed = Chart.speed(level)
 	local theme = Theme.get(level)
 	local field = World.isField(level)
+	-- En mapa libre la cinta solo existe como guía: translúcida y sin
+	-- borde, para que se lea como "por aquí" y no como suelo.
+	local freeform = World.isFreeform(level)
+	local draw = (not freeform) or guide == true
 
 	local model = Instance.new("Model")
 	model.Name = "Path"
@@ -91,11 +101,17 @@ function PathBuilder.build(parent, level)
 			or Vector3.new(Config.pathWidth, height, len)
 
 		local mid = pos + dir * (startOffset + len / 2)
-		local part = flat(model, string.format("Seg%02d", i),
+		local part = draw and flat(model, string.format("Seg%02d", i),
 			(i % 2 == 0) and routeAlt or routeColor, size,
-			CFrame.new(mid.X, top - height / 2, mid.Z))
+			CFrame.new(mid.X, top - height / 2, mid.Z)) or nil
+		if part and freeform then
+			-- Guía, no suelo: se ve a través y no proyecta sombra.
+			part.Transparency = 0.55
+			part.Material = Enum.Material.Neon
+			part.CastShadow = false
+		end
 
-		if not field then
+		if part and not field and not freeform then
 			-- Borde oscuro un poco mas ancho y mas abajo.
 			-- Es lo que hace que el camino se lea contra el vacio.
 			local edge = part:Clone()
@@ -127,8 +143,14 @@ function PathBuilder.build(parent, level)
 		and Vector3.new(tailLen, height, Config.pathWidth)
 		or Vector3.new(Config.pathWidth, height, tailLen)
 	local tailMid = pos + lastDir * (half + tailLen / 2)
-	flat(model, "Finish", theme.trail, tailSize,
-		CFrame.new(tailMid.X, top - height / 2, tailMid.Z), Enum.Material.Neon)
+	if draw then
+		local finish = flat(model, "Finish", theme.trail, tailSize,
+			CFrame.new(tailMid.X, top - height / 2, tailMid.Z), Enum.Material.Neon)
+		if freeform then
+			finish.Transparency = 0.55
+			finish.CastShadow = false
+		end
+	end
 
 	model.Parent = parent
 

@@ -80,6 +80,105 @@ local function tunnel(model, at, _, theme)
 	Scenery.block(model, at + Vector3.new(0, 8.5, 0), Vector3.new(10, 1, 10), theme.edge)
 end
 
+--[[
+	EL FINAL DEL NIVEL, como en el original: la linea se mete por un tunel
+	largo, como si la montana se abriera, y ahi se acaba el nivel.
+
+	Mira hacia +X; con R se gira a donde haga falta. Trae su propio suelo
+	marcado "Suelo", asi que vale tambien en mapa libre, donde el camino no
+	regala terreno.
+
+	El truco de la profundidad no son 300 piezas: cada tramo del tunel es un
+	poco mas oscuro que el anterior, asi que el fondo se pierde solo. Y para
+	que al entrar se apague la luz (lo que en el original hace que parezca
+	que te tragan), se pone una "Clave de cielo" en el segundo en que la
+	linea entra: no hace falta nada nuevo, las piezas ya se combinan.
+]]
+local TUNNEL_LENGTH = 84
+local TUNNEL_SECTIONS = 7
+
+local function finalTunnel(model, at, _, theme)
+	local width = Config.pathWidth + 6
+	local height = 13
+	local rock = Scenery.tint(theme.ground, -0.12)
+	local deep = Scenery.tint(theme.edge, -0.1)
+	local step = TUNNEL_LENGTH / TUNNEL_SECTIONS
+
+	--[[
+		El suelo del tunel. Va 0.75 por debajo de la capa para no quedar a
+		la misma altura que la cinta del camino: dos caras iguales a la
+		misma altura parpadean. Al juez solo le importa la huella en planta
+		(Stage.judge mira la caja en XZ), asi que bajarla no le quita nada.
+	]]
+	local floor = Scenery.block(model, at + Vector3.new(TUNNEL_LENGTH / 2, -0.75, 0),
+		Vector3.new(TUNNEL_LENGTH, 1.5, width), theme.path)
+	floor:SetAttribute("Floor", true)
+
+	for i = 0, TUNNEL_SECTIONS - 1 do
+		local k = i / math.max(TUNNEL_SECTIONS - 1, 1)
+		local tone = rock:Lerp(deep, k)
+		local mid = at + Vector3.new(step * (i + 0.5), 0, 0)
+		for _, side in ipairs({ -1, 1 }) do
+			Scenery.block(model, mid + Vector3.new(0, height / 2, side * (width / 2 + 1)),
+				Vector3.new(step, height, 2), tone)
+		end
+		Scenery.block(model, mid + Vector3.new(0, height + 0.75, 0),
+			Vector3.new(step, 1.5, width + 4), tone)
+		-- Un nervio cada dos tramos: los anillos del tubo del original.
+		if i % 2 == 1 then
+			local rib = Scenery.tint(tone, -0.06)
+			for _, side in ipairs({ -1, 1 }) do
+				Scenery.block(model, mid + Vector3.new(0, height / 2, side * (width / 2 + 2.2)),
+					Vector3.new(1.4, height + 1, 1.2), rib)
+			end
+			Scenery.block(model, mid + Vector3.new(0, height + 1.6, 0),
+				Vector3.new(1.4, 1.2, width + 6), rib)
+		end
+	end
+	-- La boca: el marco de piedra por el que entra, un poco mas grueso.
+	local frame = Scenery.tint(theme.ground, -0.04)
+	for _, side in ipairs({ -1, 1 }) do
+		Scenery.block(model, at + Vector3.new(1, height / 2 + 1, side * (width / 2 + 3)),
+			Vector3.new(4, height + 4, 4), frame)
+	end
+	Scenery.block(model, at + Vector3.new(1, height + 3, 0),
+		Vector3.new(4, 4, width + 10), frame)
+end
+
+--[[
+	La montana abriendose: la pared de roca con el hueco. Se pone pegada a
+	la boca del tunel cuando se quiere que parezca que el tunel entra en
+	algo, y no un tubo en el aire.
+]]
+local function mountainMouth(model, at, rng, theme)
+	local width = Config.pathWidth + 12
+	local height = 15
+	local rock = Scenery.tint(theme.ground, -0.08)
+	local span = rng:NextNumber(46, 60)
+	local tall = rng:NextNumber(34, 46)
+	-- Los dos costados y el dintel; el hueco queda en medio.
+	for _, side in ipairs({ -1, 1 }) do
+		local w = (span - width) / 2
+		Scenery.block(model, at + Vector3.new(0, tall / 2, side * (width + w) / 2),
+			Vector3.new(7, tall, w), rock)
+	end
+	Scenery.block(model, at + Vector3.new(0, (tall + height) / 2, 0),
+		Vector3.new(7, tall - height, width), rock)
+	-- Dos cunas arriba para que la pared no acabe en un corte recto.
+	for _, side in ipairs({ -1, 1 }) do
+		local wedge = Instance.new("WedgePart")
+		wedge.Anchored = true
+		wedge.CanCollide = false
+		wedge.CastShadow = false
+		wedge.Material = Enum.Material.Slate
+		wedge.Color = Scenery.tint(rock, -0.04)
+		wedge.Size = Vector3.new(7, rng:NextNumber(8, 16), span / 2)
+		wedge.CFrame = CFrame.new(at + Vector3.new(0, tall + wedge.Size.Y / 2, side * span / 4))
+			* CFrame.Angles(0, side == 1 and math.pi or 0, 0)
+		wedge.Parent = model
+	end
+end
+
 local function column(model, at, _, theme)
 	local p = Scenery.block(model, at + Vector3.new(0, 6, 0), Vector3.new(12, 3, 3), theme.path)
 	p.Shape = Enum.PartType.Cylinder
@@ -107,6 +206,10 @@ local CATEGORIES = {
 		{ id = "bridge", label = "Puente", build = bridge, size = Vector3.new(14, 2, 6) },
 		{ id = "tunnel", label = "Túnel", build = tunnel, size = Vector3.new(10, 9, 10) },
 		{ id = "column", label = "Columna", build = column, size = Vector3.new(4, 13, 4) },
+		-- El final del nivel (ver finalTunnel): el tunel largo por el que
+		-- sale la linea, y la pared de roca con el hueco para pegarsela.
+		{ id = "finalTunnel", label = "Túnel final", build = finalTunnel, size = Vector3.new(TUNNEL_LENGTH, 18, Config.pathWidth + 16) },
+		{ id = "mountainMouth", label = "Boca de montaña", build = mountainMouth, size = Vector3.new(7, 46, 60) },
 	} },
 	{ id = "bosque", label = "Bosque", world = "bosque", items = {
 		{ id = "tree", label = "Árbol", size = Vector3.new(8, 12, 8), build = function(m, at, rng, theme) Scenery.tree(m, at, rng, theme, nil) end },

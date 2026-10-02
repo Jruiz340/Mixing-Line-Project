@@ -16,6 +16,7 @@ local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
 
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local Workshop = require(script.Parent:WaitForChild("Workshop"))
 local themed = Catalog.themed
 
 local Timeline = {}
@@ -95,18 +96,13 @@ end
 	que es la que vera quien juegue.
 ]]
 local function applyFog()
-	local Lighting = game:GetService("Lighting")
-	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	if S.gameCam then
 		-- Tal cual la deja el tema (Theme.apply pone niebla, luz y cielo).
 		Theme.apply(S.theme or themed(Config.defaultTheme))
 	else
-		Lighting.FogStart = 600
-		Lighting.FogEnd = 6000
-		if atmosphere then
-			atmosphere.Density = 0.08
-			atmosphere.Haze = 0
-		end
+		-- La luz del taller (ver Workshop): neutra, lejana, y lo bastante
+		-- corta para que la plaza no se asome por el horizonte.
+		Workshop.applyLook()
 	end
 end
 

@@ -19,6 +19,7 @@ local camera = workspace.CurrentCamera
 
 local Common = require(script.Parent:WaitForChild("Common"))
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local Workshop = require(script.Parent:WaitForChild("Workshop"))
 local Scene = require(script.Parent:WaitForChild("Scene"))
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
 local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
@@ -499,6 +500,25 @@ local function buildUI()
 	end })
 	tip(ui.zonesButton, "Parte el camino en franjas de color cada 10% de la canción")
 	UI.setActive(ui.zonesButton, S.showZones)
+	--[[
+		El TALLER: el lienzo de baldosas que no se acaba y su clima (ver
+		Workshop). No son parte del nivel: solo cambian como se trabaja, y
+		no se guardan con el.
+	]]
+	local shopRow = grid(ui.left, 9.8, 2, 1, 28)
+	ui.canvasButton = tip(tile(shopRow, "Lienzo", 1, function()
+		S.showCanvas = S.showCanvas == false
+		UI.setActive(ui.canvasButton, S.showCanvas)
+		status(S.showCanvas and "Lienzo puesto." or "Lienzo quitado.", "inkSoft")
+	end, "choice"), "El suelo de baldosas del taller, que no se acaba (no es parte del nivel)")
+	ui.canvasButton.Name = "CanvasButton"
+	UI.setActive(ui.canvasButton, S.showCanvas ~= false)
+	ui.weatherButton = tip(tile(shopRow, Workshop.describeWeather(S.weather), 2, function()
+		ui.weatherButton.Text = Workshop.nextWeather()
+		UI.setActive(ui.weatherButton, S.weather ~= "nada")
+	end, "choice"), "Nieve o motas en el taller: solo decorado, no sale en la partida")
+	ui.weatherButton.Name = "WeatherButton"
+	UI.setActive(ui.weatherButton, S.weather ~= "nada")
 	ui.sceneryButton = UI.button(ui.left, { name = "SceneryButton", text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
@@ -1464,6 +1484,33 @@ local function buildUI()
 		size = 11, tone = "inkDim", order = 1, height = 70, wrap = true,
 	})
 
+	--[[
+		EL SUELO DEL NIVEL: pasillo o mapa libre (ver Rhythm.setFreeform).
+		Aqui solo esta el boton y lo que dice; la decision la guarda el nivel
+		(meta.freeform) y la respetan el juez, el camino y el paisaje.
+	]]
+	local worldCol = column(proute, 3, 280, "El suelo del nivel")
+	ui.freeformButton = UI.button(worldCol, {
+		name = "FreeformButton", text = "Mapa libre", size = 12, order = 1, height = 30, radius = 10, role = "choice",
+		onClick = function()
+			if Rhythm.setFreeform(S.data.meta.freeform ~= true) then
+				status(S.data.meta.freeform
+					and "Mapa libre: el camino ya no es suelo. Pon el terreno con piezas marcadas «Suelo»."
+					or "Pasillo: el camino vuelve a ser el suelo.", "success")
+			end
+		end,
+	})
+	tip(ui.freeformButton, "El camino deja de ser suelo: lo pones tú con piezas (explanadas, islas, pilares)")
+	ui.freeformInfo = UI.text(worldCol, { size = 11, tone = "inkDim", order = 2, height = 92, wrap = true, align = "Left" })
+	S.refreshFreeform = function()
+		local on = S.data.meta.freeform == true
+		UI.setActive(ui.freeformButton, on)
+		ui.freeformInfo.Text = on
+			and "MAPA LIBRE. El jugador no ve el camino: lo ves solo tú, translúcido, como plano de trabajo. El suelo son las piezas marcadas «Suelo», así que caben explanadas anchas, islas o un nivel de solo pilares. Ojo: sin piezas de suelo, la línea se cae."
+			or "PASILLO (lo normal). La cinta del camino es el suelo y fuera de ella se cae. Bueno para niveles de seguir el ritmo sin perderse."
+	end
+	S.refreshFreeform()
+
 	---------------- Pagina de RITMO (Editor/Rhythm) ----------------
 	local pr = page("rhythm")
 	local markCol = column(pr, 1, 200, "Giros")
@@ -1896,6 +1943,10 @@ local function buildUI()
 			text ..= " · el nivel es una recta: marca el primero"
 		end
 		ui.rhythmInfo.Text = text
+		-- Deshacer puede cambiar si el nivel es mapa libre: el boton lo dice.
+		if S.refreshFreeform then
+			S.refreshFreeform()
+		end
 		local crowded = Rhythm.crowded(turns)
 		ui.rhythmWarn.Text = #crowded > 0
 			and string.format("⚠ %d giro%s a menos de %.2f s del anterior: difícil de tocar.", #crowded, #crowded == 1 and "" or "s", Rhythm.CROWDED)

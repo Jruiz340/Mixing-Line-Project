@@ -44,6 +44,42 @@ visto todavía**. En el editor:
       un giro: la línea puede doblar dos veces al mismo lado.
 - [ ] **Nivel nuevo**: nace en blanco, sin camino.
 
+## 0b. Lo más nuevo (tercera vuelta del 02/10) — 218 pruebas
+
+Mapa libre, el Taller, las marcas de los extremos y el final del nivel.
+Nada de esto se ha visto en Studio.
+
+- [ ] **El Taller**: al abrir el editor, debajo tiene que haber un suelo de
+      **baldosas a cuadros** que se va desvaneciendo hacia los bordes (sin
+      orilla recta), y que te sigue cuando mueves la cámara con WASD. Vete
+      lejos: siempre debe haber suelo.
+- [ ] **La plaza no se ve** desde el editor por ningún lado del horizonte.
+      Y al **salir** del editor, la plaza tiene que volver igual que
+      estaba (luces, carteles, partículas). Esto es lo que hay que mirar
+      con más cuidado: si algo se queda apagado, avísame.
+- [ ] **Clima** (botón nuevo en la columna izquierda): Sin clima → Nieve →
+      Motas. Los copos caen alrededor de donde miras.
+- [ ] **Lienzo** (botón nuevo al lado): lo quita y lo pone.
+- [ ] **INICIO y META**: dos marcas nuevas, verde al principio del camino
+      (con flecha) y naranja al final, con un **arco** y el segundo en que
+      acaba el nivel. Comprueba que el arco cae justo donde termina la
+      línea.
+- [ ] **Mapa libre** (pestaña **Camino**, columna "El suelo del nivel"):
+      enciéndelo. El camino se vuelve translúcido. Pon unas losas con
+      "Suelo" y prueba con **P**: debe andar por tus losas y **caerse
+      fuera de ellas**. Apágalo y el camino vuelve a ser el suelo.
+- [ ] **Deshacer** después de usar "Girar al otro lado" (J): el camino
+      tiene que volver exactamente al de antes (esto estaba roto).
+- [ ] **Túnel final** y **Boca de montaña** (categoría *Estructuras*):
+      colócalos al final del camino, pegados al arco de META, y mira con
+      **V** (vista jugador) si la línea pasa por dentro. El túnel ya trae
+      su suelo.
+- [ ] **En el juego** (no en el editor): la guía ya **no** se puede
+      encender a mitad de nivel. El interruptor está en **Perfil**, y la
+      tecla **G** solo funciona en el menú. En la pausa solo dice con qué
+      entraste. El botón de pausa está ahora en la esquina de arriba a la
+      derecha.
+
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.

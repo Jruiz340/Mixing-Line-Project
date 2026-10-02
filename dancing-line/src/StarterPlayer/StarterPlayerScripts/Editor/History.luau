@@ -119,10 +119,15 @@ end
 -- desfase, studs por beat), y los canales de color. Va junto porque
 -- cambiarlos toca el nivel entero; el resto de meta (nombre, tema...) no
 -- entra en el historial.
-local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels", "beats" }
+local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels", "beats", "freeform" }
 
+--[[
+	`spins` (a que lado dobla cada giro) vive al lado de `turns`, no en meta,
+	y antes se quedaba fuera del historial: al deshacer volvian los giros
+	pero no sus lados, asi que el camino salia distinto del que habia.
+]]
 local function rhythmOf()
-	local r = { turns = deepCopy(S.data.turns) }
+	local r = { turns = deepCopy(S.data.turns), spins = deepCopy(S.data.spins) }
 	for _, key in ipairs(RHYTHM_META) do
 		r[key] = deepCopy(S.data.meta[key])
 	end
@@ -131,6 +136,7 @@ end
 
 local function setRhythm(r)
 	S.data.turns = deepCopy(r.turns)
+	S.data.spins = deepCopy(r.spins)
 	for _, key in ipairs(RHYTHM_META) do
 		S.data.meta[key] = deepCopy(r[key])
 	end

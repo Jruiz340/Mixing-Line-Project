@@ -79,6 +79,38 @@ return function(t)
 		t.near(libre[2], Vector3.new(10, 0, 20))
 	end)
 
+	--[[
+		MAPA LIBRE: la ruta deja de regalar suelo. Lo que se pisa es solo lo
+		que alguien construyó y marcó como "Suelo", así que un nivel puede
+		ser pilares sueltos sobre el vacío o un campo enorme.
+	]]
+	t.test("mapa libre: la ruta ya no pone suelo", function()
+		local corners = World.corners({ 1, 2 }, 10)
+		local normal = World.walkable({}, corners, 10)
+		t.ok(#normal > 0, "un pasillo normal sí tiene suelo bajo la ruta")
+		local libre = World.walkable({ freeform = true }, corners, 10)
+		t.eq(#libre, 0, "en mapa libre no hay suelo regalado")
+	end)
+
+	t.test("mapa libre: el suelo son las piezas marcadas, y se muere fuera", function()
+		local suelo = {
+			t = "part", shape = "Block",
+			p = { 7, 0, 0 }, r = { 0, 0, 0 }, s = { 40, 1, 40 },
+			c = { 120, 200, 120 }, m = "SmoothPlastic", tr = 0,
+			a = { Floor = true },
+		}
+		local nivel = {
+			bpm = 120, studsPerBeat = 7, turns = { 1, 2 }, freeform = true,
+			dataId = "__spec_free_" .. os.clock(),
+			scene = { version = 1, meta = { updated = os.clock() }, turns = { 1, 2 }, objects = { suelo } },
+		}
+		local world, times = worldOf(nivel, nivel.dataId)
+		t.eq(#world.rects, 1, "solo la pieza marcada como Suelo")
+		-- La plataforma llega de -13 a 27 en X y de -20 a 20 en Z: la ruta
+		-- se sale de ella antes de terminar, y ahí se cae.
+		t.no(World.check(world, times, finish(times)), "fuera de lo construido, se cae")
+	end)
+
 	t.test("isField: solo con fieldWidth mas ancho que el camino", function()
 		t.ok(World.isField(FIELD))
 		t.no(World.isField(CORRIDOR))
