@@ -168,6 +168,14 @@ local function buildRoute()
 		S.duration = math.max(S.routeDuration, S.sound and S.sound.TimeLength or 0)
 		S.field = World.isField(level)
 		S.surface = S.field and PathBuilder.FIELD_ROUTE_HEIGHT or 0
+		--[[
+			MAPA LIBRE SIN SUELO EN EL ARRANQUE. La linea sale del origen: si
+			ahi no hay nada marcado "Suelo", el nivel mata en el segundo 0 y
+			parece un fallo del juego, no un nivel a medias. Se anota aqui,
+			donde el mundo ya esta calculado, y lo cuentan el panel de Camino
+			y el aviso al probar.
+		]]
+		S.startHasFloor = (not World.isFreeform(level)) or World.contains(world.rects, 0, 0)
 		if S.showScenery then
 			local scenery = Scenery.build(folder, level, world, theme, times)
 			scenery.Name = "BaseScenery"
@@ -339,8 +347,26 @@ local function rebuildScene()
 	refreshJudgeMarks()
 end
 
--- La rejilla: unas lineas finas alrededor del cursor, a la altura de la
--- capa, que se mueven con el. Mas honesto que una textura y no cuesta.
+--[[
+	EL CURSOR DE CONSTRUIR.
+
+	Antes el cursor era una rejilla de 26 lineas de neon y un plano
+	translucido que te seguian a todas partes. Funcionaba, pero tapaba justo
+	lo que estabas mirando y no contestaba la unica pregunta que importa:
+	"¿donde va a caer esto, y a que altura?".
+
+	Ahora, como en Theme Park Tycoon 2, el cursor es la pieza misma:
+	  - La HUELLA: el contorno exacto de lo que vas a colocar, girado como
+	    lo vas a colocar y pegado a la rejilla. No una celda generica: si la
+	    pieza mide 84 studs, el contorno mide 84.
+	  - El PALO: una barra fina desde la huella hasta el suelo. Es lo que
+	    deja leer la altura; sin el, una pieza en el aire parece estar en el
+	    suelo desde cualquier angulo.
+	La rejilla de antes sigue estando, pero apagada, en el boton "Rejilla".
+]]
+local CURSOR_COLOR = Color3.fromRGB(130, 240, 255)
+local CURSOR_THICK = 0.14
+
 local GRID_LINES = 13
 local function buildGrid()
 	local folder = Instance.new("Folder")
@@ -387,9 +413,49 @@ local function buildGrid()
 	glow.Color = marker.Color
 	glow.Parent = marker
 	S.marker = marker
+
+	-- La huella: cuatro barras finas que dibujan el contorno de la pieza.
+	S.cellParts = {}
+	for i = 1, 4 do
+		local bar = Instance.new("Part")
+		bar.Name = "Cell" .. i
+		bar.Anchored = true
+		bar.CanCollide = false
+		bar.CanQuery = false
+		bar.CastShadow = false
+		bar.Material = Enum.Material.Neon
+		bar.Color = CURSOR_COLOR
+		bar.Transparency = 1
+		bar.Parent = folder
+		S.cellParts[i] = bar
+	end
+	-- El palo: de la huella al suelo, para leer la altura.
+	local post = Instance.new("Part")
+	post.Name = "CellPost"
+	post.Anchored = true
+	post.CanCollide = false
+	post.CanQuery = false
+	post.CastShadow = false
+	post.Material = Enum.Material.Neon
+	post.Color = CURSOR_COLOR
+	post.Transparency = 1
+	post.Size = Vector3.new(CURSOR_THICK, 1, CURSOR_THICK)
+	post.Parent = folder
+	S.cellPost = post
 end
 
+-- La rejilla de antes: ahora solo si la pides (boton "Rejilla").
 local function updateGrid(center)
+	local on = S.showPlane == true and center ~= nil
+	if not on then
+		if S.gridPlane and S.gridPlane.Transparency < 1 then
+			S.gridPlane.Transparency = 1
+			for _, line in ipairs(S.gridParts) do
+				line.Transparency = 1
+			end
+		end
+		return
+	end
 	local step = S.step
 	local span = (GRID_LINES - 1) * step
 	local cx, cz = snap(center.X, step), snap(center.Z, step)
@@ -397,14 +463,63 @@ local function updateGrid(center)
 	for i = 1, GRID_LINES do
 		local offset = (i - (GRID_LINES + 1) / 2) * step
 		local a = S.gridParts[i]
+		a.Transparency = 0.7
 		a.Size = Vector3.new(span, 0.06, 0.06)
 		a.CFrame = CFrame.new(cx, y, cz + offset)
 		local b = S.gridParts[GRID_LINES + i]
+		b.Transparency = 0.7
 		b.Size = Vector3.new(0.06, 0.06, span)
 		b.CFrame = CFrame.new(cx + offset, y, cz)
 	end
+	S.gridPlane.Transparency = 0.92
 	S.gridPlane.Size = Vector3.new(span, 0.05, span)
 	S.gridPlane.CFrame = CFrame.new(cx, S.layer + 0.01, cz)
+end
+
+--[[
+	La huella y el palo. `base` es donde se va a apoyar la pieza (lo que
+	devuelve Actions.baseAt: la cara de debajo del raton, o el plano de la
+	capa) y `footprint` lo que mide. Sin pieza elegida no hay huella: no
+	habria nada que contornear.
+]]
+local function updateCursor(base, footprint, yaw)
+	local bars, post = S.cellParts, S.cellPost
+	if not bars or not post then
+		return
+	end
+	if not base or not footprint then
+		for _, bar in ipairs(bars) do
+			bar.Transparency = 1
+		end
+		post.Transparency = 1
+		return
+	end
+	local step = S.step
+	local cx, cz = snap(base.X, step), snap(base.Z, step)
+	local y = base.Y + 0.06
+	local cf = CFrame.new(cx, y, cz) * CFrame.Angles(0, math.rad(yaw or 0), 0)
+	local w = math.max(footprint.X, CURSOR_THICK * 2)
+	local d = math.max(footprint.Z, CURSOR_THICK * 2)
+	local t = CURSOR_THICK
+	local long = { Vector3.new(w + t, t, t), Vector3.new(w + t, t, t), Vector3.new(t, t, d + t), Vector3.new(t, t, d + t) }
+	local where = { Vector3.new(0, 0, d / 2), Vector3.new(0, 0, -d / 2), Vector3.new(w / 2, 0, 0), Vector3.new(-w / 2, 0, 0) }
+	for i = 1, 4 do
+		bars[i].Transparency = 0.1
+		bars[i].Size = long[i]
+		bars[i].CFrame = cf * CFrame.new(where[i])
+	end
+	--[[
+		El palo solo aparece cuando la pieza esta en el aire. Pegada al
+		suelo no diria nada y seria una barra mas tapando la vista.
+	]]
+	local tall = base.Y
+	if tall > 0.5 then
+		post.Transparency = 0.45
+		post.Size = Vector3.new(t, tall, t)
+		post.CFrame = CFrame.new(cx, tall / 2, cz)
+	else
+		post.Transparency = 1
+	end
 end
 
 Scene.buildRoute = buildRoute
@@ -414,5 +529,6 @@ Scene.markJudged = markJudged
 Scene.GRID_LINES = GRID_LINES
 Scene.buildGrid = buildGrid
 Scene.updateGrid = updateGrid
+Scene.updateCursor = updateCursor
 
 return Scene

@@ -52,6 +52,10 @@
 
 	Controles:
 	  Clic izquierdo      colocar (Construir) / seleccionar (Editar) / borrar (Borrar)
+	  Arrastrar          al construir, pinta una pieza por celda (un solo deshacer)
+	  C                   la capa salta a la cara que señala el raton
+	  X                   el siguiente paso de rejilla
+	  Y (mantenida)       borrar sin cambiar de modo
 	  Shift + clic        sumar a la seleccion
 	  Clic derecho + mover  orbitar la camara
 	  Rueda               acercar / alejar
@@ -196,6 +200,9 @@ function Editor.start(ctx)
 		-- parte del nivel, solo de como se trabaja.
 		showCanvas = view.showCanvas ~= false,
 		weather = view.weather or "nada",
+		-- La rejilla de lineas de antes: apagada. El cursor es la huella de
+		-- la pieza (ver Scene.updateCursor).
+		showPlane = view.showPlane == true,
 	}
 	bindAll(S)
 	S.reapplyLayers = Layers.apply
@@ -313,6 +320,7 @@ function Editor.view()
 		playerView = S.playerView,
 		showCanvas = S.showCanvas,
 		weather = S.weather,
+		showPlane = S.showPlane,
 	}
 end
 

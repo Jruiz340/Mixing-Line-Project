@@ -462,6 +462,80 @@ sintaxis y, sobre todo, el **límite de Luau de 200 variables locales por
 función**, que es el que se roza en `LineClient` y en `Interface` del
 editor. 218 pruebas y los 97 archivos compilando.
 
+### El ratón: lo que se aprendió de Theme Park Tycoon 2 (02/10/2026)
+
+El dueño dijo que la interfaz ya le gusta, pero que **el ratón y la
+cuadrícula azul son incómodos**, y puso como referencia el sistema de
+construcción de [Theme Park Tycoon 2](https://tpt2.fandom.com/wiki/List_of_hot_keys_in_Theme_Park_Tycoon_2).
+Mirando sus atajos de verdad, la lección no es que tenga una cuadrícula más
+bonita. Es otra cosa, y es más profunda: **en TPT2 la altura se señala en el
+mundo, no se escribe**. Sus teclas de construir son *lock column* (Ctrl),
+*lock height* (Shift), *set plane lock to selection* (clic central), *remove
+mode* (Y mantenida) y cambiar los saltos de rejilla con J/K/L, todo sin
+soltar el ratón ni bajar a un menú.
+
+Lo que se hizo con eso:
+
+**1. El cursor ya no es una cuadrícula, es la pieza.** Antes te seguían 26
+líneas de neón y un plano translúcido que tapaban justo lo que mirabas, y
+no contestaban la única pregunta que importa: *¿dónde va a caer esto y a qué
+altura?* Ahora el cursor es:
+
+- **la huella**: el contorno exacto de lo que vas a colocar, girado como lo
+  vas a colocar y pegado a la rejilla. No una celda genérica: si la pieza
+  mide 84 studs, el contorno mide 84;
+- **el palo**: una barra fina de la huella al suelo, que solo aparece
+  cuando la pieza está en el aire. Sin él, una pieza flotando parece estar
+  en el suelo desde casi cualquier ángulo.
+
+La cuadrícula de antes sigue ahí, en el botón **Rejilla**, apagada.
+
+**2. «Capa aquí» (tecla C).** Es el *set plane lock to selection* de TPT2:
+la capa de construcción salta a la altura de la cara que señala el ratón.
+Subir con ▲▼ hasta la altura de una pieza ya puesta era contar a ciegas;
+esto lo resuelve en una tecla. Sin nada bajo el ratón, va al suelo.
+
+**3. Pintar arrastrando.** Mantener pulsado y mover coloca una pieza en
+cada celda nueva por la que pasas, como se tiran los caminos en TPT2. Un
+suelo de veinte losas eran veinte clics. Todas caen en el **mismo paso de
+deshacer** (el paso se abre al empezar el arrastre y las piezas se suman a
+él), porque "deshacer la pasada" es como lo piensa quien construye. Dos
+topes, porque esto se puede ir de las manos: 120 piezas por pasada si es de
+una sola parte, 20 si es un diseño del catálogo (que puede traer 200
+partes), y **los marcadores no se pintan** — veinte triggers de un barrido
+no es un atajo, es un estropicio.
+
+**4. Y mantenida borra**, sin cambiar de modo, y el contorno bajo el ratón
+se pone rojo mientras la tienes. Cambiar a Borrar, quitar una pieza y
+volver a Construir era el viaje más repetido del editor.
+
+**5. X cambia el paso de rejilla**, sin bajar al dock.
+
+### Lo que quedaba pendiente, cerrado (02/10/2026)
+
+**El impulso ya vuela en el juego, no solo al probar.** Hasta ahora volaba
+dentro del editor (`Playtest`) y en el juego publicado la línea pasaba por
+encima del impulso sin enterarse. Ahora `LineClient` hace lo mismo: al
+pasar por un impulso sale volando **solo el cubo**, la estela se queda
+plantada donde despegó y al aterrizar el camino vuelve a crecer desde ahí,
+con un estallido de partículas. Mientras vuela no hay suelo ni obstáculos,
+y eso no es una concesión del dibujado: `World.jumpAt` lo sabe, así que el
+juez del servidor perdona exactamente los mismos instantes y probar y jugar
+dan el mismo veredicto. Un detalle que costó verlo: **girar en el aire no
+estira la estela**; si lo hiciera, el tramo que quedó en el suelo se
+alargaría hasta debajo del cubo y se vería un camino por donde no se pasó.
+
+**Mapa libre avisa si no hay suelo en el arranque.** La línea sale del
+origen: en mapa libre, si ahí no hay ninguna pieza marcada "Suelo", el
+nivel mata en el segundo 0, y caerse sin saber por qué parece un fallo del
+juego. Ahora el panel de Camino lo dice en naranja y al darle a Probar sale
+el aviso. No se impide probar: a lo mejor lo que quieres mirar está más
+adelante y arrancas con "Probar aquí".
+
+222 pruebas (4 nuevas para el cursor, que comprueban que el contorno mide
+lo que mide la pieza, que gira con ella y que el palo solo sale en el aire)
+y los 99 archivos compilando.
+
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 
 Decisión del proyecto: **todo el trabajo se centra en el modo editor**,

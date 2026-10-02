@@ -454,10 +454,16 @@ local function buildUI()
 	S.layerStep = function()
 		return math.max(S.step, 0.5)
 	end
-	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 8, height = 28, radius = 9, onClick = function()
+	-- El siguiente paso de rejilla. Tambien con la tecla X, para no tener
+	-- que bajar el raton al dock cada vez que se afina algo.
+	S.nextStep = function()
 		local i = table.find(GRID_STEPS, S.step) or 3
 		S.step = GRID_STEPS[(i % #GRID_STEPS) + 1]
 		ui.stepButton.Text = "Rejilla " .. tostring(S.step)
+		status("Rejilla de " .. tostring(S.step) .. " studs.", "inkSoft")
+	end
+	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 8, height = 28, radius = 9, onClick = function()
+		S.nextStep()
 	end })
 	local layerRow = box(ui.left, 9, UDim2.new(1, 0, 0, 28), true, 4)
 	--[[
@@ -473,6 +479,17 @@ local function buildUI()
 		local entero = math.abs(S.layer - math.floor(S.layer + 0.5)) < 1e-6
 		ui.layerLabel.Text = entero and string.format("Capa %d", S.layer) or string.format("Capa %.2f", S.layer)
 	end
+	-- La capa, a la altura de lo que señala el raton (boton "Capa aquí" o C).
+	S.layerHere = function()
+		local onPlane, hit = FreeCamera.pick()
+		if hit and hit.Normal.Y > 0.7 then
+			S.setLayer(hit.Position.Y)
+			status(string.format("Capa a %s: la altura de lo que señalas.", tostring(S.layer)), "success")
+		elseif onPlane then
+			S.setLayer(0)
+			status("Capa a 0: no hay nada bajo el ratón, así que al suelo.", "inkSoft")
+		end
+	end
 	tip(UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
 		S.setLayer(S.layer - S.layerStep())
 	end }), "Bajar la capa de construcción ( [ )")
@@ -480,6 +497,17 @@ local function buildUI()
 	tip(UI.button(layerRow, { text = "▲", size = 12, order = 3, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
 		S.setLayer(S.layer + S.layerStep())
 	end }), "Subir la capa de construcción ( ] )")
+	--[[
+		LA ALTURA SE SEÑALA, NO SE ESCRIBE. Lo mejor del sistema de
+		construccion de Theme Park Tycoon 2 no es su rejilla: es que para
+		construir a la altura de algo apuntas a ese algo. Subir con ▲▼ hasta
+		la altura de una pieza que ya esta puesta es contar a ciegas; esto
+		pone la capa en la cara que estas señalando, de una.
+	]]
+	ui.layerHereButton = tip(UI.button(ui.left, {
+		name = "LayerHere", text = "Capa aquí (C)", size = 12, order = 9.2, height = 28, radius = 9,
+		onClick = function() S.layerHere() end,
+	}), "Pone la capa a la altura de la cara que señala el ratón (tecla C)")
 	--[[
 		Las ayudas de la ruta (flechas de giro, diamantes y el segundo de
 		cada esquina) y las zonas del 10%. Vienen apagadas: mientras se
@@ -505,6 +533,22 @@ local function buildUI()
 		Workshop). No son parte del nivel: solo cambian como se trabaja, y
 		no se guardan con el.
 	]]
+	--[[
+		La rejilla de antes (las lineas de neon y el plano). Ahora viene
+		APAGADA: el cursor es la huella de la pieza y el palo que dice a que
+		altura (ver Scene.updateCursor), que es lo que de verdad hace falta.
+		La rejilla sigue aqui para quien la quiera para alinear a ojo.
+	]]
+	ui.planeButton = UI.button(ui.left, {
+		name = "PlaneButton", text = "Rejilla", size = 12, order = 9.75, height = 28, radius = 9, role = "choice",
+		onClick = function()
+			S.showPlane = not S.showPlane
+			UI.setActive(ui.planeButton, S.showPlane)
+		end,
+	})
+	tip(ui.planeButton, "Las líneas y el plano de la capa (antes salían siempre)")
+	UI.setActive(ui.planeButton, S.showPlane == true)
+
 	local shopRow = grid(ui.left, 9.8, 2, 1, 28)
 	ui.canvasButton = tip(tile(shopRow, "Lienzo", 1, function()
 		S.showCanvas = S.showCanvas == false
@@ -1505,9 +1549,16 @@ local function buildUI()
 	S.refreshFreeform = function()
 		local on = S.data.meta.freeform == true
 		UI.setActive(ui.freeformButton, on)
-		ui.freeformInfo.Text = on
-			and "MAPA LIBRE. El jugador no ve el camino: lo ves solo tú, translúcido, como plano de trabajo. El suelo son las piezas marcadas «Suelo», así que caben explanadas anchas, islas o un nivel de solo pilares. Ojo: sin piezas de suelo, la línea se cae."
-			or "PASILLO (lo normal). La cinta del camino es el suelo y fuera de ella se cae. Bueno para niveles de seguir el ritmo sin perderse."
+		if on and S.startHasFloor == false then
+			-- El fallo que mas va a pasar en mapa libre, dicho antes de probar.
+			ui.freeformInfo.Text = "⚠ MAPA LIBRE SIN SUELO EN EL ARRANQUE. La línea sale del punto INICIO y ahí no hay ninguna pieza marcada «Suelo»: se caerá en el segundo 0. Pon una losa en el inicio (pieza «Suelo (se pisa)») o marca «Suelo» en lo que ya tengas."
+			ui.freeformInfo.TextColor3 = Color3.fromRGB(255, 196, 92)
+		else
+			ui.freeformInfo.Text = on
+				and "MAPA LIBRE. El jugador no ve el camino: lo ves solo tú, translúcido, como plano de trabajo. El suelo son las piezas marcadas «Suelo», así que caben explanadas anchas, islas o un nivel de solo pilares."
+				or "PASILLO (lo normal). La cinta del camino es el suelo y fuera de ella se cae. Bueno para niveles de seguir el ritmo sin perderse."
+			ui.freeformInfo.TextColor3 = UI.color.inkDim
+		end
 	end
 	S.refreshFreeform()
 

@@ -80,6 +80,37 @@ Nada de esto se ha visto en Studio.
       entraste. El botón de pausa está ahora en la esquina de arriba a la
       derecha.
 
+## 0c. El ratón nuevo y lo que faltaba (02/10, cuarta vuelta) — 222 pruebas
+
+- [ ] **El cursor**: ya no sale la cuadrícula azul. Sale el **contorno de la
+      pieza** que vas a colocar (del tamaño exacto, girado como la vas a
+      poner) y, si está en el aire, un **palo** hasta el suelo. Súbela de
+      capa y mira si el palo te deja leer la altura.
+- [ ] **Capa aquí (tecla C)**: apunta a la cara de una pieza ya puesta y
+      pulsa **C**. La capa tiene que saltar a esa altura y lo siguiente que
+      coloques debe quedar justo encima, sin tocar ▲▼.
+- [ ] **Pintar arrastrando**: elige "Losa" o "Suelo (se pisa)", mantén
+      pulsado y arrastra. Debe ir dejando una pieza por celda. Suelta y
+      **Ctrl+Z**: tiene que quitar **toda la pasada de una vez**.
+- [ ] Prueba también a arrastrar con un diseño del catálogo (un árbol): el
+      tope es 20 y avisa. Y con un **marcador** (diamante, trigger): esos
+      **no** se pintan, un clic pone uno y ya.
+- [ ] **Y mantenida borra**: sin cambiar de modo, el contorno bajo el ratón
+      se pone rojo y al hacer clic desaparece la pieza. Al soltar la Y,
+      vuelves a construir.
+- [ ] **X** cambia el paso de rejilla (0,1 → 0,25 → 0,5 → 1 → 2 → 4).
+- [ ] **Rejilla** (botón nuevo): devuelve las líneas y el plano de antes,
+      por si te sirven para alinear a ojo.
+- [ ] **EL IMPULSO YA VUELA EN EL JUEGO** (esto es lo más importante de
+      probar): pon un impulso en el Tutorial, guarda, y juégalo **de
+      verdad** (no con P). Al pasar por él debe volar **solo el cubo**, la
+      estela quedarse plantada donde despegó, y al caer el camino seguir
+      desde ahí. Prueba también a **girar en el aire**: la estela no debe
+      estirarse hasta debajo del cubo.
+- [ ] **Mapa libre sin suelo**: enciende Mapa libre en un nivel sin losas y
+      mira que el panel de Camino avise en naranja, y que al darle a P salga
+      el aviso en vez de caerte sin saber por qué.
+
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.

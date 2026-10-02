@@ -82,12 +82,21 @@ local function liftAt(y)
 	return n * SEPARACION
 end
 
-local function placePiece(at)
+--[[
+	`keepStep`: no abrir un paso de deshacer nuevo ni elegir lo colocado.
+	Lo usa el pintar arrastrando (ver Input.step): toda la pasada tiene que
+	caber en UN paso, asi que el paso se abre una vez al empezar a arrastrar
+	y estas piezas se van sumando a el (History anota como nuevas las que
+	aparecieron mientras el paso estaba abierto).
+]]
+local function placePiece(at, keepStep)
 	local piece = S.piece
 	if not piece then
 		return
 	end
-	snapshot()
+	if not keepStep then
+		snapshot()
+	end
 	local x, z = snap(at.X, S.step), snap(at.Z, S.step)
 	-- Un pelo por encima de lo que ya hay a esta altura: ver SEPARACION.
 	local y = at.Y + liftAt(at.Y)
@@ -202,7 +211,7 @@ local function placePiece(at)
 			placed = clone
 		end
 	end
-	if placed then
+	if placed and not keepStep then
 		selectObject(placed, false)
 	end
 end

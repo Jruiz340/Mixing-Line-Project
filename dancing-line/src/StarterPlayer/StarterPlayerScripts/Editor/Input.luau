@@ -60,6 +60,12 @@ local save = Actions.save
 
 local Input = {}
 
+-- Cuantas piezas como mucho por pasada al pintar arrastrando: muchas si es
+-- una sola parte (losas, bloques), pocas si es un diseno del catalogo, que
+-- puede traer doscientas partes cada uno.
+local PAINT_MAX_SIMPLE = 120
+local PAINT_MAX_PROP = 20
+
 -- El estado del editor abierto (nil si esta cerrado); lo pone init.
 local S = nil
 function Input.bind(state)
@@ -156,12 +162,12 @@ local function step(frameDt)
 
 	local onPlane, hit = pick()
 	local overUI = S.overUI
-	if onPlane then
-		updateGrid(onPlane)
-	end
+	updateGrid(onPlane)
 	local base = baseAt(onPlane, hit)
 	-- Con el dedo no hay "pasar por encima": el fantasma solo estorbaria.
-	if S.mode == "build" and base and not overUI and S.piece and not S.lastTouch then
+	local showGhost = S.mode == "build" and base and not overUI and S.piece and not S.lastTouch
+		and not S.quickDelete
+	if showGhost then
 		ensureGhost()
 		local size = S.piece.size
 		S.ghost.CFrame = CFrame.new(snap(base.X, S.step), base.Y + size.Y / 2, snap(base.Z, S.step)) * CFrame.Angles(0, math.rad(S.yaw), 0)
@@ -169,12 +175,47 @@ local function step(frameDt)
 	elseif S.ghost then
 		S.ghost.Transparency = 1
 	end
+	-- La huella de lo que vas a colocar y el palo que dice a que altura
+	-- (ver Scene.updateCursor).
+	Scene.updateCursor(showGhost and base or nil, showGhost and S.piece.size or nil, S.yaw)
+
+	--[[
+		PINTAR PIEZAS ARRASTRANDO. Mantener pulsado y mover coloca una pieza
+		en cada celda nueva por la que pasas, como se tiran los caminos en
+		Theme Park Tycoon 2. Un suelo de veinte losas eran veinte clics; esto
+		es uno. Todas caen en el MISMO paso de deshacer: Ctrl+Z quita la
+		pasada entera, que es como uno lo piensa.
+	]]
+	if S.painting and S.mode == "build" and S.piece and base and not overUI then
+		local cx, cz = snap(base.X, S.step), snap(base.Z, S.step)
+		local last = S.paintedAt
+		if not last or math.abs(last.X - cx) > 1e-4 or math.abs(last.Z - cz) > 1e-4
+			or math.abs(last.Y - base.Y) > 1e-4 then
+			--[[
+				Un tope por pasada. Arrastrando se pintan piezas tan rapido
+				como se mueve el raton, y una pieza de catalogo puede traer
+				200 partes: sin tope, un barrido distraido se come el nivel
+				(LevelData.MAX_PARTS) y se lleva los fps por delante. Las
+				piezas de una sola parte aguantan muchas mas.
+			]]
+			local tope = S.piece.shape and PAINT_MAX_SIMPLE or PAINT_MAX_PROP
+			if (S.paintedCount or 0) + 1 >= tope then
+				S.painting = false
+				S.status(string.format("Tope de %d piezas por pasada: suelta y vuelve a arrastrar.", tope), "inkSoft")
+			else
+				S.paintedAt = Vector3.new(cx, base.Y, cz)
+				placePiece(base, true)
+				S.paintedCount = (S.paintedCount or 0) + 1
+			end
+		end
+	end
 	S.hover = hit and objectOf(hit.Instance) or nil
 	-- Lo que vas a tocar, antes de tocarlo: un contorno fino sobre la pieza
 	-- bajo el raton (blanco al editar, rojo al borrar). Con el dedo no hay
 	-- "pasar por encima".
+	local borrando = S.mode == "delete" or S.quickDelete == true
 	local showHover = S.hover and not overUI and not S.lastTouch and not S.gizmoHover
-		and (S.mode == "edit" or S.mode == "delete") and not S.selected[S.hover]
+		and (S.mode == "edit" or borrando) and not S.selected[S.hover]
 	if showHover then
 		if not S.hoverBox or not S.hoverBox.Parent then
 			S.hoverBox = Instance.new("SelectionBox")
@@ -183,7 +224,7 @@ local function step(frameDt)
 			S.hoverBox.SurfaceTransparency = 1
 			S.hoverBox.Parent = S.grid
 		end
-		S.hoverBox.Color3 = S.mode == "delete" and Color3.fromRGB(255, 80, 90) or Color3.fromRGB(255, 255, 255)
+		S.hoverBox.Color3 = borrando and Color3.fromRGB(255, 80, 90) or Color3.fromRGB(255, 255, 255)
 		S.hoverBox.Adornee = S.hover
 	elseif S.hoverBox then
 		S.hoverBox.Adornee = nil
@@ -327,6 +368,20 @@ local function clickAt(at, add)
 		return false
 	end
 	local onPlane, hit = pick(at)
+	--[[
+		Y mantenida borra, sin cambiar de modo (ver la tecla Y en
+		onInputBegan). Va antes que todo lo demas: mientras la tienes
+		apretada, el raton es una goma de borrar y nada mas.
+	]]
+	if S.quickDelete then
+		if hit then
+			local obj = objectOf(hit.Instance)
+			snapshot({ obj })
+			obj:Destroy()
+			refreshHighlights()
+		end
+		return false
+	end
 	if S.mode == "build" then
 		if hit and add then
 			selectObject(objectOf(hit.Instance), false)
@@ -492,6 +547,27 @@ local function onInputBegan(input, processed)
 		-- "Sumar" (para pantallas sin Shift) solo cuenta al editar: al
 		-- construir, un clic siempre coloca.
 		local add = shiftHeld() or (S.addMode == true and S.mode == "edit")
+		--[[
+			Al construir, mantener pulsado pinta: el primer clic coloca una
+			pieza y abre el paso de deshacer, y desde ahi cada celda nueva
+			por la que pases suma otra al MISMO paso (ver Input.step).
+		]]
+		--[[
+			Los MARCADORES (diamantes, triggers, impulsos, claves de camara)
+			no se pintan arrastrando: se ponen uno a uno y a conciencia.
+			Veinte triggers de un barrido no es un atajo, es un estropicio.
+		]]
+		if S.mode == "build" and S.piece and not S.piece.key and not add and not S.quickDelete then
+			local onPlane, hit = pick()
+			local base = baseAt(onPlane, hit)
+			if base then
+				S.painting = true
+				S.paintedCount = 0
+				S.paintedAt = Vector3.new(snap(base.X, S.step), base.Y, snap(base.Z, S.step))
+				placePiece(base)
+				return
+			end
+		end
 		if clickAt(nil, add) then
 			-- En vacio empieza un barrido; al soltar se decide si fue un
 			-- clic (soltar la seleccion) o un rectangulo.
@@ -544,6 +620,34 @@ local function onInputBegan(input, processed)
 		else
 			S.status(Rhythm.markBeat() and "Golpe marcado (no es un giro)." or "Ahí ya hay una marca de golpe.", "inkSoft")
 		end
+		return
+	end
+	--[[
+		TRES TECLAS DEL RATON, tomadas de Theme Park Tycoon 2, donde la
+		altura y el paso se cambian sin soltar el raton ni bajar al menu:
+
+		  C  la capa salta a la cara que estas señalando. En TPT2 esto es
+		     "set plane lock to selection" y es lo que hace que construir en
+		     altura no sea contar a ciegas con flechitas.
+		  X  el siguiente paso de rejilla (su [J]).
+		  Y  mantenida, borra; al soltarla vuelves a lo que estabas (su
+		     "remove mode [Y] hold"). Cambiar de modo para quitar una pieza
+		     y volver es el viaje que mas se repite.
+	]]
+	if not ctrl and key == Enum.KeyCode.C then
+		if S.layerHere then
+			S.layerHere()
+		end
+		return
+	end
+	if not ctrl and key == Enum.KeyCode.X then
+		if S.nextStep then
+			S.nextStep()
+		end
+		return
+	end
+	if not ctrl and key == Enum.KeyCode.Y then
+		S.quickDelete = true
 		return
 	end
 	local shift = UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift)
@@ -672,6 +776,10 @@ end
 
 local function onInputEnded(input)
 	if not S then return end
+	-- Soltar Y vuelve a lo que estabas haciendo (ver la tecla Y arriba).
+	if input.KeyCode == Enum.KeyCode.Y then
+		S.quickDelete = nil
+	end
 	if input.UserInputType == Enum.UserInputType.Touch then
 		touchEnded(input)
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
@@ -682,6 +790,15 @@ local function onInputEnded(input)
 		-- Soltar en cualquier sitio termina el arrastre del gizmo (las
 		-- flechas no siempre se enteran si el raton se sale de ellas).
 		Gizmo.finish()
+		if S.painting then
+			local n = (S.paintedCount or 0) + 1
+			S.painting = false
+			S.paintedAt = nil
+			S.paintedCount = nil
+			if n > 1 then
+				S.status(string.format("%d piezas de una pasada (Ctrl+Z las quita todas).", n), "success")
+			end
+		end
 		if S.marquee then
 			finishMarquee(S.marquee.add)
 		end

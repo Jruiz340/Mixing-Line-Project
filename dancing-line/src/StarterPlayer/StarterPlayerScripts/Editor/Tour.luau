@@ -56,6 +56,8 @@ Tour.STEPS = {
 	{ target = "Tab_cat:keys", title = "Marcadores",
 		prepare = function(st) st.setMode("build") st.showPage("cat:keys") end,
 		text = "No se ven al jugar: dicen cosas al juego. Cámara, cielo, trigger, partículas, sonido, texto en pantalla, diamante, corona y checkpoint (caja con corazón)." },
+	{ target = "LayerHere", title = "La altura se señala",
+		text = "El contorno que sigue al ratón es la huella de la pieza, y el palo que baja dice a qué altura está. Para construir a la altura de algo que ya está puesto, apunta a su cara y pulsa C (o este botón): la capa salta ahí. Y si mantienes pulsado y arrastras, pintas una pieza en cada celda: un suelo entero de una pasada, y un solo deshacer." },
 	{ target = "TurnPiece", title = "Girar la pieza",
 		prepare = function(st) st.setMode("build") end,
 		text = "Gira la pieza antes de colocarla (Q / E con teclado)." },

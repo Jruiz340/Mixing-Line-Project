@@ -1312,6 +1312,8 @@ local state = "loading" -- loading | menu | editor | ready | countdown | playing
 local sound, lobbyTrack
 local level, currentLevelId
 local pathModel, trailFolder, headPart, sceneryModel, guideModel
+-- El cubo volando por un impulso, y si ahora mismo vuela (ver flyerPart).
+local flight = { part = nil, flying = false }
 -- El escenario con autoria del nivel (Stage.build), si lo tiene.
 local stageData
 -- Segundo desde el que arranca la partida en modo previsualizacion.
@@ -1425,6 +1427,8 @@ local function clearScene()
 	if gems.checks then gems.checks:Destroy() end
 	pathModel, trailFolder, headPart, trailPart, ghostPart, sceneryModel, guideModel =
 		nil, nil, nil, nil, nil, nil, nil
+	-- El cubo que vuela vivia en trailFolder, que se acaba de ir.
+	flight.part, flight.flying = nil, false
 	gems.model, gems.parts, gems.collected, gems.count = nil, nil, {}, 0
 	gems.crowns, gems.crownParts, gems.crownGot, gems.crownCount = nil, nil, {}, 0
 	gems.checks, gems.checkParts, gems.passed = nil, nil, {}
@@ -1698,6 +1702,30 @@ function spawnBurst(pos, color, count)
 
 	emitter:Emit(count)
 	Debris:AddItem(part, 1.5)
+end
+
+--[[
+	EL VUELO (impulsos), igual que al probar dentro del editor.
+
+	Al pasar por un impulso sale volando SOLO EL CUBO: la estela se queda
+	plantada donde despegó y, al aterrizar, el camino vuelve a crecer desde
+	ahí. Es lo del original, y es lo que permite ir de pilar en pilar por
+	encima del vacío.
+
+	Mientras vuela no hay suelo que pisar ni con qué chocar, y eso no es una
+	concesión del dibujado: `World.jumpAt` lo sabe, así que el juez del
+	servidor perdona exactamente los mismos instantes (ver World.check). La
+	cámara sigue a ras de suelo, como en Playtest: si subiera con el cubo, se
+	perdería la referencia de dónde vas a caer.
+]]
+local function flyerPart()
+	if not flight.part or not flight.part.Parent then
+		local p = linePart()
+		p.Name = "Flyer"
+		p.Size = Vector3.new(Config.lineWidth, Config.lineHeight, Config.lineWidth)
+		flight.part = p
+	end
+	return flight.part
 end
 
 -- La cara frontal va media anchura por delante del eje: la cabeza es un
@@ -3268,14 +3296,25 @@ local function turn()
 
 	-- La linea gira exactamente donde esta el jugador en ese instante.
 	local pos = anchorPos + direction * speed * (t - anchorTime)
-	-- El tramo que termina se cierra con la esquina completa, y el nuevo
-	-- arranca detras de esa cara (ver newTrailPart).
-	updateTrail(pos)
+	--[[
+		El tramo que termina se cierra con la esquina completa, y el nuevo
+		arranca detras de esa cara (ver newTrailPart).
+
+		Girar EN EL AIRE no estira la estela: si lo hiciera, el tramo que se
+		quedo en el suelo se alargaria hasta debajo del cubo y se vería un
+		camino por donde no se pasó. En el aire el giro solo cambia a donde
+		vas a caer; la estela la retoma el aterrizaje.
+	]]
+	if not flight.flying then
+		updateTrail(pos)
+	end
 	anchorPos = pos
 	anchorTime = t
 	nextTurn += 1
 	direction = PathBuilder.directionFor(nextTurn, level.spins)
-	trailPart = newTrailPart(pos, direction, false)
+	if not flight.flying then
+		trailPart = newTrailPart(pos, direction, false)
+	end
 	table.insert(runTurns, t)
 	local skin = home.skin()
 	spawnBurst(Vector3.new(pos.X, Config.lineHeight / 2, pos.Z),
@@ -3347,7 +3386,28 @@ local function step()
 			headPos = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
 			headPart.Position = headPos
 			home.updateFx(headPos)
-			updateTrail(pos)
+
+			-- El vuelo de los impulsos (ver flight, arriba).
+			local alto = World.heightAt(world.jumps, t)
+			local volando = alto > 0.001
+			if volando ~= flight.flying then
+				flight.flying = volando
+				if not volando then
+					-- Aterriza: el camino vuelve a crecer desde aqui.
+					trailPart = newTrailPart(pos, direction, true)
+					if flight.part then
+						flight.part.Transparency = 1
+					end
+					spawnBurst(Vector3.new(pos.X, Config.lineHeight / 2, pos.Z), theme.trail, 10)
+				end
+			end
+			if volando then
+				local cube = flyerPart()
+				cube.Transparency = 0
+				cube.Position = Vector3.new(pos.X, Config.lineHeight / 2 + alto, pos.Z)
+			else
+				updateTrail(pos)
+			end
 			updateGhost(t)
 
 			-- Se gana por llegar viva al final de la cancion, por la ruta que
@@ -3357,6 +3417,9 @@ local function step()
 
 			if t >= times[#times] + World.TAIL_SECONDS * 0.9 then
 				win(t)
+			elseif volando then
+				-- En el aire no hay suelo ni obstaculos. World.check hace lo
+				-- mismo, asi que el servidor da el mismo veredicto.
 			elseif not World.contains(world.rects, pos.X, pos.Z) then
 				die("te saliste del terreno", false)
 			elseif World.blocked(world.obstacles, pos.X, pos.Z, Config.lineWidth / 2) then

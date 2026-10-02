@@ -224,6 +224,17 @@ function Playtest.start(from)
 	local world = World.of(level, times, speed, "editor-playtest")
 	local theme = Theme.get(level)
 
+	--[[
+		En MAPA LIBRE el camino no da suelo, asi que un nivel sin piezas de
+		suelo en el arranque mata en el segundo 0. Caerse sin saber por que
+		parece un fallo del juego; decirlo antes convierte el fallo en una
+		tarea. No se impide probar: a lo mejor lo que se quiere mirar esta
+		mas adelante y se arranca con Probar aqui.
+	]]
+	if World.isFreeform(level) and (from or 0) < 0.05 and not World.contains(world.rects, 0, 0) then
+		S.status("Mapa libre sin suelo en el INICIO: la línea se cae en el segundo 0. Pon una losa «Suelo» ahí.", "danger")
+	end
+
 	from = math.clamp(from or 0, 0, times[#times])
 	run = {
 		level = level, times = times, speed = speed, world = world, theme = theme,

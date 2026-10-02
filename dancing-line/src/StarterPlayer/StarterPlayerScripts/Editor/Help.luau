@@ -22,6 +22,9 @@ return {
 		title = "Ratón y teclado",
 		lines = {
 			"Clic: colocar / elegir / borrar según el modo (1, 2, 3, 4). Doble clic en una pieza: elegirla y encuadrarla.",
+			"Al construir, mantener pulsado y arrastrar pinta una pieza en cada celda nueva; todo es UN solo deshacer.",
+			"C: la capa salta a la altura de la cara que señalas (así no hay que contar con ▲▼). X: siguiente paso de rejilla.",
+			"Y mantenida: borrar sin cambiar de modo; al soltarla vuelves a lo que estabas.",
 			"Shift + clic: sumar o quitar de la selección. Arrastrar en vacío: barrer.",
 			"Clic derecho + mover: girar la cámara. Botón central: desplazar. Rueda: acercar hacia donde apunta el ratón.",
 			"W A S D: mover la cámara. I / O: subir y bajar. Shift: más rápido. Q / E: girar 45° (o la pieza, al construir).",
