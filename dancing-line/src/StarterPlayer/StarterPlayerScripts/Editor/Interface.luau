@@ -11,6 +11,7 @@ local LevelData = require(Modules:WaitForChild("LevelData"))
 local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
 local Groups = require(Modules:WaitForChild("Groups"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
+local World = require(Modules:WaitForChild("World"))
 local Config = require(Modules:WaitForChild("Config"))
 local UI = require(script.Parent.Parent:WaitForChild("UI"))
 local player = Players.LocalPlayer
@@ -1133,8 +1134,31 @@ local function buildUI()
 	end)
 	ui.volumeRow, ui.volumeBox = numberRow(sfxCol, 3, "Volumen", "Volume")
 
+	--[[
+		IMPULSO: la linea salta al pasar por encima. No hay que activarlo
+		(no es un boton): se dispara solo cuando la linea llega a donde
+		esta puesto, igual que un diamante se recoge al pasar. Lo unico que
+		se ajusta es cuanto sube y cuanto dura el vuelo.
+	]]
+	local jumpCol = column(pk, 9, 260, "Impulso")
+	ui.jumpLabel = jumpCol:FindFirstChildOfClass("TextLabel")
+	ui.jumpInfo = UI.text(jumpCol, {
+		text = "Salta solo al pasar la línea por aquí. Mientras vuela no hay suelo ni obstáculos.",
+		size = 10, tone = "inkDim", order = 1, height = 30, wrap = true, align = "Left",
+	})
+	ui.heightRow, ui.heightBox = numberRow(jumpCol, 2, "Sube", "Height", "Ver", function()
+		-- Saltar desde un poco antes, para verlo entero.
+		local first = selectedList()[1]
+		if first then
+			local at = World.routeTime(S.track and S.track.corners or {}, S.times or {}, S.speed or 1, first.CFrame.Position.X, first.CFrame.Position.Z)
+			setTime(math.max((at or S.time) - 1, 0))
+			setPlaying(true)
+		end
+	end)
+	ui.spanRow, ui.spanBox = numberRow(jumpCol, 3, "Dura (s)", "Span")
+
 	-- Texto en pantalla: lo que dice y cuanto dura (desde el segundo At).
-	local textCol = column(pk, 9, 260, "Texto en pantalla")
+	local textCol = column(pk, 10, 260, "Texto en pantalla")
 	ui.textLabel = textCol:FindFirstChildOfClass("TextLabel")
 	ui.textBox = UI.textBox(textCol, { name = "Text", width = UDim2.new(1, 0, 0, 48), size = 12, radius = 8, placeholder = "Lo que verá el jugador" })
 	ui.textBox.LayoutOrder = 1
@@ -1929,8 +1953,9 @@ local function buildUI()
 			or (first:GetAttribute("Emit") ~= nil and "emit")
 			or (first:GetAttribute("Sfx") ~= nil and "sfx")
 			or (first:GetAttribute("Text") ~= nil and "text")
+			or (first:GetAttribute("Jump") == true and "jump")
 			or (first:GetAttribute("Target") ~= nil and "trigger")) or nil
-		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx" or kind == "text"
+		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx" or kind == "text" or kind == "jump"
 		local anim = (first and not isKey) and first:GetAttribute("Anim") or nil
 		local animated = anim ~= nil
 		local continuous = anim == "spin" or anim == "pulse" or anim == "bob"
@@ -1991,7 +2016,11 @@ local function buildUI()
 		ui.textLabel.Visible = kind == "text"
 		ui.textBox.Visible = kind == "text"
 		ui.textDurationRow.Visible = kind == "text"
-		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido, texto) para ajustarlo aquí."
+		ui.jumpLabel.Visible = kind == "jump"
+		ui.jumpInfo.Visible = kind == "jump"
+		ui.heightRow.Visible = kind == "jump"
+		ui.spanRow.Visible = kind == "jump"
+		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido, texto, impulso) para ajustarlo aquí."
 
 		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
 		if first then
@@ -2023,6 +2052,8 @@ local function buildUI()
 			ui.volumeBox.Text = tostring(first:GetAttribute("Volume") or 0.8)
 			ui.textBox.Text = tostring(first:GetAttribute("Text") or "")
 			ui.textDurationBox.Text = tostring(first:GetAttribute("Duration") or 3)
+			ui.heightBox.Text = tostring(first:GetAttribute("Height") or 14)
+			ui.spanBox.Text = tostring(first:GetAttribute("Span") or 1.2)
 			ui.shakeBox.Text = tostring(first:GetAttribute("Shake") or 0)
 			for key, input in pairs(ui.postBoxes) do
 				local v = first:GetAttribute(key)
@@ -2078,6 +2109,23 @@ local function buildUI()
 		elseif kind == "sfx" then
 			startAt = at
 			ui.keyInfo.Text = string.format("Sonido · suena en %.2f s (al reproducir)", at)
+		elseif kind == "jump" then
+			--[[
+				Un impulso no tiene "segundo propio": salta cuando la linea
+				llega hasta el, igual que un diamante se recoge al pasar.
+				Aqui se dice en que segundo cae eso, que es lo que hace
+				falta saber para colocarlo con la musica.
+			]]
+			local p = first.CFrame.Position
+			local cuando = S.track and World.routeTime(S.track.corners, S.times or {}, S.speed or 1, p.X, p.Z) or nil
+			local sube = tonumber(first:GetAttribute("Height")) or 14
+			local dura = tonumber(first:GetAttribute("Span")) or 1.2
+			if cuando then
+				startAt, endAt = cuando, cuando + dura
+				ui.keyInfo.Text = string.format("Impulso · salta al pasar, sobre el segundo %.2f · sube %.0f, vuela %.1f s", cuando, sube, dura)
+			else
+				ui.keyInfo.Text = string.format("Impulso · salta al pasar la línea · sube %.0f, vuela %.1f s", sube, dura)
+			end
 		end
 		if ui.updateAnimMarks then
 			ui.updateAnimMarks(startAt, endAt)
