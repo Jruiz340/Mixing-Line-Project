@@ -119,17 +119,68 @@ function UI.setActive(button, active)
 	UI.refresh(button)
 end
 
-function UI.setTheme(theme)
-	UI.lastTheme = theme
-	local palette = UI.paletteFor(theme)
-	for key, value in pairs(palette) do
-		UI.color[key] = value
-	end
+--[[
+	LA PIEL DEL EDITOR.
+
+	El juego pinta sus menus con los colores del nivel (`paletteFor`), y
+	esta bien: ahi el menu forma parte del sitio. Pero una HERRAMIENTA no
+	es un sitio: si sigue al tema, con un nivel claro se vuelve una pared
+	de blanco que cansa la vista y se come lo que estas construyendo.
+
+	Asi que el editor tiene piel propia, oscura y neutra, como cualquier
+	herramienta seria (y como Geometry Dash): gris azulado profundo, nada
+	de blanco grande, y un solo acento vivo para lo que esta elegido. El
+	mundo, que es lo que importa, destaca contra ella.
+]]
+UI.editorPalette = {
+	bg = Color3.fromRGB(16, 18, 26),
+	ink = Color3.fromRGB(232, 236, 245),
+	inkSoft = Color3.fromRGB(176, 184, 203),
+	inkDim = Color3.fromRGB(122, 132, 156),
+	panel = Color3.fromRGB(28, 31, 42),
+	panelSoft = Color3.fromRGB(40, 44, 58),
+	panelHover = Color3.fromRGB(56, 62, 80),
+	accent = Color3.fromRGB(86, 180, 255),
+	accentInk = Color3.fromRGB(9, 14, 24),
+	accentHover = Color3.fromRGB(128, 202, 255),
+	success = Color3.fromRGB(108, 226, 158),
+	danger = Color3.fromRGB(255, 108, 120),
+}
+
+local function repaint()
 	for instance, apply in pairs(bound) do
 		if instance.Parent then
 			apply(UI.color)
 		end
 	end
+end
+
+function UI.setTheme(theme)
+	UI.lastTheme = theme
+	-- Con el editor abierto manda su piel: el tema del nivel cambia el
+	-- mundo, no la herramienta.
+	if UI.editorSkin then
+		return
+	end
+	local palette = UI.paletteFor(theme)
+	for key, value in pairs(palette) do
+		UI.color[key] = value
+	end
+	repaint()
+end
+
+-- Enciende la piel del editor (al abrirlo) o la quita (al salir).
+function UI.setEditorSkin(on)
+	UI.editorSkin = on == true
+	local palette = UI.editorSkin and UI.editorPalette
+		or (UI.lastTheme and UI.paletteFor(UI.lastTheme))
+	if not palette then
+		return
+	end
+	for key, value in pairs(palette) do
+		UI.color[key] = value
+	end
+	repaint()
 end
 
 -- Enciende o apaga el modo oscuro y repinta todo con el ultimo tema.

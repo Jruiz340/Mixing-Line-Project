@@ -70,6 +70,7 @@ local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Config = require(Modules:WaitForChild("Config"))
+local UI = require(script.Parent:WaitForChild("UI"))
 local camera = workspace.CurrentCamera
 
 -- Las partes del editor, en el orden en que se apoyan unas en otras.
@@ -198,6 +199,10 @@ function Editor.start(ctx)
 	S.musicVolume = Config.musicVolume
 	Rhythm.setSong(S.data.meta.audioId, true)
 
+	-- La herramienta tiene piel propia (oscura y neutra): si siguiera al
+	-- tema del nivel, con un nivel claro seria una pared de blanco.
+	UI.setEditorSkin(true)
+
 	buildRoute()
 	rebuildScene()
 	buildGrid()
@@ -253,6 +258,8 @@ function Editor.stop()
 	lastClipboard = S.clipboard
 	S = nil
 	bindAll(nil)
+	-- Al salir, los menus del juego vuelven a los colores del nivel.
+	UI.setEditorSkin(false)
 end
 
 function Editor.isOpen()

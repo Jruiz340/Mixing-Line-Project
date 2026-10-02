@@ -273,6 +273,26 @@ dónde** sigue (el lado del eje donde cayó el clic). Así no hay que elegir
 piensa quien dibuja. Retroceso deshace el último trazo. El cálculo vive
 aparte y sin interfaz, con 7 pruebas propias.
 
+**3. Precisión ✓.** Hasta ahora todo se movía a golpe de botón "±1 paso
+de rejilla": bien para tantear, imposible para dejar dos piezas al
+milímetro. Hay una columna **Valores exactos** en Transformar con tres
+filas (sitio, tamaño, giro) y una caja por eje: se escribe el número y la
+selección entera va a ese valor (con varias piezas elegidas, también
+sirve para alinearlas de una vez). Las cajas enseñan lo que tiene la
+pieza elegida, así que valen para copiar valores de una a otra. El tamaño
+respeta la base (crece hacia arriba) y el giro es el **ángulo**, no un
+giro relativo (`Actions.setExact*`). La rejilla añade pasos de **0,1 y
+0,25**.
+
+**4. La piel del editor ✓** (primera parte de "interfaz"). El juego pinta
+sus menús con los colores del nivel y está bien: ahí el menú es parte del
+sitio. Pero una **herramienta no es un sitio**: siguiendo al tema, con un
+nivel claro el editor se volvía una pared de blanco que cansa y se come
+lo que estás construyendo. Ahora tiene piel propia (`UI.editorPalette`,
+`UI.setEditorSkin`): gris azulado profundo, sin blancos grandes, y un
+solo acento vivo para lo elegido. Se enciende al abrir el editor y se
+quita al salir; con ella puesta, `UI.setTheme` no repinta la herramienta.
+
 Queda la tensión de fondo, dicha claro: **libertad de trazo y ritmo
 tiran en direcciones contrarias**. Pintando a mano, los giros caen donde
 caigan; para que caigan en la música está "Cuadrar todos" en Ritmo. El
