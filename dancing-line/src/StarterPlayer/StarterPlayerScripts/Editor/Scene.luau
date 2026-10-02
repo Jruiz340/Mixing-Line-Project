@@ -172,6 +172,50 @@ local function buildRoute()
 	end
 end
 
+--[[
+	SE VE LO QUE MATA Y LO QUE SE PISA.
+
+	"Sólido" y "Suelo" son atributos: no se notan mirando la pieza, así que
+	no había forma de saber si una quedó marcada (ni de ver que lo estaba
+	la que no debía). Ahora las sólidas llevan un borde rojo y las de suelo
+	uno verde, solo dentro del editor. Es la herramienta diciendo en qué
+	estado está cada cosa, que es su trabajo.
+]]
+local MARK_SOLID = Color3.fromRGB(255, 86, 96)
+local MARK_FLOOR = Color3.fromRGB(104, 224, 150)
+
+local function markJudged(part)
+	local old = part:FindFirstChild("JudgeMark")
+	if old then
+		old:Destroy()
+	end
+	local solid = part:GetAttribute("Solid") == true
+	local floor = part:GetAttribute("Floor") == true
+	if not solid and not floor then
+		return
+	end
+	local box = Instance.new("SelectionBox")
+	box.Name = "JudgeMark"
+	box.Adornee = part
+	box.LineThickness = 0.05
+	box.Color3 = solid and MARK_SOLID or MARK_FLOOR
+	box.SurfaceTransparency = 0.88
+	box.SurfaceColor3 = box.Color3
+	box.Parent = part
+end
+
+-- Repasa toda la escena (tras reconstruirla o tras marcar algo).
+local function refreshJudgeMarks()
+	if not S.scene then
+		return
+	end
+	for _, d in ipairs(S.scene:GetDescendants()) do
+		if d:IsA("BasePart") then
+			markJudged(d)
+		end
+	end
+end
+
 local function rebuildScene()
 	if S.scene then
 		S.scene:Destroy()
@@ -182,6 +226,7 @@ local function rebuildScene()
 	-- Instancias nuevas: la linea de tiempo las registra en el proximo frame.
 	S.stage = nil
 	S.stageDirty = true
+	refreshJudgeMarks()
 end
 
 -- La rejilla: unas lineas finas alrededor del cursor, a la altura de la
@@ -254,6 +299,8 @@ end
 
 Scene.buildRoute = buildRoute
 Scene.rebuildScene = rebuildScene
+Scene.refreshJudgeMarks = refreshJudgeMarks
+Scene.markJudged = markJudged
 Scene.GRID_LINES = GRID_LINES
 Scene.buildGrid = buildGrid
 Scene.updateGrid = updateGrid

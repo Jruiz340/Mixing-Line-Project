@@ -324,6 +324,8 @@ end
 -- Cuantas coronas tiene como mucho un nivel, y cuantas cajas checkpoint.
 World.CROWNS = 3
 World.MAX_CHECKPOINTS = 20
+-- Impulsos por nivel (ver World.jumpAt).
+World.MAX_JUMPS = 60
 -- Si el autor no puso ninguna caja checkpoint, el nivel trae estas, en
 -- estas fracciones de la cancion (como el original: unas cuantas ademas
 -- de las coronas).
@@ -456,6 +458,23 @@ function World.of(level, times, speed, levelId)
 	end
 	local crowns = timed(marks and marks.crowns, World.CROWNS)
 	local hearts = timed(marks and marks.checkpoints, World.MAX_CHECKPOINTS)
+
+	--[[
+		Los impulsos: su sitio en la ruta se vuelve el SEGUNDO en que la
+		linea pasa por ellos, y de ahi arranca el vuelo. Asi el salto es
+		parte del tiempo de la cancion, igual que todo lo demas, y el juez
+		del servidor sabe cuando estaba en el aire sin preguntarle a nadie.
+	]]
+	local jumps = {}
+	for _, j in ipairs((marks and marks.jumps) or {}) do
+		if #jumps < World.MAX_JUMPS then
+			table.insert(jumps, {
+				t = World.routeTime(route, times, speed, j.x, j.z),
+				span = j.span, height = j.height, x = j.x, z = j.z,
+			})
+		end
+	end
+	table.sort(jumps, function(a, b) return a.t < b.t end)
 	-- Un nivel de archivo (sin escenario) puede dar coronas y cajas por
 	-- segundo: van sobre la linea ideal en ese instante.
 	local function byTime(list, into, max)
@@ -479,6 +498,7 @@ function World.of(level, times, speed, levelId)
 		diamonds = diamonds,
 		crowns = crowns,
 		checkpoints = checkpoints,
+		jumps = jumps,
 		speed = speed,
 		-- El sentido de los giros viaja con el mundo: el juez del servidor
 		-- tiene que recorrer la corrida con la MISMA regla que el cliente.
@@ -522,6 +542,41 @@ end
 	linea llego viva hasta elapsed. Muestrea cada stud: mas fino que eso no
 	cambia el veredicto y mas grueso podria saltarse un arbol.
 ]]
+--[[
+	LOS SALTOS (impulsos).
+
+	Un marcador con Jump lanza la linea por el aire: durante el vuelo no
+	toca el suelo, asi que se puede cruzar de pilar en pilar por encima del
+	vacio. Como todo en este juego, sale del TIEMPO de la cancion: un salto
+	empieza en el segundo en que la linea pasa por el marcador y dura
+	`span`. Asi el juez del servidor sabe exactamente cuando estaba en el
+	aire sin que el cliente le cuente nada.
+
+	`world.jumps` son { t, span, height } ordenados por tiempo.
+]]
+function World.jumpAt(jumps, t)
+	for _, j in ipairs(jumps or {}) do
+		if t >= j.t and t < j.t + j.span then
+			return j
+		end
+	end
+	return nil
+end
+
+--[[
+	A que altura va la linea en el segundo t: 0 en el suelo, o la curva del
+	salto si esta volando. Sube y baja como una piedra lanzada (parabola),
+	que es lo que se lee como "salto" y no como ascensor.
+]]
+function World.heightAt(jumps, t)
+	local j = World.jumpAt(jumps, t)
+	if not j then
+		return 0
+	end
+	local k = (t - j.t) / j.span
+	return j.height * 4 * k * (1 - k)
+end
+
 function World.check(world, turns, elapsed)
 	if typeof(turns) ~= "table" then
 		return false, "sin giros"
@@ -550,14 +605,18 @@ function World.check(world, turns, elapsed)
 		for s = 0, steps do
 			local p = a:Lerp(b, s / steps)
 			local t = tA + (tB - tA) * (s / steps)
-			if not World.contains(world.rects, p.X, p.Z) then
-				return false, "se salio del terreno"
-			end
-			if World.blocked(world.obstacles, p.X, p.Z, radius) then
-				return false, "choco"
-			end
-			if world.solids and Stage.blockedAt(world.solids, p.X, p.Z, radius, t) then
-				return false, "choco"
+			-- En el aire no hay suelo que pisar ni obstaculo que esquivar:
+			-- de eso va un salto. Ver World.jumpAt.
+			if not World.jumpAt(world.jumps, t) then
+				if not World.contains(world.rects, p.X, p.Z) then
+					return false, "se salio del terreno"
+				end
+				if World.blocked(world.obstacles, p.X, p.Z, radius) then
+					return false, "choco"
+				end
+				if world.solids and Stage.blockedAt(world.solids, p.X, p.Z, radius, t) then
+					return false, "choco"
+				end
 			end
 		end
 	end

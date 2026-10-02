@@ -81,6 +81,50 @@ local function updateSegment(pos)
 	run.seg.CFrame = CFrame.new(mid.X, lineY(), mid.Z)
 end
 
+--[[
+	EL VUELO (impulsos). Como en el original: al pasar por un impulso sale
+	volando SOLO EL CUBO —la estela se queda donde despegó— y al aterrizar
+	el camino sigue creciendo desde ahí, normal.
+]]
+local function flyer()
+	if not run.flyer then
+		local p = Instance.new("Part")
+		p.Name = "Flyer"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = run.color
+		p.Size = Vector3.new(Config.lineWidth, Config.lineHeight, Config.lineWidth)
+		p.Parent = run.folder
+		run.flyer = p
+	end
+	return run.flyer
+end
+
+local function updateFlight(pos, t)
+	local altura = World.heightAt(run.world.jumps, t)
+	local volando = altura > 0.001
+	if volando and not run.flying then
+		-- Despega: el tramo de suelo se queda como estaba.
+		run.flying = true
+	elseif not volando and run.flying then
+		-- Aterriza: desde aqui el camino sigue creciendo.
+		run.flying = false
+		run.segStart = pos
+		newSegment(pos, run.dir, true)
+		if run.flyer then
+			run.flyer.Transparency = 1
+		end
+	end
+	if volando then
+		local p = flyer()
+		p.Transparency = 0
+		p.CFrame = CFrame.new(pos.X, lineY() + altura, pos.Z)
+	end
+	return volando
+end
+
 local function positionAt(t)
 	return run.anchor + run.dir * run.speed * (t - run.anchorTime)
 end
@@ -321,13 +365,21 @@ function Playtest.step(dt)
 	S.time = t
 	Timeline.poseScene()
 	local pos = positionAt(t)
-	updateSegment(pos)
 
 	local world = run.world
+	-- Volando: solo avanza el cubo por el aire; la estela espera al suelo.
+	local volando = updateFlight(pos, t)
+	if not volando then
+		updateSegment(pos)
+	end
+
 	local radius = Config.lineWidth / 2
 	if t >= run.times[#run.times] + World.TAIL_SECONDS * 0.9 then
 		Playtest.stop("completado")
 		return
+	elseif volando then
+		-- En el aire no hay suelo que pisar ni con que chocar (World.check
+		-- juzga igual, asi que probar y jugar dan el mismo veredicto).
 	elseif not World.contains(world.rects, pos.X, pos.Z) then
 		Playtest.stop("te saliste")
 		return

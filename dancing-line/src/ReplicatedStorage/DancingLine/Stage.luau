@@ -430,7 +430,8 @@ function Stage.judge(level, levelId)
 	local model = Stage.find(level, levelId)
 	local floors, solids = {}, {}
 	-- Marcadores de juego (E5): diamantes puestos a mano y coronas.
-	local marks = { diamonds = {}, crowns = {}, checkpoints = {} }
+	-- `jumps`: impulsos (E6), ver Stage.jumpAt.
+	local marks = { diamonds = {}, crowns = {}, checkpoints = {}, jumps = {} }
 	if not model then
 		return floors, solids, marks
 	end
@@ -443,6 +444,19 @@ function Stage.judge(level, levelId)
 				table.insert(marks.crowns, { x = p.X, z = p.Z, y = p.Y })
 			elseif part:GetAttribute("Checkpoint") == true then
 				table.insert(marks.checkpoints, { x = p.X, z = p.Z, y = p.Y })
+			elseif part:GetAttribute("Jump") == true then
+				--[[
+					IMPULSO: la linea salta al pasar por aqui. Mientras vuela
+					no hay suelo que valga (ni terreno ni solidos): es
+					justamente lo que permite cruzar de pilar en pilar.
+					  Height  cuanto sube, en studs
+					  Span    cuanto dura el vuelo, en segundos
+				]]
+				table.insert(marks.jumps, {
+					x = p.X, z = p.Z, y = p.Y,
+					height = math.clamp(tonumber(part:GetAttribute("Height")) or 14, 1, 200),
+					span = math.clamp(tonumber(part:GetAttribute("Span")) or 1.2, 0.1, 10),
+				})
 			end
 		end
 	end

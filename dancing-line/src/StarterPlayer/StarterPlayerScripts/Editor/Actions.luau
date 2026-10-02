@@ -126,10 +126,17 @@ local function placePiece(at)
 			part.CanQuery = true
 			local theme = S.theme or themed(Config.defaultTheme)
 			-- Diamantes y coronas no llevan segundo: lo da su sitio en la ruta.
-			if piece.key ~= "Diamond" and piece.key ~= "Checkpoint" and piece.key ~= "Crown" then
+			if piece.key ~= "Diamond" and piece.key ~= "Checkpoint" and piece.key ~= "Crown" and piece.key ~= "Jump" then
 				part:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
 			end
-			if piece.key == "Diamond" then
+			if piece.key == "Jump" then
+				-- Al pasar por aqui la linea sale volando (ver World.jumpAt).
+				-- Su segundo sale del sitio en la ruta, no del cursor.
+				part:SetAttribute("Jump", true)
+				part:SetAttribute("Height", 14)
+				part:SetAttribute("Span", 1.2)
+				part.Color = Color3.fromRGB(120, 220, 255)
+			elseif piece.key == "Diamond" then
 				part:SetAttribute("Diamond", true)
 				part.Color = theme.corner or Config.colors.corner
 			elseif piece.key == "Crown" then

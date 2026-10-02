@@ -90,6 +90,76 @@ return function(t)
 		t.ok(World.check(world, times, finish(times)))
 	end)
 
+	--[[
+		Lo que reportó el dueño: marcar "Sólido" y que la línea pase de
+		largo. Esta prueba recorre el camino ENTERO (datos del editor →
+		World.of → World.check), que es lo que hace el juego al probar.
+
+		A 120 bpm y 7 studs por beat la línea va a 14 st/s: con giros en
+		1, 2 y 3 s, en el segundo 1,5 está en (14, 0, 7).
+	]]
+	t.test("check: una pieza Solid sobre la ruta mata (camino entero)", function()
+		local nivel = {
+			bpm = 120, studsPerBeat = 7, turns = { 1, 2, 3 },
+			dataId = "__spec_solid_" .. os.clock(),
+			scene = {
+				version = 1, meta = { updated = os.clock() }, turns = { 1, 2, 3 },
+				objects = {
+					{
+						t = "part", shape = "Block",
+						p = { 14, 2, 7 }, r = { 0, 0, 0 }, s = { 4, 4, 4 },
+						c = { 200, 60, 60 }, m = "SmoothPlastic", tr = 0,
+						a = { Solid = true },
+					},
+				},
+			},
+		}
+		local world, times = worldOf(nivel, nivel.dataId)
+		t.eq(#world.solids, 1, "el juez ve la pieza como sólida")
+		local ok, reason = World.check(world, times, finish(times))
+		t.no(ok, "pasar por encima de un sólido tiene que matar")
+		t.eq(reason, "choco")
+	end)
+
+	--[[
+		Impulsos (saltos): mientras la línea vuela no hay suelo que pisar,
+		que es lo que permite cruzar de pilar en pilar.
+	]]
+	t.test("jumpAt / heightAt: la curva del salto sube y baja", function()
+		local jumps = { { t = 2, span = 1, height = 10 } }
+		t.no(World.jumpAt(jumps, 1.9), "antes de empezar")
+		t.ok(World.jumpAt(jumps, 2.5), "en el aire")
+		t.no(World.jumpAt(jumps, 3.1), "ya aterrizó")
+		t.near(World.heightAt(jumps, 2), 0, 1e-6, "despega del suelo")
+		t.near(World.heightAt(jumps, 2.5), 10, 1e-6, "lo más alto, a la mitad")
+		t.near(World.heightAt(jumps, 3), 0, 1e-6, "aterriza")
+		t.near(World.heightAt(jumps, 5), 0, 1e-6, "fuera del salto, en el suelo")
+	end)
+
+	t.test("check: volando se pasa por encima de lo que mata a ras de suelo", function()
+		local nivel = {
+			bpm = 120, studsPerBeat = 7, turns = { 1, 2, 3 },
+			dataId = "__spec_jump_" .. os.clock(),
+			scene = {
+				version = 1, meta = { updated = os.clock() }, turns = { 1, 2, 3 },
+				objects = {
+					{
+						t = "part", shape = "Block",
+						p = { 14, 2, 7 }, r = { 0, 0, 0 }, s = { 4, 4, 4 },
+						c = { 200, 60, 60 }, m = "SmoothPlastic", tr = 0,
+						a = { Solid = true },
+					},
+				},
+			},
+		}
+		local world, times = worldOf(nivel, nivel.dataId)
+		t.no(World.check(world, times, finish(times)), "a ras de suelo, choca")
+
+		-- Un impulso que cubre justo ese instante: pasa volando.
+		world.jumps = { { t = 1.2, span = 0.8, height = 12 } }
+		t.ok(World.check(world, times, finish(times)), "en el aire no choca con nada")
+	end)
+
 	t.test("check: girar muy tarde en un pasillo se sale del terreno", function()
 		local world, times = worldOf(CORRIDOR, "__spec_corridor")
 		local late = table.clone(times)

@@ -72,6 +72,8 @@ local ATTRIBUTES = {
 	Text = "string",
 	-- E5: marcadores de juego.
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
+	-- E6: impulso (la linea salta y planea; ver World.jumpAt).
+	Jump = "boolean", Height = "number", Span = "number",
 }
 
 local ANIMS = {

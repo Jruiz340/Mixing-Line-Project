@@ -147,6 +147,14 @@ local CATEGORIES = {
 		{ id = "diamond", label = "Diamante", shape = "Block", size = Vector3.new(1.6, 1.6, 1.6), key = "Diamond", material = "Neon" },
 		{ id = "crown", label = "Corona", shape = "Cylinder", size = Vector3.new(0.6, 2.2, 2.2), key = "Crown", material = "Neon" },
 		{ id = "checkpoint", label = "Checkpoint", shape = "Block", size = Vector3.new(3, 3, 3), key = "Checkpoint", material = "Glass" },
+		--[[
+			E6: IMPULSO. Al pasar por aqui la linea sale volando y planea
+			hasta caer: es lo que permite ir de pilar en pilar por encima
+			del vacio, como en el original. Mientras vuela no hay suelo ni
+			obstaculos (ver World.jumpAt); al aterrizar sigue como siempre.
+			Altura y duracion se ajustan en Editar.
+		]]
+		{ id = "jump", label = "Impulso", shape = "Cylinder", size = Vector3.new(0.6, 3.4, 3.4), key = "Jump", material = "Neon" },
 	} },
 	{ id = "prefabs", label = "Mis prefabs", dynamic = true, items = {} },
 }

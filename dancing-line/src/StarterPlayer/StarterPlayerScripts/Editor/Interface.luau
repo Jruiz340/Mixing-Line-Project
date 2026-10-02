@@ -875,15 +875,26 @@ local function buildUI()
 	local judgeCol = column(pt, 5, 150, "Para el juez")
 	local function toggleAttr(name)
 		local list = selectedList()
-		if #list == 0 then return end
+		if #list == 0 then
+			status("Elige antes una pieza.", "inkSoft")
+			return
+		end
 		snapshot()
 		local first = list[1]:IsA("BasePart") and list[1] or partsOf(list[1])[1]
 		local value = not (first and first:GetAttribute(name) == true)
+		local n = 0
 		for _, obj in ipairs(list) do
 			for _, part in ipairs(partsOf(obj)) do
 				part:SetAttribute(name, value or nil)
+				-- Se ve al momento: borde rojo si mata, verde si se pisa.
+				Scene.markJudged(part)
+				n += 1
 			end
 		end
+		-- Dicho con todas las letras: "sólido" sin mas no se nota al mirar
+		-- la pieza, y asi se sabe que quedo marcada y cuantas partes.
+		local que = name == "Solid" and "mata al chocar" or "se puede pisar"
+		status(string.format("%d pieza%s: %s %s.", n, n == 1 and "" or "s", value and "ahora" or "ya no", que), value and "success" or "inkSoft")
 		if S.onSelectionChanged then S.onSelectionChanged() end
 	end
 	ui.solidButton = UI.button(judgeCol, { text = "Sólido (mata)", size = 12, order = 1, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Solid") end })
