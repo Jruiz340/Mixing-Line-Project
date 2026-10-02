@@ -53,6 +53,35 @@ local function baseAt(onPlane, hit)
 	return onPlane
 end
 
+--[[
+	EL PARPADEO AL SUPERPONER (z-fighting).
+
+	Dos caras EXACTAMENTE en el mismo plano hacen que la tarjeta grafica no
+	sepa cual va delante, y a cada frame gana una: eso es el rayado que se
+	ve al apoyar una pieza justo encima de otra o al encajarlas a ras.
+
+	No hay forma de decirle a Roblox "esta va delante", asi que se hace lo
+	que hacen los motores: separarlas un pelo. SEPARACION es lo bastante
+	grande para que el dibujado las distinga y lo bastante pequena para que
+	nadie la vea ni cambie donde se pisa (el juez usa cajas, no milimetros).
+]]
+local SEPARACION = 0.004
+
+-- Cuantas piezas hay ya apoyadas en esta altura, para ir separandolas.
+local function liftAt(y)
+	local n = 0
+	for _, obj in ipairs(S.scene:GetChildren()) do
+		local part = obj:IsA("BasePart") and obj or obj:FindFirstChildWhichIsA("BasePart")
+		if part then
+			local bottom = part.CFrame.Position.Y - part.Size.Y / 2
+			if math.abs(bottom - y) < SEPARACION * 8 then
+				n += 1
+			end
+		end
+	end
+	return n * SEPARACION
+end
+
 local function placePiece(at)
 	local piece = S.piece
 	if not piece then
@@ -60,7 +89,8 @@ local function placePiece(at)
 	end
 	snapshot()
 	local x, z = snap(at.X, S.step), snap(at.Z, S.step)
-	local y = at.Y
+	-- Un pelo por encima de lo que ya hay a esta altura: ver SEPARACION.
+	local y = at.Y + liftAt(at.Y)
 	local yaw = CFrame.Angles(0, math.rad(S.yaw), 0)
 	local placed
 

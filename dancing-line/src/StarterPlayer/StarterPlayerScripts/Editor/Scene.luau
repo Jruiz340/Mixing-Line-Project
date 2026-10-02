@@ -67,10 +67,61 @@ local function buildRoute()
 			scenery.Name = "BaseScenery"
 		end
 		local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
-		PathBuilder.buildGuide(folder, corners, theme, surface)
-		PathBuilder.buildDiamonds(folder, world.diamonds, theme, surface)
-		-- Etiquetas de tiempo en cada esquina.
-		for i, corner in ipairs(corners) do
+
+		--[[
+			AYUDAS de la ruta: las flechas de giro, los diamantes y las
+			etiquetas con el segundo de cada esquina. Son utiles para
+			repasar, pero mientras se construye se plantan encima del nivel
+			y no se pueden quitar (son parte de la ruta, no piezas). Por eso
+			ahora vienen APAGADAS y se encienden con el boton "Ayudas".
+		]]
+		if S.showGuides then
+			PathBuilder.buildGuide(folder, corners, theme, surface)
+			PathBuilder.buildDiamonds(folder, world.diamonds, theme, surface)
+		end
+
+		--[[
+			Zonas del nivel: el camino partido en franjas de color cada 10%
+			de la cancion, para saber de un vistazo por donde va el 30% o el
+			70% cuando se colocan cosas.
+		]]
+		if S.showZones then
+			local total = times[#times] or 0
+			local track = Track.of(times, speed, level.spins)
+			for zone = 0, 9 do
+				local at = total * ((zone + 0.5) / 10)
+				local pos = Track.positionAt(track, at)
+				local mark = Instance.new("Part")
+				mark.Name = "Zone" .. zone
+				mark.Anchored = true
+				mark.CanCollide = false
+				mark.CastShadow = false
+				mark.Size = Vector3.new(Config.pathWidth + 2, 0.08, Config.pathWidth + 2)
+				mark.Position = Vector3.new(pos.X, surface + 0.06, pos.Z)
+				mark.Material = Enum.Material.Neon
+				mark.Transparency = 0.35
+				mark.Color = Color3.fromHSV(zone / 10, 0.65, 1)
+				mark.Parent = folder
+				local tag = Instance.new("BillboardGui")
+				tag.Size = UDim2.new(0, 44, 0, 18)
+				tag.StudsOffset = Vector3.new(0, 2, 0)
+				tag.AlwaysOnTop = true
+				tag.MaxDistance = 400
+				tag.Parent = mark
+				local label = Instance.new("TextLabel")
+				label.BackgroundTransparency = 1
+				label.Size = UDim2.new(1, 0, 1, 0)
+				label.Font = Enum.Font.GothamBold
+				label.TextSize = 12
+				label.TextColor3 = mark.Color
+				label.TextStrokeTransparency = 0.4
+				label.Text = tostring(zone * 10) .. "%"
+				label.Parent = tag
+			end
+		end
+
+		-- Etiquetas de tiempo en cada esquina (solo con las ayudas puestas).
+		for i, corner in ipairs(S.showGuides and corners or {}) do
 			local tag = Instance.new("Part")
 			tag.Anchored = true
 			tag.CanCollide = false

@@ -68,6 +68,53 @@ function Draw.turnAt(times, speed, spins, point, minLength)
 end
 
 --[[
+	Que giro hay pinchado en `point` (el indice), o nil. Sirve para
+	corregir: pinchar sobre una esquina que quedo mal la quita, sin tener
+	que deshacer todo lo pintado despues.
+]]
+function Draw.cornerAt(times, speed, spins, point, radius)
+	radius = radius or 6
+	if typeof(point) ~= "Vector3" then
+		return nil
+	end
+	local corners = World.corners(times, speed, spins)
+	local best, bestDistance = nil, radius
+	for i = 1, #times do
+		local c = corners[i]
+		local d = math.sqrt((c.X - point.X) ^ 2 + (c.Z - point.Z) ^ 2)
+		if d <= bestDistance then
+			best, bestDistance = i, d
+		end
+	end
+	return best
+end
+
+--[[
+	Quita el giro `index` (y su sentido), dejando el resto del camino.
+]]
+function Draw.removeAt(times, spins, index)
+	if not times[index] then
+		return times, spins
+	end
+	local nuevosTimes = table.clone(times)
+	table.remove(nuevosTimes, index)
+	if not spins then
+		return nuevosTimes, nil
+	end
+	local lista = table.clone(spins)
+	table.remove(lista, index)
+	local recortada, distinto = {}, false
+	for i = 1, #nuevosTimes do
+		local porDefecto = (i % 2 == 1) and 1 or -1
+		recortada[i] = lista[i] or porDefecto
+		if recortada[i] ~= porDefecto then
+			distinto = true
+		end
+	end
+	return nuevosTimes, distinto and recortada or nil
+end
+
+--[[
 	Anade ese giro a la ruta: devuelve las listas nuevas (no toca las que
 	se le pasan). `spins` solo se materializa si hace falta.
 ]]

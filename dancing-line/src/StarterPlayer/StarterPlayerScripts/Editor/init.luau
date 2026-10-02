@@ -172,6 +172,10 @@ function Editor.start(ctx)
 		-- Al volver de probar sin poder guardar, siguen habiendo cambios.
 		dirty = view.dirty == true,
 		showScenery = view.showScenery ~= false,
+		-- Las ayudas de la ruta vienen APAGADAS: estorban al construir y no
+		-- se pueden quitar a mano (son la ruta, no piezas).
+		showGuides = view.showGuides == true,
+		showZones = view.showZones == true,
 		cam = view.cam and deepCopy(view.cam) or { target = Vector3.new(20, 0, 20), yaw = math.rad(225), pitch = math.rad(40), distance = 70 },
 		connections = {},
 		time = view.time or 0,
@@ -282,6 +286,8 @@ function Editor.view()
 		pieceId = S.piece and S.piece.id or nil,
 		category = S.category,
 		showScenery = S.showScenery,
+		showGuides = S.showGuides,
+		showZones = S.showZones,
 		clipboard = S.clipboard,
 		time = S.time,
 		gizmo = S.gizmo or false,

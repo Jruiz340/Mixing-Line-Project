@@ -597,9 +597,9 @@ local function onInputBegan(input, processed)
 		})[key]
 		moveSelection(delta)
 	elseif key == Enum.KeyCode.LeftBracket then
-		if S.setLayer then S.setLayer(S.layer - S.step) end
+		if S.setLayer then S.setLayer(S.layer - S.layerStep()) end
 	elseif key == Enum.KeyCode.RightBracket then
-		if S.setLayer then S.setLayer(S.layer + S.step) end
+		if S.setLayer then S.setLayer(S.layer + S.layerStep()) end
 	elseif key == Enum.KeyCode.P then
 		-- P: probar aqui dentro del editor desde el cursor; Shift+P, desde
 		-- el principio.

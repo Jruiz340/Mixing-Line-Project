@@ -37,6 +37,24 @@ return function(t)
 		t.no(solids[1].until_)
 	end)
 
+	--[[
+		Lo que el dueño reportó el 02/10: marcar "Sólido" en una escalera
+		(que es un Model de varias partes) y que la línea la atraviese.
+		Aquí se comprueba la cadena entera: los atributos de las SUB-PARTES
+		de un Model tienen que llegar al juez.
+	]]
+	t.test("judge: Solid dentro de un Model (una escalera) tambien cuenta", function()
+		local escalera = {
+			t = "model", n = "Escalera",
+			parts = {
+				part({ 20, 1, 0 }, { 4, 2, 4 }, { Solid = true }),
+				part({ 24, 3, 0 }, { 4, 2, 4 }, { Solid = true }),
+			},
+		}
+		local _, solids = Stage.judge(levelWith({ escalera }))
+		t.eq(#solids, 2, "las dos partes de la escalera matan")
+	end)
+
 	t.test("judge: una caja girada 90 grados cambia de eje", function()
 		local obj = part({ 0, 0, 0 }, { 10, 1, 2 }, { Floor = true })
 		obj.r = { 0, 90, 0 }

@@ -293,6 +293,37 @@ lo que estás construyendo. Ahora tiene piel propia (`UI.editorPalette`,
 solo acento vivo para lo elegido. Se enciende al abrir el editor y se
 quita al salir; con ella puesta, `UI.setTheme` no repinta la herramienta.
 
+### Lo probado el 02/10 (segunda vuelta) y lo que salió
+
+- **Corregir el camino sin deshacerlo todo ✓.** Pinchar **sobre** una
+  esquina ya puesta la quita (`Draw.cornerAt` + `Draw.removeAt`); pinchar
+  en vacío sigue añadiendo. Antes solo quedaba deshacer, que se llevaba
+  por delante todo lo pintado después.
+- **Las ayudas de la ruta ya no estorban ✓.** Las flechas de giro, los
+  diamantes y las etiquetas con el segundo de cada esquina **vienen
+  apagadas**: son parte de la ruta (no piezas), así que se plantaban
+  encima del nivel y no había forma de quitarlas. Botón **Ayudas** para
+  encenderlas, y botón **Zonas 10%** que parte el camino en franjas de
+  color con su porcentaje, para saber dónde cae el 30% o el 70% al
+  colocar cosas.
+- **Las capas ya no sacan números infinitos ✓.** Dos fallos míos: la capa
+  subía y bajaba con el **paso de rejilla**, así que al añadir el paso de
+  0,1 (para precisión) se movía 0,1 y parecía rota; y el valor arrastraba
+  decimales (0,1 + 0,1 + 0,1 ≠ 0,3). Ahora la capa usa su propio paso
+  (`S.layerStep`, mínimo medio stud) y el número se redondea.
+- **El parpadeo al superponer piezas ✓** (z-fighting). Dos caras en el
+  **mismo plano exacto** hacen que la gráfica no sepa cuál va delante y a
+  cada frame gane una: ese es el rayado. No se puede decir "esta va
+  delante", así que se hace lo que hacen los motores: separarlas un pelo
+  (`SEPARACION`, 0,004 studs, invisible y sin efecto en el juez, que
+  trabaja con cajas).
+- **"Sólido" sí llega al juez** (comprobado con una prueba nueva: las
+  sub-partes de un Model, como una escalera, cuentan). Lo que NO existe
+  es **subir**: la línea va siempre a la misma altura, el juego es plano
+  en XZ. "Sólido" mata al chocar y "Suelo" amplía el terreno pisable,
+  pero ninguno levanta la línea. Subir de verdad es "altura por tramo",
+  que está en E8 y es trabajo aparte.
+
 Queda la tensión de fondo, dicha claro: **libertad de trazo y ritmo
 tiran en direcciones contrarias**. Pintando a mano, los giros caen donde
 caigan; para que caigan en la música está "Cuadrar todos" en Ritmo. El

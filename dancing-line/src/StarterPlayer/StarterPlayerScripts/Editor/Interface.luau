@@ -447,24 +447,57 @@ local function buildUI()
 	ui.hint.LineHeight = 1.25
 	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 7, height = 14, align = "Left" }).Name = "ViewLabel"
 	tip(ui.turnPieceButton, "Girar la pieza antes de colocarla (Q / E)")
+	-- Cuanto sube o baja la capa de una vez: nunca menos de medio stud,
+	-- aunque la rejilla este en 0.1 para rematar detalles.
+	S.layerStep = function()
+		return math.max(S.step, 0.5)
+	end
 	ui.stepButton = UI.button(ui.left, { text = "Rejilla 2", size = 12, order = 8, height = 28, radius = 9, onClick = function()
 		local i = table.find(GRID_STEPS, S.step) or 3
 		S.step = GRID_STEPS[(i % #GRID_STEPS) + 1]
 		ui.stepButton.Text = "Rejilla " .. tostring(S.step)
 	end })
 	local layerRow = box(ui.left, 9, UDim2.new(1, 0, 0, 28), true, 4)
-	-- La capa de construccion (la altura del plano): botones y [ ].
+	--[[
+		La capa de construccion (la altura del plano): botones y [ ].
+
+		La capa NO se mueve con el paso de rejilla: con la rejilla fina
+		(0.1) subir de 0.1 en 0.1 no se nota y parece que el boton esta
+		roto. Sube de medio stud para arriba, y el valor se redondea para
+		no arrastrar decimales (0.1 + 0.1 + 0.1 no es exactamente 0.3).
+	]]
 	S.setLayer = function(value)
-		S.layer = value
-		ui.layerLabel.Text = "Capa " .. tostring(S.layer)
+		S.layer = math.floor(value * 100 + 0.5) / 100
+		local entero = math.abs(S.layer - math.floor(S.layer + 0.5)) < 1e-6
+		ui.layerLabel.Text = entero and string.format("Capa %d", S.layer) or string.format("Capa %.2f", S.layer)
 	end
 	tip(UI.button(layerRow, { text = "▼", size = 12, order = 1, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
-		S.setLayer(S.layer - S.step)
+		S.setLayer(S.layer - S.layerStep())
 	end }), "Bajar la capa de construcción ( [ )")
 	ui.layerLabel = UI.text(layerRow, { text = "Capa 0", size = 11, order = 2, width = UDim2.new(1, -60, 1, 0) })
 	tip(UI.button(layerRow, { text = "▲", size = 12, order = 3, width = UDim2.new(0, 26, 1, 0), radius = 9, onClick = function()
-		S.setLayer(S.layer + S.step)
+		S.setLayer(S.layer + S.layerStep())
 	end }), "Subir la capa de construcción ( ] )")
+	--[[
+		Las ayudas de la ruta (flechas de giro, diamantes y el segundo de
+		cada esquina) y las zonas del 10%. Vienen apagadas: mientras se
+		construye se plantan encima del nivel y no se pueden quitar a mano,
+		porque son parte de la ruta y no piezas.
+	]]
+	ui.guidesButton = UI.button(ui.left, { name = "GuidesButton", text = "Ayudas", size = 12, order = 9.5, height = 28, radius = 9, role = "choice", onClick = function()
+		S.showGuides = not S.showGuides
+		UI.setActive(ui.guidesButton, S.showGuides)
+		buildRoute()
+	end })
+	tip(ui.guidesButton, "Flechas de giro, diamantes y el segundo de cada esquina")
+	UI.setActive(ui.guidesButton, S.showGuides)
+	ui.zonesButton = UI.button(ui.left, { name = "ZonesButton", text = "Zonas 10%", size = 12, order = 9.7, height = 28, radius = 9, role = "choice", onClick = function()
+		S.showZones = not S.showZones
+		UI.setActive(ui.zonesButton, S.showZones)
+		buildRoute()
+	end })
+	tip(ui.zonesButton, "Parte el camino en franjas de color cada 10% de la canción")
+	UI.setActive(ui.zonesButton, S.showZones)
 	ui.sceneryButton = UI.button(ui.left, { name = "SceneryButton", text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showScenery = not S.showScenery
 		UI.setActive(ui.sceneryButton, S.showScenery)
@@ -2065,7 +2098,8 @@ local function buildUI()
 
 	-- Lo que se ve arranca de lo que se recuerda (al volver de probar).
 	ui.stepButton.Text = "Rejilla " .. tostring(S.step)
-	ui.layerLabel.Text = "Capa " .. tostring(S.layer)
+	-- Por setLayer, para que el numero salga limpio tambien al reabrir.
+	S.setLayer(S.layer)
 	setMaterial(S.material)
 	if S.piece and ui.pieceButtons[S.piece.id] then
 		UI.setActive(ui.pieceButtons[S.piece.id], true)

@@ -57,6 +57,29 @@ return function(t)
 		t.near(turn.at, Vector3.new(20, 0, 50))
 	end)
 
+	--[[
+		Corregir sin deshacerlo todo: pinchar sobre una esquina que quedo
+		mal la quita, y el resto del camino se queda.
+	]]
+	t.test("cornerAt: dice que giro hay pinchado", function()
+		-- Giros a los 2 y 4 s a 10 st/s: esquinas en (20,0,0) y (20,0,20).
+		local times, spins = Draw.append({}, nil, { t = 2, spin = 1 })
+		times, spins = Draw.append(times, spins, { t = 4, spin = -1 })
+		t.eq(Draw.cornerAt(times, 10, spins, Vector3.new(20, 0, 1)), 1)
+		t.eq(Draw.cornerAt(times, 10, spins, Vector3.new(20, 0, 19)), 2)
+		t.no(Draw.cornerAt(times, 10, spins, Vector3.new(90, 0, 90)), "lejos de todo")
+	end)
+
+	t.test("removeAt: quita ese giro y deja el resto", function()
+		local times, spins = Draw.append({}, nil, { t = 2, spin = 1 })
+		times, spins = Draw.append(times, spins, { t = 4, spin = 1 })
+		times, spins = Draw.append(times, spins, { t = 6, spin = 1 })
+		times, spins = Draw.removeAt(times, spins, 2)
+		t.eq(#times, 2)
+		t.eq(times[1], 2)
+		t.eq(times[2], 6, "el tercero se corrio al segundo sitio")
+	end)
+
 	t.test("pop: deshacer el ultimo trazo", function()
 		local times, spins = Draw.append({}, nil, { t = 2, spin = 1 })
 		times, spins = Draw.append(times, spins, { t = 4, spin = 1 })

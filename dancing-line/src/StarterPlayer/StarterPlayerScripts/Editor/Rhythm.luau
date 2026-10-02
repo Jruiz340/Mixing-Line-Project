@@ -320,6 +320,22 @@ end
 ]]
 local function drawAt(point)
 	local speed = Chart.speed(LevelData.toLevel(S.data, S.id))
+
+	--[[
+		Pinchar SOBRE una esquina que quedo mal la quita. Asi se corrige el
+		camino sin deshacer todo lo pintado despues, que era lo unico que
+		habia antes.
+	]]
+	local existente = Draw.cornerAt(S.data.turns, speed, S.data.spins, point)
+	if existente then
+		snapshot({}, true)
+		S.data.turns, S.data.spins = Draw.removeAt(S.data.turns, S.data.spins, existente)
+		S.dirty = true
+		rebuild()
+		S.status(string.format("Giro %d quitado.", existente), "inkSoft")
+		return true
+	end
+
 	local turn, why = Draw.turnAt(S.data.turns, speed, S.data.spins, point)
 	if not turn then
 		S.status("Ahí no: " .. (why or "no vale") .. ". Pincha más adelante en la dirección de la línea.", "inkSoft")
