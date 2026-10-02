@@ -148,6 +148,17 @@ local function buildRoute()
 			UI.corner(label, 6)
 		end
 		Theme.apply(theme)
+		--[[
+			Theme.apply deja la niebla DEL JUEGO (densa, para la camara
+			pegada a la linea). En el editor, que mira desde lejos, eso lo
+			vuelve todo blanco. Antes se corregia en algunos sitios y en
+			otros no, asi que segun por donde se reconstruyera la ruta el
+			mundo se quedaba blanco. Ahora se corrige AQUI, que es por donde
+			pasan todos.
+		]]
+		if S.applyFog then
+			S.applyFog()
+		end
 		UI.setTheme(theme)
 	end)
 	if not ok then

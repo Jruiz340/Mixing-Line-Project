@@ -31,6 +31,7 @@ local Config = require(Modules:WaitForChild("Config"))
 local UI = require(script.Parent.Parent:WaitForChild("UI"))
 
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
+local FreeCamera = require(script.Parent:WaitForChild("FreeCamera"))
 local Actions = require(script.Parent:WaitForChild("Actions"))
 
 local camera = workspace.CurrentCamera
@@ -291,11 +292,24 @@ function Playtest.stop(why)
 		mark.Parent = r.folder
 	end
 	S.lastPlaytest = r.folder
-	-- De vuelta en el editor, un poco antes de donde paso.
+	--[[
+		De vuelta en el editor, un poco antes de donde paso.
+
+		La camara se PLANTA donde toca en vez de dejar que el bucle la
+		arrastre desde donde estaba: venia de seguir a la linea (pegada y
+		mirando como en el juego) y, al volver, el viaje hasta la vista
+		libre pasaba por donde no hay nada. Con la niebla del juego aun
+		puesta, eso se veia como una pantalla en blanco.
+	]]
 	camera.FieldOfView = 60
-	Timeline.applyFog()
 	Timeline.setTime(math.max(t - 1, 0))
 	S.cam.target = Vector3.new(pos.X, S.surface or 0, pos.Z)
+	S.gameCam = false
+	if S.gameCamButton then
+		UI.setActive(S.gameCamButton, false)
+	end
+	camera.CFrame = FreeCamera.cameraCFrame()
+	Timeline.applyFog()
 end
 
 -- Cada frame mientras se prueba (desde Input.step).

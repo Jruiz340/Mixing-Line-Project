@@ -192,6 +192,9 @@ function Editor.start(ctx)
 	}
 	bindAll(S)
 	S.reapplyLayers = Layers.apply
+	-- Scene la necesita al reconstruir la ruta (Theme.apply deja la niebla
+	-- del juego); se pasa asi para no atar Scene a Timeline.
+	S.applyFog = applyFog
 	if view.pieceId then
 		S.piece = findItem(view.pieceId)
 	end

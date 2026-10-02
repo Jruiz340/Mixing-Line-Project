@@ -1709,6 +1709,8 @@ local function buildUI()
 	end })
 	UI.setActive(ui.gameCamButton, S.gameCam == true)
 	tip(ui.gameCamButton, "Ver con la cámara del juego en este segundo")
+	-- Playtest lo apaga al terminar una prueba (ver Playtest.stop).
+	S.gameCamButton = ui.gameCamButton
 	-- Plegar el dock: en pantallas bajas el catalogo se come el mundo.
 	S.setDockHidden = function(hidden)
 		S.dockHidden = hidden
