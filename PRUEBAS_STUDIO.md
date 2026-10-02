@@ -14,6 +14,36 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 0. Pendiente de probar (lo del 02/10) — EMPEZAR POR AQUÍ
+
+Todo esto está hecho y con pruebas automáticas (209), pero **nadie lo ha
+visto todavía**. En el editor:
+
+- [ ] **Impulso** (categoría Marcadores): colócalo sobre el camino, y en
+      **Editar** elige el impulso → columna **Impulso**: "Sube" y
+      "Dura (s)". No hay que activarlo: salta solo al pasar la línea.
+      Pruébalo con **P**: debe volar solo el cubo, la estela se queda
+      donde despegó y al caer el camino sigue. (En el juego publicado
+      **todavía no vuela**: falta `LineClient`.)
+- [ ] **Sólido / Suelo**: las piezas que matan salen con **borde rojo** y
+      las que se pisan con **borde verde**. El botón dice cuántas partes
+      quedaron marcadas. Si una está en rojo y aun así no mata, avisar.
+- [ ] **Decorado** (106 diseños nuevos, 11 pestañas): mirar sobre todo los
+      que se hacen con triángulos — **pinos, abetos, montañas, rocas**—,
+      que es lo que no se ha visto nunca en Studio. Los pesados (isla
+      flotante, cordillera, volcán) pasan de 100 partes: pocos por nivel.
+- [ ] **Pestañas del dock**: ahora se desplazan en horizontal (son más de
+      veinte). ¿Se llega a todas?
+- [ ] **Camino**: pinchar sobre una esquina ya puesta la quita.
+- [ ] **Ayudas** y **Zonas 10%** (botones de la columna izquierda).
+- [ ] **Capas**: subir y bajar con ▲▼ ya va de medio stud en medio stud y
+      el número sale limpio.
+- [ ] **Al probar dos veces seguidas** ya no se queda todo blanco.
+- [ ] **Superponer piezas**: ya no debería parpadear al encajarlas.
+- [ ] **Giros libres**: en Ritmo, tecla **J** ("Girar al otro lado") sobre
+      un giro: la línea puede doblar dos veces al mismo lado.
+- [ ] **Nivel nuevo**: nace en blanco, sin camino.
+
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.

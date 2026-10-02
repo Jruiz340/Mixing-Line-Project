@@ -158,6 +158,40 @@ local CATEGORIES = {
 	} },
 	{ id = "prefabs", label = "Mis prefabs", dynamic = true, items = {} },
 }
+
+--[[
+	DECORADO (Decor.luau): 106 diseños en 11 categorías, hechos solo con
+	piezas básicas de Roblox, así que el editor los guarda en el nivel como
+	cualquier otra cosa. Sus items ya vienen con el formato del catálogo
+	({ id, label, size, build }), por eso entran tal cual.
+
+	Van antes de "Marcadores", que es donde acaba lo de construir y empieza
+	lo de señalar. La fila de pestañas se desplaza (ver Interface), así que
+	caben todas.
+
+	Ojo con el coste: la isla flotante, la cordillera y el volcán pasan de
+	las 100 partes cada uno, y un nivel admite 6000 (LevelData.MAX_PARTS).
+	Para el fondo, `detail = 1` los deja a la mitad.
+]]
+do
+	local ok, Decor = pcall(function()
+		return require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("Decor"))
+	end)
+	if ok and Decor and Decor.CATEGORIES then
+		local at = #CATEGORIES + 1
+		for i, category in ipairs(CATEGORIES) do
+			if category.id == "keys" then
+				at = i
+				break
+			end
+		end
+		for i, category in ipairs(Decor.CATEGORIES) do
+			table.insert(CATEGORIES, at + i - 1, category)
+		end
+	elseif not ok then
+		warn("[Editor] no se pudo cargar el decorado: " .. tostring(Decor))
+	end
+end
 -- Prefabs: Models guardados en ReplicatedStorage.Prefabs (desde Studio,
 -- con el plugin). Se leen cada vez que se abre la categoria.
 local function prefabItems()

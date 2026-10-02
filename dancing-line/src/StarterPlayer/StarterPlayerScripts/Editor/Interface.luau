@@ -708,9 +708,25 @@ local function buildUI()
 		anchor = Vector2.new(0.5, 1), padding = 6, paddingX = 10, radius = 12,
 	})
 	UI.list(ui.dock, 6)
-	ui.tabs = box(ui.dock, 1, UDim2.new(1, 0, 0, 26), true, 4)
+	--[[
+		La fila de pestanas se DESPLAZA en horizontal: con el catalogo de
+		decorado son mas de veinte y, en una fila fija, las ultimas se
+		salian de la pantalla sin forma de llegar a ellas.
+	]]
+	ui.tabs = Instance.new("ScrollingFrame")
 	ui.tabs.Name = "Tabs"
-	ui.pageHolder = box(ui.dock, 2, UDim2.new(1, 0, 1, -32), false, 0)
+	ui.tabs.BackgroundTransparency = 1
+	ui.tabs.BorderSizePixel = 0
+	ui.tabs.Size = UDim2.new(1, 0, 0, 30)
+	ui.tabs.CanvasSize = UDim2.new()
+	ui.tabs.AutomaticCanvasSize = Enum.AutomaticSize.X
+	ui.tabs.ScrollingDirection = Enum.ScrollingDirection.X
+	ui.tabs.ScrollBarThickness = 3
+	ui.tabs.LayoutOrder = 1
+	ui.tabs.Parent = ui.dock
+	UI.bind(ui.tabs, function(p) ui.tabs.ScrollBarImageColor3 = p.accent end)
+	UI.list(ui.tabs, 4, true)
+	ui.pageHolder = box(ui.dock, 2, UDim2.new(1, 0, 1, -36), false, 0)
 	ui.pageHolder.Name = "PageHolder"
 	ui.tabButtons = {}
 	ui.pages = {}

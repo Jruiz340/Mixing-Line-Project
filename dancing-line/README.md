@@ -324,6 +324,27 @@ quita al salir; con ella puesta, `UI.setTheme` no repinta la herramienta.
   pero ninguno levanta la línea. Subir de verdad es "altura por tramo",
   que está en E8 y es trabajo aparte.
 
+**5. Decorado ✓** (`Decor.luau`, 02/10). 106 diseños en 11 categorías
+(árboles, plantas, flores, desierto, rocas, paisaje, cielo, música,
+objetos, luces, fantasía), escritos por otra sesión en la nube. Están
+hechos **solo con piezas básicas** (Part y WedgePart: las formas low poly
+salen de triángulos, dos cuñas cada uno), así que `LevelData` los guarda
+en el nivel como cualquier otra cosa y funcionan en móvil y consola. Cada
+diseño acepta semilla, escala, paleta, detalle y opciones propias, y con
+la misma semilla sale igual siempre. Entran en el catálogo del editor tal
+cual (`Catalog.luau`), antes de "Marcadores".
+
+Lo verifican 4 pruebas: los 106 se construyen con tres semillas, son
+**solo decorado** (anclados y sin colisión), la misma semilla da el mismo
+diseño, `detail = 1` cuesta menos que `detail = 3`, y todos traen lo que
+el catálogo necesita. **Nadie los ha visto aún en Studio**: lo primero es
+mirar los de triángulos (pinos, montañas, rocas). Los pesados (isla
+flotante ~220 partes, cordillera ~200, volcán ~120) son para usarlos
+pocas veces: un nivel admite 6000 (`LevelData.MAX_PARTS`).
+
+Con 11 categorías más, la fila de pestañas del dock **se desplaza en
+horizontal**; en una fila fija las últimas se salían de la pantalla.
+
 Queda la tensión de fondo, dicha claro: **libertad de trazo y ritmo
 tiran en direcciones contrarias**. Pintando a mano, los giros caen donde
 caigan; para que caigan en la música está "Cuadrar todos" en Ritmo. El
