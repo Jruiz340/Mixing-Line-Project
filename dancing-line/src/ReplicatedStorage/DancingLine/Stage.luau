@@ -151,6 +151,26 @@ end
 
 -- Caja en XZ de una parte, con el eje mayor respetado si esta girada 90
 -- grados; otras rotaciones se aproximan por el rectangulo que las cubre.
+--[[
+	La caja de una pieza para el juez. En planta (x0..x1, z0..z1) y ademas:
+
+	  y   la cara de ARRIBA, que es donde se apoya la linea
+	  y0  la cara de abajo
+
+	La altura hace falta desde que la linea puede estar a distintas alturas
+	(los impulsos la suben a una plataforma, ver World.baseYAt). Antes todo
+	era plano y daba igual: un suelo a 20 studs valia de suelo a ras, y una
+	plataforma en el aire no se podia pisar porque no se sabia a que altura
+	estaba. Los dos fallos eran el mismo fallo.
+]]
+--[[
+	Cuanto perdona la altura. La linea tiene su propio grosor y las piezas se
+	apoyan a ojo, asi que exigir que coincidan al milimetro seria una tortura
+	para quien construye: medio stud arriba o abajo sigue siendo "estoy
+	encima de esto".
+]]
+Stage.REACH = 1.5
+
 local function box(part)
 	local cf, size = part.CFrame, part.Size
 	local corners = {
@@ -163,7 +183,12 @@ local function box(part)
 		x0, x1 = math.min(x0, p.X), math.max(x1, p.X)
 		z0, z1 = math.min(z0, p.Z), math.max(z1, p.Z)
 	end
-	return { x0 = x0, x1 = x1, z0 = z0, z1 = z1 }
+	-- Girada, la pieza es mas alta de lo que mide: se toma su caja envolvente.
+	local tall = math.abs(cf.UpVector.Y) * size.Y
+		+ math.abs(cf.RightVector.Y) * size.X
+		+ math.abs(cf.LookVector.Y) * size.Z
+	local centre = cf.Position.Y
+	return { x0 = x0, x1 = x1, z0 = z0, z1 = z1, y = centre + tall / 2, y0 = centre - tall / 2 }
 end
 
 --[[
@@ -451,11 +476,16 @@ function Stage.judge(level, levelId)
 					justamente lo que permite cruzar de pilar en pilar.
 					  Height  cuanto sube, en studs
 					  Span    cuanto dura el vuelo, en segundos
+					  Land    a que altura DEJA la linea (ver World.baseYAt);
+					          0 es el suelo de siempre. Es lo que permite
+					          aterrizar encima de una plataforma y quedarse
+					          ahi, en vez de atravesarla.
 				]]
 				table.insert(marks.jumps, {
 					x = p.X, z = p.Z, y = p.Y,
 					height = math.clamp(tonumber(part:GetAttribute("Height")) or 14, 1, 200),
 					span = math.clamp(tonumber(part:GetAttribute("Span")) or 1.2, 0.1, 10),
+					land = math.clamp(tonumber(part:GetAttribute("Land")) or 0, -500, 500),
 				})
 			end
 		end
@@ -557,10 +587,18 @@ end
 -- Un solido bloquea el punto (x, z) con margen r en el instante t. El
 -- punto es la cabeza de la linea: tambien decide los de Area (uno que se
 -- va al acercarse no bloquea dentro de su radio).
-function Stage.blockedAt(solids, x, z, r, t)
+--[[
+	`y`: a que altura va la linea en ese instante (ver World.baseYAt). Una
+	pieza solida solo mata si la linea le pasa POR DENTRO: volar por encima
+	de los pinchos hasta una plataforma alta no puede matarte. Sin `y` se
+	juzga como antes, plano, y matan todas.
+]]
+function Stage.blockedAt(solids, x, z, r, t, y)
 	local head = nil
 	for _, s in ipairs(solids) do
-		if (not s.from or t >= s.from) and (not s.until_ or t < s.until_) then
+		local alturaOk = y == nil or s.y == nil
+			or (y >= s.y0 - Stage.REACH and y <= s.y + Stage.REACH)
+		if alturaOk and (not s.from or t >= s.from) and (not s.until_ or t < s.until_) then
 			local px, pz = x, z
 			local gone = false
 			if s.areaGone then

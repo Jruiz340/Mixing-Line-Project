@@ -490,7 +490,7 @@ function World.of(level, times, speed, levelId)
 		if #jumps < World.MAX_JUMPS then
 			table.insert(jumps, {
 				t = World.routeTime(route, times, speed, j.x, j.z),
-				span = j.span, height = j.height, x = j.x, z = j.z,
+				span = j.span, height = j.height, land = j.land or 0, x = j.x, z = j.z,
 			})
 		end
 	end
@@ -584,17 +584,117 @@ function World.jumpAt(jumps, t)
 end
 
 --[[
-	A que altura va la linea en el segundo t: 0 en el suelo, o la curva del
-	salto si esta volando. Sube y baja como una piedra lanzada (parabola),
-	que es lo que se lee como "salto" y no como ascensor.
+	LA LINEA TIENE ALTURA, y los impulsos son lo unico que la cambia.
+
+	Antes el juego era plano: la linea iba siempre a cero y un impulso era un
+	arco que salia de cero y volvia a cero. Por eso una plataforma puesta en
+	el aire donde caia el cubo no servia de nada: el cubo la atravesaba y
+	seguia aterrizando en el suelo. Y al juez le daba igual, porque los
+	suelos eran cajas en planta, sin altura.
+
+	Ahora cada impulso lleva `land`: la altura a la que DEJA la linea. La
+	linea se queda ahi hasta el siguiente impulso. Asi:
+
+	  - subir a una plataforma es un impulso con land = la altura de esa
+	    plataforma (el editor la busca por ti, boton "Buscar suelo");
+	  - bajar es otro impulso con land mas bajo;
+	  - y la altura en cualquier segundo es una funcion PURA del tiempo, que
+	    es lo que hace que el cliente y el servidor no puedan discrepar.
+
+	Esa ultima parte es la decision importante. La alternativa —que el cubo
+	aterrice en la plataforma que encuentre debajo— suena mejor, pero el sitio
+	donde cae depende de los giros del jugador, asi que cliente y servidor
+	podrian elegir plataformas distintas y el juez empezaria a mentir. El
+	nivel lo dice en sus datos; nadie adivina.
 ]]
-function World.heightAt(jumps, t)
+
+-- La altura a la que va la linea en el suelo en el segundo t: la del ultimo
+-- impulso que ya acabo, o cero antes del primero.
+function World.baseYAt(jumps, t)
+	local y = 0
+	for _, j in ipairs(jumps or {}) do
+		if t >= j.t + j.span then
+			y = j.land or 0
+		end
+	end
+	return y
+end
+
+-- Desde que altura sale un impulso: la que haya dejado el anterior.
+local function liftOff(jumps, jump)
+	local y = 0
+	for _, j in ipairs(jumps or {}) do
+		if j == jump then
+			break
+		end
+		y = j.land or 0
+	end
+	return y
+end
+
+--[[
+	A que altura va la linea en el segundo t, entera (suelo mas vuelo). En el
+	aire va del suelo de salida al de llegada y por encima el arco del salto,
+	que sube y baja como una piedra lanzada: eso es lo que se lee como salto
+	y no como ascensor.
+]]
+function World.lineYAt(jumps, t)
 	local j = World.jumpAt(jumps, t)
 	if not j then
-		return 0
+		return World.baseYAt(jumps, t)
 	end
 	local k = (t - j.t) / j.span
-	return j.height * 4 * k * (1 - k)
+	local from = liftOff(jumps, j)
+	local to = j.land or 0
+	return from + (to - from) * k + j.height * 4 * k * (1 - k)
+end
+
+-- Cuanto se levanta la linea del suelo en el segundo t (el arco a secas).
+-- Lo que dibujan el juego y la prueba por encima de su altura de suelo.
+function World.heightAt(jumps, t)
+	return World.lineYAt(jumps, t) - World.baseYAt(jumps, t)
+end
+
+--[[
+	Si la linea, yendo a la altura `y`, tiene suelo bajo los pies en (x, z).
+	Un rectangulo sin altura (los que pone la propia ruta) cuenta como suelo
+	a cero: los niveles de pasillo siguen funcionando igual que siempre.
+]]
+function World.standing(rects, x, z, y)
+	if y == nil then
+		return World.contains(rects, x, z)
+	end
+	for _, r in ipairs(rects) do
+		if x >= r.x0 and x <= r.x1 and z >= r.z0 and z <= r.z1 then
+			local top = r.y or 0
+			if math.abs(top - y) <= World.REACH then
+				return true
+			end
+		end
+	end
+	return false
+end
+
+-- Lo mismo que Stage.REACH: cuanto perdona la altura al apoyarse.
+World.REACH = 1.5
+
+--[[
+	La altura del suelo mas alto que hay en (x, z) por debajo de `ceiling`, o
+	nil si no hay ninguno. Lo usa el editor para rellenar el "Cae a" de un
+	impulso: pones la plataforma, le das a "Buscar suelo" y el nivel se queda
+	con el numero. El juez no llama a esto nunca.
+]]
+function World.floorTopAt(rects, x, z, ceiling)
+	local best = nil
+	for _, r in ipairs(rects) do
+		if x >= r.x0 and x <= r.x1 and z >= r.z0 and z <= r.z1 then
+			local top = r.y or 0
+			if (ceiling == nil or top <= ceiling + World.REACH) and (best == nil or top > best) then
+				best = top
+			end
+		end
+	end
+	return best
 end
 
 function World.check(world, turns, elapsed)
@@ -635,13 +735,16 @@ function World.check(world, turns, elapsed)
 				buscando a ciegas.
 			]]
 			if not World.jumpAt(world.jumps, t) then
-				if not World.contains(world.rects, p.X, p.Z) then
+				-- A que altura va la linea aqui: en el suelo, o en la
+				-- plataforma donde la dejo el ultimo impulso.
+				local y = World.baseYAt(world.jumps, t)
+				if not World.standing(world.rects, p.X, p.Z, y) then
 					return false, "se salio del terreno", t, p
 				end
 				if World.blocked(world.obstacles, p.X, p.Z, radius) then
 					return false, "choco", t, p
 				end
-				if world.solids and Stage.blockedAt(world.solids, p.X, p.Z, radius, t) then
+				if world.solids and Stage.blockedAt(world.solids, p.X, p.Z, radius, t, y) then
 					return false, "choco", t, p
 				end
 			end

@@ -13,6 +13,9 @@ local LevelData = require(Modules:WaitForChild("LevelData"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
 local Review = require(Modules:WaitForChild("Review"))
+local Chart = require(Modules:WaitForChild("Chart"))
+local Track = require(Modules:WaitForChild("Track"))
+local World = require(Modules:WaitForChild("World"))
 
 local Common = require(script.Parent:WaitForChild("Common"))
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
@@ -566,7 +569,62 @@ local function save(status)
 	return false
 end
 
+--[[
+	BUSCAR EL SUELO DONDE CAE UN IMPULSO (botón "Buscar suelo").
+
+	Un impulso lleva escrito a qué altura deja la línea (`Land`, ver
+	World.baseYAt). Escribir ese número a mano sería absurdo, así que esto lo
+	busca: calcula en qué segundo salta este impulso, dónde está la línea
+	cuando acaba el vuelo, y qué pieza marcada "Suelo" hay en ese punto.
+
+	Se guarda el número y no "lo que haya debajo" a propósito: el sitio donde
+	cae depende de los giros del jugador, así que si el juez lo adivinara, el
+	del servidor podría elegir otra plataforma y los dos dejarían de dar el
+	mismo veredicto. El editor adivina una vez; el nivel lo dice para siempre.
+]]
+local function findLanding()
+	local first = selectedList()[1]
+	if not first or first:GetAttribute("Jump") ~= true then
+		return nil
+	end
+	local level = LevelData.toLevel(S.data, S.id or "editor")
+	local okTimes, times = pcall(Chart.build, level)
+	if not okTimes or typeof(times) ~= "table" or #times == 0 then
+		return nil
+	end
+	local speed = Chart.speed(level)
+	local okWorld, world = pcall(World.of, level, times, speed, S.id or "editor")
+	if not okWorld or typeof(world) ~= "table" then
+		return nil
+	end
+
+	local p = first:GetPivot().Position
+	-- Cual de los impulsos del mundo es este (por su sitio).
+	local mine, best = nil, math.huge
+	for _, j in ipairs(world.jumps or {}) do
+		local d = (Vector3.new(j.x, 0, j.z) - Vector3.new(p.X, 0, p.Z)).Magnitude
+		if d < best then
+			mine, best = j, d
+		end
+	end
+	if not mine or best > Config.pathWidth then
+		return nil
+	end
+
+	-- Donde esta la linea cuando acaba el vuelo, sobre la ruta del nivel.
+	local landAt = Track.positionAt(Track.of(times, speed, level.spins), mine.t + mine.span)
+	local desde = World.baseYAt(world.jumps, mine.t)
+	local top = World.floorTopAt(world.rects, landAt.X, landAt.Z, desde + mine.height)
+	if not top or math.abs(top - desde) < 0.05 then
+		return nil
+	end
+	snapshot({ first })
+	first:SetAttribute("Land", math.floor(top * 100 + 0.5) / 100)
+	return true, top
+end
+
 Actions.baseAt = baseAt
+Actions.findLanding = findLanding
 Actions.placePiece = placePiece
 Actions.deleteSelection = deleteSelection
 Actions.moveSelection = moveSelection

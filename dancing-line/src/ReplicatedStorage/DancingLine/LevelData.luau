@@ -73,7 +73,8 @@ local ATTRIBUTES = {
 	-- E5: marcadores de juego.
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
 	-- E6: impulso (la linea salta y planea; ver World.jumpAt).
-	Jump = "boolean", Height = "number", Span = "number",
+	-- Impulso: cuanto sube, cuanto dura y a que altura deja la linea.
+	Jump = "boolean", Height = "number", Span = "number", Land = "number",
 }
 
 local ANIMS = {

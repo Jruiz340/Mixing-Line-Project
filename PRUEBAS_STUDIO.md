@@ -134,6 +134,27 @@ Nada de esto se ha visto en Studio.
       sobra, y **el nivel debe seguir entero en pantalla**. Antes se
       guardaba y perdías las partes de más sin enterarte.
 
+## 0e. La altura, y el ratón otra vez (02/10, sexta vuelta) — 239 pruebas
+
+- [ ] **Pintar arrastrando ya no se dispara con un clic.** Un clic suelto debe
+      poner **una** pieza. Solo al mover el ratón de verdad empieza a pintar,
+      y las piezas salen **pegadas una detrás de otra**, no encimadas.
+      Pruébalo con la rejilla fina (0,1), que era donde peor se portaba.
+- [ ] **EL IMPULSO CON PLATAFORMA** (el bug que me contaste): pon un impulso,
+      pon un bloque marcado **«Suelo»** en el aire donde cae el cubo, elige el
+      impulso y en su panel dale a **«Buscar suelo»**. Debe escribir la altura
+      en «Cae a». Prueba con **P**: el cubo tiene que **quedarse encima** de la
+      plataforma y seguir el camino desde ahí, a esa altura.
+- [ ] Si te olvidas de «Buscar suelo», **Revisar** debe decirte en rojo que el
+      impulso cae al vacío, con el segundo.
+- [ ] Prueba a **volar por encima de un pincho** (pieza marcada «Sólido») hasta
+      una plataforma alta: ya no debería matarte.
+- [ ] Baja con otro impulso con «Cae a» = 0: debe volver al suelo.
+- [ ] **El Tutorial de siempre tiene que seguir igual.** Esto tocó el juez, así
+      que júgalo entero: si algo se porta raro ahí, avísame enseguida.
+- [ ] **Mapa libre**: el camino ahora es una **raya fina** por el medio, no una
+      cinta. ¿Se siente menos pasillo?
+
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.

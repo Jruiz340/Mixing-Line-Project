@@ -65,6 +65,9 @@ local Input = {}
 -- puede traer doscientas partes cada uno.
 local PAINT_MAX_SIMPLE = 120
 local PAINT_MAX_PROP = 20
+-- Hasta que el raton no se mueve esto (en pixeles), un clic es un clic y no
+-- un arrastre. Nadie hace clic sin moverse un poco.
+local DRAG_ARM = 10
 
 -- El estado del editor abierto (nil si esta cerrado); lo pone init.
 local S = nil
@@ -187,10 +190,32 @@ local function step(frameDt)
 		pasada entera, que es como uno lo piensa.
 	]]
 	if S.painting and S.mode == "build" and S.piece and base and not overUI then
+		--[[
+			DOS FRENOS, porque sin ellos un clic normal soltaba un monton de
+			piezas:
+
+			1. Hasta que el raton no se ha movido DRAG_ARM pixeles, esto no
+			   es un arrastre, es un clic con pulso humano. Un clic coloca
+			   UNA pieza y punto.
+			2. Y cuando ya es un arrastre, la siguiente pieza no entra hasta
+			   haberse alejado lo que MIDE la pieza. Antes bastaba con
+			   cambiar de celda de rejilla, y con la rejilla fina (0,1) mover
+			   el raton un pixel ya era otra celda: salian cien piezas
+			   encimadas. Lo que se quiere al arrastrar es una fila de piezas
+			   pegadas una detras de otra, no un monton en el mismo sitio.
+		]]
+		if not S.paintArmed then
+			local from = S.paintFrom
+			local now = UserInputService:GetMouseLocation()
+			S.paintArmed = from ~= nil and (now - from).Magnitude >= DRAG_ARM
+		end
+	end
+	if S.painting and S.paintArmed and S.mode == "build" and S.piece and base and not overUI then
 		local cx, cz = snap(base.X, S.step), snap(base.Z, S.step)
+		local size = S.piece.size
+		local hueco = math.max(S.step, math.min(size.X, size.Z) * 0.85)
 		local last = S.paintedAt
-		if not last or math.abs(last.X - cx) > 1e-4 or math.abs(last.Z - cz) > 1e-4
-			or math.abs(last.Y - base.Y) > 1e-4 then
+		if not last or (Vector3.new(cx, base.Y, cz) - last).Magnitude >= hueco then
 			--[[
 				Un tope por pasada. Arrastrando se pintan piezas tan rapido
 				como se mueve el raton, y una pieza de catalogo puede traer
@@ -562,6 +587,8 @@ local function onInputBegan(input, processed)
 			local base = baseAt(onPlane, hit)
 			if base then
 				S.painting = true
+				S.paintArmed = false
+				S.paintFrom = UserInputService:GetMouseLocation()
 				S.paintedCount = 0
 				S.paintedAt = Vector3.new(snap(base.X, S.step), base.Y, snap(base.Z, S.step))
 				placePiece(base)
@@ -793,6 +820,8 @@ local function onInputEnded(input)
 		if S.painting then
 			local n = (S.paintedCount or 0) + 1
 			S.painting = false
+			S.paintArmed = nil
+			S.paintFrom = nil
 			S.paintedAt = nil
 			S.paintedCount = nil
 			if n > 1 then

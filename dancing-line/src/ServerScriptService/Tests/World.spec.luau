@@ -111,6 +111,86 @@ return function(t)
 		t.no(World.check(world, times, finish(times)), "fuera de lo construido, se cae")
 	end)
 
+	--[[
+		LA LINEA TIENE ALTURA (lo que reportó el dueño: puso un bloque de
+		suelo en el aire donde cae el cubo tras un impulso y el cubo lo
+		atravesaba). La altura la cambian SOLO los impulsos, con su `land`, y
+		es una función pura del tiempo: por eso el cliente y el servidor no
+		pueden discrepar.
+	]]
+	t.test("baseYAt: cero hasta que un impulso deja la línea mas arriba", function()
+		local jumps = { { t = 1, span = 1, height = 20, land = 18 } }
+		t.eq(World.baseYAt(jumps, 0.5), 0, "antes del impulso, el suelo")
+		t.eq(World.baseYAt(jumps, 1.5), 0, "en el aire, el suelo sigue siendo el de salida")
+		t.eq(World.baseYAt(jumps, 2), 18, "al aterrizar, la plataforma")
+		t.eq(World.baseYAt(jumps, 60), 18, "y ahí se queda hasta el siguiente")
+		local vuelta = { { t = 1, span = 1, height = 20, land = 18 }, { t = 5, span = 1, height = 6, land = 0 } }
+		t.eq(World.baseYAt(vuelta, 7), 0, "otro impulso la baja")
+	end)
+
+	t.test("lineYAt: el arco sale del suelo de salida y acaba en el de llegada", function()
+		local jumps = { { t = 1, span = 2, height = 20, land = 18 } }
+		t.near(World.lineYAt(jumps, 1), 0, 1e-6, "al despegar, en el suelo")
+		t.near(World.lineYAt(jumps, 3), 18, 1e-6, "al aterrizar, en la plataforma")
+		-- A mitad de vuelo: 9 de la subida mas el arco entero (20).
+		t.near(World.lineYAt(jumps, 2), 9 + 20, 1e-6, "por el medio, mas alto que los dos extremos")
+		t.near(World.heightAt(jumps, 2), 29 - 0, 1e-6, "heightAt es lo que se levanta del suelo")
+	end)
+
+	t.test("standing: una plataforma alta no sirve de suelo a ras, y al revés", function()
+		local sinAltura = { { x0 = -10, x1 = 10, z0 = -10, z1 = 10 } }
+		t.ok(World.standing(sinAltura, 0, 0, 0), "lo que pone la ruta cuenta como suelo a cero")
+		t.no(World.standing(sinAltura, 0, 0, 18), "pero no sostiene una línea a 18")
+		local alta = { { x0 = -10, x1 = 10, z0 = -10, z1 = 10, y = 18 } }
+		t.no(World.standing(alta, 0, 0, 0), "y una plataforma a 18 no sostiene una línea a cero")
+		t.ok(World.standing(alta, 0, 0, 18), "a su altura, sí")
+		t.ok(World.standing(alta, 0, 0, 18 + World.REACH - 0.01), "con lo que perdona, también")
+		t.no(World.standing(alta, 0, 0, 18 + World.REACH + 1), "pasado eso, no")
+	end)
+
+	--[[
+		De punta a punta, que es el fallo de verdad: un mapa libre con suelo
+		al principio, un hueco, y una plataforma en el aire al otro lado. Con
+		el impulso diciendo a qué altura cae, se puede pasar; sin decirlo, el
+		cubo atraviesa la plataforma y se cae. Son los mismos datos y el mismo
+		juez: solo cambia el `Land`.
+	]]
+	local function conPlataforma(land)
+		local pieza = function(p, s, a)
+			return {
+				t = "part", shape = "Block", p = p, r = { 0, 0, 0 }, s = s,
+				c = { 180, 180, 180 }, m = "SmoothPlastic", tr = 0, a = a,
+			}
+		end
+		local objects = {
+			-- El suelo del arranque: de x -6 a 8 (la línea despega en x = 6).
+			pieza({ 1, -2, 0 }, { 14, 4, 12 }, { Floor = true }),
+			-- La plataforma del otro lado, con la cara de arriba en y = 18.
+			pieza({ 28, 16, 7 }, { 34, 4, 22 }, { Floor = true }),
+			-- El impulso, sobre el suelo del arranque.
+			pieza({ 6, 1, 0 }, { 3, 1, 3 }, { Jump = true, Height = 26, Span = 0.6, Land = land }),
+		}
+		return {
+			bpm = 120, studsPerBeat = 7, turns = { 1, 2 }, freeform = true,
+			dataId = "__spec_land_" .. tostring(land) .. "_" .. os.clock(),
+			scene = { version = 1, meta = { updated = os.clock() }, turns = { 1, 2 }, objects = objects },
+		}
+	end
+
+	t.test("impulso con 'cae a': la línea aterriza ENCIMA de la plataforma", function()
+		local nivel = conPlataforma(18)
+		local world, times = worldOf(nivel, nivel.dataId)
+		t.eq(#world.jumps, 1, "el impulso llegó al mundo")
+		t.eq(world.jumps[1].land, 18, "con su altura de llegada")
+		t.ok(World.check(world, times, finish(times)), "cruza el hueco y sigue por la plataforma")
+	end)
+
+	t.test("el mismo impulso sin 'cae a': el cubo la atraviesa y se cae", function()
+		local nivel = conPlataforma(0)
+		local world, times = worldOf(nivel, nivel.dataId)
+		t.no(World.check(world, times, finish(times)), "vuelve al suelo, que ahí no existe")
+	end)
+
 	t.test("isField: solo con fieldWidth mas ancho que el camino", function()
 		t.ok(World.isField(FIELD))
 		t.no(World.isField(CORRIDOR))

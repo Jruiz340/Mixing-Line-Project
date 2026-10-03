@@ -180,6 +180,20 @@ return function(t)
 		t.ok(p.at and p.at > 0, "con el segundo en que pasa")
 	end)
 
+	--[[
+		El impulso que cae al vacío: el jugador hace todo bien y se cae
+		igual, que es el peor sitio donde puede fallar un nivel. Pasa cuando
+		se pone la plataforma y se olvida decirle al impulso a qué altura cae.
+	]]
+	t.test("impulso que cae al vacío: error con el segundo y el sitio", function()
+		local data = nivel({ objects = { pieza(6, 1, 0, 3, 1, 3, { Jump = true, Height = 26, Span = 0.6, Land = 40 }) } })
+		local problems = Review.check(data, "impulso-vacio")
+		local p = buscar(problems, "error", "cae al")
+		t.ok(p, "avisa de que a esa altura no hay nada donde caer")
+		t.ok(p.at and p.at > 0, "con el segundo")
+		t.ok(p.where, "y con el sitio")
+	end)
+
 	t.test("el resumen dice de una lo que hay", function()
 		local limpio = select(1, Review.summary(Review.check(nivel(), "prueba")))
 		t.ok(limpio:lower():find("limpio", 1, true) or limpio:lower():find("aviso", 1, true),

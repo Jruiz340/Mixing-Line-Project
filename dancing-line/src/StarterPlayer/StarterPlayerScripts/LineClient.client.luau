@@ -1312,8 +1312,9 @@ local state = "loading" -- loading | menu | editor | ready | countdown | playing
 local sound, lobbyTrack
 local level, currentLevelId
 local pathModel, trailFolder, headPart, sceneryModel, guideModel
--- El cubo volando por un impulso, y si ahora mismo vuela (ver flyerPart).
-local flight = { part = nil, flying = false }
+-- El cubo volando por un impulso, si ahora mismo vuela, y a que altura va
+-- el suelo de la linea (los impulsos la suben a plataformas; ver lineY).
+local flight = { part = nil, flying = false, baseY = 0 }
 -- El escenario con autoria del nivel (Stage.build), si lo tiene.
 local stageData
 -- Segundo desde el que arranca la partida en modo previsualizacion.
@@ -1428,7 +1429,7 @@ local function clearScene()
 	pathModel, trailFolder, headPart, trailPart, ghostPart, sceneryModel, guideModel =
 		nil, nil, nil, nil, nil, nil, nil
 	-- El cubo que vuela vivia en trailFolder, que se acaba de ir.
-	flight.part, flight.flying = nil, false
+	flight.part, flight.flying, flight.baseY = nil, false, 0
 	gems.model, gems.parts, gems.collected, gems.count = nil, nil, {}, 0
 	gems.crowns, gems.crownParts, gems.crownGot, gems.crownCount = nil, nil, {}, 0
 	gems.checks, gems.checkParts, gems.passed = nil, nil, {}
@@ -1667,13 +1668,22 @@ end
 ]]
 local segmentStart
 
+--[[
+	A que altura va la linea. Ya no es una constante: los impulsos la dejan
+	en plataformas mas altas o mas bajas (ver World.baseYAt), y la estela
+	tiene que dibujarse donde esta el suelo, no a ras del cero.
+]]
+local function lineY()
+	return (flight.baseY or 0) + Config.lineHeight / 2
+end
+
 local function newTrailPart(at, dir, first)
 	local half = Config.lineWidth / 2
 	segmentStart = first and (at - dir * half) or (at + dir * half)
 
 	local p = linePart()
 	p.Size = Vector3.new(Config.lineWidth, Config.lineHeight, Config.lineWidth)
-	p.Position = Vector3.new(at.X, Config.lineHeight / 2, at.Z)
+	p.Position = Vector3.new(at.X, lineY(), at.Z)
 	return p
 end
 
@@ -1743,7 +1753,7 @@ local function updateTrail(headPos)
 	else
 		trailPart.Size = Vector3.new(w, h, len)
 	end
-	trailPart.Position = Vector3.new(mid.X, h / 2, mid.Z)
+	trailPart.Position = Vector3.new(mid.X, lineY(), mid.Z)
 end
 
 ----------------------------------------------------------------------
@@ -3383,28 +3393,34 @@ local function step()
 			end
 
 			local pos = anchorPos + direction * speed * (t - anchorTime)
-			headPos = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
+
+			--[[
+				El vuelo de los impulsos (ver flight, arriba). La altura de
+				suelo se lee ANTES de dibujar nada: al aterrizar, el impulso
+				puede haber dejado la línea en una plataforma, y la estela y
+				la cámara tienen que ir ahí.
+			]]
+			local volando = World.jumpAt(world.jumps, t) ~= nil
+			flight.baseY = World.baseYAt(world.jumps, t)
+			headPos = Vector3.new(pos.X, lineY(), pos.Z)
 			headPart.Position = headPos
 			home.updateFx(headPos)
-
-			-- El vuelo de los impulsos (ver flight, arriba).
-			local alto = World.heightAt(world.jumps, t)
-			local volando = alto > 0.001
 			if volando ~= flight.flying then
 				flight.flying = volando
 				if not volando then
-					-- Aterriza: el camino vuelve a crecer desde aqui.
+					-- Aterriza: el camino vuelve a crecer desde aqui, a la
+					-- altura en la que el impulso dejo la linea.
 					trailPart = newTrailPart(pos, direction, true)
 					if flight.part then
 						flight.part.Transparency = 1
 					end
-					spawnBurst(Vector3.new(pos.X, Config.lineHeight / 2, pos.Z), theme.trail, 10)
+					spawnBurst(Vector3.new(pos.X, lineY(), pos.Z), theme.trail, 10)
 				end
 			end
 			if volando then
 				local cube = flyerPart()
 				cube.Transparency = 0
-				cube.Position = Vector3.new(pos.X, Config.lineHeight / 2 + alto, pos.Z)
+				cube.Position = Vector3.new(pos.X, World.lineYAt(world.jumps, t) + Config.lineHeight / 2, pos.Z)
 			else
 				updateTrail(pos)
 			end
@@ -3420,11 +3436,11 @@ local function step()
 			elseif volando then
 				-- En el aire no hay suelo ni obstaculos. World.check hace lo
 				-- mismo, asi que el servidor da el mismo veredicto.
-			elseif not World.contains(world.rects, pos.X, pos.Z) then
+			elseif not World.standing(world.rects, pos.X, pos.Z, flight.baseY) then
 				die("te saliste del terreno", false)
 			elseif World.blocked(world.obstacles, pos.X, pos.Z, Config.lineWidth / 2) then
 				die("chocaste", true)
-			elseif world.solids and Stage.blockedAt(world.solids, pos.X, pos.Z, Config.lineWidth / 2, t) then
+			elseif world.solids and Stage.blockedAt(world.solids, pos.X, pos.Z, Config.lineWidth / 2, t, flight.baseY) then
 				die("chocaste", true)
 			end
 

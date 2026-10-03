@@ -595,6 +595,66 @@ Dos cosas que salieron al escribir las pruebas:
 
 233 pruebas (11 nuevas del Revisor) y 101 archivos compilando.
 
+### La línea tiene altura (02/10/2026)
+
+Lo que reportó el dueño: puso un bloque de suelo en el aire donde el cubo
+tenía que caer después de un impulso, y **el cubo lo atravesaba**. No era un
+fallo del impulso: era que **el juego era plano**. La línea iba siempre a
+cero, un impulso era un arco que salía de cero y volvía a cero, y los suelos
+eran cajas *en planta*, sin altura. Así que una plataforma a 20 studs no se
+podía pisar (nadie sabía a qué altura estaba) y, al revés, servía de suelo a
+ras. Los dos fallos eran el mismo fallo.
+
+Ahora cada impulso lleva **«Cae a»** (`Land`): la altura en la que deja la
+línea, y donde se queda hasta el siguiente impulso. Subir a una plataforma
+es un impulso con `Land` = su altura; bajar es otro impulso con `Land` más
+bajo. Las piezas (suelos y sólidos) llevan su cara de arriba y la de abajo
+(`Stage.box`), y el juez comprueba la altura: `World.standing` en vez de
+`World.contains`, y `Stage.blockedAt` con la altura de la línea, así que
+volar por encima de unos pinchos hasta una plataforma alta ya no mata.
+`Stage.REACH` / `World.REACH` (1,5 studs) es lo que perdona: apoyar piezas al
+milímetro sería una tortura para quien construye.
+
+**La decisión que importa, y por qué no es la obvia.** Lo intuitivo sería que
+el cubo aterrice en la plataforma que encuentre debajo. No se hizo así: el
+sitio donde cae depende de los giros del jugador, así que el cliente y el
+servidor podrían elegir plataformas distintas y el juez empezaría a mentir.
+Con `Land` escrito en el nivel, la altura es **una función pura del tiempo**
+(`World.baseYAt`) y no hay forma de que discrepen. Lo que sí adivina es el
+editor: el botón **«Buscar suelo»** del panel del Impulso calcula en qué
+segundo salta, dónde cae y qué plataforma hay ahí, y escribe el número
+(`Actions.findLanding`). El editor adivina una vez; el nivel lo dice para
+siempre.
+
+El Revisor caza el error que va a pasar: **un impulso que cae al vacío**
+(pusiste la plataforma y olvidaste darle a «Buscar suelo»). Es el peor sitio
+donde puede fallar un nivel, porque el jugador hace todo bien y se cae igual.
+
+Esto es, de hecho, la puerta a «altura por tramo» (E8): la línea ya sabe
+estar a distintas alturas. Lo que falta para eso es que la altura pueda
+cambiar sin un impulso.
+
+5 pruebas nuevas, y dos de ellas son el bug entero de punta a punta: el mismo
+nivel y el mismo juez, con `Land = 18` se cruza el hueco y con `Land = 0` el
+cubo atraviesa la plataforma y se cae.
+
+### Dos arreglos del ratón y de la guía (02/10/2026)
+
+**Pintar arrastrando soltaba un montón de piezas con un clic normal.** Dos
+frenos: hasta que el ratón no se ha movido 10 píxeles esto es un clic con
+pulso humano y no un arrastre (coloca **una** pieza), y cuando ya es un
+arrastre, la siguiente pieza no entra hasta haberse alejado **lo que mide la
+pieza**. Antes bastaba con cambiar de celda de rejilla, y con la rejilla fina
+(0,1) mover el ratón un píxel ya era otra celda: salían cien piezas
+encimadas. Lo que se quiere al arrastrar es una fila de piezas pegadas, no un
+montón en el mismo sitio.
+
+**La cinta del mapa libre era demasiado cinta.** Aunque fuera translúcida, el
+ojo seguía leyendo "el nivel es este pasillo" y la libertad no se sentía. En
+mapa libre ahora se dibuja como una **raya de 2 studs** por el medio: dice lo
+que tiene que decir —por aquí va a pasar la línea y aquí dobla— sin pintar un
+pasillo que no existe.
+
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 
 Decisión del proyecto: **todo el trabajo se centra en el modo editor**,

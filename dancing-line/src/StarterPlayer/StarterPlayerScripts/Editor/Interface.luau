@@ -1349,6 +1349,26 @@ local function buildUI()
 		end
 	end)
 	ui.spanRow, ui.spanBox = numberRow(jumpCol, 3, "Dura (s)", "Span")
+	--[[
+		"CAE A": la altura en la que el impulso DEJA la línea, y donde se
+		queda hasta el siguiente impulso. Es lo que hace que se pueda
+		aterrizar encima de una plataforma puesta en el aire; con 0 vuelve al
+		suelo de siempre.
+
+		El botón busca la plataforma por ti: mira qué suelo hay donde va a
+		caer el cubo y pone esa altura. Se guarda en el nivel como un número
+		porque el juez no puede adivinar —el sitio donde cae depende de los
+		giros del jugador, así que si lo adivinara, el servidor podría elegir
+		otra plataforma y el veredicto dejaría de ser el mismo.
+	]]
+	ui.landRow, ui.landBox = numberRow(jumpCol, 4, "Cae a", "Land", "Buscar suelo", function()
+		local n, alto = Actions.findLanding()
+		if not n then
+			status("Pon una pieza marcada «Suelo» donde tiene que caer el cubo y vuelve a darle.", "danger")
+		else
+			status(string.format("Cae a %.2f: la plataforma que hay donde aterriza.", alto), "success")
+		end
+	end)
 
 	-- Texto en pantalla: lo que dice y cuanto dura (desde el segundo At).
 	local textCol = column(pk, 10, 260, "Texto en pantalla")
@@ -2251,6 +2271,7 @@ local function buildUI()
 		ui.jumpInfo.Visible = kind == "jump"
 		ui.heightRow.Visible = kind == "jump"
 		ui.spanRow.Visible = kind == "jump"
+		ui.landRow.Visible = kind == "jump"
 		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido, texto, impulso) para ajustarlo aquí."
 
 		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
@@ -2351,11 +2372,13 @@ local function buildUI()
 			local cuando = S.track and World.routeTime(S.track.corners, S.times or {}, S.speed or 1, p.X, p.Z) or nil
 			local sube = tonumber(first:GetAttribute("Height")) or 14
 			local dura = tonumber(first:GetAttribute("Span")) or 1.2
+			local cae = tonumber(first:GetAttribute("Land")) or 0
+			local donde = cae ~= 0 and string.format(", cae a %.1f", cae) or ", cae al suelo"
 			if cuando then
 				startAt, endAt = cuando, cuando + dura
-				ui.keyInfo.Text = string.format("Impulso · salta al pasar, sobre el segundo %.2f · sube %.0f, vuela %.1f s", cuando, sube, dura)
+				ui.keyInfo.Text = string.format("Impulso · salta al pasar, sobre el segundo %.2f · sube %.0f, vuela %.1f s%s", cuando, sube, dura, donde)
 			else
-				ui.keyInfo.Text = string.format("Impulso · salta al pasar la línea · sube %.0f, vuela %.1f s", sube, dura)
+				ui.keyInfo.Text = string.format("Impulso · salta al pasar la línea · sube %.0f, vuela %.1f s%s", sube, dura, donde)
 			end
 		end
 		if ui.updateAnimMarks then

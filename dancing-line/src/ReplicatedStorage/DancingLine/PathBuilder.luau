@@ -59,10 +59,18 @@ function PathBuilder.build(parent, level, guide)
 	local speed = Chart.speed(level)
 	local theme = Theme.get(level)
 	local field = World.isField(level)
-	-- En mapa libre la cinta solo existe como guía: translúcida y sin
-	-- borde, para que se lea como "por aquí" y no como suelo.
+	--[[
+		En MAPA LIBRE la cinta no es suelo, es una referencia. Y por eso no
+		se dibuja como una cinta: se dibuja como una RAYA FINA por el medio.
+
+		Con la cinta entera, aunque fuera translúcida, el ojo seguía leyendo
+		"el nivel es este pasillo" y la libertad no se sentía. Una raya de
+		dos studs dice lo que tiene que decir —por aquí va a pasar la línea y
+		aquí dobla— sin pintar un pasillo que no existe.
+	]]
 	local freeform = World.isFreeform(level)
 	local draw = (not freeform) or guide == true
+	local GUIDE_WIDTH = 2
 
 	local model = Instance.new("Model")
 	model.Name = "Path"
@@ -96,9 +104,10 @@ function PathBuilder.build(parent, level, guide)
 		-- la direccion es DIR_A: con giros libres tambien puede ir en -X o
 		-- -Z, y comparando con DIR_A esos tramos salian girados.
 		local alongX = math.abs(dir.X) > 0.5
+		local width = freeform and GUIDE_WIDTH or Config.pathWidth
 		local size = alongX
-			and Vector3.new(len, height, Config.pathWidth)
-			or Vector3.new(Config.pathWidth, height, len)
+			and Vector3.new(len, height, width)
+			or Vector3.new(width, height, len)
 
 		local mid = pos + dir * (startOffset + len / 2)
 		local part = draw and flat(model, string.format("Seg%02d", i),
@@ -106,7 +115,7 @@ function PathBuilder.build(parent, level, guide)
 			CFrame.new(mid.X, top - height / 2, mid.Z)) or nil
 		if part and freeform then
 			-- Guía, no suelo: se ve a través y no proyecta sombra.
-			part.Transparency = 0.55
+			part.Transparency = 0.35
 			part.Material = Enum.Material.Neon
 			part.CastShadow = false
 		end
@@ -139,15 +148,16 @@ function PathBuilder.build(parent, level, guide)
 	local lastDir = World.directionFor(#times + 1, spins)
 	local half = Config.pathWidth / 2
 	local tailLen = speed * World.TAIL_SECONDS - half
+	local tailWidth = freeform and GUIDE_WIDTH or Config.pathWidth
 	local tailSize = (math.abs(lastDir.X) > 0.5)
-		and Vector3.new(tailLen, height, Config.pathWidth)
-		or Vector3.new(Config.pathWidth, height, tailLen)
+		and Vector3.new(tailLen, height, tailWidth)
+		or Vector3.new(tailWidth, height, tailLen)
 	local tailMid = pos + lastDir * (half + tailLen / 2)
 	if draw then
 		local finish = flat(model, "Finish", theme.trail, tailSize,
 			CFrame.new(tailMid.X, top - height / 2, tailMid.Z), Enum.Material.Neon)
 		if freeform then
-			finish.Transparency = 0.55
+			finish.Transparency = 0.35
 			finish.CastShadow = false
 		end
 	end

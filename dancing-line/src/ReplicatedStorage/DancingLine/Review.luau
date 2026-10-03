@@ -23,6 +23,7 @@
 
 local Chart = require(script.Parent.Chart)
 local LevelData = require(script.Parent.LevelData)
+local Track = require(script.Parent.Track)
 local World = require(script.Parent.World)
 
 local Review = {}
@@ -202,9 +203,25 @@ function Review.check(data, levelId)
 	-- Marcadores que no van a hacer nada
 	----------------------------------------------------------------
 	local sueltos = 0
-	for _, c in ipairs((world.jumps) or {}) do
-		if c.t > duration then
+	local track = Track.of(times, speed, level.spins)
+	for _, j in ipairs((world.jumps) or {}) do
+		if j.t > duration then
 			sueltos += 1
+		else
+			--[[
+				UN IMPULSO QUE CAE AL VACIO. El impulso dice a que altura deja
+				la linea (`land`, ver World.baseYAt); si ahi no hay suelo, el
+				nivel mata justo al aterrizar, que es el peor sitio: el
+				jugador ha hecho todo bien y se cae igual. Pasa sobre todo
+				cuando se pone la plataforma y se olvida darle a "Buscar
+				suelo" en el panel del impulso.
+			]]
+			local cae = Track.positionAt(track, j.t + j.span)
+			if not World.standing(world.rects, cae.X, cae.Z, j.land or 0) then
+				add("error", string.format(
+					"El impulso del segundo %.2f cae al vacío: a la altura %.1f no hay suelo donde aterriza. Pon la plataforma y dale a «Buscar suelo» en el panel del Impulso.",
+					j.t, j.land or 0), j.t, cae)
+			end
 		end
 	end
 	if sueltos > 0 then

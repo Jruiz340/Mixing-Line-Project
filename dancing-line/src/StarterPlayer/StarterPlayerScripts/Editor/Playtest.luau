@@ -49,8 +49,14 @@ function Playtest.isRunning()
 	return run ~= nil
 end
 
-local function lineY()
-	return (S.surface or 0) + Config.lineHeight / 2
+--[[
+	A que altura se dibuja la linea. Ya no es una constante: los impulsos la
+	dejan en plataformas mas altas o mas bajas (ver World.baseYAt), y la
+	estela tiene que quedarse donde esta el suelo, no a ras del cero.
+]]
+local function lineY(t)
+	local base = run and World.baseYAt(run.world.jumps, t or run.lastT or 0) or 0
+	return (S.surface or 0) + base + Config.lineHeight / 2
 end
 
 -- Un tramo nuevo de la linea, con la misma regla de esquina del juego: el
@@ -103,13 +109,13 @@ local function flyer()
 end
 
 local function updateFlight(pos, t)
-	local altura = World.heightAt(run.world.jumps, t)
-	local volando = altura > 0.001
+	local volando = World.jumpAt(run.world.jumps, t) ~= nil
 	if volando and not run.flying then
 		-- Despega: el tramo de suelo se queda como estaba.
 		run.flying = true
 	elseif not volando and run.flying then
-		-- Aterriza: desde aqui el camino sigue creciendo.
+		-- Aterriza: desde aqui el camino sigue creciendo, y a la altura
+		-- donde lo haya dejado el impulso (puede ser una plataforma).
 		run.flying = false
 		run.segStart = pos
 		newSegment(pos, run.dir, true)
@@ -120,7 +126,9 @@ local function updateFlight(pos, t)
 	if volando then
 		local p = flyer()
 		p.Transparency = 0
-		p.CFrame = CFrame.new(pos.X, lineY() + altura, pos.Z)
+		-- La altura entera (suelo de salida, suelo de llegada y el arco).
+		local y = (S.surface or 0) + World.lineYAt(run.world.jumps, t) + Config.lineHeight / 2
+		p.CFrame = CFrame.new(pos.X, y, pos.Z)
 	end
 	return volando
 end
@@ -374,6 +382,8 @@ function Playtest.step(dt)
 	end
 	local t = clockNow()
 	S.time = t
+	-- lineY() lo necesita para saber a que altura va la linea ahora.
+	run.lastT = t
 	Timeline.poseScene()
 	local pos = positionAt(t)
 
@@ -385,22 +395,24 @@ function Playtest.step(dt)
 	end
 
 	local radius = Config.lineWidth / 2
+	-- A que altura va la linea: el suelo donde la dejo el ultimo impulso.
+	local y = World.baseYAt(world.jumps, t)
 	if t >= run.times[#run.times] + World.TAIL_SECONDS * 0.9 then
 		Playtest.stop("completado")
 		return
 	elseif volando then
 		-- En el aire no hay suelo que pisar ni con que chocar (World.check
 		-- juzga igual, asi que probar y jugar dan el mismo veredicto).
-	elseif not World.contains(world.rects, pos.X, pos.Z) then
+	elseif not World.standing(world.rects, pos.X, pos.Z, y) then
 		Playtest.stop("te saliste")
 		return
 	elseif World.blocked(world.obstacles, pos.X, pos.Z, radius)
-		or (world.solids and Stage.blockedAt(world.solids, pos.X, pos.Z, radius, t)) then
+		or (world.solids and Stage.blockedAt(world.solids, pos.X, pos.Z, radius, t, y)) then
 		Playtest.stop("chocaste")
 		return
 	end
 
-	local goal, fov = GameCamera.at(run.level, S.stage, t, Track.head(pos))
+	local goal, fov = GameCamera.at(run.level, S.stage, t, Track.head(pos) + Vector3.new(0, y, 0))
 	camera.FieldOfView = fov
 	camera.CFrame = camera.CFrame:Lerp(goal, 1 - 0.65 ^ ((dt or 1 / 60) * 60))
 end
