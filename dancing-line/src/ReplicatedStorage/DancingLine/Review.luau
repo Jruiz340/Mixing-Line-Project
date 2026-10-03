@@ -176,6 +176,32 @@ function Review.check(data, levelId)
 	end
 
 	--[[
+		LA RUTA QUE DIBUJAS Y LA QUE SIGUE LA LINEA.
+
+		Desde que el lado del giro lo decide el suelo (World.turnInto), la
+		ruta que el editor te pinta puede no ser la que recorra la linea: si
+		en una esquina marcaste un lado y el terreno solo tiene suelo en el
+		otro, manda el terreno. Eso es lo que da libertad, pero callado es
+		una trampa, porque colocas los diamantes y las animaciones sobre una
+		ruta que nadie va a pisar. Asi que se dice.
+	]]
+	local desvios = {}
+	local autoras = World.directions(#times + 1, level.spins)
+	local recorrido = World.corners(times, speed, level.spins)
+	for i = 1, #times do
+		local sigue = World.turnInto(world.rects, recorrido[i], autoras[i], level.spins, i,
+			World.baseYAt(world.jumps, times[i]))
+		if (sigue - autoras[i + 1]).Magnitude > 0.01 then
+			table.insert(desvios, times[i])
+		end
+	end
+	if #desvios > 0 then
+		add("warn", string.format(
+			"%d giro%s donde el terreno manda al OTRO lado del que marcaste: ahí la línea no seguirá el camino que ves (es lo que permite las rutas alternativas, pero revisa que sea a propósito).",
+			#desvios, #desvios == 1 and "" or "s"), desvios[1])
+	end
+
+	--[[
 		Y aqui el Revisor deja de opinar: hace correr la ruta del nivel por
 		el juez de verdad. Si la propia ruta no llega al final, el nivel es
 		imposible, y da igual lo que piense cualquiera.

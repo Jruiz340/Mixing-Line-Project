@@ -132,6 +132,99 @@ local function buildEnds(folder, corners, times, speed, level, surface)
 	endLabel(folder, string.format("META · %.1f s", total), END_COLOR, at, tall + 3)
 end
 
+--[[
+	VER LOS CRUCES (botón "Cruces").
+
+	Desde que el lado del giro lo decide el suelo (World.turnInto), un nivel
+	puede tener rutas de verdad: tocas pronto y te vas por un ramal, tocas
+	tarde y por otro. Pero eso había que construirlo a ciegas, porque nada en
+	el editor decía dónde la línea puede doblar ni hacia dónde iría.
+
+	Esto lo dice. Va recorriendo el camino de metro en metro y en cada punto
+	hace la MISMA pregunta que hará el juego si el jugador toca ahí, y pinta
+	la respuesta:
+
+	  cian      tocando aquí dobla hacia el lado que marcaste: la ruta normal
+	  magenta   tocando aquí dobla hacia el OTRO lado, porque es donde hay
+	            suelo: ahí tienes una ruta alternativa (o una trampa)
+	  rojo      tocando aquí se muere: no hay suelo a ninguno de los dos lados
+
+	Leído de corrido, el camino queda marcado con las VENTANAS en las que se
+	puede doblar, que es exactamente lo que significa "semi libertad": no es
+	que puedas ir a cualquier parte, es que hay varios momentos válidos y cada
+	uno te lleva a un sitio distinto.
+]]
+local FORK_STEP = 6
+local FORK_SAME = Color3.fromRGB(110, 232, 255)
+local FORK_OTHER = Color3.fromRGB(255, 120, 235)
+local FORK_DEAD = Color3.fromRGB(255, 86, 96)
+
+local function forkMark(parent, at, dir, color, dead)
+	local part = Instance.new("Part")
+	part.Name = dead and "ForkDead" or "Fork"
+	part.Anchored = true
+	part.CanCollide = false
+	part.CanQuery = false
+	part.CastShadow = false
+	part.Material = Enum.Material.Neon
+	part.Color = color
+	part.Transparency = 0.25
+	if dead then
+		-- Un punto, no una flecha: no lleva a ningun lado.
+		part.Size = Vector3.new(0.9, 0.18, 0.9)
+		part.CFrame = CFrame.new(at)
+	else
+		-- Una marca tumbada hacia donde saldría la línea.
+		local alongX = math.abs(dir.X) > 0.5
+		part.Size = alongX and Vector3.new(3.2, 0.18, 0.9) or Vector3.new(0.9, 0.18, 3.2)
+		part.CFrame = CFrame.new(at + dir * 2.4)
+	end
+	part.Parent = parent
+	return part
+end
+
+local function drawForks(folder, world, level, times, speed, surface)
+	local spins = level.spins
+	local dirs = World.directions(#times + 1, spins)
+	local corners = World.corners(times, speed, spins)
+	local y = surface + 0.5
+	local libres, ramales, muertos = 0, 0, 0
+
+	for i = 1, #times + 1 do
+		local from = corners[i - 1]
+		local t0 = (i > 1) and times[i - 1] or 0
+		-- El último tramo es la cola: dura lo que dure y no acaba en esquina.
+		local length = (i <= #times)
+			and (corners[i] - from).Magnitude
+			or speed * World.TAIL_SECONDS
+		local dir = dirs[i]
+		for d = FORK_STEP, length - 0.5, FORK_STEP do
+			local at = from + dir * d
+			local t = t0 + d / speed
+			local alto = World.baseYAt(world.jumps, t)
+			-- Lo mismo que preguntará el juego si el jugador toca aquí.
+			local sigue = World.turnInto(world.rects, at, dir, spins, i, alto)
+			local sonda = at + sigue * World.LOOK
+			local hay = World.standing(world.rects, sonda.X, sonda.Z, alto)
+			local mark = Vector3.new(at.X, y, at.Z)
+			if not hay then
+				muertos += 1
+				forkMark(folder, mark, sigue, FORK_DEAD, true)
+			elseif (sigue - dirs[i + 1]).Magnitude < 0.01 then
+				libres += 1
+				forkMark(folder, mark, sigue, FORK_SAME)
+			else
+				ramales += 1
+				forkMark(folder, mark, sigue, FORK_OTHER)
+			end
+		end
+	end
+
+	if S.onForksCounted then
+		S.onForksCounted(libres, ramales, muertos)
+	end
+end
+
 local function buildRoute()
 	if S.route then
 		S.route:Destroy()
@@ -197,6 +290,11 @@ local function buildRoute()
 		-- Donde empieza y donde acaba: esto no se apaga, es la forma del
 		-- nivel (ver buildEnds).
 		buildEnds(folder, corners, times, speed, level, surface)
+
+		-- Donde se puede doblar y hacia donde (boton "Cruces", ver drawForks).
+		if S.showForks then
+			drawForks(folder, world, level, times, speed, surface)
+		end
 
 		--[[
 			Zonas del nivel: el camino partido en franjas de color cada 10%

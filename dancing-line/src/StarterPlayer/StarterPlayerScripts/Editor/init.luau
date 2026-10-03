@@ -183,6 +183,8 @@ function Editor.start(ctx)
 		-- se pueden quitar a mano (son la ruta, no piezas).
 		showGuides = view.showGuides == true,
 		showZones = view.showZones == true,
+		-- Ver donde se puede doblar y hacia donde (ver Scene.drawForks).
+		showForks = view.showForks == true,
 		cam = view.cam and deepCopy(view.cam) or { target = Vector3.new(20, 0, 20), yaw = math.rad(225), pitch = math.rad(40), distance = 70 },
 		connections = {},
 		time = view.time or 0,
@@ -310,6 +312,7 @@ function Editor.view()
 		showScenery = S.showScenery,
 		showGuides = S.showGuides,
 		showZones = S.showZones,
+		showForks = S.showForks,
 		clipboard = S.clipboard,
 		time = S.time,
 		gizmo = S.gizmo or false,

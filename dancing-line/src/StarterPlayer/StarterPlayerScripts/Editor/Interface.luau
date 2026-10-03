@@ -634,6 +634,36 @@ local function buildUI()
 	end })
 	tip(ui.guidesButton, "Flechas de giro, diamantes y el segundo de cada esquina")
 	UI.setActive(ui.guidesButton, S.showGuides)
+	--[[
+		VER LOS CRUCES. Desde que el lado del giro lo decide el suelo
+		(World.turnInto), un nivel puede tener rutas de verdad, pero había que
+		construirlas a ciegas. Esto marca el camino con lo que pasaría si el
+		jugador tocara en cada punto: cian la ruta normal, magenta un ramal
+		hacia el otro lado, rojo que ahí doblar mata.
+	]]
+	ui.forksButton = UI.button(ui.left, { name = "ForksButton", text = "Cruces", size = 12, order = 9.65, height = 28, radius = 9, role = "choice", onClick = function()
+		S.showForks = not S.showForks
+		UI.setActive(ui.forksButton, S.showForks)
+		buildRoute()
+		applyFog()
+		if not S.showForks then
+			status("Cruces apagados.", "inkSoft")
+		end
+	end })
+	tip(ui.forksButton, "Marca el camino con lo que pasaría al doblar en cada punto: cian la ruta normal, magenta un ramal, rojo que ahí se muere")
+	UI.setActive(ui.forksButton, S.showForks)
+	S.onForksCounted = function(libres, ramales, muertos)
+		if not S.showForks then
+			return
+		end
+		if ramales > 0 then
+			status(string.format("Cruces: %d puntos llevan a un ramal (magenta), %d siguen la ruta (cian), %d matan (rojo).",
+				ramales, libres, muertos), "success")
+		else
+			status(string.format("Cruces: ningún ramal todavía. %d puntos siguen la ruta (cian) y %d matan (rojo). Cuelga suelo a un lado del camino para abrir una ruta alternativa.",
+				libres, muertos), "inkSoft")
+		end
+	end
 	ui.zonesButton = UI.button(ui.left, { name = "ZonesButton", text = "Zonas 10%", size = 12, order = 9.7, height = 28, radius = 9, role = "choice", onClick = function()
 		S.showZones = not S.showZones
 		UI.setActive(ui.zonesButton, S.showZones)

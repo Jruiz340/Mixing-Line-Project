@@ -179,6 +179,19 @@ Y ahora lo nuevo, que es lo que pediste:
       recoger el diamante y volver.
 - [ ] En una **explanada ancha** (suelo a los dos lados) la línea debe seguir
       doblando como siempre, hacia el lado que marcaste en el editor.
+- [ ] **Botón «Cruces»** (columna izquierda, nuevo). Enciéndelo en el nivel de
+      dos rutas: el camino tiene que quedar marcado en **cian** donde dobla
+      como siempre, en **magenta** justo donde cuelgan los ramales, y en
+      **rojo** donde doblar mata. Abajo te dice cuántos de cada uno. Esa es la
+      herramienta para construir las bifurcaciones sin ir a ciegas: cuelga
+      suelo a un lado y mira dónde se pone magenta.
+- [ ] En el **Tutorial** enciende Cruces: debería salir casi todo **rojo**
+      (en un pasillo doblar fuera de la esquina mata) y **cian** en las
+      esquinas. Si sale magenta en algún sitio del Tutorial, avísame: querría
+      decir que ahí la línea dobla hacia donde no debe.
+- [ ] **Revisar** en un nivel con un ramal: debe salir un aviso naranja de que
+      hay giros donde el terreno manda al otro lado. Es un aviso, no un error:
+      sirve para que no coloques diamantes en una ruta que nadie va a pisar.
 
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el

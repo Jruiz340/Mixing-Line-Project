@@ -95,6 +95,8 @@ Tour.STEPS = {
 	{ target = "FreeformButton", title = "Mapa libre",
 		prepare = function(st) st.setMode("route") end,
 		text = "Normalmente el camino ES el suelo y fuera de él se cae. Con Mapa libre el camino deja de ser suelo: el jugador no lo ve y el terreno lo pones tú con piezas marcadas «Suelo». Así caben explanadas anchas, islas o un nivel de solo pilares. Tú sigues viendo el camino, translúcido." },
+	{ target = "ForksButton", title = "Los cruces: las rutas de tu nivel",
+		text = "La línea dobla hacia donde HAY SUELO, no hacia donde diga una lista. Así que un nivel puede tener varias rutas: tocas pronto y te vas por un ramal, tocas tarde y por otro. Esto marca el camino con lo que pasaría si el jugador tocara en cada punto: cian la ruta normal, MAGENTA un ramal hacia el otro lado, rojo que ahí doblar mata. Para abrir una ruta alternativa, cuelga suelo a un lado del camino y mira dónde se pone magenta." },
 	{ target = { "CanvasButton", "WeatherButton" }, title = "El taller",
 		text = "El suelo de baldosas que no se acaba y el clima (nieve o motas) son del taller, no del nivel: no se guardan y no salen en la partida. Están para ver dónde estás mientras construyes." },
 	{ target = "Mode_rhythm", title = "Ritmo",

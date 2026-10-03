@@ -53,6 +53,8 @@ return {
 	{
 		title = "Bueno saber",
 		lines = {
+			"La línea dobla hacia donde HAY SUELO: cuelga suelo a un lado del camino y tendrás una ruta alternativa.",
+			"Cruces (columna izquierda) marca dónde se puede doblar: cian la ruta normal, magenta un ramal, rojo que ahí se muere.",
 			"Revisar (arriba a la izquierda) lista todo lo que está mal antes de publicar, y cada problema te lleva al sitio.",
 			"Un nivel admite 6000 partes y 4000 objetos. Si te pasas, NO se guarda y Revisar te dice cuánto sobra.",
 			"Todo se deshace: cada acción es un paso de Deshacer.",

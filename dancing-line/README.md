@@ -716,11 +716,35 @@ donde no hay ramal se cae. **El mismo nivel y el mismo juez; lo único que
 cambia es cuándo toca el jugador.** Antes, una de las dos rutas tenía que
 morir.
 
-**Lo que queda de esto** (para el domingo): el **editor no sabe dibujar las
-rutas alternativas** — sigue enseñando la ruta del autor, que es correcta,
-pero no avisa de dónde hay cruces ni de a dónde van los ramales. Y el Revisor
-revisa la ruta del autor, no las otras. Ninguna de las dos cosas rompe nada;
-son ayudas que faltan.
+#### Ver los cruces (el mismo día, después)
+
+Construir una bifurcación a ciegas no servía de nada, así que el editor tenía
+que poder enseñarlas. Botón **Cruces** (`Scene.drawForks`): recorre el camino
+de seis en seis studs y en cada punto hace **la misma pregunta que hará el
+juego si el jugador toca ahí**, y pinta la respuesta.
+
+- **cian**: tocando aquí dobla hacia el lado que marcaste (la ruta normal);
+- **magenta**: tocando aquí dobla hacia el OTRO lado, porque es donde hay
+  suelo: ahí tienes una ruta alternativa (o una trampa);
+- **rojo**: tocando aquí se muere, no hay suelo a ninguno de los dos lados.
+
+Leído de corrido, el camino queda marcado con las **ventanas** en las que se
+puede doblar, que es exactamente lo que significa "semi libertad": no es que
+puedas ir a cualquier parte, es que hay varios momentos válidos y cada uno te
+lleva a un sitio distinto. El botón además cuenta cuántos puntos de cada tipo
+hay, y si no hay ninguno magenta lo dice: *"ningún ramal todavía; cuelga suelo
+a un lado del camino"*.
+
+Y un aviso nuevo del Revisor, que cierra el agujero que abrió la regla: **si
+marcaste un giro a un lado y el terreno solo tiene suelo en el otro, la ruta
+que el editor te pinta NO es la que va a recorrer la línea.** Eso es
+justamente lo que da libertad, pero callado es una trampa, porque colocas los
+diamantes y las animaciones sobre una ruta que nadie va a pisar. Sale como
+aviso (no como error) con el segundo del primer desvío: es una decisión del
+autor, no un fallo.
+
+**Lo que queda de esto**: el Revisor revisa la ruta del autor, no los ramales,
+así que un ramal roto no lo caza. No rompe nada; es una ayuda que falta.
 
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 

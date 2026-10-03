@@ -194,6 +194,35 @@ return function(t)
 		t.ok(p.where, "y con el sitio")
 	end)
 
+	--[[
+		LA RUTA QUE DIBUJAS Y LA QUE SIGUE LA LINEA. Desde que el lado del giro
+		lo decide el suelo, si marcas un giro a un lado y el terreno solo tiene
+		suelo en el otro, manda el terreno. Eso es lo que da libertad, pero
+		callado es una trampa: colocas diamantes y animaciones sobre una ruta
+		que nadie va a pisar.
+	]]
+	t.test("avisa si el terreno manda al otro lado del giro que marcaste", function()
+		local suelo = function(p, s)
+			return {
+				t = "part", shape = "Block", p = p, r = { 0, 0, 0 }, s = s,
+				c = { 170, 170, 170 }, m = "SmoothPlastic", tr = 0, a = { Floor = true },
+			}
+		end
+		-- Tronco hacia +X por z = 0, y un ramal colgando hacia -Z en x = 14.
+		-- Con alternancia, el giro del segundo 1 (x = 14) querria ir a +Z,
+		-- donde no hay nada: el terreno lo manda a -Z.
+		local data = {
+			meta = {
+				name = "Dos rutas", theme = "bosque", audioId = "rbxassetid://1",
+				bpm = 120, firstBeatOffset = 0, studsPerBeat = 7, freeform = true,
+			},
+			turns = { 1, 2 },
+			objects = { suelo({ 10, -1, 0 }, { 44, 2, 10 }), suelo({ 14, -1, -35 }, { 10, 2, 60 }) },
+		}
+		local problems = Review.check(data, "desvio")
+		t.ok(buscar(problems, "warn", "manda al OTRO lado"), "lo dice, sin prohibirlo")
+	end)
+
 	t.test("el resumen dice de una lo que hay", function()
 		local limpio = select(1, Review.summary(Review.check(nivel(), "prueba")))
 		t.ok(limpio:lower():find("limpio", 1, true) or limpio:lower():find("aviso", 1, true),
