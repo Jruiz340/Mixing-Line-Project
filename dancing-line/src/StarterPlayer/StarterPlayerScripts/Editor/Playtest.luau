@@ -285,10 +285,14 @@ local function turn()
 	local t = clockNow()
 	local pos = positionAt(t)
 	updateSegment(pos)
+	-- Hacia donde sale: lo decide el suelo de esta esquina, igual que en el
+	-- juego y en el juez del servidor (ver World.turnInto).
+	local nuevo = World.turnInto(run.world.rects, pos, run.dir, run.level.spins,
+		run.nextTurn, World.baseYAt(run.world.jumps, t))
 	run.anchor = pos
 	run.anchorTime = t
 	run.nextTurn += 1
-	run.dir = World.directionFor(run.nextTurn, run.level.spins)
+	run.dir = nuevo
 	newSegment(pos, run.dir, false)
 	table.insert(run.turns, t)
 	-- Precision contra el giro de la ruta mas cercano.

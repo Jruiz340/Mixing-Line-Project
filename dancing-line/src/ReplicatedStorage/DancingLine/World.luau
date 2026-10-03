@@ -86,6 +86,63 @@ function World.directions(count, spins)
 	return dirs
 end
 
+--[[
+	EL LADO DEL GIRO LO DECIDE EL SUELO, NO LA CUENTA DE GIROS.
+
+	El problema que esto arregla (lo vio el dueno jugando): el lado de tu giro
+	numero N salia de N. Si tomabas una ruta distinta —una que necesitaba otra
+	cantidad de giros, o los mismos giros en otros momentos— a partir de ahi
+	doblabas hacia donde el autor habia escrito para SU giro N, que no tenia
+	nada que ver con donde estabas tu. Resultado: el nivel era un guion que
+	habia que ejecutar clavado, no se podian hacer rutas alternativas ni
+	secretas, y eso lo volvia lineal.
+
+	(Dato que ayuda a entenderlo: el juego original nunca usa lados a medida.
+	Alterna siempre entre dos direcciones perpendiculares. Con alternancia
+	pura el lado depende solo de si el giro es par o impar, asi que girar
+	antes o despues sigue dando un zigzag valido. Lo que volvia quebradizos
+	nuestros niveles era sobre todo la lista de lados.)
+
+	La regla nueva: al girar se mira por cual de los dos lados HAY SUELO.
+	  - solo uno tiene suelo  -> por ahi;
+	  - los dos tienen suelo (una explanada, un cruce) -> el lado que eligio
+	    el autor, que es lo que pasaba antes;
+	  - ninguno -> el del autor (te vas a morir igual, y asi el veredicto no
+	    cambia por donde mires).
+
+	Con esto el TERRENO pasa a ser el diseno del nivel: dos caminos saliendo
+	de un cruce son dos rutas de verdad, y los giros de cada una se resuelven
+	con su propio suelo. Una ruta secreta es algo que se construye.
+
+	Y lo que la hace valida para este juego: es una funcion PURA de (donde
+	estas, hacia donde vas, que suelo hay, a que altura). El juez del servidor
+	la recalcula igual que el cliente, asi que no hace falta confiar mas en
+	nadie. En un pasillo no cambia nada: en una esquina solo la continuacion
+	tiene suelo.
+]]
+
+-- Cuanto mira la linea hacia cada lado buscando suelo. Tiene que ser mas que
+-- medio camino: dentro del cuadrado de la esquina hay suelo en los dos
+-- sentidos, y mirando tan cerca los dos lados parecerian buenos siempre.
+World.LOOK = Config.pathWidth
+
+function World.turnInto(rects, at, dir, spins, index, y)
+	local preferido = rotate(dir, spinAt(spins, index))
+	if not rects or #rects == 0 then
+		return preferido
+	end
+	local otro = rotate(dir, -spinAt(spins, index))
+	local a = at + preferido * World.LOOK
+	local b = at + otro * World.LOOK
+	local hayA = World.standing(rects, a.X, a.Z, y)
+	local hayB = World.standing(rects, b.X, b.Z, y)
+	-- Solo uno tiene suelo: por ahi. En cualquier otro caso manda el autor.
+	if hayB and not hayA then
+		return otro
+	end
+	return preferido
+end
+
 -- Las esquinas de una lista de instantes de giro (del nivel o de una
 -- corrida real). El indice 0 es el origen, para que el tramo i siempre
 -- empiece en i-1.
@@ -526,13 +583,51 @@ function World.of(level, times, speed, levelId)
 	}
 end
 
--- Las esquinas de una corrida real, con el ultimo tramo llegando hasta
--- donde termino (elapsed). Es lo que recorren check y collected.
-local function runCorners(turns, speed, elapsed, spins)
-	local corners = World.corners(turns, speed, spins)
+--[[
+	Las esquinas de una corrida real, con el ultimo tramo llegando hasta donde
+	termino (elapsed). Es lo que recorren check y collected.
+
+	Va giro a giro y no de una pasada como World.corners, porque el lado de
+	cada giro depende del SUELO que hay en la esquina donde ocurre (ver
+	World.turnInto), y esa esquina no se sabe hasta haber recorrido lo de
+	antes. Sin `world` (o sin suelo que mirar) se comporta como siempre.
+]]
+--[[
+	El camino que traza una corrida: sus esquinas y la direccion de cada
+	tramo. `dirs[i]` es por donde va el tramo i, y hay uno mas que giros (el
+	ultimo tramo sigue hasta donde la corrida acabe).
+
+	Lo usan el juez (check, collected), el fantasma y cualquiera que tenga que
+	saber por donde fue de verdad una corrida. Sin `world` se comporta como
+	antes, con el lado escrito en el nivel.
+]]
+function World.runPath(turns, speed, spins, world)
+	local rects = world and world.rects
+	local jumps = world and world.jumps
+	local corners = { [0] = Vector3.new(0, 0, 0) }
+	local dirs = { DIR_A }
+	local dir = DIR_A
+	local previous = 0
+	for i, t in ipairs(turns) do
+		corners[i] = corners[i - 1] + dir * speed * (t - previous)
+		previous = t
+		if rects and #rects > 0 then
+			-- A que altura va la linea aqui: importa para saber que suelo
+			-- cuenta (una plataforma alta no vale si vas a ras).
+			local y = jumps and World.baseYAt(jumps, t) or nil
+			dir = World.turnInto(rects, corners[i], dir, spins, i, y)
+		else
+			dir = rotate(dir, spinAt(spins, i))
+		end
+		dirs[i + 1] = dir
+	end
+	return corners, dirs
+end
+
+local function runCorners(turns, speed, elapsed, spins, world)
+	local corners, dirs = World.runPath(turns, speed, spins, world)
 	local previous = turns[#turns] or 0
-	corners[#turns + 1] = corners[#turns]
-		+ World.directionFor(#turns + 1, spins) * speed * (elapsed - previous)
+	corners[#turns + 1] = corners[#turns] + dirs[#turns + 1] * speed * (elapsed - previous)
 	return corners
 end
 
@@ -546,7 +641,7 @@ end
 	cuenta). list: otra lista en vez de los diamantes (world.crowns).
 ]]
 function World.collected(world, turns, elapsed, from, list)
-	local corners = runCorners(turns, world.speed, elapsed, world.spins)
+	local corners = runCorners(turns, world.speed, elapsed, world.spins, world)
 	local count = 0
 	for _, d in ipairs(list or world.diamonds) do
 		-- Seguir desde un checkpoint: lo que quedo atras no cuenta.
@@ -712,7 +807,7 @@ function World.check(world, turns, elapsed)
 	end
 
 	local radius = Config.lineWidth / 2
-	local corners = runCorners(turns, world.speed, elapsed, world.spins)
+	local corners = runCorners(turns, world.speed, elapsed, world.spins, world)
 
 	for i = 1, #corners do
 		local a, b = corners[i - 1], corners[i]

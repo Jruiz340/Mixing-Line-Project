@@ -655,6 +655,73 @@ mapa libre ahora se dibuja como una **raya de 2 studs** por el medio: dice lo
 que tiene que decir —por aquí va a pasar la línea y aquí dobla— sin pintar un
 pasillo que no existe.
 
+### El lado del giro lo decide el suelo (02/10/2026) — rutas de verdad
+
+El problema lo vio el dueño jugando, y no era un bug sino **el modelo del
+juego**: el lado de tu giro número N salía de **N**, del número de giros que
+llevabas. Con `spins` (lo de "girar al otro lado"), el lado del giro N era el
+que el autor eligió para *su* giro N. Entonces, si tomabas una ruta que
+necesitaba otra cantidad de giros, o los mismos en otros momentos, a partir
+de ahí doblabas hacia donde el autor había escrito para una esquina que no
+era la tuya, y te ibas al vacío. **No se podían hacer rutas alternativas ni
+secretas: el nivel era un guion que había que ejecutar clavado.**
+
+Un dato que ayudó a entenderlo: **el juego original nunca usa lados a
+medida.** Alterna siempre entre dos direcciones perpendiculares. Con
+alternancia pura el lado depende solo de si el giro es par o impar, así que
+girar antes o después sigue dando un zigzag válido — la libertad que se
+recuerda de esos niveles viene de que **el terreno es ancho y perdona**, no de
+rutas que se bifurcan. Lo que volvía quebradizos nuestros niveles era sobre
+todo la lista de lados.
+
+**La regla nueva** (`World.turnInto`): al girar se mira por cuál de los dos
+lados **hay suelo**.
+
+- solo uno tiene suelo → por ahí;
+- los dos tienen suelo (una explanada, un cruce abierto) → el lado que
+  eligió el autor, igual que antes;
+- ninguno → el del autor, para que el veredicto no cambie según dónde mires.
+
+Mira a `Config.pathWidth` de distancia: tiene que ser más que medio camino,
+porque dentro del cuadrado de la esquina hay suelo en los dos sentidos y
+mirando más cerca los dos lados parecerían buenos siempre.
+
+Con esto el **terreno pasa a ser el diseño del nivel**: dos caminos saliendo
+de un cruce son dos rutas reales, y los giros de cada una se resuelven con su
+propio suelo. Una ruta secreta es algo que se construye, no algo que el
+sistema prohíbe. Y `spins` deja de ser un guion: es la pista para los cruces
+ambiguos.
+
+**Por qué esto es válido en este juego:** es una función **pura** de (dónde
+estás, hacia dónde vas, qué suelo hay, a qué altura). El juez del servidor la
+recalcula igual que el cliente, así que no hay que confiar más en nadie. Y en
+un pasillo no cambia nada: en una esquina solo la continuación tiene suelo.
+Las 244 pruebas lo confirman, incluida la del Tutorial recorriendo su propia
+ruta.
+
+Dónde se aplica: `World.runPath` (el recorrido de una corrida, que ahora va
+giro a giro porque el lado de cada uno depende de la esquina donde ocurre, y
+devuelve también la dirección de cada tramo), y de ahí `World.check`,
+`World.collected`, `LineClient.turn`, `Playtest.turn` y **el fantasma** — que
+si trazara su camino con los lados escritos, en un nivel de dos rutas se
+iría al vacío por la que el jugador no tomó.
+
+Lo que **no** se hizo, y por qué: darle al jugador dos botones
+(izquierda/derecha) resuelve todo de golpe, pero convierte el juego en otro
+juego. El original es un toque, y ahí está su alma.
+
+4 pruebas nuevas, y una es el caso entero: un nivel con un tronco y dos
+ramales. Girando pronto se pasa por uno, girando tarde por el otro, y girando
+donde no hay ramal se cae. **El mismo nivel y el mismo juez; lo único que
+cambia es cuándo toca el jugador.** Antes, una de las dos rutas tenía que
+morir.
+
+**Lo que queda de esto** (para el domingo): el **editor no sabe dibujar las
+rutas alternativas** — sigue enseñando la ruta del autor, que es correcta,
+pero no avisa de dónde hay cruces ni de a dónde van los ramales. Y el Revisor
+revisa la ruta del autor, no las otras. Ninguna de las dos cosas rompe nada;
+son ayudas que faltan.
+
 ## El editor es el centro (plan del 29/09/2026; vigente: Fase E)
 
 Decisión del proyecto: **todo el trabajo se centra en el modo editor**,

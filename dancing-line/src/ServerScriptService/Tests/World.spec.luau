@@ -191,6 +191,105 @@ return function(t)
 		t.no(World.check(world, times, finish(times)), "vuelve al suelo, que ahí no existe")
 	end)
 
+	--[[
+		EL LADO DEL GIRO LO DECIDE EL SUELO (World.turnInto).
+
+		El fallo que arregla: el lado de tu giro N salia de N, asi que si
+		tomabas otra ruta seguias girando hacia donde el autor habia escrito
+		para SU giro N. El nivel era un guion y no se podian hacer rutas
+		alternativas. Ahora se mira por donde hay suelo.
+	]]
+	local function franja(x0, x1, z0, z1, y)
+		return { x0 = x0, x1 = x1, z0 = z0, z1 = z1, y = y }
+	end
+
+	t.test("turnInto: con suelo solo a un lado, va por ahi aunque el autor diga otro", function()
+		local X, Z = Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)
+		local at = Vector3.new(0, 0, 0)
+		-- Suelo solo hacia -Z. El autor (alternancia) querria +Z.
+		local soloMenosZ = { franja(-40, 40, -40, -1) }
+		t.eq(World.turnInto(soloMenosZ, at, X, nil, 1), -Z, "dobla hacia donde hay suelo")
+		-- Suelo solo hacia +Z: coincide con lo que queria el autor.
+		local soloMasZ = { franja(-40, 40, 1, 40) }
+		t.eq(World.turnInto(soloMasZ, at, X, nil, 1), Z)
+	end)
+
+	t.test("turnInto: con suelo a los dos lados manda el autor, y sin suelo tambien", function()
+		local X, Z = Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)
+		local at = Vector3.new(0, 0, 0)
+		local todo = { franja(-40, 40, -40, 40) }
+		t.eq(World.turnInto(todo, at, X, nil, 1), Z, "en una explanada, el lado del autor")
+		t.eq(World.turnInto(todo, at, X, { 1 }, 1), Z)
+		t.eq(World.turnInto(todo, at, X, { -1 }, 1), -Z, "y si el autor dice el otro, el otro")
+		t.eq(World.turnInto({}, at, X, nil, 1), Z, "sin nada de suelo, el del autor")
+	end)
+
+	t.test("turnInto: una plataforma a otra altura no cuenta como suelo", function()
+		local X, Z = Vector3.new(1, 0, 0), Vector3.new(0, 0, 1)
+		local at = Vector3.new(0, 0, 0)
+		-- Hacia -Z hay suelo a ras; hacia +Z, solo una plataforma a 30.
+		local rects = { franja(-40, 40, -40, -1, 0), franja(-40, 40, 1, 40, 30) }
+		t.eq(World.turnInto(rects, at, X, nil, 1, 0), -Z, "a ras, solo sirve el de ras")
+		t.eq(World.turnInto(rects, at, X, nil, 1, 30), Z, "a 30, solo sirve la plataforma")
+	end)
+
+	--[[
+		De punta a punta: un nivel con DOS RUTAS. Un pasillo hacia +X con un
+		cruce; girando pronto se va por el ramal de -Z y girando tarde por el
+		de +Z. Antes, una de las dos tenia que morir, porque el lado del giro
+		estaba escrito. Ahora las dos se pueden pasar, y es el mismo nivel y
+		el mismo juez: lo unico que cambia es CUANDO toca el jugador.
+	]]
+	t.test("dos rutas: girando pronto o tarde, las dos se pueden pasar", function()
+		local function losa(p, s)
+			return {
+				t = "part", shape = "Block", p = p, r = { 0, 0, 0 }, s = s,
+				c = { 170, 170, 170 }, m = "SmoothPlastic", tr = 0, a = { Floor = true },
+			}
+		end
+		-- A 14 st/s. El tronco va de x -8 a 60 por z = 0; el ramal de -Z
+		-- cuelga en x ~ 14 y el de +Z en x ~ 42, asi que en cada cruce solo
+		-- hay suelo a UN lado.
+		local objects = {
+			losa({ 26, -1, 0 }, { 68, 2, 10 }),          -- el tronco
+			losa({ 14, -1, -35 }, { 10, 2, 60 }),        -- ramal hacia -Z
+			losa({ 42, -1, 35 }, { 10, 2, 60 }),         -- ramal hacia +Z
+		}
+		local function nivelDeDos()
+			return {
+				bpm = 120, studsPerBeat = 7, freeform = true, turns = { 1, 2 },
+				dataId = "__spec_dos_" .. os.clock() .. tostring(math.random()),
+				scene = { version = 1, meta = { updated = os.clock() }, turns = { 1, 2 }, objects = objects },
+			}
+		end
+		local nivel = nivelDeDos()
+		local world, times = worldOf(nivel, nivel.dataId)
+		t.eq(#world.rects, 3, "las tres losas son el suelo")
+
+		-- Ruta A: girar en el segundo 1 (x = 14), donde el ramal es el de -Z.
+		t.ok(World.check(world, { 1 }, 4), "girando pronto, por el ramal de -Z")
+		-- Ruta B: girar en el segundo 3 (x = 42), donde el ramal es el de +Z.
+		t.ok(World.check(world, { 3 }, 6), "girando tarde, por el ramal de +Z")
+		-- Y en medio no hay nada: girar a mitad de camino se cae.
+		t.no(World.check(world, { 2 }, 5), "girando donde no hay ramal, se cae")
+	end)
+
+	--[[
+		runPath devuelve ademas la direccion de cada tramo, y hay una mas que
+		giros. La usa el fantasma: si trazara su camino con los lados escritos
+		en el nivel, en un nivel de dos rutas se iria al vacio por la que el
+		jugador no tomo.
+	]]
+	t.test("runPath: una direccion por tramo, y cuadran con las esquinas", function()
+		local turns = { 1, 2, 3 }
+		local corners, dirs = World.runPath(turns, 10, nil, nil)
+		t.eq(#dirs, #turns + 1, "un tramo mas que giros: el ultimo sigue")
+		for i = 1, #turns do
+			local tramo = corners[i] - corners[i - 1]
+			t.ok(tramo.Unit:Dot(dirs[i]) > 0.99, "el tramo va hacia donde dice su direccion")
+		end
+	end)
+
 	t.test("isField: solo con fieldWidth mas ancho que el camino", function()
 		t.ok(World.isField(FIELD))
 		t.no(World.isField(CORRIDOR))

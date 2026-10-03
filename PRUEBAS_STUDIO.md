@@ -155,6 +155,31 @@ Nada de esto se ha visto en Studio.
 - [ ] **Mapa libre**: el camino ahora es una **raya fina** por el medio, no una
       cinta. ¿Se siente menos pasillo?
 
+## 0f. El giro lo decide el suelo (02/10, séptima vuelta) — 244 pruebas
+
+Esto toca el corazón del juego, así que **lo primero es comprobar que nada
+viejo cambió**:
+
+- [ ] **El Tutorial, entero, jugado de verdad.** Tiene que sentirse
+      exactamente igual que siempre. Si en alguna esquina la línea dobla
+      hacia donde no debe, avísame enseguida y para de probar lo demás.
+- [ ] Un nivel tuyo del editor con «Girar al otro lado» (J) usado: también
+      igual que antes.
+
+Y ahora lo nuevo, que es lo que pediste:
+
+- [ ] **Un nivel con dos rutas.** En mapa libre: haz un pasillo de losas
+      «Suelo» hacia delante, y cuélgale **dos ramales** en sitios distintos,
+      uno hacia un lado y otro hacia el otro. Marca un solo giro en el camino.
+      Al jugar: si tocas **pronto** debes irte por el primer ramal; si tocas
+      **tarde**, por el segundo. **Las dos rutas tienen que poder pasarse.**
+      Antes una de las dos te mataba.
+- [ ] **Una ruta secreta**: cuelga un ramal corto que vuelva al camino
+      principal, con un diamante dentro. Comprueba que puedes tomarlo,
+      recoger el diamante y volver.
+- [ ] En una **explanada ancha** (suelo a los dos lados) la línea debe seguir
+      doblando como siempre, hacia el lado que marcaste en el editor.
+
 ## 1. Entrada — ✓ bien
 - [x] Pantalla de carga: logo de Mixing Line latiendo, la línea recorre el
       camino, recoge diamantes, llega a la corona y cae. Nada cortado.

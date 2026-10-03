@@ -1779,10 +1779,18 @@ local function fetchGhost(levelId)
 			return
 		end
 
+		--[[
+			El camino del fantasma se traza con la MISMA regla que el del
+			jugador (World.runPath, que mira por donde hay suelo): si usara
+			los lados escritos en el nivel, en un nivel con dos rutas el
+			fantasma se iria al vacio por la ruta que no tomo.
+		]]
+		local corners, dirs = World.runPath(run.turns, Chart.speed(level), level.spins, world)
 		ghost = {
 			turns = run.turns,
 			name = run.name,
-			corners = World.corners(run.turns, Chart.speed(level), level.spins),
+			corners = corners,
+			dirs = dirs,
 		}
 	end)
 end
@@ -1836,8 +1844,8 @@ local function updateGhost(t)
 
 	local segment = ghostCursor
 	local startTime = (segment > 1) and ghost.turns[segment - 1] or 0
-	local pos = ghost.corners[segment - 1]
-		+ PathBuilder.directionFor(segment, level.spins) * speed * (t - startTime)
+	local dir = (ghost.dirs and ghost.dirs[segment]) or PathBuilder.directionFor(segment, level.spins)
+	local pos = ghost.corners[segment - 1] + dir * speed * (t - startTime)
 
 	ghostPart.Position = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
 end
@@ -3318,10 +3326,18 @@ local function turn()
 	if not flight.flying then
 		updateTrail(pos)
 	end
+	--[[
+		Hacia donde sale la linea: lo decide el SUELO de esta esquina, no el
+		numero de giros que llevas (ver World.turnInto). Es la misma regla que
+		usa el juez del servidor al revisar la corrida, asi que los dos
+		recorren el mismo camino; y es lo que permite que un nivel tenga dos
+		rutas de verdad en vez de un guion que hay que clavar.
+	]]
+	local nuevo = World.turnInto(world.rects, pos, direction, level.spins, nextTurn, flight.baseY)
 	anchorPos = pos
 	anchorTime = t
 	nextTurn += 1
-	direction = PathBuilder.directionFor(nextTurn, level.spins)
+	direction = nuevo
 	if not flight.flying then
 		trailPart = newTrailPart(pos, direction, false)
 	end
