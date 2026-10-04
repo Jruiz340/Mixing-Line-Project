@@ -463,7 +463,7 @@ function Stage.judge(level, levelId)
 	]]
 	local marks = {
 		diamonds = {}, crowns = {}, checkpoints = {}, jumps = {},
-		turns = {}, boosts = {}, speedTimes = {}, start = nil, finish = nil,
+		turns = {}, boosts = {}, speedTimes = {}, start = nil, finishes = {}, starts = 0,
 	}
 	if not model then
 		return floors, solids, marks
@@ -507,7 +507,10 @@ function Stage.judge(level, levelId)
 				empiezas, donde acabas, y las cosas que te empujan.
 			]]
 			elseif part:GetAttribute("Start") == true then
-				-- Hacia donde mira la pieza es hacia donde sale la linea.
+				-- Hacia donde mira la pieza es hacia donde sale la linea. Se
+				-- cuentan: un nivel con dos salidas es un error (lo dice el
+				-- Revisor), y mientras tanto manda la ultima que se lea.
+				marks.starts += 1
 				local look = part.CFrame.LookVector
 				marks.start = {
 					x = p.X, z = p.Z, y = p.Y,
@@ -516,8 +519,12 @@ function Stage.judge(level, levelId)
 						or Vector3.new(0, 0, look.Z > 0 and 1 or -1),
 				}
 			elseif part:GetAttribute("Finish") == true then
-				-- Una caja: entrar en ella es ganar, tardes lo que tardes.
-				marks.finish = box(part)
+				--[[
+					Una caja: entrar en ella es ganar, tardes lo que tardes.
+					Puede haber VARIAS: un nivel con dos rutas puede acabar en
+					dos sitios (la normal y la secreta).
+				]]
+				table.insert(marks.finishes, box(part))
 			elseif part:GetAttribute("TurnHere") ~= nil then
 				-- Gira 90 grados al lado que diga. Puede repetir lado: dos
 				-- seguidos dan media vuelta.

@@ -20,8 +20,16 @@ local Chart = {}
 ]]
 local registered = {}
 
+--[[
+	Todo nivel que entra al juego pasa por aqui, y aqui se convierte al modelo
+	nuevo si era del viejo (ver Convert). Es el unico sitio: el juego, el
+	editor y el juez del servidor reciben siempre niveles nuevos, y ningun
+	nivel viejo (de archivo, de la comunidad o borrador) se pierde.
+]]
+local Convert = require(script.Parent.Convert)
+
 function Chart.register(id, level)
-	registered[id] = level
+	registered[id] = Convert.level(level)
 end
 
 function Chart.unregister(id)
@@ -52,7 +60,7 @@ function Chart.getLevel(name)
 	local module = levels:FindFirstChild(name)
 	assert(module, string.format("No existe el nivel '%s' en la carpeta Levels", tostring(name)))
 
-	return require(module)
+	return Convert.level(require(module))
 end
 
 -- Nombres de todos los niveles disponibles (los archivos de la carpeta Levels),

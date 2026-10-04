@@ -533,9 +533,23 @@ function World.forRun(level, levelId)
 		end
 	end
 
+	-- Lo que se recoge, con sus topes (las coronas son tres, como siempre).
+	local function capped(list, max)
+		local out = {}
+		for i, item in ipairs(list or {}) do
+			if i > max then
+				break
+			end
+			table.insert(out, { x = item.x, z = item.z, y = item.y })
+		end
+		return out
+	end
+
 	return {
 		start = marks.start or { x = 0, z = 0, dir = Vector3.new(1, 0, 0) },
-		finish = marks.finish,
+		-- Cuantas marcas de inicio hay de verdad (el Revisor avisa si no es 1).
+		starts = marks.starts or 0,
+		finishes = marks.finishes or {},
 		speed = Chart.speed(level),
 		floors = floors,
 		solids = solids,
@@ -544,12 +558,41 @@ function World.forRun(level, levelId)
 		jumps = jumps,
 		times = speedTimes,
 		deathY = (lowest or 0) - Run.FALL_OUT,
-		-- Lo que el nivel trae para lo demas (diamantes, coronas, cajas): su
-		-- sitio sigue siendo su sitio, solo que ya no sale de ninguna ruta.
-		diamonds = marks.diamonds or {},
-		crowns = marks.crowns or {},
-		checkpoints = marks.checkpoints or {},
+		-- Lo que se recoge al pasar. Su sitio es su sitio: ya no sale de
+		-- ninguna ruta.
+		diamonds = capped(marks.diamonds, World.MAX_DIAMONDS),
+		crowns = capped(marks.crowns, World.CROWNS),
+		hearts = capped(marks.checkpoints, World.MAX_CHECKPOINTS),
+		-- El tempo, para medir el ritmo de los toques (ver Run.accuracy).
+		bpm = level.bpm,
+		firstBeatOffset = level.firstBeatOffset or 0,
+		-- Lo que dura el nivel cuando se completa (ver World.lengthOf).
+		length = World.lengthOf(level),
 	}
+end
+
+-- Cuantos diamantes puede tener un nivel como mucho.
+World.MAX_DIAMONDS = 40
+
+--[[
+	LO QUE DURA UN NIVEL. Antes lo decía el último giro; ahora no hay giros, y
+	el nivel se acaba cuando la línea toca la meta. Para el porcentaje del HUD
+	y para el récord ("llegaste al 60 %") hace falta saberlo, y la mejor fuente
+	es la de verdad: el tiempo de la corrida con la que el autor COMPLETÓ el
+	nivel al verificarlo (EditorStore.verify lo guarda en meta.length). Si no
+	lo hay, lo que dura la canción si se sabe, y si no, nada: el porcentaje se
+	calcula contra la canción en el cliente.
+]]
+function World.lengthOf(level)
+	local length = level.length
+	if typeof(length) ~= "number" or length ~= length or length <= 0 then
+		local scene = level.scene
+		length = typeof(scene) == "table" and typeof(scene.meta) == "table" and scene.meta.length or nil
+	end
+	if typeof(length) ~= "number" or length ~= length or length <= 0 then
+		return nil
+	end
+	return length
 end
 
 --[[

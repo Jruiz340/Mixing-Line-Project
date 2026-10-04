@@ -217,14 +217,14 @@ return function(t)
 	end)
 
 	t.test("tocar la marca de FINAL es ganar", function()
-		local world = pista({ finish = { x0 = 78, x1 = 82, z0 = -6, z1 = 6 } })
+		local world = pista({ finishes = { { x0 = 78, x1 = 82, z0 = -6, z1 = 6 } } })
 		local s = Run.play(world, nil, 10)
 		t.eq(s.over, "meta", "llegar al final gana")
 		t.near(s.pos.X, 78, 1, "justo al entrar en la marca")
 	end)
 
 	t.test("sin llegar al final, la corrida sigue abierta", function()
-		local world = pista({ finish = { x0 = 500, x1 = 510, z0 = -6, z1 = 6 } })
+		local world = pista({ finishes = { { x0 = 500, x1 = 510, z0 = -6, z1 = 6 } } })
 		local s = Run.play(world, nil, 2)
 		t.no(s.over, "ni ganó ni perdió: sigue")
 	end)
@@ -284,5 +284,196 @@ return function(t)
 		t.eq(golpe.pos, trocitos.pos, "el mismo sitio")
 		t.eq(golpe.dir, trocitos.dir)
 		t.eq(golpe.turns, trocitos.turns)
+	end)
+
+	----------------------------------------------------------------
+	-- Lo que se recoge, y continuar
+	----------------------------------------------------------------
+
+	t.test("pasar por un diamante lo recoge, y solo una vez", function()
+		local world = pista({ diamonds = { { x = 30, z = 0, y = 1 }, { x = 30, z = 40, y = 1 } } })
+		local s = Run.play(world, nil, 3)
+		t.ok(s.got.diamonds[1], "el que está en el camino, sí")
+		t.no(s.got.diamonds[2], "el que está lejos, no")
+		-- Se recoge al ENTRAR en su alcance (PICK_REACH antes del centro), no
+		-- al pasar por el centro: a 20 st/s, en 27 studs son 1,35 s.
+		local cuando = s.got.diamonds[1]
+		t.near(cuando, (30 - Run.PICK_REACH) / 20, 0.02, "al llegar a su alcance")
+	end)
+
+	t.test("un diamante en el aire se coge de un salto", function()
+		local world = pista({
+			jumps = { { x0 = 18, x1 = 22, z0 = -4, z1 = 4, rise = 12 } },
+			diamonds = { { x = 34, z = 0, y = 10 } },
+		})
+		local s = Run.play(world, nil, 3)
+		t.ok(s.got.diamonds[1], "saltando por debajo de él se recoge")
+	end)
+
+	t.test("una caja con corazón guarda el punto, con su foto exacta", function()
+		local world = pista({ hearts = { { x = 40, z = 0, y = 1 } } })
+		local s = Run.play(world, nil, 4)
+		t.eq(#s.checkpoints, 1, "pasó por un checkpoint")
+		local c = s.checkpoints[1]
+		t.eq(c.kind, "heart")
+		t.near(c.snap.pos.X, 40, Run.PICK_REACH + 0.5, "la foto es de donde estaba")
+		t.near(c.t, c.snap.t, 1e-9, "y del mismo instante")
+	end)
+
+	t.test("una corona se recoge y también es checkpoint", function()
+		local world = pista({ crowns = { { x = 40, z = 0, y = 1 } } })
+		local s = Run.play(world, nil, 4)
+		t.ok(s.got.crowns[1])
+		t.eq(#s.checkpoints, 1)
+		t.eq(s.checkpoints[1].kind, "crown")
+	end)
+
+	--[[
+		CONTINUAR. Seguir desde la foto de un checkpoint tiene que dar
+		EXACTAMENTE lo mismo que repetir desde el principio los toques de
+		antes del checkpoint más los de después. Es lo que permite al
+		servidor revisar una corrida continuada sin que el cliente le mande
+		ninguna foto: se la rehace él.
+	]]
+	t.test("continuar desde la foto = repetir los toques desde el principio", function()
+		local function world()
+			return pista({
+				floors = { losa(-40, 400, -400, 400, 0) },
+				hearts = { { x = 30, z = 0, y = 1 } },
+			})
+		end
+		-- Primera corrida: toca en 0,3 (antes del corazón) y otra vez en 3.
+		local primera = Run.new(world())
+		Run.advance(primera, 2.5, { 0.3 })
+		t.eq(#primera.checkpoints, 0, "con el giro en 0,3 no llega al corazón")
+
+		-- Una corrida que sí pasa por el corazón.
+		local antes = { 2.0 }
+		local a = Run.new(world())
+		Run.advance(a, 6, antes)
+		t.eq(#a.checkpoints, 1, "esta sí lo coge")
+		local c = a.checkpoints[1]
+
+		-- Continuar desde la foto con toques nuevos...
+		local despues = { c.t + 0.8, c.t + 1.9 }
+		local seguida = Run.restore(c.snap)
+		Run.advance(seguida, c.t + 3, despues)
+
+		-- ...y lo que hace el servidor: todo desde el principio.
+		local juntos = {}
+		for _, tap in ipairs(antes) do
+			if tap <= c.t then
+				table.insert(juntos, tap)
+			end
+		end
+		for _, tap in ipairs(despues) do
+			table.insert(juntos, tap)
+		end
+		local repetida = Run.new(world())
+		Run.advance(repetida, c.t + 3, juntos)
+
+		t.eq(seguida.pos, repetida.pos, "el mismo sitio, al stud")
+		t.eq(seguida.dir, repetida.dir)
+		t.eq(seguida.turns, repetida.turns)
+	end)
+
+	----------------------------------------------------------------
+	-- El juez del servidor
+	----------------------------------------------------------------
+
+	t.test("juez: una corrida que llega a la meta, gana", function()
+		local world = pista({ finishes = { { x0 = 78, x1 = 82, z0 = -6, z1 = 6 } } })
+		local verdict = Run.judge(world, {}, 10)
+		t.ok(verdict.finished)
+		t.near(verdict.t, 3.9, 0.1, "y dice en qué segundo")
+	end)
+
+	t.test("juez: no se cree toques imposibles", function()
+		local world = pista()
+		t.no(Run.judge(world, { 2, 1 }, 5), "desordenados")
+		t.no(Run.judge(world, { 1, 1 }, 5), "repetidos")
+		t.no(Run.judge(world, { -1 }, 5), "negativos")
+		t.no(Run.judge(world, { 0 / 0 }, 5), "NaN")
+		t.no(Run.judge(world, { math.huge }, 5), "infinitos")
+		t.no(Run.judge(world, "nada", 5), "lo que no es una lista")
+	end)
+
+	t.test("juez: continuar desde un checkpoint que no existe, no vale", function()
+		local world = pista({ hearts = { { x = 40, z = 0, y = 1 } } })
+		local bueno = Run.judge(world, {}, 4, nil)
+		t.ok(bueno.checkpointOk)
+		local _, s = Run.judge(world, {}, 4, nil)
+		local de_verdad = s.checkpoints[1].t
+		t.ok(Run.judge(world, {}, 4, de_verdad).checkpointOk, "el de verdad, sí")
+		t.no(Run.judge(world, {}, 4, de_verdad + 0.7).checkpointOk, "uno inventado, no")
+	end)
+
+	t.test("juez: al continuar, lo de antes del checkpoint no cuenta", function()
+		local world = pista({
+			diamonds = { { x = 20, z = 0, y = 1 }, { x = 60, z = 0, y = 1 } },
+			hearts = { { x = 40, z = 0, y = 1 } },
+		})
+		local _, s = Run.judge(world, {}, 5, nil)
+		local desde = s.checkpoints[1].t
+		local entera = Run.judge(world, {}, 5, nil)
+		t.eq(entera.diamonds, 2, "entera, los dos")
+		local seguida = Run.judge(world, {}, 5, desde)
+		t.eq(seguida.diamonds, 1, "continuando, solo el de después")
+	end)
+
+	----------------------------------------------------------------
+	-- El ritmo
+	----------------------------------------------------------------
+
+	t.test("ritmo: un toque en el golpe vale 0, y mide tarde o pronto", function()
+		-- 120 bpm: un beat 0,5 s; la rejilla es de medio beat (0,25 s).
+		t.near(Run.beatOffset(1.0, 120, 0), 0, 1e-9, "en el golpe")
+		t.near(Run.beatOffset(1.25, 120, 0), 0, 1e-9, "en el contratiempo también")
+		t.near(Run.beatOffset(1.03, 120, 0), 0.03, 1e-9, "tarde, positivo")
+		t.near(Run.beatOffset(0.98, 120, 0), -0.02, 1e-9, "pronto, negativo")
+		t.near(Run.beatOffset(1.13, 120, 0.1), 0.03, 1e-9, "con el desfase de la canción")
+		t.no(Run.beatOffset(1, nil, 0), "sin tempo no hay rejilla")
+	end)
+
+	t.test("ritmo: la precisión de una corrida es la media de sus desvíos", function()
+		t.near(Run.accuracy({ 1.0, 1.52, 2.04 }, 120, 0), (0 + 0.02 + 0.04) / 3, 1e-9)
+		t.no(Run.accuracy({}, 120, 0), "sin toques no hay nada que medir")
+	end)
+
+	t.test("el trazo guarda cada giro, despegue y aterrizaje", function()
+		local world = pista({
+			floors = { losa(-40, 400, -400, 400, 0) },
+			jumps = { { x0 = 38, x1 = 42, z0 = -4, z1 = 4, rise = 10 } },
+		})
+		local s = Run.play(world, { 1 }, 4)
+		local tipos = {}
+		for _, p in ipairs(s.path) do
+			table.insert(tipos, p.kind)
+		end
+		t.eq(table.concat(tipos, ","), "start,turn", "con un giro en 1 s no pasa por el impulso")
+		local s2 = Run.play(world, nil, 4)
+		local tipos2 = {}
+		for _, p in ipairs(s2.path) do
+			table.insert(tipos2, p.kind)
+		end
+		t.eq(table.concat(tipos2, ","), "start,air,land", "sin girar: salta y aterriza")
+	end)
+
+	--[[
+		EL ÍNDICE no puede cambiar ningún resultado: es solo para que el
+		servidor no tarde. Se comprueba corriendo lo mismo con muchas piezas
+		pequeñas (que van al índice) y con la lista a pelo.
+	]]
+	t.test("el índice de piezas da lo mismo que mirarlas todas", function()
+		local floors = {}
+		for i = 0, 60 do
+			table.insert(floors, losa(i * 10 - 5, i * 10 + 5, -6, 6, (i % 7 == 3) and -4 or 0))
+		end
+		local conIndice = Run.play(pista({ floors = floors }), { 4.4 }, 8)
+		-- La misma lista, pero mirada entera en cada paso.
+		local sin = Run.play(pista({ floors = floors, _floorIndex = { cells = {}, big = floors } }), { 4.4 }, 8)
+		t.eq(conIndice.pos, sin.pos)
+		t.eq(conIndice.y, sin.y)
+		t.eq(tostring(conIndice.over), tostring(sin.over))
 	end)
 end

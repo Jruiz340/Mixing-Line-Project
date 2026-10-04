@@ -19,8 +19,34 @@ return function(t)
 		t.eq(fov, Config.cameraFov)
 	end)
 
-	t.test("base: un campo usa fieldCameraOffset", function()
-		t.near(GameCamera.base({ fieldWidth = 52 }), Config.fieldCameraOffset)
+	--[[
+		LA DIAGONAL SIGUE A LA LÍNEA. Con toques normales la línea va y viene
+		entre dos direcciones, y la diagonal es la misma antes y después de
+		cada toque: la cámara no se mueve. Solo cambia cuando un trigger rompe
+		el zigzag.
+	]]
+	t.test("diagonal: la de siempre al salir hacia +X, y no cambia al tocar", function()
+		local X = Vector3.new(1, 0, 0)
+		t.near(GameCamera.diagonal(X, 1), GameCamera.LOOK_DIR, 1e-6, "+X y +Z: la de siempre")
+		-- Después de tocar va hacia +Z y el siguiente toque la manda a +X.
+		local Z = Vector3.new(0, 0, 1)
+		t.near(GameCamera.diagonal(Z, -1), GameCamera.LOOK_DIR, 1e-6, "la misma: la cámara no gira")
+	end)
+
+	t.test("diagonal: yendo hacia -X la cámara mira hacia -X", function()
+		local look = GameCamera.diagonal(Vector3.new(-1, 0, 0), 1)
+		t.ok(look.X < 0, "por delante de la línea, no por detrás")
+	end)
+
+	t.test("frame: con la diagonal girada, la cámara sigue detrás de la línea", function()
+		local head = Vector3.zero
+		local offset = Config.cameraOffset
+		-- Media vuelta: la línea va hacia -X y -Z.
+		local look = GameCamera.diagonal(Vector3.new(-1, 0, 0), -1)
+		local cf = GameCamera.frame(head, offset, 17, nil, look)
+		t.ok(cf.LookVector:Dot(look) > 0.3, "mira hacia donde va la línea")
+		t.ok((cf.Position - head):Dot(look) < 0, "y está detrás de ella")
+		t.near(cf.Position.Y, offset.Y, 1e-6, "a la misma altura")
 	end)
 
 	t.test("frame: se pone en cabeza + offset y mira por delante en la diagonal", function()
@@ -78,8 +104,8 @@ return function(t)
 
 	t.test("at: frame y fov juntos", function()
 		local head = Vector3.new(3, 1.4, 4)
-		local cf, fov = GameCamera.at({ fieldWidth = 52 }, nil, 0, head)
-		t.near(cf.Position, head + Config.fieldCameraOffset)
+		local cf, fov = GameCamera.at({ studsPerBeat = 7 }, nil, 0, head)
+		t.near(cf.Position, head + Config.cameraOffset)
 		t.eq(fov, Config.cameraFov)
 	end)
 end
