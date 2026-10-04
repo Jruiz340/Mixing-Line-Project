@@ -76,8 +76,13 @@ end
 	El autor (userId) completo el nivel: queda verificado en su guardado
 	actual. Devuelve true si cambio algo. No hace nada si quien juega no es
 	el autor o si ya estaba verificado.
+
+	Ademas se apunta lo que tardo (`length`: es lo que dura el nivel, para el
+	porcentaje del HUD y del record) y con que toques (`solution`: la prueba
+	de que se puede pasar). Los dos los ha comprobado ya el juez repitiendo la
+	corrida; ningun cliente los escribe.
 ]]
-function EditorStore.verify(id, userId)
+function EditorStore.verify(id, userId, length, taps)
 	local data = EditorStore.load(id)
 	if not data or not data.meta.author or data.meta.author.userId ~= userId then
 		return false
@@ -86,6 +91,10 @@ function EditorStore.verify(id, userId)
 		return false
 	end
 	data.meta.verifiedAt = data.meta.updated
+	if typeof(length) == "number" and length == length and length > 0 then
+		data.meta.length = math.floor(length * 100 + 0.5) / 100
+	end
+	data.meta.solution = LevelData.cleanSolution(taps)
 	return EditorStore.save(id, data)
 end
 

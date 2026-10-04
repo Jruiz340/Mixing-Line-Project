@@ -30,8 +30,9 @@ local model = LevelData.buildModel(data, data.scene)
 model.Parent = game.ReplicatedStorage.Scenes
 ```
 
-Estado: `Level01.json` (un Model "huevo", 9 partes, animación `grow`).
-`Level02` existe como Model pero está **vacío**: no hay nada que copiar.
+Estado: vacía. Los niveles viejos (Level01, Level02 y su escenario) se
+borraron el 04/10/2026 al pasar al modelo nuevo (ver el README, "EL MODELO
+NUEVO"); si alguna vez hicieran falta, siguen en el historial de git.
 
 ## `prefabs/` — prefabs (binario)
 

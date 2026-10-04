@@ -23,11 +23,17 @@ Daily.CHALLENGE_REWARD = 250
 	completada (desde el inicio, sin continuar): diamonds y crowns, cuantos
 	como minimo (nil = no importa).
 ]]
+--[[
+	Cada nivel trae los diamantes que puso su autor (antes eran siempre diez),
+	así que las reglas de diamantes dicen "todos" o "la mitad", y al elegir el
+	desafío del día se convierten en el número de ESE nivel (ver
+	Daily.challenge): el jugador lee "con los 14 diamantes", no "con todos".
+]]
 Daily.RULES = {
 	{ id = "completar", text = "Complétalo de principio a fin, sin continuar" },
-	{ id = "diamantes", text = "Complétalo con los 10 diamantes", diamonds = 10 },
+	{ id = "diamantes", text = "Complétalo con los %d diamantes", diamonds = "todos" },
 	{ id = "coronas", text = "Complétalo con las 3 coronas", crowns = 3 },
-	{ id = "medio", text = "Complétalo con al menos 5 diamantes", diamonds = 5 },
+	{ id = "medio", text = "Complétalo con al menos %d diamantes", diamonds = "mitad" },
 }
 
 function Daily.day(now)
@@ -75,10 +81,34 @@ function Daily.challenge(today, levels, crownsOf)
 		return nil
 	end
 	local levelId = levels[today % #levels + 1]
+	--[[
+		Lo que tiene el nivel. `crownsOf` devuelve { crowns, diamonds }; por
+		compatibilidad, si devuelve solo un número es el de coronas (y los
+		diamantes, los diez de antes).
+	]]
+	local info = crownsOf and crownsOf(levelId) or 0
+	if typeof(info) ~= "table" then
+		info = { crowns = tonumber(info) or 0, diamonds = 10 }
+	end
+	local crowns, diamonds = info.crowns or 0, info.diamonds or 0
+
 	local rules = {}
 	for _, rule in ipairs(Daily.RULES) do
-		if not rule.crowns or (crownsOf and crownsOf(levelId) or 0) >= rule.crowns then
-			table.insert(rules, rule)
+		local resolved = nil
+		if rule.diamonds == "todos" then
+			if diamonds >= 1 then
+				resolved = { id = rule.id, diamonds = diamonds, text = string.format(rule.text, diamonds) }
+			end
+		elseif rule.diamonds == "mitad" then
+			if diamonds >= 2 then
+				local half = math.ceil(diamonds / 2)
+				resolved = { id = rule.id, diamonds = half, text = string.format(rule.text, half) }
+			end
+		elseif not rule.crowns or crowns >= rule.crowns then
+			resolved = rule
+		end
+		if resolved then
+			table.insert(rules, resolved)
 		end
 	end
 	return { day = today, levelId = levelId, rule = rules[(today * 7) % #rules + 1], reward = Daily.CHALLENGE_REWARD }
@@ -86,8 +116,9 @@ end
 
 --[[
 	Puntos de una corrida que cumple el desafio, para la tabla del dia:
-	diamantes y coronas, y hasta 100 por precision (accuracy = error medio
-	de los giros en segundos; nil = no se pudo medir, sin bonus).
+	diamantes y coronas, y hasta 100 por precision (accuracy = a cuanto del
+	golpe de la cancion cayeron los toques, de media, en segundos; ver
+	Run.accuracy. nil = no se pudo medir, sin bonus).
 ]]
 function Daily.score(diamonds, crowns, accuracy)
 	local precision = 0

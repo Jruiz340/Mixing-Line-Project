@@ -292,7 +292,11 @@ local function saveFor(player, id, raw)
 	data.meta.author = { userId = player.UserId, name = player.DisplayName }
 	data.meta.updated = os.time()
 	-- Guardar cambios quita la verificacion: hay que volver a completarlo.
+	-- Y con ella, lo que dura y su solucion: los pone el servidor al
+	-- verificarlo (EditorStore.verify), nunca lo que manda un cliente.
 	data.meta.verifiedAt = nil
+	data.meta.length = nil
+	data.meta.solution = nil
 
 	if typeof(id) ~= "string" or id == "" then
 		id = string.format("e%d_%s", player.UserId, HttpService:GenerateGUID(false):sub(1, 8):lower())

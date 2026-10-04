@@ -2,8 +2,8 @@
 	ProgressService
 	El cliente simula el juego entero (LineClient), pero lo que se guarda en
 	el DataStore pasa siempre por aqui. El cliente puede mentir sobre si gano;
-	este script recalcula cuanto deberia durar el nivel y solo guarda si el
-	tiempo reportado es compatible con haberlo completado de verdad.
+	este script NO le cree: repite la corrida con sus toques en la misma
+	simulacion (Run.judge) y guarda lo que salga de ahi.
 ]]
 
 local Players = game:GetService("Players")
@@ -14,6 +14,7 @@ local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Chart = require(Modules:WaitForChild("Chart"))
 local Config = require(Modules:WaitForChild("Config"))
 local World = require(Modules:WaitForChild("World"))
+local Run = require(Modules:WaitForChild("Run"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local Skins = require(Modules:WaitForChild("Skins"))
 local Achievements = require(Modules:WaitForChild("Achievements"))
@@ -130,10 +131,12 @@ local function queueSave(player)
 	end)
 end
 
--- Cuanto se acepta por encima del final del nivel. El cliente ya exige
--- t > ultimoGiro + 2 para declarar victoria (ver win() en LineClient);
--- este margen extra solo cubre la latencia de red hasta que llega el evento.
-local COMPLETION_GRACE = 6
+--[[
+	Cuanto se repite una corrida como mucho, en segundos de simulacion. La
+	repeticion cuesta (Run.STEP es 1/120 s), y un cliente podria decir que
+	jugo una hora para hacer trabajar al servidor. Ningun nivel dura esto.
+]]
+local MAX_RUN = 900
 
 ----------------------------------------------------------------------
 -- Fantasmas: la mejor corrida guardada de cada nivel
@@ -144,52 +147,29 @@ local COMPLETION_GRACE = 6
 local ghostCache = {}
 
 --[[
-	Si el nivel se COMPLETO lo decide World.check: la corrida recorre el
-	mundo del nivel y tiene que llegar viva, por la ruta que sea. Esto de
-	aqui mide otra cosa: que tan PRECISA fue contra la ruta del nivel, giro
-	por giro. Devuelve la desviacion promedio en segundos, o nil si la
-	corrida no siguio la ruta (otro camino, o giros de mas o de menos): esa
-	corrida cuenta como completada pero no compite por el fantasma, porque
-	el fantasma es "la mejor manera de seguir la ruta".
+	EL FANTASMA es la corrida completa (desde el inicio) MAS PRECISA AL RITMO:
+	la de toques mas pegados al golpe de la cancion (ver Run.accuracy). Se
+	guardan sus toques, y el cliente la repite en su propia simulacion junto a
+	la del jugador: como la simulacion es la misma, el fantasma hace
+	exactamente el recorrido que hizo.
+
+	`model = "run"` marca los del modelo nuevo; los de antes (que guardaban
+	giros contra una ruta) no se pueden repetir y se ignoran.
 ]]
-local function checkRun(times, turns)
-	if typeof(turns) ~= "table" or #turns ~= #times then
-		return nil
-	end
+local GHOST_MODEL = "run"
 
-	local total = 0
-	local previous = 0
-
-	for i = 1, #times do
-		local t = turns[i]
-		-- t ~= t descarta NaN, que pasa por el remoto y envenena las sumas.
-		if typeof(t) ~= "number" or t ~= t or t <= previous then
-			return nil
-		end
-
-		local diff = math.abs(t - times[i])
-		if diff > Config.hitWindow then
-			return nil
-		end
-
-		total += diff
-		previous = t
-	end
-
-	return total / #times
-end
-
-local function saveGhost(player, levelId, turns, accuracy)
+local function saveGhost(player, levelId, taps, accuracy)
 	local current = ghostCache[levelId]
-	if current and current.accuracy <= accuracy then
+	if current and current.model == GHOST_MODEL and current.accuracy <= accuracy then
 		return
 	end
 
 	local run = {
+		model = GHOST_MODEL,
 		name = player.DisplayName,
 		userId = player.UserId,
 		accuracy = accuracy,
-		turns = turns,
+		turns = taps,
 	}
 
 	-- El cache manda durante la sesion; el DataStore es el mejor esfuerzo.
@@ -201,7 +181,7 @@ local function saveGhost(player, levelId, turns, accuracy)
 		ghostStore:UpdateAsync(levelId, function(old)
 			-- Devolver nil cancela la escritura: si otro servidor guardo una
 			-- mejor mientras tanto, esa gana.
-			if old and old.accuracy and old.accuracy <= accuracy then
+			if old and old.model == GHOST_MODEL and old.accuracy and old.accuracy <= accuracy then
 				return nil
 			end
 			return run
@@ -278,13 +258,15 @@ local function challengeToday()
 				table.insert(levels, id)
 			end
 		end
+		-- Lo que tiene cada nivel (lo que puso su autor) decide que reglas
+		-- tocan: sin coronas no se piden coronas, y los diamantes se piden
+		-- por el numero de ese nivel.
 		challengeCache = { day = today, value = Daily.challenge(today, levels, function(id)
-			local ok, crowns = pcall(function()
-				local level = Chart.getLevel(id)
-				local times = Chart.build(level)
-				return #World.of(level, times, Chart.speed(level), id).crowns
+			local ok, info = pcall(function()
+				local world = World.forRun(Chart.getLevel(id), id)
+				return { crowns = #world.crowns, diamonds = #world.diamonds }
 			end)
-			return ok and crowns or 0
+			return ok and info or { crowns = 0, diamonds = 0 }
 		end) }
 	end
 	return challengeCache.value
@@ -343,112 +325,87 @@ local function entryOf(data, levelId)
 			best = typeof(raw.best) == "number" and raw.best or 0,
 			diamonds = typeof(raw.diamonds) == "number" and raw.diamonds or 0,
 			crowns = typeof(raw.crowns) == "number" and raw.crowns or 0,
+			-- Cuantos diamantes tiene el nivel (para saber si es perfecto).
+			of = typeof(raw.of) == "number" and raw.of or nil,
 		}
 	end
 	return { done = false, best = 0, diamonds = 0, crowns = 0 }
 end
 
--- Una corrida que murio se revisa hasta un instante ANTES de morir: en el
--- momento exacto de la muerte la linea ya esta fuera del terreno, y eso es
--- justamente lo que la validacion rechazaria.
-local DEATH_SLACK = 0.15
-
--- Hasta que segundo llego cada jugador en cada nivel en esta sesion (por
--- corridas aceptadas): solo se puede continuar desde un checkpoint al que
--- de verdad se llego.
-local reached = {}
-Players.PlayerRemoving:Connect(function(player)
-	local prefix = player.UserId .. "|"
-	for key in pairs(reached) do
-		if key:sub(1, #prefix) == prefix then
-			reached[key] = nil
-		end
-	end
-end)
-
 --[[
-	Cada corrida se reporta, termine como termine: una que llego al final
-	(finished) cuenta como completada y compite por el fantasma; una que
-	murio solo puede mejorar el porcentaje y los diamantes. En los dos casos
-	el servidor no le cree al cliente: recorre los giros por el mundo del
-	nivel y deduce el mismo lo que se recogio.
-
-	from (opcional): la corrida siguio desde un checkpoint en ese segundo.
-	Tiene que ser un checkpoint de verdad del nivel; los giros anteriores
-	son los ideales (el cliente los pone), asi que lo recogido antes de
-	from no cuenta y la corrida no compite por el fantasma.
+	El nivel de un id, venga de donde venga: un archivo de Levels, uno de la
+	comunidad, o un nivel del editor que aun no es oficial (draft = true: se
+	juzga igual, pero solo sirve para verificarlo; no da progreso ni
+	fantasma).
 ]]
-reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, finished, from)
-	if typeof(levelId) ~= "string" or typeof(elapsedTime) ~= "number"
-		or elapsedTime ~= elapsedTime or typeof(turns) ~= "table" then
-		return
-	end
-	finished = finished == true
-
-	-- Un nivel puede venir de la carpeta Levels o de la comunidad. Progreso
-	-- y fantasmas funcionan igual en los dos: para este punto ya son la
-	-- misma tabla de datos.
+local function levelFor(levelId)
 	local ok, level = pcall(Chart.getLevel, levelId)
-	if not ok then
-		level = CommunityLevels.get(levelId)
+	if ok and level then
+		return level, false
 	end
-	-- Un nivel del editor que aun no es oficial: se juzga igual, pero solo
-	-- sirve para verificarlo (no da progreso ni fantasma).
-	local draft = false
-	if not level and EditorStore.isEditorId(levelId) then
+	level = CommunityLevels.get(levelId)
+	if level then
+		return level, false
+	end
+	if EditorStore.isEditorId(levelId) then
 		local data = EditorStore.load(levelId)
 		if data then
-			level = LevelData.toLevel(data, levelId)
-			draft = true
+			return LevelData.toLevel(data, levelId), true
 		end
 	end
+	return nil
+end
+
+--[[
+	CADA CORRIDA SE REPORTA, termine como termine, con los segundos en que el
+	jugador toco. El servidor no le cree nada al cliente: repite la corrida en
+	la misma simulacion (Run.judge) y de ahi sale TODO lo que se guarda: si
+	llego a la meta, hasta donde llego, que recogio y lo preciso que fue al
+	ritmo. Lo que el cliente dice (elapsed, finished) solo sirve para saber
+	hasta donde repetir.
+
+	from (opcional): la corrida siguio desde un checkpoint en ese segundo
+	("Continuar"). Los toques son los de la corrida que lo alcanzo hasta ese
+	segundo mas los de despues; repetidos desde el principio pasan por el
+	mismo checkpoint en el mismo paso, asi que el servidor se rehace el solo
+	el punto de partida. Si la repeticion no pasa por un checkpoint en `from`,
+	la corrida se rechaza. Lo recogido antes no cuenta y no compite por el
+	fantasma.
+]]
+reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _claimedFinished, from)
+	if typeof(levelId) ~= "string" or typeof(elapsedTime) ~= "number"
+		or elapsedTime ~= elapsedTime or elapsedTime <= 0 then
+		return
+	end
+	if from ~= nil and (typeof(from) ~= "number" or from ~= from or from < 0) then
+		return
+	end
+	if not Run.validTaps(taps) then
+		return
+	end
+
+	local level, draft = levelFor(levelId)
 	if not level then
 		return
 	end
 
-	local times = Chart.build(level)
-	local lastTurn = times[#times] or 0
-
-	if finished then
-		if elapsedTime < lastTurn or elapsedTime > lastTurn + COMPLETION_GRACE then
-			return
-		end
-	elseif elapsedTime <= 0 or elapsedTime > lastTurn + COMPLETION_GRACE then
+	local ok, world = pcall(World.forRun, level, levelId)
+	if not ok or not world then
 		return
 	end
-
-	-- El mismo mundo, los mismos numeros que el cliente: si la corrida no
-	-- sobrevive aqui, no sobrevivio alla.
-	local world = World.of(level, times, Chart.speed(level), levelId)
-	local reachKey = player.UserId .. "|" .. levelId
-	if from ~= nil then
-		local checkpoint = World.checkpointAt(world, from)
-		if not checkpoint or checkpoint.t > (reached[reachKey] or 0) + DEATH_SLACK + 0.05 then
-			return
-		end
-		from = checkpoint.t
-	end
-	local checkUntil = finished and elapsedTime or math.max(elapsedTime - DEATH_SLACK, 0)
-	local checked = turns
-	if not finished then
-		-- Un giro en el ultimo instante antes de morir queda fuera de la
-		-- ventana revisada; se descarta en vez de invalidar la corrida.
-		checked = {}
-		for _, t in ipairs(turns) do
-			if typeof(t) == "number" and t <= checkUntil then
-				table.insert(checked, t)
-			end
-		end
-	end
-	if not World.check(world, checked, checkUntil) then
+	-- Un poco mas de lo que dice el cliente (la red y el ultimo frame), y
+	-- nunca mas que MAX_RUN.
+	local verdict = Run.judge(world, taps, math.min(elapsedTime + 0.5, MAX_RUN), from)
+	if not verdict or not verdict.checkpointOk then
 		return
 	end
-
-	reached[reachKey] = math.max(reached[reachKey] or 0, checkUntil)
+	local finished = verdict.finished
+	local accuracy = Run.accuracy(verdict.hits, world.bpm, world.firstBeatOffset)
 
 	-- Verificar (E5): el autor completo su nivel del editor, desde el inicio.
+	-- Lo que tardo y sus toques quedan como la duracion y la solucion.
 	if finished and not from and EditorStore.isEditorId(levelId) then
-		if EditorStore.verify(levelId, player.UserId) then
+		if EditorStore.verify(levelId, player.UserId, verdict.t, taps) then
 			local stats = statsOf(player)
 			stats.verified += 1
 			checkAchievements(player)
@@ -458,10 +415,11 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		return
 	end
 
-	-- La misma fraccion que muestra el HUD: cuanto de la cancion se recorrio.
-	local fraction = finished and 1 or math.clamp(elapsedTime / lastTurn, 0, 1)
-	local diamonds = World.collected(world, checked, checkUntil, from)
-	local crowns = World.collected(world, checked, checkUntil, from, world.crowns)
+	-- Hasta donde llego: completado es 1; si no, lo que recorrio de lo que
+	-- dura el nivel (sin saberlo, nada: no se puede inventar un porcentaje).
+	local length = world.length
+	local fraction = finished and 1 or (length and math.clamp(verdict.t / length, 0, 0.99) or 0)
+	local diamonds, crowns = verdict.diamonds, verdict.crowns
 
 	ensureLoaded(player)
 	local data = cache[player.UserId]
@@ -483,6 +441,12 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		entry.crowns = crowns
 		changed = true
 	end
+	-- Cuantos diamantes tiene el nivel: "perfecto" es tenerlos todos (ver
+	-- Achievements.stats).
+	if entry.of ~= #world.diamonds then
+		entry.of = #world.diamonds
+		changed = true
+	end
 	data[levelId] = entry
 
 	-- Contadores para los logros.
@@ -492,11 +456,8 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		stats.finishes += 1
 		if from then
 			stats.continues += 1
-		else
-			local accuracy = checkRun(times, turns)
-			if accuracy and accuracy < 0.04 then
-				stats.precise += 1
-			end
+		elseif accuracy and accuracy < 0.04 then
+			stats.precise += 1
 		end
 	else
 		stats.deaths += 1
@@ -516,7 +477,7 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 		end
 		-- A la tabla del dia, si mejora lo suyo. Cuenta cada vez que se
 		-- cumple, no solo la primera.
-		local points = Daily.score(diamonds, crowns, checkRun(times, turns))
+		local points = Daily.score(diamonds, crowns, accuracy)
 		task.spawn(pcall, function()
 			dailyBoard(today):UpdateAsync(tostring(player.UserId), function(old)
 				if typeof(old) == "number" and old >= points then
@@ -550,11 +511,8 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, turns, fi
 
 	-- Se evalua siempre, no solo la primera vez: repetir un nivel que ya
 	-- estaba completado es justamente como se mejora el fantasma.
-	if finished and not from then
-		local accuracy = checkRun(times, turns)
-		if accuracy then
-			saveGhost(player, levelId, turns, accuracy)
-		end
+	if finished and not from and accuracy then
+		saveGhost(player, levelId, taps, accuracy)
 	end
 end)
 
@@ -694,10 +652,11 @@ getGhost.OnServerInvoke = function(_player, levelId)
 		ghostCache[levelId] = (ok and data) or false
 	end
 
+	-- Uno de antes (giros contra una ruta) no se puede repetir: no hay.
 	local run = ghostCache[levelId]
-	if not run then
+	if not run or run.model ~= GHOST_MODEL then
 		return nil
 	end
 
-	return { name = run.name, userId = run.userId, accuracy = run.accuracy, turns = run.turns }
+	return { name = run.name, userId = run.userId, accuracy = run.accuracy, taps = run.turns }
 end

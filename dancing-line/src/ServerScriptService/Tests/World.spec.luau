@@ -2,11 +2,10 @@
 	World: el mundo de un nivel para la simulación (World.forRun), y los
 	niveles del juego.
 
-	Las reglas de la simulación se prueban en Run.spec; el paso de las piezas
-	del editor al mundo, en RunWorld.spec; leer niveles viejos, en
-	Convert.spec. Aquí está lo que junta todo: que CADA NIVEL DEL JUEGO se
-	pueda completar de verdad con la simulación nueva. Si esto falla, hay un
-	nivel que nadie puede pasar.
+	Las reglas de la simulación se prueban en Run.spec, y el paso de las
+	piezas del editor al mundo en RunWorld.spec. Aquí está lo que junta todo:
+	que CADA NIVEL DEL JUEGO se pueda completar de verdad. Si esto falla, hay
+	un nivel que nadie puede pasar.
 ]]
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
@@ -56,10 +55,10 @@ return function(t)
 
 	--[[
 		LOS NIVELES DEL JUEGO SE PUEDEN COMPLETAR. Cada uno trae su solución
-		(los segundos en que hay que tocar; ver Convert.level) y con ella la
+		(los segundos en que hay que tocar para completarlo) y con ella la
 		simulación tiene que llegar a la meta recogiendo todos los diamantes y
-		las tres coronas. Si un día se rompe la simulación, la conversión o un
-		nivel, esto lo dice antes de que lo diga un jugador.
+		las tres coronas. Si un día se rompe la simulación o un nivel, esto lo
+		dice antes de que lo diga un jugador.
 	]]
 	for _, id in ipairs(Chart.listLevels()) do
 		t.test("el nivel " .. id .. " se completa", function()

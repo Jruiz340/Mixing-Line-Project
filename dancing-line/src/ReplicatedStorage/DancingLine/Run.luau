@@ -13,7 +13,7 @@
 	jugador a ejecutar un guion: si te desviabas, los giros siguientes iban a
 	donde el autor había escrito para otras esquinas y te morías. Aquí no hay
 	camino. Hay un sitio donde empiezas, un sitio donde acabas, suelo, y cosas
-	que te empujan. (Los niveles viejos se pasan a esto solos: ver Convert.)
+	que te empujan. Y nada se genera solo: todo lo pone quien hace el nivel.
 
 	LAS REGLAS, todas:
 

@@ -64,7 +64,13 @@ function Achievements.stats(data, tutorialId)
 			local c = typeof(entry.crowns) == "number" and entry.crowns or 0
 			st.diamonds += d
 			st.crowns += c
-			if d >= 10 then
+			--[[
+				Perfecto = TODOS los diamantes del nivel. Cada nivel trae los
+				que puso su autor (`of`, lo guarda ProgressService); los
+				registros de antes, sin `of`, eran de niveles de diez.
+			]]
+			local total = typeof(entry.of) == "number" and entry.of or 10
+			if total > 0 and d >= total then
 				st.perfects += 1
 			end
 			if c >= 3 then

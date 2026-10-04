@@ -29,6 +29,33 @@ return function(t)
 		t.eq(Daily.challenge(1, {}, nil), nil)
 	end)
 
+	--[[
+		Cada nivel trae los diamantes que puso su autor: las reglas de
+		diamantes se vuelven el número de ESE nivel, y el texto lo dice.
+	]]
+	t.test("desafio: las reglas de diamantes usan los del nivel", function()
+		local vistos = {}
+		for day = 1, 60 do
+			local c = Daily.challenge(day, { "a" }, function() return { crowns = 0, diamonds = 14 } end)
+			if c.rule.id == "diamantes" then
+				t.eq(c.rule.diamonds, 14)
+				t.ok(c.rule.text:find("14", 1, true), "el texto dice cuántos")
+				vistos.todos = true
+			elseif c.rule.id == "medio" then
+				t.eq(c.rule.diamonds, 7, "la mitad de 14")
+				vistos.mitad = true
+			end
+		end
+		t.ok(vistos.todos and vistos.mitad, "las dos salen algún día")
+	end)
+
+	t.test("desafio: un nivel sin diamantes no pide diamantes", function()
+		for day = 1, 30 do
+			local c = Daily.challenge(day, { "a" }, function() return { crowns = 3, diamonds = 0 } end)
+			t.ok(c.rule.diamonds == nil, "día " .. day)
+		end
+	end)
+
 	t.test("passes: completado desde el inicio y con lo que pide", function()
 		local rule = { diamonds = 10 }
 		t.ok(Daily.passes(rule, true, false, 10, 0))

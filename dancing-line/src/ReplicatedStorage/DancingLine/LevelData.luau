@@ -173,6 +173,10 @@ function LevelData.toLevel(data, id)
 		-- El sentido de cada giro (ver World.directionFor): va con el nivel
 		-- para que el juez del servidor doble por donde dobla el jugador.
 		spins = data.spins,
+		-- Lo que dura y con que toques lo completo su autor (los pone el
+		-- servidor al verificarlo; ver EditorStore.verify).
+		length = data.meta.length,
+		solution = data.meta.solution,
 		scene = data,
 		dataId = id,
 	}
@@ -277,6 +281,30 @@ local function cleanBeats(raw)
 	return #unique > 0 and unique or nil
 end
 LevelData.cleanBeats = cleanBeats
+
+--[[
+	La solucion de un nivel: los segundos en que su autor toco para
+	completarlo. Tal cual (sin redondear: la simulacion la repite al paso
+	exacto), en orden estricto y con tope. Si algo no cuadra, no hay solucion:
+	una solucion rota no prueba nada.
+]]
+LevelData.MAX_SOLUTION = 6000
+local function cleanSolution(raw)
+	if typeof(raw) ~= "table" or #raw == 0 or #raw > LevelData.MAX_SOLUTION then
+		return nil
+	end
+	local out, previous = {}, -math.huge
+	for i = 1, #raw do
+		local t = raw[i]
+		if typeof(t) ~= "number" or t ~= t or t < 0 or t > 3600 or t <= previous then
+			return nil
+		end
+		out[i] = t
+		previous = t
+	end
+	return out
+end
+LevelData.cleanSolution = cleanSolution
 
 local function cleanChannels(raw)
 	if typeof(raw) ~= "table" then
@@ -472,6 +500,16 @@ function LevelData.sanitize(raw)
 			-- El guardado (updated) que su autor completo jugando; lo pone
 			-- el servidor (ver EditorStore), nunca un cliente.
 			verifiedAt = meta.verifiedAt ~= nil and number(meta.verifiedAt, 0, 1e12, nil) or nil,
+			--[[
+				Lo que dura el nivel y su SOLUCION (los toques con los que su
+				autor lo completo). Los pone el servidor al verificarlo (ver
+				EditorStore.verify), igual que verifiedAt: EditorService los
+				borra de lo que manda un cliente. La duracion da el porcentaje
+				del HUD y del record; la solucion es la prueba de que el nivel
+				se puede pasar.
+			]]
+			length = meta.length ~= nil and number(meta.length, 0.1, 3600, nil) or nil,
+			solution = cleanSolution(meta.solution),
 			channels = cleanChannels(meta.channels),
 			beats = cleanBeats(meta.beats),
 		},
