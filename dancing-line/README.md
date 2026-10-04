@@ -237,6 +237,89 @@ El editor no escribe en disco a propósito, para no crear una segunda fuente de
 verdad: el texto que imprime se pega a mano en un archivo nuevo dentro de
 `src/ReplicatedStorage/DancingLine/Levels/`.
 
+## EL MODELO NUEVO (decidido el 04/10/2026, después de probarlo de verdad)
+
+**Leer esto antes que nada de lo que viene debajo.** El dueño probó el juego
+a fondo el fin de semana y la conclusión fue tirar el modelo, no seguir
+parcheándolo. Todo lo que se cuenta más abajo sobre `turns`, `spins`,
+`Chart`, la pestaña Camino, la pestaña Ritmo y "ver los cruces" está **en
+retirada**: queda escrito porque explica por qué se llegó aquí, no porque sea
+lo vigente.
+
+### Qué se tiró y por qué
+
+Un nivel era **una lista de segundos de giro**, y el lado de tu giro número N
+salía de N. Eso ataba al jugador a ejecutar un guion: si te desviabas, los
+giros siguientes iban a donde el autor había escrito para otras esquinas y te
+morías. Tres sesiones de parches (lados a medida, el lado según el suelo, ver
+los cruces, la línea con altura) arreglaron síntomas y dejaron el diagnóstico
+claro: **el problema era el modelo**. Palabras del dueño: *"en vez de matarnos
+con mierdas complicadas lo haremos así de sencillo"*.
+
+### Qué es un nivel ahora
+
+Un sitio donde empiezas, un sitio donde acabas, suelo, y cosas que te empujan.
+No hay camino.
+
+- **Marca de INICIO** y **marca de FINAL**, donde el autor quiera. Tocar el
+  final es ganar. La canción pasa a ser ambiente y referencia para construir,
+  **no el reloj que decide** si vives.
+- **Tocar gira 90°, alternando lado.** Alternar es lo que hace que la línea
+  vaya y venga entre dos direcciones perpendiculares, que es exactamente el
+  original. En el aire, tocar no hace nada.
+- **Trigger de toque que gira 90°** al lado que diga el trigger — y ése sí
+  puede repetir lado, así que dos seguidos dan media vuelta. Es la herramienta
+  con la que el autor fuerza un giro, en lugar de la lista de tiempos.
+- **Triggers de velocidad**: uno de toque y uno de momento (un segundo de la
+  canción).
+- **Sin suelo no se muere: se cae.** Con gravedad, arrastrando la velocidad
+  que llevaba. Un hueco estrecho se cruza de carrerilla; una plataforma más
+  baja se alcanza. Morirse es **caerse del nivel**, no pisar mal. Antes cada
+  borde era una pared invisible, y eso (dicho por el dueño) era "estúpido".
+- **El impulso** ya no necesita que le digas a qué altura cae: lanza hacia
+  arriba y desde ahí la línea es una piedra. Se para en lo primero que
+  encuentra. El `Land` de ayer sobra.
+- **El peso es siempre el mismo** (`Run.GRAVITY`), a propósito: lo que hace
+  que un juego así se pueda aprender es que la caída se sienta igual siempre,
+  y que mirando un hueco sepas sin pensarlo si lo vas a cruzar.
+
+### La decisión técnica que lo sostiene
+
+El juez deja de ser una fórmula y pasa a ser una **simulación**
+(`Run.luau`): pasos fijos, sin azar, y la corren igual el jugador, el "probar
+aquí" del editor y el servidor. Con los mismos toques y el mismo nivel, los
+tres llegan al mismo sitio.
+
+`Run.STEP` (1/120 s) no se negocia. Si el cliente avanzara de 1/144 y el
+servidor de 1/60, los dos recorrerían caminos ligeramente distintos y el juez
+empezaría a mentir — o peor, acusaría a gente que jugó bien. Quien usa la
+simulación acumula el tiempo real y gasta pasos enteros (`Run.advance`). Hay
+dos pruebas dedicadas a esto, y son las más importantes del archivo: **los
+mismos toques dan exactamente lo mismo**, y **avanzar de golpe o a trocitos da
+lo mismo** (o el veredicto cambiaría según los fps del jugador).
+
+### Estado: hecho / falta
+
+Hecho el 04/10/2026:
+
+1. **`Run.luau`, la simulación entera, con 18 pruebas.** Avanzar, girar
+   alternando, los tres triggers, caer y aterrizar, no atravesar plataformas
+   finas cayendo rápido, los sólidos con altura, la meta, y el determinismo.
+2. **En el aire no se gira**, en el juego y al probar.
+
+Falta (en orden):
+
+3. `Stage.judge` tiene que recoger las marcas nuevas (Inicio, Final, Giro,
+   Velocidad, Velocidad-en-el-segundo) y dejar de recoger las viejas.
+4. El juez del servidor (`World.check`) pasa a llamar a `Run`.
+5. `LineClient` y `Playtest` dejan de llevar su propia cuenta y mueven la
+   línea con `Run`.
+6. El editor: marcas de inicio y final, las piezas de trigger nuevas, y fuera
+   la pestaña Camino, el "Cruces" y la parte de Ritmo que marcaba giros.
+7. Convertir el Tutorial: su ruta vieja se vuelve suelo de verdad con un
+   trigger de giro en cada esquina. Decisión del dueño: convertirlo, no
+   tirarlo, para no perder el nivel y para que sirva de ejemplo.
+
 ## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
 
 Cinco peticiones, con el orden en que conviene hacerlas y por qué:

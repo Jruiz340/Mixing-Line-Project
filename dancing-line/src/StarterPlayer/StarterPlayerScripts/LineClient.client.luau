@@ -3372,7 +3372,15 @@ local function handleInput()
 	if state == "ready" then
 		startRun()
 	elseif state == "playing" then
-		turn()
+		--[[
+			EN EL AIRE NO SE GIRA. Mientras el impulso tiene al cubo volando,
+			tocar no hace nada: ya estás en el aire, y lo que decide dónde
+			caes es de dónde saltaste. Permitirlo era además una forma de
+			colarse a sitios a los que el nivel no te deja llegar.
+		]]
+		if not flight.flying then
+			turn()
+		end
 	elseif state == "dead" or state == "won" then
 		startRun()
 	end

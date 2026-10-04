@@ -281,7 +281,15 @@ function Playtest.start(from)
 	run.clock = os.clock()
 end
 
+--[[
+	EN EL AIRE NO SE GIRA. Mientras el impulso tiene al cubo volando, tocar no
+	hace nada: ya estas en el aire, y lo que decide donde caes es de donde
+	saltaste. Igual que en el juego (ver LineClient.handleInput).
+]]
 local function turn()
+	if run and run.flying then
+		return
+	end
 	local t = clockNow()
 	local pos = positionAt(t)
 	updateSegment(pos)
