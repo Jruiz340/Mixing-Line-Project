@@ -456,7 +456,15 @@ function Stage.judge(level, levelId)
 	local floors, solids = {}, {}
 	-- Marcadores de juego (E5): diamantes puestos a mano y coronas.
 	-- `jumps`: impulsos (E6), ver Stage.jumpAt.
-	local marks = { diamonds = {}, crowns = {}, checkpoints = {}, jumps = {} }
+	--[[
+		`turns`, `boosts`, `speedTimes`, `start` y `finish` son del modelo
+		nuevo (ver Run): los triggers que giran y cambian la velocidad, y las
+		dos marcas que delimitan el nivel.
+	]]
+	local marks = {
+		diamonds = {}, crowns = {}, checkpoints = {}, jumps = {},
+		turns = {}, boosts = {}, speedTimes = {}, start = nil, finish = nil,
+	}
 	if not model then
 		return floors, solids, marks
 	end
@@ -486,6 +494,47 @@ function Stage.judge(level, levelId)
 					height = math.clamp(tonumber(part:GetAttribute("Height")) or 14, 1, 200),
 					span = math.clamp(tonumber(part:GetAttribute("Span")) or 1.2, 0.1, 10),
 					land = math.clamp(tonumber(part:GetAttribute("Land")) or 0, -500, 500),
+					-- MODELO NUEVO (ver Run): cuanto sube, y de ahi cae como
+					-- una piedra. `span` y `land` ya no hacen falta.
+					rise = math.clamp(tonumber(part:GetAttribute("Rise"))
+						or tonumber(part:GetAttribute("Height")) or 14, 1, 400),
+					box = box(part),
+				})
+
+			--[[
+				LAS MARCAS DEL MODELO NUEVO (ver Run y el README, "EL MODELO
+				NUEVO"). Un nivel ya no es una lista de giros: es donde
+				empiezas, donde acabas, y las cosas que te empujan.
+			]]
+			elseif part:GetAttribute("Start") == true then
+				-- Hacia donde mira la pieza es hacia donde sale la linea.
+				local look = part.CFrame.LookVector
+				marks.start = {
+					x = p.X, z = p.Z, y = p.Y,
+					dir = (math.abs(look.X) > math.abs(look.Z))
+						and Vector3.new(look.X > 0 and 1 or -1, 0, 0)
+						or Vector3.new(0, 0, look.Z > 0 and 1 or -1),
+				}
+			elseif part:GetAttribute("Finish") == true then
+				-- Una caja: entrar en ella es ganar, tardes lo que tardes.
+				marks.finish = box(part)
+			elseif part:GetAttribute("TurnHere") ~= nil then
+				-- Gira 90 grados al lado que diga. Puede repetir lado: dos
+				-- seguidos dan media vuelta.
+				local side = tonumber(part:GetAttribute("TurnHere")) or 1
+				local trigger = box(part)
+				trigger.side = side < 0 and -1 or 1
+				table.insert(marks.turns, trigger)
+			elseif part:GetAttribute("SpeedHere") ~= nil then
+				-- Cambia la velocidad al pisarlo.
+				local trigger = box(part)
+				trigger.speed = math.clamp(tonumber(part:GetAttribute("SpeedHere")) or 14, 0, 400)
+				table.insert(marks.boosts, trigger)
+			elseif part:GetAttribute("SpeedWhen") ~= nil then
+				-- Cambia la velocidad en un segundo de la cancion.
+				table.insert(marks.speedTimes, {
+					t = math.max(tonumber(part:GetAttribute("At")) or 0, 0),
+					speed = math.clamp(tonumber(part:GetAttribute("SpeedWhen")) or 14, 0, 400),
 				})
 			end
 		end

@@ -74,7 +74,23 @@ local ATTRIBUTES = {
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
 	-- E6: impulso (la linea salta y planea; ver World.jumpAt).
 	-- Impulso: cuanto sube, cuanto dura y a que altura deja la linea.
-	Jump = "boolean", Height = "number", Span = "number", Land = "number",
+	-- `Rise` es lo del modelo nuevo (ver Run): sube y cae como una piedra.
+	Jump = "boolean", Height = "number", Span = "number", Land = "number", Rise = "number",
+	--[[
+		EL MODELO NUEVO (ver Run y el README). Donde empieza el nivel, donde
+		acaba, y los triggers que giran la linea o le cambian la velocidad.
+		  Start      la pieza es la salida (hacia donde mira es por donde sale)
+		  Finish     entrar en ella es ganar
+		  TurnHere   gira 90 grados al pisarla: 1 a un lado, -1 al otro
+		  SpeedHere  al pisarla, la linea pasa a ir a esta velocidad
+		  SpeedWhen  lo mismo, pero en el segundo `At` de la cancion
+
+		Los nombres llevan "Here" y "When" porque `Turn` y `Speed` a secas ya
+		eran de las animaciones (el giro y la velocidad de una pieza animada),
+		y reusarlos rompia los niveles con animaciones.
+	]]
+	Start = "boolean", Finish = "boolean", TurnHere = "number",
+	SpeedHere = "number", SpeedWhen = "number",
 }
 
 local ANIMS = {

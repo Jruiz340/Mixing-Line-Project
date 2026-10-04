@@ -21,6 +21,8 @@
 
 local Config = require(script.Parent.Config)
 local Stage = require(script.Parent.Stage)
+local Chart = require(script.Parent.Chart)
+local Run = require(script.Parent.Run)
 
 local World = {}
 
@@ -494,8 +496,68 @@ function World.mixDiamonds(auto, hand, route, times, speed)
 end
 
 --[[
+	EL MUNDO DEL MODELO NUEVO: lo que la simulacion (ver Run) necesita para
+	correr un nivel, sacado de las piezas que construyo el autor.
+
+	Esto es lo que sustituye a World.of. No hay ruta, ni tiempos de giro, ni
+	lados: hay una salida, una meta, suelo, solidos y triggers. Lo llaman
+	igual el jugador, el "probar aqui" del editor y el juez del servidor, y
+	los tres reciben exactamente el mismo mundo, que es lo que hace que no
+	puedan discrepar.
+
+	El suelo mas bajo del nivel decide a partir de donde una caida se da por
+	perdida: asi un nivel que pasa a 300 studs de altura funciona igual que uno
+	a ras, sin que el autor tenga que configurar nada.
+]]
+function World.forRun(level, levelId)
+	local _floors, solids, marks = Stage.judge(level, levelId)
+	local floors = _floors
+
+	local lowest = nil
+	for _, f in ipairs(floors) do
+		local bottom = f.y0 or f.y or 0
+		if lowest == nil or bottom < lowest then
+			lowest = bottom
+		end
+	end
+
+	local speedTimes = table.clone(marks.speedTimes or {})
+	table.sort(speedTimes, function(a, b) return a.t < b.t end)
+
+	local jumps = {}
+	for _, j in ipairs(marks.jumps or {}) do
+		if j.box then
+			local trigger = table.clone(j.box)
+			trigger.rise = j.rise or j.height or 14
+			table.insert(jumps, trigger)
+		end
+	end
+
+	return {
+		start = marks.start or { x = 0, z = 0, dir = Vector3.new(1, 0, 0) },
+		finish = marks.finish,
+		speed = Chart.speed(level),
+		floors = floors,
+		solids = solids,
+		turns = marks.turns or {},
+		boosts = marks.boosts or {},
+		jumps = jumps,
+		times = speedTimes,
+		deathY = (lowest or 0) - Run.FALL_OUT,
+		-- Lo que el nivel trae para lo demas (diamantes, coronas, cajas): su
+		-- sitio sigue siendo su sitio, solo que ya no sale de ninguna ruta.
+		diamonds = marks.diamonds or {},
+		crowns = marks.crowns or {},
+		checkpoints = marks.checkpoints or {},
+	}
+end
+
+--[[
 	Todo lo que hace falta para juzgar una corrida en este nivel. Lo llama
 	el cliente al armar la escena y el servidor al recibir un reporte.
+
+	MODELO VIEJO, en retirada: ver World.forRun y el README ("EL MODELO
+	NUEVO"). Sigue aqui porque el juego todavia corre con el.
 ]]
 function World.of(level, times, speed, levelId)
 	-- El sentido de los giros es del nivel: sin el, alterna como siempre.

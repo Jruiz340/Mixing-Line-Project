@@ -300,25 +300,44 @@ lo mismo** (o el veredicto cambiaría según los fps del jugador).
 
 ### Estado: hecho / falta
 
-Hecho el 04/10/2026:
+Hecho el 04/10/2026 (278 pruebas en total):
 
 1. **`Run.luau`, la simulación entera, con 18 pruebas.** Avanzar, girar
    alternando, los tres triggers, caer y aterrizar, no atravesar plataformas
    finas cayendo rápido, los sólidos con altura, la meta, y el determinismo.
 2. **En el aire no se gira**, en el juego y al probar.
+3. **Las marcas nuevas en el juez** (`Stage.judge`): Inicio, Final, `TurnHere`,
+   `SpeedHere`, `SpeedWhen` y el `Rise` del impulso. Llevan "Here" y "When"
+   porque `Turn` y `Speed` a secas ya eran de las animaciones, y reusarlos
+   rompía los niveles animados (lo cazó una prueba al primer intento).
+4. **`World.forRun`**: de las piezas que construyó el autor al mundo que corre
+   la simulación. Con 7 pruebas que van de datos de editor a corrida completa.
+   El suelo más bajo del nivel decide dónde se da por perdida una caída, así
+   que un nivel que pasa a 300 studs de altura funciona igual que uno a ras sin
+   que el autor configure nada.
+5. **`Convert.luau`**: pasar un nivel viejo al modelo nuevo. Su ruta se vuelve
+   losas de suelo de verdad, con marca de inicio mirando hacia donde salía y
+   marca de final al acabar la cola.
+
+   Lo que hace que la conversión no llene el nivel de triggers: en el modelo
+   nuevo **el toque alterna lado, que es exactamente lo que hacía el viejo sin
+   lados a medida**. Así que un nivel normal no necesita NINGÚN trigger — se
+   juega igual que antes, tocando. Solo los giros que el autor había marcado
+   "al mismo lado" llevan uno.
+
+   La prueba que cuenta: un nivel viejo convertido **se juega tocando en los
+   mismos segundos en que estaban sus giros y llega a la meta**; y sin tocar,
+   se cae. O sea: el pasillo convertido es suelo de verdad, no una guía.
 
 Falta (en orden):
 
-3. `Stage.judge` tiene que recoger las marcas nuevas (Inicio, Final, Giro,
-   Velocidad, Velocidad-en-el-segundo) y dejar de recoger las viejas.
-4. El juez del servidor (`World.check`) pasa a llamar a `Run`.
-5. `LineClient` y `Playtest` dejan de llevar su propia cuenta y mueven la
-   línea con `Run`.
-6. El editor: marcas de inicio y final, las piezas de trigger nuevas, y fuera
+6. El juez del servidor (`World.check`) pasa a llamar a `Run`.
+7. `LineClient` y `Playtest` dejan de llevar su propia cuenta y mueven la
+   línea con `Run`. Es la parte más grande que queda.
+8. El editor: marcas de inicio y final con su flecha (lo primero que confunde
+   al colocarlas es hacia dónde miran), las piezas de trigger nuevas, y fuera
    la pestaña Camino, el "Cruces" y la parte de Ritmo que marcaba giros.
-7. Convertir el Tutorial: su ruta vieja se vuelve suelo de verdad con un
-   trigger de giro en cada esquina. Decisión del dueño: convertirlo, no
-   tirarlo, para no perder el nivel y para que sirva de ejemplo.
+9. Pasar el Tutorial por `Convert` y guardarlo ya convertido.
 
 ## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
 
