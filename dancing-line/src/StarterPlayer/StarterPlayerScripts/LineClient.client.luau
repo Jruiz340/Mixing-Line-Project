@@ -23,11 +23,10 @@ local Config = require(Modules:WaitForChild("Config"))
 local Chart = require(Modules:WaitForChild("Chart"))
 local PathBuilder = require(Modules:WaitForChild("PathBuilder"))
 local Theme = require(Modules:WaitForChild("Theme"))
-local Scenery = require(Modules:WaitForChild("Scenery"))
+local Run = require(Modules:WaitForChild("Run"))
 local Stage = require(Modules:WaitForChild("Stage"))
 local World = require(Modules:WaitForChild("World"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
-local LevelEditor = require(script.Parent:WaitForChild("LevelEditor"))
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local EditorHome = require(script.Parent:WaitForChild("EditorHome"))
 local Editor = require(script.Parent:WaitForChild("Editor"))
@@ -36,8 +35,6 @@ local Remotes = Modules:WaitForChild("Remotes")
 local reportRun = Remotes:WaitForChild("ReportRun")
 local getProgress = Remotes:WaitForChild("GetProgress")
 local getGhost = Remotes:WaitForChild("GetGhost")
-local addCommunityLevel = Remotes:WaitForChild("AddCommunityLevel")
-local getCommunityLevels = Remotes:WaitForChild("GetCommunityLevels")
 local setSettings = Remotes:WaitForChild("SetSettings")
 local setPresence = Remotes:WaitForChild("SetPresence")
 -- Los del editor de niveles, en una tabla (ver el limite de locales).
@@ -106,19 +103,53 @@ hud.progress = UI.text(hud.frame, {
 })
 hud.progress.TextStrokeTransparency = 0.8
 
--- Diamantes: los diez en fila debajo del porcentaje, que se van llenando,
--- y el conteo al lado. La misma gema de la tarjeta de resultados.
+--[[
+	Diamantes: una gema por cada diamante del nivel, en fila debajo del
+	porcentaje, que se van llenando, y el conteo al lado. Cada nivel trae los
+	que puso su autor, así que la fila se arma al cargar el nivel (ver
+	gemRow). Con muchos, la fila se queda en GEM_ROW y manda el número.
+]]
+local GEM_ROW = 20
+local function gemRow(parent, size)
+	local row = { parent = parent, size = size, icons = {} }
+	function row.set(n)
+		for _, icon in ipairs(row.icons) do
+			icon:Destroy()
+		end
+		row.icons = {}
+		for i = 1, math.min(n, GEM_ROW) do
+			row.icons[i] = UI.diamond(parent, size, i)
+		end
+	end
+	function row.fill(i)
+		local icon = row.icons[i]
+		if icon then
+			UI.setFilled(icon, true)
+		end
+	end
+	return row
+end
+
 hud.diamond = Instance.new("Frame")
 hud.diamond.Name = "Diamonds"
 hud.diamond.BackgroundTransparency = 1
-hud.diamond.Size = UDim2.new(0, 200, 0, 20)
+hud.diamond.Size = UDim2.new(0, 0, 0, 20)
+hud.diamond.AutomaticSize = Enum.AutomaticSize.X
 hud.diamond.Position = UDim2.new(0, 0, 0, 78)
 hud.diamond.Visible = false
 hud.diamond.Parent = hud.frame
 UI.list(hud.diamond, 2, true)
-hud.gems = {}
-for i = 1, World.DIAMONDS do
-	hud.gems[i] = UI.diamond(hud.diamond, 18, i)
+hud.gemRow = gemRow(hud.diamond, 18)
+function hud.setGems(n)
+	hud.gemRow.set(n)
+	-- El conteo va justo detrás de la fila, sea del largo que sea, y la
+	-- lectura del ritmo detrás del conteo.
+	local x = math.min(n, GEM_ROW) * 20 + 6
+	hud.diamondLabel.Position = UDim2.new(0, x, 0, 78)
+	hud.timing.Position = UDim2.new(0, n > 0 and x + 64 or 0, 0, 78)
+end
+hud.fillGem = function(i)
+	hud.gemRow.fill(i)
 end
 hud.diamondLabel = UI.text(hud.frame, {
 	size = 14, font = UI.font.bold, tone = "inkSoft", align = "Left",
@@ -316,9 +347,14 @@ results.diamondRow.LayoutOrder = 4
 results.diamondRow.Parent = results.card
 UI.list(results.diamondRow, 4, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-results.gems = {}
-for i = 1, World.DIAMONDS do
-	results.gems[i] = UI.diamond(results.diamondRow, 28, i)
+-- Una gema por diamante del nivel, como en el HUD (ver gemRow).
+results.gemRow = gemRow(results.diamondRow, 28)
+function results.setGems(n)
+	results.gemRow.set(n)
+	results.diamondRow.Visible = n > 0
+end
+function results.fillGem(i)
+	results.gemRow.fill(i)
 end
 
 results.diamondsLabel = UI.text(results.card, {
@@ -362,8 +398,12 @@ results.continue = UI.button(results.actions, {
 	name = "Continue", text = "Continuar", width = UDim2.new(1 / 3, -7, 1, 0), role = "primary", order = 0,
 })
 results.continue.Visible = false
-results.checkpoint = nil -- el ultimo checkpoint pasado en esta corrida ({ x, z, t, kind })
-results.resumeFrom = nil -- segundo del checkpoint si esta corrida es un "continuar"
+-- El ultimo checkpoint pasado en esta corrida (una entrada de
+-- s.checkpoints de Run: { t, kind, index, snap }).
+results.checkpoint = nil
+-- Al continuar: { snap, taps } (la foto del checkpoint y los toques de la
+-- corrida que llego a el). nil si se empieza desde la salida.
+results.resume = nil
 results.crowns = 0
 results.menu = UI.button(results.actions, {
 	name = "Menu", text = "Menú", width = UDim2.new(0.5, -5, 1, 0), order = 3,
@@ -844,9 +884,50 @@ function home.refreshDots()
 	end
 end
 
--- Cuantos giros se muestran en la maqueta. Los suficientes para ver el
--- zigzag y el tema; el nivel entero seria un hilo diminuto.
-home.DIORAMA_TURNS = 9
+--[[
+	LA MAQUETA del nivel en el menú: lo que hay alrededor de la SALIDA, tal
+	como lo construyó su autor, con los diamantes y coronas de esa zona y un
+	trozo de línea en la salida para ver de qué color es. Solo lo cercano
+	(DIORAMA_RADIUS) y con tope de piezas: es una ventana al principio del
+	nivel, no el nivel entero (que sería un hilo diminuto, o miles de piezas
+	en un menú).
+]]
+home.DIORAMA_RADIUS = 70
+home.DIORAMA_PARTS = 600
+
+-- Dónde está una pieza de los datos de un nivel (las de un modelo, por su
+-- primera parte).
+local function dataPosition(obj)
+	if typeof(obj) ~= "table" then
+		return nil
+	end
+	if typeof(obj.p) == "table" then
+		return Vector3.new(obj.p[1] or 0, obj.p[2] or 0, obj.p[3] or 0)
+	end
+	local first = typeof(obj.parts) == "table" and obj.parts[1]
+	if typeof(first) == "table" and typeof(first.p) == "table" then
+		return Vector3.new(first.p[1] or 0, first.p[2] or 0, first.p[3] or 0)
+	end
+	return nil
+end
+
+-- La salida de unos datos de nivel: dónde y hacia dónde (la cara frontal de
+-- la pieza, que sin girar mira a -Z).
+local function startOf(scene)
+	for _, obj in ipairs((scene and scene.objects) or {}) do
+		if typeof(obj) == "table" and typeof(obj.a) == "table" and obj.a.Start == true then
+			local at = dataPosition(obj)
+			local yaw = math.rad(typeof(obj.r) == "table" and obj.r[2] or 0)
+			local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
+			local dir = math.abs(look.X) > math.abs(look.Z)
+				and Vector3.new(look.X > 0 and 1 or -1, 0, 0)
+				or Vector3.new(0, 0, look.Z > 0 and 1 or -1)
+			local half = (typeof(obj.s) == "table" and tonumber(obj.s[2]) or 2) / 2
+			return at, dir, half
+		end
+	end
+	return nil
+end
 
 function home.buildDiorama(levelId)
 	for _, child in ipairs(home.diorama:GetChildren()) do
@@ -856,49 +937,57 @@ function home.buildDiorama(levelId)
 	end
 
 	local lvl = Chart.getLevel(levelId)
-	local times = Chart.build(lvl)
-	local previewTurns = {}
-	for i = 1, math.min(home.DIORAMA_TURNS, #times) do
-		previewTurns[i] = times[i]
-	end
-
-	local preview = {
-		bpm = lvl.bpm,
-		studsPerBeat = lvl.studsPerBeat,
-		firstBeatOffset = lvl.firstBeatOffset,
-		theme = lvl.theme,
-		fieldWidth = lvl.fieldWidth,
-		turns = previewTurns,
-	}
-
-	-- En la maqueta del menu la cinta se dibuja siempre, tambien en mapa
-	-- libre: es lo unico que ensena de que forma es el nivel.
-	local _, corners, _segments, previewTimes, previewSpeed = PathBuilder.build(home.diorama, preview, true)
 	local previewTheme = Theme.get(lvl)
-	local previewWorld = World.of(preview, previewTimes, previewSpeed)
-	Scenery.build(home.diorama, preview, previewWorld, previewTheme, nil, { margin = 26, thickness = 12, noSky = true })
-	if settings.guide then
-		PathBuilder.buildGuide(home.diorama, corners, previewTheme, World.isField(preview) and PathBuilder.FIELD_ROUTE_HEIGHT or 0)
+	local scene = typeof(lvl.scene) == "table" and lvl.scene or nil
+	local at, dir, half = startOf(scene)
+	at = at or Vector3.zero
+	dir = dir or Vector3.new(1, 0, 0)
+	local center = Vector3.new(at.X, 0, at.Z)
+
+	local function near(p)
+		return p and (Vector3.new(p.X, 0, p.Z) - center).Magnitude <= home.DIORAMA_RADIUS
 	end
 
-	-- Un tramo de linea al principio, para que la maqueta muestre de que
-	-- color es la linea de este nivel.
+	local diamonds, crowns = {}, {}
+	local count = 0
+	for _, obj in ipairs((scene and scene.objects) or {}) do
+		if count >= home.DIORAMA_PARTS then
+			break
+		end
+		local p = dataPosition(obj)
+		if near(p) then
+			local attrs = typeof(obj.a) == "table" and obj.a or nil
+			if attrs and attrs.Diamond == true then
+				table.insert(diamonds, { x = p.X, y = p.Y, z = p.Z })
+			elseif attrs and attrs.Crown == true then
+				table.insert(crowns, { x = p.X, y = p.Y, z = p.Z })
+			elseif not Stage.isMarkerData(attrs) then
+				LevelData.buildObject(obj, home.diorama)
+				count += typeof(obj.parts) == "table" and #obj.parts or 1
+			end
+		end
+	end
+	PathBuilder.buildDiamonds(home.diorama, diamonds, previewTheme, 0)
+	PathBuilder.buildCrowns(home.diorama, crowns, 0)
+
+	-- Un trozo de línea en la salida, hacia donde sale, del color del nivel.
 	local sample = Instance.new("Part")
 	sample.Anchored = true
 	sample.CanCollide = false
 	sample.Material = Enum.Material.SmoothPlastic
 	sample.Color = previewTheme.trail
-	sample.Size = Vector3.new(previewTurns[1] and math.min(corners[1].X, 26) or 12, Config.lineHeight, Config.lineWidth)
-	sample.Position = Vector3.new(sample.Size.X / 2, Config.lineHeight / 2, 0)
+	local length = 12
+	local alongX = math.abs(dir.X) > 0.5
+	sample.Size = alongX and Vector3.new(length, Config.lineHeight, Config.lineWidth)
+		or Vector3.new(Config.lineWidth, Config.lineHeight, length)
+	-- La marca de salida está apoyada en el suelo: su base es el suelo.
+	local floorTop = at.Y - (half or 0)
+	local mid = center + dir * (length / 2)
+	sample.Position = Vector3.new(mid.X, floorTop + Config.lineHeight / 2, mid.Z)
 	sample.Parent = home.diorama
 
-	local minX, maxX, minZ, maxZ = 0, 0, 0, 0
-	for _, c in ipairs(corners) do
-		minX, maxX = math.min(minX, c.X), math.max(maxX, c.X)
-		minZ, maxZ = math.min(minZ, c.Z), math.max(maxZ, c.Z)
-	end
-	home.dioramaCenter = Vector3.new((minX + maxX) / 2, 0, (minZ + maxZ) / 2)
-	home.dioramaRadius = math.max(maxX - minX, maxZ - minZ) * 0.9 + 70
+	home.dioramaCenter = center + Vector3.new(0, floorTop, 0) + dir * 20
+	home.dioramaRadius = home.DIORAMA_RADIUS + 10
 end
 
 -- Aparte porque los niveles de la comunidad llegan despues del inicio y
@@ -928,29 +1017,41 @@ function home.refreshStage()
 
 	home.levelTitle.Text = lvl.name
 
-	local lvlTimes = Chart.build(lvl)
-	local seconds = (lvlTimes[#lvlTimes] or 0) + World.TAIL_SECONDS
-	local perMinute = #lvlTimes / math.max(seconds / 60, 0.1)
+	--[[
+		Lo que dura: hasta tocar la meta en la corrida con la que se verificó
+		(ver World.lengthOf); sin verificar, no se sabe y no se inventa. La
+		dificultad sale de cuántos toques pide su solución por minuto.
+	]]
+	local seconds = World.lengthOf(lvl)
+	local taps = lvl.solution and #lvl.solution or nil
+	local perMinute = (seconds and taps) and taps / math.max(seconds / 60, 0.1) or nil
+	-- Cuántos diamantes tiene (los que puso su autor).
+	local total = 0
+	for _, obj in ipairs((typeof(lvl.scene) == "table" and lvl.scene.objects) or {}) do
+		if typeof(obj) == "table" and typeof(obj.a) == "table" and obj.a.Diamond == true then
+			total += 1
+		end
+	end
 
 	local themeName = select(2, Theme.get(lvl))
 	home.refreshNumberChip()
 	home.chips.placeLabel.Text = themeName:sub(1, 1):upper() .. themeName:sub(2)
-	home.chips.lengthLabel.Text = string.format("%d:%02d", math.floor(seconds / 60), math.floor(seconds % 60))
-	home.chips.difficultyLabel.Text = World.isField(lvl) and "Campo abierto"
-		or (perMinute < 70 and "Fácil" or perMinute < 120 and "Media" or "Difícil")
+	home.chips.lengthLabel.Text = seconds and string.format("%d:%02d", math.floor(seconds / 60), math.floor(seconds % 60)) or "—"
+	home.chips.difficultyLabel.Text = not perMinute and "—"
+		or (perMinute < 40 and "Fácil" or perMinute < 80 and "Media" or "Difícil")
 	-- La ficha de progreso: completado con sus diamantes, o hasta donde se
 	-- llego. Sin intentos no hay ficha.
 	local entry = progressOf(levelId)
+	local gemsText = total > 0 and string.format("  ·  %d / %d", entry.diamonds, total) or ""
 	if entry.done then
 		home.chips.doneChip.Visible = true
-		home.chips.doneLabel.Text = entry.diamonds >= World.DIAMONDS and "★ perfecto"
-			or string.format("✓ completado  ·  %d / %d", entry.diamonds, World.DIAMONDS)
+		home.chips.doneLabel.Text = (total > 0 and entry.diamonds >= total) and "★ perfecto"
+			or ("✓ completado" .. gemsText)
 		home.chips.bestChip.Visible = false
 	elseif entry.best > 0 then
 		home.chips.doneChip.Visible = false
 		home.chips.bestChip.Visible = true
-		home.chips.bestLabel.Text = string.format("mejor %d%%  ·  %d / %d",
-			math.floor(entry.best * 100), entry.diamonds, World.DIAMONDS)
+		home.chips.bestLabel.Text = string.format("mejor %d%%", math.floor(entry.best * 100)) .. gemsText
 	else
 		home.chips.doneChip.Visible = false
 		home.chips.bestChip.Visible = false
@@ -1311,17 +1412,11 @@ end
 local state = "loading" -- loading | menu | editor | ready | countdown | playing | dying | dead | won
 local sound, lobbyTrack
 local level, currentLevelId
-local pathModel, trailFolder, headPart, sceneryModel, guideModel
--- El cubo volando por un impulso, si ahora mismo vuela, y a que altura va
--- el suelo de la linea (los impulsos la suben a plataformas; ver lineY).
-local flight = { part = nil, flying = false, baseY = 0 }
+local trailFolder, headPart, guideModel
 -- El escenario con autoria del nivel (Stage.build), si lo tiene.
 local stageData
--- Segundo desde el que arranca la partida en modo previsualizacion.
-local previewStart = nil
--- Diamantes del nivel: el modelo, las partes por indice y cuales se
--- recogieron ya en esta corrida.
-local gems: { [string]: any } = { collected = {}, count = 0 }
+-- Lo que se recoge, dibujado: los modelos y sus partes por indice.
+local gems: { [string]: any } = {}
 -- Sonidos de sistema: recoger, chocar, caer.
 local sfx: { [string]: any } = {}
 -- Todo lo del lobby (interfaz, modelo, vida) en una tabla, por el limite
@@ -1379,22 +1474,30 @@ function sfx.lobbyMusic(on)
 	end
 end
 local theme = Config.themes[Config.defaultTheme]
-local times, speed
--- El mundo del nivel como datos (World.of): terreno y obstaculos. Es lo
--- que decide si la linea sigue viva en cada frame.
-local world
-local anchorPos, anchorTime, direction, nextTurn
-local trailPart
 local baseClock, baseMusic, clockStarted
-local metroIndex, metroSound
+local metroSound
 
--- Los instantes en que el jugador giro de verdad (no los del nivel).
--- Es lo que se reporta al ganar, y si es la mejor corrida se vuelve el
--- fantasma que vera el proximo jugador.
-local runTurns = {}
+--[[
+	LA CORRIDA. Dónde está la línea y qué le pasa lo decide la simulación
+	(Run): aquí solo se le pasa el segundo de la canción y los toques, y se
+	dibuja lo que hizo. El servidor repite exactamente lo mismo con los mismos
+	toques (ver ProgressService), así que lo que se ve es lo que se juzga.
 
--- Mejor corrida guardada de este nivel: { turns, corners, name }.
-local ghost, ghostCursor, ghostPart
+	  play.world   el mundo del nivel (World.forRun)
+	  play.s       la simulación (Run.new, o Run.restore al continuar)
+	  play.taps    los segundos en que el jugador tocó; al continuar empieza
+	               con los de la corrida que llegó al checkpoint
+	  play.from    el segundo del checkpoint desde el que se continúa, o nil
+	  play.length  lo que dura el nivel (para el porcentaje), o nil
+	  play.drawn   cuántos puntos del trazo de la simulación ya se dibujaron
+	  play.trail   el tramo de estela que crece: { part, start, dir, y }
+	  play.flyer   el cubo que vuela (impulsos y caídas)
+	  play.got     lo recogido que ya se celebró
+	  play.checks  cuántos checkpoints ya se celebraron
+	  play.ghostData / play.ghost   el fantasma: sus toques, y su simulación
+	  play.beat    el último golpe que sonó en el metrónomo
+]]
+local play = { taps = {}, got = { diamonds = {}, crowns = {} }, drawn = 0, checks = 0 }
 
 local function musicTime()
 	if not clockStarted then
@@ -1413,11 +1516,9 @@ local function clearScene()
 	home.clearFx()
 	hud.texts = {}
 	hud.showHint(-1)
-	if pathModel then pathModel:Destroy() end
 	if trailFolder then trailFolder:Destroy() end
 	if headPart then headPart:Destroy() end
-	if ghostPart then ghostPart:Destroy() end
-	if sceneryModel then sceneryModel:Destroy() end
+	if play.ghost and play.ghost.part then play.ghost.part:Destroy() end
 	if stageData then
 		Stage.destroy(stageData)
 		stageData = nil
@@ -1426,92 +1527,115 @@ local function clearScene()
 	if gems.model then gems.model:Destroy() end
 	if gems.crowns then gems.crowns:Destroy() end
 	if gems.checks then gems.checks:Destroy() end
-	pathModel, trailFolder, headPart, trailPart, ghostPart, sceneryModel, guideModel =
-		nil, nil, nil, nil, nil, nil, nil
-	-- El cubo que vuela vivia en trailFolder, que se acaba de ir.
-	flight.part, flight.flying, flight.baseY = nil, false, 0
-	gems.model, gems.parts, gems.collected, gems.count = nil, nil, {}, 0
-	gems.crowns, gems.crownParts, gems.crownGot, gems.crownCount = nil, nil, {}, 0
-	gems.checks, gems.checkParts, gems.passed = nil, nil, {}
+	trailFolder, headPart, guideModel = nil, nil, nil
+	-- El tramo que crecía y el cubo volador vivían en trailFolder.
+	play.trail, play.flyer, play.ghost = nil, nil, nil
+	gems.model, gems.parts = nil, nil
+	gems.crowns, gems.crownParts = nil, nil
+	gems.checks, gems.checkParts = nil, nil
 end
 
 ----------------------------------------------------------------------
--- Diamantes
+-- Lo que se recoge: diamantes, coronas y cajas con corazón
 ----------------------------------------------------------------------
 
+--[[
+	Cada nivel trae lo que puso su autor (puede no tener ningún diamante, o
+	cuarenta). Lo recogido lo decide la simulación; aquí solo se celebra.
+
+	Lo recogido EN ESTA CORRIDA: al continuar desde un checkpoint, solo cuenta
+	lo de después (lo de antes "se perdió al morir"), igual que en el juez.
+]]
+local function gotNow(list)
+	local n = 0
+	for _, t in pairs(list or {}) do
+		if not play.from or t > play.from + 1e-6 then
+			n += 1
+		end
+	end
+	return n
+end
+
 local function refreshDiamondLabel()
-	hud.diamondLabel.Text = string.format("%d / %d", gems.count or 0, World.DIAMONDS)
+	local total = play.world and #play.world.diamonds or 0
+	local got = play.s and gotNow(play.s.got.diamonds) or 0
+	hud.diamondLabel.Text = total > 0 and string.format("%d / %d", got, total) or ""
+end
+
+local function refreshCrownLabel()
+	local total = play.world and #play.world.crowns or 0
+	local got = play.s and gotNow(play.s.got.crowns) or 0
+	hud.crownLabel.Text = total > 0 and string.format("coronas %d / %d", got, total) or ""
 end
 
 local function buildDiamonds()
-	if gems.model then
-		gems.model:Destroy()
-	end
-	local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
-	gems.model, gems.parts = PathBuilder.buildDiamonds(workspace, world.diamonds, theme, surface)
-	gems.collected, gems.count = {}, 0
-	-- Las coronas (se recogen y son checkpoint) y las cajas checkpoint.
-	if gems.crowns then
-		gems.crowns:Destroy()
-	end
-	if gems.checks then
-		gems.checks:Destroy()
-	end
-	gems.crowns, gems.crownParts = PathBuilder.buildCrowns(workspace, world.crowns or {}, surface)
-	gems.checks, gems.checkParts = PathBuilder.buildCheckpoints(workspace, world.checkpoints or {}, surface)
-	gems.crownGot, gems.crownCount, gems.passed = {}, 0, {}
-
-	-- Continuar desde un checkpoint: lo que quedo atras ya no se puede
-	-- recoger (se perdio al morir) y los checkpoints de antes ya pasaron.
-	local from = results.resumeFrom
-	results.checkpoint = nil
-	if from then
-		for i, d in ipairs(world.diamonds) do
-			if (d.t or 0) < from then
-				gems.collected[i] = true
-				if gems.parts[i] then
-					gems.parts[i]:Destroy()
-				end
-			end
-		end
-		for i, c in ipairs(world.crowns or {}) do
-			if c.t < from then
-				gems.crownGot[i] = true
-				if gems.crownParts[i] then
-					gems.crownParts[i]:Destroy()
-				end
-			end
-		end
-		for i, c in ipairs(world.checkpoints or {}) do
-			if c.t <= from + 0.02 then
-				gems.passed[i] = true
-				results.checkpoint = c
-			end
-		end
-	end
-	hud.crownLabel.Text = #(world.crowns or {}) > 0 and string.format("coronas 0 / %d", #world.crowns) or ""
-	hud.diamond.Visible = true
-	for i = 1, World.DIAMONDS do
-		hud.gems[i]:SetAttribute("Filled", false)
-		UI.refresh(hud.gems[i].Gem)
-	end
+	local world = play.world
+	gems.model, gems.parts = PathBuilder.buildDiamonds(workspace, world.diamonds, theme, 0)
+	gems.crowns, gems.crownParts = PathBuilder.buildCrowns(workspace, world.crowns, 0)
+	gems.checks, gems.checkParts = PathBuilder.buildCheckpoints(workspace, world.hearts, 0)
+	play.got = { diamonds = {}, crowns = {} }
+	play.checks = 0
+	hud.setGems(#world.diamonds)
+	hud.diamond.Visible = #world.diamonds > 0
 	refreshDiamondLabel()
+	refreshCrownLabel()
 end
 
--- Giran y flotan. Es un solo bucle por frame para los diez, en el mismo
--- paso que mueve la linea.
+-- Una caja con corazón ya pasada se queda con el color del nivel: se ve de
+-- un vistazo hasta dónde se guardó.
+local function markCheckpoint(i)
+	local box = gems.checkParts and gems.checkParts[i]
+	if not box then
+		return
+	end
+	for _, piece in ipairs(box:GetChildren()) do
+		if piece:IsA("BasePart") and piece.Name ~= "Box" then
+			piece.Color = theme.corner
+		end
+	end
+end
+
+--[[
+	Al continuar, lo que la corrida de antes ya había recogido no está (sin
+	fiesta: ya se celebró entonces) y los checkpoints de antes ya pasaron.
+]]
+local function skipCollected()
+	local s = play.s
+	for i in pairs(s.got.diamonds) do
+		play.got.diamonds[i] = true
+		local part = gems.parts and gems.parts[i]
+		if part then
+			part:Destroy()
+		end
+	end
+	for i in pairs(s.got.crowns) do
+		play.got.crowns[i] = true
+		local crown = gems.crownParts and gems.crownParts[i]
+		if crown then
+			crown:Destroy()
+		end
+	end
+	for _, c in ipairs(s.checkpoints) do
+		if c.kind == "heart" then
+			markCheckpoint(c.index)
+		end
+	end
+	play.checks = #s.checkpoints
+	results.checkpoint = s.checkpoints[#s.checkpoints]
+end
+
+-- Giran y flotan. Un solo bucle por frame, en el mismo paso que mueve la
+-- línea.
 local function animateDiamonds()
-	if not gems.parts then
+	if not gems.parts or not play.world then
 		return
 	end
 	local now = os.clock()
-	local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
-	local y = PathBuilder.diamondHeight(surface)
 	for i, part in ipairs(gems.parts) do
-		if not gems.collected[i] then
-			local d = world.diamonds[i]
+		if not play.got.diamonds[i] and part.Parent then
+			local d = play.world.diamonds[i]
 			local bob = math.sin(now * 2.2 + i) * 0.25
-			part.CFrame = CFrame.new(d.x, (d.y or y) + bob, d.z)
+			part.CFrame = CFrame.new(d.x, (d.y or PathBuilder.diamondHeight(0)) + bob, d.z)
 				* CFrame.Angles(0, now * 1.6 + i, 0)
 				* PathBuilder.DIAMOND_TILT
 		end
@@ -1520,91 +1644,89 @@ end
 
 local spawnBurst -- definido mas abajo, con la linea
 
--- La cabeza paso por encima: la gema estalla en particulas de su color,
--- suena una nota (mas aguda por cada diamante, para que la serie se oiga
--- subir) y el contador del HUD rebota.
-local function collectDiamonds(x, z, t)
-	if not gems.parts then
-		return
-	end
-	local reach = World.DIAMOND_REACH
-	for i, d in ipairs(world.diamonds) do
-		if not gems.collected[i] and (x - d.x) ^ 2 + (z - d.z) ^ 2 <= reach * reach then
-			gems.collected[i] = true
-			gems.count += 1
-			local part = gems.parts[i]
-			spawnBurst(part.Position, theme.corner, 18)
-			part:Destroy()
+--[[
+	Lo que la simulación recogió desde el último frame: la gema estalla en
+	partículas de su color, suena una nota (más aguda por cada diamante, para
+	que la serie se oiga subir) y el contador del HUD rebota. Las coronas,
+	con más fiesta. Las cajas con corazón se encienden y pasan a ser desde
+	donde se puede continuar.
+]]
+local function syncPickups()
+	local s = play.s
+	for i in pairs(s.got.diamonds) do
+		if not play.got.diamonds[i] then
+			play.got.diamonds[i] = true
+			local part = gems.parts and gems.parts[i]
+			if part then
+				spawnBurst(part.Position, theme.corner, 18)
+				part:Destroy()
+			end
+			local count = gotNow(s.got.diamonds)
 			if sfx.collect then
-				sfx.collect.PlaybackSpeed = 1 + gems.count * 0.06
+				sfx.collect.PlaybackSpeed = 1 + count * 0.06
 				sfx.collect:Play()
 			end
-			UI.setFilled(hud.gems[gems.count], true)
+			hud.fillGem(count)
 			refreshDiamondLabel()
 			UI.pop(hud.diamondLabel, 1.4)
 		end
 	end
-	-- Coronas: se recogen como los diamantes, con mas fiesta.
-	for i, c in ipairs(world.crowns or {}) do
-		local crown = gems.crownParts and gems.crownParts[i]
-		if crown and not gems.crownGot[i] and (x - c.x) ^ 2 + (z - c.z) ^ 2 <= reach * reach then
-			gems.crownGot[i] = true
-			gems.crownCount += 1
-			spawnBurst(crown:GetPivot().Position, PathBuilder.CROWN_COLOR, 26)
-			crown:Destroy()
+	for i in pairs(s.got.crowns) do
+		if not play.got.crowns[i] then
+			play.got.crowns[i] = true
+			local crown = gems.crownParts and gems.crownParts[i]
+			if crown then
+				spawnBurst(crown:GetPivot().Position, PathBuilder.CROWN_COLOR, 26)
+				crown:Destroy()
+			end
 			if sfx.collect then
 				sfx.collect.PlaybackSpeed = 0.8
 				sfx.collect:Play()
 			end
-			hud.crownLabel.Text = string.format("coronas %d / %d", gems.crownCount, #world.crowns)
+			refreshCrownLabel()
 			UI.pop(hud.crownLabel, 1.5)
 		end
 	end
-	-- Checkpoints: se pasan por tiempo (estan sobre la ruta). El ultimo
-	-- pasado es desde donde se puede continuar al morir.
-	if t then
-		for i, c in ipairs(world.checkpoints or {}) do
-			if not gems.passed[i] and c.t <= t then
-				gems.passed[i] = true
-				results.checkpoint = c
-				local box = gems.checkParts and gems.checkParts[i]
-				if box then
-					spawnBurst(box:GetPivot().Position, PathBuilder.HEART_COLOR, 16)
-					for _, piece in ipairs(box:GetChildren()) do
-						if piece:IsA("BasePart") and piece.Name ~= "Box" then
-							piece.Color = theme.corner
-						end
-					end
-				end
+	for k = play.checks + 1, #s.checkpoints do
+		local c = s.checkpoints[k]
+		results.checkpoint = c
+		if c.kind == "heart" then
+			local box = gems.checkParts and gems.checkParts[c.index]
+			if box then
+				spawnBurst(box:GetPivot().Position, PathBuilder.HEART_COLOR, 16)
 			end
+			markCheckpoint(c.index)
 		end
 	end
+	play.checks = #s.checkpoints
 end
 
--- La guia es una capa aparte del camino, para poder encenderla y apagarla
--- en cualquier momento sin rearmar la escena.
+--[[
+	LA GUÍA: flechas en el suelo donde gira la SOLUCIÓN del nivel (los toques
+	con los que lo completó su autor al verificarlo). No se inventa nada: sin
+	solución (un nivel sin verificar) no hay guía, porque no hay forma honesta
+	de saber dónde se gira. Se decide antes de jugar (Perfil) y no se toca a
+	media corrida.
+]]
 local function refreshGuide()
 	if guideModel then
 		guideModel:Destroy()
 		guideModel = nil
 	end
-	if settings.guide and world and pathModel then
-		local surface = World.isField(level) and PathBuilder.FIELD_ROUTE_HEIGHT or 0
-		local folder = Instance.new("Folder")
-		folder.Name = "Guide"
-		folder.Parent = workspace
-		PathBuilder.buildGuide(folder, world.corners, theme, surface)
-		--[[
-			En MAPA LIBRE el camino no se dibuja (el nivel es un terreno
-			abierto, no un pasillo). Si el jugador pide la guia, entonces si
-			se le pinta la cinta, translucida: es justo lo que la guia
-			significa ahi, "por aqui va la linea".
-		]]
-		if World.isFreeform(level) then
-			PathBuilder.build(folder, level, true)
-		end
-		guideModel = folder
+	if not (settings.guide and play.world and level and level.solution) then
+		return
 	end
+	local ok, s = pcall(Run.play, play.world, level.solution, (play.length or 600) + 5)
+	if not ok then
+		return
+	end
+	local points = {}
+	for _, p in ipairs(s.path) do
+		if p.kind == "turn" and p.source == "tap" then
+			table.insert(points, p)
+		end
+	end
+	guideModel = PathBuilder.buildArrows(workspace, points, theme)
 end
 
 local function refreshGuideButton()
@@ -1637,6 +1759,10 @@ local function toggleGuide()
 	setSettings:FireServer(settings)
 end
 
+----------------------------------------------------------------------
+-- La línea
+----------------------------------------------------------------------
+
 --[[
 	La linea. Cada tramo es una parte que crece desde la esquina anterior
 	hasta donde esta la cabeza; el frente plano de ese tramo ES la cabeza.
@@ -1656,35 +1782,42 @@ local function linePart()
 	return p
 end
 
---[[
-	Un tramo nuevo. La geometria de la esquina: el tramo que TERMINA se queda
-	con el cubo completo de la esquina (llega hasta la cara exterior), y el
-	que EMPIEZA arranca justo detras de esa cara. Dos cajas que se tocan, sin
-	pieza de union y sin solaparse: antes convivian tres cajas en la esquina
-	y se veian atravesarse.
-
-	segmentStart es donde empieza a dibujarse este tramo; anchorPos sigue
-	siendo el eje matematico del giro y no se toca.
-]]
-local segmentStart
-
---[[
-	A que altura va la linea. Ya no es una constante: los impulsos la dejan
-	en plataformas mas altas o mas bajas (ver World.baseYAt), y la estela
-	tiene que dibujarse donde esta el suelo, no a ras del cero.
-]]
-local function lineY()
-	return (flight.baseY or 0) + Config.lineHeight / 2
+-- El centro de la línea, a la altura del suelo `y` en el que va apoyada.
+local function headY(y)
+	return (y or 0) + Config.lineHeight / 2
 end
 
-local function newTrailPart(at, dir, first)
-	local half = Config.lineWidth / 2
-	segmentStart = first and (at - dir * half) or (at + dir * half)
+--[[
+	Un tramo nuevo que sale de `at` hacia `dir`, apoyado a la altura `y`.
 
+	La geometría de la esquina: el tramo que TERMINA se queda con el cubo
+	completo de la esquina (llega hasta la cara exterior), y el que EMPIEZA
+	arranca justo detrás de esa cara. Dos cajas que se tocan, sin pieza de
+	unión y sin solaparse. `first` (al salir o al aterrizar): no hay esquina
+	detrás, el tramo arranca detrás de la cabeza.
+]]
+local function newTrail(at, dir, y, first)
+	local half = Config.lineWidth / 2
 	local p = linePart()
 	p.Size = Vector3.new(Config.lineWidth, Config.lineHeight, Config.lineWidth)
-	p.Position = Vector3.new(at.X, lineY(), at.Z)
-	return p
+	p.Position = Vector3.new(at.X, headY(y), at.Z)
+	play.trail = { part = p, start = first and (at - dir * half) or (at + dir * half), dir = dir, y = y }
+end
+
+-- Estira el tramo que crece hasta la cabeza en `pos`. La cara frontal va
+-- media anchura por delante: la cabeza es un cubo centrado, no una cara.
+local function growTrail(pos)
+	local tr = play.trail
+	if not tr then
+		return
+	end
+	local half = Config.lineWidth / 2
+	local front = pos + tr.dir * half
+	local len = math.max((front - tr.start):Dot(tr.dir), 0.05)
+	local mid = tr.start + tr.dir * (len / 2)
+	local w, h = Config.lineWidth, Config.lineHeight
+	tr.part.Size = math.abs(tr.dir.X) > 0.5 and Vector3.new(len, h, w) or Vector3.new(w, h, len)
+	tr.part.Position = Vector3.new(mid.X, headY(tr.y), mid.Z)
 end
 
 -- Estallido de particulas de un solo golpe. Se limpia solo via Debris,
@@ -1715,45 +1848,69 @@ function spawnBurst(pos, color, count)
 end
 
 --[[
-	EL VUELO (impulsos), igual que al probar dentro del editor.
-
-	Al pasar por un impulso sale volando SOLO EL CUBO: la estela se queda
-	plantada donde despegó y, al aterrizar, el camino vuelve a crecer desde
-	ahí. Es lo del original, y es lo que permite ir de pilar en pilar por
-	encima del vacío.
-
-	Mientras vuela no hay suelo que pisar ni con qué chocar, y eso no es una
-	concesión del dibujado: `World.jumpAt` lo sabe, así que el juez del
-	servidor perdona exactamente los mismos instantes (ver World.check). La
-	cámara sigue a ras de suelo, como en Playtest: si subiera con el cubo, se
-	perdería la referencia de dónde vas a caer.
+	EN EL AIRE (un impulso, o caer por un borde) se mueve SOLO EL CUBO: la
+	estela se queda plantada donde despegó y, al aterrizar, vuelve a crecer
+	desde ahí. Es lo del original, y es lo que deja leer un salto.
 ]]
-local function flyerPart()
-	if not flight.part or not flight.part.Parent then
+local function flyer()
+	if not play.flyer or not play.flyer.Parent then
 		local p = linePart()
 		p.Name = "Flyer"
 		p.Size = Vector3.new(Config.lineWidth, Config.lineHeight, Config.lineWidth)
-		flight.part = p
+		play.flyer = p
 	end
-	return flight.part
+	return play.flyer
 end
 
--- La cara frontal va media anchura por delante del eje: la cabeza es un
--- cubo centrado en la posicion, no una cara.
-local function updateTrail(headPos)
-	if not trailPart then return end
-	local half = Config.lineWidth / 2
-	local front = headPos + direction * half
-	local delta = front - segmentStart
-	local len = math.max(delta:Dot(direction), 0.05)
-	local mid = segmentStart + direction * (len / 2)
-	local w, h = Config.lineWidth, Config.lineHeight
-	if math.abs(direction.X) > 0.5 then
-		trailPart.Size = Vector3.new(len, h, w)
-	else
-		trailPart.Size = Vector3.new(w, h, len)
+-- El color del estallido al girar: el acento del nivel, o el de la línea
+-- puesta si tiene uno propio.
+local function turnBurstColor()
+	local skin = home.skin()
+	return skin.id == home.Skins.DEFAULT and theme.corner or home.Skins.burstColor(skin, theme, home.segments)
+end
+
+--[[
+	Dibuja lo que la simulación hizo desde el último frame. Cada punto nuevo
+	de su trazo (ver Run, `path`) cierra o abre un tramo de estela: un giro
+	cierra el tramo en la esquina y abre el siguiente; despegar lo cierra y
+	suelta el cubo; aterrizar abre uno nuevo a la altura nueva. Después, el
+	tramo que crece llega hasta la cabeza, o el cubo se pone donde vuela.
+	Como el trazo es el de la simulación, la estela es exactamente el
+	recorrido que se juzga.
+
+	`s` puede ser otra simulación (la de antes del checkpoint al continuar).
+]]
+local function syncTrail(s, quiet)
+	local path = s.path
+	for k = play.drawn + 1, #path do
+		local p = path[k]
+		if p.kind == "turn" then
+			growTrail(p.pos)
+			newTrail(p.pos, p.dir, p.y, false)
+			if not quiet then
+				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), turnBurstColor(), Config.turnBurstCount)
+			end
+		elseif p.kind == "air" then
+			growTrail(p.pos)
+			play.trail = nil
+		elseif p.kind == "land" then
+			newTrail(p.pos, p.dir, p.y, true)
+			if play.flyer then
+				play.flyer.Transparency = 1
+			end
+			if not quiet then
+				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), theme.trail, 10)
+			end
+		end
 	end
-	trailPart.Position = Vector3.new(mid.X, lineY(), mid.Z)
+	play.drawn = #path
+	if s.air then
+		local cube = flyer()
+		cube.Transparency = 0
+		cube.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
+	else
+		growTrail(s.pos)
+	end
 end
 
 ----------------------------------------------------------------------
@@ -1761,45 +1918,26 @@ end
 ----------------------------------------------------------------------
 
 --[[
-	Una corrida entera cabe en su lista de instantes de giro: la posicion
-	sale de la misma formula que la del jugador (posicion = f(tiempo de la
-	cancion, giros)). Por eso el fantasma no necesita que nadie transmita
-	posiciones por la red, y por eso va perfectamente sincronizado aunque
-	se haya grabado hace meses: los dos corren contra la misma cancion.
+	EL FANTASMA es la mejor corrida guardada de este nivel (la más precisa al
+	ritmo; ver ProgressService), y llega como sus toques. Aquí corre en su
+	propia simulación, junto a la del jugador y con el mismo reloj: como la
+	simulación es la misma, hace exactamente el recorrido que hizo, sin que
+	nadie transmita posiciones, aunque se haya grabado hace meses.
 ]]
-
 local function fetchGhost(levelId)
 	task.spawn(function()
 		local ok, run = pcall(function()
 			return getGhost:InvokeServer(levelId)
 		end)
-
 		-- Si el jugador ya se fue a otro nivel mientras llegaba, se descarta.
-		if not ok or typeof(run) ~= "table" or currentLevelId ~= levelId then
+		if not ok or typeof(run) ~= "table" or currentLevelId ~= levelId or not Run.validTaps(run.taps) then
 			return
 		end
-
-		--[[
-			El camino del fantasma se traza con la MISMA regla que el del
-			jugador (World.runPath, que mira por donde hay suelo): si usara
-			los lados escritos en el nivel, en un nivel con dos rutas el
-			fantasma se iria al vacio por la ruta que no tomo.
-		]]
-		local corners, dirs = World.runPath(run.turns, Chart.speed(level), level.spins, world)
-		ghost = {
-			turns = run.turns,
-			name = run.name,
-			corners = corners,
-			dirs = dirs,
-		}
+		play.ghostData = { taps = run.taps, name = run.name }
 	end)
 end
 
-local function ensureGhostPart()
-	if ghostPart then
-		return
-	end
-
+local function ghostPart(name)
 	local p = Instance.new("Part")
 	p.Name = "Ghost"
 	p.Anchored = true
@@ -1808,7 +1946,6 @@ local function ensureGhostPart()
 	p.Color = Config.colors.ghost
 	p.Transparency = Config.ghostTransparency
 	p.Size = Vector3.new(Config.lineWidth, Config.lineHeight, Config.lineWidth)
-	p.Position = Vector3.new(0, Config.lineHeight / 2, 0)
 	p.Parent = workspace
 
 	local billboard = Instance.new("BillboardGui")
@@ -1824,30 +1961,23 @@ local function ensureGhostPart()
 	tag.TextSize = 14
 	tag.TextColor3 = Config.colors.ghost
 	tag.TextStrokeTransparency = 0.6
-	tag.Text = ghost.name or "fantasma"
+	tag.Text = name or "fantasma"
 	tag.Parent = billboard
-
-	ghostPart = p
+	return p
 end
 
 local function updateGhost(t)
-	if not Config.showGhost or not ghost then
+	local data = play.ghostData
+	if not Config.showGhost or not data or not play.world then
 		return
 	end
-
-	ensureGhostPart()
-
-	-- El cursor solo avanza, igual que el tiempo de la cancion.
-	while ghostCursor <= #ghost.turns and t >= ghost.turns[ghostCursor] do
-		ghostCursor += 1
+	local g = play.ghost
+	if not g then
+		g = { s = Run.new(play.world), part = ghostPart(data.name) }
+		play.ghost = g
 	end
-
-	local segment = ghostCursor
-	local startTime = (segment > 1) and ghost.turns[segment - 1] or 0
-	local dir = (ghost.dirs and ghost.dirs[segment]) or PathBuilder.directionFor(segment, level.spins)
-	local pos = ghost.corners[segment - 1] + dir * speed * (t - startTime)
-
-	ghostPart.Position = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
+	Run.advance(g.s, t, data.taps)
+	g.part.Position = Vector3.new(g.s.pos.X, headY(g.s.y), g.s.pos.Z)
 end
 
 ----------------------------------------------------------------------
@@ -1879,46 +2009,40 @@ local function hideResults()
 end
 
 --[[
+	Lo preciso que fue la corrida AL RITMO: a cuánto del golpe de la canción
+	cayeron, de media, los toques que giraron (ver Run.accuracy). Es el mismo
+	número que mide el servidor para el fantasma y el logro de precisión.
+]]
+local function runAccuracy()
+	if not play.s then
+		return nil
+	end
+	return Run.accuracy(play.s.hits, level.bpm, level.firstBeatOffset)
+end
+
+--[[
 	La tarjeta de resultados, animada: el porcentaje cuenta desde cero
 	hasta el numero real, y los diamantes se encienden uno a uno detras.
 	Cuenta lo que importa en el orden en que importa: cuanto recorriste,
 	cuanto recogiste, y tu mejor marca para saber si valio la pena.
 ]]
--- Que tan cerca de la ruta fue la corrida: la desviacion promedio de cada
--- giro contra el instante del nivel, si se siguio la ruta giro a giro. Es
--- el mismo numero que mide el servidor para el fantasma.
-local function runAccuracy()
-	if #runTurns ~= #times then
-		return nil
-	end
-	local total = 0
-	for i, t in ipairs(runTurns) do
-		local diff = math.abs(t - times[i])
-		if diff > Config.hitWindow then
-			return nil
-		end
-		total += diff
-	end
-	return total / #times
-end
-
 local function showResults(finished, fraction, diamonds, reason)
 	hud.showHint(-1)
 	resultToken += 1
 	local token = resultToken
 
-	-- La marca anterior, para decir si esta corrida la supero.
-	-- Probar desde un punto del editor no es una marca (el servidor
-	-- tampoco la guarda); continuar desde un checkpoint si.
-	-- Probar lento tampoco cuenta.
-	local counts = (not previewStart or results.resumeFrom ~= nil) and not results.speed
+	-- La marca anterior, para decir si esta corrida la supero. Probar
+	-- lento (editor) no cuenta; continuar desde un checkpoint si.
+	local counts = not results.speed
 	local crowns = results.crowns or 0
+	local total = play.world and #play.world.diamonds or 0
+	local crownTotal = play.world and #play.world.crowns or 0
 	local entry = progressOf(currentLevelId)
 	local improved = counts and (fraction > entry.best or diamonds > entry.diamonds or crowns > entry.crowns)
 	if counts then
 		recordRun(currentLevelId, fraction, diamonds, finished, crowns)
 	end
-	local perfect = finished and diamonds >= World.DIAMONDS
+	local perfect = finished and total > 0 and diamonds >= total
 
 	results.title.TextColor3 = finished and UI.color.success or UI.color.danger
 	results.title.Text = perfect and "¡Perfecto!" or (finished and "¡Nivel completado!" or "Fallaste")
@@ -1926,9 +2050,7 @@ local function showResults(finished, fraction, diamonds, reason)
 	results.percent.Text = "0%"
 	results.diamondsLabel.Text = ""
 	results.best.Text = ""
-	for i = 1, World.DIAMONDS do
-		UI.setFilled(results.gems[i], false)
-	end
+	results.setGems(total)
 
 	local percent = math.floor(fraction * 100 + 0.5)
 	local accuracy = finished and runAccuracy()
@@ -1939,7 +2061,7 @@ local function showResults(finished, fraction, diamonds, reason)
 	results.toEditor.Visible = testing
 	local canContinue = not finished and results.checkpoint ~= nil
 	results.continue.Visible = canContinue
-	results.retry.Text = results.resumeFrom and "Desde el inicio" or "Reintentar"
+	results.retry.Text = play.from and "Desde el inicio" or "Reintentar"
 	local n = 2 + (testing and 1 or 0) + (canContinue and 1 or 0)
 	local w = UDim2.new(1 / n, -(10 * (n - 1)) / n, 1, 0)
 	results.retry.Size = w
@@ -1968,7 +2090,7 @@ local function showResults(finished, fraction, diamonds, reason)
 
 		for i = 1, diamonds do
 			if token ~= resultToken then return end
-			UI.setFilled(results.gems[i], true)
+			results.fillGem(i)
 			if sfx.collect then
 				sfx.collect.PlaybackSpeed = 1 + i * 0.06
 				sfx.collect:Play()
@@ -1977,23 +2099,30 @@ local function showResults(finished, fraction, diamonds, reason)
 		end
 		if token ~= resultToken then return end
 
-		results.diamondsLabel.Text = (diamonds >= World.DIAMONDS and "todos los diamantes"
-			or string.format("%d de %d diamantes", diamonds, World.DIAMONDS))
-			.. (#(world.crowns or {}) > 0 and string.format("   ·   %d de %d coronas", crowns, #world.crowns) or "")
-			.. (results.resumeFrom and "   ·   desde checkpoint" or "")
+		local pieces = {}
+		if total > 0 then
+			table.insert(pieces, diamonds >= total and "todos los diamantes"
+				or string.format("%d de %d diamantes", diamonds, total))
+		end
+		if crownTotal > 0 then
+			table.insert(pieces, string.format("%d de %d coronas", crowns, crownTotal))
+		end
+		if play.from then
+			table.insert(pieces, "desde checkpoint")
+		end
+		results.diamondsLabel.Text = table.concat(pieces, "   ·   ")
 
 		local parts = {}
 		if accuracy then
-			table.insert(parts, string.format("precisión %.0f ms", accuracy * 1000))
-		elseif finished then
-			table.insert(parts, "por tu propio camino")
+			table.insert(parts, string.format("ritmo: %.0f ms del golpe", accuracy * 1000))
 		end
 		if improved and (entry.best > 0 or entry.diamonds > 0) then
 			table.insert(parts, "¡nueva mejor marca!")
 		elseif entry.done then
-			table.insert(parts, string.format("tu mejor: completado  ·  %d diamantes", entry.diamonds))
+			table.insert(parts, total > 0 and string.format("tu mejor: completado  ·  %d diamantes", entry.diamonds)
+				or "tu mejor: completado")
 		elseif entry.best > 0 then
-			table.insert(parts, string.format("tu mejor: %d%%  ·  %d diamantes", math.floor(entry.best * 100), entry.diamonds))
+			table.insert(parts, string.format("tu mejor: %d%%", math.floor(entry.best * 100)))
 		end
 		-- Las notas que da la corrida (las cuenta el servidor; aqui se
 		-- adelanta la misma cuenta para mostrarla).
@@ -2008,34 +2137,37 @@ local function showResults(finished, fraction, diamonds, reason)
 end
 
 --[[
-	Caida al vacio, como en el original: el tramo que iba creciendo se
-	desprende, se le enciende la fisica y cae rotando fuera del camino. Es
-	el UNICO momento en que la linea toca la fisica; el movimiento normal es
-	matematico y esto se limita a soltar un bloque que ya no importa. El
-	resto de la linea queda como registro de hasta donde llegaste.
-
-	Chocar y caer se ven distinto: al chocar el tramo rebota hacia atras y
-	la camara se sacude; al caer se desliza por el borde y se hunde.
+	El final de la corrida, como en el original. Al CHOCAR el tramo que iba
+	creciendo se desprende, rebota hacia atrás y la cámara se sacude. Al
+	CAER la línea ya está cayendo (la simulación la deja caer hasta que sale
+	del nivel): el cubo se suelta del todo y se pierde abajo. Es el ÚNICO
+	momento en que la línea toca la física de Roblox; el movimiento normal
+	es el de la simulación y esto solo suelta un bloque que ya no importa.
 ]]
 local function playDeathAnimation(crashed)
-	if not headPart or not trailPart then return end
+	local s = play.s
+	if not s or not headPart then return end
+	local dir, speed = s.dir, s.speed
 
 	spawnBurst(headPart.Position, Config.colors.danger, Config.deathBurstCount)
 	spawnBurst(headPart.Position, home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
 
-	local falling = trailPart
-	trailPart = nil
+	local falling = (play.flyer and play.flyer.Transparency < 1 and play.flyer) or (play.trail and play.trail.part)
+	play.trail, play.flyer = nil, nil
+	if not falling then
+		return
+	end
 	falling.Color = Config.colors.danger
 	falling.Anchored = false
 	falling.CanCollide = false
 	if crashed then
 		shake = 1
-		falling.AssemblyLinearVelocity = -direction * speed * 0.5 + Vector3.new(0, 9, 0)
-		falling.AssemblyAngularVelocity = Vector3.new(direction.Z * 10, 3, -direction.X * 10)
+		falling.AssemblyLinearVelocity = -dir * speed * 0.5 + Vector3.new(0, 9, 0)
+		falling.AssemblyAngularVelocity = Vector3.new(dir.Z * 10, 3, -dir.X * 10)
 		if sfx.crash then sfx.crash:Play() end
 	else
-		falling.AssemblyLinearVelocity = direction * speed * 0.6 + Vector3.new(0, 4, 0)
-		falling.AssemblyAngularVelocity = Vector3.new(direction.Z * 6, 0, -direction.X * 6)
+		falling.AssemblyLinearVelocity = dir * speed * 0.6 + Vector3.new(0, s.vy, 0)
+		falling.AssemblyAngularVelocity = Vector3.new(dir.Z * 6, 0, -dir.X * 6)
 		if sfx.fall then sfx.fall:Play() end
 	end
 	Debris:AddItem(falling, 4)
@@ -2053,29 +2185,51 @@ local function fadeOutMusic()
 	end)
 end
 
+-- Hasta dónde se llegó: de lo que dura el nivel, o de lo que dura la
+-- canción si el nivel no lo dice (uno sin verificar todavía).
+local function fractionAt(t)
+	local length = play.length
+	if not length and sound.TimeLength > 0 then
+		length = sound.TimeLength
+	end
+	if not length or length <= 0 then
+		return 0
+	end
+	return math.clamp(t / length, 0, 1)
+end
+
 --[[
-	Morir en dos tiempos: primero se ve la caida (dying) con el HUD todavia
-	puesto, y despues de deathHoldSeconds entra la tarjeta. La corrida se
-	reporta igual que una completada: el servidor puede guardar el
-	porcentaje y los diamantes aunque no se llegara al final.
+	La corrida se reporta igual termine como termine: los segundos de los
+	toques son la prueba, y el servidor la repite entera (ver
+	ProgressService). Al continuar van los toques de la corrida que llegó al
+	checkpoint más los de esta, y el segundo del checkpoint. Probar lento
+	(editor) no se reporta: no es una corrida de verdad.
+]]
+local function report(elapsed, finished)
+	if results.speed then
+		return
+	end
+	reportRun:FireServer(currentLevelId, elapsed, play.taps, finished, play.from)
+end
+
+--[[
+	Morir en dos tiempos: primero se ve el final (dying) con el HUD todavia
+	puesto, y despues de deathHoldSeconds entra la tarjeta.
 ]]
 local function die(reason, crashed)
 	if state ~= "playing" then return end
 	state = "dying"
 	hud.showHint(-1)
-	local elapsed = musicTime()
+	local elapsed = play.s.t
 	clockStarted = false
 	fadeOutMusic()
 	playDeathAnimation(crashed)
 
-	local fraction = math.clamp(elapsed / times[#times], 0, 1)
-	local diamonds = gems.count
-	results.crowns = gems.crownCount or 0
-	-- Una vista previa desde el segundo X no es una corrida: no se reporta.
-	-- Continuar desde un checkpoint si (con su segundo, ver ProgressService).
-	if (not previewStart or results.resumeFrom) and not results.speed then
-		reportRun:FireServer(currentLevelId, elapsed, runTurns, false, results.resumeFrom)
-	end
+	-- Ni la caída ni el choque llegan al 100 %: eso es solo la meta.
+	local fraction = math.min(fractionAt(elapsed), 0.99)
+	local diamonds = gotNow(play.s.got.diamonds)
+	results.crowns = gotNow(play.s.got.crowns)
+	report(elapsed, false)
 
 	local token = resultToken + 1
 	resultToken = token
@@ -2087,9 +2241,9 @@ local function die(reason, crashed)
 end
 
 --[[
-	Gana el cliente, pero lo que queda guardado depende de que el servidor
-	acepte la corrida (ver ProgressService). Al ganar la linea se queda
-	quieta al final del camino, estalla en su propio color y, tras un
+	Ganar es tocar una marca de final. Gana el cliente, pero lo que queda
+	guardado depende de que el servidor llegue a lo mismo repitiendo la
+	corrida. La linea se queda quieta, estalla en su propio color y, tras un
 	respiro, entra la tarjeta.
 ]]
 local function win(elapsed)
@@ -2105,29 +2259,31 @@ local function win(elapsed)
 		-- La mejor corrida pudo cambiar: que el inicio la vuelva a pedir.
 		bestRuns[currentLevelId] = nil
 	end
+	report(elapsed, true)
 
-	-- Los giros reales van con el reporte: son la prueba de la corrida y,
-	-- si es la mejor, el fantasma que vera el proximo jugador. Una vista
-	-- previa desde el segundo X no cuenta.
-	if (not previewStart or results.resumeFrom) and not results.speed then
-		reportRun:FireServer(currentLevelId, elapsed, runTurns, true, results.resumeFrom)
-	end
-
-	local diamonds = gems.count
-	results.crowns = gems.crownCount or 0
+	local diamonds = gotNow(play.s.got.diamonds)
+	results.crowns = gotNow(play.s.got.crowns)
 	local token = resultToken + 1
 	resultToken = token
 	task.delay(Config.winHoldSeconds, function()
 		if state ~= "won" or token ~= resultToken then return end
 		-- Completar desde el inicio un nivel que se prueba desde el editor lo
 		-- verifica en el servidor (ver EditorStore): ya puede ser oficial.
-		local verified = results.editorReturn ~= nil and not previewStart and not results.resumeFrom and not results.speed
+		local verified = results.editorReturn ~= nil and not play.from and not results.speed
 		showResults(true, 1, diamonds, verified and "verificado" or nil)
 	end)
 end
 
--- Deja lista la escena (camino, cabeza, marcadores) sin arrancar musica ni
--- reloj, para que la cuenta atras muestre el nivel quieto antes de jugar.
+--[[
+	Deja lista la escena (el nivel, la línea en la salida, lo que se recoge)
+	sin arrancar música ni reloj, para que la cuenta atrás muestre el nivel
+	quieto antes de jugar.
+
+	Al CONTINUAR (results.resume) la corrida sigue desde la foto exacta del
+	checkpoint (Run.restore). Antes se repite la corrida que llegó hasta él,
+	solo para dibujar su estela: así se ve el camino que ya se hizo, y es
+	exactamente el que el servidor rehará con esos toques.
+]]
 local function buildScene()
 	clearScene()
 
@@ -2138,80 +2294,76 @@ local function buildScene()
 	theme = Theme.get(level)
 	Theme.apply(theme)
 
-	local model, _corners, _segments, chartTimes, chartSpeed = PathBuilder.build(workspace, level)
-	pathModel = model
-	times = chartTimes
-	speed = chartSpeed
-
-	-- El mismo mundo que va a juzgar la partida arma el paisaje: lo que se
-	-- ve es lo que se pisa.
-	world = World.of(level, times, speed, currentLevelId)
-	sceneryModel = Scenery.build(workspace, level, world, theme, times)
+	play.world = World.forRun(level, currentLevelId)
+	play.length = World.lengthOf(level)
 	stageData = Stage.build(workspace, level, currentLevelId)
 	hud.texts = Stage.texts(level, currentLevelId)
 	hud.showHint(-1)
-	refreshGuide()
-	buildDiamonds()
+	home.segments = 0
+	play.drawn = 0
+	play.beat = nil
 
+	local resume = results.resume
+	if resume then
+		-- La estela de lo ya recorrido, repitiendo la corrida hasta el
+		-- checkpoint (sin estallidos: eso ya pasó).
+		local before = Run.new(play.world)
+		newTrail(before.pos, before.dir, before.y, true)
+		play.drawn = 1
+		Run.advance(before, resume.snap.t, resume.taps)
+		syncTrail(before, true)
+		play.s = Run.restore(resume.snap)
+		play.taps = table.clone(resume.taps)
+		play.from = resume.snap.t
+		-- La foto empieza su propio trazo en el checkpoint.
+		play.drawn = #play.s.path
+	else
+		play.s = Run.new(play.world)
+		play.taps = {}
+		play.from = nil
+		newTrail(play.s.pos, play.s.dir, play.s.y, true)
+		play.drawn = #play.s.path
+		-- Atajo de desarrollo: que el nivel se juegue solo con su solución.
+		if Config.autoPlay and level.solution then
+			play.taps = table.clone(level.solution)
+		end
+	end
+
+	buildDiamonds()
+	if resume then
+		skipCollected()
+	else
+		results.checkpoint = nil
+	end
+	refreshGuide()
+
+	local s = play.s
 	headPart = Instance.new("Part")
-	-- Invisible a proposito: el frente de la cinta es la cabeza. Esto solo
-	-- existe para que la camara y el fantasma tengan un punto que seguir.
+	-- Invisible a proposito: el frente de la estela es la cabeza. Esto solo
+	-- existe para que la camara y los efectos tengan un punto que seguir.
 	headPart.Name = "Head"
 	headPart.Anchored = true
 	headPart.CanCollide = false
 	headPart.Transparency = 1
 	headPart.Size = Vector3.new(Config.headSize, Config.headSize, Config.headSize)
-	headPart.Position = Vector3.new(0, Config.headSize / 2, 0)
+	headPart.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
 	headPart.Parent = workspace
 	home.buildFx(theme)
 	home.updateFx(headPart.Position)
 
-	anchorPos = Vector3.new(0, 0, 0)
-	anchorTime = 0
-	-- Por donde dobla la linea en cada giro: el nivel manda (sin spins,
-	-- alterna como siempre). Ver World.directionFor.
-	direction = PathBuilder.directionFor(1, level.spins)
-	nextTurn = 1
-	metroIndex = 1
-	home.segments = 0
-	trailPart = newTrailPart(anchorPos, direction, true)
-	runTurns = {}
+	-- La cámara ya mira a la salida: la cuenta atrás enseña lo que viene.
+	local offset, lookAhead, fov = GameCamera.params(level, stageData, s.t)
+	camera.FieldOfView = fov
+	camera.CFrame = GameCamera.frame(headPart.Position, offset, lookAhead, 0, GameCamera.diagonal(s.dir, s.side))
 
-	--[[
-		Previsualizacion desde un segundo dado (el plugin de Studio lo pide
-		por atributos del Workspace): la linea arranca donde estaria en ese
-		instante, con el tramo recorrido ya dibujado, y la cancion empieza
-		ahi. Sirve para revisar un pasaje sin jugar el nivel entero.
-	]]
-	if previewStart and previewStart > 0 then
-		local corners = world.corners
-		while nextTurn <= #times and times[nextTurn] <= previewStart do
-			local corner = corners[nextTurn]
-			updateTrail(corner)
-			table.insert(runTurns, times[nextTurn])
-			anchorPos = corner
-			anchorTime = times[nextTurn]
-			nextTurn += 1
-			direction = PathBuilder.directionFor(nextTurn, level.spins)
-			trailPart = newTrailPart(corner, direction, false)
-		end
-		metroIndex = nextTurn
-		local pos = anchorPos + direction * speed * (previewStart - anchorTime)
-		headPart.Position = Vector3.new(pos.X, Config.lineHeight / 2, pos.Z)
-		home.updateFx(headPart.Position)
-		updateTrail(pos)
-		if stageData then
-			Stage.update(stageData, previewStart, level.bpm and (60 / level.bpm) or nil, pos)
-		end
-	end
-
-	ghostCursor = 1
-	if Config.showGhost and not ghost then
+	if Config.showGhost and not play.ghostData then
 		fetchGhost(currentLevelId)
 	end
 
 	clockStarted = false
 	hud.timing.Text = ""
+	refreshDiamondLabel()
+	refreshCrownLabel()
 end
 
 local function beginPlaying()
@@ -2222,7 +2374,8 @@ local function beginPlaying()
 	hud.fill.Size = UDim2.new(0, 0, 1, 0)
 
 	sound.Volume = sfx.musicVolume()
-	sound.TimePosition = previewStart or 0
+	-- Al continuar, la canción sigue desde el segundo del checkpoint.
+	sound.TimePosition = play.s and play.s.t or 0
 	sound.PlaybackSpeed = results.speed or 1
 	sound:Play()
 
@@ -2329,10 +2482,9 @@ local function showMenu()
 	clearScene()
 	state = "menu"
 	results.editorReturn = nil
-	-- Una prueba desde el segundo X del editor termina aqui; lo que se
-	-- juegue desde el menu arranca desde el principio.
-	previewStart = nil
-	results.resumeFrom = nil
+	-- Lo que se juegue desde el menu arranca desde la salida, a velocidad
+	-- normal.
+	results.resume = nil
 	results.speed = nil
 	hud.pauseButton.Visible = false
 	pauseUI.dim.Visible = false
@@ -2383,13 +2535,13 @@ local function loadLevel(id)
 
 	-- El fantasma pertenece a un nivel: al cambiar hay que soltarlo, o se
 	-- dibujaria el del nivel anterior hasta que llegue el nuevo.
-	ghost = nil
+	play.ghostData = nil
 
 	state = "loading"
 	hideResults()
 	hud.statusLabel.TextColor3 = UI.color.ink
 	hud.levelName.Text = level.name
-	results.resumeFrom = nil
+	results.resume = nil
 	setStatus("", "")
 
 	-- Jugando eres la linea: el avatar se va de la plaza.
@@ -3053,106 +3205,6 @@ local function stepLobby()
 end
 
 --[[
-	Tarjeta de nivel. A la izquierda una muestra con los tres colores del
-	tema (suelo, camino, linea): es lo que le da a cada nivel una cara antes
-	de jugarlo, como la imagen de la tarjeta en el original. A la derecha el
-	check de completado.
-]]
--- Tarjeta de un nivel de la comunidad en la pestana Comunidad. La muestra
--- de la izquierda lleva los tres colores del tema (fondo, camino, linea).
-local communityOrder = 100
-
-local function addCommunityCard(id, lvl, author)
-	communityOrder += 1
-
-	local card = UI.button(home.menuFrame, {
-		name = id, order = communityOrder, height = 58, text = "",
-		onClick = function()
-			-- Un nivel de la comunidad puede ser de cualquier mundo: se quita
-			-- el filtro para que aparezca.
-			worldFilter = nil
-			for i, existing in ipairs(shown()) do
-				if existing == id then
-					selectedIndex = i
-				end
-			end
-			home.showTab("niveles")
-			home.refreshStage()
-		end,
-	})
-
-	local swatch = Instance.new("Frame")
-	swatch.BackgroundTransparency = 1
-	swatch.Size = UDim2.new(0, 14, 1, -16)
-	swatch.Position = UDim2.new(0, 12, 0, 8)
-	swatch.Parent = card
-	UI.list(swatch, 2)
-
-	local levelTheme = Theme.get(lvl)
-	for i, color in ipairs({ levelTheme.fog, levelTheme.path, levelTheme.trail }) do
-		local strip = Instance.new("Frame")
-		strip.BackgroundColor3 = color
-		strip.BorderSizePixel = 0
-		strip.Size = UDim2.new(1, 0, 1 / 3, -2)
-		strip.LayoutOrder = i
-		strip.Parent = swatch
-		UI.corner(strip, 3)
-	end
-
-	local name = UI.text(card, {
-		text = lvl.name, size = 17, font = UI.font.bold, align = "Left",
-		width = UDim2.new(1, -70, 0, 22), position = UDim2.new(0, 38, 0, 9),
-	})
-	name.TextTruncate = Enum.TextTruncate.AtEnd
-	UI.text(card, {
-		text = author or "", size = 13, tone = "inkDim", align = "Left",
-		width = UDim2.new(1, -70, 0, 18), position = UDim2.new(0, 38, 0, 31),
-	})
-end
-
-local function addCommunityButton(entry)
-	for _, existing in ipairs(levelOrder) do
-		if existing == entry.code then
-			return
-		end
-	end
-
-	Chart.register(entry.code, entry.level)
-	home.registerLevel(entry.code, entry.author)
-	addCommunityCard(entry.code, entry.level, entry.author)
-	home.refreshDots()
-	home.refreshNumberChip()
-end
-
--- Abre el editor encima del juego. Mientras esta abierto el estado es
--- "editor", asi que handleInput y step() se quedan quietos: el editor tiene
--- sus propias teclas y su propia camara.
-local function openEditor(level)
-	hideMenu()
-	hud.pauseButton.Visible = false
-	clearScene()
-	state = "editor"
-	setStatus("", "")
-	hideResults()
-	lobbyUI.frame.Visible = false
-	camera.CameraType = Enum.CameraType.Scriptable
-	setPresence:FireServer("playing")
-	hud.progress.Text = ""
-	hud.timing.Text = ""
-	hud.diamondLabel.Text = ""
-	hud.crownLabel.Text = ""
-	hud.diamond.Visible = false
-
-	LevelEditor.start({
-		level = level,
-		onExit = showMenu,
-		onPublished = function(code, published)
-			addCommunityButton({ code = code, level = published, author = player.DisplayName })
-		end,
-	})
-end
-
---[[
 	El editor completo (Editor.luau), solo para cuentas con permiso. Mientras
 	esta abierto el estado es "editing": handleInput y step() no hacen nada
 	y el editor lleva su camara, su input y su interfaz. Al salir vuelve al
@@ -3189,15 +3241,15 @@ local function openLevelEditor(id, data, view)
 			showMenu()
 			home.showTab("editor")
 		end,
-		onPlay = function(savedId, savedData, startAt, speed)
+		onPlay = function(savedId, savedData, _startAt, speed)
 			-- Se recuerda de donde se vino, para que la tarjeta de resultados
 			-- ofrezca volver al editor en el mismo sitio.
 			results.editorReturn = { id = savedId, data = savedData, view = Editor.view() }
 			Editor.stop()
 			camera.FieldOfView = Config.cameraFov
-			-- "Probar aqui": la corrida arranca en el segundo del cursor, como
-			-- la vista previa del plugin (no cuenta como corrida real).
-			previewStart = (typeof(startAt) == "number" and startAt > 0.05) and startAt or nil
+			-- Probar en el juego es desde la SALIDA: sin camino no hay forma
+			-- de saber dónde estaría la línea en un segundo cualquiera. Para
+			-- mirar un trozo concreto está "Probar aquí" dentro del editor.
 			local lvl = LevelData.toLevel(savedData, savedId)
 			Chart.register(savedId, lvl)
 			home.registerLevel(savedId)
@@ -3238,128 +3290,62 @@ local function buildMenu()
 		home.registerLevel(id)
 	end
 
+	--[[
+		LA COMUNIDAD. Aquí estaba el sistema de antes: códigos de seis letras
+		que guardaban listas de segundos de giro, y "Crear un nivel" abría el
+		editor de toques viejo. Con el modelo nuevo (un nivel es piezas, no
+		una lista de giros) no podía funcionar, así que se retiró el
+		04/10/2026 en vez de dejar una función rota. Los niveles nuevos se
+		hacen en el Editor, se comparten con su código desde ahí, y los
+		oficiales salen en la lista de niveles. Cuando el editor se abra a
+		todos, aquí irán los niveles de los jugadores.
+	]]
 	UI.text(home.menuFrame, {
 		text = "COMUNIDAD", size = 26, font = UI.font.display, tone = "accent", order = 0, height = 34,
 	})
 	UI.text(home.menuFrame, {
-		text = "Niveles hechos por jugadores. Agrega uno con su código o crea el tuyo.",
-		size = 13, tone = "inkDim", order = 1, height = 36, wrap = true,
-	})
-
-	local codeBox = UI.textBox(home.menuFrame, {
-		name = "CodeBox", order = 2, height = 40, placeholder = "código de un nivel",
-	})
-	local codeStatus = UI.text(home.menuFrame, {
-		size = 13, tone = "inkDim", order = 4, height = 18,
-	})
-	local addButton = UI.button(home.menuFrame, {
-		name = "AddCode", order = 3, height = 40, size = 15,
-		text = "Agregar con código",
-	})
-
-	addButton.MouseButton1Click:Connect(function()
-		local code = codeBox.Text
-		if #code == 0 then
-			return
-		end
-
-		codeStatus.Text = "buscando..."
-		addButton.Active = false
-
-		local ok, result = pcall(function()
-			return addCommunityLevel:InvokeServer(code)
-		end)
-
-		addButton.Active = true
-
-		if not ok or typeof(result) ~= "table" then
-			codeStatus.Text = "no se pudo consultar el código"
-			return
-		end
-
-		if not result.ok then
-			codeStatus.Text = result.error or "no se pudo agregar"
-			return
-		end
-
-		addCommunityButton(result)
-		codeBox.Text = ""
-		codeStatus.Text = "agregado: " .. result.level.name
-	end)
-
-	UI.button(home.menuFrame, {
-		name = "CreateLevel", order = 5, height = 48, size = 17,
-		text = "Crear un nivel", role = "primary",
-		onClick = function()
-			openEditor(nil)
-		end,
-	})
-
-	UI.text(home.menuFrame, {
-		text = "TUS NIVELES", size = 12, font = UI.font.bold, tone = "inkDim",
-		align = "Left", order = 99, height = 30,
+		text = "Muy pronto: aquí estarán los niveles que hagan los jugadores con el editor.",
+		size = 14, tone = "inkSoft", order = 1, height = 44, wrap = true,
 	})
 end
 
 --[[
-	Girar nunca mata por si mismo: la linea gira donde esta y sigue. Lo que
-	mata es lo que pasa despues (step): salirse del terreno o chocar. Un
-	giro a destiempo en un pasillo deja la linea corrida y se cae unos
-	frames despues, que es como se muere en el original.
+	EL TOQUE. No gira la línea aquí: apunta el segundo en que el jugador tocó,
+	y la simulación lo aplica en su paso (Run.advance), exactamente igual que
+	lo hará el servidor al repetir la corrida con la misma lista. Así el
+	toque cae en el mismo paso en los dos, haya ido el frame como haya ido.
+
+	El segundo es el de la canción menos el retraso calibrado del dispositivo
+	(Calibrate): cuenta cuando el jugador OYÓ el golpe, no cuando le llegó. No
+	puede quedar antes de donde va ya la simulación (no se gira en el pasado)
+	ni repetir el de antes (el juez exige orden estricto).
+
+	En el aire no se apunta nada: la simulación lo ignoraría igual, y no
+	ensuciar la lista es más claro.
 ]]
 local function turn()
-	-- El retraso calibrado del dispositivo (Calibrate): el giro cuenta en
-	-- el instante en que el jugador oyo el golpe, no cuando le llego.
-	local t = math.max(musicTime() - (settings.offset or 0), anchorTime + 0.001)
-
-	-- La linea gira exactamente donde esta el jugador en ese instante.
-	local pos = anchorPos + direction * speed * (t - anchorTime)
-	--[[
-		El tramo que termina se cierra con la esquina completa, y el nuevo
-		arranca detras de esa cara (ver newTrailPart).
-
-		Girar EN EL AIRE no estira la estela: si lo hiciera, el tramo que se
-		quedo en el suelo se alargaria hasta debajo del cubo y se vería un
-		camino por donde no se pasó. En el aire el giro solo cambia a donde
-		vas a caer; la estela la retoma el aterrizaje.
-	]]
-	if not flight.flying then
-		updateTrail(pos)
+	local s = play.s
+	if not s or s.over or s.air then
+		return
 	end
-	--[[
-		Hacia donde sale la linea: lo decide el SUELO de esta esquina, no el
-		numero de giros que llevas (ver World.turnInto). Es la misma regla que
-		usa el juez del servidor al revisar la corrida, asi que los dos
-		recorren el mismo camino; y es lo que permite que un nivel tenga dos
-		rutas de verdad en vez de un guion que hay que clavar.
-	]]
-	local nuevo = World.turnInto(world.rects, pos, direction, level.spins, nextTurn, flight.baseY)
-	anchorPos = pos
-	anchorTime = t
-	nextTurn += 1
-	direction = nuevo
-	if not flight.flying then
-		trailPart = newTrailPart(pos, direction, false)
+	-- Jugando sola con su solución (atajo de desarrollo), los toques no van.
+	if Config.autoPlay and level.solution then
+		return
 	end
-	table.insert(runTurns, t)
-	local skin = home.skin()
-	spawnBurst(Vector3.new(pos.X, Config.lineHeight / 2, pos.Z),
-		skin.id == home.Skins.DEFAULT and theme.corner or home.Skins.burstColor(skin, theme, home.segments),
-		Config.turnBurstCount)
+	local t = musicTime() - (settings.offset or 0)
+	t = math.max(t, s.t + 1e-6)
+	local last = play.taps[#play.taps]
+	if last then
+		t = math.max(t, last + 1e-4)
+	end
+	table.insert(play.taps, t)
 
-	-- Lectura de precision contra el giro de la ruta mas cercano. Lejos de
-	-- cualquiera no se dice nada: el jugador esta yendo por su cuenta.
+	-- Lectura del ritmo: a cuántos milisegundos del golpe de la canción.
 	if Config.showTiming then
-		local nearest
-		for _, target in ipairs(times) do
-			if not nearest or math.abs(t - target) < math.abs(t - nearest) then
-				nearest = target
-			end
-		end
-		local diff = nearest and (t - nearest)
-		if diff and math.abs(diff) <= Config.hitWindow * 2 then
-			hud.timing.Text = string.format("%+d ms", diff * 1000)
-			hud.timing.TextColor3 = (math.abs(diff) < 0.06)
+		local offset = Run.beatOffset(t, level.bpm, level.firstBeatOffset)
+		if offset and math.abs(offset) <= Config.hitWindow then
+			hud.timing.Text = string.format("%+d ms", offset * 1000)
+			hud.timing.TextColor3 = (math.abs(offset) < 0.06)
 				and Color3.fromRGB(120, 255, 160)
 				or Color3.fromRGB(255, 220, 120)
 		else
@@ -3372,15 +3358,7 @@ local function handleInput()
 	if state == "ready" then
 		startRun()
 	elseif state == "playing" then
-		--[[
-			EN EL AIRE NO SE GIRA. Mientras el impulso tiene al cubo volando,
-			tocar no hace nada: ya estás en el aire, y lo que decide dónde
-			caes es de dónde saltaste. Permitirlo era además una forma de
-			colarse a sitios a los que el nivel no te deja llegar.
-		]]
-		if not flight.flying then
-			turn()
-		end
+		turn()
 	elseif state == "dead" or state == "won" then
 		startRun()
 	end
@@ -3390,11 +3368,24 @@ end
 -- Actualizacion por frame
 ----------------------------------------------------------------------
 
+-- El metrónomo (ajuste de desarrollo): un clic en cada golpe de la canción.
+local function metronome(t)
+	if not Config.metronome or not metroSound or not level.bpm or level.bpm <= 0 then
+		return
+	end
+	local beat = math.floor((t - (level.firstBeatOffset or 0)) / (60 / level.bpm))
+	if play.beat and beat > play.beat then
+		metroSound:Play()
+	end
+	play.beat = beat
+end
+
 local function step()
 	if headPart then
 		local headPos = headPart.Position
+		local s = play.s
 
-		if state == "playing" and clockStarted then
+		if state == "playing" and clockStarted and s then
 			-- Resincronizacion: la cancion manda, el reloj local solo suaviza.
 			local real = sound.TimePosition
 			local predicted = musicTime()
@@ -3404,93 +3395,52 @@ local function step()
 			end
 
 			local t = musicTime()
+			metronome(t)
 
-			if Config.metronome and metroSound then
-				while metroIndex <= #times and t >= times[metroIndex] do
-					metroSound:Play()
-					metroIndex += 1
-				end
-			end
-
-			if Config.autoPlay and nextTurn <= #times and t >= times[nextTurn] then
-				turn()
-			end
-
-			local pos = anchorPos + direction * speed * (t - anchorTime)
-
-			--[[
-				El vuelo de los impulsos (ver flight, arriba). La altura de
-				suelo se lee ANTES de dibujar nada: al aterrizar, el impulso
-				puede haber dejado la línea en una plataforma, y la estela y
-				la cámara tienen que ir ahí.
-			]]
-			local volando = World.jumpAt(world.jumps, t) ~= nil
-			flight.baseY = World.baseYAt(world.jumps, t)
-			headPos = Vector3.new(pos.X, lineY(), pos.Z)
-			headPart.Position = headPos
-			home.updateFx(headPos)
-			if volando ~= flight.flying then
-				flight.flying = volando
-				if not volando then
-					-- Aterriza: el camino vuelve a crecer desde aqui, a la
-					-- altura en la que el impulso dejo la linea.
-					trailPart = newTrailPart(pos, direction, true)
-					if flight.part then
-						flight.part.Transparency = 1
-					end
-					spawnBurst(Vector3.new(pos.X, lineY(), pos.Z), theme.trail, 10)
-				end
-			end
-			if volando then
-				local cube = flyerPart()
-				cube.Transparency = 0
-				cube.Position = Vector3.new(pos.X, World.lineYAt(world.jumps, t) + Config.lineHeight / 2, pos.Z)
-			else
-				updateTrail(pos)
-			end
+			-- La simulación hasta el segundo de ahora, con los toques.
+			Run.advance(s, t, play.taps)
+			syncTrail(s, false)
+			syncPickups()
 			updateGhost(t)
 
-			-- Se gana por llegar viva al final de la cancion, por la ruta que
-			-- sea. Se muere por lo que le pasa a la linea, no por el reloj.
-			collectDiamonds(pos.X, pos.Z, t)
+			headPos = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
+			headPart.Position = headPos
+			home.updateFx(headPos)
 			hud.showHint(t)
 
-			if t >= times[#times] + World.TAIL_SECONDS * 0.9 then
-				win(t)
-			elseif volando then
-				-- En el aire no hay suelo ni obstaculos. World.check hace lo
-				-- mismo, asi que el servidor da el mismo veredicto.
-			elseif not World.standing(world.rects, pos.X, pos.Z, flight.baseY) then
-				die("te saliste del terreno", false)
-			elseif World.blocked(world.obstacles, pos.X, pos.Z, Config.lineWidth / 2) then
-				die("chocaste", true)
-			elseif world.solids and Stage.blockedAt(world.solids, pos.X, pos.Z, Config.lineWidth / 2, t, flight.baseY) then
+			if s.over == "meta" then
+				win(s.t)
+			elseif s.over == "caida" then
+				die("te caíste", false)
+			elseif s.over == "choque" then
 				die("chocaste", true)
 			end
 
-			-- El escenario con autoria se coloca como debe verse en t.
+			-- El escenario con autoria se coloca como debe verse en t. La
+			-- cabeza de la linea decide las animaciones de Area.
 			if stageData then
-				-- La cabeza de la linea decide las animaciones de Area.
-				Stage.update(stageData, t, level.bpm and (60 / level.bpm) or nil, pos)
+				Stage.update(stageData, t, level.bpm and (60 / level.bpm) or nil, s.pos)
 				Stage.sky(stageData, t, theme.fog, theme.ambient)
 			end
 
-			-- En porcentaje y no en giros: dice cuanto falta de la CANCION,
-			-- que es lo que el jugador siente, y sirve igual en un nivel de
-			-- cuatro giros que en uno de doscientos.
-			local fraction = math.clamp(t / times[#times], 0, 1)
+			local fraction = fractionAt(s.t)
 			hud.progress.Text = string.format("%d%%", math.floor(fraction * 100))
 			hud.fill.Size = UDim2.new(fraction, 0, 1, 0)
 		end
 
-		-- La camara no apunta a la cabeza sino a un punto POR DELANTE de ella
-		-- (ver GameCamera). Las claves de camara del escenario mandan sobre
-		-- los valores base; sin claves, el campo de vision no se toca.
+		--[[
+			La camara no apunta a la cabeza sino a un punto POR DELANTE de
+			ella, sobre la diagonal por la que va la linea (ver GameCamera):
+			con toques normales no cambia; cuando un trigger rompe el zigzag,
+			gira, y el suavizado lo hace suave. Las claves de camara del
+			escenario mandan sobre los valores base.
+		]]
+		local look = s and GameCamera.diagonal(s.dir, s.side) or nil
 		local offset, lookAhead, fov, roll, keyShake = GameCamera.params(level, stageData, musicTime())
 		if stageData and #stageData.cameraKeys > 0 and math.abs(camera.FieldOfView - fov) > 0.05 then
 			camera.FieldOfView = fov
 		end
-		local goal = GameCamera.frame(headPos, offset, lookAhead, roll)
+		local goal = GameCamera.frame(headPos, offset, lookAhead, roll, look)
 		-- El temblor de las claves va despues del suavizado (si no, se lo
 		-- comeria), igual que el golpe al chocar.
 		local smooth = camera.CFrame:Lerp(goal, Config.cameraSmoothing) * GameCamera.shakeAt(musicTime(), keyShake)
@@ -3600,9 +3550,8 @@ end
 results.retry.MouseButton1Click:Connect(function()
 	if state == "dead" or state == "won" then
 		-- Despues de continuar, reintentar es empezar de cero.
-		if results.resumeFrom then
-			results.resumeFrom = nil
-			previewStart = nil
+		if results.resume then
+			results.resume = nil
 			hud.levelName.Text = level.name
 		end
 		startRun()
@@ -3618,9 +3567,20 @@ results.continue.MouseButton1Click:Connect(function()
 	if state ~= "dead" or not c then
 		return
 	end
-	-- La linea arranca en el checkpoint (como "probar desde aqui").
-	previewStart = c.t
-	results.resumeFrom = c.t
+	--[[
+		CONTINUAR: la corrida sigue desde la foto exacta del checkpoint. Van
+		con ella los toques de la corrida que llegó hasta él (los que cayeron
+		antes de ese paso): repetidos desde el principio pasan por el mismo
+		checkpoint, y así el servidor puede rehacerse él solo el punto de
+		partida (ver Run.judge).
+	]]
+	local prefix = {}
+	for _, tap in ipairs(play.taps) do
+		if tap <= c.t then
+			table.insert(prefix, tap)
+		end
+	end
+	results.resume = { snap = c.snap, taps = prefix }
 	hud.levelName.Text = level.name .. "   ·   desde checkpoint"
 	startRun()
 end)
@@ -3987,56 +3947,15 @@ task.spawn(function()
 		})
 	end
 
-	if Config.editorMode then
-		-- Atajo de desarrollo: entrar directo al editor partiendo de un nivel
-		-- que ya existe, para re-marcarlo. Un jugador llega al editor por el
-		-- boton del menu, que empieza en blanco.
-		openEditor(Chart.getLevel(Config.currentLevel))
-	elseif typeof(workspace:GetAttribute("DL_PreviewLevel")) == "string"
-		and workspace:GetAttribute("DL_PreviewLevel") ~= "" then
-		-- Previsualizacion pedida desde el plugin de Studio: directo al nivel,
-		-- desde el segundo indicado, girando sola si se pidio. Reintentar
-		-- vuelve al mismo segundo, para iterar sobre un pasaje.
-		local id = workspace:GetAttribute("DL_PreviewLevel")
-		previewStart = tonumber(workspace:GetAttribute("DL_PreviewStart")) or 0
-		Config.autoPlay = workspace:GetAttribute("DL_PreviewAuto") == true
-		local ok = pcall(Chart.getLevel, id)
-		if ok then
-			home.registerLevel(id)
-			camera.CameraType = Enum.CameraType.Scriptable
-			loadLevel(id)
-			-- Sin "toca para empezar": arranca sola al terminar de cargar.
-			task.spawn(function()
-				repeat
-					task.wait(0.1)
-				until state ~= "loading"
-				if state == "ready" then
-					startRun()
-				end
-			end)
-		else
-			enterLobby(nil)
-		end
-	else
-		enterLobby(nil)
-	end
+	-- Siempre se empieza en la plaza. (Aqui habia dos atajos de desarrollo
+	-- del modelo viejo: abrir el editor de toques con un nivel, y la vista
+	-- previa que pedia el plugin de Studio desde un segundo de la ruta. Los
+	-- dos dependian de la ruta y se retiraron con ella.)
+	enterLobby(nil)
 
 	-- La pantalla de carga (ReplicatedFirst/Loading) espera esta senal para
 	-- retirarse: detras ya hay un menu armado, no una pantalla negra.
 	player:SetAttribute("DancingLineReady", true)
-
-	-- Los niveles de la comunidad que este jugador ya se guardo. Llegan
-	-- despues del menu a proposito: el menu no tiene por que esperarlos.
-	local gotLevels, mine = pcall(function()
-		return getCommunityLevels:InvokeServer()
-	end)
-	if gotLevels and typeof(mine) == "table" then
-		for _, entry in ipairs(mine) do
-			if typeof(entry) == "table" and typeof(entry.level) == "table" then
-				addCommunityButton(entry)
-			end
-		end
-	end
 end)
 
 UserInputService.InputBegan:Connect(function(input, processed)

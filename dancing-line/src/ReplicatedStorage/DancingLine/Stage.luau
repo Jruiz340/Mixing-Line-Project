@@ -741,6 +741,46 @@ end
 	cada objeto animado con lo que necesita para colocarse en cualquier t.
 	Devuelve nil si el nivel no tiene escenario.
 ]]
+--[[
+	LOS MARCADORES: piezas que en el editor se ven (para poder colocarlas) y
+	en el juego no, porque no son decorado sino instrucciones: la salida, la
+	meta, los triggers de giro y de velocidad, las claves de cámara y cielo,
+	los textos, sonidos y partículas, y los sitios de diamantes, coronas y
+	cajas (esos los dibuja el juego con su propia forma, ver PathBuilder).
+
+	El impulso NO está: se ve en el juego a propósito, para que el jugador
+	sepa dónde va a saltar.
+]]
+Stage.MARKERS = {
+	"Start", "Finish", "TurnHere", "SpeedHere", "SpeedWhen",
+	"CameraKey", "SkyKey", "Target", "Emit", "Sfx", "Text",
+	"Diamond", "Checkpoint", "Crown",
+}
+
+-- Si una pieza (o los atributos de unos datos de pieza) es un marcador.
+function Stage.isMarker(part)
+	for _, name in ipairs(Stage.MARKERS) do
+		local value = part:GetAttribute(name)
+		if value ~= nil and value ~= false then
+			return true
+		end
+	end
+	return false
+end
+
+function Stage.isMarkerData(attrs)
+	if typeof(attrs) ~= "table" then
+		return false
+	end
+	for _, name in ipairs(Stage.MARKERS) do
+		local value = attrs[name]
+		if value ~= nil and value ~= false then
+			return true
+		end
+	end
+	return false
+end
+
 function Stage.build(parent, level, levelId)
 	local source = Stage.find(level, levelId)
 	if not source then
@@ -752,11 +792,8 @@ function Stage.build(parent, level, levelId)
 	for _, part in ipairs(model:GetDescendants()) do
 		if part:IsA("BasePart") then
 			part.Anchored = true
-			-- Las claves y los triggers son marcadores: no se ven ni estorban.
-			if part:GetAttribute("CameraKey") == true or part:GetAttribute("SkyKey") == true or part:GetAttribute("Target") ~= nil
-				or part:GetAttribute("Emit") ~= nil or part:GetAttribute("Sfx") ~= nil
-				or part:GetAttribute("Diamond") == true or part:GetAttribute("Checkpoint") == true
-				or part:GetAttribute("Crown") == true or part:GetAttribute("Text") ~= nil then
+			-- Los marcadores son instrucciones: no se ven ni estorban.
+			if Stage.isMarker(part) then
 				part.Transparency = 1
 				part.CanCollide = false
 			end

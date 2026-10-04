@@ -1,28 +1,17 @@
 --[[
 	PathBuilder
-	Construye la geometria del camino a partir de los tiempos del chart.
-	Como usa exactamente los mismos datos que el jugador tiene que seguir,
-	el camino y el ritmo no se pueden desalinear: son la misma fuente.
+	Lo que el juego dibuja con su propia forma en el sitio que puso el autor:
+	los diamantes, las coronas y las cajas con corazón (en el editor son
+	marcadores sencillos; en el juego se ven así), y las flechas de la guía.
 
-	En un nivel de pasillo el camino ES el terreno: una cinta clara con borde
-	oscuro flotando sobre el suelo. En un nivel de campo (ver World) el
-	terreno es la meseta que arma Scenery, y el camino es solo una franja
-	pintada encima: la ruta sugerida, como el surco claro del original.
+	(El nombre viene de cuando esto construía el camino a partir de una lista
+	de segundos de giro. Ya no hay camino: ver Run y el README, "EL MODELO
+	NUEVO".)
 ]]
 
 local Config = require(script.Parent.Config)
-local Chart = require(script.Parent.Chart)
-local Theme = require(script.Parent.Theme)
-local World = require(script.Parent.World)
 
 local PathBuilder = {}
-
-local DIR_A = Vector3.new(1, 0, 0)
-
-PathBuilder.directionFor = World.directionFor
-
--- Grosor de la franja de ruta en un campo: apenas sobresale del pasto.
-PathBuilder.FIELD_ROUTE_HEIGHT = 0.16
 
 local function flat(parent, name, color, size, cframe, material)
 	local part = Instance.new("Part")
@@ -41,150 +30,19 @@ local function flat(parent, name, color, size, cframe, material)
 end
 
 --[[
-	Devuelve:
-	  model    : Model con todos los tramos
-	  corners  : posiciones donde ocurre cada giro
-	  segments : { dir, length, startPos, startTime, endTime }
-	  times    : instantes de giro
-	  speed    : studs por segundo
+	LA GUÍA: una flecha plana en el suelo en cada punto donde gira la
+	solución del nivel, apuntando hacia donde sale. Dice DÓNDE tocar (cuando
+	la línea llega a la flecha) y hacia dónde va a salir. `points` son puntos
+	del trazo de una simulación ({ pos, y, dir }, ver Run).
 ]]
---[[
-	`guide`: dibujar la cinta aunque el nivel sea de MAPA LIBRE. En mapa
-	libre el camino no se pinta en el mundo (el jugador tiene un mapa
-	abierto, no un pasillo que seguir), pero el editor sí necesita verlo
-	para trabajar, y el jugador puede pedirlo antes de empezar.
-]]
-function PathBuilder.build(parent, level, guide)
-	local times = Chart.build(level)
-	local speed = Chart.speed(level)
-	local theme = Theme.get(level)
-	local field = World.isField(level)
-	--[[
-		En MAPA LIBRE la cinta no es suelo, es una referencia. Y por eso no
-		se dibuja como una cinta: se dibuja como una RAYA FINA por el medio.
-
-		Con la cinta entera, aunque fuera translúcida, el ojo seguía leyendo
-		"el nivel es este pasillo" y la libertad no se sentía. Una raya de
-		dos studs dice lo que tiene que decir —por aquí va a pasar la línea y
-		aquí dobla— sin pintar un pasillo que no existe.
-	]]
-	local freeform = World.isFreeform(level)
-	local draw = (not freeform) or guide == true
-	local GUIDE_WIDTH = 2
-
-	local model = Instance.new("Model")
-	model.Name = "Path"
-
-	local segments = {}
-	local corners = {}
-	local pos = Vector3.new(0, 0, 0)
-	local prevTime = 0
-
-	-- En el campo la ruta es una franja apenas mas clara que el pasto,
-	-- pintada al ras; en el pasillo es una cinta con su propio grosor.
-	local routeColor = field and (theme.route or theme.ground:Lerp(Color3.new(1, 1, 1), 0.22)) or theme.path
-	local routeAlt = field and routeColor or theme.pathAlt
-	local height = field and PathBuilder.FIELD_ROUTE_HEIGHT or Config.pathHeight
-	local top = field and PathBuilder.FIELD_ROUTE_HEIGHT or 0
-
-	local spins = level.spins
-	for i = 1, #times do
-		local dir = World.directionFor(i, spins)
-		local dt = times[i] - prevTime
-		local length = speed * dt
-
-		-- Misma regla que la linea: cada tramo se queda con la esquina en la
-		-- que termina y el siguiente arranca detras de ella. Asi las
-		-- esquinas quedan cerradas sin que dos tramos compartan superficie
-		-- (dos caras iguales a la misma altura parpadean).
-		local half = Config.pathWidth / 2
-		local startOffset = (i == 1) and -half or half
-		local len = math.max(length + half - startOffset, 0.1)
-		-- A lo largo del eje por el que va el tramo. Se mira el EJE y no si
-		-- la direccion es DIR_A: con giros libres tambien puede ir en -X o
-		-- -Z, y comparando con DIR_A esos tramos salian girados.
-		local alongX = math.abs(dir.X) > 0.5
-		local width = freeform and GUIDE_WIDTH or Config.pathWidth
-		local size = alongX
-			and Vector3.new(len, height, width)
-			or Vector3.new(width, height, len)
-
-		local mid = pos + dir * (startOffset + len / 2)
-		local part = draw and flat(model, string.format("Seg%02d", i),
-			(i % 2 == 0) and routeAlt or routeColor, size,
-			CFrame.new(mid.X, top - height / 2, mid.Z)) or nil
-		if part and freeform then
-			-- Guía, no suelo: se ve a través y no proyecta sombra.
-			part.Transparency = 0.35
-			part.Material = Enum.Material.Neon
-			part.CastShadow = false
-		end
-
-		if part and not field and not freeform then
-			-- Borde oscuro un poco mas ancho y mas abajo.
-			-- Es lo que hace que el camino se lea contra el vacio.
-			local edge = part:Clone()
-			edge.Name = string.format("Edge%02d", i)
-			edge.Color = theme.edge
-			edge.Size = part.Size + Vector3.new(1.1, 0, 1.1)
-			edge.CFrame = part.CFrame - Vector3.new(0, 0.45, 0)
-			edge.Parent = model
-		end
-
-		segments[i] = {
-			dir = dir,
-			length = length,
-			startPos = pos,
-			startTime = prevTime,
-			endTime = times[i],
-		}
-
-		pos = pos + dir * length
-		corners[i] = pos
-		prevTime = times[i]
-	end
-
-	-- tramo final para que la linea no muera en el vacio al terminar
-	local lastDir = World.directionFor(#times + 1, spins)
-	local half = Config.pathWidth / 2
-	local tailLen = speed * World.TAIL_SECONDS - half
-	local tailWidth = freeform and GUIDE_WIDTH or Config.pathWidth
-	local tailSize = (math.abs(lastDir.X) > 0.5)
-		and Vector3.new(tailLen, height, tailWidth)
-		or Vector3.new(tailWidth, height, tailLen)
-	local tailMid = pos + lastDir * (half + tailLen / 2)
-	if draw then
-		local finish = flat(model, "Finish", theme.trail, tailSize,
-			CFrame.new(tailMid.X, top - height / 2, tailMid.Z), Enum.Material.Neon)
-		if freeform then
-			finish.Transparency = 0.35
-			finish.CastShadow = false
-		end
-	end
-
-	model.Parent = parent
-
-	return model, corners, segments, times, speed
-end
-
---[[
-	La guia: una flecha plana en cada esquina apuntando hacia donde sigue la
-	ruta. Dice DONDE tocar (cuando la linea llega a la flecha) y hacia donde
-	va a salir. Es una capa aparte para poder encenderla y apagarla; sin
-	ella el nivel se lee solo por el terreno y la musica, como el original
-	sin guias.
-]]
-function PathBuilder.buildGuide(parent, corners, theme, surface)
+function PathBuilder.buildArrows(parent, points, theme)
 	local model = Instance.new("Model")
 	model.Name = "Guide"
-
-	local y = (surface or 0) + 0.1
 	local armLength = 3.2
-	for i, corner in ipairs(corners) do
-		local outDir = World.directionFor(i + 1, spins)
+	for i, point in ipairs(points) do
 		-- lookAt apunta el -Z local hacia el objetivo: la flecha mira a -Z.
-		local at = Vector3.new(corner.X, y, corner.Z)
-		local base = CFrame.lookAt(at, at + outDir)
+		local at = Vector3.new(point.pos.X, (point.y or 0) + 0.1, point.pos.Z)
+		local base = CFrame.lookAt(at, at + point.dir)
 		local tip = Vector3.new(0, 0, -1.4)
 		for _, k in ipairs({ -1, 1 }) do
 			local back = Vector3.new(k * 0.7071, 0, 0.7071)
@@ -194,7 +52,6 @@ function PathBuilder.buildGuide(parent, corners, theme, surface)
 				base * CFrame.new(center) * CFrame.Angles(0, math.rad(k * 45), 0))
 		end
 	end
-
 	model.Parent = parent
 	return model
 end

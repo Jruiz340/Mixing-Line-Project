@@ -281,8 +281,11 @@ end
 -- Tocar
 ----------------------------------------------------------------------
 
-local function mark(s, kind)
-	table.insert(s.path, { kind = kind, pos = s.pos, y = s.y, t = s.t, dir = s.dir })
+-- Un punto del trazo. `source` dice quién giró: "tap" el jugador, "trigger"
+-- un trigger de giro (la guía y la lectura del ritmo solo miran los del
+-- jugador).
+local function mark(s, kind, source)
+	table.insert(s.path, { kind = kind, pos = s.pos, y = s.y, t = s.t, dir = s.dir, source = source })
 end
 
 --[[
@@ -298,7 +301,7 @@ function Run.tap(s)
 	s.side = -s.side
 	s.turns += 1
 	table.insert(s.hits, s.t)
-	mark(s, "turn")
+	mark(s, "turn", "tap")
 	return true
 end
 
@@ -331,7 +334,7 @@ local function enterTriggers(s)
 			s.dir = Run.rotate(s.dir, side)
 			s.side = -side
 			s.turns += 1
-			mark(s, "turn")
+			mark(s, "turn", "trigger")
 		end
 	end)
 	-- Cambiar de velocidad (también en el aire: un acelerador a media caída
@@ -509,17 +512,23 @@ end
 	segundo de ahora y la lista de toques que llevan: así el toque entra
 	exactamente en el mismo paso en los tres.
 ]]
+--[[
+	`s.tapIndex` es el primer toque de la lista que todavía no se usó, y se
+	lleva al día DENTRO del bucle: la foto de un checkpoint se toma en mitad
+	de un paso, y tiene que saber qué toques ya entraron. Por eso, al seguir
+	desde una foto (Run.restore), la lista que se pasa es la de la corrida
+	que llegó al checkpoint con los toques nuevos añadidos detrás.
+]]
 function Run.advance(s, until_, taps)
-	local i = s.tapIndex or 1
+	s.tapIndex = s.tapIndex or 1
 	while not s.over and s.t + Run.STEP <= until_ + 1e-9 do
 		-- Los toques que caen en este paso, antes de darlo.
-		while taps and taps[i] and taps[i] <= s.t + Run.STEP do
+		while taps and taps[s.tapIndex] and taps[s.tapIndex] <= s.t + Run.STEP do
 			Run.tap(s)
-			i += 1
+			s.tapIndex += 1
 		end
 		Run.step(s)
 	end
-	s.tapIndex = i
 	return s
 end
 

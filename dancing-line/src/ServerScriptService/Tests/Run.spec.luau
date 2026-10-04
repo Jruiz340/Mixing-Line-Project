@@ -354,21 +354,26 @@ return function(t)
 		t.eq(#a.checkpoints, 1, "esta sí lo coge")
 		local c = a.checkpoints[1]
 
-		-- Continuar desde la foto con toques nuevos...
+		-- Los toques: los de antes del checkpoint, y los nuevos detrás. Es la
+		-- misma lista para seguir desde la foto (el cliente) y para repetir
+		-- desde el principio (el servidor).
 		local despues = { c.t + 0.8, c.t + 1.9 }
-		local seguida = Run.restore(c.snap)
-		Run.advance(seguida, c.t + 3, despues)
-
-		-- ...y lo que hace el servidor: todo desde el principio.
 		local juntos = {}
 		for _, tap in ipairs(antes) do
 			if tap <= c.t then
 				table.insert(juntos, tap)
 			end
 		end
+		t.eq(c.snap.tapIndex, #juntos + 1, "la foto sabe qué toques ya entraron")
 		for _, tap in ipairs(despues) do
 			table.insert(juntos, tap)
 		end
+
+		-- Continuar desde la foto...
+		local seguida = Run.restore(c.snap)
+		Run.advance(seguida, c.t + 3, juntos)
+
+		-- ...y lo que hace el servidor: todo desde el principio.
 		local repetida = Run.new(world())
 		Run.advance(repetida, c.t + 3, juntos)
 

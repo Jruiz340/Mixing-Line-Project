@@ -27,18 +27,6 @@
             "$className": "RemoteFunction"
           },
 
-          "PublishLevel": {
-            "$className": "RemoteFunction"
-          },
-
-          "AddCommunityLevel": {
-            "$className": "RemoteFunction"
-          },
-
-          "GetCommunityLevels": {
-            "$className": "RemoteFunction"
-          },
-
           "SetSettings": {
             "$className": "RemoteEvent"
           },

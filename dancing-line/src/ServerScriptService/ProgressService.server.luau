@@ -21,7 +21,6 @@ local Achievements = require(Modules:WaitForChild("Achievements"))
 local Daily = require(Modules:WaitForChild("Daily"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
 
-local CommunityLevels = require(script.Parent:WaitForChild("CommunityLevels"))
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
 local Remotes = Modules:WaitForChild("Remotes")
@@ -333,18 +332,14 @@ local function entryOf(data, levelId)
 end
 
 --[[
-	El nivel de un id, venga de donde venga: un archivo de Levels, uno de la
-	comunidad, o un nivel del editor que aun no es oficial (draft = true: se
-	juzga igual, pero solo sirve para verificarlo; no da progreso ni
-	fantasma).
+	El nivel de un id, venga de donde venga: un archivo de Levels, uno oficial
+	del editor (registrado en Chart), o un nivel del editor que aun no es
+	oficial (draft = true: se juzga igual, pero solo sirve para verificarlo;
+	no da progreso ni fantasma).
 ]]
 local function levelFor(levelId)
 	local ok, level = pcall(Chart.getLevel, levelId)
 	if ok and level then
-		return level, false
-	end
-	level = CommunityLevels.get(levelId)
-	if level then
 		return level, false
 	end
 	if EditorStore.isEditorId(levelId) then
