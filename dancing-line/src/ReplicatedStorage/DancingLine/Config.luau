@@ -96,6 +96,17 @@ return {
 		fall = "rbxasset://sounds/action_falling.mp3",
 		-- El clic de los botones es el mismo ping, corto y agudo.
 		click = "rbxasset://sounds/electronicpingshort.wav",
+		-- La interfaz (del Creator Store, gratis): pasar por encima de un boton,
+		-- tocarlo, abrir una ventana; y premios, bienvenida y pesca. Si alguno
+		-- deja de sonar, se cambia aqui por otro id.
+		uiHover = "rbxassetid://139719503904449",
+		uiClick = "rbxassetid://82845990304289",
+		uiOpen = "rbxassetid://72264591133889",
+		reward = "rbxassetid://93529351909119",
+		fanfare = "rbxassetid://1840076509",
+		welcome = "rbxassetid://9045119921",
+		splash = "rbxassetid://9120853699",
+		reel = "rbxassetid://9118711394",
 	},
 
 	--[[

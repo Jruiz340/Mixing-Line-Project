@@ -14,7 +14,32 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 000. Lo de hoy (05/10/2026) — EMPEZAR POR AQUÍ
+## 0000. La gran mejora (05/10/2026, por la tarde) — EMPEZAR POR AQUÍ
+
+**Antes de nada:** en Studio, Rojo → **Connect** (el servidor ya corre
+desde la carpeta `dancing-line`). Si Studio sigue con lo viejo, es que no
+está conectado.
+
+**La interfaz pastel:**
+- [ ] En la plaza: tu tarjeta arriba a la izquierda (cara, nombre, notas
+      en amarillo con un "+", cuántos hay).
+- [ ] A la izquierda, la rejilla de pastillas de colores con icono:
+      Tienda, Premium, Logros, Récords, Comunidad, Perfil, Editor.
+- [ ] Abajo al centro JUGAR (verde menta) con un aro que late, y Bailar al
+      lado (cambia a "Baile 2", "Baile 3", "Parar").
+- [ ] Al pasar el ratón un botón crece y hace un tic; al apretarlo se hunde
+      y rebota; suena el clic. Cada pocos segundos les pasa un brillo.
+- [ ] Al entrar a la plaza los botones aparecen uno tras otro con rebote.
+- [ ] Los iconos (emoji) se ven bien, no como cuadritos.
+- [ ] Menú de niveles: manchas de colores y notas ♪ que suben por el fondo;
+      fichas de colores; JUGAR menta, Línea rosa, flechas redondas.
+- [ ] Barra de pestañas con iconos; la elegida se pinta de su color.
+- [ ] "🏠 Plaza" arriba a la derecha vuelve a la plaza.
+- [ ] Pausa y resultados con botones pastel.
+- [ ] En el emulador de móvil (Test → Device) todo cabe y se puede tocar.
+- [ ] En el editor los botones NO crecen ni suenan al pasar (solo al apretar).
+
+## 000. Lo de hoy (05/10/2026) — antes
 
 **El giro, corregido:**
 - [ ] Un **Giro de toque** NO gira solo al pisarlo.

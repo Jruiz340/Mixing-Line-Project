@@ -2141,6 +2141,59 @@ Todo el vocabulario visual vive en `UI.luau`: fuente redondeada gorda para
 títulos, paneles, botones con hover, cajas de texto. Cambiar la fuente o el
 radio de esquina es tocar un número.
 
+### La interfaz pastel (05/10/2026): botones que se sienten
+
+El dueño pidió una "super mejora de diseño": botones pastel, animados, con
+sonido, y que todo quepa en cualquier dispositivo. Lo que se hizo, todo en
+`UI.luau` para que valga en todas las pantallas:
+
+- **La pastelería (`UI.pastel`)**: ocho tintes fijos (rosa, durazno,
+  mantequilla, menta, cielo, lila, coral, nube). Cada uno trae relleno,
+  brillo de arriba, "labio" (el canto oscuro de abajo) y tinta. No siguen
+  al tema: un botón menta es menta de día y de noche, y cada botón se
+  reconoce por su color.
+- **La pastilla (`UI.tile`)**: el botón grande del juego. Labio abajo, cara
+  con degradado, media luna de brillo arriba, un **brillo que pasa** cada
+  pocos segundos (`UI.shine`) y, en LA acción de la pantalla, un **aro que
+  late** (`UI.pulse`). Al apretar, la cara baja hasta el labio. Icono emoji
+  arriba y texto abajo, o en fila (`layout = "row"`). `UI.retint` le cambia
+  el color (la pestaña elegida) y `UI.setTileText` el texto.
+- **El rebote (`UI.juice`)**: todos los botones (también los de antes,
+  `UI.button`) crecen un poco al pasar el ratón o el mando, se encogen al
+  apretar y vuelven con rebote de goma. En pantallas táctiles no hay "pasar
+  por encima" (se quedaría grande). En el editor solo el apretón: es una
+  herramienta con cien botones.
+- **Sonidos**: tic al pasar por encima (`UI.hover`, con freno para no
+  ametrallar), clic al tocar y "pop" al abrir (`UI.whoosh`). Los ids son
+  audios gratis del Creator Store y están en `Config.sounds` (`uiHover`,
+  `uiClick`, `uiOpen`; y `reward`, `fanfare`, `welcome`, `splash`, `reel`
+  para lo nuevo). Si uno deja de sonar, se cambia el id ahí.
+  `Config.sounds.click` sigue siendo el del metrónomo del editor.
+- **Cualquier pantalla (`UI.fit`)**: cada grupo se diseña a tamaño de PC y
+  un UIScale llamado "Fit" lo encoge entero en móvil o tableta (con un
+  mínimo para que se pueda tocar). `UI.pop` y `UI.enter` saben de él: si un
+  panel tiene "Fit", la animación vuelve a su tamaño de pantalla, no a 1.
+- Los menús tienen el acento **en pastel** (la línea aclarada un 22 %), los
+  paneles un degradado suave de arriba abajo, y esquinas un poco más
+  redondas (16).
+
+**La plaza** (`LineClient`, tabla `lobbyUI`): arriba a la izquierda **tu
+tarjeta** (cara, nombre, notas en una pastilla amarilla con un "+" que
+lleva a la tienda premium, y cuántos hay); a la izquierda, en el centro,
+la **rejilla de pastillas** (Tienda, Premium, Logros, Récords, Comunidad,
+Perfil y Editor), que en el móvil no choca con el joystick ni con el
+salto; abajo al centro **JUGAR**, grande y latiendo, y al lado **Bailar**.
+Al entrar a la plaza aparecen una tras otra con rebote (`lobbyUI.popIn`).
+
+**El menú de niveles**: manchas pastel que derivan y notas musicales (♪ ♫)
+que suben despacio por el fondo; las fichas del nivel, cada una de su color
+con su canto; el título más grande con un filo suave; JUGAR menta latiendo,
+Línea rosa, flechas redondas; la barra de pestañas con iconos, y la elegida
+toma su color (Niveles menta, Comunidad cielo, Récords mantequilla, Perfil
+durazno, Editor coral). El botón de volver es "🏠 Plaza". Pausa y
+resultados: Continuar/Reintentar en menta, Continuar desde checkpoint en
+mantequilla, Menú en nube; las tarjetas se encogen en el móvil.
+
 ## Menu y progreso
 
 El cliente abre en el lobby; cruzar un portal lleva al menú de ese mundo.

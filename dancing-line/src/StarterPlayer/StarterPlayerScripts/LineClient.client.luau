@@ -221,7 +221,7 @@ hud.fill.Parent = hud.bar
 
 -- Pausa: un boton redondo arriba a la derecha (y la tecla P).
 hud.pauseButton = UI.button(gui, {
-	name = "Pause", text = "II", size = 16, font = UI.font.display,
+	name = "Pause", text = "II", size = 16, font = UI.font.display, tint = "cloud",
 	width = UDim2.new(0, 40, 0, 36), radius = 18,
 })
 hud.pauseButton.AnchorPoint = Vector2.new(1, 0)
@@ -251,6 +251,7 @@ pauseUI.card = UI.panel(pauseUI.dim, {
 	padding = 26, paddingX = 30,
 })
 pauseUI.card.AutomaticSize = Enum.AutomaticSize.Y
+UI.fit(pauseUI.card, 900, 620, 0.6, 1)
 UI.list(pauseUI.card, 10)
 UI.text(pauseUI.card, { text = "Pausa", size = 30, font = UI.font.display, order = 1, height = 40 })
 pauseUI.level = UI.text(pauseUI.card, { size = 14, font = UI.font.bold, tone = "inkSoft", order = 2, height = 20 })
@@ -258,15 +259,15 @@ pauseUI.musicLabel = UI.text(pauseUI.card, { text = "Música", size = 13, font =
 -- pauseUI.music se crea al final, cuando ya existe la funcion que aplica el ajuste.
 -- La guia solo dice como entraste: cambiarla a medio nivel seria otro nivel.
 pauseUI.guide = UI.text(pauseUI.card, { text = "", size = 13, tone = "inkDim", order = 5, height = 34, wrap = true })
-pauseUI.resume = UI.button(pauseUI.card, { name = "Resume", text = "Continuar", size = 17, role = "primary", order = 6, height = 48 })
+pauseUI.resume = UI.button(pauseUI.card, { name = "Resume", text = "Continuar", size = 19, tint = "mint", order = 6, height = 48 })
 pauseUI.row = Instance.new("Frame")
 pauseUI.row.BackgroundTransparency = 1
 pauseUI.row.Size = UDim2.new(1, 0, 0, 42)
 pauseUI.row.LayoutOrder = 7
 pauseUI.row.Parent = pauseUI.card
 UI.list(pauseUI.row, 10, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-pauseUI.retry = UI.button(pauseUI.row, { name = "Retry", text = "Reintentar", size = 15, width = UDim2.new(0.5, -5, 1, 0), order = 1 })
-pauseUI.menu = UI.button(pauseUI.row, { name = "Menu", text = "Menú", size = 15, width = UDim2.new(0.5, -5, 1, 0), order = 2 })
+pauseUI.retry = UI.button(pauseUI.row, { name = "Retry", text = "Reintentar", size = 15, width = UDim2.new(0.5, -5, 1, 0), order = 1, tint = "peach" })
+pauseUI.menu = UI.button(pauseUI.row, { name = "Menu", text = "Menú", size = 15, width = UDim2.new(0.5, -5, 1, 0), order = 2, tint = "cloud" })
 
 -- Telon: un fundido del color del tema al pasar del inicio al nivel, para
 -- que el cambio de mundo no sea un corte seco.
@@ -327,6 +328,8 @@ results.card = UI.panel(gui, {
 	padding = 26, paddingX = 30, visible = false,
 })
 results.card.AutomaticSize = Enum.AutomaticSize.Y
+-- En un movil acostado la tarjeta entera se encoge para caber.
+UI.fit(results.card, 900, 640, 0.6, 1)
 UI.list(results.card, 6)
 
 results.title = UI.text(results.card, {
@@ -383,11 +386,11 @@ UI.list(results.actions, 10, true).HorizontalAlignment = Enum.HorizontalAlignmen
 -- Se conectan al final del archivo, cuando startRun y showMenu ya existen.
 results.retry = UI.button(results.actions, {
 	name = "Retry", text = "Reintentar", width = UDim2.new(0.5, -5, 1, 0),
-	role = "primary", order = 1,
+	role = "primary", tint = "mint", size = 19, order = 1,
 })
 -- Solo cuando se esta probando desde el editor: vuelve a el, donde estaba.
 results.toEditor = UI.button(results.actions, {
-	name = "Editor", text = "Editor", width = UDim2.new(1 / 3, -7, 1, 0), order = 2,
+	name = "Editor", text = "Editor", width = UDim2.new(1 / 3, -7, 1, 0), order = 2, tint = "sky",
 })
 results.toEditor.Visible = false
 -- Continuar: al morir, seguir desde el ultimo checkpoint que se paso (una
@@ -395,7 +398,7 @@ results.toEditor.Visible = false
 -- cero coronas: lo recogido antes se perdio al morir. Si se llega al
 -- final, cuenta como completado (con lo recogido desde ahi).
 results.continue = UI.button(results.actions, {
-	name = "Continue", text = "Continuar", width = UDim2.new(1 / 3, -7, 1, 0), role = "primary", order = 0,
+	name = "Continue", text = "Continuar", width = UDim2.new(1 / 3, -7, 1, 0), role = "primary", order = 0, tint = "butter", size = 19,
 })
 results.continue.Visible = false
 -- El ultimo checkpoint pasado en esta corrida (una entrada de
@@ -406,7 +409,7 @@ results.checkpoint = nil
 results.resume = nil
 results.crowns = 0
 results.menu = UI.button(results.actions, {
-	name = "Menu", text = "Menú", width = UDim2.new(0.5, -5, 1, 0), order = 3,
+	name = "Menu", text = "Menú", width = UDim2.new(0.5, -5, 1, 0), order = 3, tint = "cloud",
 })
 -- De donde se vino a probar: { id, data, view }. nil si no se esta probando.
 results.editorReturn = nil
@@ -579,13 +582,15 @@ for i = 1, 6 do
 	disc.Size = UDim2.new(0, size, 0, size)
 	disc.AnchorPoint = Vector2.new(0.5, 0.5)
 	disc.Position = UDim2.new(home.driftRng:NextNumber(0, 1), 0, home.driftRng:NextNumber(0, 1), 0)
-	disc.BackgroundTransparency = 0.82
+	disc.BackgroundTransparency = 0.8
 	disc.Parent = home.backdrop
 	UI.corner(disc, size / 2)
-	-- Solo del color del panel, nunca del acento: un acento al 15% sobre el
-	-- fondo se vuelve un tono sucio que no esta en el tema.
+	-- Manchas PASTEL (rosa, menta, cielo, lila...), muy transparentes: el
+	-- fondo se ve de caramelo sin ensuciar el tema. De noche, mas tenues.
+	local tint = ({ "pink", "mint", "sky", "lilac", "butter", "peach" })[i]
 	UI.bind(disc, function(p)
-		disc.BackgroundColor3 = p.panelHover
+		disc.BackgroundColor3 = UI.pastel[tint].fill
+		disc.BackgroundTransparency = UI.dark and 0.9 or 0.72
 	end)
 
 	task.spawn(function()
@@ -594,6 +599,40 @@ for i = 1, 6 do
 			local tween = TweenService:Create(disc, TweenInfo.new(home.driftRng:NextNumber(14, 24), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Position = goal })
 			tween:Play()
 			tween.Completed:Wait()
+		end
+	end)
+end
+
+-- Notas musicales que suben despacio por el fondo, balanceandose, y se
+-- desvanecen arriba. Pocas y lentas: dan vida sin distraer.
+home.notes = { "♪", "♫", "♩", "♬" }
+for i = 1, 10 do
+	local note = Instance.new("TextLabel")
+	note.Name = "Note" .. i
+	note.BackgroundTransparency = 1
+	note.Font = UI.font.display
+	note.Text = home.notes[(i - 1) % #home.notes + 1]
+	note.TextSize = home.driftRng:NextInteger(22, 46)
+	note.Size = UDim2.new(0, 50, 0, 50)
+	note.AnchorPoint = Vector2.new(0.5, 0.5)
+	note.Parent = home.backdrop
+	local tint = ({ "pink", "mint", "sky", "lilac", "butter" })[(i - 1) % 5 + 1]
+	note.TextColor3 = UI.pastel[tint].lip
+	task.spawn(function()
+		task.wait(i * 1.3)
+		while note.Parent do
+			local x = home.driftRng:NextNumber(0.03, 0.97)
+			local seconds = home.driftRng:NextNumber(11, 18)
+			note.Position = UDim2.new(x, 0, 1.08, 0)
+			note.Rotation = home.driftRng:NextNumber(-20, 20)
+			note.TextTransparency = 0.35
+			local info = TweenInfo.new(seconds, Enum.EasingStyle.Linear)
+			TweenService:Create(note, info, {
+				Position = UDim2.new(x + home.driftRng:NextNumber(-0.08, 0.08), 0, -0.08, 0),
+				Rotation = home.driftRng:NextNumber(-25, 25),
+				TextTransparency = 0.85,
+			}):Play()
+			task.wait(seconds + home.driftRng:NextNumber(0, 3))
 		end
 	end)
 end
@@ -742,15 +781,23 @@ home.chipRow.Position = UDim2.new(0, 0, 0, 304)
 home.chipRow.Parent = home.levelsCanvas
 UI.list(home.chipRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
 
-function home.chip(order, tone)
-	local f = UI.panel(home.chipRow, {
-		size = UDim2.new(0, 0, 1, 0), order = order, radius = 13, tone = tone or "panelSoft",
-		anchor = Vector2.new(0, 0), position = UDim2.new(), transparency = 0,
-	})
+-- Cada ficha es una pastilla de su color pastel (con su canto), para que
+-- la fila se lea de un vistazo y alegre: numero lila, lugar cielo, etc.
+function home.chip(order, tint)
+	local t = UI.pastel[tint]
+	local f = Instance.new("Frame")
+	f.Name = "Chip"
+	f.BackgroundColor3 = t.fill
+	f.BorderSizePixel = 0
+	f.Size = UDim2.new(0, 0, 1, 0)
 	f.AutomaticSize = Enum.AutomaticSize.X
+	f.LayoutOrder = order
+	f.Parent = home.chipRow
+	UI.corner(f, 13)
+	UI.stroke(f, t.lip, 2, 0)
 	UI.pad(f, 0, 12)
 	local label = UI.text(f, {
-		size = 12, font = UI.font.bold, tone = tone == "accent" and "accentInk" or "ink",
+		size = 13, font = UI.font.display, color = t.ink,
 		width = UDim2.new(0, 0, 1, 0),
 	})
 	label.AutomaticSize = Enum.AutomaticSize.X
@@ -758,17 +805,25 @@ function home.chip(order, tone)
 end
 
 home.chips = {}
-home.chips.numberChip, home.chips.numberLabel = home.chip(1)
-home.chips.placeChip, home.chips.placeLabel = home.chip(2)
-home.chips.lengthChip, home.chips.lengthLabel = home.chip(3)
-home.chips.difficultyChip, home.chips.difficultyLabel = home.chip(4)
-home.chips.bestChip, home.chips.bestLabel = home.chip(5)
-home.chips.doneChip, home.chips.doneLabel = home.chip(6, "accent")
+home.chips.numberChip, home.chips.numberLabel = home.chip(1, "lilac")
+home.chips.placeChip, home.chips.placeLabel = home.chip(2, "sky")
+home.chips.lengthChip, home.chips.lengthLabel = home.chip(3, "peach")
+home.chips.difficultyChip, home.chips.difficultyLabel = home.chip(4, "coral")
+home.chips.bestChip, home.chips.bestLabel = home.chip(5, "butter")
+home.chips.doneChip, home.chips.doneLabel = home.chip(6, "mint")
 
 home.levelTitle = UI.text(home.levelsCanvas, {
-	size = 36, font = UI.font.display, height = 44, tone = "accent",
+	size = 40, font = UI.font.display, height = 44, tone = "accent",
 	width = UDim2.new(1, 0, 0, 44), position = UDim2.new(0, 0, 0, 334),
 })
+-- Un filo oscuro suave: el pastel se lee sobre cualquier fondo.
+do
+	local edge = Instance.new("UIStroke")
+	edge.Color = Color3.fromRGB(40, 30, 70)
+	edge.Thickness = 2
+	edge.Transparency = 0.55
+	edge.Parent = home.levelTitle
+end
 
 -- Quien dejo la mejor corrida: su cara y su nombre, no solo un numero.
 home.bestRow = Instance.new("Frame")
@@ -822,23 +877,23 @@ function home.faceFor(userId, image)
 	end)
 end
 
-home.playButton = UI.button(home.levelsCanvas, {
-	name = "Play", text = "JUGAR", size = 22, font = UI.font.display,
-	role = "primary", width = UDim2.new(0, 220, 0, 58), radius = 29,
+home.playButton = UI.tile(home.levelsCanvas, {
+	name = "Play", icon = "▶", text = "JUGAR", tint = "mint", layout = "row",
+	width = UDim2.new(0, 230, 0, 64), radius = 24, textSize = 28, iconSize = 26, pulse = true, hoverScale = 1.05,
 })
 home.playButton.AnchorPoint = Vector2.new(0.5, 0)
-home.playButton.Position = UDim2.new(0.5, 0, 0, 412)
+home.playButton.Position = UDim2.new(0.5, 0, 0, 410)
 -- Al lado, elegir la linea con la que jugar (se conecta al final).
-home.lineButton = UI.button(home.levelsCanvas, {
-	name = "Line", text = "Línea", size = 18, font = UI.font.display,
-	width = UDim2.new(0, 120, 0, 58), radius = 29,
+home.lineButton = UI.tile(home.levelsCanvas, {
+	name = "Line", icon = "🎨", text = "Línea", tint = "pink", layout = "row",
+	width = UDim2.new(0, 140, 0, 64), radius = 24, textSize = 20, iconSize = 22,
 })
-home.lineButton.Position = UDim2.new(0.5, 124, 0, 412)
+home.lineButton.Position = UDim2.new(0.5, 132, 0, 410)
 
 function home.arrow(text, x, name)
-	local b = UI.button(home.levelsCanvas, {
-		name = name, text = text, size = 26, font = UI.font.display,
-		width = UDim2.new(0, 52, 0, 52), radius = 26,
+	local b = UI.tile(home.levelsCanvas, {
+		name = name, icon = text, iconSize = 34, tint = "cloud", shine = false,
+		width = UDim2.new(0, 60, 0, 62), radius = 30, hoverScale = 1.12,
 	})
 	b.AnchorPoint = Vector2.new(0.5, 0.5)
 	b.Position = UDim2.new(0.5, x, 0, 150)
@@ -1329,11 +1384,14 @@ end
 -- Barra de pestanas
 
 home.navBar = UI.panel(home.homeFrame, {
-	name = "Nav", size = UDim2.new(0, isEditor and 650 or 520, 0, 64),
-	position = UDim2.new(0.5, 0, 1, -22), anchor = Vector2.new(0.5, 1),
-	padding = 6, paddingX = 8, radius = 20,
+	name = "Nav", size = UDim2.new(0, isEditor and 700 or 566, 0, 70),
+	position = UDim2.new(0.5, 0, 1, -18), anchor = Vector2.new(0.5, 1),
+	padding = 7, paddingX = 9, radius = 26,
 })
-UI.list(home.navBar, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+UI.list(home.navBar, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+-- En un movil la barra entera se encoge para caber (ver UI.fit).
+UI.fit(home.navBar, isEditor and 760 or 620, 600, 0.55, 1)
+home.TAB_TINT = { niveles = "mint", comunidad = "sky", records = "butter", perfil = "peach", editor = "coral" }
 
 home.navButtons = {}
 
@@ -1346,7 +1404,7 @@ function home.showTab(name)
 		panel.Visible = show
 	end
 	for tabName, button in pairs(home.navButtons) do
-		UI.setActive(button, tabName == name)
+		UI.retint(button, tabName == name and home.TAB_TINT[tabName] or "cloud")
 	end
 	if name == "records" then
 		home.refreshRecords()
@@ -1358,18 +1416,19 @@ function home.showTab(name)
 end
 
 for i, tab in ipairs({
-	{ id = "niveles", text = "Niveles" },
-	{ id = "comunidad", text = "Comunidad" },
-	{ id = "records", text = "Récords" },
-	{ id = "perfil", text = "Perfil" },
-	{ id = "editor", text = "Editor", editorOnly = true },
+	{ id = "niveles", text = "Niveles", icon = "🎵" },
+	{ id = "comunidad", text = "Comunidad", icon = "🌍" },
+	{ id = "records", text = "Récords", icon = "📊" },
+	{ id = "perfil", text = "Perfil", icon = "😊" },
+	{ id = "editor", text = "Editor", icon = "🛠️", editorOnly = true },
 }) do
 	if tab.editorOnly and not isEditor then
 		continue
 	end
-	home.navButtons[tab.id] = UI.button(home.navBar, {
-		name = tab.id, text = tab.text, size = 15, order = i,
-		width = UDim2.new(0, 120, 1, 0), role = "tab", radius = 14,
+	home.navButtons[tab.id] = UI.tile(home.navBar, {
+		name = tab.id, text = tab.text, icon = tab.icon, layout = "row", order = i,
+		width = UDim2.new(0, 130, 1, 0), radius = 18, textSize = #tab.text > 7 and 15 or 17, iconSize = 18,
+		tint = "cloud", shine = false,
 		onClick = function()
 			home.showTab(tab.id)
 		end,
@@ -2595,24 +2654,136 @@ lobbyUI.frame.Visible = false
 lobbyUI.frame.Parent = gui
 
 lobbyUI.hint = UI.text(lobbyUI.frame, {
-	text = "Pisa el círculo de un pedestal para jugar, o toca Jugar", size = 16, font = UI.font.bold,
-	tone = "inkSoft", anchor = Vector2.new(0.5, 0), position = UDim2.new(0.5, 0, 0, 26),
+	text = "Explora el parque, o toca JUGAR", size = 16, font = UI.font.display,
+	color = Color3.new(1, 1, 1), anchor = Vector2.new(0.5, 0), position = UDim2.new(0.5, 0, 0, 18),
 	width = UDim2.new(0, 520, 0, 24),
 })
-lobbyUI.hint.TextStrokeTransparency = 0.7
+lobbyUI.hint.TextStrokeTransparency = 0.55
 
-lobbyUI.players = UI.text(lobbyUI.frame, {
-	size = 13, font = UI.font.bold, tone = "inkSoft", align = "Left",
-	position = UDim2.new(0, 28, 0, 22), width = UDim2.new(0, 300, 0, 20),
+--[[
+	LA INTERFAZ DE LA PLAZA (rediseno 05/10/2026), pensada para cualquier
+	pantalla: cada grupo se disena a tamano de PC y UI.fit lo encoge entero
+	en un movil o una tableta.
+	- Arriba a la izquierda, TU TARJETA: tu cara, tu nombre, tus notas (con
+	  un "+" que lleva a la tienda premium) y cuantos hay en la plaza.
+	- A la izquierda, en el centro, la REJILLA de pastillas pastel con
+	  icono: Tienda, Premium, Logros, Récords, Comunidad, Perfil (y Editor).
+	  En el movil no choca con el joystick (abajo) ni con el salto.
+	- Abajo al centro, JUGAR, grande y latiendo, y al lado Bailar.
+]]
+lobbyUI.card = Instance.new("Frame")
+lobbyUI.card.Name = "PlayerCard"
+lobbyUI.card.BackgroundColor3 = Color3.new(1, 1, 1)
+lobbyUI.card.BackgroundTransparency = 0.15
+lobbyUI.card.BorderSizePixel = 0
+lobbyUI.card.Size = UDim2.new(0, 268, 0, 74)
+lobbyUI.card.Position = UDim2.new(0, 16, 0, 62)
+lobbyUI.card.Parent = lobbyUI.frame
+UI.corner(lobbyUI.card, 37)
+UI.stroke(lobbyUI.card, Color3.new(1, 1, 1), 3, 0.2)
+-- UIScale encoge hacia el punto de anclaje: la tarjeta queda pegada a su
+-- esquina en cualquier pantalla.
+UI.fit(lobbyUI.card, 1280, 720, 0.6, 1)
+do
+	local g = Instance.new("UIGradient")
+	g.Rotation = 90
+	g.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(236, 232, 255))
+	g.Parent = lobbyUI.card
+end
+lobbyUI.face = home.avatar:Clone()
+lobbyUI.face.Size = UDim2.new(0, 58, 0, 58)
+lobbyUI.face.Position = UDim2.new(0, 8, 0.5, 0)
+lobbyUI.face.AnchorPoint = Vector2.new(0, 0.5)
+lobbyUI.face:FindFirstChildOfClass("UICorner").CornerRadius = UDim.new(0, 29)
+lobbyUI.face.BackgroundColor3 = UI.pastel.lilac.fill
+lobbyUI.face.BackgroundTransparency = 0
+lobbyUI.face.Parent = lobbyUI.card
+home.avatar:GetPropertyChangedSignal("Image"):Connect(function()
+	lobbyUI.face.Image = home.avatar.Image
+end)
+UI.text(lobbyUI.card, {
+	text = player.DisplayName, size = 19, font = UI.font.display, align = "Left",
+	color = UI.pastel.cloud.ink, position = UDim2.new(0, 76, 0, 8), width = UDim2.new(1, -86, 0, 24),
+}).TextTruncate = Enum.TextTruncate.AtEnd
+-- Tus notas, en una pastilla amarilla; el "+" abre la tienda premium.
+lobbyUI.notasPill = Instance.new("Frame")
+lobbyUI.notasPill.Name = "Notas"
+lobbyUI.notasPill.BackgroundColor3 = UI.pastel.butter.fill
+lobbyUI.notasPill.BorderSizePixel = 0
+lobbyUI.notasPill.Size = UDim2.new(0, 112, 0, 28)
+lobbyUI.notasPill.Position = UDim2.new(0, 74, 0, 36)
+lobbyUI.notasPill.Parent = lobbyUI.card
+UI.corner(lobbyUI.notasPill, 14)
+UI.stroke(lobbyUI.notasPill, UI.pastel.butter.lip, 2, 0)
+lobbyUI.notas = UI.text(lobbyUI.notasPill, {
+	text = "♪ 0", size = 16, font = UI.font.display, align = "Left", color = UI.pastel.butter.ink,
+	position = UDim2.new(0, 10, 0, 0), width = UDim2.new(1, -40, 1, 0),
 })
-lobbyUI.players.TextStrokeTransparency = 0.7
+lobbyUI.notasPlus = UI.tile(lobbyUI.notasPill, {
+	name = "More", icon = "+", iconSize = 18, tint = "mint", radius = 11, shine = false,
+	width = UDim2.new(0, 24, 0, 26), hoverScale = 1.15,
+	onClick = function()
+		if lobbyUI.openPremium then
+			lobbyUI.openPremium()
+		end
+	end,
+})
+lobbyUI.notasPlus.AnchorPoint = Vector2.new(1, 0.5)
+lobbyUI.notasPlus.Position = UDim2.new(1, -1, 0.5, 0)
+lobbyUI.players = UI.text(lobbyUI.card, {
+	size = 12, font = UI.font.bold, align = "Left", color = UI.pastel.cloud.ink:Lerp(Color3.new(1, 1, 1), 0.35),
+	position = UDim2.new(0, 192, 0, 38), width = UDim2.new(1, -198, 0, 24),
+})
+lobbyUI.players.TextWrapped = true
 
-lobbyUI.nav = UI.panel(lobbyUI.frame, {
-	name = "Nav", size = UDim2.new(0, isEditor and 892 or 772, 0, 56),
-	position = UDim2.new(1, -24, 1, -22), anchor = Vector2.new(1, 1),
-	padding = 6, paddingX = 8, radius = 18,
-})
-UI.list(lobbyUI.nav, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Right
+-- La rejilla de pastillas, a la izquierda.
+lobbyUI.nav = Instance.new("Frame")
+lobbyUI.nav.Name = "Nav"
+lobbyUI.nav.BackgroundTransparency = 1
+lobbyUI.nav.AnchorPoint = Vector2.new(0, 0.5)
+lobbyUI.nav.Position = UDim2.new(0, 16, 0.5, 10)
+lobbyUI.nav.Size = UDim2.new(0, 176, 0, 380)
+lobbyUI.nav.Parent = lobbyUI.frame
+do
+	local grid = Instance.new("UIGridLayout")
+	grid.CellSize = UDim2.new(0, 80, 0, 84)
+	grid.CellPadding = UDim2.new(0, 12, 0, 10)
+	grid.SortOrder = Enum.SortOrder.LayoutOrder
+	grid.VerticalAlignment = Enum.VerticalAlignment.Center
+	grid.Parent = lobbyUI.nav
+end
+UI.fit(lobbyUI.nav, 1280, 760, 0.6, 1)
+
+-- JUGAR y Bailar, abajo al centro.
+lobbyUI.bottom = Instance.new("Frame")
+lobbyUI.bottom.Name = "Bottom"
+lobbyUI.bottom.BackgroundTransparency = 1
+lobbyUI.bottom.AnchorPoint = Vector2.new(0.5, 1)
+lobbyUI.bottom.Position = UDim2.new(0.5, 0, 1, -18)
+lobbyUI.bottom.Size = UDim2.new(0, 360, 0, 84)
+lobbyUI.bottom.Parent = lobbyUI.frame
+UI.list(lobbyUI.bottom, 14, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
+UI.fit(lobbyUI.bottom, 1280, 720, 0.6, 1)
+
+-- Al entrar a la plaza las pastillas aparecen una tras otra con rebote.
+function lobbyUI.popIn()
+	local i = 0
+	for _, group in ipairs({ lobbyUI.nav, lobbyUI.bottom }) do
+		for _, tile in ipairs(group:GetChildren()) do
+			if tile:IsA("GuiButton") then
+				i += 1
+				local scale = tile:FindFirstChildOfClass("UIScale")
+				if scale then
+					scale.Scale = 0
+					task.delay(0.05 * i, function()
+						TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+					end)
+				end
+			end
+		end
+	end
+	UI.slideIn(lobbyUI.card, UDim2.new(0, -320, 0, 0), 0.45)
+end
 
 lobbyUI.toast = UI.panel(lobbyUI.frame, {
 	name = "Toast", size = UDim2.new(0, 360, 0, 0), position = UDim2.new(0.5, 0, 0, 70),
@@ -2623,8 +2794,9 @@ lobbyUI.toastLabel = UI.text(lobbyUI.toast, { size = 14, font = UI.font.bold, he
 lobbyUI.toastUntil = 0
 
 -- El boton de volver a la plaza, en la barra superior del inicio.
-lobbyUI.back = UI.button(home.topBar, {
-	name = "ToLobby", text = "‹  Lobby", size = 15, width = UDim2.new(0, 120, 0, 40), radius = 20,
+lobbyUI.back = UI.tile(home.topBar, {
+	name = "ToLobby", icon = "🏠", text = "Plaza", tint = "lilac", layout = "row",
+	width = UDim2.new(0, 132, 0, 48), radius = 20, textSize = 18, iconSize = 18, shine = false,
 })
 lobbyUI.back.AnchorPoint = Vector2.new(1, 0)
 lobbyUI.back.Position = UDim2.new(1, 0, 0, 8)
@@ -2648,6 +2820,7 @@ lobbyUI.music = UI.panel(lobbyUI.frame, {
 	anchor = Vector2.new(1, 0.5), padding = 20, paddingX = 22, visible = false,
 })
 lobbyUI.music.AutomaticSize = Enum.AutomaticSize.Y
+UI.fit(lobbyUI.music, 1100, 640, 0.6, 1)
 UI.list(lobbyUI.music, 8)
 UI.text(lobbyUI.music, { text = "MÚSICA", size = 24, font = UI.font.display, tone = "accent", order = 0, height = 30 })
 UI.text(lobbyUI.music, { text = "Escucha un trozo de cada canción", size = 13, tone = "inkDim", order = 1, height = 18 })
@@ -2895,8 +3068,8 @@ end
 function lobbyUI.refreshLobbyPlayers()
 	local count = #Players:GetPlayers()
 	local notas = player:GetAttribute("Notas") or home.wallet.notas or 0
-	lobbyUI.players.Text = (count == 1 and "solo tú en la plaza" or (count .. " en la plaza"))
-		.. "   ·   ♪ " .. tostring(notas) .. " notas"
+	lobbyUI.players.Text = count == 1 and "solo tú aquí" or (count .. " en la plaza")
+	lobbyUI.notas.Text = "♪ " .. tostring(notas)
 end
 player:GetAttributeChangedSignal("Notas"):Connect(function()
 	lobbyUI.refreshLobbyPlayers()
@@ -2940,6 +3113,7 @@ local function enterLobby(worldId)
 	UI.setTheme(Lobby.themeFor(settings.dark))
 	lobbyUI.frame.Visible = true
 	lobbyUI.refreshLobbyPlayers()
+	lobbyUI.popIn()
 
 	-- La camara vuelve a ser la normal de Roblox, siguiendo al avatar.
 	camera.CameraType = Enum.CameraType.Custom
@@ -3025,9 +3199,24 @@ function lobbyUI.openShop()
 	end
 	home.shop.open("shop")
 end
-UI.button(lobbyUI.nav, {
-	name = "Achievements", text = "Logros", size = 14, order = 0,
-	width = UDim2.new(0, 118, 1, 0), radius = 12,
+UI.tile(lobbyUI.nav, {
+	name = "Shop", icon = "🛍️", text = "Tienda", tint = "pink", order = 1,
+	onClick = function()
+		if state == "lobby" and not home.shop.isOpen() then
+			lobbyUI.openShop()
+		end
+	end,
+})
+lobbyUI.premiumTile = UI.tile(lobbyUI.nav, {
+	name = "Premium", icon = "💎", text = "Premium", tint = "butter", order = 2,
+	onClick = function()
+		if state == "lobby" and lobbyUI.openPremium then
+			lobbyUI.openPremium()
+		end
+	end,
+})
+UI.tile(lobbyUI.nav, {
+	name = "Achievements", icon = "🏆", text = "Logros", tint = "lilac", order = 3,
 	onClick = function()
 		if state == "lobby" and not home.shop.isOpen() then
 			home.shop.onClose = nil
@@ -3035,38 +3224,18 @@ UI.button(lobbyUI.nav, {
 		end
 	end,
 })
-UI.button(lobbyUI.nav, {
-	name = "Shop", text = "Tienda", size = 14, order = 0,
-	width = UDim2.new(0, 118, 1, 0), radius = 12,
-	onClick = function()
-		if state == "lobby" and not home.shop.isOpen() then
-			lobbyUI.openShop()
-		end
-	end,
-})
-
--- Jugar, siempre a mano: no hace falta caminar hasta una sala.
-UI.button(lobbyUI.nav, {
-	name = "Play", text = "Jugar", size = 16, order = -1, role = "primary",
-	width = UDim2.new(0, 118, 1, 0), radius = 12,
-	onClick = function()
-		if state == "lobby" then
-			openHome("niveles")
-		end
-	end,
-})
 for i, tab in ipairs({
-	{ id = "comunidad", text = "Comunidad" },
-	{ id = "records", text = "Récords" },
-	{ id = "perfil", text = "Perfil" },
-	{ id = "editor", text = "Editor", editorOnly = true },
+	{ id = "records", icon = "📊", text = "Récords", tint = "sky" },
+	{ id = "comunidad", icon = "🌍", text = "Comunidad", tint = "mint" },
+	{ id = "perfil", icon = "😊", text = "Perfil", tint = "peach" },
+	{ id = "editor", icon = "🛠️", text = "Editor", tint = "coral", editorOnly = true },
 }) do
 	if tab.editorOnly and not isEditor then
 		continue
 	end
-	UI.button(lobbyUI.nav, {
-		name = tab.id, text = tab.text, size = 14, order = i,
-		width = UDim2.new(0, 118, 1, 0), radius = 12,
+	UI.tile(lobbyUI.nav, {
+		name = tab.id, icon = tab.icon, text = tab.text, tint = tab.tint, order = 3 + i,
+		textSize = #tab.text > 7 and 12 or 14,
 		onClick = function()
 			if state == "lobby" then
 				openHome(tab.id)
@@ -3074,6 +3243,17 @@ for i, tab in ipairs({
 		end,
 	})
 end
+
+-- JUGAR, siempre a mano: no hace falta caminar hasta una sala.
+lobbyUI.play = UI.tile(lobbyUI.bottom, {
+	name = "Play", icon = "▶", text = "JUGAR", tint = "mint", layout = "row", order = 1,
+	width = UDim2.new(0, 230, 0, 78), radius = 26, textSize = 32, iconSize = 30, pulse = true, hoverScale = 1.05,
+	onClick = function()
+		if state == "lobby" then
+			openHome("niveles")
+		end
+	end,
+})
 
 -- Bailar en la plaza: cada toque pasa al siguiente baile (los tres de
 -- Roblox) y el ultimo lo para. Caminar tambien lo para. La animacion se
@@ -3090,7 +3270,7 @@ function lobbyUI.dance.stop()
 		d.moveConn = nil
 	end
 	d.index = 0
-	d.button.Text = "💃 Bailar"
+	UI.setTileText(d.button, "Bailar", "💃")
 end
 function lobbyUI.dance.next()
 	local d = lobbyUI.dance
@@ -3114,24 +3294,22 @@ function lobbyUI.dance.next()
 	track.Priority = Enum.AnimationPriority.Action
 	track:Play(0.3)
 	d.track, d.index = track, nextIndex
-	d.button.Text = nextIndex < #d.ids and string.format("💃 Baile %d", nextIndex) or "✋ Parar"
+	UI.setTileText(d.button, nextIndex < #d.ids and string.format("Baile %d", nextIndex + 1) or "Parar", nextIndex < #d.ids and "🕺" or "✋")
 	d.moveConn = humanoid:GetPropertyChangedSignal("MoveDirection"):Connect(function()
 		if humanoid.MoveDirection.Magnitude > 0.1 then
 			d.stop()
 		end
 	end)
 end
-lobbyUI.dance.button = UI.button(lobbyUI.frame, {
-	name = "Dance", text = "💃 Bailar", size = 15, width = UDim2.new(0, 130, 0, 48), radius = 18,
+lobbyUI.dance.button = UI.tile(lobbyUI.bottom, {
+	name = "Dance", icon = "💃", text = "Bailar", tint = "coral", order = 2,
+	width = UDim2.new(0, 80, 0, 78), radius = 22,
 	onClick = function()
 		if state == "lobby" then
 			lobbyUI.dance.next()
 		end
 	end,
 })
--- Encima de la barra, a la derecha (abajo a la izquierda va el joystick del movil).
-lobbyUI.dance.button.AnchorPoint = Vector2.new(1, 1)
-lobbyUI.dance.button.Position = UDim2.new(1, -24, 1, -88)
 
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then
@@ -3483,8 +3661,12 @@ end
 sfx.collect = systemSound(Config.sounds.collect, 0.45)
 sfx.crash = systemSound(Config.sounds.crash, 0.7)
 sfx.fall = systemSound(Config.sounds.fall, 0.6)
-UI.sounds.click = systemSound(Config.sounds.click, 0.18)
-UI.sounds.click.PlaybackSpeed = 1.7
+-- Los de la interfaz: el clic, el tic al pasar por encima y el pop al abrir.
+UI.sounds.click = systemSound(Config.sounds.uiClick or Config.sounds.click, 0.35)
+UI.sounds.hover = systemSound(Config.sounds.uiHover, 0.18)
+UI.sounds.open = systemSound(Config.sounds.uiOpen, 0.3)
+sfx.reward = systemSound(Config.sounds.reward, 0.5)
+sfx.fanfare = systemSound(Config.sounds.fanfare, 0.5)
 
 --[[
 	La musica de la plaza: bajita, entra y sale en fundido. Es una lista

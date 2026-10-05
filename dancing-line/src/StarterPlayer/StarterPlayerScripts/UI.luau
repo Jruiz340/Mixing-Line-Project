@@ -42,7 +42,7 @@ UI.color = {
 	danger = Color3.fromRGB(255, 96, 110),
 }
 
-UI.radius = 14
+UI.radius = 16
 
 local function luminance(color)
 	return 0.2126 * color.R + 0.7152 * color.G + 0.0722 * color.B
@@ -78,7 +78,8 @@ function UI.paletteFor(theme)
 	local light = luminance(bg) > 0.55
 	local white = Color3.new(1, 1, 1)
 	local ink, inkSoft = UI.inkFor(bg)
-	local accentInk = UI.inkFor(theme.trail)
+	local pastelAccent = theme.trail:Lerp(white, 0.22)
+	local accentInk = UI.inkFor(pastelAccent)
 
 	return {
 		bg = bg,
@@ -88,9 +89,11 @@ function UI.paletteFor(theme)
 		panel = bg:Lerp(white, light and 0.5 or 0.1),
 		panelSoft = bg:Lerp(white, light and 0.32 or 0.17),
 		panelHover = bg:Lerp(white, light and 0.72 or 0.27),
-		accent = theme.trail,
+		-- El acento es la linea, pero en PASTEL: aclarado hacia blanco para
+		-- que los menus se vean suaves y alegres, no chillones.
+		accent = pastelAccent,
 		accentInk = accentInk,
-		accentHover = theme.trail:Lerp(white, 0.16),
+		accentHover = pastelAccent:Lerp(white, 0.2),
 		-- Sobre claro, verde y rojo profundos; sobre oscuro, luminosos.
 		success = light and Color3.fromRGB(30, 140, 78) or Color3.fromRGB(120, 235, 160),
 		danger = light and Color3.fromRGB(196, 40, 52) or Color3.fromRGB(255, 96, 110),
@@ -287,6 +290,13 @@ function UI.panel(parent, props)
 	f.Parent = parent
 	UI.corner(f, props.radius)
 	UI.stroke(f)
+	if props.flat ~= true then
+		local shade = Instance.new("UIGradient")
+		shade.Name = "Shade"
+		shade.Rotation = 90
+		shade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(230, 230, 238))
+		shade.Parent = f
+	end
 	if props.padding then
 		UI.pad(f, props.padding, props.paddingX)
 	end
@@ -327,6 +337,11 @@ function UI.button(parent, props)
 	local base, hover
 	local quick = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
 
+	if props.tint and UI.pastel[props.tint] then
+		local t = UI.pastel[props.tint]
+		props.fill, props.hover, props.color = t.fill, t.top, t.ink
+		b.Font = props.font or UI.font.display
+	end
 	if props.fill or props.color then
 		base = props.fill or UI.color.panelSoft
 		hover = props.hover or UI.color.panelHover
@@ -375,12 +390,8 @@ function UI.button(parent, props)
 	b.MouseLeave:Connect(function()
 		TweenService:Create(b, quick, { BackgroundColor3 = base }):Play()
 	end)
-	b.MouseButton1Down:Connect(function()
-		b.Size = b.Size - UDim2.new(0, 0, 0, 2)
-	end)
-	b.MouseButton1Up:Connect(function()
-		b.Size = b.Size + UDim2.new(0, 0, 0, 2)
-	end)
+	-- Se hunde al apretar y rebota al soltar (UI.juice), con sonido.
+	UI.juice(b, { hover = props.hoverScale or 1.04, press = 0.94 })
 	b.MouseButton1Click:Connect(UI.click)
 
 	if props.onClick then
@@ -428,6 +439,383 @@ function UI.click()
 	if s then
 		s:Play()
 	end
+end
+
+-- Un tic suave al pasar el raton (o el mando) por encima. Con freno: pasar
+-- rapido por una fila de botones no es una ametralladora.
+UI.lastHover = 0
+function UI.hover()
+	local s = UI.sounds.hover
+	if s and os.clock() - UI.lastHover > 0.07 then
+		UI.lastHover = os.clock()
+		s:Play()
+	end
+end
+
+-- Un "pop" al abrir un panel o una ventana.
+function UI.whoosh()
+	local s = UI.sounds.open
+	if s then
+		s:Play()
+	end
+end
+
+--[[
+	LA PASTELERIA: los colores de los botones grandes del juego. Cada tinte
+	trae su relleno, un tono mas claro arriba (el brillo), el "labio" (el
+	canto oscuro de abajo que hace que el boton parezca una pastilla que se
+	puede apretar) y la tinta para escribir encima, del mismo color pero
+	profundo, que se lee sin gritar. No siguen al tema: un boton menta es
+	menta de dia y de noche, y asi cada boton se reconoce por su color.
+]]
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+UI.pastel = {
+	pink = { fill = rgb(255, 184, 208), top = rgb(255, 218, 231), lip = rgb(224, 128, 166), ink = rgb(122, 34, 76) },
+	peach = { fill = rgb(255, 203, 164), top = rgb(255, 228, 204), lip = rgb(230, 146, 98), ink = rgb(120, 56, 18) },
+	butter = { fill = rgb(255, 228, 140), top = rgb(255, 243, 198), lip = rgb(226, 180, 66), ink = rgb(106, 72, 6) },
+	mint = { fill = rgb(158, 232, 196), top = rgb(206, 247, 226), lip = rgb(90, 188, 142), ink = rgb(18, 90, 60) },
+	sky = { fill = rgb(160, 212, 255), top = rgb(210, 235, 255), lip = rgb(96, 158, 226), ink = rgb(20, 64, 122) },
+	lilac = { fill = rgb(204, 186, 255), top = rgb(231, 222, 255), lip = rgb(144, 118, 224), ink = rgb(60, 34, 128) },
+	coral = { fill = rgb(255, 164, 164), top = rgb(255, 208, 208), lip = rgb(224, 100, 110), ink = rgb(118, 26, 34) },
+	cloud = { fill = rgb(242, 243, 252), top = rgb(255, 255, 255), lip = rgb(192, 196, 222), ink = rgb(50, 54, 88) },
+}
+
+-- Solo con raton (o mando) se "pasa por encima": en una pantalla tactil el
+-- dedo no sale del boton al soltar y el boton se quedaria grande.
+local UserInputService = game:GetService("UserInputService")
+local function canHover()
+	return UserInputService.MouseEnabled or UserInputService.GamepadEnabled
+end
+
+--[[
+	EL REBOTE (juice): todo boton crece un poco al pasar por encima (con su
+	tic), se encoge al apretarlo y vuelve con un rebote de goma al soltar.
+	Usa el UIScale del boton (el mismo que usan UI.pop y UI.enter). En el
+	editor no crece ni suena al pasar: es una herramienta con cien botones;
+	solo el apreton.
+	opts: hover (escala al pasar), press (escala apretado), silent.
+]]
+function UI.juice(button, opts)
+	opts = opts or {}
+	local scale = button:FindFirstChildOfClass("UIScale")
+	if not scale then
+		scale = Instance.new("UIScale")
+		scale.Parent = button
+	end
+	local hovering = false
+	local function to(value, seconds, style)
+		TweenService:Create(scale, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, Enum.EasingDirection.Out), { Scale = value }):Play()
+	end
+	local function enter()
+		if UI.editorSkin or not canHover() then
+			return
+		end
+		hovering = true
+		to(opts.hover or 1.06, 0.2, Enum.EasingStyle.Back)
+		if not opts.silent then
+			UI.hover()
+		end
+	end
+	local function leave()
+		hovering = false
+		to(1, 0.18)
+	end
+	button.MouseEnter:Connect(enter)
+	button.MouseLeave:Connect(leave)
+	button.SelectionGained:Connect(enter)
+	button.SelectionLost:Connect(leave)
+	button.MouseButton1Down:Connect(function()
+		to(opts.press or 0.92, 0.07)
+	end)
+	button.MouseButton1Up:Connect(function()
+		to(hovering and (opts.hover or 1.06) or 1, 0.35, Enum.EasingStyle.Back)
+	end)
+	return scale
+end
+
+--[[
+	EL BRILLO QUE PASA: una franja de luz blanca que cruza el boton en
+	diagonal cada pocos segundos, como en las tiendas de los juegos. Es un
+	marco blanco del tamano del boton (con sus mismas esquinas, asi no se
+	sale) cuya transparencia es un degradado con una franja estrecha; se
+	mueve el degradado, no el marco.
+]]
+function UI.shine(object, every, radius)
+	local glow = Instance.new("Frame")
+	glow.Name = "Shine"
+	glow.BackgroundColor3 = Color3.new(1, 1, 1)
+	glow.BorderSizePixel = 0
+	glow.Size = UDim2.new(1, 0, 1, 0)
+	glow.Parent = object
+	UI.corner(glow, radius or UI.radius)
+	local g = Instance.new("UIGradient")
+	g.Rotation = 20
+	g.Transparency = NumberSequence.new({
+		NumberSequenceKeypoint.new(0, 1),
+		NumberSequenceKeypoint.new(0.42, 1),
+		NumberSequenceKeypoint.new(0.5, 0.45),
+		NumberSequenceKeypoint.new(0.58, 1),
+		NumberSequenceKeypoint.new(1, 1),
+	})
+	g.Offset = Vector2.new(-1, 0)
+	g.Parent = glow
+	task.spawn(function()
+		task.wait(math.random() * (every or 4))
+		while glow.Parent do
+			g.Offset = Vector2.new(-1, 0)
+			local tween = TweenService:Create(g, TweenInfo.new(0.9, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Offset = Vector2.new(1, 0) })
+			tween:Play()
+			tween.Completed:Wait()
+			task.wait(every or 4)
+		end
+	end)
+	return glow
+end
+
+--[[
+	LA PASTILLA: el boton grande del juego (los de la plaza, JUGAR, la
+	tienda). Un canto oscuro abajo ("labio") y encima la cara de color con
+	su degradado, un brillo fijo arriba y el brillo que pasa. Al apretar la
+	cara baja hasta el labio: se SIENTE que se aprieta.
+	props: name, icon (emoji grande), text (etiqueta), tint (de UI.pastel),
+	       width (UDim2), order, onClick, layout ("tile": icono arriba y
+	       texto abajo | "row": icono y texto en fila), iconSize, textSize,
+	       radius, shine (true por defecto), pulse (un aro que late, para LA
+	       accion de la pantalla).
+	Devuelve el boton; la cara es boton.Face y la etiqueta boton.Face.Label.
+]]
+UI.LIP = 5
+function UI.tile(parent, props)
+	local tint = UI.pastel[props.tint or "cloud"] or UI.pastel.cloud
+	local radius = props.radius or 18
+	local b = Instance.new("TextButton")
+	b.Name = props.name or "Tile"
+	b.Text = ""
+	b.AutoButtonColor = false
+	b.BorderSizePixel = 0
+	b.BackgroundColor3 = tint.lip
+	b.Size = props.width or UDim2.new(0, 76, 0, 80)
+	b.LayoutOrder = props.order or 0
+	b.Parent = parent
+	UI.corner(b, radius)
+
+	local face = Instance.new("Frame")
+	face.Name = "Face"
+	face.BorderSizePixel = 0
+	face.BackgroundColor3 = Color3.new(1, 1, 1)
+	face.Size = UDim2.new(1, 0, 1, -UI.LIP)
+	face.Parent = b
+	UI.corner(face, radius)
+	local gradient = Instance.new("UIGradient")
+	gradient.Rotation = 90
+	gradient.Color = ColorSequence.new(tint.top, tint.fill)
+	gradient.Parent = face
+	UI.stroke(face, Color3.new(1, 1, 1), 2, 0.45)
+
+	-- El brillo fijo: una media luna blanca arriba que se desvanece.
+	local gloss = Instance.new("Frame")
+	gloss.Name = "Gloss"
+	gloss.BackgroundColor3 = Color3.new(1, 1, 1)
+	gloss.BackgroundTransparency = 0.6
+	gloss.BorderSizePixel = 0
+	gloss.Position = UDim2.new(0, 5, 0, 3)
+	gloss.Size = UDim2.new(1, -10, 0.36, 0)
+	gloss.Parent = face
+	UI.corner(gloss, math.max(4, radius - 5))
+	local fade = Instance.new("UIGradient")
+	fade.Rotation = 90
+	fade.Transparency = NumberSequence.new(0.2, 1)
+	fade.Parent = gloss
+
+	if props.shine ~= false then
+		UI.shine(face, props.shineEvery or 5, radius)
+	end
+
+	local row = props.layout == "row"
+	local hasText = props.text ~= nil and props.text ~= ""
+	local iconSize = props.iconSize or (row and 26 or 30)
+	if props.icon then
+		local icon = Instance.new("TextLabel")
+		icon.Name = "Icon"
+		icon.BackgroundTransparency = 1
+		icon.Font = UI.font.display
+		icon.Text = props.icon
+		icon.TextColor3 = tint.ink
+		icon.TextSize = iconSize
+		if row and hasText then
+			icon.AnchorPoint = Vector2.new(0, 0.5)
+			icon.Size = UDim2.new(0, iconSize + 8, 1, 0)
+			icon.Position = UDim2.new(0, 14, 0.5, 0)
+		elseif row or not hasText then
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.Size = UDim2.new(1, 0, 1, 0)
+			icon.Position = UDim2.new(0.5, 0, 0.5, 0)
+		else
+			icon.AnchorPoint = Vector2.new(0.5, 0.5)
+			icon.Size = UDim2.new(1, 0, 0, iconSize + 6)
+			icon.Position = UDim2.new(0.5, 0, 0.4, 0)
+		end
+		icon.Parent = face
+	end
+	if hasText then
+		local label = Instance.new("TextLabel")
+		label.Name = "Label"
+		label.BackgroundTransparency = 1
+		label.Font = props.font or UI.font.display
+		label.Text = props.text
+		label.TextColor3 = tint.ink
+		label.TextSize = props.textSize or (row and 22 or 14)
+		if row then
+			local left = props.icon and (iconSize + 22) or 0
+			label.Position = UDim2.new(0, left, 0, 0)
+			label.Size = UDim2.new(1, -left - (props.icon and 14 or 0), 1, 0)
+			label.TextXAlignment = props.icon and Enum.TextXAlignment.Left or Enum.TextXAlignment.Center
+		else
+			label.AnchorPoint = Vector2.new(0.5, 1)
+			label.Position = UDim2.new(0.5, 0, 1, -5)
+			label.Size = UDim2.new(1, -4, 0, (props.textSize or 14) + 4)
+		end
+		label.Parent = face
+	end
+
+	-- Apretar: la cara baja hasta el labio, y todo el boton rebota.
+	local up, down = UDim2.new(0, 0, 0, 0), UDim2.new(0, 0, 0, UI.LIP - 1)
+	b.MouseButton1Down:Connect(function()
+		TweenService:Create(face, TweenInfo.new(0.06), { Position = down }):Play()
+	end)
+	local function release()
+		TweenService:Create(face, TweenInfo.new(0.2, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Position = up }):Play()
+	end
+	b.MouseButton1Up:Connect(release)
+	b.MouseLeave:Connect(release)
+	UI.juice(b, { hover = props.hoverScale or 1.07, press = 0.93 })
+	b.MouseButton1Click:Connect(UI.click)
+	if props.onClick then
+		b.MouseButton1Click:Connect(props.onClick)
+	end
+
+	if props.pulse then
+		UI.pulse(b, radius)
+	end
+	return b
+end
+
+-- Cambia el color de una pastilla ya hecha (p. ej. la pestana elegida).
+function UI.retint(tile, tintName)
+	local tint = UI.pastel[tintName] or UI.pastel.cloud
+	tile.BackgroundColor3 = tint.lip
+	local face = tile:FindFirstChild("Face")
+	if face then
+		local gradient = face:FindFirstChildOfClass("UIGradient")
+		if gradient then
+			gradient.Color = ColorSequence.new(tint.top, tint.fill)
+		end
+		for _, name in ipairs({ "Icon", "Label" }) do
+			local l = face:FindFirstChild(name)
+			if l then
+				l.TextColor3 = tint.ink
+			end
+		end
+	end
+end
+
+-- Cambia el texto de una pastilla ya hecha.
+function UI.setTileText(tile, text, icon)
+	local face = tile:FindFirstChild("Face")
+	if face and face:FindFirstChild("Label") and text then
+		face.Label.Text = text
+	end
+	if face and face:FindFirstChild("Icon") and icon then
+		face.Icon.Text = icon
+	end
+end
+
+-- Un aro blanco que sale del boton y se desvanece, una y otra vez: "tocame".
+function UI.pulse(object, radius)
+	local ring = Instance.new("Frame")
+	ring.Name = "Pulse"
+	ring.BackgroundTransparency = 1
+	ring.AnchorPoint = Vector2.new(0.5, 0.5)
+	ring.Position = UDim2.new(0.5, 0, 0.5, 0)
+	ring.Size = UDim2.new(1, 0, 1, 0)
+	ring.Parent = object
+	local base = radius or UI.radius
+	local corner = UI.corner(ring, base)
+	local stroke = UI.stroke(ring, Color3.new(1, 1, 1), 3, 0.2)
+	task.spawn(function()
+		while ring.Parent do
+			ring.Size = UDim2.new(1, 0, 1, 0)
+			stroke.Transparency = 0.15
+			corner.CornerRadius = UDim.new(0, base)
+			local info = TweenInfo.new(1.3, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			TweenService:Create(ring, info, { Size = UDim2.new(1, 26, 1, 26) }):Play()
+			TweenService:Create(corner, info, { CornerRadius = UDim.new(0, base + 13) }):Play()
+			local fadeOut = TweenService:Create(stroke, info, { Transparency = 1 })
+			fadeOut:Play()
+			fadeOut.Completed:Wait()
+			task.wait(0.5)
+		end
+	end)
+	return ring
+end
+
+-- Un globito rojo con un numero o un "!" en la esquina de un boton. Sin
+-- texto se esconde.
+function UI.badge(button, text)
+	local dot = button:FindFirstChild("Badge")
+	if not dot then
+		dot = Instance.new("TextLabel")
+		dot.Name = "Badge"
+		dot.AnchorPoint = Vector2.new(0.5, 0.5)
+		dot.Position = UDim2.new(1, -6, 0, 6)
+		dot.Size = UDim2.new(0, 22, 0, 22)
+		dot.AutomaticSize = Enum.AutomaticSize.X
+		dot.BackgroundColor3 = Color3.fromRGB(255, 86, 110)
+		dot.TextColor3 = Color3.new(1, 1, 1)
+		dot.Font = UI.font.display
+		dot.TextSize = 14
+		dot.Parent = button
+		UI.corner(dot, 11)
+		UI.stroke(dot, Color3.new(1, 1, 1), 2, 0)
+		UI.pad(dot, 0, 6)
+	end
+	dot.Text = text or ""
+	dot.Visible = text ~= nil and text ~= ""
+	return dot
+end
+
+--[[
+	PARA CUALQUIER PANTALLA: un grupo de botones se disena para un tamano
+	(w x h, en pixeles de PC) y aqui se escala entero para que quepa en la
+	pantalla que haya: un movil acostado, una tableta, una tele con mando.
+	Nunca crece mas de `max` ni baja de `min` (para que se pueda tocar).
+	Usa un UIScale llamado "Fit": no se pone en un boton (ese UIScale es el
+	del rebote), sino en el marco que los agrupa.
+]]
+function UI.fit(object, w, h, min, max)
+	local scale = Instance.new("UIScale")
+	scale.Name = "Fit"
+	scale.Parent = object
+	local function apply()
+		local camera = workspace.CurrentCamera
+		if not camera then
+			return
+		end
+		local view = camera.ViewportSize
+		if view.X < 1 or view.Y < 1 then
+			return
+		end
+		local value = math.clamp(math.min(view.X / w, view.Y / h), min or 0.55, max or 1)
+		scale:SetAttribute("Base", value)
+		scale.Scale = value
+	end
+	apply()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(apply)
+	end
+	return scale
 end
 
 --[[
@@ -538,14 +926,25 @@ end
 	en un cuarto de segundo. Para paneles y tarjetas; el HUD entra con
 	UI.slideIn desde arriba.
 ]]
+-- El UIScale que se anima: el "Fit" (UI.fit) si lo hay, volviendo a su
+-- tamano de pantalla; si no, el del objeto (o uno nuevo), volviendo a 1.
+local function animScale(object)
+	local fit = object:FindFirstChild("Fit")
+	if fit and fit:IsA("UIScale") then
+		return fit, fit:GetAttribute("Base") or 1
+	end
+	local scale = object:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
+	scale.Parent = object
+	return scale, 1
+end
+
 function UI.enter(object, offsetY)
 	local target = object.Position
 	object.Position = target + UDim2.new(0, 0, 0, offsetY or 18)
-	local scale = object:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-	scale.Scale = 0.96
-	scale.Parent = object
+	local scale, base = animScale(object)
+	scale.Scale = 0.96 * base
 	TweenService:Create(object, TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Position = target }):Play()
-	TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+	TweenService:Create(scale, TweenInfo.new(0.28, Enum.EasingStyle.Quart, Enum.EasingDirection.Out), { Scale = base }):Play()
 end
 
 function UI.slideIn(object, from, seconds)
@@ -595,11 +994,10 @@ end
 
 -- Aparece con un pequeno rebote. Para numeros de cuenta atras y tarjetas.
 function UI.pop(object, from)
-	local scale = object:FindFirstChildOfClass("UIScale") or Instance.new("UIScale")
-	scale.Scale = from or 1.25
-	scale.Parent = object
+	local scale, base = animScale(object)
+	scale.Scale = (from or 1.25) * base
 	TweenService:Create(scale, TweenInfo.new(0.22, Enum.EasingStyle.Back, Enum.EasingDirection.Out), {
-		Scale = 1,
+		Scale = base,
 	}):Play()
 end
 
