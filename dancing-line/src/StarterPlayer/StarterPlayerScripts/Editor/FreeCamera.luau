@@ -64,20 +64,32 @@ local function focusOn(position)
 	S.cam.target = position
 end
 
--- Encuadra todo el nivel: el centro de la ruta, y la distancia justa para
--- que quepa de largo en el hueco visible.
+--[[
+	Encuadra todo el nivel: lo construido (todas las piezas de la escena), y
+	la distancia justa para que quepa de largo en el hueco visible. Un nivel
+	vacío no tiene qué encuadrar: se queda donde está.
+]]
 local function frameLevel()
-	local corners = S.corners
-	if not corners or not corners[1] then
+	local scene = S.scene
+	if not scene or #scene:GetChildren() == 0 then
 		return
 	end
-	-- PathBuilder numera las esquinas desde 1; la ruta empieza en el origen.
-	local min, max = Vector3.zero, Vector3.zero
-	for _, p in ipairs(corners) do
-		min = Vector3.new(math.min(min.X, p.X), 0, math.min(min.Z, p.Z))
-		max = Vector3.new(math.max(max.X, p.X), 0, math.max(max.Z, p.Z))
+	local min, max = Vector3.new(math.huge, 0, math.huge), Vector3.new(-math.huge, 0, -math.huge)
+	local floorY = nil
+	for _, d in ipairs(scene:GetDescendants()) do
+		if d:IsA("BasePart") then
+			local p, s = d.CFrame.Position, d.Size / 2
+			min = Vector3.new(math.min(min.X, p.X - s.X), 0, math.min(min.Z, p.Z - s.Z))
+			max = Vector3.new(math.max(max.X, p.X + s.X), 0, math.max(max.Z, p.Z + s.Z))
+			if d:GetAttribute("Floor") == true then
+				floorY = math.max(floorY or -math.huge, p.Y + s.Y)
+			end
+		end
 	end
-	S.cam.target = (min + max) / 2 + Vector3.new(0, S.surface or 0, 0)
+	if min.X == math.huge then
+		return
+	end
+	S.cam.target = (min + max) / 2 + Vector3.new(0, floorY or 0, 0)
 	-- Para que algo de tamano `span` quepa de alto con este campo de vision
 	-- hace falta span/2 / tan(fov/2); y como la interfaz tapa parte de la
 	-- pantalla, se divide por la fraccion que queda libre.

@@ -2,63 +2,37 @@
 	Review — el Revisor
 
 	Lo que está mal o es sospechoso en un nivel, dicho antes de guardarlo o
-	de publicarlo. Son datos: no mira el Workspace ni la interfaz, así que
-	se comprueba con pruebas y lo puede usar el servidor igual que el editor.
+	de publicarlo. Son datos: no mira la interfaz, así que se comprueba con
+	pruebas y lo puede usar el servidor igual que el editor.
 
-	LA IDEA DE FONDO: el Revisor no tiene reglas propias sobre si un nivel
-	se puede jugar. Hace correr la ruta del nivel por EL MISMO JUEZ que
-	juzga la partida (`World.check`) y cuenta lo que pasa. Así no puede
-	opinar distinto del servidor, que es la regla de oro del proyecto: si el
-	Revisor dice que pasa, pasa. Lo que sí tiene son reglas sobre lo que es
-	una buena idea (presupuesto de partes, giros demasiado juntos, duración),
-	y ésas son avisos, no errores.
+	Mira el nivel con LOS MISMOS OJOS que el juez: arma el mundo con
+	World.forRun y pregunta lo que la simulación preguntará (¿hay suelo
+	aquí?). Así no puede opinar distinto de lo que pasará jugando.
+
+	Lo que NO puede saber es si el nivel se puede completar: eso depende de
+	cuándo toque el jugador. Para eso está VERIFICAR: completarlo con Probar.
+	El Revisor dice si lo está y, si no, que falta.
 
 	    local problemas = Review.check(data, id)
-	    -- { { kind = "error" | "warn" | "info", text, at?, where? }, ... }
+	    -- { { kind = "error" | "warn" | "info", text, where? }, ... }
 
-	`at` es el segundo de la canción donde está el problema (el editor
-	mueve el cursor ahí) y `where` el sitio en el mundo (la cámara va ahí).
-	La lista viene en orden: primero los errores.
+	`where` es el sitio en el mundo (el editor lleva la cámara ahí). La lista
+	viene en orden: primero los errores.
 ]]
 
-local Chart = require(script.Parent.Chart)
 local LevelData = require(script.Parent.LevelData)
-local Track = require(script.Parent.Track)
 local World = require(script.Parent.World)
+local Run = require(script.Parent.Run)
 
 local Review = {}
 
--- Dos giros a menos de esto se vuelven un redoble imposible de tocar. Es el
--- numero que ya usaba el aviso de la pestana Ritmo, que ahora vive aqui.
-Review.CROWDED = 0.25
-
--- Un nivel mas corto que esto no da tiempo ni a cogerle el ritmo.
-Review.SHORT = 20
-
--- A partir de que parte del presupuesto de partes conviene avisar.
+-- A partir de qué parte del presupuesto de partes conviene avisar.
 Review.BUDGET_WARN = 0.85
 
-----------------------------------------------------------------------
--- Piezas sueltas (sirven tambien al editor por separado)
-----------------------------------------------------------------------
-
--- Los giros que llegan demasiado pronto tras el anterior (sus indices).
-function Review.crowded(turns, gap)
-	gap = gap or Review.CROWDED
-	local out = {}
-	for i = 2, #turns do
-		if turns[i] - turns[i - 1] < gap then
-			table.insert(out, i)
-		end
-	end
-	return out
-end
-
 --[[
-	Cuantas partes y cuantos objetos ocupa el nivel. Se cuenta sobre los
-	datos crudos y no sobre el nivel saneado a proposito: lo que hace falta
-	saber es si al guardar se va a perder algo, y eso solo se ve contando
-	antes de que `LevelData.sanitize` corte.
+	Cuántas partes y cuántos objetos ocupa el nivel. Se cuenta sobre los
+	datos crudos a propósito: lo que hace falta saber es si al guardar se va
+	a perder algo, y eso solo se ve contando antes de que se corte.
 ]]
 function Review.count(data)
 	local objects, parts = 0, 0
@@ -73,16 +47,25 @@ function Review.count(data)
 	return parts, objects
 end
 
-----------------------------------------------------------------------
--- La revision
-----------------------------------------------------------------------
-
 local ORDER = { error = 1, warn = 2, info = 3 }
+
+local function center(box)
+	return Vector3.new((box.x0 + box.x1) / 2, box.y or 0, (box.z0 + box.z1) / 2)
+end
+
+-- Si hay suelo bajo el centro de una caja, a su altura de abajo (con lo que
+-- perdona apoyarse).
+local function floorUnder(world, box)
+	local c = center(box)
+	local bottom = box.y0 or c.Y
+	local top = Run.floorUnder(world, c.X, c.Z, bottom + Run.REACH)
+	return top ~= nil and top >= bottom - 3
+end
 
 function Review.check(data, levelId)
 	local out = {}
-	local function add(kind, text, at, where)
-		table.insert(out, { kind = kind, text = text, at = at, where = where })
+	local function add(kind, text, where)
+		table.insert(out, { kind = kind, text = text, where = where })
 	end
 
 	if typeof(data) ~= "table" or typeof(data.meta) ~= "table" then
@@ -98,174 +81,125 @@ function Review.check(data, levelId)
 		parts, LevelData.MAX_PARTS, objects, LevelData.MAX_OBJECTS))
 	if parts > LevelData.MAX_PARTS then
 		add("error", string.format(
-			"%d partes: te pasas %d del tope. AL GUARDAR SE PERDERÍAN las que sobran, sin avisar. Borra o simplifica antes de guardar.",
+			"%d partes: te pasas %d del tope y NO SE PUEDE GUARDAR. Borra o simplifica algo.",
 			parts, parts - LevelData.MAX_PARTS))
 	elseif parts > LevelData.MAX_PARTS * Review.BUDGET_WARN then
 		add("warn", string.format("%d de %d partes: queda poco margen. Los diseños del catálogo traen hasta 200 partes cada uno.",
 			parts, LevelData.MAX_PARTS))
 	end
 	if objects > LevelData.MAX_OBJECTS then
-		add("error", string.format("%d objetos: el tope es %d y al guardar daría error.",
-			objects, LevelData.MAX_OBJECTS))
+		add("error", string.format("%d objetos: el tope es %d y no se puede guardar.", objects, LevelData.MAX_OBJECTS))
 	end
 
 	----------------------------------------------------------------
-	-- Lo que hace falta para que haya nivel
+	-- La canción
 	----------------------------------------------------------------
-	local turns = data.turns or {}
-	if #turns == 0 then
-		add("error", "No hay ningún giro: el nivel es una recta y no hay nada que tocar. Píntalo en la pestaña Camino.")
-		return out
-	end
 	if typeof(data.meta.audioId) ~= "string" or data.meta.audioId == "" then
-		add("warn", "Sin canción: el nivel se juega en silencio y los giros no caen en ninguna música. Ponla en Ritmo → Canción.")
-	end
-
-	local apretados = Review.crowded(turns)
-	if #apretados > 0 then
-		add("warn", string.format("%d giro%s a menos de %.2f s del anterior: es un redoble difícil de tocar.",
-			#apretados, #apretados == 1 and "" or "s", Review.CROWDED), turns[apretados[1]])
+		add("error", "Sin canción: el nivel no se puede jugar (el reloj del juego es la canción). Ponla en Ritmo → Canción.")
 	end
 
 	----------------------------------------------------------------
-	-- El juez: que la ruta del propio nivel se pueda recorrer
+	-- Lo que el juez va a ver
 	----------------------------------------------------------------
 	local level = LevelData.toLevel(data, levelId or "review")
 	--[[
-		El juez guarda el escenario en cache por id y marca de tiempo (ver
-		Stage.judge). Para que revise lo de AHORA hace falta una marca nueva,
-		pero `toLevel` deja `scene` apuntando a los mismos datos del editor,
-		y escribir ahi le cambiaria al nivel su fecha de verdad. Asi que se
-		copia el `meta` (los objetos se leen y no se tocan) y la marca nueva
-		va en la copia. El id se queda fijo: con un id distinto cada vez, la
-		cache se llenaria de escenarios muertos.
+		El juez guarda el escenario en caché por id y marca de tiempo. Para
+		que revise lo de AHORA hace falta una marca nueva, pero en una copia
+		del meta: escribir en los datos del editor le cambiaría al nivel su
+		fecha de verdad. El id se queda fijo: con uno distinto cada vez, la
+		caché se llenaría de escenarios muertos.
 	]]
 	level.dataId = "review"
-	if typeof(data.meta) == "table" then
-		local meta = table.clone(data.meta)
-		meta.updated = os.clock()
-		level.scene = { meta = meta, objects = data.objects, turns = data.turns, spins = data.spins }
-	end
-
-	local okTimes, times = pcall(Chart.build, level)
-	if not okTimes or typeof(times) ~= "table" or #times == 0 then
-		add("error", "Los giros no forman un camino: revisa el tempo (BPM y studs por beat) en Ritmo.")
-		return out
-	end
-	local speed = Chart.speed(level)
-	local okWorld, world = pcall(World.of, level, times, speed, "review")
-	if not okWorld or typeof(world) ~= "table" then
+	local meta = table.clone(data.meta)
+	meta.updated = os.clock()
+	level.scene = { meta = meta, objects = data.objects, turns = {} }
+	local ok, world = pcall(World.forRun, level, "review")
+	if not ok or typeof(world) ~= "table" then
 		add("error", "El nivel no se puede juzgar: " .. tostring(world))
 		return out
 	end
 
-	local duration = times[#times] + World.TAIL_SECONDS
-	if duration < Review.SHORT then
-		add("warn", string.format("El nivel dura %.0f s: menos de %d no da tiempo a cogerle el ritmo.",
-			duration, Review.SHORT))
-	end
-
-	--[[
-		MAPA LIBRE sin suelo en el arranque. Va aparte del juez porque es el
-		fallo que mas va a pasar y merece su propia frase: el juez diria "se
-		salio del terreno en el segundo 0", que es verdad pero no ayuda.
-	]]
-	if World.isFreeform(level) and not World.contains(world.rects, 0, 0) then
-		add("error", "Mapa libre sin suelo en el INICIO: la línea se cae en el segundo 0. Pon una losa «Suelo (se pisa)» en el punto de inicio.",
-			0, Vector3.new(0, 0, 0))
-	end
-
-	--[[
-		LA RUTA QUE DIBUJAS Y LA QUE SIGUE LA LINEA.
-
-		Desde que el lado del giro lo decide el suelo (World.turnInto), la
-		ruta que el editor te pinta puede no ser la que recorra la linea: si
-		en una esquina marcaste un lado y el terreno solo tiene suelo en el
-		otro, manda el terreno. Eso es lo que da libertad, pero callado es
-		una trampa, porque colocas los diamantes y las animaciones sobre una
-		ruta que nadie va a pisar. Asi que se dice.
-	]]
-	local desvios = {}
-	local autoras = World.directions(#times + 1, level.spins)
-	local recorrido = World.corners(times, speed, level.spins)
-	for i = 1, #times do
-		local sigue = World.turnInto(world.rects, recorrido[i], autoras[i], level.spins, i,
-			World.baseYAt(world.jumps, times[i]))
-		if (sigue - autoras[i + 1]).Magnitude > 0.01 then
-			table.insert(desvios, times[i])
-		end
-	end
-	if #desvios > 0 then
-		add("warn", string.format(
-			"%d giro%s donde el terreno manda al OTRO lado del que marcaste: ahí la línea no seguirá el camino que ves (es lo que permite las rutas alternativas, pero revisa que sea a propósito).",
-			#desvios, #desvios == 1 and "" or "s"), desvios[1])
-	end
-
-	--[[
-		Y aqui el Revisor deja de opinar: hace correr la ruta del nivel por
-		el juez de verdad. Si la propia ruta no llega al final, el nivel es
-		imposible, y da igual lo que piense cualquiera.
-	]]
-	local vivo, porque, cuando, donde = World.check(world, times, duration)
-	if not vivo then
-		local razon = porque == "se salio del terreno"
-			and "la línea se queda sin suelo"
-			or "la línea choca con algo"
-		local text = string.format("Siguiendo su propio camino, %s en el segundo %.2f: el nivel es imposible.",
-			razon, cuando or 0)
-		if porque ~= "se salio del terreno" then
-			text ..= " Mira si hay una pieza marcada «Sólido» encima del camino."
-		end
-		add("error", text, cuando, donde)
+	-- La salida.
+	if world.starts == 0 then
+		add("error", "Falta la marca de INICIO: la línea no sabe de dónde sale (Marcadores → Inicio).")
+	elseif world.starts > 1 then
+		add("error", string.format("Hay %d marcas de INICIO y solo puede haber una: quita las que sobran.", world.starts),
+			Vector3.new(world.start.x, 0, world.start.z))
 	else
-		local cogidos = World.collected(world, times, duration)
-		if cogidos < World.DIAMONDS then
-			add("warn", string.format("Siguiendo el camino solo se cogen %d de los %d diamantes: los otros quedan fuera de la ruta.",
-				cogidos, World.DIAMONDS), nil, nil)
+		local s = Run.new(world)
+		if not Run.standing(world, s.pos.X, s.pos.Z, s.y) then
+			add("error", "Bajo la marca de INICIO no hay suelo: la línea se cae nada más salir. Pon debajo una pieza marcada «Suelo».",
+				Vector3.new(world.start.x, 0, world.start.z))
 		end
 	end
 
-	----------------------------------------------------------------
-	-- Marcadores que no van a hacer nada
-	----------------------------------------------------------------
-	local sueltos = 0
-	local track = Track.of(times, speed, level.spins)
-	for _, j in ipairs((world.jumps) or {}) do
-		if j.t > duration then
-			sueltos += 1
-		else
-			--[[
-				UN IMPULSO QUE CAE AL VACIO. El impulso dice a que altura deja
-				la linea (`land`, ver World.baseYAt); si ahi no hay suelo, el
-				nivel mata justo al aterrizar, que es el peor sitio: el
-				jugador ha hecho todo bien y se cae igual. Pasa sobre todo
-				cuando se pone la plataforma y se olvida darle a "Buscar
-				suelo" en el panel del impulso.
-			]]
-			local cae = Track.positionAt(track, j.t + j.span)
-			if not World.standing(world.rects, cae.X, cae.Z, j.land or 0) then
-				add("error", string.format(
-					"El impulso del segundo %.2f cae al vacío: a la altura %.1f no hay suelo donde aterriza. Pon la plataforma y dale a «Buscar suelo» en el panel del Impulso.",
-					j.t, j.land or 0), j.t, cae)
-			end
+	-- La meta.
+	if #world.finishes == 0 then
+		add("error", "Falta la META: sin ella el nivel no se puede ganar (Marcadores → Meta).")
+	end
+	for _, finish in ipairs(world.finishes) do
+		--[[
+			Se gana tocando la meta CON LOS PIES EN EL SUELO (en el aire se
+			pasa por encima). Una meta sin suelo debajo no se puede ganar.
+		]]
+		if not floorUnder(world, finish) then
+			add("error", "Una META está en el aire: solo se gana pisándola, y ahí no hay suelo. Pon suelo debajo o bájala.", center(finish))
 		end
 	end
-	if sueltos > 0 then
-		add("warn", string.format("%d impulso%s más allá del final del nivel: nunca se van a usar.",
-			sueltos, sueltos == 1 and "" or "s"))
+
+	-- Los triggers que nunca harán nada.
+	local floating = 0
+	local where = nil
+	for _, trigger in ipairs(world.turns) do
+		if not floorUnder(world, trigger) then
+			floating += 1
+			where = where or center(trigger)
+		end
+	end
+	if floating > 0 then
+		add("warn", string.format("%d giro%s en el aire: en el aire la línea no gira, así que no hará%s nada.",
+			floating, floating == 1 and "" or "s", floating == 1 and "" or "n"), where)
+	end
+	floating, where = 0, nil
+	for _, jump in ipairs(world.jumps) do
+		if not floorUnder(world, jump) then
+			floating += 1
+			where = where or center(jump)
+		end
+	end
+	if floating > 0 then
+		add("warn", string.format("%d impulso%s en el aire: solo lanza%s si se pisa%s con suelo debajo.",
+			floating, floating == 1 and "" or "s", floating == 1 and "" or "n", floating == 1 and "" or "n"), where)
+	end
+
+	-- Lo que se recoge (informativo: cada nivel trae lo que pone su autor).
+	if #world.diamonds == 0 and #world.crowns == 0 then
+		add("info", "Sin diamantes ni coronas: el nivel solo se puede completar, no hacer perfecto.")
+	else
+		add("info", string.format("%d diamante%s · %d corona%s · %d checkpoint%s",
+			#world.diamonds, #world.diamonds == 1 and "" or "s",
+			#world.crowns, #world.crowns == 1 and "" or "s",
+			#world.hearts, #world.hearts == 1 and "" or "s"))
+	end
+
+	----------------------------------------------------------------
+	-- Verificado
+	----------------------------------------------------------------
+	if LevelData.isVerified(data) then
+		local length = World.lengthOf(level)
+		add("info", length and string.format("Verificado: lo completaste en %.1f s. Ya se puede hacer oficial.", length)
+			or "Verificado. Ya se puede hacer oficial.")
+	else
+		add("warn", "Sin verificar: complétalo con Probar (en el juego, desde el inicio) para poder hacerlo oficial. Cada cambio guardado lo deja sin verificar.")
 	end
 
 	table.sort(out, function(a, b)
-		local ka, kb = ORDER[a.kind] or 9, ORDER[b.kind] or 9
-		if ka ~= kb then
-			return ka < kb
-		end
-		return (a.at or math.huge) < (b.at or math.huge)
+		return (ORDER[a.kind] or 9) < (ORDER[b.kind] or 9)
 	end)
 	return out
 end
 
--- Si el nivel se puede publicar: ningun error. Los avisos no frenan nada,
+-- Si el nivel se puede publicar: ningún error. Los avisos no frenan nada,
 -- son decisiones del autor.
 function Review.blocking(problems)
 	local n = 0
@@ -277,7 +211,7 @@ function Review.blocking(problems)
 	return n
 end
 
--- Un resumen de una linea, para el boton y la barra de estado.
+-- Un resumen de una línea, para el botón y la barra de estado.
 function Review.summary(problems)
 	local errores, avisos = 0, 0
 	for _, p in ipairs(problems or {}) do

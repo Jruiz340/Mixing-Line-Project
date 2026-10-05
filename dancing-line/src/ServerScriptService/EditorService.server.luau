@@ -245,8 +245,9 @@ local function lightLevel(id, data, entry)
 			bpm = data.meta.bpm,
 			firstBeatOffset = data.meta.firstBeatOffset,
 			studsPerBeat = data.meta.studsPerBeat,
-			fieldWidth = data.meta.fieldWidth,
-			turns = data.turns,
+			-- Lo que dura al completarlo (ver World.lengthOf): las fichas del
+			-- menu lo ensenan antes de cargar las piezas.
+			length = data.meta.length,
 			dataId = id,
 			official = true,
 			world = entry and entry.world or data.meta.theme,

@@ -1,5 +1,6 @@
 -- La pestana Ritmo del editor (Editor/Rhythm): las funciones puras sobre
--- la lista de giros.
+-- las marcas de golpe y el tempo. (Los giros marcados ya no existen: ver
+-- el README, "EL MODELO NUEVO".)
 
 local Editor = game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"):WaitForChild("Editor")
 local Rhythm = require(Editor:WaitForChild("Rhythm"))
@@ -13,41 +14,6 @@ return function(t)
 		t.near(Rhythm.quantize(1.12, 120, 0.1, 1), 1.1)
 		t.near(Rhythm.quantize(1.12, 120, 0, 0), 1.12)
 		t.near(Rhythm.quantize(1.12, nil, 0, 2), 1.12, 1e-6, "sin bpm no hay rejilla")
-	end)
-
-	--[[
-		Giros libres: el sentido de cada giro. Sin lista, alterna como
-		siempre; la lista solo existe si dice algo distinto.
-	]]
-	t.test("spinList: rellena con la alternancia de siempre", function()
-		local lista = Rhythm.spinList(nil, 4)
-		t.eq(table.concat(lista, ","), "1,-1,1,-1")
-		local mezcla = Rhythm.spinList({ [2] = 1 }, 3)
-		t.eq(table.concat(mezcla, ","), "1,1,1")
-	end)
-
-	t.test("spinsOrNil: la alternancia pura no se guarda", function()
-		t.no(Rhythm.spinsOrNil({ 1, -1, 1 }), "es lo de siempre: nil")
-		t.ok(Rhythm.spinsOrNil({ 1, 1, 1 }), "dice algo distinto: se guarda")
-	end)
-
-	t.test("flipSpin: cambia de lado un giro y deja los demas", function()
-		local lista = Rhythm.flipSpin(nil, 2, 3)
-		t.eq(table.concat(lista, ","), "1,1,1")
-		-- Volver a cambiarlo deja la alternancia, o sea nil.
-		t.no(Rhythm.flipSpin(lista, 2, 3))
-	end)
-
-	t.test("spinsInsert / spinsRemove: los sentidos se corren con los giros", function()
-		-- Sin lista propia no hay nada que correr.
-		t.no(Rhythm.spinsInsert(nil, 2, 4))
-		local lista = { 1, 1, 1 }
-		local conNuevo = Rhythm.spinsInsert(lista, 2, 4)
-		t.eq(#conNuevo, 4)
-		t.eq(conNuevo[1], 1)
-		t.eq(conNuevo[3], 1, "lo que estaba en 2 se corrio a 3")
-		local sinEl = Rhythm.spinsRemove(conNuevo, 2, 3)
-		t.eq(table.concat(sinEl, ","), "1,1,1")
 	end)
 
 	t.test("insert: en orden, sin dobles toques ni segundos invalidos", function()
@@ -69,24 +35,6 @@ return function(t)
 		t.eq(Rhythm.nearest(turns, 2.9, 0.3), 3)
 		t.no(Rhythm.nearest(turns, 2.5, 0.3))
 		t.no(Rhythm.nearest({}, 1, 1))
-	end)
-
-	t.test("move: entre sus vecinos y nunca antes de 0", function()
-		local turns = { 1, 2, 3 }
-		t.ok(Rhythm.move(turns, 2, 2.5))
-		t.eq(turns[2], 2.5)
-		t.no(Rhythm.move(turns, 2, 3.5), "no salta al siguiente")
-		t.no(Rhythm.move(turns, 1, 0), "no a 0")
-		t.eq(table.concat(turns, ","), "1,2.5,3")
-	end)
-
-	t.test("quantizeAll: los que caen juntos se funden", function()
-		local list, merged = Rhythm.quantizeAll({ 0.98, 1.02, 1.49, 2.2 }, 120, 0, 2)
-		t.eq(merged, 1)
-		t.eq(#list, 3)
-		t.near(list[1], 1)
-		t.near(list[2], 1.5)
-		t.near(list[3], 2.25, 1e-6, "medio beat a 120 bpm es 0.25 s")
 	end)
 
 	t.test("tap tempo: la mediana de los intervalos; una pausa larga empieza de nuevo", function()
@@ -112,9 +60,9 @@ return function(t)
 		t.near(Rhythm.beats(1, 120, -0.75)[1], 0.25, 1e-6, "un desfase negativo empieza en el primer beat positivo")
 	end)
 
-	t.test("crowded: los que llegan demasiado pronto tras el anterior", function()
-		local list = Rhythm.crowded({ 1, 1.1, 2, 2.2, 2.3 }, 0.25)
-		t.eq(table.concat(list, ","), "2,4,5")
+	t.test("speedOf: la velocidad de salida sale del tempo", function()
+		t.near(Rhythm.speedOf({ bpm = 120, studsPerBeat = 7 }), 14)
+		t.near(Rhythm.speedOf({}), 14, 1e-6, "sin tempo, el de siempre")
 	end)
 
 	t.test("songId: solo los digitos del audio, pegues lo que pegues", function()

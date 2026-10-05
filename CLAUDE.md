@@ -1,13 +1,14 @@
-# Notas para Claude (traspaso, 01/10/2026)
+# Notas para Claude (traspaso, 04/10/2026)
 
 Juego de Roblox **Mixing Line** (antes "Dancing Line"): un juego de ritmo
 donde una línea avanza sola y giras al golpe de la música. El código vive
 en `dancing-line/` (Rojo + Luau). El dueño habla español: responde en
 español sencillo, sin tecnicismos innecesarios. Prueba en Roblox Studio
-en su PC; esta sesión en la nube **no podía abrir Studio**, así que todo lo
-de abajo está verificado con pruebas automáticas, compilación y análisis
-estático, pero **nada se ha visto aún en Studio**. Lo primero al retomar:
-pedirle que pruebe y arreglar lo que vea.
+en su PC (Windows, VS Code abierto en `Mixing-Line-Projectdancing-line`).
+**Nunca le des a Play en Studio desde aquí: su PC no aguanta y se cuelga**
+(lo dijo él). Todo lo de abajo está verificado con pruebas automáticas y
+compilación, pero **nada del modelo nuevo se ha visto aún en Studio**. Lo
+primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 ## Dónde está todo
 
@@ -17,24 +18,26 @@ pedirle que pruebe y arreglar lo que vea.
   Secciones clave: "Fase E — El Editor", "Fase V — Imagen y plaza",
   "El lobby", "La interfaz del editor", "Estado actual".
 - `dancing-line/src/ReplicatedStorage/DancingLine/`: módulos compartidos
-  (World = el juez, Stage = escenario animado, LevelData = formato y
-  frontera de datos, Lobby, Skins, Theme, Config, PathBuilder...).
+  (Run = la simulación y el juez, World.forRun = el mundo de un nivel,
+  Stage = lee las piezas y anima, LevelData = formato y frontera de datos,
+  Review = el Revisor, Lobby, Skins, Theme, Config, PathBuilder...).
 - `dancing-line/src/StarterPlayer/StarterPlayerScripts/`: `LineClient`
   (el juego; ojo, roza el límite de 200 locales: agrega en tablas como
-  `home`, `hud`, `results`, `lobbyUI`), `SkinShop`, `EditorHome`, `UI`, y
+  `home`, `hud`, `results`, `lobbyUI`, `play`), `SkinShop`, `EditorHome`, `UI`, y
   `Editor/` (un módulo por herramienta; `init.luau` los lista y los ata).
 - `dancing-line/src/ServerScriptService/`: servicios (Progress = progreso,
   notas y validación de corridas; Editor/EditorStore = niveles del editor;
-  Lobby; Community) y `Tests/*.spec.luau`.
+  Lobby) y `Tests/*.spec.luau`.
 - `dancing-line/src/ReplicatedFirst/Loading.client.luau`: pantalla de carga.
 
 ## Cómo comprobar (sin Studio)
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (182)
+    lune run tools/test                     # todas las pruebas (220)
+    lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
-    luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src plugin
+    luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
 
 En Studio, con `Config.runTests = true`, RunTests imprime `[Pruebas] N/N bien`.
 Rarezas de Lune (ya resueltas en `tools/test.luau`): no se puede leer
@@ -45,9 +48,17 @@ pruebas), `Random` no da los mismos números que Roblox.
 
 ## Decisiones del dueño (no las cambies sin preguntar)
 
-- Por ahora **un solo nivel**: el Tutorial (`Levels/Tutorial.luau`). Los
-  demás los hará él con el editor. Level01/02 están apartados en
-  `assets/old-levels/`.
+- **EL MODELO NUEVO (04/10/2026)**: no hay camino. Un nivel son piezas:
+  INICIO, META, suelo, sólidos, triggers (giro, velocidad al pisar y en un
+  segundo, impulso), diamantes, coronas, checkpoints. Tocar gira 90°
+  alternando; en el aire no gira; sin suelo se cae (gravedad fija). La
+  simulación es `Run.luau` y la corren igual juego, editor y servidor. Ver
+  el README, "EL MODELO NUEVO".
+- **Nada se genera solo**: inicio, meta, diamantes, coronas y checkpoints
+  los coloca el dueño a mano. Nunca añadir nada aleatorio ni automático.
+- Por ahora **un solo nivel**: el Tutorial (`Levels/Tutorial.luau`, ya de
+  piezas). Los demás los hará él con el editor. Los niveles viejos se
+  borraron (04/10).
 - Checkpoints: al morir puedes **Continuar** desde el último (caja con
   corazón o corona) pero empiezas con 0 diamantes y 0 coronas; llegar al
   final cuenta como completado.
@@ -93,21 +104,29 @@ el día de ámbito, `Daily.score`, top 5 en el panel del desafío),
 **estadísticas en Perfil** (`home.renderNumbers`, pide `GetProgress` al
 abrir) y en la plaza **X del mando = Jugar, Y o tecla B = Bailar**.
 
+**El 04/10/2026, EL MODELO NUEVO, en cuatro capas** (detalle en el README):
+la simulación `Run.luau`; el servidor juzga con ella (`Run.judge`, verificar
+guarda `meta.length` y `meta.solution`); `LineClient` corre con ella (tabla
+`play`); y el editor: marcadores Inicio/Meta/Giro/Velocidad con etiquetas,
+pestaña "Marcador", P desde el INICIO y Shift+P desde el checkpoint
+(`S.lastRun` guarda el recorrido), Ritmo solo para la música, Revisor con X
+y Esc. Se borraron la pestaña Camino, Mapa libre, Cruces, `Draw`, `Track`,
+`Convert`, `LevelEditor`, la comunidad vieja, el plugin de Studio y los
+niveles viejos.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz). Pídele al dueño que la recorra y empieza por lo que falle.
+raíz), empezando por la sección **00. El modelo nuevo**. Pídele al dueño
+que la recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
 
-1. **Que el dueño lo pruebe en Studio** y arreglar lo que salga (sobre
-   todo: la guía marca bien los botones, probar dentro del editor, la
-   plaza nueva, la tienda, la pantalla de carga).
-2. Mando de consola en el editor y en la tienda/plaza.
-3. E6: portada del nivel, importar/exportar,
-   altura y velocidad por tramo, teletransporte; retirar `LevelEditor`
-   (el editor viejo de toques) cuando el 3D publique en la comunidad.
-4. Mando de consola dentro de la tienda y del editor (en la plaza ya hay
-   X/Y).
-5. "Tu avatar corriendo" con Robux (DeveloperProduct/GamePass).
-6. Filtrado de texto: ya se filtran los textos de jugadores al guardar
+1. **Que el dueño (o su tester) pruebe el modelo nuevo** y arreglar lo que
+   salga: sobre todo cómo se siente la caída y la gravedad (`Run.GRAVITY`),
+   los marcadores en el editor y "Probar aquí".
+2. Mando de consola en el editor y en la tienda (en la plaza ya hay X/Y).
+3. E6: portada del nivel, importar/exportar, teletransporte; publicar en la
+   comunidad con el modelo nuevo (la comunidad vieja se borró).
+4. "Tu avatar corriendo" con Robux (DeveloperProduct/GamePass).
+5. Filtrado de texto: ya se filtran los textos de jugadores al guardar
    (`EditorService.filterTexts`); revisar nombres de nivel cuando se abra
    a todos.

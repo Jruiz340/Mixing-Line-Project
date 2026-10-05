@@ -13,8 +13,8 @@
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local LevelData = require(Modules:WaitForChild("LevelData"))
-local Track = require(Modules:WaitForChild("Track"))
 
+local Timeline = require(script.Parent:WaitForChild("Timeline"))
 local Selection = require(script.Parent:WaitForChild("Selection"))
 local History = require(script.Parent:WaitForChild("History"))
 local partsOf = Selection.partsOf
@@ -150,7 +150,8 @@ local function colorTrigger(id, color, duration)
 	marker.Transparency = 0.35
 	marker.Anchored = true
 	marker.CanCollide = false
-	local at = S.track and Track.positionAt(S.track, S.time) or Vector3.zero
+	-- Donde va la linea en ese segundo (segun la ultima prueba).
+	local at = Timeline.positionAt(S.time)
 	marker.CFrame = CFrame.new(at + Vector3.new(0, 8, 0))
 	marker:SetAttribute("Target", 0)
 	marker:SetAttribute("TargetChannel", id)

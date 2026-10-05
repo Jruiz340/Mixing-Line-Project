@@ -18,8 +18,6 @@
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local LevelData = require(Modules:WaitForChild("LevelData"))
 local Config = require(Modules:WaitForChild("Config"))
-local World = require(Modules:WaitForChild("World"))
-local Track = require(Modules:WaitForChild("Track"))
 
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
 local Selection = require(script.Parent:WaitForChild("Selection"))
@@ -355,17 +353,17 @@ local function rightOf(dir)
 end
 
 -- Cuanto hay que apartarse del centro de la ruta para que algo de este
--- ancho quede justo al lado del camino (sin pisarlo), mas `gap`.
+-- ancho quede justo al lado de la linea (sin pisarla), mas `gap`.
 local function besideDistance(halfWidth, gap)
 	return Config.pathWidth / 2 + halfWidth + (gap or 0)
 end
 
 --[[
-	Lleva la seleccion a donde pasa la linea en el segundo del cursor (su
-	centro en X y Z; la altura no cambia). Es el "pegado a la ruta": pones
-	el cursor en el golpe de la musica y el obstaculo queda justo ahi.
-	side: nil = encima de la linea; -1 / 1 = justo al lado izquierdo /
-	derecho del camino (mirando hacia donde va la linea), mas gap studs.
+	Lleva la seleccion a donde paso la linea en el segundo del cursor, segun
+	la ultima prueba (Timeline.positionAt; sin prueba, el INICIO). Su centro
+	en X y Z; la altura no cambia. Pones el cursor en el golpe de la musica
+	y el obstaculo queda justo ahi. side: nil = encima de la linea; -1 / 1 =
+	justo a su izquierda / derecha (mirando hacia donde va), mas gap studs.
 ]]
 local function toLine(side, gap)
 	local list = selectedList()
@@ -390,89 +388,6 @@ local function toLine(side, gap)
 	return true
 end
 
---[[
-	Vestir la ruta (el "auto-build" de GD, a la manera de Dancing Line):
-	la seleccion es la plantilla y se repite a lo largo del camino cada
-	`spacing` studs, a un lado (side -1 / 1) o a los dos (side 0), justo al
-	lado del camino mas `gap`. Entre los segundos `from` y `to` (nil = toda
-	la ruta, con la cola final). Las copias giran con el tramo: la
-	plantilla se piensa para un tramo que va en +X. Donde una copia pisaria
-	el camino (en las esquinas) no se pone. Devuelve cuantas puso.
-]]
-Arrange.MAX_DRESS = 600
-local function dressRoute(spacing, side, gap, from, to)
-	local list = selectedList()
-	if #list == 0 or not S.track or not spacing or spacing <= 0 then
-		return 0
-	end
-	neutral()
-	local track = S.track
-	local speed = track.speed
-	if not speed or speed <= 0 then
-		return 0
-	end
-	local times = track.times
-	local finish = (times[#times] or 0) + World.TAIL_SECONDS
-	from = math.max(from or 0, 0)
-	to = math.min(to or finish, finish)
-	if to <= from then
-		return 0
-	end
-
-	local lo, hi = boundsOfAll(list)
-	local size = hi - lo
-	local center = (lo + hi) / 2
-	-- La plantilla pensada para un tramo en +X: lo que sobresale hacia el
-	-- lado es su ancho en Z.
-	local half = size.Z / 2
-	local reach = besideDistance(half, gap)
-	-- La ruta entera (con la cola) para saber si una copia pisa el camino.
-	local route = table.clone(track.corners)
-	route[#times + 1] = (track.corners[#times] or Vector3.zero) + World.directionFor(#times + 1, track.spins) * speed * World.TAIL_SECONDS
-	local clearance = Config.pathWidth / 2 + half - 0.01
-
-	local data = {}
-	for _, obj in ipairs(list) do
-		local d = LevelData.objectToData(obj)
-		if d then
-			table.insert(data, { data = d, offset = pivotOf(obj).Position - center })
-		end
-	end
-	if #data == 0 then
-		return 0
-	end
-
-	snapshot()
-	local sides = side == 0 and { -1, 1 } or { side }
-	local placed = {}
-	local step = spacing / speed
-	local t = from
-	while t <= to + 1e-6 and #placed < Arrange.MAX_DRESS do
-		local at, dir = Track.positionAt(track, t)
-		local right = rightOf(dir)
-		-- Un tramo en +Z es la plantilla girada 90 grados.
-		local yaw = dir.Z ~= 0 and CFrame.Angles(0, math.rad(-90), 0) or CFrame.new()
-		for _, s in ipairs(sides) do
-			local spot = at + right * (s * reach)
-			if World.distanceToRoute(route, spot.X, spot.Z) >= clearance then
-				for _, item in ipairs(data) do
-					local copy = LevelData.buildObject(item.data, S.scene)
-					if copy then
-						local pivot = pivotOf(copy)
-						local rotation = yaw * (pivot - pivot.Position)
-						local offset = yaw:VectorToWorldSpace(item.offset)
-						setPivot(copy, CFrame.new(Vector3.new(spot.X, center.Y, spot.Z) + offset) * rotation)
-						table.insert(placed, copy)
-					end
-				end
-			end
-		end
-		t += step
-	end
-	choose(placed)
-	return #placed
-end
-
 Arrange.boundsOf = boundsOf
 Arrange.boundsOfAll = boundsOfAll
 Arrange.repeatRow = repeatRow
@@ -485,7 +400,6 @@ Arrange.selectAll = selectAll
 Arrange.invert = invert
 Arrange.selectSimilar = selectSimilar
 Arrange.toLine = toLine
-Arrange.dressRoute = dressRoute
 Arrange.rightOf = rightOf
 
 return Arrange

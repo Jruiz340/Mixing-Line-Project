@@ -8,7 +8,19 @@ local Selection = require(Editor:WaitForChild("Selection"))
 local Timeline = require(Editor:WaitForChild("Timeline"))
 local Scene = require(Editor:WaitForChild("Scene"))
 local Common = require(Editor:WaitForChild("Common"))
-local Track = require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("Track"))
+
+-- Lo que recorrio la linea en la ultima prueba (como lo deja Playtest): en
+-- 1 s va de (0, 0, 0) a (10, 0, 0) en +X, y ahi gira a +Z.
+local function lastRun()
+	return {
+		points = {
+			{ t = 0, pos = Vector3.new(0, 0, 0), dir = Vector3.xAxis, side = 1 },
+			{ t = 1, pos = Vector3.new(10, 0, 0), dir = Vector3.zAxis, side = -1 },
+			{ t = 2, pos = Vector3.new(10, 0, 10), dir = Vector3.zAxis, side = -1 },
+		},
+		duration = 2,
+	}
+end
 
 -- Si una instancia sirve de clave de tabla (en Roblox siempre; en Lune una
 -- misma instancia puede llegar como dos valores distintos).
@@ -28,7 +40,7 @@ local function newState()
 		redo = {},
 		time = 0,
 		step = 2,
-		data = { meta = { bpm = 120 }, turns = { 1, 2 }, objects = {} },
+		data = { meta = { bpm = 120 }, objects = {} },
 	}
 	Arrange.bind(S)
 	History.bind(S)
@@ -253,7 +265,7 @@ return function(t)
 
 	t.test("a la linea: el centro de la seleccion va a la linea en el segundo del cursor", function()
 		local S = newState()
-		S.track = Track.of({ 1, 2 }, 10)
+		S.lastRun = lastRun()
 		S.time = 1.5
 		local a = block(S, "A", Vector3.new(-30, 4, 7))
 		choose(S, { a })
@@ -264,7 +276,7 @@ return function(t)
 
 	t.test("al lado de la linea: justo fuera del camino, a la derecha o a la izquierda", function()
 		local S = newState()
-		S.track = Track.of({ 1, 2 }, 10)
+		S.lastRun = lastRun()
 		S.time = 0.5
 		local a = block(S, "A", Vector3.new(-30, 4, 7), Vector3.new(2, 2, 2))
 		choose(S, { a })
@@ -274,43 +286,6 @@ return function(t)
 		t.near(at(S.scene:FindFirstChild("A")), Vector3.new(5, 4, 4))
 		Arrange.toLine(-1, 1)
 		t.near(at(S.scene:FindFirstChild("A")), Vector3.new(5, 4, -5), 1e-4, "a la izquierda y con un stud de hueco")
-	end)
-
-	t.test("vestir la ruta: copias a lo largo del camino sin pisarlo", function()
-		local S = newState()
-		-- Un tramo de 40 studs en +X, otro de 40 en +Z y la cola.
-		S.track = Track.of({ 4, 8 }, 10)
-		local a = block(S, "Farol", Vector3.new(0, 3, 0), Vector3.new(2, 6, 2))
-		choose(S, { a })
-		local n = Arrange.dressRoute(10, 0, 0)
-		t.ok(n > 8, "deberian ser varias, salieron " .. n)
-		local World = require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("World"))
-		local route = table.clone(S.track.corners)
-		route[3] = S.track.corners[2] + Vector3.new(20, 0, 0)
-		for _, obj in ipairs(S.scene:GetChildren()) do
-			if obj ~= a and obj.Name == "Farol" then
-				local p = at(obj)
-				t.ok(World.distanceToRoute(route, p.X, p.Z) >= 3 + 1 - 0.01, "una copia pisa el camino en " .. tostring(p))
-				t.near(p.Y, 3, 1e-4, "a la altura de la plantilla")
-			end
-		end
-		History.undo()
-		t.eq(count(S), 1, "se deshace de una vez")
-	end)
-
-	t.test("vestir la ruta: un solo lado y solo un tramo de tiempo", function()
-		local S = newState()
-		S.track = Track.of({ 4, 8 }, 10)
-		local a = block(S, "Farol", Vector3.new(0, 3, 0), Vector3.new(2, 6, 2))
-		choose(S, { a })
-		local n = Arrange.dressRoute(10, 1, 0, 0, 3)
-		-- De 0 a 3 s cada 1 s: 4 puntos, todos en el primer tramo (+X), a la derecha (+Z).
-		t.eq(n, 4)
-		for _, obj in ipairs(S.scene:GetChildren()) do
-			if obj ~= a then
-				t.near(at(obj).Z, 4, 1e-4)
-			end
-		end
 	end)
 
 	t.test("sin seleccion no hace nada (ni deja un paso de historial)", function()

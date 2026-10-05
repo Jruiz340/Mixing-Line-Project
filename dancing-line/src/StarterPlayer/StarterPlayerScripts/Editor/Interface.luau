@@ -11,8 +11,8 @@ local LevelData = require(Modules:WaitForChild("LevelData"))
 local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
 local Groups = require(Modules:WaitForChild("Groups"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
-local World = require(Modules:WaitForChild("World"))
 local Review = require(Modules:WaitForChild("Review"))
+local Run = require(Modules:WaitForChild("Run"))
 local Config = require(Modules:WaitForChild("Config"))
 local UI = require(script.Parent.Parent:WaitForChild("UI"))
 local player = Players.LocalPlayer
@@ -52,11 +52,11 @@ local MATERIALS = Catalog.MATERIALS
 local SLIDE_DISTANCE = Catalog.SLIDE_DISTANCE
 local prefabItems = Catalog.prefabItems
 local themed = Catalog.themed
-local buildRoute = Scene.buildRoute
+local buildLevel = Scene.buildLevel
 local rebuildScene = Scene.rebuildScene
 local applyFog = Timeline.applyFog
 local headAt = Timeline.headAt
-local jumpCorner = Timeline.jumpCorner
+local jumpMark = Timeline.jumpMark
 local setPlaying = Timeline.setPlaying
 local setTime = Timeline.setTime
 local focusOn = FreeCamera.focusOn
@@ -261,6 +261,20 @@ local function buildUI()
 		return row, input
 	end
 
+	--[[
+		La cabecera de una ventana flotante (Ayuda, Revisor): el titulo y una
+		X arriba a la derecha, donde todo el mundo la busca. Esc tambien
+		cierra (Input). Sin la X, el dueño se quedo con el Revisor encima sin
+		ver como quitarlo.
+	]]
+	local function panelHeader(panel, title, onClose)
+		local row = box(panel, 1, UDim2.new(1, 0, 0, 26), true, 6)
+		UI.text(row, { text = title, size = 15, font = UI.font.bold, order = 1, width = UDim2.new(1, -38, 1, 0), align = "Left" })
+		local close = UI.button(row, { name = "Close", text = "✕", size = 14, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, role = "ghost", onClick = onClose })
+		tip(close, "Cerrar (Esc)")
+		return row
+	end
+
 	local function rgb(c)
 		if typeof(c) ~= "Color3" then
 			return "tema"
@@ -289,11 +303,13 @@ local function buildUI()
 	tip(UI.button(topLeft, { name = "Redo", text = "Rehacer", size = 12, order = 2, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = redo }), "Rehacer (Ctrl+Y)")
 	-- La ayuda (Editor/Help): primeros pasos y todos los controles.
 	tip(UI.button(topLeft, { name = "HelpButton", text = "?", size = 13, order = 3, width = UDim2.new(0, 31, 1, 0), radius = 9, onClick = function()
+		ui.review.Visible = false
 		ui.help.Visible = not ui.help.Visible
 	end }), "Todos los atajos y controles")
 	-- La guia paso a paso (Editor/Tour): solo cuando se pide.
 	tip(UI.button(topLeft, { name = "GuideButton", text = "Guía", size = 12, order = 4, width = UDim2.new(0, 56, 1, 0), radius = 9, role = "primary", onClick = function()
 		ui.help.Visible = false
+		ui.review.Visible = false
 		Tour.start(UI)
 	end }), "Guía paso a paso: te enseña todas las herramientas")
 	-- El Revisor (ver Review y el panel de abajo).
@@ -307,11 +323,13 @@ local function buildUI()
 		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
 	})
 	UI.list(ui.help, 8)
-	UI.text(ui.help, { text = "Cómo se usa el editor", size = 15, font = UI.font.bold, order = 1, height = 22 })
+	panelHeader(ui.help, "Cómo se usa el editor", function()
+		ui.help.Visible = false
+	end)
 	local helpScroll = Instance.new("ScrollingFrame")
 	helpScroll.BackgroundTransparency = 1
 	helpScroll.BorderSizePixel = 0
-	helpScroll.Size = UDim2.new(1, 0, 1, -72)
+	helpScroll.Size = UDim2.new(1, 0, 1, -76)
 	helpScroll.CanvasSize = UDim2.new()
 	helpScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	helpScroll.ScrollBarThickness = 4
@@ -340,7 +358,7 @@ local function buildUI()
 		cámara al sitio, que es la mitad del trabajo de arreglarlo.
 
 		Lo importante: el Revisor no inventa reglas sobre si un nivel se
-		puede jugar. Hace correr la ruta por el MISMO juez que juzga la
+		puede jugar. Mira el nivel con los ojos del MISMO juez que juzga la
 		partida, así que no puede contradecir al servidor.
 	]]
 	ui.review = UI.panel(gui, {
@@ -348,12 +366,14 @@ local function buildUI()
 		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,
 	})
 	UI.list(ui.review, 8)
-	UI.text(ui.review, { text = "Revisar el nivel", size = 15, font = UI.font.bold, order = 1, height = 22 })
+	panelHeader(ui.review, "Revisar el nivel", function()
+		ui.review.Visible = false
+	end)
 	ui.reviewSummary = UI.text(ui.review, { size = 12, tone = "inkSoft", order = 2, height = 18 })
 	local reviewScroll = Instance.new("ScrollingFrame")
 	reviewScroll.BackgroundTransparency = 1
 	reviewScroll.BorderSizePixel = 0
-	reviewScroll.Size = UDim2.new(1, 0, 1, -94)
+	reviewScroll.Size = UDim2.new(1, 0, 1, -98)
 	reviewScroll.CanvasSize = UDim2.new()
 	reviewScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	reviewScroll.ScrollBarThickness = 4
@@ -415,6 +435,18 @@ local function buildUI()
 		return problems
 	end
 
+	-- Esc (Input) y Probar cierran lo que flota encima. true si cerro algo.
+	S.closePanels = function()
+		local any = false
+		for _, panel in ipairs({ ui.review, ui.help, ui.backups }) do
+			if panel and panel.Visible then
+				panel.Visible = false
+				any = true
+			end
+		end
+		return any
+	end
+
 	local reviewRow = box(ui.review, 4, UDim2.new(1, 0, 0, 30), true, 6)
 	UI.button(reviewRow, { text = "Volver a revisar", size = 12, order = 1, width = UDim2.new(0.5, -3, 1, 0), radius = 9, onClick = function()
 		S.runReview()
@@ -471,15 +503,16 @@ local function buildUI()
 	]]
 	--[[
 		Probar en el juego de verdad: antes pasa el Revisor, y si hay ERRORES
-		no se sale. No es por mandón: un nivel cuya propia ruta no llega al
-		final no se arregla jugándolo veinte veces, y este botón además
-		guarda y puede dejar el nivel verificado. Los avisos no frenan nada.
+		no se sale. No es por mandón: un nivel sin INICIO, sin META o sin
+		suelo en la salida no se arregla jugándolo veinte veces, y este botón
+		además guarda y puede dejar el nivel verificado. Los avisos no frenan
+		nada.
 
 		"Probar aquí" (P, dentro del editor) sigue libre: ése es el camino
 		rápido para mirar qué pasa, y es justo lo que hace falta cuando algo
-		está roto.
+		está roto (sin INICIO lo dice y no arranca).
 	]]
-	local function playTest(from)
+	local function playTest()
 		local problems = S.runReview and S.runReview()
 		if problems and Review.blocking(problems) > 0 then
 			ui.review.Visible = true
@@ -487,22 +520,23 @@ local function buildUI()
 			return
 		end
 		if save(status) then
-			S.ctx.onPlay(S.id, S.data, from, S.testSpeed)
+			S.ctx.onPlay(S.id, S.data, nil, S.testSpeed)
 		elseif S.id then
-			S.ctx.onPlay(S.id, collectData(), from, S.testSpeed)
+			S.ctx.onPlay(S.id, collectData(), nil, S.testSpeed)
 		end
 	end
-	-- P prueba, Shift+P prueba aqui (Input).
+	-- Lo usa la guia (Tour) y quien quiera probar en el juego de verdad.
 	S.playTest = playTest
 	tip(UI.button(topRight, { name = "Play", text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
-		playTest(nil)
+		playTest()
 	end }), "Jugar desde el principio (guarda antes)")
-	-- Probar desde el segundo del cursor: la linea arranca ahi y no cuenta.
-	-- Probar aqui: dentro del editor, sin salir, desde el cursor
-	-- (Editor/Playtest). Lo que hay en la escena ahora, sin guardar.
+	-- Probar aqui: dentro del editor, sin salir (Editor/Playtest), desde la
+	-- marca de INICIO. Lo que hay en la escena ahora, sin guardar.
 	tip(UI.button(topRight, { name = "PlayHere", text = "Probar aquí", size = 12, order = 3, width = UDim2.new(0, 92, 1, 0), radius = 9, onClick = function()
-		Playtest.start(S.time)
-	end }), "Jugar aquí mismo desde el cursor, sin salir del editor (P; Shift+P desde el principio)")
+		ui.review.Visible = false
+		ui.help.Visible = false
+		Playtest.start(false)
+	end }), "Jugar aquí mismo desde el INICIO, sin salir del editor (P; Shift+P desde el último checkpoint)")
 	-- Velocidad de la prueba: 1x, 0.75x, 0.5x (lento para practicar un
 	-- pasaje; no cuenta como corrida ni verifica el nivel).
 	S.testSpeed = S.testSpeed or 1
@@ -537,16 +571,15 @@ local function buildUI()
 	})
 	UI.list(ui.left, 6)
 	ui.modeButtons = {}
-	for i, mode in ipairs({ { "route", "Camino" }, { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
+	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
 		ui.modeButtons[mode[1]] = tip(UI.button(ui.left, {
 			name = "Mode_" .. mode[1], text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
 			onClick = function() S.setMode(mode[1]) end,
 		}), ({
-			route = "Camino (5): pinta la ruta a mano, clic a clic",
 			build = "Construir (1): coloca piezas del catálogo",
 			edit = "Editar (2): elige y cambia lo que ya está",
 			delete = "Borrar (3): toca una pieza para quitarla",
-			rhythm = "Ritmo (4): marca los giros con la música",
+			rhythm = "Ritmo (4): la canción, el tempo y las marcas de golpe",
 		})[mode[1]])
 	end
 	-- Girar la pieza antes de colocarla (Q/E con teclado).
@@ -622,56 +655,6 @@ local function buildUI()
 		onClick = function() S.layerHere() end,
 	}), "Pone la capa a la altura de la cara que señala el ratón (tecla C)")
 	--[[
-		Las ayudas de la ruta (flechas de giro, diamantes y el segundo de
-		cada esquina) y las zonas del 10%. Vienen apagadas: mientras se
-		construye se plantan encima del nivel y no se pueden quitar a mano,
-		porque son parte de la ruta y no piezas.
-	]]
-	ui.guidesButton = UI.button(ui.left, { name = "GuidesButton", text = "Ayudas", size = 12, order = 9.5, height = 28, radius = 9, role = "choice", onClick = function()
-		S.showGuides = not S.showGuides
-		UI.setActive(ui.guidesButton, S.showGuides)
-		buildRoute()
-	end })
-	tip(ui.guidesButton, "Flechas de giro, diamantes y el segundo de cada esquina")
-	UI.setActive(ui.guidesButton, S.showGuides)
-	--[[
-		VER LOS CRUCES. Desde que el lado del giro lo decide el suelo
-		(World.turnInto), un nivel puede tener rutas de verdad, pero había que
-		construirlas a ciegas. Esto marca el camino con lo que pasaría si el
-		jugador tocara en cada punto: cian la ruta normal, magenta un ramal
-		hacia el otro lado, rojo que ahí doblar mata.
-	]]
-	ui.forksButton = UI.button(ui.left, { name = "ForksButton", text = "Cruces", size = 12, order = 9.65, height = 28, radius = 9, role = "choice", onClick = function()
-		S.showForks = not S.showForks
-		UI.setActive(ui.forksButton, S.showForks)
-		buildRoute()
-		applyFog()
-		if not S.showForks then
-			status("Cruces apagados.", "inkSoft")
-		end
-	end })
-	tip(ui.forksButton, "Marca el camino con lo que pasaría al doblar en cada punto: cian la ruta normal, magenta un ramal, rojo que ahí se muere")
-	UI.setActive(ui.forksButton, S.showForks)
-	S.onForksCounted = function(libres, ramales, muertos)
-		if not S.showForks then
-			return
-		end
-		if ramales > 0 then
-			status(string.format("Cruces: %d puntos llevan a un ramal (magenta), %d siguen la ruta (cian), %d matan (rojo).",
-				ramales, libres, muertos), "success")
-		else
-			status(string.format("Cruces: ningún ramal todavía. %d puntos siguen la ruta (cian) y %d matan (rojo). Cuelga suelo a un lado del camino para abrir una ruta alternativa.",
-				libres, muertos), "inkSoft")
-		end
-	end
-	ui.zonesButton = UI.button(ui.left, { name = "ZonesButton", text = "Zonas 10%", size = 12, order = 9.7, height = 28, radius = 9, role = "choice", onClick = function()
-		S.showZones = not S.showZones
-		UI.setActive(ui.zonesButton, S.showZones)
-		buildRoute()
-	end })
-	tip(ui.zonesButton, "Parte el camino en franjas de color cada 10% de la canción")
-	UI.setActive(ui.zonesButton, S.showZones)
-	--[[
 		El TALLER: el lienzo de baldosas que no se acaba y su clima (ver
 		Workshop). No son parte del nivel: solo cambian como se trabaja, y
 		no se guardan con el.
@@ -706,14 +689,6 @@ local function buildUI()
 	end, "choice"), "Nieve o motas en el taller: solo decorado, no sale en la partida")
 	ui.weatherButton.Name = "WeatherButton"
 	UI.setActive(ui.weatherButton, S.weather ~= "nada")
-	ui.sceneryButton = UI.button(ui.left, { name = "SceneryButton", text = "Paisaje", size = 12, order = 10, height = 28, radius = 9, role = "choice", onClick = function()
-		S.showScenery = not S.showScenery
-		UI.setActive(ui.sceneryButton, S.showScenery)
-		buildRoute()
-		-- buildRoute pone la niebla del tema; la del taller vuelve aqui.
-		applyFog()
-	end })
-	UI.setActive(ui.sceneryButton, S.showScenery)
 	tip(ui.stepButton, "Paso de la rejilla al mover y colocar")
 	-- Seguir la linea: mientras suena la cancion, la camara va con ella.
 	ui.followButton = tip(UI.button(ui.left, { name = "FollowButton", text = "Seguir línea", size = 12, order = 11, height = 28, radius = 9, role = "choice", onClick = function()
@@ -734,7 +709,6 @@ local function buildUI()
 		UI.setActive(ui.playerViewButton, S.playerView)
 	end
 	UI.setActive(ui.playerViewButton, S.playerView == true)
-	tip(ui.sceneryButton, "Mostrar u ocultar el paisaje del tema")
 
 	------------------------------------------------------------------
 	-- Columna derecha: acciones sobre la seleccion
@@ -886,17 +860,19 @@ local function buildUI()
 						return
 					end
 					-- Se abre como un cambio mas: deshacer vuelve a lo de antes
-					-- (objetos y giros).
+					-- (objetos y ritmo).
 					snapshot(S.scene:GetChildren(), true)
-					local turnsBefore = S.data.turns
 					S.data.objects = data.objects or {}
-					S.data.turns = data.turns or S.data.turns
-					rebuildScene()
-					-- Otros giros son otra ruta: se vuelve a dibujar.
-					if S.data.turns ~= turnsBefore then
-						buildRoute()
-						applyFog()
+					-- El ritmo de la copia (tempo, marcas de golpe, canales) vuelve con ella.
+					local meta = typeof(data.meta) == "table" and data.meta or {}
+					for _, key in ipairs({ "bpm", "firstBeatOffset", "studsPerBeat", "channels", "beats" }) do
+						if meta[key] ~= nil then
+							S.data.meta[key] = meta[key]
+						end
 					end
+					rebuildScene()
+					buildLevel()
+					applyFog()
 					refreshHighlights()
 					S.dirty = true
 					ui.backups.Visible = false
@@ -1358,47 +1334,61 @@ local function buildUI()
 	ui.volumeRow, ui.volumeBox = numberRow(sfxCol, 3, "Volumen", "Volume")
 
 	--[[
-		IMPULSO: la linea salta al pasar por encima. No hay que activarlo
-		(no es un boton): se dispara solo cuando la linea llega a donde
-		esta puesto, igual que un diamante se recoge al pasar. Lo unico que
-		se ajusta es cuanto sube y cuanto dura el vuelo.
+		IMPULSO: un trigger de toque que lanza la linea hacia arriba al
+		pisarlo (ver Run). Lo unico que se ajusta es cuanto sube; cuanto
+		vuela y donde cae lo deciden la gravedad y la velocidad, igual en el
+		juego que en el juez. En el aire tocar no gira: hay que aterrizar.
 	]]
 	local jumpCol = column(pk, 9, 260, "Impulso")
 	ui.jumpLabel = jumpCol:FindFirstChildOfClass("TextLabel")
 	ui.jumpInfo = UI.text(jumpCol, {
-		text = "Salta solo al pasar la línea por aquí. Mientras vuela no hay suelo ni obstáculos.",
+		text = "Lanza la línea al pisarlo. En el aire no se puede girar: cae donde la lleve su velocidad.",
 		size = 10, tone = "inkDim", order = 1, height = 30, wrap = true, align = "Left",
 	})
-	ui.heightRow, ui.heightBox = numberRow(jumpCol, 2, "Sube", "Height", "Ver", function()
-		-- Saltar desde un poco antes, para verlo entero.
-		local first = selectedList()[1]
-		if first then
-			local at = World.routeTime(S.track and S.track.corners or {}, S.times or {}, S.speed or 1, first.CFrame.Position.X, first.CFrame.Position.Z)
-			setTime(math.max((at or S.time) - 1, 0))
-			setPlaying(true)
-		end
-	end)
-	ui.spanRow, ui.spanBox = numberRow(jumpCol, 3, "Dura (s)", "Span")
 	--[[
-		"CAE A": la altura en la que el impulso DEJA la línea, y donde se
-		queda hasta el siguiente impulso. Es lo que hace que se pueda
-		aterrizar encima de una plataforma puesta en el aire; con 0 vuelve al
-		suelo de siempre.
-
-		El botón busca la plataforma por ti: mira qué suelo hay donde va a
-		caer el cubo y pone esa altura. Se guarda en el nivel como un número
-		porque el juez no puede adivinar —el sitio donde cae depende de los
-		giros del jugador, así que si lo adivinara, el servidor podría elegir
-		otra plataforma y el veredicto dejaría de ser el mismo.
+		"Ver": al segundo en que la linea pisa el impulso (segun la ultima
+		prueba con P), uno antes para verlo entero. Sin prueba no se sabe:
+		el camino lo decide quien juega.
 	]]
-	ui.landRow, ui.landBox = numberRow(jumpCol, 4, "Cae a", "Land", "Buscar suelo", function()
-		local n, alto = Actions.findLanding()
-		if not n then
-			status("Pon una pieza marcada «Suelo» donde tiene que caer el cubo y vuelve a darle.", "danger")
+	local function seeFromHere()
+		local first = selectedList()[1]
+		if not first then
+			return
+		end
+		local at = Timeline.timeAt(first.CFrame.Position)
+		if at then
+			setTime(math.max(at - 1, 0))
+			setPlaying(true)
 		else
-			status(string.format("Cae a %.2f: la plataforma que hay donde aterriza.", alto), "success")
+			status("La línea aún no ha pasado por aquí: prueba el nivel con P y vuelve a darle.", "inkSoft")
+		end
+	end
+	ui.heightRow, ui.heightBox = numberRow(jumpCol, 2, "Sube", "Rise", "Ver", seeFromHere)
+
+	--[[
+		LOS MARCADORES DEL JUEZ (ver Stage.judge): giro, velocidad, inicio y
+		meta. No son decorado: en el juego no se ven. Aqui se ajusta lo poco
+		que tienen (el lado del giro, la velocidad).
+	]]
+	local markCol = column(pk, 9.5, 260, "Marcador")
+	ui.markLabel = markCol:FindFirstChildOfClass("TextLabel")
+	ui.markInfo = UI.text(markCol, { size = 10, tone = "inkDim", order = 1, height = 44, wrap = true, align = "Left" })
+	ui.sideGrid = grid(markCol, 2, 2, 1, 26)
+	ui.sideLeft = tile(ui.sideGrid, "↰ Izquierda", 1, function() setAnimAttr("TurnHere", -1) end)
+	ui.sideRight = tile(ui.sideGrid, "Derecha ↱", 2, function() setAnimAttr("TurnHere", 1) end)
+	ui.markSpeedRow = box(markCol, 3, UDim2.new(1, 0, 0, 26), true, 4)
+	UI.text(ui.markSpeedRow, { text = "Velocidad", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
+	ui.markSpeedBox = UI.textBox(ui.markSpeedRow, { name = "MarkSpeed", width = UDim2.new(0, 58, 1, 0), size = 12, radius = 8, placeholder = "0" })
+	ui.markSpeedBox.LayoutOrder = 2
+	ui.markSpeedBox.FocusLost:Connect(function()
+		-- La misma caja sirve para los dos: escribe en el que sea la pieza.
+		local first = selectedList()[1]
+		local v = parseNumber(ui.markSpeedBox.Text)
+		if first and v then
+			setAnimAttr(first:GetAttribute("SpeedWhen") ~= nil and "SpeedWhen" or "SpeedHere", math.clamp(v, 1, 400))
 		end
 	end)
+	ui.markSeeRow = UI.button(markCol, { text = "Ver cuándo pasa la línea", size = 11, order = 4, height = 26, radius = 8, onClick = seeFromHere })
 
 	-- Texto en pantalla: lo que dice y cuanto dura (desde el segundo At).
 	local textCol = column(pk, 10, 260, "Texto en pantalla")
@@ -1604,9 +1594,10 @@ local function buildUI()
 		if needs(1, "Elegir iguales") then Arrange.selectSimilar() end
 	end, "soft")
 
-	-- La ruta: llevar la seleccion a la linea (encima o al lado) en el
-	-- segundo del cursor, o vestir el camino entero con ella.
-	local routeCol = column(po, 5, 200, "Con la ruta (en el cursor)")
+	-- La linea: llevar la seleccion a donde paso la linea (encima o al
+	-- lado) en el segundo del cursor, segun la ultima prueba (P).
+	local routeCol = column(po, 5, 200, "A la línea (en el cursor)")
+	UI.text(routeCol, { text = "Donde pasó la línea en la última prueba (P).", size = 10, tone = "inkDim", order = 2, height = 28, wrap = true, align = "Left" })
 	local routeGrid = grid(routeCol, 1, 3, 1, 26)
 	for i, r in ipairs({ { "← lado", -1 }, { "Encima", false }, { "lado →", 1 } }) do
 		tile(routeGrid, r[1], i, function()
@@ -1614,20 +1605,6 @@ local function buildUI()
 				Arrange.toLine(r[2] or nil, gap())
 				status(string.format("A la línea en el segundo %.2f.", S.time), "success")
 			end
-		end, "soft")
-	end
-	local spacingRow = box(routeCol, 2, UDim2.new(1, 0, 0, 24), true, 4)
-	UI.text(spacingRow, { text = "Vestir cada", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 70, 1, 0), align = "Left" })
-	ui.spacingBox = UI.textBox(spacingRow, { name = "Spacing", text = "12", width = UDim2.new(0, 44, 1, 0), size = 12, radius = 8, placeholder = "12" })
-	ui.spacingBox.LayoutOrder = 2
-	UI.text(spacingRow, { text = "studs", size = 11, tone = "inkDim", order = 3, width = UDim2.new(0, 40, 1, 0), align = "Left" })
-	local dressGrid = grid(routeCol, 3, 3, 1, 26)
-	for i, d in ipairs({ { "Vestir ←", -1 }, { "Ambos", 0 }, { "Vestir →", 1 } }) do
-		tile(dressGrid, d[1], i, function()
-			if not needs(1, "Vestir la ruta") then return end
-			local spacing = math.max(parseNumber(ui.spacingBox.Text) or 12, 2)
-			local n = Arrange.dressRoute(spacing, d[2], gap())
-			status(n > 0 and string.format("%d copias a lo largo de la ruta (Ctrl+Z las quita).", n) or "No cupo ninguna copia.", n > 0 and "success" or "inkSoft")
 		end, "soft")
 	end
 
@@ -1661,203 +1638,17 @@ local function buildUI()
 
 	local editTabs = {
 		{ "transform", "Transformar", 96 }, { "arrange", "Organizar", 88 }, { "anim", "Animar", 72 },
-		{ "group", "Grupo y trigger", 108 }, { "key", "Cámara y cielo", 104 }, { "style", "Color y material", 112 },
+		{ "group", "Grupo y trigger", 108 }, { "key", "Marcador", 80 }, { "style", "Color y material", 112 },
 		{ "layers", "Capas", 64 },
 	}
-
-	--[[
-		Pagina de CAMINO (Editor/Draw): pintar la ruta a mano. Un nivel
-		nuevo es un lienzo en blanco; aqui se traza el camino clic a clic,
-		y de cada tramo sale su segundo (largo / velocidad). Cuando el
-		camino ya esta, en Ritmo se afinan los tiempos contra la cancion.
-	]]
-	local proute = page("route")
-	local routeCol = column(proute, 1, 300, "Pintar el camino")
-	UI.text(routeCol, {
-		text = "Clic en el suelo: ahí dobla la línea. El largo del tramo marca el segundo del giro, y el lado del clic decide hacia dónde sigue.",
-		size = 11, tone = "inkDim", order = 1, height = 52, wrap = true,
-	})
-	ui.routeInfo = UI.text(routeCol, { size = 12, order = 2, height = 34, wrap = true, align = "Left" })
-	local routeRow = grid(routeCol, 3, 2, 1, 28)
-	tip(tile(routeRow, "Deshacer trazo", 1, function()
-		S.drawPop()
-	end, "soft"), "Quita el último giro pintado (Retroceso)")
-	tip(tile(routeRow, "Borrar camino", 2, function()
-		S.drawClear()
-	end, "soft"), "Deja el camino en blanco otra vez")
-	local routeHelp = column(proute, 2, 300, "Cómo queda el ritmo")
-	UI.text(routeHelp, {
-		text = "La línea va a velocidad fija, así que un tramo largo es un giro tardío. Si quieres que los giros caigan justo en la música, píntalo primero y luego usa «Cuadrar todos» en Ritmo.",
-		size = 11, tone = "inkDim", order = 1, height = 70, wrap = true,
-	})
-
-	--[[
-		EL SUELO DEL NIVEL: pasillo o mapa libre (ver Rhythm.setFreeform).
-		Aqui solo esta el boton y lo que dice; la decision la guarda el nivel
-		(meta.freeform) y la respetan el juez, el camino y el paisaje.
-	]]
-	local worldCol = column(proute, 3, 280, "El suelo del nivel")
-	ui.freeformButton = UI.button(worldCol, {
-		name = "FreeformButton", text = "Mapa libre", size = 12, order = 1, height = 30, radius = 10, role = "choice",
-		onClick = function()
-			if Rhythm.setFreeform(S.data.meta.freeform ~= true) then
-				status(S.data.meta.freeform
-					and "Mapa libre: el camino ya no es suelo. Pon el terreno con piezas marcadas «Suelo»."
-					or "Pasillo: el camino vuelve a ser el suelo.", "success")
-			end
-		end,
-	})
-	tip(ui.freeformButton, "El camino deja de ser suelo: lo pones tú con piezas (explanadas, islas, pilares)")
-	ui.freeformInfo = UI.text(worldCol, { size = 11, tone = "inkDim", order = 2, height = 92, wrap = true, align = "Left" })
-	S.refreshFreeform = function()
-		local on = S.data.meta.freeform == true
-		UI.setActive(ui.freeformButton, on)
-		if on and S.startHasFloor == false then
-			-- El fallo que mas va a pasar en mapa libre, dicho antes de probar.
-			ui.freeformInfo.Text = "⚠ MAPA LIBRE SIN SUELO EN EL ARRANQUE. La línea sale del punto INICIO y ahí no hay ninguna pieza marcada «Suelo»: se caerá en el segundo 0. Pon una losa en el inicio (pieza «Suelo (se pisa)») o marca «Suelo» en lo que ya tengas."
-			ui.freeformInfo.TextColor3 = Color3.fromRGB(255, 196, 92)
-		else
-			ui.freeformInfo.Text = on
-				and "MAPA LIBRE. El jugador no ve el camino: lo ves solo tú, translúcido, como plano de trabajo. El suelo son las piezas marcadas «Suelo», así que caben explanadas anchas, islas o un nivel de solo pilares."
-				or "PASILLO (lo normal). La cinta del camino es el suelo y fuera de ella se cae. Bueno para niveles de seguir el ritmo sin perderse."
-			ui.freeformInfo.TextColor3 = UI.color.inkDim
-		end
-	end
-	S.refreshFreeform()
-
 	---------------- Pagina de RITMO (Editor/Rhythm) ----------------
-	local pr = page("rhythm")
-	local markCol = column(pr, 1, 200, "Giros")
-	UI.button(markCol, { text = "Marcar giro (M)", size = 12, order = 1, height = 30, radius = 10, role = "primary", onClick = function()
-		if not Rhythm.mark() then
-			status("Ahí ya hay un giro (o el segundo no vale).", "inkSoft")
-		end
-	end })
-	UI.button(markCol, { text = "Quitar el de aquí (Supr)", size = 12, order = 2, height = 28, radius = 10, onClick = function()
-		if not Rhythm.removeNear() then
-			status("No hay ningún giro cerca del cursor.", "inkSoft")
-		end
-	end })
 	--[[
-		Giros libres: por defecto la linea alterna un giro a cada lado. Con
-		esto, el giro de aqui dobla al MISMO lado que el anterior, y la ruta
-		deja de avanzar siempre en diagonal.
+		Ya no hay giros que marcar: gira quien juega, tocando. Aqui queda la
+		musica: la cancion, el tempo (que da la velocidad de salida) y las
+		marcas de golpe, que son las que guian al construir (un trigger de
+		momento, una animacion o un giro de toque puesto donde cae el golpe).
 	]]
-	UI.button(markCol, { text = "Girar al otro lado (J)", size = 12, order = 3, height = 28, radius = 10, onClick = function()
-		if not Rhythm.flipTurn() then
-			status("Pon el cursor cerca de un giro para cambiarlo de lado.", "inkSoft")
-		end
-	end })
-	-- Marcas de golpe: un punto de la musica que no es un giro.
-	local beatRow = grid(markCol, 4, 2, 1, 26)
-	tip(tile(beatRow, "Golpe (K)", 1, function()
-		status(Rhythm.markBeat() and "Golpe marcado (no es un giro)." or "Ahí ya hay una marca de golpe.", "inkSoft")
-	end, "soft"), "Marca un golpe que NO es un giro, para atar animaciones a la música")
-	tip(tile(beatRow, "Quitar golpe", 2, function()
-		status(Rhythm.removeBeat() and "Marca de golpe quitada." or "No hay marca de golpe cerca.", "inkSoft")
-	end, "soft"), "Quita la marca de golpe más cercana al cursor (Shift+K)")
-	-- Detectar golpes: escucha la cancion y marca sola donde golpea.
-	local autoRow = grid(markCol, 5, 2, 1, 26)
-	tip(tile(autoRow, "Detectar golpes", 1, function()
-		if Rhythm.startDetect() then
-			status("Escuchando la canción… para con Espacio cuando quieras (o deja que acabe).", "inkSoft")
-		else
-			status("Primero pon la canción (Canción → Poner).", "danger")
-		end
-	end, "soft"), "Escucha la canción desde el cursor y marca sola los golpes (marcas verdes)")
-	tip(tile(autoRow, "Golpes → giros", 2, function()
-		local added = Rhythm.beatsToTurns()
-		status(added > 0 and string.format("%d golpes convertidos en giros (Ctrl+Z lo deshace).", added) or "No hay marcas de golpe nuevas que convertir.", "inkSoft")
-	end, "soft"), "Convierte las marcas de golpe en giros de la línea")
-	local nudgeRow = grid(markCol, 3, 2, 1, 26)
-	tile(nudgeRow, "◀ 0.01 s", 1, function() Rhythm.nudgeNear(-0.01) end, "soft")
-	tile(nudgeRow, "0.01 s ▶", 2, function() Rhythm.nudgeNear(0.01) end, "soft")
-
-	local tempoCol = column(pr, 2, 210, "Tempo")
-	ui.tempoBoxes = {}
-	for i, field in ipairs({ { "bpm", "BPM" }, { "firstBeatOffset", "Desfase (s)" }, { "studsPerBeat", "Studs / beat" } }) do
-		local row = box(tempoCol, i, UDim2.new(1, 0, 0, 24), true, 4)
-		UI.text(row, { text = field[2], size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 80, 1, 0), align = "Left" })
-		local input = UI.textBox(row, { name = field[1], width = UDim2.new(1, -84, 1, 0), size = 12, radius = 8 })
-		input.LayoutOrder = 2
-		input.FocusLost:Connect(function()
-			local v = parseNumber(input.Text)
-			if v then
-				Rhythm.setTempo(field[1], v)
-			end
-			input.Text = tostring(S.data.meta[field[1]] or "")
-		end)
-		ui.tempoBoxes[field[1]] = input
-	end
-	-- Pintar el camino (modo Camino): las acciones viven en Rhythm, que es
-	-- quien sabe cambiar la lista de giros y redibujar la ruta.
-	S.drawAt = function(point)
-		Rhythm.drawAt(point)
-		if S.onRouteChanged then
-			S.onRouteChanged()
-		end
-	end
-	S.drawPop = function()
-		Rhythm.drawPop()
-		if S.onRouteChanged then
-			S.onRouteChanged()
-		end
-	end
-	S.drawClear = function()
-		Rhythm.drawClear()
-		if S.onRouteChanged then
-			S.onRouteChanged()
-		end
-	end
-	S.onRouteChanged = function()
-		local n = #S.data.turns
-		local fin = S.data.turns[n]
-		ui.routeInfo.Text = n == 0
-			and "Camino en blanco: pincha en el suelo para el primer giro."
-			or string.format("%d giro%s · el camino dura %.1f s", n, n == 1 and "" or "s", (fin or 0) + 2)
-	end
-
-	local tapRow = box(tempoCol, 4, UDim2.new(1, 0, 0, 26), true, 4)
-	S.taps = {}
-	S.tapTempo = function()
-		local bpm = Rhythm.tap(S.taps, os.clock())
-		S.measuredBpm = bpm
-		ui.tapLabel.Text = bpm and string.format("≈ %.1f bpm", bpm) or string.format("toca %d veces…", math.max(Rhythm.TAP_MIN - #S.taps, 1))
-	end
-	UI.button(tapRow, { text = "Tap (B)", size = 12, order = 1, width = UDim2.new(0, 64, 1, 0), radius = 8, onClick = function() S.tapTempo() end })
-	ui.tapLabel = UI.text(tapRow, { text = "tap tempo", size = 11, tone = "inkDim", order = 2, width = UDim2.new(1, -124, 1, 0) })
-	UI.button(tapRow, { text = "Usar", size = 11, order = 3, width = UDim2.new(0, 48, 1, 0), radius = 8, onClick = function()
-		if S.measuredBpm then
-			Rhythm.setTempo("bpm", math.floor(S.measuredBpm * 10 + 0.5) / 10)
-		end
-	end })
-
-	local quantCol = column(pr, 3, 190, "Cuantizar al marcar")
-	local quantGrid = grid(quantCol, 1, 4, 1, 26)
-	ui.quantButtons = {}
-	local function setSub(sub)
-		S.rhythmSub = sub
-		for id, b in pairs(ui.quantButtons) do
-			UI.setActive(b, id == sub)
-		end
-	end
-	for i, choice in ipairs({ { 0, "No" }, { 1, "1" }, { 2, "½" }, { 4, "¼" } }) do
-		ui.quantButtons[choice[1]] = tile(quantGrid, choice[2], i, function() setSub(choice[1]) end)
-	end
-	setSub(S.rhythmSub or 2)
-	UI.button(quantCol, { text = "Cuantizar todos", size = 12, order = 2, height = 28, radius = 10, onClick = function()
-		local merged = Rhythm.quantizeAllTurns()
-		status(merged > 0 and string.format("Cuantizados; %d giro(s) caían encima de otro y se fundieron.", merged) or "Cuantizados.", "success")
-	end })
-	ui.metronomeButton = UI.button(quantCol, { text = "Metrónomo", size = 12, order = 3, height = 28, radius = 10, role = "choice", onClick = function()
-		S.metronome = not S.metronome
-		UI.setActive(ui.metronomeButton, S.metronome == true)
-	end })
-	S.metronomeSound = Instance.new("Sound")
-	S.metronomeSound.Name = "Metronome"
-	S.metronomeSound.SoundId = Config.sounds.click
-	S.metronomeSound.Volume = 0.6
-	S.metronomeSound.Parent = S.grid
+	local pr = page("rhythm")
 
 	-- La cancion: el numero del audio subido a Roblox (Creator Hub).
 	local songCol = column(pr, 0, 220, "Canción")
@@ -1880,7 +1671,7 @@ local function buildUI()
 			ui.songInfo.Text = "Sin canción: pega el número del audio y pulsa Poner."
 		elseif sound.TimeLength > 0 then
 			local len = sound.TimeLength
-			ui.songInfo.Text = string.format("Dura %d:%02d. Marca los giros tocando al ritmo.", math.floor(len / 60), math.floor(len % 60))
+			ui.songInfo.Text = string.format("Dura %d:%02d. Espacio la reproduce; M marca los golpes.", math.floor(len / 60), math.floor(len % 60))
 		elseif sound.IsLoaded then
 			ui.songInfo.Text = "No suena: ¿el audio tiene permiso para este juego?"
 		else
@@ -1888,27 +1679,109 @@ local function buildUI()
 		end
 	end
 
-	local infoCol = column(pr, 4, 240, "El nivel")
-	ui.rhythmInfo = UI.text(infoCol, { size = 11, tone = "inkSoft", order = 1, height = 30, wrap = true, align = "Left" })
-	ui.rhythmWarn = UI.text(infoCol, { size = 11, tone = "danger", order = 2, height = 30, wrap = true, align = "Left" })
-	local infoGrid = grid(infoCol, 3, 2, 1, 26)
-	tile(infoGrid, "Ir al aviso", 1, function()
-		local crowded = Rhythm.crowded(S.data.turns)
-		if #crowded > 0 then
-			setTime(S.data.turns[crowded[1]])
+	-- Marcas de golpe: puntos de la musica para construir a tiempo.
+	local beatCol = column(pr, 1, 200, "Golpes")
+	tip(UI.button(beatCol, { text = "Marcar golpe (M)", size = 12, order = 1, height = 30, radius = 10, role = "primary", onClick = function()
+		if not Rhythm.markBeat() then
+			status("Ahí ya hay una marca de golpe.", "inkSoft")
 		end
-	end, "soft")
-	tile(infoGrid, "Borrar todos", 2, function()
-		if S.clearArmed then
+	end }), "Marca el segundo del cursor (con la canción sonando, toca al ritmo)")
+	tip(UI.button(beatCol, { text = "Quitar el de aquí (Supr)", size = 12, order = 2, height = 28, radius = 10, onClick = function()
+		if not Rhythm.removeBeat() then
+			status("No hay ninguna marca de golpe cerca del cursor.", "inkSoft")
+		end
+	end }), "Quita la marca de golpe más cercana al cursor (Shift+K)")
+	local nudgeRow = grid(beatCol, 3, 2, 1, 26)
+	tip(tile(nudgeRow, "◀ 0.01 s", 1, function() Rhythm.nudgeBeat(-0.01) end, "soft"), "Adelanta un poco la marca más cercana")
+	tip(tile(nudgeRow, "0.01 s ▶", 2, function() Rhythm.nudgeBeat(0.01) end, "soft"), "Atrasa un poco la marca más cercana")
+	local autoRow = grid(beatCol, 4, 2, 1, 26)
+	tip(tile(autoRow, "Detectar", 1, function()
+		if Rhythm.startDetect() then
+			status("Escuchando la canción… para con Espacio cuando quieras (o deja que acabe).", "inkSoft")
+		else
+			status("Primero pon la canción (Canción → Poner).", "danger")
+		end
+	end, "soft"), "Escucha la canción desde el cursor y marca sola los golpes")
+	tip(tile(autoRow, "Cuadrar", 2, function()
+		local merged = Rhythm.quantizeBeats()
+		status(merged > 0 and string.format("Cuadradas al tempo; %d caían encima de otra y se fundieron.", merged) or "Marcas cuadradas al tempo.", "success")
+	end, "soft"), "Pega todas las marcas de golpe a la rejilla del tempo")
+
+	local tempoCol = column(pr, 2, 210, "Tempo")
+	ui.tempoBoxes = {}
+	for i, field in ipairs({ { "bpm", "BPM" }, { "firstBeatOffset", "Desfase (s)" }, { "studsPerBeat", "Studs / beat" } }) do
+		local row = box(tempoCol, i, UDim2.new(1, 0, 0, 24), true, 4)
+		UI.text(row, { text = field[2], size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 80, 1, 0), align = "Left" })
+		local input = UI.textBox(row, { name = field[1], width = UDim2.new(1, -84, 1, 0), size = 12, radius = 8 })
+		input.LayoutOrder = 2
+		input.FocusLost:Connect(function()
+			local v = parseNumber(input.Text)
+			if v then
+				Rhythm.setTempo(field[1], v)
+			end
+			input.Text = tostring(S.data.meta[field[1]] or "")
+		end)
+		ui.tempoBoxes[field[1]] = input
+	end
+
+	local tapRow = box(tempoCol, 4, UDim2.new(1, 0, 0, 26), true, 4)
+	S.taps = {}
+	S.tapTempo = function()
+		local bpm = Rhythm.tap(S.taps, os.clock())
+		S.measuredBpm = bpm
+		ui.tapLabel.Text = bpm and string.format("≈ %.1f bpm", bpm) or string.format("toca %d veces…", math.max(Rhythm.TAP_MIN - #S.taps, 1))
+	end
+	UI.button(tapRow, { text = "Tap (B)", size = 12, order = 1, width = UDim2.new(0, 64, 1, 0), radius = 8, onClick = function() S.tapTempo() end })
+	ui.tapLabel = UI.text(tapRow, { text = "tap tempo", size = 11, tone = "inkDim", order = 2, width = UDim2.new(1, -124, 1, 0) })
+	UI.button(tapRow, { text = "Usar", size = 11, order = 3, width = UDim2.new(0, 48, 1, 0), radius = 8, onClick = function()
+		if S.measuredBpm then
+			Rhythm.setTempo("bpm", math.floor(S.measuredBpm * 10 + 0.5) / 10)
+		end
+	end })
+
+	local quantCol = column(pr, 3, 190, "Cuadrar al marcar")
+	local quantGrid = grid(quantCol, 1, 4, 1, 26)
+	ui.quantButtons = {}
+	local function setSub(sub)
+		S.rhythmSub = sub
+		for id, b in pairs(ui.quantButtons) do
+			UI.setActive(b, id == sub)
+		end
+	end
+	for i, choice in ipairs({ { 0, "No" }, { 1, "1" }, { 2, "½" }, { 4, "¼" } }) do
+		ui.quantButtons[choice[1]] = tile(quantGrid, choice[2], i, function() setSub(choice[1]) end)
+	end
+	setSub(S.rhythmSub or 2)
+	ui.metronomeButton = UI.button(quantCol, { text = "Metrónomo", size = 12, order = 2, height = 28, radius = 10, role = "choice", onClick = function()
+		S.metronome = not S.metronome
+		UI.setActive(ui.metronomeButton, S.metronome == true)
+	end })
+	S.metronomeSound = Instance.new("Sound")
+	S.metronomeSound.Name = "Metronome"
+	S.metronomeSound.SoundId = Config.sounds.click
+	S.metronomeSound.Volume = 0.6
+	S.metronomeSound.Parent = S.grid
+
+	local infoCol = column(pr, 4, 240, "El nivel")
+	ui.rhythmInfo = UI.text(infoCol, { size = 11, tone = "inkSoft", order = 1, height = 46, wrap = true, align = "Left" })
+	tile(box(infoCol, 2, UDim2.new(1, 0, 0, 26), true, 4), "Borrar todas las marcas", 1, function()
+		if not S.data.meta.beats or #S.data.meta.beats == 0 then
+			status("No hay marcas de golpe.", "inkSoft")
+		elseif S.clearArmed then
 			S.clearArmed = false
-			Rhythm.clearAll()
-			status("Giros borrados (Ctrl+Z los devuelve).", "inkSoft")
+			snapshot({}, true)
+			S.data.meta.beats = nil
+			S.dirty = true
+			if S.onRhythmChanged then
+				S.onRhythmChanged()
+			end
+			status("Marcas de golpe borradas (Ctrl+Z las devuelve).", "inkSoft")
 		else
 			S.clearArmed = true
-			status("Pulsa Borrar todos otra vez para quitar todos los giros.", "danger")
+			status("Pulsa otra vez para quitar todas las marcas de golpe.", "danger")
 			task.delay(4, function() if S then S.clearArmed = false end end)
 		end
-	end, "soft")
+	end, "soft").Size = UDim2.new(1, 0, 1, 0)
 
 	-- Borrar: solo una explicacion.
 	local pd = page("delete")
@@ -1925,13 +1798,9 @@ local function buildUI()
 		end
 		ui.hint.Text = mode == "build" and "Clic en el suelo coloca la pieza elegida. Q/E la giran. Shift+clic elige."
 			or mode == "edit" and "Clic elige (Shift suma, arrastre en vacío barre). Flechas mueven, R rota, Supr borra."
-			or mode == "rhythm" and "Espacio reproduce. Toca el mundo o pulsa M en cada golpe: es un giro. Supr quita el más cercano."
-			or mode == "route" and "Clic en el suelo: ahí dobla la línea. El largo del tramo es el tiempo. Retroceso deshace el último."
+			or mode == "rhythm" and "Espacio reproduce. Pulsa M en cada golpe para marcarlo. Supr quita el más cercano."
 			or "Clic sobre una pieza para borrarla."
-		if mode == "route" then
-			setTabs({})
-			showPage("route")
-		elseif mode == "build" then
+		if mode == "build" then
 			setTabs(buildTabs)
 			local pageId = "cat:" .. (S.category or CATEGORIES[1].id)
 			showPage(ui.pages[pageId] and pageId or buildTabs[1][1])
@@ -1962,8 +1831,8 @@ local function buildUI()
 	ui.playButton = tip(UI.button(ui.timeline, { text = "▶", size = 13, order = 1, width = UDim2.new(0, 36, 1, 0), radius = 9, role = "primary", onClick = function()
 		setPlaying(not S.playing)
 	end }), "Reproducir / pausar la canción (Espacio)")
-	tip(UI.button(ui.timeline, { text = "|◀", size = 11, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(-1) end }), "Giro anterior ( , )")
-	tip(UI.button(ui.timeline, { text = "▶|", size = 11, order = 3, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpCorner(1) end }), "Giro siguiente ( . )")
+	tip(UI.button(ui.timeline, { text = "|◀", size = 11, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpMark(-1) end }), "Marca anterior: golpe o giro de la última prueba ( , )")
+	tip(UI.button(ui.timeline, { text = "▶|", size = 11, order = 3, width = UDim2.new(0, 30, 1, 0), radius = 9, onClick = function() jumpMark(1) end }), "Marca siguiente: golpe o giro de la última prueba ( . )")
 	ui.timeLabel = UI.text(ui.timeline, { text = "0.00 s", size = 12, font = UI.font.bold, order = 4, width = UDim2.new(0, 110, 1, 0), align = "Left" })
 	ui.timeSlider = UI.slider(ui.timeline, { value = 0, onChange = function(rel)
 		setTime(rel * (S.duration or 0), true)
@@ -2039,8 +1908,9 @@ local function buildUI()
 	S.setDockHidden(camera.ViewportSize.Y < 560)
 
 	--[[
-		Los giros sobre la pista de la linea de tiempo (siempre) y la
-		rejilla de beats (solo en Ritmo). Con muchos, se dibuja uno de cada
+		Sobre la pista de la linea de tiempo: las marcas de golpe (verdes),
+		los giros de la ultima prueba (P; los toques y los triggers de giro)
+		y, en Ritmo, la rejilla de beats. Con muchos, se dibuja uno de cada
 		k: la pista mide pocos cientos de pixeles.
 	]]
 	local ticks = Instance.new("Frame")
@@ -2061,59 +1931,6 @@ local function buildUI()
 		f.Parent = ticks
 		UI.bind(f, function(p) f.BackgroundColor3 = p[tone] end)
 	end
-	--[[
-		En Ritmo cada giro de la pista se puede arrastrar: una agarradera
-		invisible un poco mas ancha que la marca. Arrastrar mueve el giro
-		(cuantizado si esta encendido) y el cursor con el; soltar redibuja
-		la ruta. Todo el arrastre es un solo Ctrl+Z.
-	]]
-	local dragConn, endConn = nil, nil
-	local function dragHandle(index, at)
-		local duration = math.max(S.duration or 0, 0.01)
-		local h = Instance.new("TextButton")
-		h.Name = "TurnHandle"
-		h.Text = ""
-		h.AutoButtonColor = false
-		h.BackgroundTransparency = 1
-		h.AnchorPoint = Vector2.new(0.5, 0.5)
-		h.Position = UDim2.new(math.clamp(at / duration, 0, 1), 0, 0.5, 0)
-		h.Size = UDim2.new(0, 12, 1, 6)
-		h.ZIndex = 4
-		h.Parent = ticks
-		h.MouseButton1Down:Connect(function()
-			if dragConn then
-				return
-			end
-			setPlaying(false)
-			S.turnDragging = index
-			local first = true
-			dragConn = game:GetService("RunService").RenderStepped:Connect(function()
-				local mouse = UserInputService:GetMouseLocation()
-				local rel = math.clamp((mouse.X - track.AbsolutePosition.X) / math.max(track.AbsoluteSize.X, 1), 0, 1)
-				local t = rel * duration
-				if Rhythm.dragTurn(index, t, first) then
-					first = false
-					h.Position = UDim2.new(math.clamp(S.data.turns[index] / duration, 0, 1), 0, 0.5, 0)
-					status(string.format("Giro %d en %.2f s", index, S.data.turns[index]), "inkSoft")
-				end
-			end)
-			endConn = UserInputService.InputEnded:Connect(function(input)
-				if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-					if dragConn then
-						dragConn:Disconnect()
-						dragConn = nil
-					end
-					if endConn then
-						endConn:Disconnect()
-						endConn = nil
-					end
-					Rhythm.endDrag()
-					S.drawTicks()
-				end
-			end)
-		end)
-		tip(h, "Arrastra para mover este giro")
-	end
 	S.drawTicks = function()
 		ticks:ClearAllChildren()
 		local meta = S.data.meta
@@ -2124,21 +1941,19 @@ local function buildUI()
 				tick(beats[i], 1, 0.35, 0.55, "inkDim")
 			end
 		end
-		-- Las marcas de golpe (no son giros): doradas, mas bajas.
-		for _, b in ipairs(meta.beats or {}) do
-			tick(b, 3, 0.45, 0, "success")
+		local marks = meta.beats or {}
+		local every = math.max(1, math.ceil(#marks / 400))
+		for i = 1, #marks, every do
+			tick(marks[i], 3, 0.45, 0, "success")
 		end
-		local turns = S.data.turns or {}
-		local every = math.max(1, math.ceil(#turns / 400))
+		local turns = S.lastRun and S.lastRun.turns or {}
+		every = math.max(1, math.ceil(#turns / 400))
 		for i = 1, #turns, every do
 			tick(turns[i], 2, 0.7, 0, "accent")
-			if S.mode == "rhythm" and every == 1 then
-				dragHandle(i, turns[i])
-			end
 		end
 	end
 
-	-- Cuando cambia el ritmo: las cajas, la informacion, los avisos y las marcas.
+	-- Cuando cambia el ritmo: las cajas, la informacion y las marcas.
 	S.onRhythmChanged = function()
 		if S.songInfo then
 			S.songInfo()
@@ -2147,24 +1962,14 @@ local function buildUI()
 		for key, input in pairs(ui.tempoBoxes) do
 			input.Text = tostring(meta[key] or "")
 		end
-		local turns = S.data.turns or {}
-		local text = string.format("%d giro%s", #turns, #turns == 1 and "" or "s")
-		local beat = Rhythm.beatLength(meta.bpm)
-		if #turns >= 2 and beat then
-			local gap = turns[#turns] - turns[#turns - 1]
-			text ..= string.format(" · último intervalo %.2f s (%.2f beats)", gap, gap / beat)
-		elseif #turns == 0 then
-			text ..= " · el nivel es una recta: marca el primero"
+		local marks = meta.beats or {}
+		local text = string.format("La línea sale a %.1f studs/s (studs/beat × bpm ÷ 60). %d marca%s de golpe.",
+			Rhythm.speedOf(meta), #marks, #marks == 1 and "" or "s")
+		local run = S.lastRun
+		if run and run.duration then
+			text ..= string.format(" Última prueba: %.1f s, %d giro%s.", run.duration, #(run.turns or {}), #(run.turns or {}) == 1 and "" or "s")
 		end
 		ui.rhythmInfo.Text = text
-		-- Deshacer puede cambiar si el nivel es mapa libre: el boton lo dice.
-		if S.refreshFreeform then
-			S.refreshFreeform()
-		end
-		local crowded = Rhythm.crowded(turns)
-		ui.rhythmWarn.Text = #crowded > 0
-			and string.format("⚠ %d giro%s a menos de %.2f s del anterior: difícil de tocar.", #crowded, #crowded == 1 and "" or "s", Rhythm.CROWDED)
-			or ""
 		S.drawTicks()
 	end
 
@@ -2235,8 +2040,15 @@ local function buildUI()
 			or (first:GetAttribute("Sfx") ~= nil and "sfx")
 			or (first:GetAttribute("Text") ~= nil and "text")
 			or (first:GetAttribute("Jump") == true and "jump")
+			or (first:GetAttribute("Start") == true and "start")
+			or (first:GetAttribute("Finish") == true and "finish")
+			or (first:GetAttribute("TurnHere") ~= nil and "turnHere")
+			or (first:GetAttribute("SpeedHere") ~= nil and "speedHere")
+			or (first:GetAttribute("SpeedWhen") ~= nil and "speedWhen")
 			or (first:GetAttribute("Target") ~= nil and "trigger")) or nil
-		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx" or kind == "text" or kind == "jump"
+		-- Los marcadores del juez (giro, velocidad, inicio, meta).
+		local isMark = kind == "start" or kind == "finish" or kind == "turnHere" or kind == "speedHere" or kind == "speedWhen"
+		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx" or kind == "text" or kind == "jump" or isMark
 		local anim = (first and not isKey) and first:GetAttribute("Anim") or nil
 		local animated = anim ~= nil
 		local continuous = anim == "spin" or anim == "pulse" or anim == "bob"
@@ -2249,7 +2061,8 @@ local function buildUI()
 		for id, b in pairs(ui.animButtons) do
 			UI.setActive(b, (anim or "none") == id)
 		end
-		ui.atRow.Visible = animated or kind ~= nil
+		-- Lo que va por posicion (se pisa) no tiene segundo: solo lo que va por tiempo.
+		ui.atRow.Visible = animated or (kind ~= nil and kind ~= "jump" and (not isMark or kind == "speedWhen"))
 		ui.durationRow.Visible = animated and not continuous
 		ui.easingRow.Visible = animated and not continuous
 		ui.fromLabel.Visible = anim == "slide"
@@ -2300,9 +2113,12 @@ local function buildUI()
 		ui.jumpLabel.Visible = kind == "jump"
 		ui.jumpInfo.Visible = kind == "jump"
 		ui.heightRow.Visible = kind == "jump"
-		ui.spanRow.Visible = kind == "jump"
-		ui.landRow.Visible = kind == "jump"
-		ui.keyInfo.Text = isKey and "" or "Elige un marcador (clave de cámara o de cielo, partículas, sonido, texto, impulso) para ajustarlo aquí."
+		ui.markLabel.Visible = isMark
+		ui.markInfo.Visible = isMark
+		ui.sideGrid.Visible = kind == "turnHere"
+		ui.markSpeedRow.Visible = kind == "speedHere" or kind == "speedWhen"
+		ui.markSeeRow.Visible = kind == "turnHere" or kind == "speedHere" or kind == "finish"
+		ui.keyInfo.Text = isKey and "" or "Elige un marcador (inicio, meta, giro, velocidad, impulso, cámara, cielo, partículas, sonido, texto) para ajustarlo aquí."
 
 		-- Las cajas ensenan lo que Stage va a usar, con sus valores por defecto.
 		if first then
@@ -2334,8 +2150,11 @@ local function buildUI()
 			ui.volumeBox.Text = tostring(first:GetAttribute("Volume") or 0.8)
 			ui.textBox.Text = tostring(first:GetAttribute("Text") or "")
 			ui.textDurationBox.Text = tostring(first:GetAttribute("Duration") or 3)
-			ui.heightBox.Text = tostring(first:GetAttribute("Height") or 14)
-			ui.spanBox.Text = tostring(first:GetAttribute("Span") or 1.2)
+			ui.heightBox.Text = tostring(first:GetAttribute("Rise") or first:GetAttribute("Height") or 14)
+			local side = tonumber(first:GetAttribute("TurnHere"))
+			UI.setActive(ui.sideLeft, side ~= nil and side < 0)
+			UI.setActive(ui.sideRight, side ~= nil and side >= 0)
+			ui.markSpeedBox.Text = tostring(first:GetAttribute("SpeedHere") or first:GetAttribute("SpeedWhen") or "")
 			ui.shakeBox.Text = tostring(first:GetAttribute("Shake") or 0)
 			for key, input in pairs(ui.postBoxes) do
 				local v = first:GetAttribute(key)
@@ -2394,28 +2213,50 @@ local function buildUI()
 		elseif kind == "jump" then
 			--[[
 				Un impulso no tiene "segundo propio": salta cuando la linea
-				llega hasta el, igual que un diamante se recoge al pasar.
-				Aqui se dice en que segundo cae eso, que es lo que hace
-				falta saber para colocarlo con la musica.
+				lo pisa, y eso depende de por donde la lleve el jugador. Si la
+				ultima prueba paso por aqui, se dice en que segundo fue, que
+				es lo que hace falta para colocarlo con la musica. El vuelo
+				sale de la gravedad (Run): sube h con v = raiz(2gh) y, si cae a
+				la misma altura, tarda 2v/g.
 			]]
-			local p = first.CFrame.Position
-			local cuando = S.track and World.routeTime(S.track.corners, S.times or {}, S.speed or 1, p.X, p.Z) or nil
-			local sube = tonumber(first:GetAttribute("Height")) or 14
-			local dura = tonumber(first:GetAttribute("Span")) or 1.2
-			local cae = tonumber(first:GetAttribute("Land")) or 0
-			local donde = cae ~= 0 and string.format(", cae a %.1f", cae) or ", cae al suelo"
+			local cuando = Timeline.timeAt(first.CFrame.Position)
+			local sube = tonumber(first:GetAttribute("Rise") or first:GetAttribute("Height")) or 14
+			local dura = 2 * math.sqrt(2 * Run.GRAVITY * math.max(sube, 0)) / Run.GRAVITY
 			if cuando then
 				startAt, endAt = cuando, cuando + dura
-				ui.keyInfo.Text = string.format("Impulso · salta al pasar, sobre el segundo %.2f · sube %.0f, vuela %.1f s%s", cuando, sube, dura, donde)
+				ui.keyInfo.Text = string.format("Impulso · en la última prueba lo pisó en %.2f s · sube %.0f, vuela ≈ %.1f s", cuando, sube, dura)
 			else
-				ui.keyInfo.Text = string.format("Impulso · salta al pasar la línea · sube %.0f, vuela %.1f s%s", sube, dura, donde)
+				ui.keyInfo.Text = string.format("Impulso · salta al pisarlo · sube %.0f, vuela ≈ %.1f s (si cae a la misma altura)", sube, dura)
+			end
+		elseif isMark then
+			--[[
+				Los marcadores del juez: que hace cada uno, dicho llano. Los
+				de toque no tienen segundo; si la ultima prueba paso por
+				ellos, se dice cuando.
+			]]
+			local cuando = Timeline.timeAt(first.CFrame.Position)
+			local paso = cuando and string.format(" En la última prueba pasó en %.2f s.", cuando) or ""
+			if kind == "start" then
+				ui.markInfo.Text = "INICIO: la línea sale de aquí hacia la flecha. Gíralo para cambiar hacia dónde sale. Solo puede haber uno."
+			elseif kind == "finish" then
+				ui.markInfo.Text = "META: se gana al pisarla (en el aire se pasa por encima)." .. paso
+			elseif kind == "turnHere" then
+				ui.markInfo.Text = "GIRO: al pisarlo, la línea gira 90° hacia el lado elegido, sin tocar." .. paso
+			elseif kind == "speedHere" then
+				ui.markInfo.Text = "VELOCIDAD: al pisarla, la línea pasa a ir a esta velocidad (studs por segundo)." .. paso
+			else
+				startAt = at
+				ui.markInfo.Text = string.format("VELOCIDAD EN EL SEGUNDO %.2f: ahí la línea cambia de velocidad, esté donde esté. El segundo se cambia arriba (At).", at)
+			end
+			if cuando and not startAt then
+				startAt = cuando
 			end
 		end
 		if ui.updateAnimMarks then
 			ui.updateAnimMarks(startAt, endAt)
 		end
 
-		-- La pestana que toca: una clave se ajusta en "Cámara y cielo".
+		-- La pestana que toca: un marcador se ajusta en "Marcador".
 		if S.mode == "edit" and isKey and S.page ~= "key" then
 			showPage("key")
 		elseif S.mode == "edit" and not isKey and S.page == "key" and first then

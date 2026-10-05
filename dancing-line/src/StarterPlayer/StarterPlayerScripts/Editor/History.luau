@@ -29,7 +29,7 @@ local Scene = require(script.Parent:WaitForChild("Scene"))
 local Timeline = require(script.Parent:WaitForChild("Timeline"))
 local Selection = require(script.Parent:WaitForChild("Selection"))
 local deepCopy = Common.deepCopy
-local buildRoute = Scene.buildRoute
+local buildLevel = Scene.buildLevel
 local applyFog = Timeline.applyFog
 local neutral = Timeline.neutral
 local refreshHighlights = Selection.refreshHighlights
@@ -115,19 +115,17 @@ local function dataOf(obj)
 	return (obj and LevelData.objectToData(obj)) or false
 end
 
--- El ritmo del nivel: los giros y lo que los convierte en ruta (tempo,
--- desfase, studs por beat), y los canales de color. Va junto porque
--- cambiarlos toca el nivel entero; el resto de meta (nombre, tema...) no
--- entra en el historial.
-local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels", "beats", "freeform" }
-
 --[[
-	`spins` (a que lado dobla cada giro) vive al lado de `turns`, no en meta,
-	y antes se quedaba fuera del historial: al deshacer volvian los giros
-	pero no sus lados, asi que el camino salia distinto del que habia.
+	El ritmo del nivel (tempo, desfase, studs por beat), sus marcas de golpe y
+	los canales de color. Va aparte de los objetos porque cambiarlos toca el
+	nivel entero; el resto de meta (nombre, tema...) no entra en el
+	historial. (Antes iban aquí también los giros y sus lados: ya no existen,
+	ver el README, "EL MODELO NUEVO".)
 ]]
+local RHYTHM_META = { "bpm", "firstBeatOffset", "studsPerBeat", "channels", "beats" }
+
 local function rhythmOf()
-	local r = { turns = deepCopy(S.data.turns), spins = deepCopy(S.data.spins) }
+	local r = {}
 	for _, key in ipairs(RHYTHM_META) do
 		r[key] = deepCopy(S.data.meta[key])
 	end
@@ -135,8 +133,6 @@ local function rhythmOf()
 end
 
 local function setRhythm(r)
-	S.data.turns = deepCopy(r.turns)
-	S.data.spins = deepCopy(r.spins)
 	for _, key in ipairs(RHYTHM_META) do
 		S.data.meta[key] = deepCopy(r[key])
 	end
@@ -168,16 +164,16 @@ local function close()
 	end
 	step.ids = changed
 
-	local turnsChanged = false
-	if step.turns then
-		step.turns.after = rhythmOf()
-		turnsChanged = not sameData(step.turns.before, step.turns.after)
-		if not turnsChanged then
-			step.turns = nil
+	local rhythmChanged = false
+	if step.rhythm then
+		step.rhythm.after = rhythmOf()
+		rhythmChanged = not sameData(step.rhythm.before, step.rhythm.after)
+		if not rhythmChanged then
+			step.rhythm = nil
 		end
 	end
 
-	if #changed == 0 and not turnsChanged then
+	if #changed == 0 and not rhythmChanged then
 		return
 	end
 	table.insert(S.undo, step)
@@ -227,7 +223,7 @@ local function snapshot(objects, withRhythm)
 		end
 	end
 	if withRhythm then
-		step.turns = { before = rhythmOf() }
+		step.rhythm = { before = rhythmOf() }
 	end
 	S.openStep = step
 	S.redo = {}
@@ -254,9 +250,9 @@ local function apply(step, side)
 			end
 		end
 	end
-	if step.turns then
-		setRhythm(step.turns[side])
-		buildRoute()
+	if step.rhythm then
+		setRhythm(step.rhythm[side])
+		buildLevel()
 		applyFog()
 		if S.onRhythmChanged then
 			S.onRhythmChanged()

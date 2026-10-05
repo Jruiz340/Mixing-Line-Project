@@ -11,9 +11,11 @@
 	  {
 	    version = 1,
 	    meta = { name, theme, audioId, bpm, firstBeatOffset, studsPerBeat,
-	             fieldWidth?, difficulty?, author = { userId, name }, updated,
-	             channels? = { { id = 1..16, c = {r,g,b} }, ... } },
-	    turns = { t1, t2, ... },              -- segundos de giro, crecientes
+	             difficulty?, author = { userId, name }, updated,
+	             channels? = { { id = 1..16, c = {r,g,b} }, ... },
+	             beats? = { t, ... },         -- marcas de golpe del autor
+	             length?, solution?, verifiedAt? },  -- los pone el servidor al verificar
+	    turns = {},                          -- vacio: los giros marcados ya no existen
 	    objects = { obj, ... },               -- ver abajo
 	  }
 
@@ -72,9 +74,9 @@ local ATTRIBUTES = {
 	Text = "string",
 	-- E5: marcadores de juego.
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
-	-- E6: impulso (la linea salta y planea; ver World.jumpAt).
-	-- Impulso: cuanto sube, cuanto dura y a que altura deja la linea.
-	-- `Rise` es lo del modelo nuevo (ver Run): sube y cae como una piedra.
+	-- Impulso: `Rise` es cuanto sube (ver Run); de ahi cae con la gravedad.
+	-- Height, Span y Land son los nombres viejos: se leen para no romper
+	-- niveles guardados antes (Height vale como Rise), y no hacen nada mas.
 	Jump = "boolean", Height = "number", Span = "number", Land = "number", Rise = "number",
 	--[[
 		EL MODELO NUEVO (ver Run y el README). Donde empieza el nivel, donde
@@ -130,12 +132,24 @@ end
 
 -- Un nivel vacio con los datos de un nivel del juego como plantilla (o
 -- valores sensatos si no se da ninguno).
+local function deepCopy(value)
+	if typeof(value) ~= "table" then
+		return value
+	end
+	local out = {}
+	for k, v in pairs(value) do
+		out[k] = deepCopy(v)
+	end
+	return out
+end
+
 function LevelData.new(template, author)
 	template = template or {}
-	local turns = {}
-	if typeof(template.turns) == "table" then
-		for i, t in ipairs(template.turns) do
-			turns[i] = t
+	-- Las piezas de la plantilla (al copiar un nivel), cada una suya.
+	local objects = {}
+	if typeof(template.objects) == "table" then
+		for i, obj in ipairs(template.objects) do
+			objects[i] = deepCopy(obj)
 		end
 	end
 	return {
@@ -147,13 +161,14 @@ function LevelData.new(template, author)
 			bpm = template.bpm or 120,
 			firstBeatOffset = template.firstBeatOffset or 0,
 			studsPerBeat = template.studsPerBeat or 7,
-			fieldWidth = template.fieldWidth,
 			difficulty = template.difficulty or "media",
 			author = author,
 			updated = os.time(),
 		},
-		turns = turns,
-		objects = {},
+		-- Ya no hay giros marcados (EL MODELO NUEVO): la lista queda vacia
+		-- por compatibilidad con el formato guardado.
+		turns = {},
+		objects = objects,
 	}
 end
 
@@ -167,12 +182,7 @@ function LevelData.toLevel(data, id)
 		bpm = data.meta.bpm,
 		firstBeatOffset = data.meta.firstBeatOffset,
 		studsPerBeat = data.meta.studsPerBeat,
-		fieldWidth = data.meta.fieldWidth,
-		freeform = data.meta.freeform,
 		turns = data.turns,
-		-- El sentido de cada giro (ver World.directionFor): va con el nivel
-		-- para que el juez del servidor doble por donde dobla el jugador.
-		spins = data.spins,
 		-- Lo que dura y con que toques lo completo su autor (los pone el
 		-- servidor al verificarlo; ver EditorStore.verify).
 		length = data.meta.length,
@@ -403,25 +413,6 @@ function LevelData.sanitize(raw)
 		end
 	end
 
-	--[[
-		El sentido de cada giro: 1 o -1 (ver World.directionFor). Es lo que
-		permite doblar dos veces al mismo lado en vez de alternar siempre.
-		Se guarda solo si dice algo distinto de la alternancia de siempre,
-		para no engordar cada nivel con una lista que no hace falta.
-	]]
-	local spins = nil
-	if typeof(raw.spins) == "table" then
-		local lista, distinto = {}, false
-		for i = 1, #turns do
-			local s = raw.spins[i]
-			lista[i] = (s == 1 or s == -1) and s or ((i % 2 == 1) and 1 or -1)
-			if lista[i] ~= ((i % 2 == 1) and 1 or -1) then
-				distinto = true
-			end
-		end
-		spins = distinto and lista or nil
-	end
-
 	local objects: { any } = {}
 	local counter = { parts = 0 }
 	if typeof(raw.objects) == "table" then
@@ -487,10 +478,6 @@ function LevelData.sanitize(raw)
 			bpm = number(meta.bpm, 20, 400, 120),
 			firstBeatOffset = number(meta.firstBeatOffset, -10, 60, 0),
 			studsPerBeat = number(meta.studsPerBeat, 1, 40, 7),
-			fieldWidth = meta.fieldWidth ~= nil and number(meta.fieldWidth, 8, 400, nil) or nil,
-			-- Mapa libre: el camino no pone suelo, lo pone quien construye
-			-- (ver World.isFreeform). La ruta queda como guia.
-			freeform = meta.freeform == true or nil,
 			difficulty = (typeof(meta.difficulty) == "string" and #meta.difficulty <= 12) and meta.difficulty or "media",
 			author = typeof(meta.author) == "table" and {
 				userId = number(meta.author.userId, 0, 1e12, 0),
@@ -514,7 +501,6 @@ function LevelData.sanitize(raw)
 			beats = cleanBeats(meta.beats),
 		},
 		turns = turns,
-		spins = spins,
 		objects = objects,
 	}
 end

@@ -13,9 +13,6 @@ local LevelData = require(Modules:WaitForChild("LevelData"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
 local Review = require(Modules:WaitForChild("Review"))
-local Chart = require(Modules:WaitForChild("Chart"))
-local Track = require(Modules:WaitForChild("Track"))
-local World = require(Modules:WaitForChild("World"))
 
 local Common = require(script.Parent:WaitForChild("Common"))
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
@@ -93,13 +90,29 @@ end
 	y estas piezas se van sumando a el (History anota como nuevas las que
 	aparecieron mientras el paso estaba abierto).
 ]]
+-- La velocidad de salida del nivel (studs/s), de su tempo. Un trigger de
+-- velocidad nace un 50 % más rápido: se nota y es fácil de ajustar.
+local function speedOf(meta)
+	return (meta.studsPerBeat or 7) * (meta.bpm or 120) / 60
+end
+
 local function placePiece(at, keepStep)
 	local piece = S.piece
 	if not piece then
 		return
 	end
 	if not keepStep then
-		snapshot()
+		-- Poner una SALIDA quita la de antes (solo hay una): la vieja entra
+		-- en este paso para que Ctrl+Z la devuelva.
+		local touched = {}
+		if piece.key == "Start" then
+			for _, other in ipairs(S.scene:GetChildren()) do
+				if other:IsA("BasePart") and other:GetAttribute("Start") == true then
+					table.insert(touched, other)
+				end
+			end
+		end
+		snapshot(touched)
 	end
 	local x, z = snap(at.X, S.step), snap(at.Z, S.step)
 	-- Un pelo por encima de lo que ya hay a esta altura: ver SEPARACION.
@@ -138,17 +151,55 @@ local function placePiece(at, keepStep)
 			part.Transparency = 0.35
 			part.CanQuery = true
 			local theme = S.theme or themed(Config.defaultTheme)
-			-- Diamantes y coronas no llevan segundo: lo da su sitio en la ruta.
-			if piece.key ~= "Diamond" and piece.key ~= "Checkpoint" and piece.key ~= "Crown" and piece.key ~= "Jump" then
+			--[[
+				Solo las cosas que pasan EN UN SEGUNDO de la canción nacen con
+				el del cursor (At). Lo que actúa al PISARLO (salida, meta,
+				triggers de giro y velocidad, impulso) y lo que se recoge no
+				tiene segundo: tiene sitio.
+			]]
+			local bySpot = {
+				Diamond = true, Checkpoint = true, Crown = true, Jump = true,
+				Start = true, Finish = true, TurnHere = true, SpeedHere = true,
+			}
+			if not bySpot[piece.key] then
 				part:SetAttribute("At", math.floor(S.time * 100 + 0.5) / 100)
 			end
 			if piece.key == "Jump" then
-				-- Al pasar por aqui la linea sale volando (ver World.jumpAt).
-				-- Su segundo sale del sitio en la ruta, no del cursor.
+				-- Al pisarlo la linea sale lanzada hacia arriba y cae como
+				-- una piedra donde le toque (ver Run). Rise: cuanto sube.
 				part:SetAttribute("Jump", true)
-				part:SetAttribute("Height", 14)
-				part:SetAttribute("Span", 1.2)
+				part:SetAttribute("Rise", 14)
 				part.Color = Color3.fromRGB(120, 220, 255)
+			elseif piece.key == "Start" then
+				-- La SALIDA. Solo hay una: poner otra mueve la de antes (la
+				-- vieja se quita en el mismo paso de deshacer). Sale hacia
+				-- su cara frontal; con R se gira (la flecha lo enseña).
+				for _, other in ipairs(S.scene:GetDescendants()) do
+					if other:IsA("BasePart") and other:GetAttribute("Start") == true then
+						other:Destroy()
+					end
+				end
+				part:SetAttribute("Start", true)
+				part.Color = Color3.fromRGB(120, 230, 160)
+			elseif piece.key == "Finish" then
+				-- Una META: tocarla es ganar. Puede haber varias (un nivel
+				-- con dos rutas puede acabar en dos sitios).
+				part:SetAttribute("Finish", true)
+				part.Color = Color3.fromRGB(255, 196, 92)
+			elseif piece.key == "TurnHere" then
+				-- Gira 90 grados al pisarlo, al lado que diga (1 derecha,
+				-- -1 izquierda, respecto a hacia donde va la linea).
+				part:SetAttribute("TurnHere", piece.side or 1)
+				part.Color = Color3.fromRGB(150, 205, 255)
+			elseif piece.key == "SpeedHere" then
+				-- Al pisarlo, la linea pasa a ir a esta velocidad (studs/s).
+				part:SetAttribute("SpeedHere", math.floor(speedOf(S.data.meta) * 1.5 + 0.5))
+				part.Color = Color3.fromRGB(150, 205, 255)
+			elseif piece.key == "SpeedWhen" then
+				-- En su segundo (At, el del cursor) la linea pasa a ir a esta
+				-- velocidad, este donde este.
+				part:SetAttribute("SpeedWhen", math.floor(speedOf(S.data.meta) * 1.5 + 0.5))
+				part.Color = Color3.fromRGB(150, 205, 255)
 			elseif piece.key == "Diamond" then
 				part:SetAttribute("Diamond", true)
 				part.Color = theme.corner or Config.colors.corner
@@ -569,62 +620,7 @@ local function save(status)
 	return false
 end
 
---[[
-	BUSCAR EL SUELO DONDE CAE UN IMPULSO (botón "Buscar suelo").
-
-	Un impulso lleva escrito a qué altura deja la línea (`Land`, ver
-	World.baseYAt). Escribir ese número a mano sería absurdo, así que esto lo
-	busca: calcula en qué segundo salta este impulso, dónde está la línea
-	cuando acaba el vuelo, y qué pieza marcada "Suelo" hay en ese punto.
-
-	Se guarda el número y no "lo que haya debajo" a propósito: el sitio donde
-	cae depende de los giros del jugador, así que si el juez lo adivinara, el
-	del servidor podría elegir otra plataforma y los dos dejarían de dar el
-	mismo veredicto. El editor adivina una vez; el nivel lo dice para siempre.
-]]
-local function findLanding()
-	local first = selectedList()[1]
-	if not first or first:GetAttribute("Jump") ~= true then
-		return nil
-	end
-	local level = LevelData.toLevel(S.data, S.id or "editor")
-	local okTimes, times = pcall(Chart.build, level)
-	if not okTimes or typeof(times) ~= "table" or #times == 0 then
-		return nil
-	end
-	local speed = Chart.speed(level)
-	local okWorld, world = pcall(World.of, level, times, speed, S.id or "editor")
-	if not okWorld or typeof(world) ~= "table" then
-		return nil
-	end
-
-	local p = first:GetPivot().Position
-	-- Cual de los impulsos del mundo es este (por su sitio).
-	local mine, best = nil, math.huge
-	for _, j in ipairs(world.jumps or {}) do
-		local d = (Vector3.new(j.x, 0, j.z) - Vector3.new(p.X, 0, p.Z)).Magnitude
-		if d < best then
-			mine, best = j, d
-		end
-	end
-	if not mine or best > Config.pathWidth then
-		return nil
-	end
-
-	-- Donde esta la linea cuando acaba el vuelo, sobre la ruta del nivel.
-	local landAt = Track.positionAt(Track.of(times, speed, level.spins), mine.t + mine.span)
-	local desde = World.baseYAt(world.jumps, mine.t)
-	local top = World.floorTopAt(world.rects, landAt.X, landAt.Z, desde + mine.height)
-	if not top or math.abs(top - desde) < 0.05 then
-		return nil
-	end
-	snapshot({ first })
-	first:SetAttribute("Land", math.floor(top * 100 + 0.5) / 100)
-	return true, top
-end
-
 Actions.baseAt = baseAt
-Actions.findLanding = findLanding
 Actions.placePiece = placePiece
 Actions.deleteSelection = deleteSelection
 Actions.moveSelection = moveSelection

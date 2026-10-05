@@ -82,11 +82,11 @@ end
 
 --[[
 	EL FINAL DEL NIVEL, como en el original: la linea se mete por un tunel
-	largo, como si la montana se abriera, y ahi se acaba el nivel.
+	largo, como si la montana se abriera. Es decorado: el nivel se acaba
+	donde pongas la META (dentro del tunel, por ejemplo). Nada se pone solo.
 
 	Mira hacia +X; con R se gira a donde haga falta. Trae su propio suelo
-	marcado "Suelo", asi que vale tambien en mapa libre, donde el camino no
-	regala terreno.
+	marcado "Suelo", para que la linea lo pueda recorrer.
 
 	El truco de la profundidad no son 300 piezas: cada tramo del tunel es un
 	poco mas oscuro que el anterior, asi que el fondo se pierde solo. Y para
@@ -106,9 +106,9 @@ local function finalTunnel(model, at, _, theme)
 
 	--[[
 		El suelo del tunel. Va 0.75 por debajo de la capa para no quedar a
-		la misma altura que la cinta del camino: dos caras iguales a la
-		misma altura parpadean. Al juez solo le importa la huella en planta
-		(Stage.judge mira la caja en XZ), asi que bajarla no le quita nada.
+		la misma altura que otro suelo puesto a ras: dos caras iguales a la
+		misma altura parpadean. Su cara de arriba queda justo en la capa,
+		que es donde la pisa la linea.
 	]]
 	local floor = Scenery.block(model, at + Vector3.new(TUNNEL_LENGTH / 2, -0.75, 0),
 		Vector3.new(TUNNEL_LENGTH, 1.5, width), theme.path)
@@ -207,7 +207,7 @@ local CATEGORIES = {
 		{ id = "tunnel", label = "Túnel", build = tunnel, size = Vector3.new(10, 9, 10) },
 		{ id = "column", label = "Columna", build = column, size = Vector3.new(4, 13, 4) },
 		-- El final del nivel (ver finalTunnel): el tunel largo por el que
-		-- sale la linea, y la pared de roca con el hueco para pegarsela.
+		-- sale la linea (la META la pones tu), y la pared de roca con el hueco.
 		{ id = "finalTunnel", label = "Túnel final", build = finalTunnel, size = Vector3.new(TUNNEL_LENGTH, 18, Config.pathWidth + 16) },
 		{ id = "mountainMouth", label = "Boca de montaña", build = mountainMouth, size = Vector3.new(7, 46, 60) },
 	} },
@@ -234,6 +234,18 @@ local CATEGORIES = {
 	-- Marcadores: no se ven en el juego, solo dicen "en este segundo la
 	-- camara / el cielo cambian a esto" (claves de Stage).
 	{ id = "keys", label = "Marcadores", items = {
+		--[[
+			LO QUE HACE EL NIVEL (ver Run y el README, "EL MODELO NUEVO"). No
+			hay camino: la línea sale del INICIO (hacia su cara frontal; R la
+			gira), se gana tocando una META, y gira cuando el jugador toca o
+			cuando pisa un GIRO. Ninguno de estos se ve en el juego.
+		]]
+		{ id = "start", label = "Inicio", shape = "Block", size = Vector3.new(4, 1, 4), key = "Start", material = "Neon" },
+		{ id = "finish", label = "Meta", shape = "Block", size = Vector3.new(6, 2, 6), key = "Finish", material = "Neon" },
+		{ id = "turnRight", label = "Giro → derecha", shape = "Block", size = Vector3.new(3, 1, 3), key = "TurnHere", side = 1, material = "Neon" },
+		{ id = "turnLeft", label = "Giro ← izquierda", shape = "Block", size = Vector3.new(3, 1, 3), key = "TurnHere", side = -1, material = "Neon" },
+		{ id = "speedHere", label = "Velocidad (al pisar)", shape = "Block", size = Vector3.new(4, 1, 4), key = "SpeedHere", material = "Neon" },
+		{ id = "speedWhen", label = "Velocidad (en el segundo)", shape = "Ball", size = Vector3.new(2, 2, 2), key = "SpeedWhen", material = "Neon" },
 		{ id = "cameraKey", label = "Clave de cámara", shape = "Ball", size = Vector3.new(3, 3, 3), key = "CameraKey", material = "Neon" },
 		{ id = "skyKey", label = "Clave de cielo", shape = "Ball", size = Vector3.new(3, 3, 3), key = "SkyKey", material = "Neon" },
 		{ id = "trigger", label = "Trigger (grupo)", shape = "Block", size = Vector3.new(3, 3, 3), key = "Trigger", material = "Neon" },
@@ -243,19 +255,18 @@ local CATEGORIES = {
 		-- Un texto en pantalla desde el segundo del cursor (para ensenar,
 		-- contar algo o avisar de lo que viene).
 		{ id = "text", label = "Texto", shape = "Block", size = Vector3.new(4, 1, 2), key = "Text", material = "Neon" },
-		-- E5: donde va un diamante (reemplaza al automatico mas cercano), una
-		-- corona (hasta 3; se recoge y es checkpoint) y una caja checkpoint
-		-- (con corazon). Su tiempo sale de la ruta, no del cursor. Sin cajas,
-		-- el nivel trae tres automaticas.
+		-- Lo que se recoge al pasar: un diamante, una corona (hasta 3; tambien
+		-- es checkpoint) y una caja checkpoint (con corazon: desde ahi se puede
+		-- continuar). Solo existen los que pongas: nada se genera solo.
 		{ id = "diamond", label = "Diamante", shape = "Block", size = Vector3.new(1.6, 1.6, 1.6), key = "Diamond", material = "Neon" },
 		{ id = "crown", label = "Corona", shape = "Cylinder", size = Vector3.new(0.6, 2.2, 2.2), key = "Crown", material = "Neon" },
 		{ id = "checkpoint", label = "Checkpoint", shape = "Block", size = Vector3.new(3, 3, 3), key = "Checkpoint", material = "Glass" },
 		--[[
-			E6: IMPULSO. Al pasar por aqui la linea sale volando y planea
-			hasta caer: es lo que permite ir de pilar en pilar por encima
-			del vacio, como en el original. Mientras vuela no hay suelo ni
-			obstaculos (ver World.jumpAt); al aterrizar sigue como siempre.
-			Altura y duracion se ajustan en Editar.
+			IMPULSO. Al pisarlo la linea sale lanzada hacia arriba (Rise:
+			cuanto sube) y desde ahi cae como una piedra, con su velocidad, y
+			se queda en lo primero que encuentre: una plataforma alta, otra mas
+			baja, o el vacio. Es lo que permite ir de pilar en pilar. A
+			diferencia de los demas marcadores, en el juego SI se ve.
 		]]
 		{ id = "jump", label = "Impulso", shape = "Cylinder", size = Vector3.new(0.6, 3.4, 3.4), key = "Jump", material = "Neon" },
 	} },

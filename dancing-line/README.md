@@ -53,78 +53,79 @@ Después de conectar vuelven a aparecer, esta vez gestionadas por Rojo.
 src/
   ReplicatedStorage/DancingLine/
     Config.luau        Ajustes GLOBALES del juego: sensacion, look, diagnostico.
-    Chart.luau         Convierte los datos de un nivel en una lista de instantes de giro.
-    PathBuilder.luau   Genera la geometria del camino (y la guia) desde esos instantes.
-    World.luau         El mundo como DATOS: donde hay suelo, donde hay obstaculos,
-                       y si una corrida sobrevive. Lo consultan cliente y servidor.
-    Theme.luau         Colores y luz de cada lugar; Scenery.luau siembra el paisaje.
-    Lobby.luau         La plaza: mundos, portales, geometria (servidor) y vida (cliente).
-    Stage.luau         Escenarios con autoria: animaciones por atributos, claves de camara y cielo.
-    Track.luau         Donde esta la linea, siguiendo la ruta, en el segundo t (editor y plugin).
-    GameCamera.luau    La camara del juego: base, claves y encuadre (juego, editor y plugin).
-    LevelData.luau     Niveles del EDITOR como datos: formato, validacion, Studio<->datos, datos->Model.
+    Run.luau           LA SIMULACION: la linea avanza, gira, cae, choca y gana a
+                       pasos fijos. La corren igual el juego, el editor y el servidor.
+    World.luau         El mundo de un nivel para Run (World.forRun), sacado de sus piezas.
+    Stage.luau         Lee las piezas: marcas del juez (inicio, meta, triggers, suelo,
+                       solidos) y animaciones por atributos, claves de camara y cielo.
+    Chart.luau         El registro de niveles por id, y la velocidad que sale del tempo.
+    PathBuilder.luau   Lo que el juego dibuja a su manera: diamantes, coronas, cajas, guia.
+    Theme.luau         Colores y luz de cada lugar.
+    Scenery.luau       El vocabulario del decorado (arboles, cristales...), para el
+                       catalogo del editor y la plaza.
+    Decor.luau         Los diseños de decorado del catalogo.
+    Lobby.luau         La plaza: islas, salas, geometria (servidor) y vida (cliente).
+    GameCamera.luau    La camara del juego: base, claves y encuadre (juego y editor).
+    LevelData.luau     Niveles del EDITOR como datos: formato, validacion, datos->Model.
+    Review.luau        El Revisor: lo que esta mal en un nivel, con los ojos del juez.
     EditorAccess.luau  Quien usa el editor, quien marca oficial y los topes de un jugador.
     Groups.luau        Los grupos de una pieza (hasta 10): formato y consultas.
-    Levels/            Un archivo de datos por nivel (turns o sections + audioId + bpm).
-      Tutorial.luau               El unico nivel del juego por ahora (los demas, con el editor).
+    Skins.luau, Achievements.luau, Daily.luau, ShareCode.luau
+                       Lineas, logros, cofre y desafio diario, codigos para compartir.
+    Levels/
+      Tutorial.luau    El unico nivel del juego por ahora (piezas; los demas, con el editor).
   ReplicatedFirst/
     Loading.client.luau       Pantalla de carga propia. Autonoma: corre antes que todo.
   ServerScriptService/
     GameSetup.server.luau         Sin avatar, y el look visual (luz, niebla, bloom).
-    LobbyService.server.luau      Arma la plaza y carga/quita el avatar segun donde estes.
-    EditorService.server.luau     Niveles del editor: guardar/listar/cargar/borrar y marcar oficiales.
-    EditorStore.luau              Los datos de los niveles del editor (DataStore + cache), compartidos
-                                  con ProgressService; marca un nivel verificado.
-    ProgressService.server.luau   Progreso, validacion de corridas y fantasmas.
-    CommunityService.server.luau  Publicar y repartir niveles de la comunidad.
-    CommunityLevels.luau          La frontera: revisa y reconstruye lo que
-                                  manda un cliente antes de guardarlo.
+    LobbyService.server.luau      Arma la plaza, el avatar segun donde estes, las estatuas.
+    EditorService.server.luau     Niveles del editor: guardar/listar/cargar/borrar, oficiales,
+                                  compartir por codigo.
+    EditorStore.luau              Los datos de los niveles del editor (DataStore + cache);
+                                  marca un nivel verificado (con su duracion y su solucion).
+    ProgressService.server.luau   Progreso, notas, juez de corridas (Run.judge) y fantasmas.
     Tests/                        Pruebas automaticas (ver "Pruebas").
-      RunTests.server.luau        Las corre al darle a Play en Studio.
-      Spec.luau                   La mini libreria de pruebas.
-      *.spec.luau                 Una por modulo: World, Stage, LevelData,
-                                  Track, GameCamera.
   StarterPlayer/StarterPlayerScripts/
-    LineClient.client.luau   El juego: menu, reloj, input, giros, muerte, camara.
-    LevelEditor.luau         Editor de niveles. Es un MODULO, no un script
-                             suelto: el menu lo abre y lo cierra en caliente.
+    LineClient.client.luau   El juego: menu, plaza, partida (con Run), HUD, resultados.
     EditorHome.luau          Pestana Editor del inicio (solo cuentas de Config.editors).
+    SkinShop.luau, Calibrate.luau, UI.luau
     Editor/                  El editor 3D (estilo Geometry Dash), en partes:
       init.luau              abrir y cerrar; da el estado S a cada parte
       Common.luau            medidas de la interfaz, aviso de errores, utilidades
-      Catalog.luau           piezas, materiales, animaciones con su nombre
-      Scene.luau             ruta, escenario, rejilla y marcador
-      Timeline.luau          cursor de la cancion, pose del escenario, camara del juego
+      Catalog.luau           piezas, marcadores, materiales, animaciones con su nombre
+      Workshop.luau          el taller: lienzo infinito, su luz y su clima
+      Scene.luau             el nivel (tema, duracion), etiquetas de marcadores, rejilla
+      Timeline.luau          cursor de la cancion, por donde paso la linea, camara del juego
       FreeCamera.luau        camara libre y raycast del mouse
       Selection.luau         objetos, pivotes y seleccion
       History.luau           deshacer / rehacer
       Actions.luau           colocar, transformar, pintar, animar, copiar, guardar
       Arrange.luau           repetir, alinear, repartir, reflejar, elegir, a la linea
       Gizmo.luau             mover, girar y cambiar el tamano con el raton
-      Rhythm.luau            pestana Ritmo: marcar giros, tempo, cuantizar, metronomo
+      Rhythm.luau            pestana Ritmo: cancion, tempo, marcas de golpe, metronomo
       Layers.luau            capas de la sesion: ocultar, aislar, bloquear
       Channels.luau          canales de color
       Motion.luau            grabar fotogramas clave (posar y guardar)
+      Playtest.luau          probar dentro del editor (P), con Run
       Touch.luau             gestos de la pantalla tactil
-      Help.luau              el texto de la ayuda (boton ?)
+      Tour.luau, Help.luau   la guia paso a paso y el texto de la ayuda (boton ?)
       Thumbs.luau            miniaturas 3D de las fichas del catalogo
       Interface.luau         la interfaz (buildUI)
       Input.luau             el frame, el teclado y el raton
-plugin/                      Dancing Line Tools, el plugin de Studio (plugin.project.json).
 tools/test.luau              Corre las mismas pruebas fuera de Studio (con Lune).
+tools/compile.luau           Comprueba que todo compila (y el limite de 200 locales).
 ```
 
 ## Pruebas
 
-Las reglas que deciden si mueres (`World.check`, `Stage.judge`), el
-formato de los niveles (`LevelData`) y lo que dibujan el editor y el
-plugin (`Track`, `GameCamera`) tienen pruebas automáticas en
+La simulación (`Run`), el mundo que la alimenta (`World.forRun`,
+`Stage.judge`), el formato de los niveles (`LevelData`), el Revisor y las
+herramientas del editor tienen pruebas automáticas en
 `src/ServerScriptService/Tests/`.
 
-- **En Studio**: corren solas al darle a Play y dejan una línea en la
-  ventana **Salida**: `[Pruebas] 50/50 bien` o, en amarillo, la lista de
-  lo que falla. Nunca corren en el juego publicado; se apagan con
-  `Config.runTests = false`.
+- **En Studio**: con `Config.runTests = true` corren solas al darle a Play y
+  dejan una línea en la ventana **Salida**: `[Pruebas] N/N bien` o, en
+  amarillo, la lista de lo que falla. Nunca corren en el juego publicado.
 - **Fuera de Studio** (en la nube, o antes de abrir Studio): con
   [Lune](https://lune-org.github.io/docs) instalado, desde `dancing-line/`:
 
@@ -143,108 +144,44 @@ plugin (`Track`, `GameCamera`) tienen pruebas automáticas en
   lune run tools/compile
   ```
 
-  No ejecuta nada: le pide a Luau que compile los 97 archivos. Saca los
+  No ejecuta nada: le pide a Luau que compile todos los archivos. Saca los
   errores que no se ven leyendo y, sobre todo, el límite de 200 variables
   locales por función del que habla el apartado siguiente.
 
 Una prueba nueva es un archivo `Algo.spec.luau` en esa carpeta (ver
-`Spec.luau`). Cada nivel del juego tiene la suya automática: seguir su
-propia ruta tiene que llegar vivo al final con los diez diamantes.
+`Spec.luau`). Cada nivel del juego tiene la suya automática (`World.spec`):
+su solución tiene que llegar a la META.
 
 Una limitación de Luau que ya nos mordió: **máximo 200 variables locales
 por ámbito**. `LineClient` es un archivo largo y se pasó ("Out of local
 registers", pantalla negra en Play sin más aviso en pantalla). Por eso los
-elementos que van juntos se agrupan en tablas (`hud`, `results`, `chips`,
+elementos que van juntos se agrupan en tablas (`hud`, `results`, `play`,
 `gems`, `sfx`, `home`). Si vuelve a pasar, el síntoma es ese error en la ventana
 **Salida** de Studio, y la cura es agrupar o partir el archivo en módulos.
 
-Cuenta al 01/10/2026: `LineClient` llegó a **189** locales de primer nivel
-(quedaban 11). Se agrupó la pantalla de inicio en la tabla `home` (59
-locales: paneles, pestañas, maqueta, récords, perfil) y quedó en **131**.
-Fue un cambio mecánico hecho con el árbol sintáctico de Luau (cada uso
-exacto de cada local, no buscar y reemplazar texto), y se comprobó que,
-quitando los `home.` y los `local`, el archivo queda idéntico al de antes.
-`luau-compile` (de [luau-lang](https://github.com/luau-lang/luau/releases))
-avisa del límite sin abrir Studio: `luau-compile --null archivo.luau`.
-
 ## Las dos decisiones técnicas que no hay que romper
 
-**Un nivel es datos, no geometría.** `Chart` produce una lista de tiempos y
-todo lo demás se deriva de ahí. Por eso el editor pudo aparecer sin reescribir
-nada, y por eso los niveles de la comunidad —que no existen como archivo—
-funcionan igual que los del juego: al final todos son la misma tabla.
+**Un nivel son piezas, y el juez es una simulación.** Lo que el autor
+construye (suelo, sólidos, INICIO, META, triggers) es todo el nivel; `Run`
+lo recorre a pasos fijos con los toques del jugador. El juego, el "probar
+aquí" del editor y el servidor corren la misma simulación con el mismo mundo,
+así que no pueden discrepar (ver "EL MODELO NUEVO").
 
-**La música es el reloj maestro.** La posición de la línea se calcula desde el
-tiempo de la canción, nunca acumulando delta time por frame. Acumular por
-frame desincroniza unos milisegundos por segundo y al minuto la línea ya no
-coincide con la música. Si algún día alguien "optimiza" esto moviendo la línea
-con `deltaTime`, el juego se rompe de una forma difícil de diagnosticar.
-
-## Cómo se muere: el mundo juzga, no el reloj
-
-Girar nunca mata. La línea gira donde está y sigue; lo que mata es lo que le
-pasa **después**: se sale del terreno (cae al vacío) o se estrella contra un
-obstáculo. `World.luau` describe el mundo de un nivel como datos —rectángulos
-donde hay suelo y una lista de obstáculos— y responde `contains` y `blocked`.
-El cliente pregunta cada frame; el servidor, al recibir una corrida, la
-recorre entera por el mismo mundo (`World.check`) antes de creerle.
-
-Esto cambia la naturaleza de la ruta del nivel: los instantes de giro son una
-**sugerencia**, no una obligación. Un nivel tiene dos formas:
-
-- **Pasillo** (sin `fieldWidth`): el suelo es el camino, de `pathWidth` de
-  ancho. Un giro a destiempo deja la línea corrida y se cae unos frames después
-  — se muere igual que antes, pero por geometría y no por una ventana de tiempo.
-- **Campo** (`fieldWidth = 52` en `Level01`): una meseta ancha sigue la ruta,
-  con árboles sembrados encima (con semilla fija, así cliente y servidor
-  siembran los mismos). Se puede tomar otro camino y llegar vivo: eso cuenta
-  como **completado**. Solo una corrida que siguió la ruta compite por el
-  fantasma, porque el fantasma es "la mejor manera de seguir la ruta"
-  (`checkRun` en `ProgressService` mide eso; `hitWindow` ya solo sirve ahí).
-
-**La guía** (`PathBuilder.buildGuide`) es una capa aparte: una flecha plana en
-cada esquina de la ruta, apuntando hacia donde sigue. Dice dónde tocar y hacia
-dónde va a salir la línea; en un campo, además, dice por dónde "debería" ir
-quien tomó otro camino. Se enciende y apaga con `G`, desde el HUD o desde el
-perfil, y queda guardada en el servidor (`SetSettings`). Viene encendida: es
-para aprender, y apagarla es la decisión de quien ya no la necesita. El
-original hace lo mismo (las guías llegaron con la actualización *The Racing*
-y son opcionales).
-
-`Config.autoPlay = true` hace que la línea gire sola en cada instante de la
-ruta: sirve para revisar un nivel entero (paisaje, cámara, esquinas) sin
-jugarlo.
-
-## Editor de niveles
-
-Vive en `LevelEditor.client.luau` y se activa poniendo `editorMode = true` en
-`Config.luau` (recuerda volverlo a `false` para jugar). No es un plugin de
-Studio: corre como jugador, dentro del propio juego.
-
-Sirve para no tener que escribir a mano la lista de instantes de una canción.
-Reproduces el audio del nivel (`currentLevel` en `Config.luau`) y marcas cada
-giro al ritmo, igual que jugando:
-
-- `P` reproduce o detiene la canción (reiniciar también borra las marcas).
-- `Espacio`, clic o toque marca un giro.
-- `Retroceso` borra la última marca.
-- `Q` activa o desactiva cuantizar al medio beat (pega cada marca al beat más
-  cercano; solo ayuda si el bpm está bien medido).
-- `T` es tap tempo: tocar varias veces al ritmo mide el bpm real de la canción.
-- `Enter` imprime en la ventana **Salida** el archivo del nivel ya listo.
-
-El editor no escribe en disco a propósito, para no crear una segunda fuente de
-verdad: el texto que imprime se pega a mano en un archivo nuevo dentro de
-`src/ReplicatedStorage/DancingLine/Levels/`.
+**La música es el reloj maestro.** El segundo de la partida sale de la
+canción, nunca de acumular delta time por frame; la simulación avanza hasta
+ese segundo en pasos enteros (`Run.advance`). Acumular por frame desincroniza
+unos milisegundos por segundo y al minuto la línea ya no coincide con la
+música. Si algún día alguien "optimiza" esto moviendo la línea con
+`deltaTime`, el juego se rompe de una forma difícil de diagnosticar.
 
 ## EL MODELO NUEVO (decidido el 04/10/2026, después de probarlo de verdad)
 
 **Leer esto antes que nada de lo que viene debajo.** El dueño probó el juego
 a fondo el fin de semana y la conclusión fue tirar el modelo, no seguir
 parcheándolo. Todo lo que se cuenta más abajo sobre `turns`, `spins`,
-`Chart`, la pestaña Camino, la pestaña Ritmo y "ver los cruces" está **en
-retirada**: queda escrito porque explica por qué se llegó aquí, no porque sea
-lo vigente.
+`World.check`, la pestaña Camino, el Mapa libre, los Cruces, la parte de Ritmo
+que marcaba giros y el plugin de Studio **ya no existe**: queda escrito porque
+explica por qué se llegó aquí, no porque sea lo vigente.
 
 ### Qué se tiró y por qué
 
@@ -259,29 +196,30 @@ con mierdas complicadas lo haremos así de sencillo"*.
 ### Qué es un nivel ahora
 
 Un sitio donde empiezas, un sitio donde acabas, suelo, y cosas que te empujan.
-No hay camino.
+No hay camino. **Todo lo coloca el autor; nada se genera solo** (ni diamantes,
+ni coronas, ni checkpoints, ni el inicio, ni la meta).
 
-- **Marca de INICIO** y **marca de FINAL**, donde el autor quiera. Tocar el
-  final es ganar. La canción pasa a ser ambiente y referencia para construir,
-  **no el reloj que decide** si vives.
+- **Marca de INICIO** (con una flecha en el editor: la línea sale hacia su
+  cara frontal) y **marca de META**, donde el autor quiera. Pisar la meta es
+  ganar (en el aire se pasa por encima).
 - **Tocar gira 90°, alternando lado.** Alternar es lo que hace que la línea
   vaya y venga entre dos direcciones perpendiculares, que es exactamente el
   original. En el aire, tocar no hace nada.
-- **Trigger de toque que gira 90°** al lado que diga el trigger — y ése sí
-  puede repetir lado, así que dos seguidos dan media vuelta. Es la herramienta
-  con la que el autor fuerza un giro, en lugar de la lista de tiempos.
-- **Triggers de velocidad**: uno de toque y uno de momento (un segundo de la
-  canción).
+- **GIRO**, un trigger de toque que gira 90° al lado que diga — y ése sí
+  puede repetir lado, así que dos seguidos dan media vuelta.
+- **VELOCIDAD**: uno de toque (al pisarlo) y uno de momento (un segundo de
+  la canción, esté donde esté la línea).
 - **Sin suelo no se muere: se cae.** Con gravedad, arrastrando la velocidad
   que llevaba. Un hueco estrecho se cruza de carrerilla; una plataforma más
-  baja se alcanza. Morirse es **caerse del nivel**, no pisar mal. Antes cada
-  borde era una pared invisible, y eso (dicho por el dueño) era "estúpido".
-- **El impulso** ya no necesita que le digas a qué altura cae: lanza hacia
-  arriba y desde ahí la línea es una piedra. Se para en lo primero que
-  encuentra. El `Land` de ayer sobra.
+  baja se alcanza. Morirse es **caerse del nivel** (40 studs por debajo del
+  suelo más bajo) o chocar con un sólido.
+- **El impulso** lanza hacia arriba (`Rise`, cuánto sube) y desde ahí la línea
+  es una piedra. Se para en lo primero que encuentra.
 - **El peso es siempre el mismo** (`Run.GRAVITY`), a propósito: lo que hace
   que un juego así se pueda aprender es que la caída se sienta igual siempre,
   y que mirando un hueco sepas sin pensarlo si lo vas a cruzar.
+- La canción sigue siendo el reloj (ver arriba) y la guía para construir: las
+  marcas de golpe del editor dicen dónde cae la música.
 
 ### La decisión técnica que lo sostiene
 
@@ -298,46 +236,59 @@ dos pruebas dedicadas a esto, y son las más importantes del archivo: **los
 mismos toques dan exactamente lo mismo**, y **avanzar de golpe o a trocitos da
 lo mismo** (o el veredicto cambiaría según los fps del jugador).
 
-### Estado: hecho / falta
+### Estado (04/10/2026): las cuatro capas hechas — falta verlo en Studio
 
-Hecho el 04/10/2026 (278 pruebas en total):
+1. **La simulación** (`Run.luau`): avanzar, girar alternando, los triggers
+   (giro, velocidad al pisar y en un segundo, impulso), caer y aterrizar, no
+   atravesar plataformas finas cayendo rápido, los sólidos con altura, la
+   meta, recoger, checkpoints (`Run.snapshot`/`restore`) y el determinismo.
+   Marcas nuevas en `Stage.judge`: `Start`, `Finish`, `TurnHere`,
+   `SpeedHere`, `SpeedWhen` y el `Rise` del impulso (llevan "Here" y "When"
+   porque `Turn` y `Speed` a secas ya eran de las animaciones).
+2. **El servidor juzga con la simulación** (`Run.judge` en
+   `ProgressService`): repite la corrida con los toques que manda el cliente.
+   Verificar guarda en el nivel lo que dura (`meta.length`) y los toques con
+   que se completó (`meta.solution`). El fantasma guarda toques.
+3. **El juego corre con `Run`** (`LineClient`, tabla `play`): la línea, la
+   estela, la caída, los diamantes y coronas puestos a mano, Continuar desde
+   el último checkpoint (con 0 diamantes y 0 coronas), la guía (flechas en los
+   giros de la solución), el fantasma y la precisión al ritmo.
+4. **El editor** (este último paso):
+   - **Fuera**: la pestaña Camino (pintar la ruta), Mapa libre, Cruces, Zonas,
+     Ayudas, Paisaje, "Vestir la ruta", y en Ritmo todo lo de marcar, mover,
+     cuadrar y arrastrar giros. Borrados `Draw.luau`, `Track.luau`, el plugin
+     de Studio (`plugin/`, todo él dibujaba rutas) y lo de ruta de `World`,
+     `Chart` y `Scenery`.
+   - **Marcadores** en el catálogo: Inicio (con flecha), Meta, Giro →
+     derecha / ← izquierda, Velocidad (al pisar) y Velocidad (en el segundo).
+     Cada uno lleva en el editor una **etiqueta** que dice lo que hace
+     ("GIRO ↱ derecha", "VELOCIDAD 21 · en 4.50 s"...). Las etiquetas se
+     refrescan solas tras cada cambio (también al deshacer).
+   - **Pestaña "Marcador"** (antes "Cámara y cielo") en Editar: con un
+     marcador elegido, qué hace, el lado del giro (botones), la velocidad, y
+     "Ver cuándo pasa la línea". El impulso solo tiene **Sube** (`Rise`);
+     dice cuánto vuela según la gravedad.
+   - **Probar aquí (P)** sale siempre del INICIO; **Shift+P** sigue desde el
+     último checkpoint de la prueba anterior. Lo que recorrió la línea queda
+     guardado (`S.lastRun`) y de ahí salen: la posición en la línea de tiempo,
+     "A la línea", la cámara del juego, la vista del jugador, las marcas de la
+     pista y el salto `,` `.` entre marcas. Sobrevive a salir a probar en el
+     juego y volver.
+   - **Ritmo** queda para la música: canción, marcas de golpe (M o K; Supr
+     quita; ajustar 0.01 s; detectar solas; cuadrar al tempo; borrar todas),
+     tempo con tap, metrónomo. Dice a qué velocidad sale la línea.
+   - **El Revisor** con **X arriba a la derecha** (el dueño se quedó con él
+     encima sin poder cerrarlo), igual la Ayuda; **Esc** cierra lo que flote
+     encima antes de soltar la selección. Revisa: sin INICIO / dos INICIOS /
+     inicio sin suelo / sin META / meta en el aire (errores), giros e impulsos
+     en el aire (avisos), partes, canción, verificado.
+   - **Copiar un nivel** (pestaña Editor) copia sus piezas: copiar el Tutorial
+     da un nivel jugable de entrada.
+   - Guía (Tour) y Ayuda reescritas para el modelo nuevo.
 
-1. **`Run.luau`, la simulación entera, con 18 pruebas.** Avanzar, girar
-   alternando, los tres triggers, caer y aterrizar, no atravesar plataformas
-   finas cayendo rápido, los sólidos con altura, la meta, y el determinismo.
-2. **En el aire no se gira**, en el juego y al probar.
-3. **Las marcas nuevas en el juez** (`Stage.judge`): Inicio, Final, `TurnHere`,
-   `SpeedHere`, `SpeedWhen` y el `Rise` del impulso. Llevan "Here" y "When"
-   porque `Turn` y `Speed` a secas ya eran de las animaciones, y reusarlos
-   rompía los niveles animados (lo cazó una prueba al primer intento).
-4. **`World.forRun`**: de las piezas que construyó el autor al mundo que corre
-   la simulación. Con 7 pruebas que van de datos de editor a corrida completa.
-   El suelo más bajo del nivel decide dónde se da por perdida una caída, así
-   que un nivel que pasa a 300 studs de altura funciona igual que uno a ras sin
-   que el autor configure nada.
-5. **`Convert.luau`**: pasar un nivel viejo al modelo nuevo. Su ruta se vuelve
-   losas de suelo de verdad, con marca de inicio mirando hacia donde salía y
-   marca de final al acabar la cola.
-
-   Lo que hace que la conversión no llene el nivel de triggers: en el modelo
-   nuevo **el toque alterna lado, que es exactamente lo que hacía el viejo sin
-   lados a medida**. Así que un nivel normal no necesita NINGÚN trigger — se
-   juega igual que antes, tocando. Solo los giros que el autor había marcado
-   "al mismo lado" llevan uno.
-
-   La prueba que cuenta: un nivel viejo convertido **se juega tocando en los
-   mismos segundos en que estaban sus giros y llega a la meta**; y sin tocar,
-   se cae. O sea: el pasillo convertido es suelo de verdad, no una guía.
-
-Falta (en orden):
-
-6. El juez del servidor (`World.check`) pasa a llamar a `Run`.
-7. `LineClient` y `Playtest` dejan de llevar su propia cuenta y mueven la
-   línea con `Run`. Es la parte más grande que queda.
-8. El editor: marcas de inicio y final con su flecha (lo primero que confunde
-   al colocarlas es hacia dónde miran), las piezas de trigger nuevas, y fuera
-   la pestaña Camino, el "Cruces" y la parte de Ritmo que marcaba giros.
-9. Pasar el Tutorial por `Convert` y guardarlo ya convertido.
+Pruebas: 220/220 con Lune; todo compila. **Nada de esto se ha visto en
+Studio todavía**: lo que hay que mirar está en `PRUEBAS_STUDIO.md`
+("El modelo nuevo").
 
 ## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
 
@@ -1439,16 +1390,16 @@ niveles de archivo ahora pueden dar coronas y cajas por segundo
 
 ## Estado actual
 
-Funciona: núcleo rítmico, generación del camino, detección de fallo, reinicio,
-cámara isométrica, lectura de precisión en milisegundos por cada giro, editor
-de niveles, un nivel jugable (el **Tutorial**; `Level01` y `Level02` se apartaron a `assets/old-levels/`), sensación de juego
-(cuenta atrás, partículas al girar, caída al vacío), menú de seleccion
-de nivel, progreso guardado con validación en servidor (`ProgressService`),
-fantasma de la mejor corrida de cada nivel, niveles de la comunidad que se
-publican desde el editor y se comparten por código, un nivel de campo abierto
-con paisaje vivo, guía de giros activable, paleta de interfaz por tema,
-diez diamantes por nivel y fin de partida en dos tiempos con tarjeta de
-resultados (porcentaje, diamantes, mejor marca) validada en servidor.
+Funciona (al 04/10/2026, con EL MODELO NUEVO; ver arriba): la simulación
+(`Run`) en el juego, en el editor y en el juez del servidor; la línea libre
+con caída, triggers de giro, velocidad e impulso; el editor 3D con marcadores
+de INICIO y META; un nivel jugable (el **Tutorial**, ya hecho de piezas; los
+niveles viejos se borraron); cámara isométrica, precisión al ritmo en
+milisegundos, cuenta atrás, partículas, caída; menú y plaza; progreso,
+notas, logros, cofre y desafío diario validados en servidor; fantasma;
+niveles del editor que se comparten por código; guía de giros activable;
+diamantes y coronas puestos a mano; checkpoints con Continuar; tarjeta de
+resultados validada en servidor.
 
 Pendiente, en fases. Cada fase se cierra con su commit y una nota aquí,
 para poder retomar el proyecto en cualquier máquina sin adivinar por dónde
@@ -1599,6 +1550,9 @@ esquina, cómo se ata un bloque a la música— lo pone un **plugin propio**.
    compartida).
 
 ## Autoria de niveles: escenarios y el plugin
+
+> **Retirado el 04/10/2026.** El plugin dibujaba rutas, y ya no hay rutas
+> (ver "EL MODELO NUEVO"). Se borró `plugin/`; lo de abajo queda como historia.
 
 Un nivel del juego puede tener un **escenario** construido a mano: un
 Model en `ReplicatedStorage.Scenes` con el nombre del nivel (o el que diga

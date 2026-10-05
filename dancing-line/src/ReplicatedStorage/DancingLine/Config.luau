@@ -28,8 +28,9 @@ return {
 	hitWindow = 0.2,
 
 	-- Geometria
-	-- El ancho importa para la lectura: un camino angosto visto desde lejos
-	-- se convierte en un hilo y deja de leerse como superficie.
+	-- pathWidth: el ancho de referencia de un pasillo. Ya no hay camino (EL
+	-- MODELO NUEVO), pero las piezas del catalogo (tuneles, puentes) y
+	-- "A la linea" del editor se miden con el.
 	pathWidth = 6,
 	pathHeight = 1,
 
@@ -49,11 +50,6 @@ return {
 	-- perspectiva hacia el horizonte y se ve el mundo de los lados, en vez de
 	-- mirar un plano desde arriba.
 	cameraOffset = Vector3.new(-27, 20, -27),
-
-	-- En un campo la camara va mas alta: hay arboles a los lados de la
-	-- ruta y desde abajo taparian lo que viene. Mas alta ve por encima de
-	-- las copas y abarca mas meseta, que es lo que un campo quiere mostrar.
-	fieldCameraOffset = Vector3.new(-32, 30, -32),
 
 	-- Cuantos studs por delante de la cabeza apunta la camara.
 	-- Sube esto para ver mas camino por venir, a costa de perder de vista la linea.
@@ -182,7 +178,7 @@ return {
 		fog      a que color se funde la distancia (el fondo, en la practica)
 		ambient  luz general; sube el brillo de TODO, no de una cara
 		route    (opcional) color de la ruta pintada sobre un campo
-		props    que se siembra al lado del camino (ver Scenery)
+		props    los adornos del tema en el catalogo del editor (ver Scenery.prop)
 	]]
 	defaultTheme = "noche",
 

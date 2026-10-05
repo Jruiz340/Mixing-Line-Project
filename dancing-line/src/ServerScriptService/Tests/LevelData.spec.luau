@@ -24,12 +24,14 @@ end
 
 return function(t)
 	t.test("new: un nivel vacio valido, con plantilla", function()
-		local data = LevelData.new({ name = "X", bpm = 100, turns = { 1, 2 } })
+		local piece = { t = "part", shape = "Block", p = { 0, 0, 0 }, r = { 0, 0, 0 }, s = { 4, 1, 4 }, c = { 1, 2, 3 }, m = "SmoothPlastic", tr = 0, a = { Start = true } }
+		local data = LevelData.new({ name = "X", bpm = 100, turns = { 1, 2 }, objects = { piece } })
 		t.eq(data.version, LevelData.VERSION)
 		t.eq(data.meta.name, "X")
 		t.eq(data.meta.bpm, 100)
-		t.eq(#data.turns, 2)
-		t.eq(#data.objects, 0)
+		t.eq(#data.turns, 0, "los giros marcados ya no existen: no se copian")
+		t.eq(#data.objects, 1, "las piezas de la plantilla, si")
+		t.ok(data.objects[1] ~= piece and data.objects[1].a ~= piece.a, "y cada una es una copia propia")
 		t.ok(LevelData.sanitize(data), "lo que crea new pasa la frontera")
 	end)
 

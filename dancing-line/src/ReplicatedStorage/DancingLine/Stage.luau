@@ -55,12 +55,12 @@
 	            At (no al saltar en el tiempo). Volume (0..1).
 
 	  Juego (E5), en partes marcador (invisibles al jugar):
-	    Diamond    = true  un diamante puesto a mano (ver World.of)
+	    Diamond    = true  un diamante puesto a mano (ver World.forRun)
 	    Text       = "..." un texto en pantalla desde At durante Duration
 	                       (3 s si no dice): para ensenar o contar algo
 	    Crown      = true  una corona (hasta 3): se recoge y es checkpoint
 	    Checkpoint = true  una caja con corazon: al morir se puede seguir
-	                       desde la ultima que se paso (ver World.of)
+	                       desde la ultima que se paso (ver Run)
 
 	  Juez: lo que se construye tambien puede contar para morir o para pisar
 	    Solid  true  chocar con esta parte mata (caja en XZ)
@@ -158,7 +158,7 @@ end
 	  y0  la cara de abajo
 
 	La altura hace falta desde que la linea puede estar a distintas alturas
-	(los impulsos la suben a una plataforma, ver World.baseYAt). Antes todo
+	(los impulsos la lanzan, la gravedad la baja: ver Run). Antes todo
 	era plano y daba igual: un suelo a 20 studs valia de suelo a ras, y una
 	plataforma en el aire no se podia pisar porque no se sabia a que altura
 	estaba. Los dos fallos eran el mismo fallo.
@@ -479,23 +479,15 @@ function Stage.judge(level, levelId)
 				table.insert(marks.checkpoints, { x = p.X, z = p.Z, y = p.Y })
 			elseif part:GetAttribute("Jump") == true then
 				--[[
-					IMPULSO: la linea salta al pasar por aqui. Mientras vuela
-					no hay suelo que valga (ni terreno ni solidos): es
-					justamente lo que permite cruzar de pilar en pilar.
-					  Height  cuanto sube, en studs
-					  Span    cuanto dura el vuelo, en segundos
-					  Land    a que altura DEJA la linea (ver World.baseYAt);
-					          0 es el suelo de siempre. Es lo que permite
-					          aterrizar encima de una plataforma y quedarse
-					          ahi, en vez de atravesarla.
+					IMPULSO: un trigger de toque que lanza la linea hacia
+					arriba al pisarlo (ver Run). Rise: cuanto sube, en studs;
+					lo demas (cuanto vuela, donde cae) lo deciden la gravedad
+					y la velocidad. Height es el nombre viejo de Rise (los
+					niveles guardados antes lo traen); Span y Land ya no
+					hacen nada.
 				]]
 				table.insert(marks.jumps, {
 					x = p.X, z = p.Z, y = p.Y,
-					height = math.clamp(tonumber(part:GetAttribute("Height")) or 14, 1, 200),
-					span = math.clamp(tonumber(part:GetAttribute("Span")) or 1.2, 0.1, 10),
-					land = math.clamp(tonumber(part:GetAttribute("Land")) or 0, -500, 500),
-					-- MODELO NUEVO (ver Run): cuanto sube, y de ahi cae como
-					-- una piedra. `span` y `land` ya no hacen falta.
 					rise = math.clamp(tonumber(part:GetAttribute("Rise"))
 						or tonumber(part:GetAttribute("Height")) or 14, 1, 400),
 					box = box(part),
@@ -644,7 +636,7 @@ end
 -- punto es la cabeza de la linea: tambien decide los de Area (uno que se
 -- va al acercarse no bloquea dentro de su radio).
 --[[
-	`y`: a que altura va la linea en ese instante (ver World.baseYAt). Una
+	`y`: a que altura va la linea en ese instante (ver Run). Una
 	pieza solida solo mata si la linea le pasa POR DENTRO: volar por encima
 	de los pinchos hasta una plataforma alta no puede matarte. Sin `y` se
 	juzga como antes, plano, y matan todas.

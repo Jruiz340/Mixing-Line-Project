@@ -1,20 +1,69 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (182), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (220), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta `rojo serve`,
 abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
-`[Pruebas] 182/182 bien`. En "Game Settings → Security" activa "Enable
+`[Pruebas] 220/220 bien` (solo con `Config.runTests = true`). En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
 > **Probado el 01/10/2026** (jugando el juego publicado, no en Studio: el
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0. Pendiente de probar (lo del 02/10) — EMPEZAR POR AQUÍ
+## 00. EL MODELO NUEVO (04/10/2026) — EMPEZAR POR AQUÍ
+
+Todo el juego cambió de modelo (ver `dancing-line/README.md`, "EL MODELO
+NUEVO"): ya no hay camino marcado. 220 pruebas automáticas pasan, pero
+**nadie lo ha visto todavía**. Las secciones 0 a 0f de abajo son del modelo
+viejo (Camino, Mapa libre, Cruces, giros marcados en Ritmo): **sáltalas**,
+eso ya no existe.
+
+> En este PC no se le da a Play en Studio (se cuelga). Que lo pruebe tu
+> tester, o como lo venías probando.
+
+**Jugar (el Tutorial):**
+- [ ] La línea sale del INICIO hacia donde debe y avanza sola.
+- [ ] Cada toque gira 90°, un lado y luego el otro.
+- [ ] Saltando con un impulso, tocar en el aire **no** gira.
+- [ ] Al salirse del suelo **cae** (no muere de golpe); si cae a otro suelo,
+      sigue; si cae al vacío, muere.
+- [ ] Al pisar la META se gana; los diamantes y coronas están donde estaban.
+- [ ] Morir después de una corona o caja: **Continuar** sale desde ahí.
+- [ ] Las flechas de la guía (G) caen donde hay que tocar.
+- [ ] El resultado se guarda (récord, notas): el servidor acepta la corrida.
+
+**Editor — lo que pidió el dueño:**
+- [ ] **Revisar**: tiene una **X arriba a la derecha** y cierra. **Esc**
+      también. La Ayuda (?) igual.
+- [ ] Ya no están: modo Camino, Mapa libre, Cruces, Zonas, Ayudas, Paisaje.
+- [ ] Construir → Marcadores: **Inicio** (con flecha verde: la línea sale
+      hacia ahí; R la gira), **Meta**, **Giro → / ←**, **Velocidad (al
+      pisar)**, **Velocidad (en el segundo)**, Impulso, Diamante, Corona,
+      Checkpoint. Cada uno con su etiqueta encima (INICIO, META, GIRO ↱...).
+- [ ] Poner un segundo Inicio quita el primero.
+- [ ] Editar → elegir un marcador → pestaña **Marcador**: el Giro cambia de
+      lado con los botones (y la etiqueta cambia), la Velocidad se escribe,
+      el Impulso tiene "Sube".
+- [ ] Deshacer (Ctrl+Z) un cambio de marcador: la etiqueta vuelve también.
+- [ ] **P** prueba desde el INICIO. **Shift+P**, desde el último checkpoint
+      de la prueba anterior. Sin INICIO dice que falta y no arranca.
+- [ ] Después de probar: la línea de tiempo enseña los giros de la prueba,
+      `,` y `.` saltan entre ellos, y "Cám. juego" / "Vista jugador" siguen
+      el recorrido.
+- [ ] Ritmo: poner canción, **M** marca golpes (verdes), Detectar, Cuadrar,
+      Borrar todas. Dice "La línea sale a N studs/s".
+- [ ] Revisar con un nivel vacío: errores "Falta la marca de INICIO" y
+      "Falta la META"; cada uno lleva al sitio si tiene sitio.
+- [ ] Pestaña Editor del menú: **Copiar** el Tutorial da un nivel con sus
+      piezas, que se puede probar con P de entrada.
+- [ ] Guía (botón Guía): ya no habla de Camino ni Cruces; explica cómo se
+      mueve la línea.
+
+## 0. (Modelo viejo) Pendiente de probar (lo del 02/10)
 
 Todo esto está hecho y con pruebas automáticas (209), pero **nadie lo ha
 visto todavía**. En el editor:
@@ -245,7 +294,7 @@ Y ahora lo nuevo, que es lo que pediste:
 - [ ] Pisar el círculo "Empieza aquí" lo abre.
 - [ ] Tema de sala de práctica (suelo claro, cubos de colores, pizarras).
 - [ ] Los textos salen en el momento justo y no se pisan.
-- [ ] Hay 3 coronas y 2 cajas con corazón en el camino.
+- [ ] Hay 3 coronas y las cajas con corazón en el recorrido.
 - [ ] Morir después de una caja: sale **Continuar**. Al continuar empiezas
       con 0 diamantes y 0 coronas; si llegas al final cuenta como
       completado.
@@ -288,13 +337,13 @@ Y ahora lo nuevo, que es lo que pediste:
 - [ ] Pasar el ratón por los botones: sale la descripción con el atajo.
 - [ ] Cámara: WASD, rueda acerca **hacia el ratón**, F encuadra, doble
       clic encuadra una pieza, Ctrl+S guarda **sin** mover la cámara.
-- [ ] **P** (probar aquí): juegas sin salir del editor; al morir vuelves
-      justo antes, con tu línea dibujada y una bola roja.
+- [ ] **P** (probar aquí): juegas sin salir del editor desde el INICIO; al
+      morir vuelves justo antes, con tu línea dibujada y una bola roja.
 - [ ] Resaltado bajo el ratón en Editar (blanco) y Borrar (rojo).
 - [ ] **V**: el recuadro dorado de lo que ve el jugador; se mueve con el
       cursor de la línea de tiempo.
 - [ ] Ritmo: poner la canción (número del audio), **Detectar golpes**
-      (marcas verdes) y "Golpes → giros". Arrastrar una marca de giro.
+      (marcas verdes) y Cuadrar.
 - [ ] Marcador **Texto**: sale arriba al mover la línea de tiempo y en el
       juego.
 - [ ] Ctrl+Shift+C / V: copiar y pegar estado. Ctrl+Shift+1 guarda la

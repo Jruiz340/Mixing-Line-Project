@@ -28,13 +28,13 @@
 	  Common      medidas de la interfaz, aviso de errores, utilidades
 	  Catalog     piezas, materiales, animaciones con su nombre
 	  Workshop    el taller: lienzo infinito, su luz y su clima
-	  Scene       ruta, escenario, rejilla y marcador
+	  Scene       el nivel (tema, duracion), escenario, etiquetas, rejilla
 	  Timeline    cursor de la cancion, pose del escenario, camara del juego
 	  FreeCamera  camara libre y raycast del mouse
 	  Selection   objetos, pivotes y seleccion
 	  History     deshacer / rehacer
 	  Actions     colocar, transformar, pintar, animar, copiar, guardar
-	  Rhythm      marcar giros con la cancion, tempo, cuantizar, metronomo
+	  Rhythm      la cancion, el tempo, las marcas de golpe, metronomo
 	  Layers      ocultar, aislar y bloquear piezas (solo en la sesion)
 	  Channels    canales de color: cambiar un color cambia todas sus piezas
 	  Motion      grabar fotogramas clave (posar y guardar)
@@ -67,7 +67,8 @@
 	  Ctrl+Z / Ctrl+Y     deshacer / rehacer            Ctrl+C / Ctrl+V  copiar / pegar
 	  Ctrl+S              guardar                       Esc  soltar la seleccion
 	  Espacio             reproducir / pausar la cancion desde el cursor
-	  , / .               cursor al giro anterior / siguiente
+	  , / .               cursor a la marca anterior / siguiente
+	  P / Shift+P         probar aqui desde el INICIO / desde el ultimo checkpoint
 	  G                   ver el nivel entero          H    plegar el dock
 ]]
 
@@ -103,7 +104,7 @@ local deepCopy = Common.deepCopy
 local guard = Common.guard
 local findItem = Catalog.findItem
 local buildGrid = Scene.buildGrid
-local buildRoute = Scene.buildRoute
+local buildLevel = Scene.buildLevel
 local rebuildScene = Scene.rebuildScene
 local applyFog = Timeline.applyFog
 local setTime = Timeline.setTime
@@ -164,7 +165,8 @@ function Editor.start(ctx)
 		ctx = ctx,
 		id = ctx.id,
 		data = deepCopy(ctx.data),
-		mode = view.mode or "build",
+		-- "route" (pintar el camino) ya no existe: quien volvia de ahi entra a Construir.
+		mode = (view.mode and view.mode ~= "route") and view.mode or "build",
 		step = view.step or 2,
 		layer = view.layer or 0,
 		yaw = view.yaw or 0,
@@ -178,13 +180,9 @@ function Editor.start(ctx)
 		clipboard = view.clipboard or lastClipboard,
 		-- Al volver de probar sin poder guardar, siguen habiendo cambios.
 		dirty = view.dirty == true,
-		showScenery = view.showScenery ~= false,
-		-- Las ayudas de la ruta vienen APAGADAS: estorban al construir y no
-		-- se pueden quitar a mano (son la ruta, no piezas).
-		showGuides = view.showGuides == true,
-		showZones = view.showZones == true,
-		-- Ver donde se puede doblar y hacia donde (ver Scene.drawForks).
-		showForks = view.showForks == true,
+		-- Lo que recorrio la linea en la ultima prueba (ver Playtest): sigue
+		-- ahi al volver de probar en el juego.
+		lastRun = view.lastRun,
 		cam = view.cam and deepCopy(view.cam) or { target = Vector3.new(20, 0, 20), yaw = math.rad(225), pitch = math.rad(40), distance = 70 },
 		connections = {},
 		time = view.time or 0,
@@ -208,7 +206,7 @@ function Editor.start(ctx)
 	}
 	bindAll(S)
 	S.reapplyLayers = Layers.apply
-	-- Scene la necesita al reconstruir la ruta (Theme.apply deja la niebla
+	-- Scene la necesita al montar el nivel (Theme.apply deja la niebla
 	-- del juego); se pasa asi para no atar Scene a Timeline.
 	S.applyFog = applyFog
 	if view.pieceId then
@@ -229,7 +227,7 @@ function Editor.start(ctx)
 	-- El taller va PRIMERO: apaga la plaza y pone su luz antes de que se vea
 	-- nada, asi no se asoma el lobby ni medio frame.
 	Workshop.open()
-	buildRoute()
+	buildLevel()
 	rebuildScene()
 	buildGrid()
 	buildUI()
@@ -273,7 +271,6 @@ function Editor.stop()
 	if S.sound then S.sound:Destroy() end
 	-- Devuelve la plaza como estaba y se lleva el lienzo y el clima.
 	Workshop.close()
-	if S.route then S.route:Destroy() end
 	if S.scene then S.scene:Destroy() end
 	if S.grid then S.grid:Destroy() end
 	Tour.stop(true)
@@ -309,10 +306,7 @@ function Editor.view()
 		material = S.material,
 		pieceId = S.piece and S.piece.id or nil,
 		category = S.category,
-		showScenery = S.showScenery,
-		showGuides = S.showGuides,
-		showZones = S.showZones,
-		showForks = S.showForks,
+		lastRun = S.lastRun,
 		clipboard = S.clipboard,
 		time = S.time,
 		gizmo = S.gizmo or false,

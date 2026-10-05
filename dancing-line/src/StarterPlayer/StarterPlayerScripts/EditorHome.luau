@@ -272,7 +272,7 @@ function EditorHome.build(parent, ctx)
 	end
 
 	newButton.MouseButton1Click:Connect(function()
-		-- Sin plantilla: ni un giro ni una pieza. El camino se traza dentro.
+		-- Sin plantilla: ni una pieza. El INICIO, la META y el suelo se ponen dentro.
 		crear(ctx.LevelData.new(nil, { userId = player.UserId, name = player.DisplayName }))
 	end)
 
@@ -289,8 +289,8 @@ function EditorHome.build(parent, ctx)
 			bpm = template.bpm,
 			firstBeatOffset = template.firstBeatOffset,
 			studsPerBeat = template.studsPerBeat,
-			fieldWidth = template.fieldWidth,
-			turns = ctx.Chart.build(template),
+			-- Sus piezas (el Tutorial es piezas: suelo, INICIO, META...).
+			objects = typeof(template.scene) == "table" and template.scene.objects or nil,
 		}, { userId = player.UserId, name = player.DisplayName }))
 	end)
 

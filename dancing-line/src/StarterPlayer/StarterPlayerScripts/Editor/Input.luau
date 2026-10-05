@@ -33,7 +33,7 @@ local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
 local gameCameraCFrame = Timeline.gameCameraCFrame
-local jumpCorner = Timeline.jumpCorner
+local jumpMark = Timeline.jumpMark
 local poseScene = Timeline.poseScene
 local setPlaying = Timeline.setPlaying
 local tickClock = Timeline.tickClock
@@ -380,16 +380,8 @@ end
 ]]
 local function clickAt(at, add)
 	if S.mode == "rhythm" then
-		-- En Ritmo, tocar el mundo es marcar un giro en el segundo de ahora.
-		Rhythm.mark()
-		return false
-	end
-	if S.mode == "route" then
-		-- Pintar el camino: cada clic en el suelo es la siguiente esquina.
-		local onPlane = (pick(at))
-		if onPlane then
-			S.drawAt(onPlane)
-		end
+		-- En Ritmo, tocar el mundo es marcar un golpe en el segundo de ahora.
+		Rhythm.markBeat()
 		return false
 	end
 	local onPlane, hit = pick(at)
@@ -608,33 +600,20 @@ local function onInputBegan(input, processed)
 	end
 	local ctrl = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
 	local key = input.KeyCode
-	-- En Camino, Retroceso deshace el ultimo trazo.
-	if S.mode == "route" and not ctrl and (key == Enum.KeyCode.Backspace or key == Enum.KeyCode.Delete) then
-		S.drawPop()
-		return
-	end
 	-- Teclas propias de Ritmo (las demas siguen valiendo).
 	if S.mode == "rhythm" and not ctrl then
 		if key == Enum.KeyCode.M or key == Enum.KeyCode.Return then
-			Rhythm.mark()
+			if not Rhythm.markBeat() then
+				S.status("Ahí ya hay una marca de golpe.", "inkSoft")
+			end
 			return
 		elseif key == Enum.KeyCode.Delete or key == Enum.KeyCode.Backspace then
-			Rhythm.removeNear()
+			if not Rhythm.removeBeat() then
+				S.status("No hay ninguna marca de golpe cerca del cursor.", "inkSoft")
+			end
 			return
 		elseif key == Enum.KeyCode.B then
 			S.tapTempo()
-			return
-		elseif key == Enum.KeyCode.J then
-			--[[
-				Girar al otro lado. Normalmente la linea alterna un giro a
-				cada lado; con esto el giro mas cercano dobla al MISMO lado
-				que el anterior, y la ruta puede volver sobre si misma.
-			]]
-			if Rhythm.flipTurn() then
-				S.status("Giro cambiado de lado.", "inkSoft")
-			else
-				S.status("Pon el cursor cerca de un giro para cambiarlo de lado.", "inkSoft")
-			end
 			return
 		end
 	end
@@ -645,7 +624,7 @@ local function onInputBegan(input, processed)
 		if shiftK then
 			S.status(Rhythm.removeBeat() and "Marca de golpe quitada." or "No hay marca de golpe cerca del cursor.", "inkSoft")
 		else
-			S.status(Rhythm.markBeat() and "Golpe marcado (no es un giro)." or "Ahí ya hay una marca de golpe.", "inkSoft")
+			S.status(Rhythm.markBeat() and "Golpe marcado." or "Ahí ya hay una marca de golpe.", "inkSoft")
 		end
 		return
 	end
@@ -713,7 +692,12 @@ local function onInputBegan(input, processed)
 	elseif ctrl and key == Enum.KeyCode.V then paste()
 	elseif ctrl and key == Enum.KeyCode.S then save(S.status)
 	elseif key == Enum.KeyCode.Delete or key == Enum.KeyCode.Backspace then deleteSelection()
-	elseif key == Enum.KeyCode.Escape then clearSelection()
+	elseif key == Enum.KeyCode.Escape then
+		-- Esc cierra primero lo que este abierto encima (Revisor, Ayuda...);
+		-- si no hay nada, suelta la seleccion.
+		if not (S.closePanels and S.closePanels()) then
+			clearSelection()
+		end
 	elseif key == Enum.KeyCode.Q then
 		if S.mode == "build" then S.turnPiece(90) else S.cam.yaw += math.rad(45) end
 	elseif key == Enum.KeyCode.E then
@@ -737,9 +721,10 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.RightBracket then
 		if S.setLayer then S.setLayer(S.layer + S.layerStep()) end
 	elseif key == Enum.KeyCode.P then
-		-- P: probar aqui dentro del editor desde el cursor; Shift+P, desde
-		-- el principio.
-		Playtest.start(shift and 0 or S.time)
+		-- P: probar aqui dentro del editor desde el INICIO; Shift+P, desde
+		-- el ultimo checkpoint de la prueba anterior.
+		if S.closePanels then S.closePanels() end
+		Playtest.start(shift)
 	elseif key == Enum.KeyCode.L then
 		if S.setFollow then S.setFollow(not S.follow) end
 	elseif key == Enum.KeyCode.V and not ctrl then
@@ -747,13 +732,11 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.Home then
 		Timeline.setTime(0)
 	elseif key == Enum.KeyCode.End then
-		local turns = S.data.turns or {}
-		Timeline.setTime(turns[#turns] or S.duration or 0)
+		Timeline.setTime(S.duration or 0)
 	elseif key == Enum.KeyCode.One then S.setMode("build")
 	elseif key == Enum.KeyCode.Two then S.setMode("edit")
 	elseif key == Enum.KeyCode.Three then S.setMode("delete")
 	elseif key == Enum.KeyCode.Four then S.setMode("rhythm")
-	elseif key == Enum.KeyCode.Five then S.setMode("route")
 	elseif key == Enum.KeyCode.G then frameLevel()
 	elseif key == Enum.KeyCode.H then
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.
@@ -766,7 +749,8 @@ local function onInputBegan(input, processed)
 			Timeline.setTime(target)
 		end
 	elseif key == Enum.KeyCode.Comma or key == Enum.KeyCode.Period then
-		-- , y . saltan de giro en giro; con Shift, de beat en beat.
+		-- , y . saltan de marca en marca (golpes y giros de la ultima
+		-- prueba); con Shift, de beat en beat.
 		local dir = key == Enum.KeyCode.Comma and -1 or 1
 		local beat = shift and S.data.meta.bpm and 60 / S.data.meta.bpm
 		if beat then
@@ -774,7 +758,7 @@ local function onInputBegan(input, processed)
 			local index = math.floor((S.time - offset) / beat + 0.5) + dir
 			Timeline.setTime(math.clamp(offset + index * beat, 0, S.duration or math.huge))
 		else
-			jumpCorner(dir)
+			jumpMark(dir)
 		end
 	end
 end

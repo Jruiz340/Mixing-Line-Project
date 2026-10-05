@@ -1,22 +1,29 @@
 --[[
 	Timeline
-	La linea de tiempo: el cursor de la cancion, donde esta la linea en ese
-	segundo (Track), la pose del escenario en ese instante (Stage), la
-	camara del juego (GameCamera) y la niebla del taller.
+	La linea de tiempo: el cursor de la cancion, la pose del escenario en ese
+	instante (Stage), donde estaria la linea (el marcador), la camara del
+	juego (GameCamera) y la niebla del taller.
+
+	DONDE ESTA LA LINEA EN UN SEGUNDO. Antes lo decia la ruta del nivel. Ya
+	no hay ruta (ver Run y el README, "EL MODELO NUEVO"): la linea va por
+	donde la lleve quien juega. Asi que el marcador sigue LA ULTIMA PRUEBA
+	("Probar aqui", que graba su recorrido en S.lastRun), y sin prueba se
+	queda en la salida. Con eso funcionan "Vista jugador", "Cam. juego",
+	"Seguir linea" y las animaciones de Area, que necesitan saber donde esta
+	la cabeza.
 
 	Parte del editor (ver Editor/init.luau).
 ]]
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
-local World = require(Modules:WaitForChild("World"))
 local Theme = require(Modules:WaitForChild("Theme"))
 local Stage = require(Modules:WaitForChild("Stage"))
-local Track = require(Modules:WaitForChild("Track"))
 local GameCamera = require(Modules:WaitForChild("GameCamera"))
 local Config = require(Modules:WaitForChild("Config"))
 
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
 local Workshop = require(script.Parent:WaitForChild("Workshop"))
+local Scene = require(script.Parent:WaitForChild("Scene"))
 local themed = Catalog.themed
 
 local Timeline = {}
@@ -28,18 +35,101 @@ function Timeline.bind(state)
 end
 
 ----------------------------------------------------------------------
--- Linea de tiempo: el cursor de la cancion, el marcador y la pose del
--- escenario en ese instante
+-- Donde esta la linea
 ----------------------------------------------------------------------
 
--- Donde esta la cabeza de la linea (y hacia donde va) en el segundo t,
--- siguiendo la ruta del nivel como la sigue el juego (Track).
-local function positionAt(t)
-	if not S.track then
-		-- Sin ruta todavia: el primer tramo siempre sale hacia +X.
-		return Vector3.zero, World.directionFor(1)
+local X = Vector3.new(1, 0, 0)
+
+--[[
+	La salida del nivel: donde esta la marca de INICIO (sobre el suelo en que
+	se apoya) y hacia donde mira. Se busca como mucho dos veces por segundo:
+	recorrer la escena en cada frame costaria con niveles grandes.
+]]
+local function startPoint()
+	local now = os.clock()
+	local cached = S.startCache
+	if cached and now - cached.at < 0.5 then
+		return cached.pos, cached.dir
 	end
-	return Track.positionAt(S.track, t)
+	local pos, dir = Vector3.zero, X
+	for _, d in ipairs(S.scene and S.scene:GetDescendants() or {}) do
+		if d:IsA("BasePart") and d:GetAttribute("Start") == true then
+			local look = d.CFrame.LookVector
+			dir = math.abs(look.X) > math.abs(look.Z)
+				and Vector3.new(look.X > 0 and 1 or -1, 0, 0)
+				or Vector3.new(0, 0, look.Z > 0 and 1 or -1)
+			local p = d.CFrame.Position
+			pos = Vector3.new(p.X, p.Y - d.Size.Y / 2, p.Z)
+			break
+		end
+	end
+	S.startCache = { at = now, pos = pos, dir = dir }
+	return pos, dir
+end
+
+--[[
+	Donde esta la linea en el segundo t (sobre el suelo en que va), hacia
+	donde va y a que lado la mandaria el proximo toque. De la ultima prueba,
+	interpolando entre sus muestras; sin prueba, la salida.
+]]
+local function positionAt(t)
+	local run = S.lastRun
+	local points = run and run.points
+	if not points or #points == 0 then
+		local pos, dir = startPoint()
+		return pos, dir, 1
+	end
+	if t <= points[1].t then
+		local p = points[1]
+		return p.pos, p.dir, p.side
+	end
+	local last = points[#points]
+	if t >= last.t then
+		return last.pos, last.dir, last.side
+	end
+	-- Busqueda binaria: la prueba puede tener miles de muestras.
+	local lo, hi = 1, #points
+	while hi - lo > 1 do
+		local mid = (lo + hi) // 2
+		if points[mid].t <= t then
+			lo = mid
+		else
+			hi = mid
+		end
+	end
+	local a, b = points[lo], points[hi]
+	local k = (b.t > a.t) and (t - a.t) / (b.t - a.t) or 0
+	return a.pos:Lerp(b.pos, k), a.dir, a.side
+end
+
+--[[
+	El primer segundo en que la linea de la ultima prueba paso por `pos`
+	(a menos de `reach` studs en planta), o nil si no paso o aun no se ha
+	probado. Sirve para "ir a cuando la linea llega a esta pieza".
+]]
+local function timeAt(pos, reach)
+	local points = S.lastRun and S.lastRun.points
+	if not points then
+		return nil
+	end
+	reach = reach or 4
+	for i = 1, #points - 1 do
+		local a, b = points[i], points[i + 1]
+		local ab = Vector3.new(b.pos.X - a.pos.X, 0, b.pos.Z - a.pos.Z)
+		local ap = Vector3.new(pos.X - a.pos.X, 0, pos.Z - a.pos.Z)
+		local len2 = ab:Dot(ab)
+		local k = len2 > 0 and math.clamp(ap:Dot(ab) / len2, 0, 1) or 0
+		if (ap - ab * k).Magnitude <= reach then
+			return a.t + (b.t - a.t) * k
+		end
+	end
+	return nil
+end
+
+-- El centro de la linea en t (lo que sigue la camara).
+local function headAt(t)
+	local pos = positionAt(t)
+	return pos + Vector3.new(0, Config.lineHeight / 2, 0)
 end
 
 local function beatSeconds()
@@ -64,16 +154,18 @@ local function poseScene()
 	-- (Stage escribe cada frame la pose que registro). Al soltar, el frame
 	-- siguiente lo vuelve a registrar.
 	-- Lo mismo mientras se posa una clave (Motion): se posa desde la base.
+	local pos = positionAt(S.time)
 	if not S.holdPose and not S.pose then
 		if S.stageDirty then
 			S.stageDirty = false
 			S.stage = Stage.attach(S.scene)
+			-- Lo que cambio se ve: etiquetas de marcadores, bordes de suelo y solido.
+			Scene.refreshJudgeMarks()
 		end
-		-- Las de Area avanzan con la cabeza de la linea (la de la ruta).
-		Stage.update(S.stage, S.time, beatSeconds(), (positionAt(S.time)))
+		-- Las de Area avanzan con la cabeza de la linea.
+		Stage.update(S.stage, S.time, beatSeconds(), pos)
 	end
-	local pos = positionAt(S.time)
-	S.marker.CFrame = CFrame.new(pos.X, S.surface + Config.lineHeight / 2, pos.Z)
+	S.marker.CFrame = CFrame.new(pos.X, pos.Y + Config.lineHeight / 2, pos.Z)
 	-- Las claves de cielo se ven en el editor igual que en el juego; si se
 	-- quitan todas, el cielo vuelve al del tema.
 	local theme = S.theme or themed(Config.defaultTheme)
@@ -106,15 +198,11 @@ local function applyFog()
 	end
 end
 
--- Donde estaria la cabeza de la linea en t, como la pone el juego.
-local function headAt(t)
-	return Track.head((positionAt(t)))
-end
-
 -- La camara del juego en S.time: la misma de LineClient (GameCamera), con
--- las claves de camara del escenario.
+-- las claves de camara del escenario y la diagonal por la que va la linea.
 local function gameCameraCFrame()
-	return GameCamera.at(S.level, S.stage, S.time, headAt(S.time))
+	local _, dir, side = positionAt(S.time)
+	return GameCamera.at(S.level, S.stage, S.time, headAt(S.time), GameCamera.diagonal(dir, side))
 end
 
 --[[
@@ -152,12 +240,12 @@ local function drawPlayerView()
 			bar.Parent = folder
 		end
 	end
-	local cf, fov = GameCamera.at(S.level, S.stage, S.time, headAt(S.time))
+	local cf, fov = gameCameraCFrame()
 	local viewport = workspace.CurrentCamera.ViewportSize
 	local aspect = viewport.X / math.max(viewport.Y, 1)
 	local halfH = math.tan(math.rad(fov / 2))
 	local halfW = halfH * aspect
-	local ground = (S.surface or 0) + 0.15
+	local ground = positionAt(S.time).Y + 0.15
 	local points = {}
 	for i, corner in ipairs({ { -1, 1 }, { 1, 1 }, { 1, -1 }, { -1, -1 } }) do
 		local dir = cf:VectorToWorldSpace(Vector3.new(corner[1] * halfW, corner[2] * halfH, -1)).Unit
@@ -215,9 +303,20 @@ local function setPlaying(on)
 	end
 end
 
--- El giro anterior (-1) o siguiente (+1) respecto al cursor.
-local function jumpCorner(direction)
-	local times = S.times or {}
+--[[
+	La marca anterior (-1) o siguiente (+1) respecto al cursor: las marcas
+	de golpe del nivel y los giros de la última prueba, que son los momentos
+	en que pasa algo. Sin ninguna, el principio o el final.
+]]
+local function jumpMark(direction)
+	local times = {}
+	for _, t in ipairs(S.data.meta.beats or {}) do
+		table.insert(times, t)
+	end
+	for _, t in ipairs((S.lastRun and S.lastRun.turns) or {}) do
+		table.insert(times, t)
+	end
+	table.sort(times)
 	local target = direction > 0 and (S.duration or 0) or 0
 	if direction > 0 then
 		for _, t in ipairs(times) do
@@ -238,11 +337,13 @@ end
 
 -- Avanza el reloj mientras suena: la cancion manda, el reloj local cubre
 -- los frames en que el sonido aun no reporta posicion (o no hay audio).
--- La linea de tiempo dura lo mas largo: la ruta o la cancion. La cancion
--- dice su largo cuando termina de cargar, asi que se mira cada frame.
+-- La linea de tiempo dura lo mas largo: la cancion, la ultima prueba o
+-- Scene.MIN_DURATION. La cancion dice su largo cuando termina de cargar,
+-- asi que se mira cada frame.
 local function refreshDuration()
 	local song = S.sound and S.sound.TimeLength or 0
-	local total = math.max(S.routeDuration or 0, song)
+	local run = S.lastRun and S.lastRun.duration or 0
+	local total = math.max(song, run, Scene.MIN_DURATION)
 	if total ~= S.duration then
 		S.duration = total
 		if S.onTimeChanged then
@@ -276,6 +377,7 @@ local function tickClock()
 end
 
 Timeline.positionAt = positionAt
+Timeline.timeAt = timeAt
 Timeline.beatSeconds = beatSeconds
 Timeline.neutral = neutral
 Timeline.poseScene = poseScene
@@ -285,7 +387,8 @@ Timeline.gameCameraCFrame = gameCameraCFrame
 Timeline.drawPlayerView = drawPlayerView
 Timeline.setTime = setTime
 Timeline.setPlaying = setPlaying
-Timeline.jumpCorner = jumpCorner
+Timeline.jumpMark = jumpMark
+Timeline.startPoint = startPoint
 Timeline.tickClock = tickClock
 Timeline.refreshDuration = refreshDuration
 
