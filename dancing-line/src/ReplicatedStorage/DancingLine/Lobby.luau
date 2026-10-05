@@ -111,6 +111,66 @@ function Lobby.doorway()
 	return center + (front - center).Unit * 5.2
 end
 
+--[[
+	LA TORRE DEL RITMO (parkour, 05/10/2026): al sur del pueblo, pasada la
+	avenida, con su sendero de grava. Una columna de caramelo con una
+	espiral de plataformas pastel alrededor (bloques, postes, pasarelas
+	finas y una escalera de rejilla); arriba, la META con una nota dorada.
+	Llegar arriba da notas (lo juzga el servidor: Minigames.parkour).
+	`at` es el centro de la torre en la rejilla y `top` la altura de la
+	meta. Lobby.PARKOUR_STEPS es el recorrido: { tipo, angulo, altura,
+	radio }, angulo en grados desde el frente (la cara que mira a la plaza)
+	y altura de la cara de arriba.
+]]
+Lobby.PARKOUR = { at = { 20, 55 }, top = 77, pathFrom = { 22, 31 } }
+Lobby.PARKOUR_STEPS = {
+	{ "pad", 0, 2, 17 },
+	{ "pad", 40, 5.5, 15 },
+	{ "post", 76, 9, 15 },
+	{ "post", 110, 12.5, 15 },
+	{ "pad", 148, 16, 15 },
+	{ "small", 186, 19.5, 15 },
+	{ "small", 222, 23, 15 },
+	{ "beam", 268, 25, 15 },
+	{ "pad", 312, 28.5, 15 },
+	{ "truss", 348, 42, 15 },
+	{ "rest", 382, 42, 15 },
+	{ "post", 418, 45.5, 15 },
+	{ "post", 452, 49, 15 },
+	{ "post", 486, 52.5, 15 },
+	{ "small", 522, 56, 15 },
+	{ "pad", 568, 57, 17 },
+	{ "small", 606, 60.5, 15 },
+	{ "beam", 650, 63, 15 },
+	{ "small", 694, 66.5, 15 },
+	{ "post", 730, 70, 15 },
+	{ "pad", 770, 73.5, 14 },
+}
+
+-- Donde esta la meta de la torre (el centro de su plataforma, encima).
+function Lobby.parkourGoal()
+	local p = Lobby.PARKOUR
+	return Lobby.at(p.at[1], p.at[2], -0.25 + p.top + 1)
+end
+
+-- Donde empieza: delante de la torre, mirando a ella.
+function Lobby.parkourStart()
+	local p = Lobby.PARKOUR
+	local center = Lobby.at(p.at[1], p.at[2], 0)
+	local toward = (Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)
+	local pos = center + toward.Unit * 24 + Vector3.new(0, 3.5, 0)
+	return CFrame.lookAt(pos, Vector3.new(center.X, pos.Y, center.Z))
+end
+
+--[[
+	Zonas del parque donde no cae ningun adorno al azar (arboledas,
+	prados, rocas): la torre y su sendero. { centro en la rejilla, radio en
+	celdas }.
+]]
+Lobby.ZONES = {
+	{ at = Lobby.PARKOUR.at, radius = 6.5, pathFrom = Lobby.PARKOUR.pathFrom },
+}
+
 -- El parque: hasta donde llega la avenida de arboles y el cesped.
 Lobby.AVENUE_RADIUS = 175
 Lobby.GROUND_RADIUS = 480
@@ -1508,6 +1568,19 @@ local function freeSpot(p)
 	if (Vector2.new(gx, gy) - Vector2.new(Lobby.DOOR.at[1], Lobby.DOOR.at[2])).Magnitude < 3.2 then
 		return false
 	end
+	for _, zone in ipairs(Lobby.ZONES) do
+		if (Vector2.new(gx, gy) - Vector2.new(zone.at[1], zone.at[2])).Magnitude < zone.radius then
+			return false
+		end
+		if zone.pathFrom then
+			local a, b = Vector2.new(zone.pathFrom[1], zone.pathFrom[2]), Vector2.new(zone.at[1], zone.at[2])
+			local ab = b - a
+			local t = math.clamp((Vector2.new(gx, gy) - a):Dot(ab) / ab:Dot(ab), 0, 1)
+			if (Vector2.new(gx, gy) - (a + ab * t)).Magnitude < 1.4 then
+				return false
+			end
+		end
+	end
 	for _, g in ipairs(Lobby.GARDENS) do
 		if (Vector2.new(gx, gy) - Vector2.new(g.at[1], g.at[2])).Magnitude < 7.5 then
 			return false
@@ -1631,6 +1704,171 @@ local function friendDoor(model)
 	trail.CastShadow = false
 end
 
+--[[
+	LA TORRE DEL RITMO. Una plataforma redonda de base, una columna blanca
+	con anillos de colores (como un baston de caramelo), y alrededor la
+	espiral de Lobby.PARKOUR_STEPS en los seis pastel. Tipos:
+	  pad   bloque de 5x5;   small  bloque de 3x3 (cuesta mas);
+	  post  poste redondo;   beam   pasarela fina de lado a lado;
+	  truss escalera de rejilla pegada a la columna, de la plataforma de
+	        abajo a la de arriba (se trepa);
+	  rest  descansillo grande con su cartel "¡Mitad!".
+	Arriba, la META: un disco dorado con barandilla, una nota musical
+	gigante y la parte "ParkourGoal" (disparador "parkour"); y a un lado
+	una nube "Bajar" (disparador "parkourDown") que te deja abajo. Abajo,
+	el arco de la salida con su letrero y un cartel con el premio.
+]]
+local PARKOUR_TINTS = {
+	rgb(255, 184, 208), rgb(255, 203, 164), rgb(255, 228, 140),
+	rgb(158, 232, 196), rgb(160, 212, 255), rgb(204, 186, 255),
+}
+local function parkourTower(model)
+	local p = Lobby.PARKOUR
+	local group = Instance.new("Model")
+	group.Name = "ParkourTower"
+	group.Parent = model
+	local center = Lobby.at(p.at[1], p.at[2], GRASS_TOP)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	local k = kit(group, center, toward)
+	local white = rgb(250, 250, 255)
+	local gold = rgb(255, 206, 84)
+
+	-- La base y la columna con sus anillos.
+	k.cyl("Plinth", 1.2, 40, 0, 0.6, 0, rgb(236, 232, 250), Enum.Material.SmoothPlastic, true)
+	k.cyl("PlinthRim", 1, 41.5, 0, 0.5, 0, PARKOUR_TINTS[6], Enum.Material.SmoothPlastic, false)
+	k.cyl("Pillar", p.top, 9, 0, p.top / 2, 0, white, Enum.Material.SmoothPlastic, true)
+	for i = 1, math.floor(p.top / 9) do
+		k.cyl("PillarRing", 1.4, 9.6, 0, i * 9, 0, PARKOUR_TINTS[(i - 1) % #PARKOUR_TINTS + 1], Enum.Material.SmoothPlastic, false)
+	end
+
+	-- El recorrido.
+	local function polar(angle, r)
+		local a = math.rad(angle)
+		return math.sin(a) * r, math.cos(a) * r
+	end
+	for i, step in ipairs(Lobby.PARKOUR_STEPS) do
+		local kind, angle, y, r = step[1], step[2], step[3], step[4]
+		local x, z = polar(angle, r)
+		local tint = PARKOUR_TINTS[(i - 1) % #PARKOUR_TINTS + 1]
+		local name = "Step" .. i
+		if kind == "pad" or kind == "small" or kind == "rest" then
+			local size = kind == "small" and 3 or (kind == "rest" and 7 or 5)
+			local part = k.box(name, Vector3.new(size, 1.2, size), x, y - 0.6, z, tint, Enum.Material.SmoothPlastic, true)
+			part.CFrame = k.at(x, y - 0.6, z) * CFrame.Angles(0, math.rad(angle), 0)
+			-- Un filo blanco debajo, para que se lea el borde desde abajo.
+			local lip = k.box(name .. "Lip", Vector3.new(size + 0.3, 0.3, size + 0.3), x, y - 1.3, z, white)
+			lip.CFrame = k.at(x, y - 1.3, z) * CFrame.Angles(0, math.rad(angle), 0)
+			if kind == "rest" then
+				local sign = k.box("HalfSign", Vector3.new(4.5, 1.6, 0.3), x, y + 2.6, z, white)
+				local out = Vector3.new(x, 0, z).Unit
+				sign.CFrame = k.at(x, y + 2.6, z) * CFrame.lookAt(Vector3.zero, -Vector3.new(out.X, 0, out.Z))
+				headerSign(sign, "¡Mitad!", rgb(144, 118, 224), Enum.NormalId.Back)
+				headerSign(sign, "¡Mitad!", rgb(144, 118, 224), Enum.NormalId.Front)
+				k.box("HalfPost", Vector3.new(0.3, 2.2, 0.3), x, y + 1.1, z, rgb(150, 150, 170))
+			end
+		elseif kind == "post" then
+			local part = k.cyl(name, 1.2, 3, x, y - 0.6, z, tint, Enum.Material.SmoothPlastic, true)
+			part.Name = name
+			k.box(name .. "Stem", Vector3.new(0.8, 4, 0.8), x, y - 3.2, z, white)
+		elseif kind == "beam" then
+			-- Tangente a la espiral, de 13 studs, y fina.
+			local part = k.box(name, Vector3.new(1.4, 1, 13), x, y - 0.5, z, tint, Enum.Material.SmoothPlastic, true)
+			part.CFrame = k.at(x, y - 0.5, z) * CFrame.Angles(0, math.rad(angle + 90), 0)
+			for _, e in ipairs({ -1, 1 }) do
+				local cap = k.box(name .. "Cap", Vector3.new(1.8, 1.2, 1.2), x, y - 0.5, z, white, Enum.Material.SmoothPlastic, true)
+				cap.CFrame = part.CFrame * CFrame.new(0, 0, e * 6.5)
+			end
+		elseif kind == "truss" then
+			-- La escalera va del escalon de antes hasta esta altura.
+			local from = Lobby.PARKOUR_STEPS[i - 1][3]
+			local height = y - from + 1
+			local truss = Instance.new("TrussPart")
+			truss.Name = name
+			truss.Anchored = true
+			truss.Color = tint
+			truss.Material = Enum.Material.SmoothPlastic
+			truss.Size = Vector3.new(2, height, 2)
+			truss.CFrame = k.at(x, from + height / 2 - 1, z) * CFrame.Angles(0, math.rad(angle), 0)
+			truss.Parent = group
+		end
+	end
+
+	-- La meta: disco dorado con barandilla, la nota gigante y su disparador.
+	k.cyl("GoalDisc", 1.2, 18, 0, p.top + 0.6, 0, gold, Enum.Material.SmoothPlastic, true)
+	k.cyl("GoalRim", 0.8, 19.5, 0, p.top + 0.2, 0, white, Enum.Material.SmoothPlastic, false)
+	-- Dos huecos en la barandilla: por donde se llega (el angulo del
+	-- ultimo escalon) y, enfrente, por donde se baja.
+	local arrive = Lobby.PARKOUR_STEPS[#Lobby.PARKOUR_STEPS][2] % 360
+	local leave = (arrive + 180) % 360
+	for i = 0, 23 do
+		local deg = i * 15
+		local function near(target)
+			local d = math.abs((deg - target + 180) % 360 - 180)
+			return d < 20
+		end
+		if not near(arrive) and not near(leave) then
+			local a = math.rad(deg)
+			k.box("Rail", Vector3.new(0.4, 2.4, 0.4), math.sin(a) * 8.6, p.top + 2.4, math.cos(a) * 8.6, white)
+		end
+	end
+	local note = Instance.new("Model")
+	note.Name = "GoalNote"
+	note.Parent = group
+	local head = Scenery.block(note, center, Vector3.new(3.6, 3.6, 3.6), gold, 0, Enum.Material.Neon)
+	head.Shape = Enum.PartType.Ball
+	head.CFrame = k.at(-1.4, p.top + 4, 0)
+	local stem = Scenery.block(note, center, Vector3.new(0.7, 8, 0.7), gold, 0, Enum.Material.Neon)
+	stem.CFrame = k.at(0.2, p.top + 8, 0)
+	local flag = Scenery.block(note, center, Vector3.new(3, 1.2, 0.7), gold, 0, Enum.Material.Neon)
+	flag.CFrame = k.at(1.6, p.top + 11.2, 0) * CFrame.Angles(0, 0, math.rad(-25))
+	local light = Instance.new("PointLight")
+	light.Color = gold
+	light.Range = 18
+	light.Brightness = 1.2
+	light.Parent = head
+	local goal = k.box("ParkourGoal", Vector3.new(16, 1, 16), 0, p.top + 1.4, 0, gold)
+	goal.Transparency = 1
+	-- Hay que llegar hasta la nota (no basta con tocar el borde).
+	trigger(goal, "parkour", "parkour", 5)
+	-- La nube de bajar, en el hueco de enfrente de la llegada.
+	local dx, dz = math.sin(math.rad(leave)), math.cos(math.rad(leave))
+	local down = k.box("ParkourDown", Vector3.new(3.4, 0.6, 3.4), dx * 7.4, p.top + 1.3, dz * 7.4, rgb(210, 235, 255), Enum.Material.SmoothPlastic, true)
+	trigger(down, "parkourDown", "parkourDown", 2.6)
+	local downSign = k.box("DownSign", Vector3.new(3.6, 1.2, 0.2), dx * 9.6, p.top + 3.6, dz * 9.6, white)
+	downSign.CFrame = k.at(dx * 9.6, p.top + 3.6, dz * 9.6) * CFrame.lookAt(Vector3.zero, Vector3.new(-dx, 0, -dz))
+	headerSign(downSign, "Bajar ⬇", rgb(96, 158, 226), Enum.NormalId.Front)
+	headerSign(downSign, "Bajar ⬇", rgb(96, 158, 226), Enum.NormalId.Back)
+
+	-- La salida: arco con letrero y cartel del premio.
+	local sz = 22
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("ArchPost", Vector3.new(1.4, 9, 1.4), side * 6, 4.5, sz, PARKOUR_TINTS[side < 0 and 1 or 5], Enum.Material.SmoothPlastic, true)
+		k.ball("ArchBall", 2, side * 6, 9.6, sz, PARKOUR_TINTS[3])
+	end
+	local header = k.box("ParkourHeader", Vector3.new(14, 2.6, 0.8), 0, 8.4, sz, white, Enum.Material.SmoothPlastic, true)
+	headerSign(header, "TORRE DEL RITMO", rgb(144, 118, 224), Enum.NormalId.Back)
+	headerSign(header, "TORRE DEL RITMO", rgb(144, 118, 224), Enum.NormalId.Front)
+	local board = k.box("ParkourBoard", Vector3.new(6, 3.2, 0.4), 9.5, 2.6, sz + 1, rgb(255, 243, 198), Enum.Material.SmoothPlastic, true)
+	headerSign(board, "Llega a la cima: ♪ notas", rgb(106, 72, 6), Enum.NormalId.Back)
+	k.box("BoardPost", Vector3.new(0.4, 1.4, 0.4), 9.5, 0.7, sz + 1, rgb(150, 150, 170))
+	local start = k.box("ParkourStart", Vector3.new(8, 0.3, 4), 0, 0.15, sz, rgb(255, 255, 255), Enum.Material.SmoothPlastic, true)
+	trigger(start, "parkourStart", "parkourStart", 4)
+	-- Flores al pie, como en todo el parque.
+	local rng = Random.new(77)
+	for _, at in ipairs({ { -13, 22 }, { 14, 20 }, { -20, 4 }, { 20, -6 } }) do
+		meadow(group, k.at(at[1], 0, at[2]).Position, rng)
+	end
+
+	-- El sendero desde el pueblo hasta la salida.
+	local a = Lobby.at(p.pathFrom[1], p.pathFrom[2])
+	local b = k.at(0, 0, sz + 2).Position
+	local dir = ((b - a) * Vector3.new(1, 0, 1)).Unit
+	local length = ((b - a) * Vector3.new(1, 0, 1)).Magnitude
+	local trail = bar(group, "Path", Vector3.new((a.X + b.X) / 2, GRASS_TOP + 0.02, (a.Z + b.Z) / 2), dir, length, 4.5, 0.3, SAND)
+	trail.CanCollide = true
+	trail.CastShadow = false
+end
+
 ----------------------------------------------------------------------
 -- El hub
 ----------------------------------------------------------------------
@@ -1665,6 +1903,7 @@ function Lobby.build(parent)
 		GARDEN_BUILDERS[g.id](model, g)
 	end
 	friendDoor(model)
+	parkourTower(model)
 
 	local rng = Random.new(2024)
 	local park = Instance.new("Model")
@@ -1782,7 +2021,10 @@ function Lobby.build(parent)
 	for i = 1, count do
 		local a = (i / count) * math.pi * 2
 		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * Lobby.AVENUE_RADIUS, GRASS_TOP, math.sin(a) * Lobby.AVENUE_RADIUS)
-		if i % 3 == 0 then
+		if not freeSpot(at) then
+			-- Un arbol de la avenida no cae sobre la torre ni su sendero.
+			continue
+		elseif i % 3 == 0 then
 			decor("cerezo", park, CFrame.new(at), { palette = "sakura", detail = 1, scale = 1.5 })
 		else
 			decor("roble", park, CFrame.new(at), { palette = "bosque", scale = 1.5 })
@@ -1797,6 +2039,9 @@ function Lobby.build(parent)
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = rng:NextNumber(Lobby.AVENUE_RADIUS + 20, Lobby.GROUND_RADIUS - 60)
 		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP, math.sin(a) * r)
+		if not freeSpot(at) then
+			continue
+		end
 		colocados += 1
 		local id = FIELD[colocados % #FIELD + 1]
 		decor(id, park, CFrame.new(at), { palette = id == "cerezo" and "sakura" or "bosque", detail = 1, scale = rng:NextNumber(1.4, 2.1) })

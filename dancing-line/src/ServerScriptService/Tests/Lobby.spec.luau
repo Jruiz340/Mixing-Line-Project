@@ -110,11 +110,17 @@ return function(t)
 		end
 	end)
 
+	-- Los minijuegos tienen sus disparadores fuera de las salas, en su sitio.
+	local GAME_TRIGGERS = { parkour = true, parkourStart = true, parkourDown = true }
+
 	t.test("disparadores: el tutorial y uno por sala que hace algo", function()
 		local list = Lobby.triggers(model)
 		local kinds = {}
 		for _, trig in ipairs(list) do
 			kinds[trig.kind] = (kinds[trig.kind] or 0) + 1
+			if GAME_TRIGGERS[trig.kind] then
+				continue
+			end
 			t.ok(overSomething(trig.center), "disparador sobre una sala: " .. trig.id)
 			if trig.kind == "level" then
 				t.ok(trig.levelId and trig.world, "el circulo sabe su nivel y su mundo")
@@ -213,6 +219,78 @@ return function(t)
 				end
 			end
 		end
+	end)
+
+	--[[
+		LA TORRE DEL RITMO: cada salto se puede hacer (ni muy lejos ni muy
+		alto para el salto de Roblox, 7.2 de alto) pero no es un paseo, nada
+		se pisa con nada, la meta esta donde dice Lobby.parkourGoal, y la
+		torre cae fuera del pueblo, sin salas debajo.
+	]]
+	local HALF = { pad = 2.5, small = 1.5, rest = 3.5, post = 1.5, beam = 0.7, truss = 1 }
+	local function stepPos(step)
+		local a = math.rad(step[2])
+		return Vector3.new(math.sin(a) * step[4], step[3], math.cos(a) * step[4])
+	end
+
+	t.test("la torre: todos los saltos se pueden hacer", function()
+		local steps = Lobby.PARKOUR_STEPS
+		local hardJumps = 0
+		for i = 2, #steps do
+			local a, b = steps[i - 1], steps[i]
+			local pa, pb = stepPos(a), stepPos(b)
+			local flat = ((pb - pa) * Vector3.new(1, 0, 1)).Magnitude
+			local gap = flat - HALF[a[1]] - HALF[b[1]]
+			-- La pasarela es larga: sus puntas quedan a 6.5 del centro.
+			if a[1] == "beam" or b[1] == "beam" then
+				gap -= 6
+			end
+			local rise = pb.Y - pa.Y
+			t.ok(gap < 9.5, string.format("salto %d: hueco de %.1f", i, gap))
+			if b[1] ~= "truss" then
+				t.ok(rise <= 5, string.format("salto %d: sube %.1f", i, rise))
+			end
+			if gap > 4.5 then
+				hardJumps += 1
+			end
+		end
+		t.ok(hardJumps >= 8, "no es un paseo: " .. hardJumps .. " saltos largos")
+		-- Del ultimo escalon a la meta.
+		local last = steps[#steps]
+		local p = stepPos(last)
+		local toGoal = Vector2.new(p.X, p.Z).Magnitude - 9 - HALF[last[1]]
+		t.ok(toGoal < 7 and Lobby.PARKOUR.top + 1.2 - last[3] <= 5.5, "se llega a la meta")
+	end)
+
+	t.test("la torre: nada se pisa y hay sitio para la cabeza", function()
+		local steps = Lobby.PARKOUR_STEPS
+		for i, a in ipairs(steps) do
+			for j, b in ipairs(steps) do
+				if i < j and b[1] ~= "truss" and a[1] ~= "truss" then
+					local pa, pb = stepPos(a), stepPos(b)
+					local flat = ((pb - pa) * Vector3.new(1, 0, 1)).Magnitude
+					if flat < HALF[a[1]] + HALF[b[1]] + 2 then
+						t.ok(math.abs(pb.Y - pa.Y) > 8, string.format("escalones %d y %d", i, j))
+					end
+				end
+			end
+			-- Ninguno dentro de la columna (radio 4.5).
+			t.ok(a[4] - HALF[a[1]] > 5, "fuera de la columna: " .. i)
+		end
+	end)
+
+	t.test("la torre: fuera del pueblo, con su meta y su salida", function()
+		local tower = model:FindFirstChild("ParkourTower")
+		t.ok(tower, "la torre")
+		local goal = tower:FindFirstChild("ParkourGoal")
+		t.ok(goal and goal:GetAttribute("Trigger") == "parkour")
+		t.near((goal.CFrame.Position - Lobby.parkourGoal()).Magnitude, 0, 1)
+		t.ok(tower:FindFirstChild("ParkourDown") and tower:FindFirstChild("ParkourStart"))
+		local center = Lobby.at(Lobby.PARKOUR.at[1], Lobby.PARKOUR.at[2], 0)
+		t.ok((center - Lobby.ORIGIN).Magnitude > Lobby.AVENUE_RADIUS + 15, "pasada la avenida")
+		t.no(overSomething(center), "sin sala debajo")
+		local start = Lobby.parkourStart().Position
+		t.ok((start - center).Magnitude < 30, "la salida junto a la torre")
 	end)
 
 	t.test("la vida del cliente se arma: nubes, montanas, globos, pajaros y patos", function()

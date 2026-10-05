@@ -21,6 +21,7 @@ local Skins = require(Modules:WaitForChild("Skins"))
 local Achievements = require(Modules:WaitForChild("Achievements"))
 local Daily = require(Modules:WaitForChild("Daily"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
+local Minigames = require(Modules:WaitForChild("Minigames"))
 
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
@@ -34,6 +35,7 @@ local equipSkin = Remotes:WaitForChild("EquipSkin")
 local achievementUnlocked = Remotes:WaitForChild("AchievementUnlocked")
 local claimChest = Remotes:WaitForChild("ClaimChest")
 local getDaily = Remotes:WaitForChild("GetDaily")
+local claimParkour = Remotes:WaitForChild("ClaimParkour")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -616,6 +618,37 @@ claimChest.OnServerInvoke = function(player)
 	queueSave(player)
 	syncWallet(player)
 	return { ok = true, reward = notas, streak = after.streak }
+end
+
+--[[
+	La cima de la Torre del Ritmo. El cliente avisa al llegar, pero el
+	servidor mira donde esta de verdad el personaje: tiene que estar sobre
+	la meta (cerca en horizontal y a su altura). El premio y la espera los
+	decide Minigames.parkour.
+]]
+claimParkour.OnServerInvoke = function(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return { ok = false }
+	end
+	local goal = Lobby.parkourGoal()
+	local offset = root.Position - goal
+	if Vector2.new(offset.X, offset.Z).Magnitude > 9 or offset.Y < -3 or offset.Y > 9 then
+		return { ok = false }
+	end
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	local after, notasOrWait = Minigames.parkour(data._parkour, os.time())
+	if not after then
+		return { ok = false, wait = notasOrWait }
+	end
+	data._parkour = after
+	local wallet = walletOf(player)
+	wallet.notas += notasOrWait
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, reward = notasOrWait, count = after.count, first = after.count == 1 }
 end
 
 -- Lo de hoy, para la plaza: el desafio y como esta el cofre.

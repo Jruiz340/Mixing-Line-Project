@@ -2210,6 +2210,40 @@ Se va solo a los 10 s, al tocar el botón o al tocar fuera. Una vez por
 sesión. Si el avatar no carga a tiempo, sale la foto de tu busto. Suena
 `Config.sounds.welcome`.
 
+### La Torre del Ritmo: parkour con premio (05/10/2026)
+
+Al sur del pueblo, pasada la avenida de árboles, con su sendero de grava
+desde el hueco entre el Desafío y el Taller (`Lobby.PARKOUR`). Una
+columna blanca con anillos de colores y, alrededor, una **espiral de 21
+escalones** en los seis pastel (`Lobby.PARKOUR_STEPS`: tipo, ángulo,
+altura, radio): bloques de 5×5, bloques pequeños de 3×3, postes redondos,
+dos pasarelas finas, una **escalera de rejilla** (TrussPart) que se trepa
+hasta un descansillo con cartel "¡Mitad!", y un salto largo. 77 studs de
+alto: si te caes, abajo otra vez. "No tan fácil": una prueba exige que
+todos los saltos se puedan hacer con el salto normal de Roblox, pero que
+al menos 8 sean largos, y que ningún escalón tape a otro.
+
+Arriba, la **meta**: un disco dorado con barandilla (con dos huecos: el de
+llegada y el de bajar), una **nota musical gigante** que brilla, y la
+nube "**Bajar ⬇**" que te deja otra vez en la salida. Abajo, el arco
+"TORRE DEL RITMO" y un cartel con el premio.
+
+- **Cronómetro**: al pisar la salida aparece arriba un reloj lila; al
+  llegar arriba se muestra tu tiempo. Si te alejas de la torre, se apaga.
+- **El premio lo decide el servidor** (`Minigames.parkour`, remoto
+  `ClaimParkour`): mira que tu personaje esté de verdad sobre la meta. La
+  primera cima de tu vida da **120 notas**; después, **30 notas** cada 10
+  minutos (antes, solo el aviso de cuánto falta). Se guarda en `_parkour`
+  (`last`, `count`).
+- **La celebración** (`LobbyGames.celebrate`, la usan todos los
+  minijuegos): una tarjeta mantequilla con el icono que se mece, el título,
+  tu tiempo y las notas contando hacia arriba, confeti y fanfarria.
+
+El cliente de los minijuegos es `LobbyGames.luau`: LineClient le pasa cada
+disparador que se pisa y cada frame en la plaza. Los adornos al azar del
+parque no caen sobre la torre ni su sendero (`Lobby.ZONES`, que mira
+`freeSpot`, también para los árboles de la avenida).
+
 ## Menu y progreso
 
 El cliente abre en el lobby; cruzar un portal lleva al menú de ese mundo.

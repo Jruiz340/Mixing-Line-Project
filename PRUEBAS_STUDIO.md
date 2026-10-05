@@ -39,6 +39,17 @@ está conectado.
 - [ ] En el emulador de móvil (Test → Device) todo cabe y se puede tocar.
 - [ ] En el editor los botones NO crecen ni suenan al pasar (solo al apretar).
 
+**La Torre del Ritmo (parkour), al sur, pasada la avenida:**
+- [ ] Se ve desde la plaza: columna blanca con anillos y escalones de colores.
+- [ ] El sendero de grava lleva hasta el arco "TORRE DEL RITMO".
+- [ ] Al pisar la salida aparece el cronómetro lila arriba.
+- [ ] Se puede subir entera (postes, pasarelas, la escalera de rejilla, el
+      descansillo "¡Mitad!"), y cuesta un poco. Di si es muy difícil o muy fácil.
+- [ ] Arriba, al llegar a la nota dorada: tarjeta "¡PRIMERA CIMA!", tu
+      tiempo, +120 ♪ contando, confeti y fanfarria. Las notas suben.
+- [ ] Subir otra vez enseguida: aviso "el próximo premio en 9:xx".
+- [ ] La nube "Bajar ⬇" te deja abajo, en la salida.
+
 **La bienvenida:**
 - [ ] Al terminar la pantalla de carga sale la bienvenida: halo de colores
       girando, confeti, y TU personaje (con tu ropa) saludándote con la mano.

@@ -3130,6 +3130,14 @@ local function enterLobby(worldId)
 		if lobbyUI.model and not lobbyUI.npcs then
 			lobbyUI.npcs = require(script.Parent:WaitForChild("LobbyNPCs")).start()
 		end
+		-- Los minijuegos (la Torre del Ritmo...): una sola vez.
+		if lobbyUI.model and not lobbyUI.games then
+			lobbyUI.games = require(script.Parent:WaitForChild("LobbyGames")).start({
+				gui = gui,
+				toast = lobbyUI.lobbyToast,
+				sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
+			})
+		end
 		lobbyUI.refreshBoards()
 
 		local character = player.Character or player.CharacterAdded:Wait()
@@ -3344,6 +3352,9 @@ local function stepLobby()
 			break
 		end
 	end
+	if lobbyUI.games then
+		lobbyUI.games.step(root)
+	end
 	if not inside then
 		lobbyUI.triggerLock = nil
 		lobbyUI.closeMusic()
@@ -3353,6 +3364,10 @@ local function stepLobby()
 		return
 	end
 	lobbyUI.triggerLock = inside.id
+	-- Los de los minijuegos (torre, pesca...) los atiende LobbyGames.
+	if lobbyUI.games and lobbyUI.games.handle(inside) then
+		return
+	end
 
 	if inside.kind == "community" then
 		openHome("comunidad")
