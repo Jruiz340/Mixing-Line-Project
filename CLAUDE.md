@@ -140,8 +140,28 @@ tu avatar de tendero (`Config.shopkeeper`, LobbyService). Luego: el avatar
 pasó a reemplazar la línea, y el lobby se rehízo como parque (ver README,
 "El lobby, un parque").
 
+**El 05/10/2026 por la tarde, LA GRAN MEJORA** (todo en el README, cada
+cosa con su sección; nada visto aún en Studio):
+- Interfaz pastel (`UI.tile`, `UI.juice`, `UI.shine`, `UI.pulse`, `UI.fit`,
+  `UI.pastel`): botones con relieve, rebote, brillo y sonido
+  (`Config.sounds.ui*`), todo escala a móvil. Plaza: tarjeta del jugador,
+  rejilla de pastillas a la izquierda, JUGAR abajo. Menú de niveles,
+  pausa y resultados rediseñados.
+- Bienvenida (`Welcome.luau`): tu avatar saluda y un letrero con tu nombre.
+- Torre del Ritmo (parkour al sur, `Lobby.PARKOUR`, `ClaimParkour`).
+- Tienda Premium (`Premium.luau`, `Titles.luau`, `PremiumShop.luau`,
+  `TitleTags.server.luau`): pases VIP y Pack, potenciadores, notas,
+  títulos sobre la cabeza. `ProcessReceipt` en ProgressService.
+- Pesca en el muelle del lago (`FishCast`/`FishReel`, `Minigames.fish`).
+- Academia del Editor al oeste con el Profe Noob (`EditorTutor.luau`,
+  `ClaimTutor`): 7 capítulos, 24 pasos con dibujos animados.
+- El cliente de los minijuegos es `LobbyGames.luau` (y su tarjeta de premio
+  `LobbyGames.celebrate`, que usan todos).
+- OJO al editar con Rojo encendido: `perl -i` y `sed -i` dejan archivos
+  temporales que TUMBAN a Rojo. Editar con Lune (escribe en el sitio) o Edit.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **000. Lo de hoy** y luego **00. El modelo nuevo**. Pídele al dueño
+raíz), empezando por la sección **0000. La gran mejora**, luego **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
@@ -149,8 +169,9 @@ que la recorra y empieza por lo que falle.
 1. **Que el dueño (o su tester) pruebe el modelo nuevo** y arreglar lo que
    salga: sobre todo cómo se siente la caída y la gravedad (`Run.GRAVITY`),
    los marcadores en el editor y "Probar aquí".
-2. Crear el GamePass de "Tu avatar corriendo" en el Creator Hub y poner su
-   número en `Config.avatarPassId`.
+2. Crear en el Creator Hub los pases (Tu avatar corriendo, VIP, Pack
+   Premium) y los productos (Notas x2, Suerte x3, 500/1500/5000 notas) y
+   poner sus números en `Config.avatarPassId` y `Config.premium`.
 3. Mando de consola en el editor (en la plaza ya hay X/Y; la tienda
    cierra con B, pero no se navega con el mando).
 4. E6: portada del nivel, importar/exportar, teletransporte; publicar en la

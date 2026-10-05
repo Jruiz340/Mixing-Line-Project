@@ -241,6 +241,12 @@ local function startFishing(ctx, games)
 		fishing.state = "ready"
 		fishing.token = nil
 		bar.Visible = false
+		-- Entre lance y lance se puede caminar (y alejarse para dejarlo).
+		local _, humanoid = humanoidOf()
+		if humanoid and fishing.walk then
+			humanoid.WalkSpeed = fishing.walk
+		end
+		fishing.walk = nil
 		UI.retint(button, "sky")
 		UI.setTileText(button, "Lanzar", "🎣")
 		local luck = (player:GetAttribute("BoostLuck") or 0) - workspace:GetServerTimeNow()

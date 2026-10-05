@@ -77,7 +77,7 @@ local function refresh(player)
 	end
 end
 
-Players.PlayerAdded:Connect(function(player)
+local function watch(player)
 	player.CharacterAdded:Connect(function(character)
 		character:WaitForChild("Head", 10)
 		refresh(player)
@@ -88,4 +88,12 @@ Players.PlayerAdded:Connect(function(player)
 	player:GetAttributeChangedSignal("Vip"):Connect(function()
 		refresh(player)
 	end)
-end)
+	if player.Character then
+		task.spawn(refresh, player)
+	end
+end
+Players.PlayerAdded:Connect(watch)
+-- Quien ya estaba (en Studio el jugador puede entrar antes que este script).
+for _, player in ipairs(Players:GetPlayers()) do
+	watch(player)
+end
