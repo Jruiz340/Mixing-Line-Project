@@ -53,8 +53,10 @@ está conectado.
 **La Academia del Editor (al oeste, pasada la avenida, detrás del Templo de la fama):**
 - [ ] El pabellón se ve bien: pizarra, columnas de colores, pupitres, el
       frontis "ACADEMIA DEL EDITOR", el sendero hasta él.
-- [ ] El Profe Noob (con birrete y puntero) respira, te mira cuando te
-      acercas, te saluda y su bocadillo cambia; solo, se estira o piensa.
+- [ ] El profe es TU avatar (con un puntero en la mano), lo ven todos;
+      está de pie con su animación, te mira cuando te acercas, te saluda y
+      su bocadillo cambia. En la clase señala la pizarra, celebra y asiente
+      al hablar; en el diálogo salen tu foto y "Profe <tu nombre>".
 - [ ] E abre la clase: la cámara va al profe (él a la derecha, la pizarra a
       la izquierda), tu personaje y los botones de la plaza se esconden.
 - [ ] El texto se escribe solo; el primer toque lo completa, el segundo pasa.

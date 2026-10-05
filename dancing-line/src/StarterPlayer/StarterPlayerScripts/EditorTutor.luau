@@ -66,7 +66,7 @@ end
 EditorTutor.CHAPTERS = {
 	{ title = "Bienvenida", icon = "🎓", steps = {
 		{ title = "¡Hola!", art = "hola", gesture = "wave",
-			say = "¡Hola, <b>%s</b>! Soy el <b>Profe Noob</b> y te voy a enseñar a usar el <b>editor de niveles</b> de Mixing Line, paso a paso. ¡Con él puedes crear tus propios niveles!" },
+			say = "¡Hola, <b>%s</b>! Soy <b>%t</b>, el profe de la Academia, y te voy a enseñar a usar el <b>editor de niveles</b> de Mixing Line, paso a paso. ¡Con él puedes crear tus propios niveles!" },
 		{ title = "Abrir el editor", art = "abrir", gesture = "point",
 			say = "El editor se abre desde la pestaña <b>Editor</b> del menú, o con la pastilla <b>🛠️ Editor</b> de la plaza. ¡Tú ya puedes usarlo!",
 			sayOther = "El editor se abre desde la pestaña <b>Editor</b> del menú. Ahora lo usan los creadores del juego, ¡pero muy pronto podrás usarlo tú! Así ya sabrás cómo va." },
@@ -252,6 +252,154 @@ local function makeProfe(folder, spot)
 	end
 	return self
 end
+
+--[[
+	EL PROFE CON AVATAR DE VERDAD (el del dueño, que arma el servidor en
+	DancingLine.TutorAvatar). Se anima con las animaciones de Roblox
+	(estar de pie, saludar, senalar, celebrar, reir) y, encima, a mano: el
+	cuerpo gira hacia quien tiene cerca (o hacia la pizarra al senalar), y
+	la cabeza mira y asiente al hablar (el cuello). Misma forma que el noob
+	(apply, gesture, talking, parts) para que el resto no note la
+	diferencia. nil si el modelo no sirve.
+]]
+local EMOTES = {
+	R15 = { idle = "507766388", wave = "507770239", point = "507770453", cheer = "507770677", laugh = "507770818" },
+	R6 = { idle = "180435571", wave = "128777973", point = "128853357", cheer = "129423030", laugh = "129423131" },
+}
+-- Que animacion pone cada gesto (los demas: de pie, con la cabeza).
+local GESTURE_EMOTE = { wave = "wave", point = "point", jump = "cheer", clap = "laugh", thumbs = "cheer" }
+
+local function makeAvatarProfe(folder, spot, template)
+	local model = template:Clone()
+	model.Name = "Profe"
+	local humanoid = model:FindFirstChildOfClass("Humanoid")
+	local root = model:FindFirstChild("HumanoidRootPart")
+	if not humanoid or not root then
+		model:Destroy()
+		return nil
+	end
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BaseScript") or d:IsA("Sound") then
+			d:Destroy()
+		elseif d:IsA("BasePart") then
+			-- Solo la raiz anclada: el esqueleto (Motor6D) cuelga de ella.
+			d.Anchored = false
+			d.CanCollide = false
+			d.CanTouch = false
+			d.Massless = true
+		end
+	end
+	root.Anchored = true
+	root.Transparency = 1
+	humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+	pcall(function()
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.FallingDown, false)
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Ragdoll, false)
+		humanoid:SetStateEnabled(Enum.HumanoidStateType.Dead, false)
+	end)
+	local r6 = humanoid.RigType == Enum.HumanoidRigType.R6
+	local height = Scenery.rootHeight(humanoid, root)
+	root.CFrame = spot * CFrame.new(0, height, 0)
+	model.Parent = folder
+
+	local head = model:FindFirstChild("Head")
+	local torso = model:FindFirstChild("UpperTorso") or model:FindFirstChild("Torso")
+	local hand = model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")
+	local neck = r6 and torso and torso:FindFirstChild("Neck") or (head and head:FindFirstChild("Neck"))
+	local neckBase = neck and neck:IsA("Motor6D") and neck.C0 or nil
+
+	-- El puntero de madera, en la mano.
+	if hand then
+		local pointer = Scenery.block(model, Vector3.zero, Vector3.new(0.15, 2.4, 0.15), rgb(198, 150, 104))
+		pointer.Name = "Pointer"
+		pointer.Anchored = false
+		pointer.Massless = true
+		pointer.CFrame = hand.CFrame * CFrame.new(0, -hand.Size.Y / 2, -0.2) * CFrame.Angles(math.rad(-80), 0, 0) * CFrame.new(0, 1, 0)
+		local tip = Scenery.block(model, Vector3.zero, Vector3.new(0.3, 0.3, 0.3), rgb(255, 120, 150), 0, Enum.Material.Neon)
+		tip.Shape = Enum.PartType.Ball
+		tip.Anchored = false
+		tip.Massless = true
+		tip.CFrame = pointer.CFrame * CFrame.new(0, 1.2, 0)
+		for _, p in ipairs({ pointer, tip }) do
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = hand
+			weld.Part1 = p
+			weld.Parent = p
+		end
+	end
+
+	-- Las animaciones.
+	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator")
+	animator.Parent = humanoid
+	local ids = r6 and EMOTES.R6 or EMOTES.R15
+	local tracks = {}
+	for key, id in pairs(ids) do
+		local anim = Instance.new("Animation")
+		anim.AnimationId = "rbxassetid://" .. id
+		local ok, track = pcall(function()
+			return animator:LoadAnimation(anim)
+		end)
+		if ok and track then
+			track.Looped = true
+			track.Priority = key == "idle" and Enum.AnimationPriority.Idle or Enum.AnimationPriority.Action
+			tracks[key] = track
+		end
+	end
+	if tracks.idle then
+		tracks.idle:Play(0.3)
+	end
+
+	local self = { model = model, parts = { Head = head or root, Torso = torso or root }, gesture = "idle", talking = false, base = spot, turn = 0 }
+	local playing, playingName = nil, nil
+	local look = { pitch = 0, yaw = 0, roll = 0, hop = 0 }
+
+	function self.apply(dt, t, lookAt)
+		-- La animacion del gesto (si tiene) sobre la de estar de pie.
+		local wanted = GESTURE_EMOTE[self.gesture]
+		if wanted ~= playingName then
+			if playing then
+				playing:Stop(0.3)
+			end
+			playing = wanted and tracks[wanted] or nil
+			playingName = wanted
+			if playing then
+				playing:Play(0.3)
+			end
+		end
+		-- El cuerpo: hacia quien tiene cerca; al senalar, hacia la pizarra
+		-- (que esta a su derecha).
+		local want = 0
+		if lookAt then
+			local rel = spot:PointToObjectSpace(lookAt)
+			if rel.Magnitude < 40 then
+				want = math.clamp(math.atan2(-rel.X, -rel.Z), -1.1, 1.1)
+			end
+		end
+		local bodyGoal = self.gesture == "point" and -0.85 or want * 0.5
+		self.turn += (bodyGoal - self.turn) * math.min(1, dt * 3)
+		local hopGoal = self.gesture == "jump" and math.abs(math.sin(t * 5)) * 0.8 or 0
+		local a = 1 - math.exp(-dt * 9)
+		look.hop += (hopGoal - look.hop) * a
+		root.CFrame = spot * CFrame.new(0, height + look.hop, 0) * CFrame.Angles(0, self.turn, 0)
+		-- La cabeza: mira, piensa ladeada y asiente al hablar.
+		if neckBase then
+			local yaw = self.gesture == "point" and 0 or (want - self.turn) * 0.6
+			local roll = (self.gesture == "think" or self.gesture == "scratch") and 0.22 or 0
+			local pitch = self.talking and math.sin(t * 14) * 0.08 or 0
+			look.yaw += (yaw - look.yaw) * a
+			look.roll += (roll - look.roll) * a
+			look.pitch += (pitch - look.pitch) * a
+			if r6 then
+				neck.C0 = neckBase * CFrame.Angles(-look.pitch, look.roll, look.yaw)
+			else
+				neck.C0 = neckBase * CFrame.Angles(look.pitch, look.yaw, look.roll)
+			end
+		end
+	end
+	return self
+end
+
+EditorTutor.makeAvatarProfe = makeAvatarProfe
 
 ----------------------------------------------------------------------
 -- Los dibujos de la pizarra
@@ -1317,7 +1465,12 @@ function EditorTutor.start(ctx)
 	local folder = Instance.new("Folder")
 	folder.Name = "LocalTutor"
 	folder.Parent = workspace
-	local profe = makeProfe(folder, spot)
+	-- El profe es el avatar del dueño (lo arma el servidor); si no llega,
+	-- el noob de bloques.
+	local template = Modules:WaitForChild("TutorAvatar", 20)
+	local profe = template and makeAvatarProfe(folder, spot, template) or makeProfe(folder, spot)
+	local teacherName = template and template:GetAttribute("DisplayName") or "Noob"
+	local teacherId = template and template:GetAttribute("UserId")
 	local self = { active = false, at = 1 }
 
 	-- El bocadillo y el aviso para empezar.
@@ -1363,7 +1516,7 @@ function EditorTutor.start(ctx)
 
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Aprender el editor"
-	prompt.ObjectText = "Profe Noob"
+	prompt.ObjectText = "Profe " .. teacherName
 	prompt.KeyboardKeyCode = Enum.KeyCode.E
 	prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
 	prompt.HoldDuration = 0
@@ -1465,7 +1618,26 @@ function EditorTutor.start(ctx)
 	nameTag.Size = UDim2.new(0, 108, 0, 30)
 	nameTag.Font = UI.font.display
 	nameTag.TextSize = 16
-	nameTag.Text = "Profe Noob"
+	nameTag.Text = "Profe " .. teacherName
+	nameTag.TextScaled = true
+	-- La cara del dialogo: la foto del profe (si es un avatar).
+	if teacherId then
+		task.spawn(function()
+			local ok, image = pcall(function()
+				return Players:GetUserThumbnailAsync(teacherId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+			end)
+			if ok and image then
+				faceText.Visible = false
+				local photo = Instance.new("ImageLabel")
+				photo.BackgroundTransparency = 1
+				photo.Size = UDim2.new(1, 0, 1, 0)
+				photo.Image = image
+				photo.Parent = face
+				UI.corner(photo, 22)
+				face.BackgroundColor3 = UI.pastel.sky.fill
+			end
+		end)
+	end
 	nameTag.TextColor3 = UI.pastel.lilac.ink
 	nameTag.Parent = dialog
 	UI.corner(nameTag, 15)
@@ -1555,6 +1727,7 @@ function EditorTutor.start(ctx)
 		if step.sayOther and not ctx.canEdit then
 			text = step.sayOther
 		end
+		text = string.gsub(text, "%%t", teacherName)
 		return (string.gsub(text, "%%s", player.DisplayName))
 	end
 

@@ -40,6 +40,46 @@ return function(t)
 		end
 	end)
 
+	t.test("el profe con avatar se arma, gesticula y se queda de pie en su sitio", function()
+		-- Un avatar de mentira: raiz, torso, cabeza con cuello y mano.
+		local template = Instance.new("Model")
+		local humanoid = Instance.new("Humanoid")
+		humanoid.Parent = template
+		local function part(name, size)
+			local p = Instance.new("Part")
+			p.Name = name
+			p.Size = size
+			p.Parent = template
+			return p
+		end
+		part("HumanoidRootPart", Vector3.new(2, 2, 1))
+		local torso = part("UpperTorso", Vector3.new(2, 2, 1))
+		local head = part("Head", Vector3.new(1.2, 1.2, 1.2))
+		part("RightHand", Vector3.new(0.5, 0.5, 0.5))
+		local neck = Instance.new("Motor6D")
+		neck.Name = "Neck"
+		neck.Part0 = torso
+		neck.Part1 = head
+		neck.Parent = head
+		local spot = CFrame.new(10, 1, 20)
+		local folder = Instance.new("Folder")
+		local profe = EditorTutor.makeAvatarProfe(folder, spot, template)
+		t.ok(profe, "se arma")
+		t.ok(profe.parts.Head and profe.parts.Torso)
+		for _, gesture in ipairs({ "idle", "talk", "wave", "point", "think", "jump", "clap", "thumbs" }) do
+			profe.gesture = gesture
+			profe.talking = gesture == "talk"
+			for k = 1, 5 do
+				profe.apply(1 / 30, k / 30, Vector3.new(14, 4, 28))
+			end
+		end
+		local placed = profe.model:FindFirstChild("HumanoidRootPart")
+		t.ok(placed.Anchored, "la raiz anclada")
+		local flat = (placed.CFrame.Position - spot.Position) * Vector3.new(1, 0, 1)
+		t.ok(flat.Magnitude < 0.01, "en su sitio")
+		t.ok(placed.CFrame.Position.Y > spot.Position.Y, "de pie sobre el suelo")
+	end)
+
 	t.test("las teclas que ensena estan en la Ayuda del editor", function()
 		local help = ""
 		for _, section in ipairs(Help) do

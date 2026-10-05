@@ -295,6 +295,34 @@ end)
 	hace correr en lugar de la linea (LineLook). Asi el cliente no tiene que
 	pedir nada a la API de avatares, que solo el servidor puede usar.
 ]]
+--[[
+	EL PROFE DE LA ACADEMIA (EditorTutor): el avatar de Config.teacher (el
+	dueño). Solo el servidor puede armar avatares, asi que lo arma una vez y
+	lo deja en DancingLine.TutorAvatar, con su UserId y su nombre en
+	atributos; cada cliente lo clona y lo anima. (Lo dejo en
+	ReplicatedStorage y no en el mapa: con StreamingEnabled el mapa lejano
+	no llega al cliente al arrancar.)
+]]
+task.spawn(function()
+	local userId = Config.teacher or Config.shopkeeper
+	if typeof(userId) ~= "number" or userId <= 0 then
+		return
+	end
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromUserId(userId)
+	end)
+	if not ok or not model then
+		return
+	end
+	local okName, name = pcall(function()
+		return Players:GetNameFromUserIdAsync(userId)
+	end)
+	model.Name = "TutorAvatar"
+	model:SetAttribute("UserId", userId)
+	model:SetAttribute("DisplayName", okName and name or "Profe")
+	model.Parent = Modules
+end)
+
 local runners = Modules:FindFirstChild("Runners") or Instance.new("Folder")
 runners.Name = "Runners"
 runners.Parent = Modules

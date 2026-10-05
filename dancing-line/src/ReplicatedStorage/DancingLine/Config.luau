@@ -151,6 +151,9 @@ return {
 	avatarPassId = 0,
 	avatarPrice = 199,
 	shopkeeper = 996849004,
+	-- El profe de la Academia del Editor: el avatar de esta cuenta (el
+	-- dueño). Sin el (o sin acceso a la API), un noob de bloques.
+	teacher = 996849004,
 
 	--[[
 		LA TIENDA PREMIUM (ver Premium.luau). Los numeros de los pases

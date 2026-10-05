@@ -2303,6 +2303,18 @@ Las pruebas miran que cada paso tenga dibujo, gesto y texto, que cada
 dibujo se arme sin romperse y que las teclas que enseña estén en la Ayuda
 del editor.
 
+**El profe es el avatar del dueño (05/10/2026).** El noob "daba mal
+rollo": ahora el profe es el avatar de `Config.teacher` (el dueño), y así
+lo ven todos. El servidor (LobbyService) lo arma una vez y lo deja en
+`DancingLine.TutorAvatar` con su `UserId` y su `DisplayName`; cada cliente
+lo clona (`EditorTutor.makeAvatarProfe`): raíz anclada, puntero en la
+mano, y las animaciones de Roblox (de pie; saludar, señalar, celebrar y
+reír según el gesto del paso). A mano encima: el cuerpo gira hacia quien
+se acerca (y hacia la pizarra al señalar) y el cuello mira, se ladea al
+pensar y asiente al hablar. En el diálogo salen su foto y "Profe
+<nombre>". Si el avatar no llega (Studio sin acceso a la API), vuelve el
+noob de bloques.
+
 **Arreglo (05/10/2026): el profe no salía.** El juego tiene
 `StreamingEnabled`: el mapa llega al cliente por partes, primero lo
 cercano. El profe buscaba su sitio (`TutorSpot`) en el mapa al entrar a la
