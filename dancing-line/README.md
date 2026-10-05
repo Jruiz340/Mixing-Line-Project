@@ -70,8 +70,9 @@ src/
     Review.luau        El Revisor: lo que esta mal en un nivel, con los ojos del juez.
     EditorAccess.luau  Quien usa el editor, quien marca oficial y los topes de un jugador.
     Groups.luau        Los grupos de una pieza (hasta 10): formato y consultas.
-    Skins.luau, Achievements.luau, Daily.luau, ShareCode.luau
-                       Lineas, logros, cofre y desafio diario, codigos para compartir.
+    Skins.luau         Los diseños (linea, estela, adorno, avatar), la cartera de notas.
+    Achievements.luau, Daily.luau, ShareCode.luau
+                       Logros, cofre y desafio diario, codigos para compartir.
     Levels/
       Tutorial.luau    El unico nivel del juego por ahora (piezas; los demas, con el editor).
   ReplicatedFirst/
@@ -88,7 +89,9 @@ src/
   StarterPlayer/StarterPlayerScripts/
     LineClient.client.luau   El juego: menu, plaza, partida (con Run), HUD, resultados.
     EditorHome.luau          Pestana Editor del inicio (solo cuentas de Config.editors).
-    SkinShop.luau, Calibrate.luau, UI.luau
+    SkinShop.luau            La tienda: diseños, vista previa, el anuncio del avatar (Robux).
+    LineLook.luau            Lo que se ve encima de la linea: estela, adorno y tu avatar.
+    Calibrate.luau, UI.luau
     Editor/                  El editor 3D (estilo Geometry Dash), en partes:
       init.luau              abrir y cerrar; da el estado S a cada parte
       Common.luau            medidas de la interfaz, aviso de errores, utilidades
@@ -205,8 +208,13 @@ ni coronas, ni checkpoints, ni el inicio, ni la meta).
 - **Tocar gira 90°, alternando lado.** Alternar es lo que hace que la línea
   vaya y venga entre dos direcciones perpendiculares, que es exactamente el
   original. En el aire, tocar no hace nada.
-- **GIRO**, un trigger de toque que gira 90° al lado que diga — y ése sí
-  puede repetir lado, así que dos seguidos dan media vuelta.
+- **GIRO**: no gira solo, **decide el lado del toque**. Hay dos: el de
+  TOQUE (una caja: si el jugador toca con la línea dentro, gira hacia el
+  lado del giro) y el de MOMENTO (un tramo de la canción: si toca entre su
+  segundo y su segundo + duración, gira hacia ese lado). Fuera de ellos el
+  toque alterna como siempre, y después de uno la alternancia sigue desde
+  él. Puede repetir lado, así que dos seguidos dan media vuelta. (Corregido
+  el 05/10/2026: la primera versión giraba sola al pisarla, y no era eso.)
 - **VELOCIDAD**: uno de toque (al pisarlo) y uno de momento (un segundo de
   la canción, esté donde esté la línea).
 - **Sin suelo no se muere: se cae.** Con gravedad, arrastrando la velocidad
@@ -289,6 +297,96 @@ lo mismo** (o el veredicto cambiaría según los fps del jugador).
 Pruebas: 220/220 con Lune; todo compila. **Nada de esto se ha visto en
 Studio todavía**: lo que hay que mirar está en `PRUEBAS_STUDIO.md`
 ("El modelo nuevo").
+
+### El giro, corregido, y el giro de momento (05/10/2026)
+
+El dueño lo probó: el giro no tiene que girar solo al pisarlo. Su caja es
+una **zona de toque**: si el jugador toca con la línea dentro, el giro va
+hacia el lado del marcador (y no hacia el que tocaba por la alternancia).
+Faltaba además el **giro de momento**: lo mismo, pero por tiempo.
+
+- `Run.sideFor(s)` decide el lado de cada toque: la caja de un giro de
+  toque (`TurnHere`) manda; si no, el tramo de un giro de momento
+  (`TurnWhen`, entre `At` y `At + Duration`, medio segundo por defecto); si
+  no, la alternancia. Después del toque, la alternancia sigue desde él.
+- Marcadores: "Giro de toque → / ←" (caja de 6×6, más margen que antes;
+  agrandarla da más margen al jugador) y "Giro de momento → / ←" (nace en el
+  segundo del cursor). Etiquetas: "GIRO ↱ derecha · toca dentro" y
+  "GIRO ↱ derecha · toca de 4.50 a 5.00 s". En la pestaña Marcador, el de
+  momento enseña At y "Dura".
+- Pruebas: pisarlo sin tocar no gira; tocar dentro gira a su lado (y dos
+  seguidos dan media vuelta); manda sobre la alternancia y ésta sigue
+  después; el de momento, antes, dentro y después de su tramo; y los dos
+  llegan del editor al juez.
+
+## La tienda (05/10/2026)
+
+Pedido del dueño: mejorar todos los diseños, hacer el de Robux ("Tu avatar
+corriendo"), tenerlo todo desbloqueado en su cuenta para probar, una
+interfaz mejor con **X para cerrar**, y en la plaza una casita acorde con
+su tendero, que sea su propio avatar.
+
+**Los diseños** (`Skins.luau`, ahora con cuatro partes que se llevan a la
+vez: línea, estela, adorno y avatar):
+
+- **Líneas (19)**: cada una con su material de Roblox (Hielo de verdad,
+  lámina de Oro, Acero, Mármol, Lava agrietada, campo de fuerza que
+  chisporrotea en Eléctrica, Fantasma, Tóxica, Galaxia y Estrellas), rayas
+  por tramo (Menta, Chicle, Noche, Caramelo, Píxel, Eléctrica, Galaxia),
+  reflejos y una **luz propia** en la punta para las que brillan. Nuevas:
+  Chicle, Acero, Mármol, Tóxica.
+- **Estelas (11)**: ahora tienen **cinta de luz** (un `Trail` plano sobre
+  la línea que se desvanece) además de partículas. Nuevas: Cinta, Humo,
+  Burbujas, Rayos y Arcoíris; Chispas, Nieve, Fuego y Polvo de estrellas
+  llevan cinta y partículas.
+- **Adornos (11)**: Cubo, Nota musical, Órbita (tres lunas), Diamante,
+  Estrella, Auriculares (puestos en la cabeza), Gorro de fiesta, Alas (que
+  aletean), Halo y Corona (ahora con joyas). Los "puestos" van pegados a la
+  punta y miran hacia donde va; los demás flotan y giran.
+- **Tu avatar corriendo** (Robux): tu personaje de Roblox corre encima de
+  la línea con la animación de correr de siempre, y salta al ir por el
+  aire. El servidor arma una copia de tu avatar al entrar
+  (`DancingLine.Runners`, LobbyService); el cliente la clona y la anima
+  (`LineLook`). Si no se puede cargar (Studio sin acceso a la API), corre
+  un noob de bloques. Se vende con un **GamePass**: hay que crearlo en el
+  Creator Hub y poner su número en `Config.avatarPassId` (en 0 dice "aún no
+  está a la venta"). El servidor lo da al entrar si lo tienes y al
+  comprarlo (`PromptGamePassPurchaseFinished`).
+- **Lava y Estrellas** se ganaban con mundos y coronas que ya no existen;
+  ahora son premio de los logros "Ritmo puro" y "Ahorrador".
+- **Rareza** (solo de vista, sale del precio): Común, Rara, Épica,
+  Legendaria, De logro y Premium; es el color del borde de cada ficha.
+- **Tu cuenta lo tiene todo** (`Skins.isTester`: las de `Config.editors`).
+  No se apunta en tu cartera: se mira cada vez, en el servidor (al ponerte
+  algo) y en la tienda. Sale una pastilla "Cuenta de prueba: todo tuyo".
+
+**Lo que se ve** vive en un módulo nuevo, `LineLook` (cliente): la estela,
+el adorno y el avatar, para el juego y para la vista previa de la tienda.
+En la vista previa (un ViewportFrame) Roblox no dibuja partículas ni
+cintas, así que `LineLook` las imita con piezas que nacen, se mueven y se
+apagan: en la tienda se ve la estela de verdad, y el avatar corre (dentro
+de un `WorldModel`, que es donde funcionan las animaciones).
+
+**La interfaz de la tienda** (`SkinShop`): **X redonda arriba a la
+derecha** (y Esc, y B del mando); la vista previa enseña la combinación
+entera (lo elegido más lo que llevas puesto de las otras partes), con la
+rareza, el tipo y una fila "lo que llevas"; el **anuncio de Tu avatar
+corriendo** con tu cara y el precio; fichas con icono, borde de rareza y
+etiqueta (precio, "tuya", "✓ puesta", R$); y si te faltan notas, cuántas.
+
+**La casita** (`Lobby`, sala "tienda"): casita de dulces rosa y nata con
+tejado a dos aguas, toldo de rayas con bolitas, escaparates, estanterías
+llenas de muestras de línea, mostrador con caja registradora, farolillos y
+alfombra; delante, pedestales con una L de cada color. **Detrás del
+mostrador atiende tu avatar** (`Config.shopkeeper`, LobbyService), con tu
+nombre y "Tienda de líneas" encima, y saluda con la mano cada pocos
+segundos; si el avatar no carga, atiende un noob de bloques que también
+saluda. Acercarse al mostrador abre la tienda.
+
+Pruebas: 228/228 (las del giro, del dueño con todo, de la rareza, de la
+casita, y una que arma y mueve **cada** estela con **cada** adorno y el
+avatar, en el juego y en la vista previa). `tools/test.luau` aprendió
+`Model:ScaleTo`. Sin ver en Studio todavía.
 
 ## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
 

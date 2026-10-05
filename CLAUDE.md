@@ -34,7 +34,7 @@ primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (220)
+    lune run tools/test                     # todas las pruebas (228)
     lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
@@ -63,7 +63,7 @@ pruebas), `Random` no da los mismos números que Roblox.
   corazón o corona) pero empiezas con 0 diamantes y 0 coronas; llegar al
   final cuenta como completado.
 - Monedas = **notas**. Líneas (skins) con notas o por logro; "Tu avatar
-  corriendo" será de Robux (aún "pronto", no se vende).
+  corriendo" es de Robux (GamePass; no se vende hasta que exista el pase).
 - Modo oscuro: menús oscuros y lobby de noche; los niveles mantienen sus
   colores.
 - La plaza es un archipiélago con salas (sin portales); botón Jugar
@@ -114,8 +114,19 @@ y Esc. Se borraron la pestaña Camino, Mapa libre, Cruces, `Draw`, `Track`,
 `Convert`, `LevelEditor`, la comunidad vieja, el plugin de Studio y los
 niveles viejos.
 
+**El 05/10/2026**: el GIRO ya no gira solo: decide el lado del toque que cae
+dentro de su caja (de toque, `TurnHere`) o de su tramo (de momento,
+`TurnWhen` + `At` + `Duration`); ver `Run.sideFor`. Y LA TIENDA: diseños
+mejorados y nuevos en cuatro partes (línea, estela con cinta de luz,
+adorno, avatar), `LineLook` (cliente) arma lo que se ve en el juego y en la
+vista previa (imita partículas en el ViewportFrame), "Tu avatar corriendo"
+con GamePass (`Config.avatarPassId`, en 0 = no se vende; el servidor arma
+el avatar en `DancingLine.Runners`), las cuentas de `Config.editors` lo
+tienen todo (`Skins.isTester`), tienda con X, y en la plaza una casita con
+tu avatar de tendero (`Config.shopkeeper`, LobbyService).
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **00. El modelo nuevo**. Pídele al dueño
+raíz), empezando por la sección **000. Lo de hoy** y luego **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
@@ -123,10 +134,12 @@ que la recorra y empieza por lo que falle.
 1. **Que el dueño (o su tester) pruebe el modelo nuevo** y arreglar lo que
    salga: sobre todo cómo se siente la caída y la gravedad (`Run.GRAVITY`),
    los marcadores en el editor y "Probar aquí".
-2. Mando de consola en el editor y en la tienda (en la plaza ya hay X/Y).
-3. E6: portada del nivel, importar/exportar, teletransporte; publicar en la
+2. Crear el GamePass de "Tu avatar corriendo" en el Creator Hub y poner su
+   número en `Config.avatarPassId`.
+3. Mando de consola en el editor (en la plaza ya hay X/Y; la tienda
+   cierra con B, pero no se navega con el mando).
+4. E6: portada del nivel, importar/exportar, teletransporte; publicar en la
    comunidad con el modelo nuevo (la comunidad vieja se borró).
-4. "Tu avatar corriendo" con Robux (DeveloperProduct/GamePass).
 5. Filtrado de texto: ya se filtran los textos de jugadores al guardar
    (`EditorService.filterTexts`); revisar nombres de nivel cuando se abra
    a todos.

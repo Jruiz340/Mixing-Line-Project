@@ -519,40 +519,27 @@ function home.worn(kind)
 end
 
 --[[
-	La estela (particulas) y el adorno de la cabeza siguen a la punta de la
-	linea: se arman con la escena y se mueven cada frame.
+	La estela, el adorno de la cabeza y tu avatar siguen a la punta de la
+	linea (LineLook): se arman con la escena y se mueven cada frame.
 ]]
-home.fx = {}
+home.LineLook = require(script.Parent:WaitForChild("LineLook"))
 function home.buildFx(lineTheme)
 	home.clearFx()
-	local holder = Instance.new("Part")
-	holder.Name = "LineFx"
-	holder.Anchored = true
-	holder.CanCollide = false
-	holder.CanQuery = false
-	holder.Transparency = 1
-	holder.Size = Vector3.new(0.4, 0.4, 0.4)
-	holder.Parent = workspace
-	home.fx.holder = holder
-	home.Skins.buildFx(holder, home.worn("trail"))
-	home.fx.deco = home.Skins.buildHead(workspace, home.worn("head"), home.Skins.lineColor(home.skin(), lineTheme, 1))
+	home.look = home.LineLook.new(workspace, {
+		line = home.skin(), trail = home.worn("trail"), head = home.worn("head"), runner = home.worn("runner"),
+		theme = lineTheme, lineHeight = Config.lineHeight, scale = Config.lineWidth / 2.8,
+		runnerTemplate = home.LineLook.runnerTemplate(player.UserId),
+	})
 end
 function home.clearFx()
-	if home.fx.holder then
-		home.fx.holder:Destroy()
+	if home.look then
+		home.look:destroy()
+		home.look = nil
 	end
-	if home.fx.deco then
-		home.fx.deco:Destroy()
-	end
-	home.fx = {}
 end
-function home.updateFx(pos)
-	if home.fx.holder then
-		home.fx.holder.CFrame = CFrame.new(pos)
-	end
-	if home.fx.deco then
-		local t = os.clock()
-		home.fx.deco:PivotTo(CFrame.new(pos + Vector3.new(0, 1.6 + math.sin(t * 3) * 0.15, 0)) * CFrame.Angles(0, t * 2.2, 0))
+function home.updateFx(pos, dir, air)
+	if home.look then
+		home.look:update(pos, dir, air)
 	end
 end
 
@@ -2349,7 +2336,7 @@ local function buildScene()
 	headPart.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
 	headPart.Parent = workspace
 	home.buildFx(theme)
-	home.updateFx(headPart.Position)
+	home.updateFx(headPart.Position, s.dir, s.air)
 
 	-- La cámara ya mira a la salida: la cuenta atrás enseña lo que viene.
 	local offset, lookAhead, fov = GameCamera.params(level, stageData, s.t)
@@ -3405,7 +3392,7 @@ local function step()
 
 			headPos = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
 			headPart.Position = headPos
-			home.updateFx(headPos)
+			home.updateFx(headPos, s.dir, s.air)
 			hud.showHint(t)
 
 			if s.over == "meta" then

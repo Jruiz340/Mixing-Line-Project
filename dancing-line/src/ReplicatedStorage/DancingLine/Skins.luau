@@ -1,20 +1,32 @@
 --[[
 	Skins
-	Las lineas (disenos de la linea) y las NOTAS, la moneda que se gana
-	jugando. Es datos y reglas, sin interfaz: lo usan el servidor (que
-	guarda la cartera, cobra y da notas) y el cliente (que pinta la linea,
-	la tienda y el selector). Ver README, Fase V.
+	Los diseños de la linea y las NOTAS, la moneda que se gana jugando. Es
+	datos y reglas, sin interfaz: lo usan el servidor (que guarda la
+	cartera, cobra y da notas) y el cliente (que pinta la linea, la tienda y
+	el selector; lo que se arma en 3D vive en LineLook). Ver README, "La
+	tienda".
 
-	Como se consigue una linea:
+	Cuatro partes que se llevan a la vez (Skins.SLOTS):
+	  line    como se ve la linea: color, material, rayas, brillo
+	  trail   la estela que deja la punta: una cinta de luz y/o particulas
+	  head    un adorno que flota sobre la punta
+	  runner  tu avatar de Roblox corriendo encima de la linea (Robux)
+
+	Como se consigue cada diseño:
 	  - price: se compra con notas en la tienda;
-	  - unlock: se gana por un logro (completar un mundo, juntar coronas);
-	    no se gasta nada, se "reclama";
-	  - robux: de pago con Robux (por ahora "pronto": no se vende).
+	  - unlock: se gana por un logro; no se gasta nada, se "reclama";
+	  - robux: de pago con Robux (un GamePass: Config.avatarPassId).
 	La Clasica es de todos y usa el color de la linea de cada mundo.
 
+	Las cuentas de Config.editors (el dueño) tienen TODO desbloqueado, para
+	poder probarlo (Skins.isTester): no se guarda en su cartera, se mira
+	cada vez, asi que quitarse de la lista lo deja como cualquiera.
+
 	La cartera, en el registro del jugador (ProgressService):
-	  _wallet = { notas = n, skins = { [id] = true }, equipped = id }
+	  _wallet = { notas = n, skins = { [id] = true }, equipped, trail, head, runner }
 ]]
+
+local Config = require(script.Parent.Config)
 
 local Skins = {}
 
@@ -25,59 +37,101 @@ end
 Skins.DEFAULT = "clasica"
 
 --[[
-	tab: en que pestana de la tienda va (colores, brillos, estelas,
-	especiales). color: el de la linea (sin color = el del mundo).
-	neon/material/transparency: como se ve. burst: el color de las chispas
-	al girar (sin el, el de la linea). rainbow: cambia de color en cada
-	tramo.
+	LINEAS. color: el de la linea (sin color = el del mundo). palette: un
+	color por tramo, en rayas. rainbow: el arcoiris tramo a tramo.
+	material: un material de Roblox ("Ice", "Foil", "ForceField"...); neon:
+	luz pura. transparency, reflectance: como se ve a traves y cuanto
+	refleja. glow: una luz que lleva la punta. burst: el color de las
+	chispas al girar.
+
+	ESTELAS. ribbon: una cinta de luz detras de la punta (Trail de Roblox):
+	{ colors, width, life, light, transparency }. fx: particulas (ver
+	Skins.FX). Pueden llevar las dos.
+
+	CABEZAS. deco: el adorno (ver LineLook, que lo arma).
 ]]
 Skins.LIST = {
-	-- LINEAS: como se ve la linea (color, material, patron).
+	-- LINEAS -------------------------------------------------------
 	{ id = "clasica", name = "Clásica", desc = "El color de cada mundo", tab = "lineas" },
-	{ id = "menta", name = "Menta", desc = "Fresca y suave", tab = "lineas", color = rgb(124, 207, 188), price = 300 },
-	{ id = "hielo", name = "Hielo", desc = "Deja escarcha al girar", tab = "lineas",
-		color = rgb(90, 200, 255), burst = rgb(214, 244, 255), price = 400 },
-	{ id = "noche", name = "Noche", desc = "Del color del cielo de noche", tab = "lineas", color = rgb(75, 70, 140), price = 500 },
-	{ id = "oro", name = "Oro", desc = "Brilla como un diamante", tab = "lineas",
-		color = rgb(255, 200, 70), material = "Metal", burst = rgb(255, 236, 160), price = 600 },
+	{ id = "menta", name = "Menta", desc = "Fresca y suave, con borde de nata", tab = "lineas",
+		palette = { rgb(124, 207, 188), rgb(160, 228, 210) }, burst = rgb(230, 255, 248), price = 300 },
+	{ id = "chicle", name = "Chicle", desc = "Rosa y celeste, como un helado", tab = "lineas",
+		palette = { rgb(255, 150, 196), rgb(150, 210, 255) }, burst = rgb(255, 230, 245), price = 400 },
+	{ id = "hielo", name = "Hielo", desc = "Hielo de verdad: deja escarcha al girar", tab = "lineas",
+		color = rgb(150, 215, 255), material = "Ice", reflectance = 0.15, glow = rgb(170, 225, 255), burst = rgb(225, 248, 255), price = 500 },
+	{ id = "noche", name = "Noche", desc = "Azul de medianoche con rayas violetas", tab = "lineas",
+		palette = { rgb(46, 44, 110), rgb(98, 80, 200) }, glow = rgb(120, 100, 255), burst = rgb(190, 175, 255), price = 600 },
+	{ id = "oro", name = "Oro", desc = "Lámina de oro que brilla", tab = "lineas",
+		color = rgb(255, 196, 64), material = "Foil", reflectance = 0.25, glow = rgb(255, 210, 110), burst = rgb(255, 240, 170), price = 800 },
 	{ id = "caramelo", name = "Caramelo", desc = "Rayas rojas y blancas, tramo a tramo", tab = "lineas",
-		palette = { rgb(235, 60, 70), rgb(255, 255, 255) }, price = 700 },
-	{ id = "neon", name = "Neón", desc = "Luz pura", tab = "lineas", color = rgb(255, 74, 216), neon = true, price = 800 },
+		palette = { rgb(235, 60, 70), rgb(255, 255, 255) }, burst = rgb(255, 200, 205), price = 700 },
+	{ id = "placa", name = "Acero", desc = "Placa de metal, para los duros", tab = "lineas",
+		color = rgb(170, 178, 190), material = "DiamondPlate", reflectance = 0.1, burst = rgb(230, 235, 245), price = 900 },
+	{ id = "neon", name = "Neón", desc = "Luz pura, rosa fosforito", tab = "lineas",
+		color = rgb(255, 74, 216), neon = true, glow = rgb(255, 90, 220), price = 1000 },
 	{ id = "fantasma", name = "Fantasma", desc = "Casi invisible: ¿te atreves?", tab = "lineas",
-		color = rgb(235, 240, 255), material = "Glass", transparency = 0.6, price = 900 },
-	{ id = "electrica", name = "Eléctrica", desc = "Chispazos azules y blancos", tab = "lineas",
-		palette = { rgb(80, 220, 255), rgb(230, 250, 255) }, neon = true, burst = rgb(200, 245, 255), price = 1100 },
-	{ id = "pixel", name = "Píxel", desc = "De los juegos de antes", tab = "lineas", color = rgb(46, 204, 113), price = 1200 },
-	{ id = "cristal", name = "Cristal", desc = "Se ve el camino a través", tab = "lineas",
-		color = rgb(191, 243, 255), material = "Glass", transparency = 0.25, price = 1500 },
+		color = rgb(235, 240, 255), material = "ForceField", transparency = 0.2, glow = rgb(220, 230, 255), price = 1100 },
+	{ id = "marmol", name = "Mármol", desc = "Piedra blanca de museo", tab = "lineas",
+		color = rgb(244, 242, 236), material = "Marble", burst = rgb(255, 255, 255), price = 1200 },
+	{ id = "electrica", name = "Eléctrica", desc = "Energía que chisporrotea", tab = "lineas",
+		palette = { rgb(80, 220, 255), rgb(200, 245, 255) }, material = "ForceField", glow = rgb(120, 230, 255), burst = rgb(200, 245, 255), price = 1300 },
+	{ id = "pixel", name = "Píxel", desc = "Verde de los juegos de antes", tab = "lineas",
+		palette = { rgb(46, 204, 113), rgb(30, 160, 86) }, neon = true, burst = rgb(200, 255, 200), price = 1400 },
+	{ id = "toxica", name = "Tóxica", desc = "Verde radiactivo que palpita", tab = "lineas",
+		color = rgb(140, 255, 60), material = "ForceField", glow = rgb(150, 255, 80), burst = rgb(220, 255, 160), price = 1600 },
+	{ id = "cristal", name = "Cristal", desc = "Se ve el suelo a través", tab = "lineas",
+		color = rgb(191, 243, 255), material = "Glass", transparency = 0.3, reflectance = 0.35, glow = rgb(200, 245, 255), price = 1800 },
 	{ id = "galaxia", name = "Galaxia", desc = "Violeta, azul y rosa, como el espacio", tab = "lineas",
-		palette = { rgb(70, 40, 140), rgb(40, 90, 200), rgb(220, 80, 200) }, neon = true, burst = rgb(255, 255, 255), price = 1800 },
-	{ id = "arcoiris", name = "Arcoíris", desc = "Un color en cada tramo", tab = "especiales", rainbow = true, price = 2500 },
-	{ id = "lava", name = "Lava", desc = "Completa la Cueva", tab = "especiales",
-		color = rgb(255, 106, 0), neon = true, burst = rgb(255, 200, 80), unlock = { kind = "world", id = "cueva" } },
-	{ id = "estrellas", name = "Estrellas", desc = "Junta 30 coronas", tab = "especiales",
-		color = rgb(139, 123, 255), burst = rgb(255, 255, 255), unlock = { kind = "crowns", count = 30 } },
-	{ id = "avatar", name = "Tu avatar corriendo", desc = "Corre tu avatar con la animación clásica de Roblox", tab = "especiales",
-		robux = 199, soon = true },
+		palette = { rgb(90, 50, 170), rgb(50, 100, 220), rgb(220, 80, 200) }, material = "ForceField", glow = rgb(170, 110, 255), burst = rgb(255, 255, 255), price = 2200 },
+	{ id = "arcoiris", name = "Arcoíris", desc = "Un color en cada tramo", tab = "lineas", rainbow = true, neon = true, glow = rgb(255, 255, 255), price = 2800 },
+	{ id = "lava", name = "Lava", desc = "Logro: Ritmo puro", tab = "especiales",
+		color = rgb(255, 110, 20), material = "CrackedLava", glow = rgb(255, 120, 30), burst = rgb(255, 200, 80),
+		unlock = { kind = "achievement", id = "ritmo-puro" } },
+	{ id = "estrellas", name = "Estrellas", desc = "Logro: Ahorrador", tab = "especiales",
+		color = rgb(139, 123, 255), material = "ForceField", glow = rgb(170, 160, 255), burst = rgb(255, 255, 255),
+		unlock = { kind = "achievement", id = "ahorrador" } },
 
-	-- ESTELAS: particulas que deja la punta de la linea al avanzar.
+	-- ESTELAS ------------------------------------------------------
 	{ id = "sinestela", kind = "trail", name = "Sin estela", desc = "Solo la línea", tab = "estelas" },
-	{ id = "chispas", kind = "trail", name = "Chispas", desc = "Chispas doradas detrás de ti", tab = "estelas", fx = "chispas", price = 500 },
-	{ id = "nieve", kind = "trail", name = "Nieve", desc = "Copos que caen a tu paso", tab = "estelas", fx = "nieve", price = 600 },
-	{ id = "fuego", kind = "trail", name = "Fuego", desc = "Una estela en llamas, con luz", tab = "estelas", fx = "fuego", price = 1200 },
+	{ id = "cinta", kind = "trail", name = "Cinta", desc = "Una cinta blanca que se desvanece", tab = "estelas",
+		ribbon = { colors = { rgb(255, 255, 255), rgb(255, 255, 255) }, width = 1.4, life = 0.45, light = 0.3 }, price = 300 },
+	{ id = "humo", kind = "trail", name = "Humo", desc = "Una nube gris a tu paso", tab = "estelas", fx = "humo", price = 400 },
+	{ id = "chispas", kind = "trail", name = "Chispas", desc = "Chispas doradas y un rastro de luz", tab = "estelas", fx = "chispas",
+		ribbon = { colors = { rgb(255, 220, 110), rgb(255, 160, 60) }, width = 0.8, life = 0.35, light = 0.7 }, price = 500 },
+	{ id = "nieve", kind = "trail", name = "Nieve", desc = "Copos que caen a tu paso", tab = "estelas", fx = "nieve",
+		ribbon = { colors = { rgb(230, 245, 255), rgb(180, 220, 255) }, width = 1, life = 0.5, light = 0.4 }, price = 600 },
+	{ id = "burbujas", kind = "trail", name = "Burbujas", desc = "Pompas que suben flotando", tab = "estelas", fx = "burbujas", price = 700 },
+	{ id = "rayos", kind = "trail", name = "Rayos", desc = "Electricidad azul que chisporrotea", tab = "estelas", fx = "rayos",
+		ribbon = { colors = { rgb(140, 230, 255), rgb(60, 120, 255) }, width = 0.6, life = 0.25, light = 1 }, price = 1100 },
+	{ id = "fuego", kind = "trail", name = "Fuego", desc = "Llamas con luz propia", tab = "estelas", fx = "fuego",
+		ribbon = { colors = { rgb(255, 210, 80), rgb(255, 60, 20) }, width = 1.2, life = 0.35, light = 1 }, price = 1300 },
+	{ id = "estelaarcoiris", kind = "trail", name = "Arcoíris", desc = "Una cinta con todos los colores", tab = "estelas",
+		ribbon = { rainbow = true, width = 1.6, life = 0.6, light = 0.8 }, price = 1800 },
 	{ id = "confeti", kind = "trail", name = "Confeti", desc = "Logro: Perfecto", tab = "estelas", fx = "confeti",
 		unlock = { kind = "achievement", id = "perfecto" } },
 	{ id = "polvo", kind = "trail", name = "Polvo de estrellas", desc = "Logro: Maratonista", tab = "estelas", fx = "polvo",
+		ribbon = { colors = { rgb(200, 180, 255), rgb(120, 90, 255) }, width = 0.9, life = 0.5, light = 0.9 },
 		unlock = { kind = "achievement", id = "maratonista" } },
 
-	-- CABEZAS: algo que flota sobre la punta de la linea.
+	-- CABEZAS ------------------------------------------------------
 	{ id = "sincabeza", kind = "head", name = "Sin adorno", desc = "Solo la línea", tab = "cabezas" },
-	{ id = "cubo", kind = "head", name = "Cubo", desc = "Un cubito que gira", tab = "cabezas", deco = "cubo", price = 400 },
-	{ id = "gema", kind = "head", name = "Diamante", desc = "Un diamante dorado girando", tab = "cabezas", deco = "gema", price = 800 },
+	{ id = "cubo", kind = "head", name = "Cubo", desc = "Un cubito de tu color que gira", tab = "cabezas", deco = "cubo", price = 400 },
+	{ id = "nota", kind = "head", name = "Nota musical", desc = "Una corchea rosa que baila", tab = "cabezas", deco = "nota", price = 600 },
+	{ id = "orbita", kind = "head", name = "Órbita", desc = "Tres lunas que giran a tu alrededor", tab = "cabezas", deco = "orbita", price = 800 },
+	{ id = "gema", kind = "head", name = "Diamante", desc = "Un diamante dorado girando", tab = "cabezas", deco = "gema", price = 900 },
+	{ id = "estrella", kind = "head", name = "Estrella", desc = "Una estrella de ocho puntas", tab = "cabezas", deco = "estrella", price = 1000 },
+	{ id = "auriculares", kind = "head", name = "Auriculares", desc = "Para escuchar la canción mejor", tab = "cabezas", deco = "auriculares", price = 1200 },
+	{ id = "gorro", kind = "head", name = "Gorro de fiesta", desc = "¡Que empiece la fiesta!", tab = "cabezas", deco = "gorro", price = 1400 },
+	{ id = "alas", kind = "head", name = "Alas", desc = "Dos alas blancas que aletean", tab = "cabezas", deco = "alas", price = 2000 },
 	{ id = "halo", kind = "head", name = "Halo", desc = "Logro: Con estilo", tab = "cabezas", deco = "halo",
 		unlock = { kind = "achievement", id = "estiloso" } },
 	{ id = "corona", kind = "head", name = "Corona", desc = "Logro: Realeza", tab = "cabezas", deco = "corona",
 		unlock = { kind = "achievement", id = "rey" } },
+
+	-- TU AVATAR ----------------------------------------------------
+	{ id = "nadie", kind = "runner", name = "Solo la línea", desc = "Sin avatar encima", tab = "especiales" },
+	{ id = "avatar", kind = "runner", name = "Tu avatar corriendo", desc = "Tu personaje de Roblox corre encima de la línea", tab = "especiales",
+		robux = Config.avatarPrice or 199 },
 }
 
 Skins.TABS = {
@@ -85,13 +139,14 @@ Skins.TABS = {
 	{ id = "cabezas", label = "Cabezas" }, { id = "especiales", label = "Especiales" },
 }
 
--- Que se puede llevar a la vez: una linea, una estela y una cabeza; la
--- pieza gratis de cada parte, donde se guarda en la cartera y el atributo
--- del jugador que la dice.
+-- Que se puede llevar a la vez: una pieza de cada parte, la gratis de
+-- cada una, donde se guarda en la cartera y el atributo del jugador que
+-- la dice.
 Skins.SLOTS = {
 	line = { field = "equipped", default = "clasica", attribute = "Skin" },
 	trail = { field = "trail", default = "sinestela", attribute = "Trail" },
 	head = { field = "head", default = "sincabeza", attribute = "Head" },
+	runner = { field = "runner", default = "nadie", attribute = "Runner" },
 }
 
 function Skins.kindOf(skin)
@@ -107,13 +162,54 @@ function Skins.byId(id)
 	return byId[id]
 end
 
+--[[
+	La rareza de un diseño (solo para la tienda: el color del borde de su
+	ficha). Sale del precio; los de logro son "especial" y los de Robux
+	"premium".
+]]
+Skins.RARITY = {
+	gratis = { label = "Gratis", color = rgb(170, 178, 196) },
+	comun = { label = "Común", color = rgb(140, 200, 170) },
+	rara = { label = "Rara", color = rgb(90, 170, 255) },
+	epica = { label = "Épica", color = rgb(176, 110, 255) },
+	legendaria = { label = "Legendaria", color = rgb(255, 176, 50) },
+	especial = { label = "De logro", color = rgb(255, 110, 150) },
+	premium = { label = "Premium", color = rgb(255, 214, 80) },
+}
+function Skins.rarity(skin)
+	if not skin then
+		return "gratis"
+	elseif skin.robux then
+		return "premium"
+	elseif skin.unlock then
+		return "especial"
+	elseif not skin.price then
+		return "gratis"
+	elseif skin.price <= 500 then
+		return "comun"
+	elseif skin.price <= 1100 then
+		return "rara"
+	elseif skin.price <= 1800 then
+		return "epica"
+	end
+	return "legendaria"
+end
+
+-- Las cuentas que lo tienen todo (para probar): las del editor.
+function Skins.isTester(userId)
+	return typeof(userId) == "number" and Config.editors[userId] == true
+end
+
 ----------------------------------------------------------------------
 -- Cartera y logros
 ----------------------------------------------------------------------
 
 -- Una cartera limpia a partir de lo guardado (o de nada).
 function Skins.wallet(raw)
-	local w = { notas = 0, skins = {}, equipped = Skins.DEFAULT, trail = Skins.SLOTS.trail.default, head = Skins.SLOTS.head.default }
+	local w = { notas = 0, skins = {} }
+	for _, slot in pairs(Skins.SLOTS) do
+		w[slot.field] = slot.default
+	end
 	if typeof(raw) ~= "table" then
 		return w
 	end
@@ -167,7 +263,7 @@ end
 
 function Skins.unlocked(skin, stats)
 	local u = skin and skin.unlock
-	if not u then
+	if not u or not stats then
 		return false
 	end
 	if u.kind == "world" then
@@ -180,13 +276,17 @@ function Skins.unlocked(skin, stats)
 	return false
 end
 
--- Si la linea es del jugador (para usarla).
-function Skins.owns(wallet, skin, stats)
-	if not skin or skin.soon then
+-- Si el diseño es del jugador (para usarlo). userId: para las cuentas que
+-- lo tienen todo (Skins.isTester).
+function Skins.owns(wallet, skin, stats, userId)
+	if not skin then
 		return false
 	end
 	local slot = Skins.SLOTS[Skins.kindOf(skin)]
 	if skin.id == Skins.DEFAULT or (slot and skin.id == slot.default) then
+		return true
+	end
+	if Skins.isTester(userId) then
 		return true
 	end
 	if wallet.skins[skin.id] then
@@ -198,15 +298,16 @@ end
 --[[
 	Comprar (o reclamar, si es de logro). Devuelve la cartera nueva (no
 	toca la que recibe) o nil y el motivo. La usa el servidor; el cliente
-	la usa solo para saber que boton mostrar.
+	la usa solo para saber que boton mostrar. Lo de Robux no se compra
+	aqui: lo da el servidor al ver el GamePass (ProgressService).
 ]]
 function Skins.buy(wallet, id, stats)
 	local skin = byId[id]
 	if not skin then
 		return nil, "no existe"
 	end
-	if skin.soon then
-		return nil, "pronto"
+	if skin.robux then
+		return nil, "es de Robux"
 	end
 	local slot = Skins.SLOTS[Skins.kindOf(skin)]
 	if wallet.skins[id] or id == Skins.DEFAULT or (slot and id == slot.default) then
@@ -245,7 +346,7 @@ function Skins.reward(finished, fraction, diamonds, crowns)
 end
 
 ----------------------------------------------------------------------
--- Como se ve
+-- Como se ve la linea
 ----------------------------------------------------------------------
 
 -- El color del tramo numero `index` de la linea (theme: el del mundo).
@@ -270,6 +371,7 @@ function Skins.apply(part, skin, theme, index)
 		part.Material = Enum.Material.SmoothPlastic
 	end
 	part.Transparency = (skin and skin.transparency) or 0
+	part.Reflectance = (skin and skin.reflectance) or 0
 end
 
 -- El color de las chispas al girar.
@@ -278,102 +380,34 @@ function Skins.burstColor(skin, theme, index)
 end
 
 ----------------------------------------------------------------------
--- Estelas y cabezas (el cliente las pega a la punta de la linea)
+-- Las particulas de las estelas (LineLook las arma)
 ----------------------------------------------------------------------
 
-local SPARKLE = "rbxasset://textures/particles/sparkles_main.dds"
-local FIRE = "rbxasset://textures/particles/fire_main.dds"
-
--- Como es cada estela: el ParticleEmitter (y una luz si brilla).
-Skins.FX = {
-	chispas = { texture = SPARKLE, rate = 35, life = { 0.4, 0.8 }, speed = { 2, 5 }, size = { 0.5, 0 }, color = rgb(255, 220, 110), spread = 180 },
-	nieve = { texture = SPARKLE, rate = 30, life = { 1.5, 2.5 }, speed = { 0.5, 1.5 }, size = { 0.3, 0.2 }, color = rgb(255, 255, 255), spread = 180, accel = Vector3.new(0, -4, 0) },
-	fuego = { texture = FIRE, rate = 45, life = { 0.3, 0.6 }, speed = { 1, 3 }, size = { 1.4, 0.2 }, color = rgb(255, 140, 40), spread = 25, accel = Vector3.new(0, 8, 0), light = rgb(255, 150, 60) },
-	confeti = { texture = SPARKLE, rate = 40, life = { 0.8, 1.4 }, speed = { 4, 8 }, size = { 0.4, 0.3 }, color = rgb(255, 120, 200), spread = 90, accel = Vector3.new(0, -14, 0), rainbow = true },
-	polvo = { texture = SPARKLE, rate = 50, life = { 1, 2 }, speed = { 0.2, 1 }, size = { 0.35, 0 }, color = rgb(200, 180, 255), spread = 180, light = rgb(170, 140, 255) },
+Skins.TEXTURES = {
+	sparkle = "rbxasset://textures/particles/sparkles_main.dds",
+	fire = "rbxasset://textures/particles/fire_main.dds",
+	smoke = "rbxasset://textures/particles/smoke_main.dds",
+	glow = "rbxasset://textures/particles/forcefield_glow_main.dds",
 }
 
--- Arma la estela en `part` (que seguira a la punta). nil si no hay.
-function Skins.buildFx(part, skin)
-	local fx = skin and skin.fx and Skins.FX[skin.fx]
-	if not fx then
-		return nil
-	end
-	local e = Instance.new("ParticleEmitter")
-	e.Texture = fx.texture
-	e.Rate = fx.rate
-	e.Lifetime = NumberRange.new(fx.life[1], fx.life[2])
-	e.Speed = NumberRange.new(fx.speed[1], fx.speed[2])
-	e.Size = NumberSequence.new(fx.size[1], fx.size[2])
-	e.SpreadAngle = Vector2.new(fx.spread, fx.spread)
-	e.Acceleration = fx.accel or Vector3.zero
-	e.LightEmission = 0.8
-	e.Transparency = NumberSequence.new(0.1, 1)
-	if fx.rainbow then
-		e.Color = ColorSequence.new({
-			ColorSequenceKeypoint.new(0, rgb(255, 80, 80)), ColorSequenceKeypoint.new(0.33, rgb(255, 210, 70)),
-			ColorSequenceKeypoint.new(0.66, rgb(80, 220, 140)), ColorSequenceKeypoint.new(1, rgb(110, 140, 255)),
-		})
-	else
-		e.Color = ColorSequence.new(fx.color)
-	end
-	e.Parent = part
-	if fx.light then
-		local light = Instance.new("PointLight")
-		light.Color = fx.light
-		light.Range = 12
-		light.Brightness = 1.6
-		light.Parent = part
-	end
-	return e
-end
-
 --[[
-	Arma el adorno de una cabeza dentro de `parent` y devuelve el Model,
-	con el pivote en su centro: el cliente lo pone sobre la punta y lo
-	hace girar. color: el de la linea (el cubo lo usa).
+	Como es cada estela de particulas: textura, cuantas por segundo, cuanto
+	viven, a que velocidad salen, tamano (al nacer y al morir), color (o
+	arcoiris), dispersion, aceleracion (la gravedad o lo que suba) y una luz
+	si brilla.
 ]]
-function Skins.buildHead(parent, skin, color)
-	local deco = skin and skin.deco
-	if not deco then
-		return nil
-	end
-	local model = Instance.new("Model")
-	model.Name = "HeadDeco"
-	local function part(size, cf, c, material, shape)
-		local p = Instance.new("Part")
-		p.Anchored = true
-		p.CanCollide = false
-		p.CanQuery = false
-		p.CastShadow = false
-		if shape then
-			p.Shape = shape
-		end
-		p.Size = size
-		p.CFrame = cf
-		p.Color = c
-		p.Material = material or Enum.Material.SmoothPlastic
-		p.Parent = model
-		return p
-	end
-	local gold = rgb(255, 200, 70)
-	if deco == "cubo" then
-		part(Vector3.new(0.8, 0.8, 0.8), CFrame.Angles(math.rad(45), 0, math.rad(35)), color or rgb(240, 82, 66))
-	elseif deco == "gema" then
-		part(Vector3.new(0.75, 0.75, 0.75), CFrame.Angles(math.rad(45), 0, math.rad(45)), gold, Enum.Material.Neon)
-	elseif deco == "halo" then
-		part(Vector3.new(0.12, 1.6, 1.6), CFrame.Angles(0, 0, math.rad(90)), rgb(255, 245, 190), Enum.Material.Neon, Enum.PartType.Cylinder)
-	elseif deco == "corona" then
-		part(Vector3.new(1.1, 0.35, 1.1), CFrame.new(0, -0.2, 0), gold, Enum.Material.Metal)
-		for k = 0, 3 do
-			local a = k * math.pi / 2
-			part(Vector3.new(0.25, 0.45, 0.25), CFrame.new(math.cos(a) * 0.42, 0.15, math.sin(a) * 0.42) * CFrame.Angles(math.rad(45), a, 0), gold, Enum.Material.Metal)
-		end
-	end
-	model.WorldPivot = CFrame.new()
-	model.Parent = parent
-	return model
-end
+Skins.FX = {
+	chispas = { texture = "sparkle", rate = 40, life = { 0.4, 0.8 }, speed = { 2, 5 }, size = { 0.5, 0 }, color = rgb(255, 220, 110), spread = 180, light = rgb(255, 200, 90) },
+	nieve = { texture = "sparkle", rate = 30, life = { 1.5, 2.5 }, speed = { 0.5, 1.5 }, size = { 0.35, 0.2 }, color = rgb(255, 255, 255), spread = 180, accel = Vector3.new(0, -4, 0) },
+	humo = { texture = "smoke", rate = 18, life = { 0.8, 1.4 }, speed = { 0.5, 1.5 }, size = { 1.2, 2.6 }, color = rgb(200, 204, 214), spread = 40, accel = Vector3.new(0, 2, 0), fade = 0.4 },
+	burbujas = { texture = "glow", rate = 14, life = { 1.2, 2 }, speed = { 0.5, 1.5 }, size = { 0.5, 0.9 }, color = rgb(160, 225, 255), spread = 60, accel = Vector3.new(0, 3, 0), fade = 0.3 },
+	rayos = { texture = "sparkle", rate = 70, life = { 0.12, 0.3 }, speed = { 6, 12 }, size = { 0.6, 0 }, color = rgb(140, 230, 255), spread = 180, light = rgb(120, 200, 255) },
+	fuego = { texture = "fire", rate = 50, life = { 0.3, 0.6 }, speed = { 1, 3 }, size = { 1.5, 0.2 }, color = rgb(255, 140, 40), spread = 25, accel = Vector3.new(0, 8, 0), light = rgb(255, 150, 60) },
+	confeti = { texture = "sparkle", rate = 45, life = { 0.8, 1.4 }, speed = { 4, 8 }, size = { 0.45, 0.3 }, color = rgb(255, 120, 200), spread = 90, accel = Vector3.new(0, -14, 0), rainbow = true },
+	polvo = { texture = "sparkle", rate = 50, life = { 1, 2 }, speed = { 0.2, 1 }, size = { 0.4, 0 }, color = rgb(200, 180, 255), spread = 180, light = rgb(170, 140, 255) },
+}
+
+-- Los colores del arcoiris, para estelas y fichas.
+Skins.RAINBOW = { rgb(255, 80, 80), rgb(255, 170, 60), rgb(255, 230, 80), rgb(80, 220, 140), rgb(90, 170, 255), rgb(170, 110, 255) }
 
 return Skins
-

@@ -1,0 +1,63 @@
+--[[
+	LineLook: lo que se ve encima y detras de la linea (estela, adorno,
+	avatar). Es todo visual y del cliente, asi que aqui no se mira si se ve
+	bonito: se mira que CADA diseño se arme y se mueva sin romperse, en el
+	juego y en la vista previa de la tienda (que lo imita con piezas).
+]]
+
+local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
+local Skins = require(Modules:WaitForChild("Skins"))
+local LineLook = require(game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts"):WaitForChild("LineLook"))
+
+-- Fuera de Roblox (Lune) no todo existe: mover y escalar modelos.
+local function canMoveModels()
+	local ok = pcall(function()
+		local m = Instance.new("Model")
+		local p = Instance.new("Part")
+		p.Parent = m
+		m.WorldPivot = CFrame.new()
+		m:PivotTo(CFrame.new(1, 2, 3))
+		m:ScaleTo(0.5)
+	end)
+	return ok
+end
+
+local function each(kind)
+	local out = {}
+	for _, skin in ipairs(Skins.LIST) do
+		if Skins.kindOf(skin) == kind then
+			table.insert(out, skin)
+		end
+	end
+	return out
+end
+
+return function(t)
+	t.test("cada adorno tiene con que armarse", function()
+		for _, skin in ipairs(each("head")) do
+			if skin.deco then
+				t.ok(LineLook.DECOS[skin.deco], skin.id)
+			end
+		end
+	end)
+
+	t.test("cada estela, adorno y el avatar se arman y se mueven (juego y vista previa)", function()
+		t.ok(canMoveModels(), "hace falta poder mover y escalar modelos (en Lune, ver tools/test)")
+		local holder = Instance.new("Folder")
+		for _, viewport in ipairs({ false, true }) do
+			for _, trail in ipairs(each("trail")) do
+				for _, head in ipairs(each("head")) do
+					local look = LineLook.new(holder, {
+						line = Skins.byId("neon"), trail = trail, head = head,
+						runner = Skins.byId("avatar"), viewport = viewport, scale = viewport and 0.43 or 1,
+					})
+					for k = 1, 3 do
+						look:update(Vector3.new(k, 1.4, 0), Vector3.new(1, 0, 0), k == 2)
+					end
+					look:destroy()
+				end
+			end
+		end
+		t.eq(#holder:GetChildren(), 0, "destroy no deja nada")
+	end)
+end

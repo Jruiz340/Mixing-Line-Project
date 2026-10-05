@@ -45,6 +45,8 @@ function World.forRun(level, levelId)
 
 	local speedTimes = table.clone(marks.speedTimes or {})
 	table.sort(speedTimes, function(a, b) return a.t < b.t end)
+	local turnTimes = table.clone(marks.turnTimes or {})
+	table.sort(turnTimes, function(a, b) return a.t < b.t end)
 
 	local jumps = {}
 	for _, j in ipairs(marks.jumps or {}) do
@@ -76,6 +78,8 @@ function World.forRun(level, levelId)
 		floors = floors,
 		solids = solids,
 		turns = marks.turns or {},
+		-- Giros por tiempo: { t, t1, side } (tocar entre t y t1 gira a side).
+		turnTimes = turnTimes,
 		boosts = marks.boosts or {},
 		jumps = jumps,
 		times = speedTimes,

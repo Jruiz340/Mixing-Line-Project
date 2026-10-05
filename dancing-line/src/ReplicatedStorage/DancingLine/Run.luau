@@ -21,9 +21,11 @@
 	  - Tocar la gira 90 grados ALTERNANDO lado: la línea va y viene entre dos
 	    direcciones perpendiculares, que es lo que hace el original. En el
 	    aire tocar no hace nada.
-	  - Un trigger de TOQUE la gira 90 grados al lado que diga (y ése sí puede
-	    repetir lado). Otro cambia su velocidad. Un trigger de MOMENTO cambia
-	    la velocidad en un segundo de la canción.
+	  - Un GIRO no gira solo: decide el lado. Si el jugador toca estando
+	    DENTRO de su caja (giro de toque) o durante su tramo de la canción
+	    (giro de momento), el giro va al lado que diga el trigger en vez de
+	    alternar (y ése sí puede repetir lado). Otro trigger cambia la
+	    velocidad al pisarlo, y uno de MOMENTO la cambia en un segundo.
 	  - Un impulso la lanza hacia arriba. Desde ahí es una piedra: cae con la
 	    gravedad arrastrando su velocidad y aterriza en lo que se encuentre.
 	  - SIN SUELO NO SE MUERE: se cae, con la misma gravedad, planeando según
@@ -225,7 +227,8 @@ end
 	  speed     studs por segundo de salida
 	  floors    cajas con `y` (cara de arriba): donde se puede andar
 	  solids    cajas que matan
-	  turns     triggers de toque que giran: { caja..., side = 1 | -1 }
+	  turns     cajas de giro: tocar dentro gira a `side`: { caja..., side = 1 | -1 }
+	  turnTimes giros por tiempo: tocar entre t y t1 gira a side: { t, t1, side }
 	  boosts    triggers de toque que cambian la velocidad: { caja..., speed }
 	  jumps     triggers de toque que lanzan: { caja..., rise }
 	  times     cambios de velocidad por segundo: { t, speed } en orden
@@ -289,16 +292,39 @@ local function mark(s, kind, source)
 end
 
 --[[
-	El toque del jugador: gira 90 grados al lado que toque. En el aire no hace
-	nada —ya estás volando, y lo que decide dónde caes es de dónde saltaste—,
-	y con la corrida acabada tampoco.
+	A qué lado gira un toque ahora. Lo normal es alternar (`s.side`), pero
+	un GIRO puesto por el autor manda: si la cabeza está dentro de su caja
+	(giro de toque) o el segundo cae en su tramo (giro de momento), el toque
+	va al lado del trigger. La caja manda sobre el tramo si coinciden.
+]]
+function Run.sideFor(s)
+	local w = s.world
+	for _, trigger in ipairs(w.turns or EMPTY) do
+		if inside(trigger, s.pos.X, s.pos.Z) then
+			return trigger.side or 1, true
+		end
+	end
+	for _, window in ipairs(w.turnTimes or EMPTY) do
+		if s.t >= window.t - 1e-9 and s.t <= window.t1 + 1e-9 then
+			return window.side or 1, true
+		end
+	end
+	return s.side, false
+end
+
+--[[
+	El toque del jugador: gira 90 grados (ver Run.sideFor para el lado). En
+	el aire no hace nada —ya estás volando, y lo que decide dónde caes es de
+	dónde saltaste—, y con la corrida acabada tampoco. Después de un giro
+	forzado la alternancia sigue desde él: el siguiente toque va al otro lado.
 ]]
 function Run.tap(s)
 	if s.over or s.air then
 		return false
 	end
-	s.dir = Run.rotate(s.dir, s.side)
-	s.side = -s.side
+	local side = Run.sideFor(s)
+	s.dir = Run.rotate(s.dir, side)
+	s.side = -side
 	s.turns += 1
 	table.insert(s.hits, s.t)
 	mark(s, "turn", "tap")
@@ -326,17 +352,8 @@ local function enterTriggers(s)
 		end
 	end
 
-	-- Girar: el trigger dice el lado; la alternancia del jugador sigue
-	-- después de él (ver `side` en Run.new). En el aire no gira nada.
-	sweep(w.turns, "t", function(trigger)
-		if not s.air then
-			local side = trigger.side or 1
-			s.dir = Run.rotate(s.dir, side)
-			s.side = -side
-			s.turns += 1
-			mark(s, "turn", "trigger")
-		end
-	end)
+	-- Los giros no actúan al pisarlos: solo deciden el lado del toque que
+	-- caiga dentro (ver Run.sideFor).
 	-- Cambiar de velocidad (también en el aire: un acelerador a media caída
 	-- cambia hasta dónde llegas, y eso es diseño).
 	sweep(w.boosts, "b", function(trigger)

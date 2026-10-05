@@ -122,19 +122,49 @@ return function(t)
 	-- Triggers
 	----------------------------------------------------------------
 
-	t.test("trigger de toque: gira al lado que diga, repitiendo lado si quiere", function()
+	--[[
+		EL GIRO DE TOQUE (lo pidió el dueño el 05/10/2026): no gira solo al
+		pisarlo. Su caja dice el LADO: si el jugador toca estando dentro, el
+		giro va a ese lado en vez de alternar.
+	]]
+	t.test("giro de toque: pisarlo sin tocar no gira", function()
 		local world = pista({
 			floors = { losa(-40, 400, -400, 400, 0) },
-			-- Dos triggers seguidos que giran al MISMO lado: la linea da media
-			-- vuelta. Con la alternancia de antes esto era imposible.
+			turns = { { x0 = 18, x1 = 22, z0 = -4, z1 = 4, side = -1 } },
+		})
+		local s = Run.play(world, nil, 2)
+		t.eq(s.turns, 0, "pasó por encima y siguió recta")
+		t.eq(s.dir, Vector3.new(1, 0, 0))
+	end)
+
+	t.test("giro de toque: tocar dentro gira a su lado, repitiendo lado si quiere", function()
+		local world = pista({
+			floors = { losa(-40, 400, -400, 400, 0) },
+			-- Dos cajas al MISMO lado: tocando en las dos, la linea da media
+			-- vuelta. Con la alternancia sola esto es imposible.
 			turns = {
 				{ x0 = 18, x1 = 22, z0 = -4, z1 = 4, side = 1 },
 				{ x0 = 18, x1 = 22, z0 = 18, z1 = 22, side = 1 },
 			},
 		})
-		local s = Run.play(world, nil, 3)
-		t.eq(s.turns, 2, "los dos giraron")
+		-- A 20 studs/s: en x = 20 al segundo 1; tras girar, en z = 20 al 2.
+		local s = Run.play(world, { 1, 2 }, 3)
+		t.eq(s.turns, 2, "los dos toques giraron")
 		t.eq(s.dir, Vector3.new(-1, 0, 0), "media vuelta: va de vuelta")
+	end)
+
+	t.test("giro de toque: manda sobre la alternancia, y ésta sigue después", function()
+		local world = pista({
+			floors = { losa(-40, 400, -400, 400, 0) },
+			turns = { { x0 = 18, x1 = 22, z0 = -4, z1 = 4, side = -1 } },
+		})
+		local libre = Run.new(pista({ floors = { losa(-40, 400, -400, 400, 0) } }))
+		Run.advance(libre, 1.1, { 1 })
+		local s = Run.new(world)
+		Run.advance(s, 1.1, { 1 })
+		t.eq(libre.dir, Vector3.new(0, 0, 1))
+		t.eq(s.dir, -libre.dir, "dentro de la caja fue al otro lado del normal")
+		t.eq(s.side, 1, "y el siguiente toque va al lado contrario del forzado")
 	end)
 
 	t.test("trigger de toque: cambia la velocidad", function()
@@ -155,15 +185,20 @@ return function(t)
 		t.eq(s.speed, 5, "y los cambios van en orden")
 	end)
 
-	t.test("un trigger actua al ENTRAR, no en cada paso", function()
-		-- Un trigger de giro muy largo: si actuara en cada paso, la linea
-		-- giraria sesenta veces mientras lo pisa.
-		local world = pista({
-			floors = { losa(-40, 400, -400, 400, 0) },
-			turns = { { x0 = 10, x1 = 90, z0 = -4, z1 = 4, side = 1 } },
-		})
-		local s = Run.play(world, nil, 2)
-		t.eq(s.turns, 1, "giró una vez y punto")
+	t.test("giro de momento: tocar en su tramo gira a su lado; fuera, alterna", function()
+		local floors = { losa(-40, 400, -400, 400, 0) }
+		local world = pista({ floors = floors, turnTimes = { { t = 1, t1 = 1.5, side = -1 } } })
+		local antes = Run.new(world)
+		Run.advance(antes, 0.6, { 0.5 })
+		t.eq(antes.dir, Vector3.new(0, 0, 1), "antes del tramo: el lado de siempre")
+		local dentro = Run.new(world)
+		Run.advance(dentro, 1.3, { 1.2 })
+		t.eq(dentro.dir, Vector3.new(0, 0, -1), "en el tramo: el lado del giro")
+		local despues = Run.new(world)
+		Run.advance(despues, 1.7, { 1.6 })
+		t.eq(despues.dir, Vector3.new(0, 0, 1), "pasado el tramo: otra vez el de siempre")
+		local quieto = Run.play(world, nil, 2)
+		t.eq(quieto.turns, 0, "sin tocar no gira nada")
 	end)
 
 	----------------------------------------------------------------

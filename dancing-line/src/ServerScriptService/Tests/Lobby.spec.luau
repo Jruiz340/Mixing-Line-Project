@@ -99,6 +99,19 @@ return function(t)
 		end
 	end)
 
+	t.test("la tienda: casita con mostrador, sitio del tendero mirando a la plaza", function()
+		local room = model:FindFirstChild("Room_tienda")
+		t.ok(room and room:FindFirstChild("ShopCounter"), "el mostrador")
+		t.ok(room:FindFirstChild("ShopHeader"), "el letrero TIENDA")
+		local keeper = room:FindFirstChild("ShopKeeperSpot")
+		t.ok(keeper, "el sitio del tendero")
+		local center, toward = Lobby.roomFrame(Lobby.room("tienda"))
+		t.ok(keeper.CFrame.LookVector:Dot(toward) > 0.99, "mira a la plaza")
+		local spot = room:FindFirstChild("ShopSpot")
+		t.ok(spot and spot:GetAttribute("Trigger") == "shop", "acercarse abre la tienda")
+		t.ok((spot.CFrame.Position - center):Dot(toward) > (keeper.CFrame.Position - center):Dot(toward), "el sitio de abrir esta delante del mostrador")
+	end)
+
 	t.test("no es una barbaridad de partes", function()
 		local parts = 0
 		for _, d in ipairs(model:GetDescendants()) do

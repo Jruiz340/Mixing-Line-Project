@@ -22,17 +22,17 @@ return function(t)
 		local w = Skins.wallet({ notas = 1000 })
 		local after, why = Skins.buy(w, "neon", stats)
 		t.ok(after, why)
-		t.eq(after.notas, 200)
+		t.eq(after.notas, 0)
 		t.ok(after.skins.neon)
 		t.eq(w.notas, 1000, "no toca la cartera que recibe")
 		t.eq(select(2, Skins.buy(after, "neon", stats)), "ya es tuya")
 		t.eq(select(2, Skins.buy(after, "arcoiris", stats)), "te faltan notas")
-		t.eq(select(2, Skins.buy(after, "avatar", stats)), "pronto")
+		t.eq(select(2, Skins.buy(after, "avatar", stats)), "es de Robux", "el avatar no se compra con notas")
 		t.eq(select(2, Skins.buy(after, "clasica", stats)), "ya es tuya")
 		t.eq(Skins.buy(after, "no-existe", stats), nil)
 	end)
 
-	t.test("logros: la Lava se reclama al completar la Cueva, gratis", function()
+	t.test("logros: la Lava se reclama con su logro, gratis", function()
 		local levels = { cueva = { "a", "b" }, bosque = {} }
 		local stats = Skins.stats({ a = { done = true, crowns = 2 }, b = { done = false, crowns = 1 } }, levels)
 		t.eq(stats.crowns, 3)
@@ -41,11 +41,34 @@ return function(t)
 		local w = Skins.wallet({ notas = 5 })
 		t.no(Skins.owns(w, Skins.byId("lava"), stats))
 		t.eq(Skins.buy(w, "lava", stats), nil)
-		stats = Skins.stats({ a = { done = true }, b = true }, levels)
+		stats = Skins.stats({ _achievements = { ["ritmo-puro"] = true } }, levels)
 		t.ok(Skins.owns(w, Skins.byId("lava"), stats))
 		local after = Skins.buy(w, "lava", stats)
 		t.ok(after and after.skins.lava)
 		t.eq(after.notas, 5)
+	end)
+
+	t.test("el dueño lo tiene todo para probar, sin tocar su cartera", function()
+		local owner = next(require(Modules:WaitForChild("Config")).editors)
+		local w = Skins.wallet({ notas = 0 })
+		local stats = { crowns = 0, worlds = {}, achievements = {} }
+		for _, skin in ipairs(Skins.LIST) do
+			t.ok(Skins.owns(w, skin, stats, owner), skin.id)
+		end
+		t.no(Skins.owns(w, Skins.byId("avatar"), stats, 1), "otra cuenta, no")
+		t.no(Skins.owns(w, Skins.byId("neon"), stats), "y sin cuenta, tampoco")
+		t.eq(next(w.skins), nil, "nada se apunta en la cartera")
+	end)
+
+	t.test("rareza: sale del precio, y logro y Robux tienen la suya", function()
+		t.eq(Skins.rarity(Skins.byId("clasica")), "gratis")
+		t.eq(Skins.rarity(Skins.byId("menta")), "comun")
+		t.eq(Skins.rarity(Skins.byId("arcoiris")), "legendaria")
+		t.eq(Skins.rarity(Skins.byId("halo")), "especial")
+		t.eq(Skins.rarity(Skins.byId("avatar")), "premium")
+		for _, skin in ipairs(Skins.LIST) do
+			t.ok(Skins.RARITY[Skins.rarity(skin)], skin.id)
+		end
 	end)
 
 	t.test("reward: completar paga mas que morir, y suman diamantes y coronas", function()
@@ -65,7 +88,8 @@ return function(t)
 		local part = Instance.new("Part")
 		Skins.apply(part, Skins.byId("cristal"), theme, 1)
 		t.eq(part.Material, Enum.Material.Glass)
-		t.near(part.Transparency, 0.25)
+		t.near(part.Transparency, Skins.byId("cristal").transparency)
+		t.near(part.Reflectance, Skins.byId("cristal").reflectance)
 		Skins.apply(part, Skins.byId("neon"), theme, 1)
 		t.eq(part.Material, Enum.Material.Neon)
 		t.eq(part.Transparency, 0)
@@ -85,10 +109,12 @@ return function(t)
 	end)
 
 	t.test("partes: linea, estela y cabeza se llevan a la vez; las gratis son de todos", function()
-		local w = Skins.wallet({ equipped = "neon", trail = "fuego", head = "neon" })
+		local w = Skins.wallet({ equipped = "neon", trail = "fuego", head = "neon", runner = "avatar" })
 		t.eq(w.equipped, "neon")
 		t.eq(w.trail, "fuego")
 		t.eq(w.head, Skins.SLOTS.head.default, "una linea no va en la cabeza")
+		t.eq(w.runner, "avatar")
+		t.eq(Skins.wallet(nil).runner, "nadie", "sin avatar por defecto")
 		local stats = { crowns = 0, worlds = {}, achievements = {} }
 		t.ok(Skins.owns(w, Skins.byId("sinestela"), stats))
 		t.no(Skins.owns(w, Skins.byId("confeti"), stats))
@@ -99,6 +125,13 @@ return function(t)
 		for _, skin in ipairs(Skins.LIST) do
 			if skin.fx then
 				t.ok(Skins.FX[skin.fx], skin.id .. " tiene estela")
+				t.ok(Skins.TEXTURES[Skins.FX[skin.fx].texture], skin.id .. " tiene textura")
+			end
+			if Skins.kindOf(skin) == "trail" and skin.id ~= Skins.SLOTS.trail.default then
+				t.ok(skin.fx or skin.ribbon, skin.id .. ": una estela deja algo")
+			end
+			if skin.material then
+				t.ok(Enum.Material[skin.material], skin.id .. ": material")
 			end
 		end
 	end)

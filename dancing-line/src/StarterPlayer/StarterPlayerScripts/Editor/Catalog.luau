@@ -237,13 +237,17 @@ local CATEGORIES = {
 		--[[
 			LO QUE HACE EL NIVEL (ver Run y el README, "EL MODELO NUEVO"). No
 			hay camino: la línea sale del INICIO (hacia su cara frontal; R la
-			gira), se gana tocando una META, y gira cuando el jugador toca o
-			cuando pisa un GIRO. Ninguno de estos se ve en el juego.
+			gira), se gana tocando una META, y gira cuando el jugador toca. Un
+			GIRO no gira solo: si el jugador toca dentro de su caja (de toque)
+			o en su tramo de la canción (de momento), el giro va a su lado en
+			vez de alternar. Ninguno de estos se ve en el juego.
 		]]
 		{ id = "start", label = "Inicio", shape = "Block", size = Vector3.new(4, 1, 4), key = "Start", material = "Neon" },
 		{ id = "finish", label = "Meta", shape = "Block", size = Vector3.new(6, 2, 6), key = "Finish", material = "Neon" },
-		{ id = "turnRight", label = "Giro → derecha", shape = "Block", size = Vector3.new(3, 1, 3), key = "TurnHere", side = 1, material = "Neon" },
-		{ id = "turnLeft", label = "Giro ← izquierda", shape = "Block", size = Vector3.new(3, 1, 3), key = "TurnHere", side = -1, material = "Neon" },
+		{ id = "turnRight", label = "Giro de toque →", shape = "Block", size = Vector3.new(6, 1, 6), key = "TurnHere", side = 1, material = "Neon" },
+		{ id = "turnLeft", label = "Giro de toque ←", shape = "Block", size = Vector3.new(6, 1, 6), key = "TurnHere", side = -1, material = "Neon" },
+		{ id = "turnWhenRight", label = "Giro de momento →", shape = "Ball", size = Vector3.new(2, 2, 2), key = "TurnWhen", side = 1, material = "Neon" },
+		{ id = "turnWhenLeft", label = "Giro de momento ←", shape = "Ball", size = Vector3.new(2, 2, 2), key = "TurnWhen", side = -1, material = "Neon" },
 		{ id = "speedHere", label = "Velocidad (al pisar)", shape = "Block", size = Vector3.new(4, 1, 4), key = "SpeedHere", material = "Neon" },
 		{ id = "speedWhen", label = "Velocidad (en el segundo)", shape = "Ball", size = Vector3.new(2, 2, 2), key = "SpeedWhen", material = "Neon" },
 		{ id = "cameraKey", label = "Clave de cámara", shape = "Ball", size = Vector3.new(3, 3, 3), key = "CameraKey", material = "Neon" },

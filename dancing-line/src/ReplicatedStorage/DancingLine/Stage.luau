@@ -463,7 +463,7 @@ function Stage.judge(level, levelId)
 	]]
 	local marks = {
 		diamonds = {}, crowns = {}, checkpoints = {}, jumps = {},
-		turns = {}, boosts = {}, speedTimes = {}, start = nil, finishes = {}, starts = 0,
+		turns = {}, turnTimes = {}, boosts = {}, speedTimes = {}, start = nil, finishes = {}, starts = 0,
 	}
 	if not model then
 		return floors, solids, marks
@@ -518,12 +518,20 @@ function Stage.judge(level, levelId)
 				]]
 				table.insert(marks.finishes, box(part))
 			elseif part:GetAttribute("TurnHere") ~= nil then
-				-- Gira 90 grados al lado que diga. Puede repetir lado: dos
+				-- Su caja: si el jugador TOCA estando dentro, el giro va al lado
+				-- que diga (no gira solo; ver Run.tap). Puede repetir lado: dos
 				-- seguidos dan media vuelta.
 				local side = tonumber(part:GetAttribute("TurnHere")) or 1
 				local trigger = box(part)
 				trigger.side = side < 0 and -1 or 1
 				table.insert(marks.turns, trigger)
+			elseif part:GetAttribute("TurnWhen") ~= nil then
+				-- Lo mismo por tiempo: si el jugador toca entre At y At +
+				-- Duration (medio segundo si no dice), gira al lado que diga.
+				local side = tonumber(part:GetAttribute("TurnWhen")) or 1
+				local at = math.max(tonumber(part:GetAttribute("At")) or 0, 0)
+				local span = math.clamp(tonumber(part:GetAttribute("Duration")) or 0.5, 0.05, 10)
+				table.insert(marks.turnTimes, { t = at, t1 = at + span, side = side < 0 and -1 or 1 })
 			elseif part:GetAttribute("SpeedHere") ~= nil then
 				-- Cambia la velocidad al pisarlo.
 				local trigger = box(part)
@@ -744,7 +752,7 @@ end
 	sepa dónde va a saltar.
 ]]
 Stage.MARKERS = {
-	"Start", "Finish", "TurnHere", "SpeedHere", "SpeedWhen",
+	"Start", "Finish", "TurnHere", "TurnWhen", "SpeedHere", "SpeedWhen",
 	"CameraKey", "SkyKey", "Target", "Emit", "Sfx", "Text",
 	"Diamond", "Checkpoint", "Crown",
 }

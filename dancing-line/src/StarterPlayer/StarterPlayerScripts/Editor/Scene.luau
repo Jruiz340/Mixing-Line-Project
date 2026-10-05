@@ -91,7 +91,14 @@ local function labelFor(part)
 	end
 	local side = part:GetAttribute("TurnHere")
 	if side ~= nil then
-		return (tonumber(side) or 1) < 0 and "GIRO  ↰ izquierda" or "GIRO  ↱ derecha", LABEL_TRIGGER
+		return ((tonumber(side) or 1) < 0 and "GIRO  ↰ izquierda" or "GIRO  ↱ derecha") .. "  ·  toca dentro", LABEL_TRIGGER
+	end
+	side = part:GetAttribute("TurnWhen")
+	if side ~= nil then
+		local at = tonumber(part:GetAttribute("At")) or 0
+		local span = tonumber(part:GetAttribute("Duration")) or 0.5
+		return string.format("%s  ·  toca de %.2f a %.2f s", (tonumber(side) or 1) < 0 and "GIRO  ↰ izquierda" or "GIRO  ↱ derecha",
+			at, at + span), LABEL_TRIGGER
 	end
 	local speed = part:GetAttribute("SpeedHere")
 	if speed ~= nil then
@@ -172,7 +179,7 @@ local function markJudged(part)
 	if text then
 		local billboard = Instance.new("BillboardGui")
 		billboard.Name = "EditorLabel"
-		billboard.Size = UDim2.new(0, 170, 0, 22)
+		billboard.Size = UDim2.new(0, 260, 0, 22)
 		billboard.StudsOffset = Vector3.new(0, part.Size.Y / 2 + 2, 0)
 		billboard.AlwaysOnTop = true
 		billboard.MaxDistance = 600

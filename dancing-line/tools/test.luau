@@ -14,7 +14,7 @@
 	la ruta del binario.
 
 	Lune imita Roblox pero no del todo: aqui se completan las piezas que
-	usan los modulos (WaitForChild, GetPivot/PivotTo, WorldPivot, Random) y
+	usan los modulos (WaitForChild, GetPivot/PivotTo/ScaleTo, WorldPivot, Random) y
 	se corrigen dos fallos suyos (CFrame.lookAt y Vector3.fromNormalId). part.Position no se puede: usa CFrame.Position. Random
 	es otro generador que el de Roblox, asi que una prueba nunca debe
 	depender de los numeros exactos que salen de una semilla.
@@ -124,6 +124,15 @@ roblox.implementMethod("Model", "PivotTo", function(model, target)
 	end
 	if not model.PrimaryPart then
 		model.WorldPivot = target
+	end
+end)
+-- ScaleTo: cada parte crece y se aleja del pivote en la misma proporcion.
+roblox.implementMethod("Model", "ScaleTo", function(model, factor)
+	local pivot = model:GetPivot()
+	for _, part in partsIn(model) do
+		local rel = pivot:ToObjectSpace(part.CFrame)
+		part.Size = part.Size * factor
+		part.CFrame = pivot * (rel - rel.Position + rel.Position * factor)
 	end
 end)
 

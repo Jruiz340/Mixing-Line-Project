@@ -187,9 +187,16 @@ local function placePiece(at, keepStep)
 				part:SetAttribute("Finish", true)
 				part.Color = Color3.fromRGB(255, 196, 92)
 			elseif piece.key == "TurnHere" then
-				-- Gira 90 grados al pisarlo, al lado que diga (1 derecha,
-				-- -1 izquierda, respecto a hacia donde va la linea).
+				-- Su caja es la zona de toque: si el jugador toca con la
+				-- linea dentro, gira a este lado (1 derecha, -1 izquierda,
+				-- respecto a hacia donde va). No gira solo (ver Run.sideFor).
 				part:SetAttribute("TurnHere", piece.side or 1)
+				part.Color = Color3.fromRGB(150, 205, 255)
+			elseif piece.key == "TurnWhen" then
+				-- Lo mismo por tiempo: tocar entre su segundo (At, el del
+				-- cursor) y medio segundo despues gira a este lado.
+				part:SetAttribute("TurnWhen", piece.side or 1)
+				part:SetAttribute("Duration", 0.5)
 				part.Color = Color3.fromRGB(150, 205, 255)
 			elseif piece.key == "SpeedHere" then
 				-- Al pisarlo, la linea pasa a ir a esta velocidad (studs/s).

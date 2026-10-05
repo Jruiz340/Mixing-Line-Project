@@ -14,7 +14,48 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00. EL MODELO NUEVO (04/10/2026) — EMPEZAR POR AQUÍ
+## 000. Lo de hoy (05/10/2026) — EMPEZAR POR AQUÍ
+
+**El giro, corregido:**
+- [ ] Un **Giro de toque** NO gira solo al pisarlo.
+- [ ] Si tocas con la línea **dentro de su caja**, gira hacia el lado del
+      giro (aunque por la alternancia tocara el otro).
+- [ ] Después de ese toque, el siguiente va al lado contrario (alterna desde él).
+- [ ] **Giro de momento** (Marcadores, bolita): nace en el segundo del
+      cursor; si tocas entre ese segundo y medio segundo después, gira a su
+      lado. Su etiqueta dice "toca de X a Y s". En la pestaña Marcador se
+      cambian el segundo (At) y lo que dura.
+- [ ] Probar con P los dos dentro del editor.
+
+**La tienda:**
+- [ ] La tienda tiene una **X arriba a la derecha** que cierra. Esc también.
+- [ ] Sale la pastilla "Cuenta de prueba: todo tuyo" y puedes ponerte
+      **cualquier** diseño sin comprarlo (incluido Tu avatar corriendo).
+- [ ] La vista previa enseña la línea con la **estela** (cinta y chispas),
+      el **adorno** y **tu avatar corriendo** encima, todo junto.
+- [ ] Probar cada línea nueva (Hielo, Oro, Acero, Mármol, Eléctrica,
+      Tóxica, Galaxia, Lava...): se ven distintas, las que brillan iluminan.
+- [ ] Probar cada estela al JUGAR: Cinta, Humo, Chispas, Nieve, Burbujas,
+      Rayos, Fuego, Arcoíris, Confeti, Polvo.
+- [ ] Probar cada adorno al JUGAR: Cubo, Nota, Órbita, Diamante, Estrella,
+      Auriculares, Gorro, Alas (aletean), Halo, Corona.
+- [ ] **Tu avatar corriendo** al jugar: corre encima de la línea, mira
+      hacia donde va, salta al ir por el aire. (Si sale un noob de bloques,
+      es que no cargó tu avatar: dímelo.)
+- [ ] El anuncio de arriba con tu cara; con otra cuenta dice "Aún no está a
+      la venta" (hasta que crees el pase y pongas su número en
+      `Config.avatarPassId`).
+- [ ] Las fichas tienen borde de color según rareza y la etiqueta correcta
+      (precio, tuya, ✓ puesta).
+
+**La casita de la plaza:**
+- [ ] En la isla de la Tienda hay una casita rosa con tejado, toldo de
+      rayas, letrero "♪ TIENDA ♪", estanterías y mostrador.
+- [ ] Detrás del mostrador está **tu avatar**, con tu nombre encima, y
+      saluda cada pocos segundos.
+- [ ] Acercarte al mostrador abre la tienda; no se atraviesan paredes.
+
+## 00. EL MODELO NUEVO (04/10/2026)
 
 Todo el juego cambió de modelo (ver `dancing-line/README.md`, "EL MODELO
 NUEVO"): ya no hay camino marcado. 220 pruebas automáticas pasan, pero
@@ -41,7 +82,7 @@ eso ya no existe.
       también. La Ayuda (?) igual.
 - [ ] Ya no están: modo Camino, Mapa libre, Cruces, Zonas, Ayudas, Paisaje.
 - [ ] Construir → Marcadores: **Inicio** (con flecha verde: la línea sale
-      hacia ahí; R la gira), **Meta**, **Giro → / ←**, **Velocidad (al
+      hacia ahí; R la gira), **Meta**, **Giro de toque / de momento → / ←**, **Velocidad (al
       pisar)**, **Velocidad (en el segundo)**, Impulso, Diamante, Corona,
       Checkpoint. Cada uno con su etiqueta encima (INICIO, META, GIRO ↱...).
 - [ ] Poner un segundo Inicio quita el primero.

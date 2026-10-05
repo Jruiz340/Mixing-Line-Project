@@ -16,6 +16,8 @@ local DataStoreService = game:GetService("DataStoreService")
 
 local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Lobby = require(Modules:WaitForChild("Lobby"))
+local Config = require(Modules:WaitForChild("Config"))
+local Scenery = require(Modules:WaitForChild("Scenery"))
 
 local Remotes = Modules:WaitForChild("Remotes")
 local setPresence = Remotes:WaitForChild("SetPresence")
@@ -40,16 +42,19 @@ local fameStore = DataStoreService:GetOrderedDataStore("MixingLine_Fame_v1")
 local FAME_REFRESH = 300
 local MEDALS = { "🥇", "🥈", "🥉" }
 
-local function statue(userId, place, points, podium, facing)
+--[[
+	Un avatar de verdad de pie y quieto en `feet` (el punto del suelo entre
+	sus pies), mirando hacia `facing`. Lo usan las estatuas y el tendero de
+	la tienda. Devuelve el modelo y su Humanoid (o nil si no se pudo cargar:
+	sin acceso a la API, por ejemplo).
+]]
+local function standing(userId, feet, facing)
 	local ok, model = pcall(function()
 		return Players:CreateHumanoidModelFromUserId(userId)
 	end)
 	if not ok or not model then
 		return nil
 	end
-	local okName, name = pcall(function()
-		return Players:GetNameFromUserIdAsync(userId)
-	end)
 	--[[
 		Una estatua es un avatar de pie y quieto. La clave: NO se anclan
 		todas las partes. Un avatar se sostiene por sus uniones (Motor6D)
@@ -98,17 +103,32 @@ local function statue(userId, place, points, podium, facing)
 			part.Massless = part ~= root
 		end
 	end
-	model.Name = "Statue" .. place
 	--[[
-		Los pies sobre el escalon, mirando a la plaza. La altura NO se saca
+		Los pies en el suelo, mirando hacia `facing`. La altura NO se saca
 		de la caja que ocupa el modelo (con las piernas colgando del rig
 		sale mal y la estatua queda flotando), sino del propio avatar: el
-		pivote esta en la cadera, a HipHeight + media pierna del suelo.
+		pivote esta en la cadera, a HipHeight + media pierna del suelo (en
+		R6, HipHeight es 0 y las piernas miden 2).
 	]]
-	local spot = podium.CFrame.Position + Vector3.new(0, podium.Size.Y / 2, 0)
 	local rootHeight = root and (root.Size.Y / 2) or 1
 	local hip = (humanoid and humanoid.HipHeight or 2) + rootHeight
-	model:PivotTo(CFrame.lookAt(spot + Vector3.new(0, hip, 0), spot + Vector3.new(0, hip, 0) + facing))
+	if humanoid and humanoid.RigType == Enum.HumanoidRigType.R6 then
+		hip = rootHeight + 2
+	end
+	model:PivotTo(CFrame.lookAt(feet + Vector3.new(0, hip, 0), feet + Vector3.new(0, hip, 0) + facing))
+	return model, humanoid
+end
+
+local function statue(userId, place, points, podium, facing)
+	local spot = podium.CFrame.Position + Vector3.new(0, podium.Size.Y / 2, 0)
+	local model = standing(userId, spot, facing)
+	if not model then
+		return nil
+	end
+	model.Name = "Statue" .. place
+	local okName, name = pcall(function()
+		return Players:GetNameFromUserIdAsync(userId)
+	end)
 
 	local head = model:FindFirstChild("Head")
 	if head then
@@ -169,6 +189,140 @@ task.spawn(function()
 	while true do
 		pcall(refreshFame)
 		task.wait(FAME_REFRESH)
+	end
+end)
+
+--[[
+	EL TENDERO. Detras del mostrador de la tienda atiende el avatar del
+	dueño (Config.shopkeeper), con su nombre encima, y de vez en cuando
+	saluda con la mano. Si su avatar no se puede cargar, atiende un noob de
+	bloques, que tambien saluda (moviendo el brazo a mano).
+]]
+local WAVE = { R15 = "rbxassetid://507770239", R6 = "rbxassetid://128777973" }
+
+local function nameTag(head, text, sub)
+	local tag = Instance.new("BillboardGui")
+	tag.Size = UDim2.fromOffset(220, 56)
+	tag.StudsOffset = Vector3.new(0, 2.6, 0)
+	tag.MaxDistance = 80
+	tag.Parent = head
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 0.6)
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0.4
+	label.Text = text
+	label.Parent = tag
+	local small = label:Clone()
+	small.Position = UDim2.fromScale(0, 0.6)
+	small.Size = UDim2.fromScale(1, 0.4)
+	small.TextColor3 = Color3.fromRGB(255, 214, 226)
+	small.Text = sub
+	small.Parent = tag
+end
+
+local function shopkeeper()
+	local lobby = workspace:WaitForChild("Lobby", 120)
+	local spot = lobby and lobby:FindFirstChild("ShopKeeperSpot", true)
+	if not spot then
+		return
+	end
+	local feet = spot.CFrame.Position
+	local facing = spot.CFrame.LookVector
+	local userId = Config.shopkeeper
+	local model, humanoid = nil, nil
+	if typeof(userId) == "number" and userId > 0 then
+		model, humanoid = standing(userId, feet, facing)
+	end
+	local name = "Tendero"
+	if model then
+		local okName, got = pcall(function()
+			return Players:GetNameFromUserIdAsync(userId)
+		end)
+		name = okName and got or name
+	else
+		-- El noob: sus pies en el suelo y mirando a la plaza (mira a -Z).
+		model = Scenery.noob(nil)
+		model:PivotTo(CFrame.lookAt(feet, feet + facing))
+	end
+	model.Name = "Shopkeeper"
+	local head = model:FindFirstChild("Head")
+	if head then
+		nameTag(head, name, "🛍  Tienda de líneas")
+	end
+	model.Parent = spot.Parent
+
+	-- Saludar cada pocos segundos.
+	local wave = nil
+	if humanoid then
+		pcall(function()
+			local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
+			local anim = Instance.new("Animation")
+			anim.AnimationId = humanoid.RigType == Enum.HumanoidRigType.R6 and WAVE.R6 or WAVE.R15
+			wave = animator:LoadAnimation(anim)
+			wave.Priority = Enum.AnimationPriority.Action
+		end)
+	end
+	local arm = not humanoid and model:FindFirstChild("RightArm")
+	local armRest = arm and arm.CFrame
+	while model.Parent do
+		task.wait(6)
+		if wave then
+			wave:Play()
+		elseif arm and armRest then
+			-- El noob levanta el brazo y lo mueve de lado a lado.
+			local shoulder = armRest * CFrame.new(0, 1, 0)
+			for k = 0, 24 do
+				local a = math.rad(150) + math.sin(k * 0.6) * 0.35
+				arm.CFrame = shoulder * CFrame.Angles(0, 0, a) * CFrame.new(0, -1, 0)
+				task.wait(1 / 20)
+			end
+			arm.CFrame = armRest
+		end
+	end
+end
+task.spawn(function()
+	workspace:WaitForChild("Lobby", 120)
+	pcall(shopkeeper)
+end)
+
+--[[
+	TU AVATAR CORRIENDO (Skins: el disenno "avatar"). Al entrar, el servidor
+	arma una copia del avatar de cada jugador y la deja en
+	DancingLine.Runners con su UserId de nombre; el cliente la clona y la
+	hace correr encima de la linea (LineLook). Asi el cliente no tiene que
+	pedir nada a la API de avatares, que solo el servidor puede usar.
+]]
+local runners = Modules:FindFirstChild("Runners") or Instance.new("Folder")
+runners.Name = "Runners"
+runners.Parent = Modules
+local function buildRunner(player)
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromUserId(player.UserId)
+	end)
+	if ok and model and player.Parent then
+		model.Name = tostring(player.UserId)
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+			end
+		end
+		model.Parent = runners
+	end
+end
+Players.PlayerAdded:Connect(function(player)
+	task.spawn(buildRunner, player)
+end)
+for _, player in ipairs(Players:GetPlayers()) do
+	task.spawn(buildRunner, player)
+end
+Players.PlayerRemoving:Connect(function(player)
+	local model = runners:FindFirstChild(tostring(player.UserId))
+	if model then
+		model:Destroy()
 	end
 end)
 

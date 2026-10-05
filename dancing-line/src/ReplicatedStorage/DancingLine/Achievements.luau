@@ -23,10 +23,10 @@ Achievements.LIST = {
 	{ id = "coleccionista", name = "Coleccionista", desc = "Junta 25 diamantes (tus mejores marcas)", stat = "diamonds", goal = 25, reward = 100 },
 	{ id = "perfecto", name = "Perfecto", desc = "Recoge los 10 diamantes de un nivel", stat = "perfects", goal = 1, reward = 150, skin = "confeti" },
 	{ id = "rey", name = "Realeza", desc = "Recoge las 3 coronas de un nivel", stat = "threeCrowns", goal = 1, reward = 150, skin = "corona" },
-	{ id = "ritmo-puro", name = "Ritmo puro", desc = "Completa un nivel con menos de 40 ms de error medio", stat = "precise", goal = 1, reward = 200 },
+	{ id = "ritmo-puro", name = "Ritmo puro", desc = "Completa un nivel con menos de 40 ms de error medio", stat = "precise", goal = 1, reward = 200, skin = "lava" },
 	{ id = "persistente", name = "Persistente", desc = "Falla 50 veces (¡no te rindas!)", stat = "deaths", goal = 50, reward = 100 },
 	{ id = "maratonista", name = "Maratonista", desc = "Juega 100 partidas", stat = "runs", goal = 100, reward = 200, skin = "polvo" },
-	{ id = "ahorrador", name = "Ahorrador", desc = "Gana 2000 notas jugando", stat = "notasEarned", goal = 2000, reward = 200 },
+	{ id = "ahorrador", name = "Ahorrador", desc = "Gana 2000 notas jugando", stat = "notasEarned", goal = 2000, reward = 200, skin = "estrellas" },
 	{ id = "estiloso", name = "Con estilo", desc = "Consigue 5 diseños", stat = "skinsOwned", goal = 5, reward = 100, skin = "halo" },
 	{ id = "creador", name = "Creador", desc = "Verifica un nivel tuyo en el editor", stat = "verified", goal = 1, reward = 150 },
 }

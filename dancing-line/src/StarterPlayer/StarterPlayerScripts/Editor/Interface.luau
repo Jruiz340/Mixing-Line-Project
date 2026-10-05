@@ -1374,8 +1374,15 @@ local function buildUI()
 	ui.markLabel = markCol:FindFirstChildOfClass("TextLabel")
 	ui.markInfo = UI.text(markCol, { size = 10, tone = "inkDim", order = 1, height = 44, wrap = true, align = "Left" })
 	ui.sideGrid = grid(markCol, 2, 2, 1, 26)
-	ui.sideLeft = tile(ui.sideGrid, "↰ Izquierda", 1, function() setAnimAttr("TurnHere", -1) end)
-	ui.sideRight = tile(ui.sideGrid, "Derecha ↱", 2, function() setAnimAttr("TurnHere", 1) end)
+	-- El lado, en el atributo que lleve la pieza (de toque o de momento).
+	local function setSide(side)
+		local first = selectedList()[1]
+		if first then
+			setAnimAttr(first:GetAttribute("TurnWhen") ~= nil and "TurnWhen" or "TurnHere", side)
+		end
+	end
+	ui.sideLeft = tile(ui.sideGrid, "↰ Izquierda", 1, function() setSide(-1) end)
+	ui.sideRight = tile(ui.sideGrid, "Derecha ↱", 2, function() setSide(1) end)
 	ui.markSpeedRow = box(markCol, 3, UDim2.new(1, 0, 0, 26), true, 4)
 	UI.text(ui.markSpeedRow, { text = "Velocidad", size = 11, tone = "inkDim", order = 1, width = UDim2.new(0, 60, 1, 0), align = "Left" })
 	ui.markSpeedBox = UI.textBox(ui.markSpeedRow, { name = "MarkSpeed", width = UDim2.new(0, 58, 1, 0), size = 12, radius = 8, placeholder = "0" })
@@ -2043,11 +2050,12 @@ local function buildUI()
 			or (first:GetAttribute("Start") == true and "start")
 			or (first:GetAttribute("Finish") == true and "finish")
 			or (first:GetAttribute("TurnHere") ~= nil and "turnHere")
+			or (first:GetAttribute("TurnWhen") ~= nil and "turnWhen")
 			or (first:GetAttribute("SpeedHere") ~= nil and "speedHere")
 			or (first:GetAttribute("SpeedWhen") ~= nil and "speedWhen")
 			or (first:GetAttribute("Target") ~= nil and "trigger")) or nil
 		-- Los marcadores del juez (giro, velocidad, inicio, meta).
-		local isMark = kind == "start" or kind == "finish" or kind == "turnHere" or kind == "speedHere" or kind == "speedWhen"
+		local isMark = kind == "start" or kind == "finish" or kind == "turnHere" or kind == "turnWhen" or kind == "speedHere" or kind == "speedWhen"
 		local isKey = kind == "camera" or kind == "sky" or kind == "emit" or kind == "sfx" or kind == "text" or kind == "jump" or isMark
 		local anim = (first and not isKey) and first:GetAttribute("Anim") or nil
 		local animated = anim ~= nil
@@ -2062,8 +2070,9 @@ local function buildUI()
 			UI.setActive(b, (anim or "none") == id)
 		end
 		-- Lo que va por posicion (se pisa) no tiene segundo: solo lo que va por tiempo.
-		ui.atRow.Visible = animated or (kind ~= nil and kind ~= "jump" and (not isMark or kind == "speedWhen"))
-		ui.durationRow.Visible = animated and not continuous
+		ui.atRow.Visible = animated or (kind ~= nil and kind ~= "jump" and (not isMark or kind == "speedWhen" or kind == "turnWhen"))
+		-- El giro de momento dura un tramo: cuanto tiempo vale tocar.
+		ui.durationRow.Visible = (animated and not continuous) or kind == "turnWhen"
 		ui.easingRow.Visible = animated and not continuous
 		ui.fromLabel.Visible = anim == "slide"
 		ui.fromRow.Visible = anim == "slide"
@@ -2115,7 +2124,7 @@ local function buildUI()
 		ui.heightRow.Visible = kind == "jump"
 		ui.markLabel.Visible = isMark
 		ui.markInfo.Visible = isMark
-		ui.sideGrid.Visible = kind == "turnHere"
+		ui.sideGrid.Visible = kind == "turnHere" or kind == "turnWhen"
 		ui.markSpeedRow.Visible = kind == "speedHere" or kind == "speedWhen"
 		ui.markSeeRow.Visible = kind == "turnHere" or kind == "speedHere" or kind == "finish"
 		ui.keyInfo.Text = isKey and "" or "Elige un marcador (inicio, meta, giro, velocidad, impulso, cámara, cielo, partículas, sonido, texto) para ajustarlo aquí."
@@ -2151,7 +2160,7 @@ local function buildUI()
 			ui.textBox.Text = tostring(first:GetAttribute("Text") or "")
 			ui.textDurationBox.Text = tostring(first:GetAttribute("Duration") or 3)
 			ui.heightBox.Text = tostring(first:GetAttribute("Rise") or first:GetAttribute("Height") or 14)
-			local side = tonumber(first:GetAttribute("TurnHere"))
+			local side = tonumber(first:GetAttribute("TurnHere") or first:GetAttribute("TurnWhen"))
 			UI.setActive(ui.sideLeft, side ~= nil and side < 0)
 			UI.setActive(ui.sideRight, side ~= nil and side >= 0)
 			ui.markSpeedBox.Text = tostring(first:GetAttribute("SpeedHere") or first:GetAttribute("SpeedWhen") or "")
@@ -2241,7 +2250,11 @@ local function buildUI()
 			elseif kind == "finish" then
 				ui.markInfo.Text = "META: se gana al pisarla (en el aire se pasa por encima)." .. paso
 			elseif kind == "turnHere" then
-				ui.markInfo.Text = "GIRO: al pisarlo, la línea gira 90° hacia el lado elegido, sin tocar." .. paso
+				ui.markInfo.Text = "GIRO DE TOQUE: si el jugador toca con la línea dentro de esta caja, gira hacia este lado (no gira solo). Agrándala para dar más margen." .. paso
+			elseif kind == "turnWhen" then
+				local span = tonumber(first:GetAttribute("Duration")) or 0.5
+				startAt, endAt = at, at + span
+				ui.markInfo.Text = string.format("GIRO DE MOMENTO: si el jugador toca entre %.2f y %.2f s, gira hacia este lado. El segundo (At) y lo que dura se cambian arriba.", at, at + span)
 			elseif kind == "speedHere" then
 				ui.markInfo.Text = "VELOCIDAD: al pisarla, la línea pasa a ir a esta velocidad (studs por segundo)." .. paso
 			else

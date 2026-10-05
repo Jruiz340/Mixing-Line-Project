@@ -83,7 +83,9 @@ local ATTRIBUTES = {
 		acaba, y los triggers que giran la linea o le cambian la velocidad.
 		  Start      la pieza es la salida (hacia donde mira es por donde sale)
 		  Finish     entrar en ella es ganar
-		  TurnHere   gira 90 grados al pisarla: 1 a un lado, -1 al otro
+		  TurnHere   si el jugador toca DENTRO de su caja, gira a este lado
+		             (1 derecha, -1 izquierda) en vez de alternar
+		  TurnWhen   lo mismo por tiempo: si toca entre At y At + Duration
 		  SpeedHere  al pisarla, la linea pasa a ir a esta velocidad
 		  SpeedWhen  lo mismo, pero en el segundo `At` de la cancion
 
@@ -91,7 +93,7 @@ local ATTRIBUTES = {
 		eran de las animaciones (el giro y la velocidad de una pieza animada),
 		y reusarlos rompia los niveles con animaciones.
 	]]
-	Start = "boolean", Finish = "boolean", TurnHere = "number",
+	Start = "boolean", Finish = "boolean", TurnHere = "number", TurnWhen = "number",
 	SpeedHere = "number", SpeedWhen = "number",
 }
 

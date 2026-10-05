@@ -130,6 +130,17 @@ return {
 		[996849004] = true,
 	},
 
+	--[[
+		LA TIENDA. avatarPassId: el numero del GamePass "Tu avatar corriendo"
+		(se crea en el Creator Hub: tu experiencia -> Monetizacion -> Pases,
+		con el precio que quieras; 199 Robux es lo que dice la tienda). En 0
+		no se vende todavia. shopkeeper: el UserId cuyo avatar atiende la
+		tienda de la plaza (el dueño); sin el, un noob de bloques.
+	]]
+	avatarPassId = 0,
+	avatarPrice = 199,
+	shopkeeper = 996849004,
+
 	-- Abrir el editor completo a TODOS los jugadores (niveles de la
 	-- comunidad). En false, solo las cuentas de `editors`. Lo oficial sigue
 	-- siendo solo de `editors` aunque esto este en true (ver EditorAccess).

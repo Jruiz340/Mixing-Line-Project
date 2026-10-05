@@ -279,6 +279,52 @@ local function cloud(model, items, rng, minX, maxX, z, y)
 	})
 end
 
+--[[
+	Un NOOB clasico de Roblox hecho de bloques (cabeza y brazos amarillos,
+	torso azul, piernas verdes), de pie, con el pivote a ras del suelo entre
+	los pies y mirando a -Z. Es el respaldo cuando no se puede cargar un
+	avatar de verdad (en Studio sin acceso a la API, por ejemplo): el
+	tendero de la tienda y "tu avatar corriendo" lo usan.
+
+	Las partes van ancladas y con nombre (Head, Torso, LeftArm, RightArm,
+	LeftLeg, RightLeg) para que quien lo use pueda moverlas a mano.
+]]
+local NOOB_YELLOW = Color3.fromRGB(245, 205, 48)
+local NOOB_BLUE = Color3.fromRGB(13, 105, 172)
+local NOOB_GREEN = Color3.fromRGB(161, 196, 140)
+local function noob(parent)
+	local model = Instance.new("Model")
+	model.Name = "Noob"
+	local function piece(name, size, at, color)
+		local p = block(model, at, size, color)
+		p.Name = name
+		p.CanCollide = false
+		return p
+	end
+	piece("LeftLeg", Vector3.new(1, 2, 1), Vector3.new(-0.5, 1, 0), NOOB_GREEN)
+	piece("RightLeg", Vector3.new(1, 2, 1), Vector3.new(0.5, 1, 0), NOOB_GREEN)
+	piece("Torso", Vector3.new(2, 2, 1), Vector3.new(0, 3, 0), NOOB_BLUE)
+	piece("LeftArm", Vector3.new(1, 2, 1), Vector3.new(-1.5, 3, 0), NOOB_YELLOW)
+	piece("RightArm", Vector3.new(1, 2, 1), Vector3.new(1.5, 3, 0), NOOB_YELLOW)
+	local head = piece("Head", Vector3.new(1.2, 1.2, 1.2), Vector3.new(0, 4.6, 0), NOOB_YELLOW)
+	-- La cara: dos ojos y una sonrisa, en una calcomania de texto.
+	local face = Instance.new("SurfaceGui")
+	face.Face = Enum.NormalId.Front
+	face.CanvasSize = Vector2.new(100, 100)
+	face.Parent = head
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Text = "• ‿ •"
+	label.TextScaled = true
+	label.Font = Enum.Font.FredokaOne
+	label.TextColor3 = Color3.fromRGB(30, 30, 30)
+	label.Parent = face
+	model.WorldPivot = CFrame.new()
+	model.Parent = parent
+	return model
+end
+
 Scenery.block = block
 Scenery.tint = tint
 Scenery.tree = tree
@@ -289,6 +335,7 @@ Scenery.flowers = flowers
 Scenery.butterfly = butterfly
 Scenery.cloud = cloud
 Scenery.animate = animate
+Scenery.noob = noob
 
 -- Un objeto del paisaje de un tema en un punto dado.
 function Scenery.prop(model, at, rng, theme)

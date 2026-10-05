@@ -55,7 +55,7 @@ return {
 		lines = {
 			"No hay camino marcado: quien juega mueve la línea. Cada toque la gira 90°, un lado y luego el otro. En el aire no gira.",
 			"Sin suelo debajo la línea no muere al instante: cae con la gravedad y avanza a su velocidad. Si cae a otro suelo, sigue.",
-			"Giro (Marcadores): al pisarlo gira solo 90° al lado que elijas, también dos veces al mismo lado.",
+			"Giro de toque (Marcadores): si el jugador toca con la línea DENTRO de su caja, gira a su lado. De momento: si toca en su tramo de la canción. No giran solos.",
 			"Velocidad: «al pisar» cambia la velocidad donde está; «en el segundo» la cambia en ese momento de la canción.",
 			"Impulso: lanza la línea hacia arriba al pisarlo (en Marcador ajustas cuánto sube).",
 			"Revisar (arriba a la izquierda) lista todo lo que está mal antes de publicar, y cada problema te lleva al sitio.",

@@ -7,6 +7,7 @@
 ]]
 
 local Players = game:GetService("Players")
+local MarketplaceService = game:GetService("MarketplaceService")
 local DataStoreService = game:GetService("DataStoreService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -292,14 +293,50 @@ local function checkAchievements(player)
 	syncWallet(player)
 end
 
+--[[
+	"TU AVATAR CORRIENDO" se paga con Robux: es un GamePass
+	(Config.avatarPassId). Quien lo tiene, lo tiene en su cartera; se mira
+	al entrar y al comprarlo. Con el numero en 0 (el pase aun no existe)
+	no se vende, y solo lo tienen las cuentas de prueba (Skins.isTester).
+]]
+local function checkAvatarPass(player)
+	local passId = Config.avatarPassId
+	if typeof(passId) ~= "number" or passId <= 0 then
+		return
+	end
+	local ok, owns = pcall(function()
+		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, passId)
+	end)
+	if ok and owns then
+		local wallet = walletOf(player)
+		if not wallet.skins.avatar then
+			wallet.skins.avatar = true
+			queueSave(player)
+			syncWallet(player)
+		end
+	end
+end
+MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
+	if purchased and passId == Config.avatarPassId then
+		local wallet = walletOf(player)
+		wallet.skins.avatar = true
+		wallet.runner = "avatar"
+		queueSave(player)
+		syncWallet(player)
+	end
+end)
+
 -- Al entrar: cargar su registro, su cartera, y avisar a su cliente si usa
 -- el modo oscuro (la pantalla de carga lo lee del atributo DarkMode).
+-- Tester: las cuentas del editor lo tienen todo para probarlo (Skins).
 Players.PlayerAdded:Connect(function(player)
 	ensureLoaded(player)
 	local data = cache[player.UserId]
 	local saved = data and data._settings
 	player:SetAttribute("DarkMode", typeof(saved) == "table" and saved.dark == true)
+	player:SetAttribute("Tester", Skins.isTester(player.UserId))
 	syncWallet(player)
+	task.spawn(checkAvatarPass, player)
 end)
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
@@ -558,7 +595,7 @@ equipSkin.OnServerEvent:Connect(function(player, id)
 	end
 	local wallet, data = walletOf(player)
 	local skin = Skins.byId(id)
-	if Skins.owns(wallet, skin, skinStats(data)) then
+	if Skins.owns(wallet, skin, skinStats(data), player.UserId) then
 		wallet[Skins.SLOTS[Skins.kindOf(skin)].field] = id
 		queueSave(player)
 		syncWallet(player)

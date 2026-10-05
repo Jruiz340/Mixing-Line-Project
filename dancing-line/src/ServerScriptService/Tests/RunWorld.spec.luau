@@ -65,19 +65,36 @@ return function(t)
 		t.eq(s.over, "meta", "llegó al final")
 	end)
 
-	t.test("el trigger de giro del editor gira la línea", function()
+	t.test("el giro del editor decide el lado del toque que cae dentro", function()
 		local level = nivel({
 			pieza({ 0, -1, 0 }, { 10, 2, 10 }, { Start = true }, nil, -90),
 			-- Una explanada ancha para poder girar sin caerse.
-			pieza({ 60, -1, 60 }, { 200, 2, 200 }, { Floor = true }),
-			pieza({ 40, 1, 0 }, { 4, 3, 10 }, { TurnHere = 1 }),
-			pieza({ 40, 2, 100 }, { 12, 8, 6 }, { Finish = true }),
+			pieza({ 60, -1, 0 }, { 200, 2, 300 }, { Floor = true }),
+			pieza({ 40, 1, 0 }, { 4, 3, 10 }, { TurnHere = -1 }),
+			pieza({ 40, 2, -100 }, { 12, 8, 6 }, { Finish = true }),
 		})
 		local world = World.forRun(level, level.dataId)
 		t.eq(#world.turns, 1, "el trigger llegó")
-		t.eq(world.turns[1].side, 1)
-		local s = Run.play(world, nil, 20)
-		t.eq(s.over, "meta", "giró en el trigger y llegó a la meta, que está de lado")
+		t.eq(world.turns[1].side, -1)
+		local sinTocar = Run.play(world, nil, 20)
+		t.ok(sinTocar.over ~= "meta", "pisarlo sin tocar no gira: no llega")
+		-- El primer toque normal iría al mismo lado; para que la prueba mida
+		-- algo, el giro va al otro (-1) y la meta está de ese lado.
+		local s = Run.play(world, { 40 / world.speed }, 20)
+		t.eq(s.over, "meta", "tocó dentro del giro y llegó a la meta, que está de lado")
+	end)
+
+	t.test("el giro de momento del editor llega al juez", function()
+		local level = nivel({
+			pieza({ 0, -1, 0 }, { 10, 2, 10 }, { Start = true }, nil, -90),
+			pieza({ 60, -1, 0 }, { 140, 2, 14 }, { Floor = true }),
+			pieza({ 10, 3, 0 }, { 2, 2, 2 }, { TurnWhen = -1, At = 2, Duration = 0.4 }),
+		})
+		local world = World.forRun(level, level.dataId)
+		t.eq(#world.turnTimes, 1)
+		t.near(world.turnTimes[1].t, 2)
+		t.near(world.turnTimes[1].t1, 2.4)
+		t.eq(world.turnTimes[1].side, -1)
 	end)
 
 	t.test("el trigger de velocidad del editor cambia la velocidad", function()
