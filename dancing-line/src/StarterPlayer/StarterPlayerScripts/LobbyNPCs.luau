@@ -147,8 +147,10 @@ local function prepareAvatar(template, parent)
 			d.Massless = d ~= root
 		end
 	end
-	local cf, size = model:GetBoundingBox()
-	local hip = root.CFrame.Position.Y - (cf.Position.Y - size.Y / 2)
+	-- La altura de la raiz, del propio avatar: no de su caja, que los
+	-- accesorios estiran (ver Scenery.rootHeight).
+	local _, size = model:GetBoundingBox()
+	local hip = Scenery.rootHeight(humanoid, root)
 	model.Parent = parent
 	local rig = humanoid.RigType == Enum.HumanoidRigType.R6 and "R6" or "R15"
 	local animator = humanoid:FindFirstChildOfClass("Animator") or Instance.new("Animator", humanoid)
@@ -256,6 +258,31 @@ end
 local function nodeAt(graph, name)
 	local n = graph.nodes[name]
 	return Lobby.at(n[1], n[2], 0)
+end
+
+--[[
+	EL SUELO DE VERDAD bajo un NPC: la plaza, las parcelas, las calles, los
+	senderos y la playa no estan a la misma altura que el cesped. Un rayo
+	hacia abajo contra el lobby (solo responde lo que se pisa: el decorado
+	no participa en los rayos) da la altura justa. Fuera de Roblox (las
+	pruebas) no hay rayos: nil.
+]]
+local rayParams = nil
+local function floorAt(pos)
+	local ok, y = pcall(function()
+		local lobby = workspace:FindFirstChild("Lobby")
+		if not lobby then
+			return nil
+		end
+		if not rayParams then
+			rayParams = RaycastParams.new()
+			rayParams.FilterType = Enum.RaycastFilterType.Include
+		end
+		rayParams.FilterDescendantsInstances = { lobby }
+		local hit = workspace:Raycast(pos + Vector3.new(0, 4, 0), Vector3.new(0, -12, 0), rayParams)
+		return hit and hit.Position.Y or nil
+	end)
+	return ok and y or nil
 end
 
 --[[
@@ -368,7 +395,13 @@ local function stepNPC(self, npc, dt, now)
 	end
 	npc.walking = walking
 
-	local base = CFrame.new(npc.pos) * CFrame.Angles(0, npc.yaw, 0)
+	-- A ras del suelo de verdad, suave al subir un bordillo o un escalon.
+	local floor = floorAt(npc.pos)
+	if floor then
+		npc.floorY = npc.floorY and npc.floorY + (floor - npc.floorY) * math.min(dt * 12, 1) or floor
+	end
+	local ground = npc.floorY or npc.pos.Y
+	local base = CFrame.new(npc.pos.X, ground, npc.pos.Z) * CFrame.Angles(0, npc.yaw, 0)
 	if body.noob then
 		body.model:PivotTo(base)
 		local swing = walking and math.sin(now * 8 + npc.phase) * 0.6 or 0

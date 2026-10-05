@@ -265,9 +265,11 @@ local function prepareRunner(template, parent, scale)
 			d:Destroy()
 		end
 	end
-	-- De la raiz a los pies, en reposo (antes de animar), a escala 1.
-	local cf, size = model:GetBoundingBox()
-	local hip = root.CFrame.Position.Y - (cf.Position.Y - size.Y / 2)
+	-- De la raiz a los pies, a escala 1: del propio avatar, no de su caja
+	-- (los accesorios la estiran: ver Scenery.rootHeight). La caja solo da
+	-- lo que mide, para poner el adorno encima de la cabeza.
+	local _, size = model:GetBoundingBox()
+	local hip = Scenery.rootHeight(humanoid, root)
 	local height = size.Y
 	if scale ~= 1 then
 		model:ScaleTo(scale)

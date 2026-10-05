@@ -64,6 +64,8 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Montañas de verdad al fondo y nubes grandes; globos y pájaros
       moviéndose.
 - [ ] El mapa se siente más recogido pero no pequeño.
+- [ ] Los amigos caminan con los pies en el suelo (ni flotan ni se hunden),
+      también al pasar del césped a la plaza o a un sendero.
 - [ ] Tus amigos (hasta 4) pasean de forma natural. Al acercarte sale
       "Hablar": te miran, saludan y te dan un consejo. Otra persona en el
       servidor ve a SUS amigos, no a los tuyos.

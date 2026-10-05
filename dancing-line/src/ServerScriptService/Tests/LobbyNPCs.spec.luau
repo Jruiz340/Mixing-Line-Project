@@ -33,6 +33,18 @@ return function(t)
 		end
 	end)
 
+	t.test("los pies en el suelo: la altura de la raiz sale del Humanoid, no de la caja", function()
+		local Scenery = require(Modules:WaitForChild("Scenery"))
+		local humanoid = Instance.new("Humanoid")
+		local root = Instance.new("Part")
+		root.Size = Vector3.new(2, 2, 1)
+		humanoid.RigType = Enum.HumanoidRigType.R15
+		humanoid.HipHeight = 2.2
+		t.near(Scenery.rootHeight(humanoid, root), 3.2, 1e-6, "R15: HipHeight y media raiz")
+		humanoid.RigType = Enum.HumanoidRigType.R6
+		t.near(Scenery.rootHeight(humanoid, root), 3, 1e-6, "R6: piernas de 2 y media raiz")
+	end)
+
 	t.test("un NPC pasea: va de sitio en sitio sin salirse de las calles", function()
 		local folder = Instance.new("Folder")
 		local body = LobbyNPCs.noob(folder)

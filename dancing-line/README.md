@@ -516,6 +516,16 @@ recortes y las lomas altas, discos con borde.
   detalle). `Scenery.animate`, sin `Heartbeat` (Lune), mueve todo una vez:
   así las pruebas pasan también por las animaciones.
 
+**Los pies de los NPC (corregido el mismo día).** El dueño vio que unos
+flotaban y otros atravesaban el suelo. Dos causas: la altura de la raíz se
+sacaba de la caja del modelo, que los accesorios estiran (alas, colas,
+faldas largas), y los NPC iban siempre a la misma altura, aunque el
+césped está más bajo que la plaza, las calles y los senderos. Ahora la
+altura sale del propio Humanoid (`Scenery.rootHeight`: HipHeight y media
+raíz en R15, piernas de 2 en R6; lo mismo para "Tu avatar" en LineLook)
+y cada NPC mide el suelo con un rayo hacia abajo en cada paso (solo
+responde lo que se pisa), suavizado al subir un bordillo.
+
 Pruebas (236): el lobby sin mundos ni letreros de madera, cada edificio
 con su letrero, el templo con sus podios, los jardines, la vida del
 cliente (nubes, montañas, pájaros, patos), el grafo de paseo (todo se

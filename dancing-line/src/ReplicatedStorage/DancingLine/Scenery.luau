@@ -336,7 +336,24 @@ local function noob(parent)
 	return model
 end
 
+--[[
+	A que altura va la raiz (HumanoidRootPart) de un avatar sobre el suelo que
+	pisa. Se saca del propio Humanoid y NO de la caja que ocupa el modelo: los
+	accesorios (alas, colas, faldas largas) estiran la caja, y los munecos
+	flotaban o se hundian (lo vio el dueno, 05/10/2026). En R15 la raiz va a
+	HipHeight del suelo mas media raiz; en R6 HipHeight es 0 y las piernas
+	miden 2.
+]]
+local function rootHeight(humanoid, root)
+	local half = root.Size.Y / 2
+	if humanoid.RigType == Enum.HumanoidRigType.R6 then
+		return half + 2
+	end
+	return humanoid.HipHeight + half
+end
+
 Scenery.block = block
+Scenery.rootHeight = rootHeight
 Scenery.tint = tint
 Scenery.tree = tree
 Scenery.lamp = lamp
