@@ -2303,6 +2303,16 @@ Las pruebas miran que cada paso tenga dibujo, gesto y texto, que cada
 dibujo se arme sin romperse y que las teclas que enseña estén en la Ayuda
 del editor.
 
+**Arreglo (05/10/2026): el profe no salía.** El juego tiene
+`StreamingEnabled`: el mapa llega al cliente por partes, primero lo
+cercano. El profe buscaba su sitio (`TutorSpot`) en el mapa al entrar a la
+plaza y, como la academia está lejos, aún no había llegado: no salía.
+Ahora el sitio se calcula de los datos (`Lobby.academyFrame`,
+`Lobby.tutorSpot`) y la pizarra 3D se pinta cuando llega. Regla para lo
+que venga: **en el cliente, no buscar en el mapa piezas lejanas al
+arrancar**; calcular su sitio desde `Lobby` (como `fishSpot` y
+`parkourGoal`) o esperarlas.
+
 ### La pesca en el lago (05/10/2026)
 
 En la **punta del muelle del lago** (la banca pasó a la arena): una

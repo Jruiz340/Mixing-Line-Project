@@ -34,6 +34,7 @@ local UserInputService = game:GetService("UserInputService")
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Scenery = require(Modules:WaitForChild("Scenery"))
+local Lobby = require(Modules:WaitForChild("Lobby"))
 local UI = require(script.Parent:WaitForChild("UI"))
 
 local EditorTutor = {}
@@ -1309,13 +1310,9 @@ EditorTutor.ART = ART
 ]]
 function EditorTutor.start(ctx)
 	local player = Players.LocalPlayer
-	local lobby = workspace:WaitForChild("Lobby", 30)
-	local spotPart = lobby and lobby:FindFirstChild("TutorSpot", true)
-	if not spotPart then
-		return nil
-	end
-	local boardPart = lobby:FindFirstChild("AcademyBoard", true)
-	local spot = spotPart.CFrame
+	-- El sitio sale de los datos (Lobby.tutorSpot): con StreamingEnabled el
+	-- pabellon puede no haber llegado todavia (ver Lobby.academyFrame).
+	local spot = Lobby.tutorSpot()
 
 	local folder = Instance.new("Folder")
 	folder.Name = "LocalTutor"
@@ -1504,9 +1501,14 @@ function EditorTutor.start(ctx)
 	nextButton.AnchorPoint = Vector2.new(1, 1)
 	nextButton.Position = UDim2.new(1, -18, 1, -14)
 
-	-- La pizarra 3D del pabellon: el capitulo y el titulo en grande.
+	-- La pizarra 3D del pabellon: el capitulo y el titulo en grande. Se
+	-- pinta cuando la pizarra llega al cliente (streaming), y otra vez si
+	-- se va y vuelve.
 	local boardTitle, boardIcon
-	if boardPart then
+	local function paintBoard(boardPart)
+		if boardPart:FindFirstChild("Lesson") then
+			return
+		end
 		local surface = Instance.new("SurfaceGui")
 		surface.Name = "Lesson"
 		surface.Face = Enum.NormalId.Back
@@ -1531,6 +1533,16 @@ function EditorTutor.start(ctx)
 		boardTitle.Text = "Academia del Editor"
 		boardTitle.Parent = surface
 	end
+	task.spawn(function()
+		while folder.Parent do
+			local lobby = workspace:FindFirstChild("Lobby")
+			local boardPart = lobby and lobby:FindFirstChild("AcademyBoard", true)
+			if boardPart then
+				paintBoard(boardPart)
+			end
+			task.wait(2)
+		end
+	end)
 
 	----------------------------------------------------------------
 	-- Mostrar un paso

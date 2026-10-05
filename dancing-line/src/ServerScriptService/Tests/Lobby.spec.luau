@@ -319,6 +319,24 @@ return function(t)
 		end
 	end)
 
+	t.test("la academia: el sitio del profe sale de los datos y cae en su pabellon", function()
+		local academy = model:FindFirstChild("Academy")
+		t.ok(academy, "el pabellon")
+		local floor = academy:FindFirstChild("AcademyFloor")
+		local spot = Lobby.tutorSpot()
+		-- Sobre el suelo del pabellon, mirando a la plaza.
+		local rel = floor.CFrame:PointToObjectSpace(spot.Position)
+		t.ok(math.abs(rel.X) < floor.Size.X / 2 and math.abs(rel.Z) < floor.Size.Z / 2, "sobre el suelo")
+		t.near(rel.Y, floor.Size.Y / 2, 0.1)
+		local _, toward = Lobby.academyFrame()
+		t.ok(spot.LookVector:Dot(toward) > 0.99, "mira a la plaza")
+		-- Y coincide con el ancla que se ve en Studio.
+		t.near((academy:FindFirstChild("TutorSpot").CFrame.Position - spot.Position).Magnitude, 0, 0.01)
+		-- La pizarra queda a su derecha (para senalarla).
+		local board = academy:FindFirstChild("AcademyBoard")
+		t.ok(spot.RightVector:Dot(board.CFrame.Position - spot.Position) > 5, "la pizarra a su derecha")
+	end)
+
 	t.test("la vida del cliente se arma: nubes, montanas, globos, pajaros y patos", function()
 		local life = Lobby.buildLife(Instance.new("Folder"), model)
 		local names = {}

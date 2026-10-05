@@ -203,7 +203,29 @@ end
 	una pizarra grande, pupitres y el PROFE NOOB, que lo arma y lo anima
 	el cliente (EditorTutor) en "TutorSpot" y explica el editor a fondo.
 ]]
-Lobby.ACADEMY = { at = { -11, 24 }, pathFrom = { 0.5, 27 } }
+Lobby.ACADEMY = { at = { -11, 24 }, pathFrom = { 0.5, 27 }, spot = { 7, 1, -4 } }
+
+--[[
+	El marco del pabellon (x a lo ancho, y arriba, z hacia la plaza) y
+	donde va el profe, calculados de los datos y NO buscados en el mapa:
+	con StreamingEnabled el pabellon (lejos de la plaza) todavia no ha
+	llegado al cliente cuando arranca, y buscar TutorSpot daba nil (el
+	profe no salia: lo vio el dueño el 05/10/2026).
+]]
+function Lobby.academyFrame()
+	local a = Lobby.ACADEMY
+	local center = Lobby.at(a.at[1], a.at[2], -0.25)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	return CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward), toward
+end
+
+-- Donde se pone el profe: de pie junto a la pizarra, mirando a la plaza.
+function Lobby.tutorSpot()
+	local frame, toward = Lobby.academyFrame()
+	local s = Lobby.ACADEMY.spot
+	local p = (frame * CFrame.new(s[1], s[2], s[3])).Position
+	return CFrame.lookAt(p, p + toward)
+end
 
 Lobby.ZONES = {
 	{ at = Lobby.PARKOUR.at, radius = 6.5, pathFrom = Lobby.PARKOUR.pathFrom },
@@ -1999,9 +2021,10 @@ local function academy(model)
 		end
 	end
 
-	-- Donde se pone el profe: de pie junto a la pizarra, mirando a la plaza.
-	local spot = anchor(group, "TutorSpot", k.at(7, 1, -4).Position)
-	spot.CFrame = CFrame.lookAt(spot.CFrame.Position, spot.CFrame.Position + toward)
+	-- Donde se pone el profe (el cliente usa Lobby.tutorSpot(); el ancla
+	-- queda para verlo en Studio).
+	local spot = anchor(group, "TutorSpot", Vector3.zero)
+	spot.CFrame = Lobby.tutorSpot()
 
 	-- Jardineras y banderines.
 	planter(k, -17.5, 8, 3, 6, rng)
