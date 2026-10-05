@@ -55,7 +55,8 @@
           "BuyTitle": { "$className": "RemoteFunction" },
           "EquipTitle": { "$className": "RemoteEvent" },
           "FishCast": { "$className": "RemoteFunction" },
-          "FishReel": { "$className": "RemoteFunction" }
+          "FishReel": { "$className": "RemoteFunction" },
+          "ClaimTutor": { "$className": "RemoteFunction" }
         }
       }
     },

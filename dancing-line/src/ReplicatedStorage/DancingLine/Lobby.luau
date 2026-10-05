@@ -197,8 +197,17 @@ end
 	prados, rocas): la torre y su sendero. { centro en la rejilla, radio en
 	celdas }.
 ]]
+--[[
+	LA ACADEMIA DEL EDITOR (05/10/2026): al oeste, pasada la avenida,
+	detras del Templo de la fama, con su sendero. Un pabellon abierto con
+	una pizarra grande, pupitres y el PROFE NOOB, que lo arma y lo anima
+	el cliente (EditorTutor) en "TutorSpot" y explica el editor a fondo.
+]]
+Lobby.ACADEMY = { at = { -11, 24 }, pathFrom = { 0.5, 27 } }
+
 Lobby.ZONES = {
 	{ at = Lobby.PARKOUR.at, radius = 6.5, pathFrom = Lobby.PARKOUR.pathFrom },
+	{ at = Lobby.ACADEMY.at, radius = 5.5, pathFrom = Lobby.ACADEMY.pathFrom },
 }
 
 -- El parque: hasta donde llega la avenida de arboles y el cesped.
@@ -1916,6 +1925,101 @@ local function parkourTower(model)
 	trail.CastShadow = false
 end
 
+--[[
+	EL PABELLON DE LA ACADEMIA. Suelo crema con cenefa lila y escalon,
+	pared del fondo blanca con franjas pastel y la PIZARRA (AcademyBoard:
+	el cliente le pone la leccion), cuatro columnas de colores, techo cielo
+	con su frontis "ACADEMIA DEL EDITOR", la mesa del profe con su
+	portatil, tres filas de pupitres mirando a la pizarra, jardineras y
+	banderines. El profe va en TutorSpot (mira hacia la plaza) y la pizarra
+	queda a su derecha, para que la senale.
+]]
+local function academy(model)
+	local a = Lobby.ACADEMY
+	local group = Instance.new("Model")
+	group.Name = "Academy"
+	group.Parent = model
+	local center = Lobby.at(a.at[1], a.at[2], GRASS_TOP)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	local k = kit(group, center, toward)
+	local cream = rgb(250, 244, 232)
+	local white = rgb(252, 252, 255)
+	local lilac = rgb(196, 176, 250)
+	local wood = rgb(198, 150, 104)
+	local rng = Random.new(404)
+
+	-- Suelo, cenefa y escalon.
+	k.box("AcademyFloor", Vector3.new(30, 1, 24), 0, 0.5, 0, cream, Enum.Material.SmoothPlastic, true)
+	k.box("AcademyTrim", Vector3.new(31, 0.8, 25), 0, 0.4, 0, lilac, Enum.Material.SmoothPlastic, true)
+	k.box("AcademyStep", Vector3.new(12, 0.5, 2.4), 0, 0.25, 13.6, cream, Enum.Material.SmoothPlastic, true)
+
+	-- La pared del fondo con franjas pastel.
+	k.box("AcademyWall", Vector3.new(30, 12, 1), 0, 7, -11.5, white, Enum.Material.SmoothPlastic, true)
+	for i, c in ipairs({ rgb(255, 184, 208), rgb(255, 228, 140), rgb(158, 232, 196), rgb(160, 212, 255) }) do
+		k.box("WallStripe", Vector3.new(30.2, 0.6, 1.1), 0, 1.6 + i * 0.6, -11.5, c)
+	end
+	-- La pizarra: marco oscuro y la cara blanca (el cliente pinta en ella).
+	k.box("BoardFrame", Vector3.new(17, 9.4, 0.5), -4, 7.4, -10.8, rgb(70, 64, 100), Enum.Material.SmoothPlastic, true)
+	local board = k.box("AcademyBoard", Vector3.new(16, 8.4, 0.3), -4, 7.4, -10.5, white, Enum.Material.SmoothPlastic, true)
+	board:SetAttribute("Board", true)
+	k.box("BoardLedge", Vector3.new(16, 0.3, 0.8), -4, 3.05, -10.3, rgb(70, 64, 100))
+	for i, c in ipairs({ rgb(255, 120, 150), rgb(120, 190, 255), rgb(130, 220, 160) }) do
+		k.box("Chalk", Vector3.new(0.8, 0.2, 0.2), -9 + i * 1.2, 3.3, -10.2, c)
+	end
+
+	-- Columnas de colores y el techo con su frontis.
+	local tints = { rgb(255, 184, 208), rgb(160, 212, 255), rgb(158, 232, 196), rgb(255, 228, 140) }
+	for i, at in ipairs({ { -14, -10.5 }, { 14, -10.5 }, { -14, 11 }, { 14, 11 } }) do
+		k.cyl("Column", 12, 1.4, at[1], 7, at[2], tints[i], Enum.Material.SmoothPlastic, true)
+		k.cyl("ColumnBase", 0.6, 2, at[1], 1.3, at[2], white, Enum.Material.SmoothPlastic, true)
+	end
+	k.box("AcademyRoof", Vector3.new(32, 1, 26), 0, 13.5, 0, rgb(170, 216, 255), Enum.Material.SmoothPlastic, true)
+	k.box("RoofEdge", Vector3.new(32.4, 0.6, 26.4), 0, 12.9, 0, rgb(255, 184, 208))
+	local front = k.box("AcademyHeader", Vector3.new(22, 3.2, 1), 0, 15.6, 12.2, white, Enum.Material.SmoothPlastic, true)
+	headerSign(front, "ACADEMIA DEL EDITOR", rgb(144, 118, 224), Enum.NormalId.Back)
+	k.box("HeaderTrim", Vector3.new(22.6, 0.5, 1.1), 0, 14.1, 12.2, lilac)
+	k.ball("HeaderStar", 1.6, 0, 18, 12.2, rgb(255, 214, 90), Enum.Material.Neon)
+
+	-- La mesa del profe con su portatil, junto a la pizarra.
+	k.box("TeacherDesk", Vector3.new(5, 2.4, 2.4), 9.5, 2.2, -7, wood, Enum.Material.WoodPlanks, true)
+	k.box("LaptopBase", Vector3.new(1.8, 0.12, 1.2), 9.5, 3.46, -7, rgb(80, 84, 104))
+	local lid = k.box("LaptopLid", Vector3.new(1.8, 1.2, 0.1), 9.5, 4.05, -7.55, rgb(80, 84, 104))
+	lid.CFrame = k.at(9.5, 4.05, -7.6) * CFrame.Angles(math.rad(-12), 0, 0)
+	local glow = k.box("LaptopScreen", Vector3.new(1.6, 1, 0.05), 9.5, 4.05, -7.5, rgb(170, 220, 255), Enum.Material.Neon)
+	glow.CFrame = lid.CFrame * CFrame.new(0, 0, 0.06)
+	k.ball("Apple", 0.7, 7.8, 3.75, -7, rgb(255, 96, 110))
+
+	-- Pupitres: tres filas mirando a la pizarra.
+	for row = 0, 2 do
+		for col = -2, 1 do
+			local x, z = -4 + col * 4 + 2, -3 + row * 4.5
+			k.box("Desk", Vector3.new(3, 0.3, 1.6), x, 2.4, z, white, Enum.Material.SmoothPlastic, true)
+			k.box("DeskLeg", Vector3.new(2.6, 1.3, 1.2), x, 1.65, z, tints[(row + col + 4) % 4 + 1])
+			k.cyl("Stool", 1.4, 1.6, x, 1.7, z + 1.8, tints[(row + col + 5) % 4 + 1], Enum.Material.SmoothPlastic, true)
+		end
+	end
+
+	-- Donde se pone el profe: de pie junto a la pizarra, mirando a la plaza.
+	local spot = anchor(group, "TutorSpot", k.at(7, 1, -4).Position)
+	spot.CFrame = CFrame.lookAt(spot.CFrame.Position, spot.CFrame.Position + toward)
+
+	-- Jardineras y banderines.
+	planter(k, -17.5, 8, 3, 6, rng)
+	planter(k, 17.5, 8, 3, 6, rng)
+	stringLights(group, k.at(-14, 12, 11.6).Position, k.at(14, 12, 11.6).Position, 1.4)
+	meadow(group, k.at(-20, 0, 14).Position, rng)
+	meadow(group, k.at(20, 0, 15).Position, rng)
+
+	-- El sendero desde detras del Templo de la fama.
+	local from = Lobby.at(a.pathFrom[1], a.pathFrom[2])
+	local to = k.at(0, 0, 16).Position
+	local dir = ((to - from) * Vector3.new(1, 0, 1)).Unit
+	local length = ((to - from) * Vector3.new(1, 0, 1)).Magnitude
+	local trail = bar(group, "Path", Vector3.new((from.X + to.X) / 2, GRASS_TOP + 0.02, (from.Z + to.Z) / 2), dir, length, 4.5, 0.3, SAND)
+	trail.CanCollide = true
+	trail.CastShadow = false
+end
+
 ----------------------------------------------------------------------
 -- El hub
 ----------------------------------------------------------------------
@@ -1951,6 +2055,7 @@ function Lobby.build(parent)
 	end
 	friendDoor(model)
 	parkourTower(model)
+	academy(model)
 
 	local rng = Random.new(2024)
 	local park = Instance.new("Model")

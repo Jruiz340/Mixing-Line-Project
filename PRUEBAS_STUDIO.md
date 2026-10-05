@@ -50,6 +50,20 @@ está conectado.
 - [ ] Subir otra vez enseguida: aviso "el próximo premio en 9:xx".
 - [ ] La nube "Bajar ⬇" te deja abajo, en la salida.
 
+**La Academia del Editor (al oeste, pasada la avenida, detrás del Templo de la fama):**
+- [ ] El pabellón se ve bien: pizarra, columnas de colores, pupitres, el
+      frontis "ACADEMIA DEL EDITOR", el sendero hasta él.
+- [ ] El Profe Noob (con birrete y puntero) respira, te mira cuando te
+      acercas, te saluda y su bocadillo cambia; solo, se estira o piensa.
+- [ ] E abre la clase: la cámara va al profe (él a la derecha, la pizarra a
+      la izquierda), tu personaje y los botones de la plaza se esconden.
+- [ ] El texto se escribe solo; el primer toque lo completa, el segundo pasa.
+- [ ] Cada paso tiene su dibujo animado en la pizarra y el profe hace su gesto.
+- [ ] Los capítulos de arriba saltan; ← vuelve; Esc o ✕ salen y todo vuelve
+      a la normalidad (cámara, personaje, botones, caminar).
+- [ ] Al final: diploma, +100 ♪ y el título "Arquitecto 🎓" (solo la primera vez).
+- [ ] En el móvil, la pizarra y el diálogo caben y se leen.
+
 **La pesca, en la punta del muelle del lago:**
 - [ ] La banca ya no está en el muelle (está en la arena); en la punta hay
       una alfombrilla azul, un arco "🎣 Pesca", un cubo y una caja.

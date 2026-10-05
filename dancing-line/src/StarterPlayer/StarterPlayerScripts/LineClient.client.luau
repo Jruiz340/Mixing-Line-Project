@@ -3143,6 +3143,34 @@ local function enterLobby(worldId)
 		if lobbyUI.model and not lobbyUI.npcs then
 			lobbyUI.npcs = require(script.Parent:WaitForChild("LobbyNPCs")).start()
 		end
+		-- El Profe Noob de la Academia del Editor: una sola vez.
+		if lobbyUI.model and not lobbyUI.tutorStarted then
+			lobbyUI.tutorStarted = true
+			task.spawn(function()
+				lobbyUI.tutor = require(script.Parent:WaitForChild("EditorTutor")).start({
+					gui = gui,
+					canEdit = isEditor,
+					setHud = function(on)
+						lobbyUI.frame.Visible = on and state == "lobby"
+					end,
+					freeze = function(on)
+						local character = player.Character
+						local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+						if humanoid then
+							humanoid.WalkSpeed = on and 0 or 20
+						end
+					end,
+					inLobby = function()
+						return state == "lobby"
+					end,
+					celebrate = function(info)
+						require(script.Parent:WaitForChild("LobbyGames")).celebrate({
+							gui = gui, sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
+						}, info)
+					end,
+				})
+			end)
+		end
 		-- Los minijuegos (la Torre del Ritmo...): una sola vez.
 		if lobbyUI.model and not lobbyUI.games then
 			lobbyUI.games = require(script.Parent:WaitForChild("LobbyGames")).start({

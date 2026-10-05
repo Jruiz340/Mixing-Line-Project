@@ -9,6 +9,7 @@
 	  fishCount    por pescar N peces.
 	  parkour      por subir la Torre del Ritmo N veces.
 	  achievement  por cumplir un logro (Achievements).
+	  tutor        por terminar la Academia del Editor (el Profe Noob).
 	Las cuentas de prueba (Skins.isTester) los tienen todos.
 
 	El registro, en _titles: { owned = { [id] = true }, equipped = id? }.
@@ -41,6 +42,7 @@ Titles.LIST = {
 	{ id = "reylago", text = "Rey del Lago", color = rgb(120, 210, 230), how = "fishCount", count = 50 },
 	{ id = "perfeccionista", text = "Perfeccionista", color = rgb(255, 120, 150), how = "achievement", achievement = "perfecto" },
 	{ id = "realeza", text = "Realeza 👑", color = rgb(255, 196, 64), how = "achievement", achievement = "rey" },
+	{ id = "arquitecto", text = "Arquitecto 🎓", color = rgb(150, 140, 255), how = "tutor" },
 }
 
 local byId = {}
@@ -91,6 +93,8 @@ function Titles.owns(rec, title, ctx)
 		return (ctx.fishCount or 0) >= title.count
 	elseif title.how == "achievement" then
 		return ctx.achievements ~= nil and ctx.achievements[title.achievement] == true
+	elseif title.how == "tutor" then
+		return ctx.tutor == true
 	end
 	return false
 end
@@ -111,6 +115,8 @@ function Titles.howText(title)
 		return string.format("Pesca %d peces", title.count)
 	elseif title.how == "achievement" then
 		return "Por un logro"
+	elseif title.how == "tutor" then
+		return "Termina la Academia del Editor"
 	end
 	return ""
 end

@@ -43,6 +43,7 @@ local buyTitle = Remotes:WaitForChild("BuyTitle")
 local equipTitle = Remotes:WaitForChild("EquipTitle")
 local fishCast = Remotes:WaitForChild("FishCast")
 local fishReel = Remotes:WaitForChild("FishReel")
+local claimTutor = Remotes:WaitForChild("ClaimTutor")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -325,6 +326,7 @@ local function titleCtx(player, data)
 		fishCount = typeof(fishing.count) == "number" and fishing.count or 0,
 		achievements = typeof(data._achievements) == "table" and data._achievements or {},
 		tester = Skins.isTester(player.UserId),
+		tutor = data._tutor == true,
 	}
 end
 
@@ -875,6 +877,23 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	casts[player.UserId] = nil
 end)
+
+--[[
+	EL DIPLOMA DE LA ACADEMIA: terminar la clase del Profe Noob da 100
+	notas y el titulo "Arquitecto 🎓", una sola vez en la vida (_tutor).
+]]
+claimTutor.OnServerInvoke = function(player)
+	local wallet, data = walletOf(player)
+	if data._tutor == true then
+		return { ok = false, already = true }
+	end
+	data._tutor = true
+	wallet.notas += Minigames.TUTOR_REWARD
+	queueSave(player)
+	syncWallet(player)
+	syncPremium(player)
+	return { ok = true, reward = Minigames.TUTOR_REWARD }
+end
 
 -- Ponerse un titulo suyo (o quitarselo, con "").
 equipTitle.OnServerEvent:Connect(function(player, id)

@@ -112,6 +112,9 @@ function Minigames.reelInTime(castAt, bite, now)
 	return now >= castAt + bite - 0.5 and now <= castAt + bite + Minigames.WINDOW + 0.5
 end
 
+-- El diploma de la Academia del Editor (una vez en la vida).
+Minigames.TUTOR_REWARD = 100
+
 -- "7:05" para los segundos que faltan.
 function Minigames.clock(seconds)
 	seconds = math.max(0, math.ceil(seconds))

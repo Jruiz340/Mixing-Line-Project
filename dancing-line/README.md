@@ -2244,6 +2244,55 @@ disparador que se pisa y cada frame en la plaza. Los adornos al azar del
 parque no caen sobre la torre ni su sendero (`Lobby.ZONES`, que mira
 `freeSpot`, también para los árboles de la avenida).
 
+### La Academia del Editor y el Profe Noob (05/10/2026)
+
+Al **oeste, pasada la avenida**, detrás del Templo de la fama y con su
+sendero (`Lobby.ACADEMY`): un pabellón abierto con suelo crema, pared de
+franjas pastel, una **pizarra** grande, cuatro columnas de colores, techo
+cielo con su frontis "ACADEMIA DEL EDITOR", la mesa del profe con su
+portátil y una manzana, tres filas de pupitres, jardineras y banderines.
+
+**El Profe Noob** (`EditorTutor.luau`, en el cliente: cada uno ve el
+suyo) es un noob de bloques con **birrete** y **puntero**, y está vivo:
+respira, **te sigue con la mirada** cuando te acercas, te saluda y cambia
+lo que dice su bocadillo ("¿Te enseño a usar el editor? 🎓"), y si no hay
+nadie se estira, se rasca la cabeza o se pone a pensar. Pulsa **E** (o X
+en el mando) para la clase.
+
+**La clase**: la cámara se pone delante del profe, tu personaje y la
+interfaz de la plaza se esconden, y aparecen la **pizarra** (izquierda) y
+el **diálogo** (abajo). 7 capítulos y 24 pasos que cubren el editor de
+verdad (sacado de `Editor/Help` y `Editor/Tour`): abrirlo y los cuatro
+modos; construir (arrastrar, la capa con C y [ ], Suelo / Sólido); la
+línea (INICIO y META, cómo se mueve, giros de toque y de momento,
+velocidad e impulso, diamantes, coronas y checkpoints); editar (elegir,
+mover, Transformar, Organizar); ritmo (la canción y los golpes, la línea
+de tiempo, Animar, grupos y triggers, cámara y cielo); probar (P y
+Shift+P, Revisar, guardar, Copias, verificado, código); y atajos.
+
+- Cada paso tiene un **dibujo animado** en la pizarra (`EditorTutor.ART`):
+  piezas que se colocan en una rejilla y una fila que se pinta de una
+  pasada, la capa que salta con C, la línea que choca con un Sólido, la
+  línea que va del INICIO a la META, la que gira con cada toque y cae sin
+  suelo, la caja del giro y su tramo en la canción, la onda con los golpes
+  marcados, el bloque que hace cada animación, el grupo que salta con su
+  trigger, el Revisor con su lista, las teclas que se iluminan…
+- El profe hace **un gesto por paso** (saluda, señala la pizarra con su
+  puntero, piensa, aplaude, salta, pulgar arriba) y **habla** moviendo la
+  cabeza mientras el texto **se escribe solo** con un tic de voz.
+- Arriba de la pizarra, los **capítulos** (se puede saltar a cualquiera; los
+  hechos en menta). La pizarra 3D del pabellón muestra el capítulo y el
+  título. Teclado: → o Espacio sigue (el primer toque termina de escribir),
+  ← vuelve, Esc sale; mando: A sigue, B sale.
+- Al terminar, un **diploma** con tu nombre: **100 notas** y el título
+  **"Arquitecto 🎓"**, una sola vez (remoto `ClaimTutor`, `_tutor`).
+- A quien todavía no puede abrir el editor (`Config.editors`), el profe le
+  dice que pronto podrá.
+
+Las pruebas miran que cada paso tenga dibujo, gesto y texto, que cada
+dibujo se arme sin romperse y que las teclas que enseña estén en la Ayuda
+del editor.
+
 ### La pesca en el lago (05/10/2026)
 
 En la **punta del muelle del lago** (la banca pasó a la arena): una
