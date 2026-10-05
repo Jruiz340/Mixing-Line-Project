@@ -289,10 +289,10 @@ task.spawn(function()
 end)
 
 --[[
-	TU AVATAR CORRIENDO (Skins: el disenno "avatar"). Al entrar, el servidor
-	arma una copia del avatar de cada jugador y la deja en
-	DancingLine.Runners con su UserId de nombre; el cliente la clona y la
-	hace correr encima de la linea (LineLook). Asi el cliente no tiene que
+	TU AVATAR (Skins: el diseño de linea "avatar", que la reemplaza). Al
+	entrar, el servidor arma una copia del avatar de cada jugador y la deja
+	en DancingLine.Runners con su UserId de nombre; el cliente la clona y la
+	hace correr en lugar de la linea (LineLook). Asi el cliente no tiene que
 	pedir nada a la API de avatares, que solo el servidor puede usar.
 ]]
 local runners = Modules:FindFirstChild("Runners") or Instance.new("Folder")
@@ -325,6 +325,80 @@ Players.PlayerRemoving:Connect(function(player)
 		model:Destroy()
 	end
 end)
+
+--[[
+	LOS AMIGOS DE LA PLAZA (LobbyNPCs). Cada jugador ve pasear por el parque
+	a unos cuantos de SUS amigos de Roblox, y nadie mas los ve: el servidor
+	arma sus avatares (solo el servidor puede) y los deja en una carpeta
+	dentro del PlayerGui de ese jugador, que Roblox solo le manda a el. El
+	cliente los clona y los pone a andar. Se eligen al azar entre sus
+	amigos (otros la proxima vez que entre). Sin amigos, o sin acceso a la
+	API (Studio), la carpeta llega vacia y el cliente pone noobs.
+]]
+local FRIEND_NPCS = 4
+local function buildFriends(player)
+	local folder = Instance.new("Folder")
+	folder.Name = "FriendAvatars"
+	local friends = {}
+	local ok, pages = pcall(function()
+		return Players:GetFriendsAsync(player.UserId)
+	end)
+	if ok and pages then
+		for _ = 1, 4 do
+			for _, item in ipairs(pages:GetCurrentPage()) do
+				table.insert(friends, { id = item.Id, name = item.DisplayName or item.Username })
+			end
+			if pages.IsFinished or #friends >= 60 then
+				break
+			end
+			if not pcall(function()
+				pages:AdvanceToNextPageAsync()
+			end) then
+				break
+			end
+		end
+	end
+	local rng = Random.new()
+	for k = #friends, 2, -1 do
+		local m = rng:NextInteger(1, k)
+		friends[k], friends[m] = friends[m], friends[k]
+	end
+	local made = 0
+	for _, friend in ipairs(friends) do
+		if made >= FRIEND_NPCS or not player.Parent then
+			break
+		end
+		local okModel, model = pcall(function()
+			return Players:CreateHumanoidModelFromUserId(friend.id)
+		end)
+		if okModel and model then
+			made += 1
+			model.Name = "Friend" .. made
+			model:SetAttribute("FriendName", friend.name)
+			model:SetAttribute("UserId", friend.id)
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanCollide = false
+				elseif d:IsA("Script") or d:IsA("LocalScript") then
+					d:Destroy()
+				end
+			end
+			model.Parent = folder
+		end
+	end
+	folder:SetAttribute("Ready", true)
+	local gui = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 30)
+	if gui and player.Parent then
+		folder.Parent = gui
+	end
+end
+Players.PlayerAdded:Connect(function(player)
+	task.spawn(buildFriends, player)
+end)
+for _, player in ipairs(Players:GetPlayers()) do
+	task.spawn(buildFriends, player)
+end
 
 -- Donde esta cada jugador: "lobby" o "playing". Sin entrada = todavia no
 -- ha dicho nada (esta cargando).

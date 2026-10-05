@@ -209,8 +209,19 @@ local function animate(model, items)
 		return
 	end
 
+	-- Fuera de Roblox (las pruebas con Lune) no hay Heartbeat: cada cosa se
+	-- mueve una vez, para que las pruebas pasen tambien por su codigo.
+	local ok, heartbeat = pcall(function()
+		return RunService.Heartbeat
+	end)
+	if not ok or not heartbeat then
+		for _, item in ipairs(items) do
+			item.update(1)
+		end
+		return
+	end
 	local connection
-	connection = RunService.Heartbeat:Connect(function()
+	connection = heartbeat:Connect(function()
 		local now = os.clock()
 		for _, item in ipairs(items) do
 			item.update(now)

@@ -1,32 +1,30 @@
 --[[
 	Lobby
-	El hub donde los jugadores se encuentran con su avatar antes de jugar.
-	Es un PARQUE MUSICAL (rehecho el 05/10/2026, ver README "El lobby, un
-	parque"): todo a ras del cesped, la PLAZA DEL TOCADISCOS en el centro,
-	enmarcada por setos con flores, y nueve SALAS en parcelas alrededor,
-	unidas por calles con bordillo, faroles y bancas; fuera, una avenida de
-	cerezos y arboles de cubos, el lago con su muelle, globos en el cielo y
-	las montanas. El decorado sale de la biblioteca Decor (solo lo que
-	combina con un parque pastel):
+	El hub donde los jugadores se encuentran con su avatar antes de jugar:
+	un PARQUE MUSICAL (rehecho el 05/10/2026, ver README "El lobby, un
+	parque"). Todo a ras del cesped:
 
-	  - 4 salas de mundo (en las diagonales): arco de entrada del color de
-	    la linea del mundo, un PEDESTAL por nivel con un circulo delante
-	    (pisarlo abre ese nivel) y el tablero de records del mundo;
-	  - Tienda de lineas (norte), Pista de baile y musica (este), Desafio
-	    diario y Taller (sur), Salon de la fama (oeste).
+	  - la PLAZA DEL TOCADISCOS en el centro, enmarcada por setos con
+	    flores, con el tutorial y el cofre diario;
+	  - cinco SALAS en parcelas, cada una con su edificio: la Tienda
+	    (norte), el Escenario de musica (este), el Pabellon del desafio y
+	    el Taller (sur) y el Templo de la fama (oeste), unidas a la plaza
+	    por calles con bordillo y farolas;
+	  - cuatro JARDINES en las esquinas, por senderos de grava: la fuente,
+	    el lago con su muelle, el picnic y el molino con sus girasoles;
+	  - alrededor, el cesped con franjas de corte y matices, prados de
+	    flores, matas y rocas, y una avenida de arboles que cierra el
+	    parque. En el cielo y el horizonte (los arma cada cliente): nubes
+	    grandes, globos, pajaros y montanas.
 
-	Todo va sobre una rejilla de U studs (las islas, las pasarelas y lo
-	que hay encima caen en multiplos de U), asi que nada se cruza ni
-	parpadea. Las coordenadas de la rejilla son las de la maqueta: (gx, gy)
-	de 0 a 40, con el centro de la plaza en (20, 20).
+	Los mundos ya no tienen sala: los niveles se juegan desde el menu (y el
+	tutorial, desde el centro de la plaza).
 
-	Como todo lo demas, es datos: los mundos salen de Config.themes y los
-	niveles de Chart; servidor y cliente leen lo mismo. El servidor arma la
-	geometria (build), sobre la que caminan los personajes; cada cliente
-	arma encima lo que se mueve (buildLife: el disco que gira, las baldosas
-	que laten, la pista de baile, la linea viva que se dibuja sola, gemas,
-	nubes, mariposas) y escribe tableros y letreros. Lo animado nunca viaja
-	por la red.
+	Todo va sobre una rejilla de U studs: (gx, gy) de 0 a 40, con el centro
+	de la plaza en (20, 20). El servidor arma lo que se pisa y lo que no se
+	mueve (build); cada cliente arma lo que se mueve y lo lejano
+	(buildLife). Lo animado nunca viaja por la red. Los amigos que pasean
+	(LobbyNPCs) andan por el grafo de Lobby.WALKERS.
 
 	Vive lejos del origen en horizontal (no en altura: la Atmosphere de
 	Roblox se adelgaza al subir y el cielo se vuelve azul), para no cruzarse
@@ -47,12 +45,11 @@ Lobby.ORIGIN = Vector3.new(-2600, 0, -2600)
 -- punta a punta: grande, pero con el boton Jugar nadie tiene que caminar.
 Lobby.U = 6
 Lobby.WALK_WIDTH = 2 -- en celdas
-Lobby.MOUNTAIN_DISTANCE = 330
--- Pedestales por sala de mundo (los niveles que no caben se juegan desde
--- el menu).
-Lobby.SLOTS = 6
 
--- Un mundo es un tema con nombre visible.
+--[[
+	Los mundos (temas) de los niveles. Ya no tienen sala en el lobby: sirven
+	para agrupar niveles (menu, logros) y dan los colores de la linea viva.
+]]
 Lobby.WORLDS = {
 	{ id = "bosque", label = "Bosque" },
 	{ id = "noche", label = "Noche" },
@@ -61,40 +58,45 @@ Lobby.WORLDS = {
 }
 
 --[[
-	Las salas: su rectangulo en la rejilla, que son y sus colores. Las de
-	mundo tienen el color de su tema; las demas, el suyo (tapa en dos
-	tonos y lado), los de la maqueta.
+	Las salas: su rectangulo en la rejilla, que son y sus colores (suelo,
+	pared, acento).
 ]]
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 Lobby.ROOMS = {
 	{ id = "plaza", kind = "plaza", rect = { 14, 14, 26, 26 } },
-	{ id = "bosque", kind = "world", rect = { 1, 1, 11, 11 } },
-	{ id = "noche", kind = "world", rect = { 29, 1, 39, 11 } },
-	{ id = "cueva", kind = "world", rect = { 29, 29, 39, 39 } },
-	{ id = "desierto", kind = "world", rect = { 1, 29, 11, 39 } },
-	{ id = "tienda", kind = "shop", label = "Tienda", sub = "líneas, estelas y más", rect = { 15, 1, 25, 9 },
+	{ id = "tienda", kind = "shop", label = "Tienda", rect = { 15, 1, 25, 9 },
 		colors = { rgb(255, 214, 226), rgb(255, 194, 212), rgb(242, 138, 178) } },
-	{ id = "baile", kind = "music", label = "Pista y música", sub = "escucha las canciones", rect = { 31, 15, 39, 25 },
+	{ id = "baile", kind = "music", label = "Escenario", rect = { 31, 15, 39, 25 },
 		colors = { rgb(233, 226, 255), rgb(220, 210, 255), rgb(156, 123, 234) } },
-	{ id = "desafio", kind = "daily", label = "Desafío diario", sub = "un reto nuevo cada día", rect = { 14, 31, 21, 39 },
+	{ id = "desafio", kind = "daily", label = "Desafío diario", rect = { 14, 31, 21, 39 },
 		colors = { rgb(255, 240, 194), rgb(255, 230, 160), rgb(227, 154, 18) } },
-	{ id = "taller", kind = "community", label = "Taller", sub = "crea y comparte niveles", rect = { 23, 31, 28, 36 },
+	{ id = "taller", kind = "community", label = "Taller", rect = { 23, 31, 28, 36 },
 		colors = { rgb(217, 245, 240), rgb(198, 238, 231), rgb(70, 205, 190) } },
-	{ id = "fama", kind = "fame", label = "Salón de la fama", sub = "los mejores", rect = { 1, 15, 9, 25 },
+	{ id = "fama", kind = "fame", label = "Salón de la fama", rect = { 1, 15, 9, 25 },
 		colors = { rgb(221, 246, 255), rgb(200, 238, 255), rgb(59, 184, 208) } },
 }
 
--- Pasarelas rectas (rectangulos en la rejilla) y diagonales (de esquina
--- de la plaza a esquina de la sala de mundo).
+-- Las calles: rectangulos en la rejilla, de la plaza a cada sala.
 Lobby.WALKS = {
 	{ 19, 9, 21, 14 }, { 26, 19, 31, 21 }, { 16.5, 26, 18.5, 31 }, { 24.5, 26, 26, 31 }, { 9, 19, 14, 21 },
 }
-Lobby.DIAGONALS = {
-	bosque = { { 14, 14 }, { 11, 11 } }, noche = { { 26, 14 }, { 29, 11 } },
-	cueva = { { 26, 26 }, { 29, 29 } }, desierto = { { 14, 26 }, { 11, 29 } },
+
+--[[
+	Los jardines de las esquinas (no son salas: no se abre nada) y la
+	esquina de la plaza de la que sale su sendero de grava.
+]]
+Lobby.GARDENS = {
+	{ id = "fuente", at = { 6.5, 6.5 }, from = { 14, 14 } },
+	{ id = "lago", at = { 33.5, 6.5 }, from = { 26, 14 } },
+	{ id = "picnic", at = { 6.5, 33.5 }, from = { 14, 26 } },
+	{ id = "molino", at = { 34, 34 }, from = { 26, 26 } },
 }
+
+-- El parque: hasta donde llega la avenida de arboles y el cesped.
+Lobby.AVENUE_RADIUS = 175
+Lobby.GROUND_RADIUS = 480
 
 -- Cielo menta arriba y durazno en el horizonte, como la referencia;
 -- plataformas blancas con los lados menta.
@@ -110,6 +112,11 @@ Lobby.theme = {
 	trail = rgb(255, 110, 146),
 	corner = rgb(255, 208, 96),
 	props = "bosque",
+	-- Se ve lejos (las montanas estan a 400-650): la niebla empieza tarde
+	-- y la atmosfera es mas fina que en los niveles (ver Theme.apply).
+	fogStart = 220,
+	fogEnd = 980,
+	atmosphere = 0.3,
 }
 
 -- El lobby de noche (modo oscuro): cielo violeta oscuro, luz baja y fria;
@@ -136,6 +143,19 @@ local FLOATER_COLORS = {
 }
 local BEAT_COLORS = { rgb(240, 82, 66), rgb(255, 200, 70), rgb(124, 207, 188), rgb(90, 230, 255) }
 
+--[[
+	Donde los setos de la plaza tienen hueco: en cada calle y en las cuatro
+	esquinas (por donde salen los senderos a los jardines).
+]]
+function Lobby.hedgeGap(gx, gy)
+	for _, w in ipairs(Lobby.WALKS) do
+		if gx > w[1] - 0.6 and gx < w[3] + 0.6 and gy > w[2] - 0.6 and gy < w[4] + 0.6 then
+			return true
+		end
+	end
+	return math.abs(math.abs(gx - 20) - math.abs(gy - 20)) < 2.2
+end
+
 -- De la rejilla al mundo: (gx, gy) a una posicion a altura y.
 function Lobby.at(gx, gy, y)
 	return Lobby.ORIGIN + Vector3.new((gx - 20) * Lobby.U, y or 0, (gy - 20) * Lobby.U)
@@ -157,15 +177,6 @@ function Lobby.roomFrame(room)
 	local toward = Lobby.ORIGIN - center
 	toward = toward.Magnitude > 0 and Vector3.new(toward.X, 0, toward.Z).Unit or Vector3.new(0, 0, 1)
 	return center, toward
-end
-
-local function worldLabel(id)
-	for _, w in ipairs(Lobby.WORLDS) do
-		if w.id == id then
-			return w.label
-		end
-	end
-	return id
 end
 
 -- Los niveles del juego que transcurren en un mundo, en orden: los de la
@@ -191,26 +202,10 @@ function Lobby.levelCount(worldId)
 	return #Lobby.levelsOf(worldId)
 end
 
--- Donde estan los pedestales de una sala de mundo: en arco, del lado
--- opuesto a la entrada, mirando al centro de la sala.
-function Lobby.pedestalSpots(room)
-	local center, toward = Lobby.roomFrame(room)
-	local spots = {}
-	local back = -toward
-	local baseAngle = math.atan2(back.Z, back.X)
-	for i = 1, Lobby.SLOTS do
-		local a = baseAngle + math.rad(-75 + 150 * (i - 1) / (Lobby.SLOTS - 1))
-		local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * (3.3 * Lobby.U)
-		local inward = (center - at).Unit
-		table.insert(spots, { at = at, pad = at + inward * (1.15 * Lobby.U), inward = inward })
-	end
-	return spots
-end
-
 --[[
-	Donde aparece cada uno. Sin mundo: en la plaza, al sur del disco,
-	mirando al centro. Volviendo de un mundo: en su sala, entre la entrada
-	y los pedestales, mirando a los pedestales.
+	Donde aparece cada uno: en la plaza, al sur del disco, mirando al
+	centro. (Antes, volviendo de un mundo se aparecia en su sala; ya no hay
+	salas de mundo, asi que `worldId` solo cuenta si alguna vez vuelven.)
 ]]
 function Lobby.spawnFrame(worldId)
 	local room = worldId and Lobby.room(worldId)
@@ -385,96 +380,6 @@ local function walkway(model, from, to, width)
 	return top
 end
 
--- Letrero flotante: placa oscura con borde cian y texto blanco.
-local function sign(parent, text, subtext, offset, facing, hang)
-	--[[
-		Los letreros ya no son carteles de pantalla flotando en el aire:
-		son un CARTEL DE PARQUE de verdad, una tabla de madera clavada en
-		un poste, un poco inclinada hacia quien llega, con el texto grabado
-		encima (SurfaceGui). Al ser un objeto del mundo, se achica con la
-		distancia como todo lo demas y deja de comerse la plaza.
-	]]
-	local at = parent:IsA("BasePart") and parent.CFrame.Position or Vector3.zero
-
-	--[[
-		Hacia donde MIRA el cartel. Esto es lo que fallaba antes: la tabla
-		se ponia siempre con la misma orientacion del mundo, asi que la
-		mitad de los carteles daban la espalda a quien llegaba. Un cartel
-		mira a quien viene, y a la plaza se viene del centro.
-	]]
-	local dir = facing
-	if typeof(dir) ~= "Vector3" or dir.Magnitude < 0.01 then
-		dir = Lobby.ORIGIN - at
-		dir = Vector3.new(dir.X, 0, dir.Z)
-	end
-	dir = dir.Magnitude < 0.01 and Vector3.new(0, 0, 1) or dir.Unit
-
-	local w, h = 11, subtext and 3.8 or 2.7
-	local boardAt
-	if hang then
-		boardAt = at + (offset or Vector3.new(0, 6, 0))
-	else
-		-- Plantado en el suelo: poste y tabla a la altura de la vista.
-		local postH = 5.2
-		local post = Scenery.block(parent, at + Vector3.new(0, postH / 2, 0), Vector3.new(0.5, postH, 0.5), rgb(126, 92, 62), 0, Enum.Material.Wood)
-		post.Name = "SignPost"
-		post.CastShadow = false
-		post.CanCollide = false
-		boardAt = at + Vector3.new(0, postH + h / 2 - 0.3, 0)
-	end
-
-	local board = Scenery.block(parent, boardAt, Vector3.new(w, h, 0.4), rgb(240, 212, 166), 0, Enum.Material.Wood)
-	board.Name = "SignBoard"
-	board.CastShadow = false
-	board.CanCollide = false
-	board.CFrame = CFrame.lookAt(boardAt, boardAt + dir) * CFrame.Angles(math.rad(-8), 0, 0)
-
-	-- Marco mas oscuro: le da peso de tabla, no de pegatina.
-	for _, borde in ipairs({
-		{ Vector3.new(w + 0.7, 0.45, 0.55), CFrame.new(0, -h / 2 - 0.1, 0) },
-		{ Vector3.new(w + 0.7, 0.45, 0.55), CFrame.new(0, h / 2 + 0.1, 0) },
-	}) do
-		local edge = Scenery.block(parent, boardAt, borde[1], rgb(126, 92, 62), 0, Enum.Material.Wood)
-		edge.Name = "SignEdge"
-		edge.CastShadow = false
-		edge.CanCollide = false
-		edge.CFrame = board.CFrame * borde[2]
-	end
-
-	local gui = Instance.new("SurfaceGui")
-	gui.Name = "Sign"
-	gui.Face = Enum.NormalId.Front
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 50
-	gui.MaxDistance = 260
-	gui.Parent = board
-
-	local title = Instance.new("TextLabel")
-	title.BackgroundTransparency = 1
-	title.Size = UDim2.new(1, -10, subtext and 0.58 or 1, 0)
-	title.Position = UDim2.new(0, 5, 0, 0)
-	title.Font = Enum.Font.FredokaOne
-	title.TextScaled = true
-	title.TextColor3 = rgb(74, 52, 36)
-	title.Text = text
-	title.Name = "Title"
-	title.Parent = gui
-
-	if subtext then
-		local sub = Instance.new("TextLabel")
-		sub.BackgroundTransparency = 1
-		sub.Size = UDim2.new(1, -10, 0.34, 0)
-		sub.Position = UDim2.new(0, 5, 0.6, 0)
-		sub.Font = Enum.Font.GothamBold
-		sub.TextScaled = true
-		sub.TextColor3 = rgb(142, 112, 80)
-		sub.Text = subtext
-		sub.Name = "Sub"
-		sub.Parent = gui
-	end
-	return gui
-end
-
 -- Un ancla invisible con nombre, para que el cliente ponga algo encima.
 local function anchor(model, name, position)
 	local part = Instance.new("Part")
@@ -519,30 +424,6 @@ local function djBooth(model, at, facing)
 		cone.CFrame = base * CFrame.new(k * 7.2, 3.8, 1.2) * CFrame.Angles(0, math.rad(90), 0)
 		local ring = disc(model, "Ring", at, 1.2, 0.35, Lobby.theme.trail, Enum.Material.Neon, false)
 		ring.CFrame = base * CFrame.new(k * 7.2, 1.6, 1.2) * CFrame.Angles(0, math.rad(90), 0)
-	end
-end
-
--- Un piano: teclas blancas en fila y las negras encima, como en el nivel
--- del piano de la referencia.
-local function piano(model, at, facing, keys)
-	local base = CFrame.lookAt(at, at + facing)
-	local keyW, keyL, keyH = 1.7, 7, 0.6
-	local total = keys * (keyW + 0.15)
-	for i = 1, keys do
-		local x = -total / 2 + (i - 0.5) * (keyW + 0.15)
-		local key = Scenery.block(model, at, Vector3.new(keyW, keyH, keyL), Lobby.theme.path)
-		key.CFrame = base * CFrame.new(x, keyH / 2, 0)
-		key.CanCollide = true
-	end
-	-- Negras: entre teclas, siguiendo el patron de un piano (sin negra
-	-- entre mi-fa ni si-do).
-	local pattern = { true, true, false, true, true, true, false }
-	for i = 1, keys - 1 do
-		if pattern[((i - 1) % 7) + 1] then
-			local x = -total / 2 + i * (keyW + 0.15)
-			local black = Scenery.block(model, at, Vector3.new(1, 0.7, keyL * 0.6), Color3.fromRGB(28, 30, 40))
-			black.CFrame = base * CFrame.new(x, keyH + 0.35, -keyL * 0.2)
-		end
 	end
 end
 
@@ -615,210 +496,123 @@ local function straightWalk(model, rect)
 	return walkway(model, Lobby.at(x, y0 - 0.5), Lobby.at(x, y1 + 0.5), (x1 - x0) * U)
 end
 
---[[
-	Una linea del juego en zigzag de a hacia b, dentro de una pasarela:
-	tramos a lo largo y pasitos de lado, con la regla de esquina de
-	siempre. Es la linea que une el hub.
-]]
-local LINE_WIDTH = 1.5
-local LINE_HEIGHT = 0.36
-
-local function zigzag(model, a, b, color, seed)
-	local rng = Random.new(seed)
-	local toward = Vector3.new(b.X - a.X, 0, b.Z - a.Z)
-	local total = toward.Magnitude
-	toward = toward.Unit
-	local side = Vector3.new(-toward.Z, 0, toward.X)
-	local y = Lobby.ORIGIN.Y + LINE_HEIGHT / 2 + 0.02
-	local pos = Vector3.new(a.X, y, a.Z)
-	local done = 0
-	local sign = rng:NextNumber() < 0.5 and 1 or -1
-	local offset = 0
-	local half = LINE_WIDTH / 2
-	local function segment(dir, length)
-		local mid = pos + dir * (length / 2)
-		local part = bar(model, "Line", mid, dir, length + LINE_WIDTH, LINE_WIDTH, LINE_HEIGHT, color)
-		part.CastShadow = false
-		pos += dir * length
-	end
-	while done < total - 1 do
-		local step = math.min(rng:NextNumber(5, 8), total - done)
-		segment(toward, step)
-		done += step
-		if done < total - 3 then
-			local side_step = rng:NextNumber(1.6, 2.6)
-			if math.abs(offset + sign * side_step) > U * 0.6 then
-				sign = -sign
-			end
-			segment(side * sign, side_step)
-			offset += sign * side_step
-			sign = -sign
-		end
-	end
-	local head = Scenery.block(model, pos + toward * half, Vector3.new(LINE_WIDTH, LINE_HEIGHT, LINE_WIDTH), color)
-	head.CastShadow = false
-end
-
 ----------------------------------------------------------------------
 -- Salas
 ----------------------------------------------------------------------
 
--- Un arco (pilares, chaflanes, dintel) y su umbral de luz, mirando a
--- `inward`. Devuelve el dintel.
-local function arch(group, at, inward, color, glow, gap, height)
-	local sideways = Vector3.new(-inward.Z, 0, inward.X)
-	local w = 1.8
-	for _, k in ipairs({ -1, 1 }) do
-		local foot = Scenery.block(group, at + sideways * (k * gap) + Vector3.new(0, 0.5, 0), Vector3.new(w + 1.2, 1, w + 1.2), color)
-		foot.CFrame = CFrame.lookAt(foot.CFrame.Position, foot.CFrame.Position + inward)
-		local p = Scenery.block(group, at + sideways * (k * gap) + Vector3.new(0, height / 2, 0), Vector3.new(w, height, w), color)
-		p.CFrame = CFrame.lookAt(p.CFrame.Position, p.CFrame.Position + inward)
-		p.CanCollide = true
-		local c = Scenery.block(group, at, Vector3.new(w, 3.6, w), color)
-		c.CFrame = CFrame.lookAt(at, at + inward) * CFrame.new(k * (gap - 1.2), height + 1.2, 0) * CFrame.Angles(0, 0, math.rad(k * 45))
+-- La direccion hacia la plaza, redondeada a un eje: los edificios van
+-- alineados con su parcela aunque la plaza les quede algo en diagonal.
+local function axisToward(toward)
+	if math.abs(toward.X) > math.abs(toward.Z) then
+		return Vector3.new(toward.X > 0 and 1 or -1, 0, 0)
 	end
-	local lintel = Scenery.block(group, at + Vector3.new(0, height + 2.4, 0), Vector3.new(gap * 2 - 2.4, w, w), color)
-	lintel.CFrame = CFrame.lookAt(lintel.CFrame.Position, lintel.CFrame.Position + inward) * CFrame.Angles(0, math.rad(90), 0)
-	local gate = Scenery.block(group, at + Vector3.new(0, (height + 2.4) / 2, 0), Vector3.new(gap * 2 - w, height + 1.6, 0.4), glow, 0, Enum.Material.Neon)
-	gate.Name = "Gate"
-	gate.CFrame = CFrame.lookAt(gate.CFrame.Position, gate.CFrame.Position + inward)
-	gate.Transparency = 0.35
-	gate.CastShadow = false
-	return lintel
-end
-
--- Un tablero oscuro con marco de neon; el cliente escribe en su cara.
-local function board(group, name, at, facing, width, height)
-	local b = Scenery.block(group, at, Vector3.new(width, height, 0.5), SIGN_BG)
-	b.Name = name
-	b.CFrame = CFrame.lookAt(at, at + facing) * CFrame.Angles(math.rad(-6), 0, 0)
-	b.CanCollide = true
-	local frame = Scenery.block(group, at, Vector3.new(width + 0.5, height + 0.5, 0.35), SIGN_STROKE, 0, Enum.Material.Neon)
-	frame.CFrame = b.CFrame * CFrame.new(0, 0, 0.12)
-	frame.Transparency = 0.25
-	frame.CastShadow = false
-	Scenery.block(group, at - Vector3.new(0, height / 2 + 1.6, 0), Vector3.new(0.7, 3.4, 0.7), SIGN_BG)
-	return b
+	return Vector3.new(0, 0, toward.Z > 0 and 1 or -1)
 end
 
 --[[
-	Sala de mundo: isla del suelo del mundo, arco de entrada mirando a la
-	plaza (por donde llega su pasarela), un pedestal por nivel con su
-	maqueta encima y un circulo delante para jugarlo, y el tablero de
-	records del mundo. Alrededor, el paisaje de ese mundo.
+	Un marco para construir un edificio: x a lo ancho, y hacia arriba, z
+	hacia la plaza (como la Tienda). k.box pone un bloque, k.cyl un
+	cilindro de pie, k.ball una bola, k.at da el CFrame de un punto (que
+	mira hacia el fondo: para que algo mire a la plaza, girarlo media
+	vuelta).
 ]]
-local function worldRoom(model, room, index)
-	local theme = Config.themes[room.id]
-	local white = Color3.new(1, 1, 1)
-	local group, center = island(model, "Room_" .. room.id, room.rect,
-		theme.ground:Lerp(white, 0.22), theme.ground:Lerp(white, 0.12), theme.edge)
-	group:SetAttribute("World", room.id)
-	local _, toward = Lobby.roomFrame(room)
-	local sideways = Vector3.new(-toward.Z, 0, toward.X)
-
-	-- El arco, en la esquina que mira a la plaza.
-	local archAt = center + toward * (5.6 * U)
-	local lintel = arch(group, archAt, toward, theme.trail, theme.fog, 5.6, 14)
-	anchor(group, "PortalGem", lintel.CFrame.Position + Vector3.new(0, 3.8, 0))
-	local levels = Lobby.levelsOf(room.id)
-	local count = #levels
-	-- El del arco va colgado encima del dintel, mirando a quien llega por
-	-- la pasarela (`toward` apunta a la plaza).
-	sign(lintel, worldLabel(room.id), count == 0 and "próximamente" or (count == 1 and "1 nivel" or count .. " niveles"), Vector3.new(0, 5.5, 0), toward, true)
-
-	-- Pedestales.
-	local spots = Lobby.pedestalSpots(room)
-	for i, spot in ipairs(spots) do
-		local levelId = levels[i]
-		local base = CFrame.lookAt(spot.at, spot.at + spot.inward)
-		local body = Scenery.block(group, spot.at + Vector3.new(0, 1.4, 0), Vector3.new(7, 2.8, 7), levelId and theme.trail or Scenery.tint(theme.edge, 0.1))
-		body.CFrame = base + Vector3.new(0, 1.4, 0)
-		body.CanCollide = true
-		local top = Scenery.block(group, spot.at, Vector3.new(6, 0.5, 6), theme.ground:Lerp(white, 0.3))
-		top.Name = "PedestalTop"
-		top.CFrame = base + Vector3.new(0, 3.05, 0)
-		top.CanCollide = true
-		top:SetAttribute("Slot", i)
-		if levelId then
-			top:SetAttribute("LevelId", levelId)
-			-- La maqueta: un tramo del camino con la linea en zigzag.
-			local pts = { Vector3.new(-2.2, 0, 1.4), Vector3.new(-0.6, 0, 1.4), Vector3.new(-0.6, 0, -0.2), Vector3.new(1, 0, -0.2), Vector3.new(1, 0, -1.8) }
-			for k = 1, #pts - 1 do
-				local a = (base * CFrame.new(pts[k])).Position + Vector3.new(0, 3.45, 0)
-				local b = (base * CFrame.new(pts[k + 1])).Position + Vector3.new(0, 3.45, 0)
-				local dir = (b - a).Unit
-				local road = bar(group, "Road", (a + b) / 2, dir, (b - a).Magnitude + 1.3, 1.3, 0.25, Lobby.theme.path)
-				road.CastShadow = false
-				local line = bar(group, "Line", (a + b) / 2 + Vector3.new(0, 0.2, 0), dir, (b - a).Magnitude + 0.5, 0.5, 0.2, theme.trail)
-				line.CastShadow = false
-			end
-			-- El circulo para jugarlo.
-			local pad = disc(group, "PlayPad", spot.pad + Vector3.new(0, 0.08, 0), 6, 0.16, white, Enum.Material.SmoothPlastic, false)
-			disc(group, "PadRing", spot.pad + Vector3.new(0, 0.06, 0), 6.8, 0.12, theme.trail, Enum.Material.Neon, false)
-			trigger(pad, "level", "level:" .. levelId, 3.4, { World = room.id, LevelId = levelId })
-		end
+local function kit(group, center, toward)
+	local right = Vector3.yAxis:Cross(toward)
+	local frame = CFrame.fromMatrix(center, right, Vector3.yAxis, toward)
+	local k = { frame = frame, toward = toward }
+	function k.at(x, y, z)
+		return frame * CFrame.new(x, y, z)
 	end
-
-	-- El tablero de records del mundo, junto al arco, mirando adentro.
-	board(group, "Board", archAt - toward * (1.4 * U) + sideways * (2.2 * U) + Vector3.new(0, 4.4, 0), -toward, 7, 5)
-
-	--[[
-		El paisaje del mundo, ORDENADO y de SU mundo: en las cuatro esquinas
-		de la parcela y a lo largo del borde del fondo, a distancias
-		iguales, lejos del arco y de los pedestales. Cada mundo con lo suyo
-		de la biblioteca Decor (robles y pinos en el bosque, arboles de
-		cristal y setas que brillan en la noche, cristales en la cueva,
-		cactus en el desierto). Antes eran 28 intentos al azar.
-	]]
-	local WORLD_DECOR = {
-		bosque = { ids = { "roble", "arbol_cubos", "abedul" }, palette = "bosque" },
-		noche = { ids = { "seta_gigante", "hongos_brillantes", "farol_noche" }, palette = "noche", glow = true },
-		cueva = { ids = { "estalagmita", "hongos_brillantes" }, palette = "cueva", glow = true },
-		desierto = { ids = { "saguaro", "cactus_bola", "nopal", "pilar_roca" }, palette = "desierto" },
-	}
-	local style = WORLD_DECOR[room.id] or WORLD_DECOR.bosque
-	local r = room.rect
-	local inset = 0.9
-	local spotsDeco = {
-		Lobby.at(r[1] + inset, r[2] + inset), Lobby.at(r[3] - inset, r[2] + inset),
-		Lobby.at(r[1] + inset, r[4] - inset), Lobby.at(r[3] - inset, r[4] - inset),
-	}
-	-- El borde del fondo (el contrario a la plaza), repartido.
-	local back = center - toward * (4.1 * U)
-	for k = -2, 2 do
-		table.insert(spotsDeco, back + sideways * (k * 1.8 * U))
+	function k.facing(x, y, z)
+		return frame * CFrame.new(x, y, z) * CFrame.Angles(0, math.pi, 0)
 	end
-	local n = 0
-	for _, p in ipairs(spotsDeco) do
-		local free = (p - archAt).Magnitude > 2.4 * U
-		for _, spot in ipairs(spots) do
-			if (p - spot.at).Magnitude < 1.3 * U or (p - spot.pad).Magnitude < 1.1 * U then
-				free = false
-			end
-		end
-		if free then
-			n += 1
-			local id = style.ids[(n + index) % #style.ids + 1]
-			decor(id, group, CFrame.new(p), { palette = style.palette, glow = style.glow, detail = 1, scale = 1.1 })
-		end
+	function k.box(name, size, x, y, z, color, material, collide)
+		local part = Scenery.block(group, center, size, color, 0, material)
+		part.Name = name
+		part.CFrame = frame * CFrame.new(x, y, z)
+		part.CanCollide = collide == true
+		return part
 	end
-	return group
+	function k.cyl(name, height, diameter, x, y, z, color, material, collide)
+		local part = k.box(name, Vector3.new(height, diameter, diameter), x, y, z, color, material, collide)
+		part.Shape = Enum.PartType.Cylinder
+		part.CFrame = frame * CFrame.new(x, y, z) * CFrame.Angles(0, 0, math.rad(90))
+		return part
+	end
+	function k.ball(name, diameter, x, y, z, color, material)
+		local part = k.box(name, Vector3.new(diameter, diameter, diameter), x, y, z, color, material)
+		part.Shape = Enum.PartType.Ball
+		return part
+	end
+	return k
 end
 
--- Isla de una sala que no es mundo, con su letrero.
+--[[
+	El letrero de un edificio: el texto grabado en una pieza, como el de la
+	Tienda (los carteles de madera se quitaron: quedaban mal). La cara Back
+	de una pieza del marco es la que mira a la plaza.
+]]
+local function headerSign(part, text, color, face)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "Title"
+	gui.Face = face or Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.MaxDistance = 300
+	gui.Parent = part
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = color
+	label.Text = text
+	label.Parent = gui
+	return gui
+end
+
+-- Una jardinera de ladrillo con flores de colores.
+local PETALS = { rgb(255, 132, 168), rgb(255, 222, 96), rgb(160, 140, 255), rgb(250, 250, 255), rgb(120, 200, 255), rgb(255, 160, 110) }
+local function planter(k, x, z, w, d, rng)
+	k.box("Planter", Vector3.new(w, 1.2, d), x, 0.6, z, rgb(214, 160, 120), Enum.Material.Brick, true)
+	k.box("Soil", Vector3.new(w - 0.6, 0.2, d - 0.6), x, 1.15, z, rgb(110, 82, 62))
+	local n = math.clamp(math.floor(w * d / 2.5), 2, 14)
+	for _ = 1, n do
+		local fx = x + rng:NextNumber(-w / 2 + 0.7, w / 2 - 0.7)
+		local fz = z + rng:NextNumber(-d / 2 + 0.7, d / 2 - 0.7)
+		k.box("Leaf", Vector3.new(0.8, 0.5, 0.8), fx, 1.45, fz, rgb(92, 168, 96)).CastShadow = false
+		k.ball("Bloom", 0.6, fx, 1.9, fz, PETALS[rng:NextInteger(1, #PETALS)]).CastShadow = false
+	end
+end
+
+-- Luces de feria: bombillas de colores colgando de un cable, de a hasta b.
+local BULBS = { rgb(255, 214, 102), rgb(255, 120, 170), rgb(120, 210, 255), rgb(160, 255, 170) }
+local function stringLights(group, a, b, sag)
+	local n = math.max(math.floor((b - a).Magnitude / 2.2), 4)
+	local prev = a
+	for i = 1, n do
+		local t = i / n
+		local p = a:Lerp(b, t) - Vector3.new(0, sag * 4 * t * (1 - t), 0)
+		local wire = bar(group, "Wire", (prev + p) / 2, (p - prev).Unit, (p - prev).Magnitude, 0.08, 0.08, rgb(60, 60, 70))
+		wire.CastShadow = false
+		if i < n then
+			local bulb = Scenery.block(group, p - Vector3.new(0, 0.35, 0), Vector3.new(0.55, 0.55, 0.55), BULBS[i % #BULBS + 1], 0, Enum.Material.Neon)
+			bulb.Shape = Enum.PartType.Ball
+			bulb.Name = "Bulb"
+			bulb.CastShadow = false
+		end
+		prev = p
+	end
+end
+
+-- La parcela de una sala. (Los letreros de madera se quitaron el
+-- 05/10/2026: cada edificio lleva el suyo grabado.)
 local function plainRoom(model, room)
 	local c = room.colors
 	-- El suelo, claro y casi igual en todas (el color de la sala va en la
 	-- cenefa y en lo que hay encima): asi el parque combina entero.
 	local group, center = island(model, "Room_" .. room.id, room.rect, c[1]:Lerp(Color3.new(1, 1, 1), 0.6), c[2], c[3])
 	local _, toward = Lobby.roomFrame(room)
-	--[[
-		El cartel de la sala se planta en la ORILLA por la que se entra (no
-		en el centro de la isla, donde estorbaba y no se leia), mirando a la
-		plaza. `toward` apunta de la sala hacia el centro.
-	]]
-	local entrada = center + toward * (Lobby.U * 3.2)
-	sign(anchor(group, "RoomSign", entrada), room.label, room.sub, nil, toward)
 	return group, center, toward
 end
 
@@ -979,13 +773,26 @@ local function shopRoom(model, room)
 	trigger(spot, "shop", "shop", 5)
 end
 
--- Pista de baile (baldosas que el cliente enciende al ritmo), cabina de DJ
--- y piano. Delante de la cabina se abren las canciones.
+--[[
+	EL ESCENARIO (musica): una tarima con su concha de fondo y su
+	marquesina inclinada, la cabina del DJ arriba, torres de altavoces, un
+	ecualizador que brilla en la pared, notas flotando, luces de feria
+	colgadas hasta la pista y la pista de baile delante, con sus baldosas
+	que se encienden al ritmo (cliente). Delante de la tarima se abren las
+	canciones.
+]]
 local function musicRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
-	local sideways = Vector3.new(-toward.Z, 0, toward.X)
+	toward = axisToward(toward)
+	local k = kit(group, center, toward)
+	local white = rgb(250, 248, 255)
+	local wall = room.colors[2]
+	local accent = room.colors[3]
+	local dark = rgb(46, 50, 62)
 	local r = room.rect
-	for gx = r[1] + 1, r[3] - 3 do
+
+	-- La pista: baldosas que el cliente enciende al ritmo.
+	for gx = r[1] + 1, r[3] - 4 do
 		for gy = r[2] + 1, r[4] - 2 do
 			local tile = Scenery.block(group, Lobby.at(gx + 0.5, gy + 0.5, 0.06), Vector3.new(U - 0.3, 0.12, U - 0.3), Lobby.theme.path)
 			tile.Name = "DanceTile"
@@ -994,47 +801,184 @@ local function musicRoom(model, room)
 			tile:SetAttribute("J", gy)
 		end
 	end
-	local boothAt = center - toward * (2.6 * U)
-	djBooth(group, boothAt, toward)
-	piano(group, center + sideways * (3.6 * U) - toward * (0.4 * U), sideways * -1, 12)
-	local spot = anchor(group, "MusicSpot", boothAt + toward * 7)
+
+	-- La tarima, con su escalon y un filo de luz.
+	k.box("Stage", Vector3.new(40, 1.4, 14), 0, 0.7, -15, white, nil, true)
+	k.box("StageTrim", Vector3.new(40.2, 0.35, 0.3), 0, 1.25, -7.95, accent, Enum.Material.Neon).CastShadow = false
+	k.box("StageStep", Vector3.new(12, 0.7, 2), 0, 0.35, -7, white, nil, true)
+
+	-- La concha: pared del fondo con bandas, y dos alas.
+	k.box("Shell", Vector3.new(40, 15, 1), 0, 8.9, -22.5, wall, nil, true)
+	for _, y in ipairs({ 5.5, 9.5, 13.5 }) do
+		k.box("ShellBand", Vector3.new(40.1, 0.6, 1.05), 0, y, -22.5, accent).CastShadow = false
+	end
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("ShellWing", Vector3.new(1, 15, 9), side * 20.5, 8.9, -18, wall, nil, true)
+	end
+
+	-- La marquesina, inclinada hacia la plaza, con su filo de luz y su
+	-- letrero, sobre dos postes.
+	local roof = k.box("Canopy", Vector3.new(44, 0.8, 18), 0, 16.8, -14, accent)
+	roof.CFrame = k.at(0, 16.8, -14) * CFrame.Angles(math.rad(-8), 0, 0)
+	k.box("CanopyLight", Vector3.new(44.4, 0.45, 0.45), 0, 17.8, -5.1, rgb(255, 236, 190), Enum.Material.Neon).CastShadow = false
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("CanopyPost", Vector3.new(1.2, 17.6, 1.2), side * 20.8, 8.8, -5.8, white, nil, true)
+	end
+	local header = k.box("StageHeader", Vector3.new(26, 3, 0.6), 0, 20.2, -5.4, white)
+	headerSign(header, "♪  ESCENARIO  ♪", accent)
+
+	-- La cabina del DJ arriba de la tarima, y dos torres de altavoces.
+	djBooth(group, k.at(0, 1.4, -15).Position, toward)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("SpeakerTower", Vector3.new(4.5, 9, 4), side * 16, 5.9, -14, dark, nil, true)
+		for _, cone in ipairs({ { 7.6, 3 }, { 3.9, 2 } }) do
+			local c = k.box("SpeakerCone", Vector3.new(0.4, cone[2], cone[2]), side * 16, cone[1], -11.9, rgb(90, 94, 110))
+			c.Shape = Enum.PartType.Cylinder
+			c.CFrame = k.at(side * 16, cone[1], -11.9) * CFrame.Angles(0, math.rad(90), 0)
+			local ring = k.box("SpeakerRing", Vector3.new(0.3, cone[2] + 0.6, cone[2] + 0.6), side * 16, cone[1], -11.95, accent, Enum.Material.Neon)
+			ring.Shape = Enum.PartType.Cylinder
+			ring.CFrame = k.at(side * 16, cone[1], -11.95) * CFrame.Angles(0, math.rad(90), 0)
+			ring.CastShadow = false
+		end
+	end
+
+	-- Un ecualizador que brilla en la pared y notas que flotan.
+	decor("ecualizador", group, k.facing(0, 1.4, -21.6), { glow = true, yaw = 0, scale = 1.6 })
+	for _, side in ipairs({ -1, 1 }) do
+		decor("nota", group, k.facing(side * 13, 4, -21.5), { glow = true, yaw = 0, scale = 1.8, float = 3 + side })
+	end
+
+	-- Luces de feria de la marquesina a dos postes al borde de la pista.
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("LightPole", Vector3.new(0.5, 9, 0.5), side * 22, 4.5, 18, rgb(126, 92, 62), Enum.Material.Wood)
+		stringLights(group, k.at(side * 20.8, 17.2, -5.8).Position, k.at(side * 22, 9, 18).Position, 1.5)
+	end
+	stringLights(group, k.at(-22, 9, 18).Position, k.at(22, 9, 18).Position, 2.5)
+
+	-- Una bola de disco sobre la pista.
+	decor("bola_disco", group, k.at(0, 0, 6), { glow = true, float = 7, scale = 1.6 })
+
+	local spot = anchor(group, "MusicSpot", k.at(0, 0, -4).Position)
 	trigger(spot, "music", "music", 6.5)
-	-- Una bola de disco sobre la pista y un ecualizador que brilla detras
-	-- de la cabina (Decor).
-	local floorCenter = Lobby.at((r[1] + 1 + r[3] - 2) / 2, (r[2] + 1 + r[4] - 1) / 2)
-	decor("bola_disco", group, CFrame.new(floorCenter), { glow = true })
-	local eqAt = boothAt - toward * 4.5
-	decor("ecualizador", group, CFrame.lookAt(eqAt, eqAt + toward), { glow = true, yaw = 0, scale = 1.4 })
 end
 
--- Desafio diario: un arco dorado. Por ahora avisa que llega pronto.
+--[[
+	EL PABELLON DEL DESAFIO: un templete redondo sobre dos escalones, con
+	ocho columnas blancas de pies y capiteles dorados, una cupula dorada a
+	escalones y un trofeo en lo alto. Dentro, un pedestal con una gema que
+	gira. Entrar abre el desafio del dia.
+]]
 local function dailyRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
-	arch(group, center, toward, rgb(255, 200, 70), rgb(255, 244, 200), 5, 12)
-	local spot = anchor(group, "DailySpot", center)
+	toward = axisToward(toward)
+	local k = kit(group, center, toward)
+	local white = rgb(252, 250, 246)
+	local gold = rgb(255, 200, 70)
+	local cream = rgb(255, 240, 200)
+	local cz = -2
+	local rng = Random.new(53)
+
+	k.cyl("Base", 0.6, 22, 0, 0.3, cz, cream, nil, true)
+	k.cyl("Base", 0.6, 19, 0, 0.9, cz, white, nil, true)
+	for i = 0, 7 do
+		local a = i / 8 * math.pi * 2 + math.pi / 8
+		local x, z = math.sin(a) * 7.8, cz + math.cos(a) * 7.8
+		k.box("ColumnFoot", Vector3.new(1.9, 0.5, 1.9), x, 1.45, z, gold)
+		k.cyl("Column", 9.6, 1.3, x, 6.5, z, white, nil, true)
+		k.box("ColumnHead", Vector3.new(2, 0.5, 2), x, 11.55, z, gold)
+	end
+	k.cyl("Roof", 0.8, 19, 0, 12.2, cz, white)
+	k.cyl("RoofTrim", 0.4, 19.6, 0, 11.95, cz, gold)
+	local steps = { { 17, 1.2, 13.2 }, { 14.5, 1.2, 14.4 }, { 11.5, 1.2, 15.6 }, { 8, 1.2, 16.8 }, { 4.5, 1, 17.9 } }
+	for i, step in ipairs(steps) do
+		k.cyl("Dome", step[2], step[1], 0, step[3], cz, i % 2 == 1 and gold or rgb(255, 222, 130), Enum.Material.SmoothPlastic)
+	end
+	-- El trofeo.
+	k.cyl("TrophyBase", 0.5, 2.4, 0, 18.65, cz, gold)
+	k.cyl("TrophyStem", 1.2, 0.6, 0, 19.5, cz, gold)
+	k.cyl("TrophyCup", 1.8, 2.2, 0, 20.9, cz, gold, Enum.Material.Foil)
+	for _, side in ipairs({ -1, 1 }) do
+		k.ball("TrophyHandle", 0.9, side * 1.3, 21.1, cz, gold, Enum.Material.Foil)
+	end
+	k.ball("TrophyStar", 0.8, 0, 22.2, cz, rgb(255, 250, 220), Enum.Material.Neon).CastShadow = false
+
+	-- El letrero, colgado bajo el borde de la cupula, de cara a la plaza.
+	local header = k.box("DailyHeader", Vector3.new(12, 2.2, 0.5), 0, 10.4, cz + 8.3, white)
+	headerSign(header, "★  DESAFÍO DIARIO  ★", rgb(227, 154, 18))
+
+	-- Dentro: el pedestal del reto, con una gema que gira (cliente).
+	k.box("DailyStand", Vector3.new(2.6, 3, 2.6), 0, 2.7, cz, cream, nil, true)
+	k.box("DailyStandTop", Vector3.new(3, 0.4, 3), 0, 4.4, cz, gold)
+	anchor(group, "GemAnchor", k.at(0, 6.2, cz).Position):SetAttribute("Size", 1.8)
+
+	-- Jardineras en las esquinas y bancas a los lados, mirando al templete.
+	for _, side in ipairs({ -1, 1 }) do
+		planter(k, side * 16, 18, 6, 3, rng)
+		planter(k, side * 16, -20, 6, 3, rng)
+		local p = k.at(side * 15, 0, cz).Position
+		local look = (k.at(0, 0, cz).Position - p) * Vector3.new(1, 0, 1)
+		decor("banca", group, CFrame.lookAt(p, p + look.Unit), { palette = "bosque", yaw = 0 })
+	end
+
+	local spot = anchor(group, "DailySpot", k.at(0, 0, cz + 4).Position)
 	trigger(spot, "daily", "daily", 4.6)
 end
 
--- Taller: la mesa de dibujo del editor, con un nivel dibujado en lineas
--- de colores, y cubos apilados.
+--[[
+	EL TALLER: una cabana de madera con techo a dos aguas, chimenea y la
+	fachada abierta: dentro, la mesa de dibujo con un nivel trazado en
+	lineas de colores y un banco de trabajo con sus herramientas; fuera,
+	cubos apilados, cajas y jardineras. Acercarse a la puerta abre la
+	pestaña de crear niveles.
+]]
 local function workshopRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
-	local sideways = Vector3.new(-toward.Z, 0, toward.X)
-	local boardAt = center - toward * 3 + Vector3.new(0, 4.6, 0)
-	local base = CFrame.lookAt(boardAt, boardAt + toward) * CFrame.Angles(math.rad(-14), 0, 0)
-	local desk = Scenery.block(group, boardAt, Vector3.new(12, 7, 0.6), Lobby.theme.path)
-	desk.CFrame = base
-	desk.CanCollide = true
-	local frame = Scenery.block(group, boardAt, Vector3.new(12.6, 7.6, 0.4), room.colors[3])
-	frame.CFrame = base * CFrame.new(0, 0, 0.14)
+	toward = axisToward(toward)
+	local k = kit(group, center, toward)
+	local wood = rgb(196, 150, 104)
+	local wall = rgb(236, 248, 244)
+	local accent = room.colors[3]
+	local white = rgb(255, 255, 255)
+	local dark = rgb(60, 64, 80)
 	local rng = Random.new(17)
+
+	k.box("CabinFloor", Vector3.new(20, 0.4, 14), 0, 0.2, -5, wood, Enum.Material.WoodPlanks, true)
+	k.box("CabinWall", Vector3.new(20, 9, 0.8), 0, 4.9, -11.6, wall, nil, true)
+	k.box("CabinTrim", Vector3.new(20.2, 1.6, 0.9), 0, 1.2, -11.6, accent)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("CabinWall", Vector3.new(0.8, 9, 13.4), side * 9.6, 4.9, -5.3, wall, nil, true)
+		k.box("CabinTrim", Vector3.new(0.9, 1.6, 13.5), side * 9.6, 1.2, -5.3, accent)
+		local glass = k.box("CabinWindow", Vector3.new(0.9, 3.2, 4.4), side * 9.6, 5.6, -5.3, rgb(190, 235, 255), Enum.Material.Glass)
+		glass.Transparency = 0.45
+		k.box("CabinWindowFrame", Vector3.new(1, 0.3, 4.8), side * 9.6, 7.35, -5.3, white)
+		k.box("CabinPost", Vector3.new(1, 9.4, 1), side * 9.6, 4.7, 1.4, white, nil, true)
+	end
+	k.box("CabinBeam", Vector3.new(20.4, 0.9, 13.8), 0, 9.85, -5.2, white)
+	local header = k.box("CabinHeader", Vector3.new(20.4, 2, 0.8), 0, 9.3, 1.6, white)
+	headerSign(header, "TALLER", accent)
+	prism(group, accent, k.at(0, 10.3, -5.1) * CFrame.Angles(0, math.pi / 2, 0), 16, 5.5, 23)
+	-- Una ventanita redonda en el triangulo de la fachada.
+	local round = k.cyl("CabinRoundWindow", 0.3, 2, 0, 12.4, 3, rgb(190, 235, 255), Enum.Material.Glass)
+	round.CFrame = k.at(0, 12.4, 3) * CFrame.Angles(0, math.rad(90), 0)
+	k.box("Chimney", Vector3.new(1.8, 5, 1.8), 6, 12.5, -9, rgb(196, 98, 78), Enum.Material.Brick)
+
+	-- La mesa de dibujo del fondo, con un nivel trazado en lineas de colores.
+	local base = k.facing(0, 5, -10.6) * CFrame.Angles(math.rad(-14), 0, 0)
+	local desk = Scenery.block(group, base.Position, Vector3.new(12, 7, 0.6), Lobby.theme.path)
+	desk.CFrame = base
+	desk.Name = "DrawingBoard"
+	local deskFrame = Scenery.block(group, base.Position, Vector3.new(12.6, 7.6, 0.4), accent)
+	deskFrame.CFrame = base * CFrame.new(0, 0, 0.14)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("DeskLeg", Vector3.new(0.5, 1.6, 0.5), side * 5, 1.2, -10.4, wood)
+	end
 	local colors = { Config.themes.bosque.trail, Config.themes.cueva.trail, Config.themes.noche.corner }
 	for c, color in ipairs(colors) do
 		local x, y = -5 + rng:NextNumber(0, 1.5), -2.6 + (c - 1) * 1.6
-		for s = 1, 6 do
-			local horizontal = s % 2 == 1
+		for step = 1, 6 do
+			local horizontal = step % 2 == 1
 			local len = horizontal and rng:NextNumber(1.6, 3) or rng:NextNumber(0.8, 1.6)
-			local seg = Scenery.block(group, boardAt, Vector3.new(horizontal and len or 0.3, horizontal and 0.3 or len, 0.2), color)
+			local seg = Scenery.block(group, base.Position, Vector3.new(horizontal and len or 0.3, horizontal and 0.3 or len, 0.2), color)
 			seg.CFrame = base * CFrame.new(x + (horizontal and len / 2 or 0), y + (horizontal and 0 or len / 2), -0.4)
 			seg.CastShadow = false
 			if horizontal then
@@ -1044,30 +988,104 @@ local function workshopRoom(model, room)
 			end
 		end
 	end
-	local height = 0
-	for _, s in ipairs({ 3, 2.2, 1.5 }) do
-		local cube = Scenery.block(group, center + sideways * 9 + Vector3.new(0, height + s / 2, 0), Vector3.new(s, s, s), room.colors[3], rng:NextNumber(0, 45))
-		cube.CanCollide = true
-		height += s
+
+	-- El banco de trabajo, con herramientas y botes de pintura.
+	k.box("Workbench", Vector3.new(7, 0.5, 2.6), -4.5, 3, -2.5, wood, Enum.Material.WoodPlanks, true)
+	for _, lx in ipairs({ -1, 1 }) do
+		for _, lz in ipairs({ -1, 1 }) do
+			k.box("BenchLeg", Vector3.new(0.4, 2.6, 0.4), -4.5 + lx * 3.1, 1.5, -2.5 + lz * 1, wood)
+		end
 	end
-	local spot = anchor(group, "WorkshopSpot", center + toward * 2 + Vector3.new(0, 0, 0))
+	k.box("Hammer", Vector3.new(1.6, 0.25, 0.3), -6.5, 3.4, -2.6, wood)
+	k.box("HammerHead", Vector3.new(0.4, 0.4, 0.9), -5.8, 3.45, -2.6, dark)
+	k.box("Ruler", Vector3.new(2.4, 0.08, 0.4), -4, 3.29, -1.8, rgb(255, 214, 102))
+	for i, color in ipairs({ rgb(240, 82, 66), rgb(90, 160, 255) }) do
+		k.cyl("Paint", 0.9, 0.8, -2.6 + i * 0.1, 3.7, -3.2 + i * 0.95, color)
+	end
+
+	-- Fuera: cubos apilados, cajas y jardineras.
+	local height = 0
+	for _, size in ipairs({ 3, 2.2, 1.5 }) do
+		local cube = k.box("Cube", Vector3.new(size, size, size), 11, height + size / 2, 8, accent, nil, true)
+		cube.CFrame = k.at(11, height + size / 2, 8) * CFrame.Angles(0, math.rad(rng:NextNumber(0, 45)), 0)
+		height += size
+	end
+	for i, at in ipairs({ { -11, 8 }, { -8.6, 8.4 } }) do
+		k.box("Crate", Vector3.new(2.4, 2.4, 2.4), at[1], 1.2, at[2], wood, Enum.Material.WoodPlanks, true)
+		if i == 1 then
+			k.box("Crate", Vector3.new(1.8, 1.8, 1.8), at[1] + 0.2, 3.3, at[2], wood, Enum.Material.WoodPlanks, true)
+		end
+	end
+	planter(k, -10, 12.6, 6, 2.4, rng)
+	planter(k, 10, 12.6, 6, 2.4, rng)
+
+	local spot = anchor(group, "WorkshopSpot", k.at(0, 0, 4).Position)
 	trigger(spot, "community", "community", 4.2)
 end
 
--- Salon de la fama: podio de tres alturas y el tablero de records de
--- todos los niveles, de pie detras, mirando a la plaza.
+--[[
+	EL TEMPLO DE LA FAMA: escalinata de marmol, columnas con pies y
+	capiteles dorados, friso con el nombre y fronton; dentro, el podio de
+	tres alturas (las estatuas, LobbyService) y al fondo el tablero de
+	records de todos los niveles. Una alfombra roja lleva hasta el podio.
+]]
 local function fameRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
-	local sideways = Vector3.new(-toward.Z, 0, toward.X)
-	local podium = { { 0, 4, rgb(255, 200, 70) }, { -1, 2.8, rgb(217, 221, 232) }, { 1, 2, rgb(232, 168, 106) } }
-	for i, p in ipairs(podium) do
-		local at = center + sideways * (p[1] * 7) - toward * 2
-		local step = Scenery.block(group, at + Vector3.new(0, p[2] / 2, 0), Vector3.new(6.6, p[2], 6.6), p[3])
-		step.CFrame = CFrame.lookAt(step.CFrame.Position, step.CFrame.Position + toward)
-		step.CanCollide = true
-		anchor(group, "Podium" .. i, at + Vector3.new(0, p[2], 0))
+	toward = axisToward(toward)
+	local k = kit(group, center, toward)
+	local marble = rgb(248, 248, 252)
+	local gold = rgb(255, 200, 70)
+	local red = rgb(206, 48, 64)
+	local MARBLE = Enum.Material.SmoothPlastic
+	local rng = Random.new(71)
+
+	-- La escalinata; el suelo del templo queda en y = 1.5.
+	k.box("Step", Vector3.new(40, 0.5, 30), 0, 0.25, -6, marble, MARBLE, true)
+	k.box("Step", Vector3.new(38, 0.5, 28), 0, 0.75, -6.5, marble, MARBLE, true)
+	k.box("Step", Vector3.new(36, 0.5, 26), 0, 1.25, -7, marble, MARBLE, true)
+	k.box("TempleWall", Vector3.new(36, 14, 1), 0, 8.5, -19.5, marble, MARBLE, true)
+
+	-- Las columnas: seis delante y dos a cada lado.
+	local function column(x, z)
+		k.box("ColumnFoot", Vector3.new(2.4, 0.6, 2.4), x, 1.8, z, gold)
+		k.cyl("Column", 11.4, 1.7, x, 7.8, z, marble, MARBLE, true)
+		k.box("ColumnHead", Vector3.new(2.6, 0.7, 2.6), x, 13.85, z, gold)
 	end
-	local boardAt = center - toward * (2.6 * U) + Vector3.new(0, 7.2, 0)
+	for _, x in ipairs({ -15, -9, -3, 3, 9, 15 }) do
+		column(x, 4.5)
+	end
+	for _, side in ipairs({ -1, 1 }) do
+		for _, z in ipairs({ -4, -12 }) do
+			column(side * 17, z)
+		end
+	end
+
+	-- Friso con el nombre, cubierta y fronton.
+	local frieze = k.box("Frieze", Vector3.new(37, 2.2, 2.2), 0, 15.3, 4.5, marble)
+	headerSign(frieze, "★  SALÓN DE LA FAMA  ★", rgb(196, 140, 30))
+	k.box("FriezeGold", Vector3.new(37.2, 0.3, 2.3), 0, 14.25, 4.5, gold)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("Frieze", Vector3.new(2.2, 2.2, 25), side * 17, 15.3, -7.5, marble)
+	end
+	k.box("TempleRoof", Vector3.new(38, 0.8, 26.5), 0, 16.8, -7.5, marble)
+	prism(group, marble, k.at(0, 17.2, -7.5) * CFrame.Angles(0, math.pi / 2, 0), 26.5, 6, 38)
+	-- Remates dorados: en la punta del fronton y en sus dos esquinas.
+	k.ball("Acroterion", 1.6, 0, 23.6, 5.6, gold)
+	for _, side in ipairs({ -1, 1 }) do
+		k.ball("Acroterion", 1.2, side * 18.6, 17.9, 5.6, gold)
+	end
+
+	-- El podio, sobre el suelo del templo, con su numero delante.
+	local podium = { { 0, 4, gold, "1" }, { -1, 2.8, rgb(217, 221, 232), "2" }, { 1, 2, rgb(232, 168, 106), "3" } }
+	for i, p in ipairs(podium) do
+		local step = k.box("Podium", Vector3.new(6.6, p[2], 6.6), -p[1] * 7, 1.5 + p[2] / 2, -2, p[3], nil, true)
+		headerSign(step, p[4], Color3.new(1, 1, 1))
+		anchor(group, "Podium" .. i, k.at(-p[1] * 7, 1.5 + p[2], -2).Position)
+	end
+
+	-- El tablero de records, al fondo, mirando a la plaza. Hijo directo
+	-- del lobby: lo busca el cliente.
+	local boardAt = k.at(0, 8.7, -18.6).Position
 	local records = Scenery.block(model, boardAt, Vector3.new(13, 8, 0.6), SIGN_BG)
 	records.Name = "RecordsBoard"
 	records.CFrame = CFrame.lookAt(boardAt, boardAt + toward)
@@ -1077,8 +1095,17 @@ local function fameRoom(model, room)
 	frame.CFrame = records.CFrame * CFrame.new(0, 0, 0.12)
 	frame.Transparency = 0.3
 	frame.CastShadow = false
-	Scenery.block(group, boardAt - Vector3.new(0, 5.6, 0), Vector3.new(1.2, 3.4, 1.2), SIGN_BG).CanCollide = true
-	anchor(model, "GemAnchor", boardAt + Vector3.new(0, 7, 0))
+	anchor(model, "GemAnchor", k.at(0, 24.5, -7.5).Position)
+
+	-- La alfombra roja, de la entrada al podio.
+	k.box("Carpet", Vector3.new(5, 0.06, 4.8), 0, 1.53, 3.6, red).CastShadow = false
+	k.box("Carpet", Vector3.new(5, 0.06, 13), 0, 0.03, 15.5, red).CastShadow = false
+
+	-- Topiarios a los lados de la escalinata y jardineras delante.
+	for _, side in ipairs({ -1, 1 }) do
+		decor("topiario", group, k.at(side * 6, 0, 12), { yaw = 0, scale = 1.3 })
+		planter(k, side * 16, 14, 7, 2.6, rng)
+	end
 end
 
 --[[
@@ -1133,8 +1160,14 @@ local function plaza(model)
 		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, white, Enum.Material.SmoothPlastic, false)
 		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(255, 200, 70), Enum.Material.Neon, false)
 		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = "tutorial", LevelId = tutorial })
-		-- Junto al circulo de jugar, mirando a quien se acerca desde la plaza.
-		sign(anchor(group, "TutorialSign", padAt + Vector3.new(0, 0.2, 2.6)), "Empieza aquí", "tutorial", nil, Vector3.new(0, 0, 1))
+		-- Un arco blanco sobre el circulo, con el letrero grabado (los de
+		-- madera se quitaron), de cara a quien aparece en la plaza (al sur).
+		local tk = kit(group, padAt, Vector3.new(0, 0, 1))
+		for _, side in ipairs({ -1, 1 }) do
+			tk.box("TutorialPost", Vector3.new(0.7, 6.2, 0.7), side * 4.4, 3.1, 0, white, nil, true)
+		end
+		local beam = tk.box("TutorialHeader", Vector3.new(10, 1.8, 0.6), 0, 6.6, 0, white)
+		headerSign(beam, "▶  EMPIEZA AQUÍ", rgb(240, 82, 66))
 	else
 		disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
 	end
@@ -1169,15 +1202,7 @@ local function plaza(model)
 	]]
 	local r = Lobby.room("plaza").rect
 	local out = 0.75 -- celdas por fuera del borde
-	local function onRoad(gx, gy)
-		for _, w in ipairs(Lobby.WALKS) do
-			if gx > w[1] - 0.6 and gx < w[3] + 0.6 and gy > w[2] - 0.6 and gy < w[4] + 0.6 then
-				return true
-			end
-		end
-		-- Las diagonales salen por las esquinas.
-		return math.abs(math.abs(gx - 20) - math.abs(gy - 20)) < 2.2
-	end
+	local onRoad = Lobby.hedgeGap
 	local function hedgeRun(fx, fy, tx, ty)
 		local a, b = Lobby.at(fx, fy), Lobby.at(tx, ty)
 		local length = (b - a).Magnitude
@@ -1226,19 +1251,256 @@ local function plaza(model)
 	return center
 end
 
+----------------------------------------------------------------------
+-- Los jardines de las esquinas
+----------------------------------------------------------------------
+
+local SAND = rgb(232, 216, 180)
+local WATER = rgb(120, 200, 226)
+local GRASS_TOP = -0.25
+
+-- Un sendero de grava de la esquina de la plaza hacia un jardin; se para
+-- `short` studs antes de su centro.
+local function footpath(model, from, to, short)
+	local a, b = Lobby.at(from[1], from[2]), Lobby.at(to[1], to[2])
+	local dir = (b - a).Unit
+	b -= dir * (short or 0)
+	local length = (b - a).Magnitude
+	local path = bar(model, "Path", (a + b) / 2 - Vector3.new(0, 0.23, 0), dir, length, 4.5, 0.3, SAND)
+	path.CanCollide = true
+	path.CastShadow = false
+	-- Piedras planas a los lados, cada tanto, como en un jardin.
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local d, k = 4, 1
+	while d < length - 2 do
+		local p = a + dir * d + side * (k * 3)
+		local stone = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.05, p.Z), Vector3.new(1.4, 0.2, 1.1), rgb(206, 204, 198), d * 13)
+		stone.Name = "PathStone"
+		stone.CastShadow = false
+		d += 7
+		k = -k
+	end
+end
+
+-- El marco de un jardin: centro en el suelo y mirando a la plaza.
+local function gardenKit(model, id, gx, gy)
+	local group = Instance.new("Model")
+	group.Name = "Garden_" .. id
+	group.Parent = model
+	local center = Lobby.at(gx, gy, GRASS_TOP)
+	local toward = (Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)
+	return group, kit(group, center, toward.Unit), center
+end
+
 --[[
-	Una montana lejana: un prisma triangular palido, que la niebla
-	desdibuja. `distance` y `drop` permiten varias filas a distintas
-	profundidades, y `tint` cambia su color (verdes cerca, azuladas al
-	fondo), que es lo que da sensacion de valle y no de telon pintado.
+	LA FUENTE: un patio redondo de piedra clara con una fuente de dos tazas
+	que echa agua de verdad (particulas), cuatro parterres de flores,
+	topiarios y bancas mirando al agua.
 ]]
-local function mountain(model, angle, height, width, rng, distance, drop, tint)
-	local a = math.rad(angle)
-	local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-	local center = Lobby.ORIGIN + dir * (distance or Lobby.MOUNTAIN_DISTANCE) - Vector3.new(0, drop or 20, 0)
-	local base = tint or rgb(196, 200, 232)
-	local color = base:Lerp(Lobby.theme.fog, rng:NextNumber(0.1, 0.35))
-	prism(model, color, CFrame.lookAt(center, center + dir), width * 1.4, height, width)
+local function fountainGarden(model, g)
+	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
+	local stone = rgb(226, 222, 214)
+	local rng = Random.new(31)
+	k.cyl("PatioRing", 0.32, 35.2, 0, 0.07, 0, stone, nil, true)
+	k.cyl("Patio", 0.3, 34, 0, 0.09, 0, rgb(246, 240, 228), nil, true)
+	k.cyl("Basin", 1.6, 12, 0, 1, 0, stone, nil, true)
+	local water = k.cyl("Water", 0.25, 10.8, 0, 1.7, 0, WATER, Enum.Material.Glass)
+	water.Transparency = 0.2
+	k.cyl("FountainColumn", 4, 1.6, 0, 2.2, 0, stone)
+	k.cyl("Bowl", 0.7, 5.4, 0, 4.3, 0, stone)
+	k.cyl("Water", 0.25, 4.6, 0, 4.62, 0, WATER, Enum.Material.Glass).Transparency = 0.2
+	k.cyl("FountainColumn", 1.8, 0.9, 0, 5.5, 0, stone)
+	k.cyl("Bowl", 0.5, 2.6, 0, 6.5, 0, stone)
+	local spout = k.ball("Spout", 0.7, 0, 7, 0, rgb(200, 240, 255), Enum.Material.Neon)
+	spout.CastShadow = false
+	-- El chorro: particulas que suben y caen (las mueve Roblox solo).
+	local spray = Instance.new("ParticleEmitter")
+	spray.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	spray.Color = ColorSequence.new(rgb(200, 236, 255))
+	spray.LightEmission = 0.4
+	spray.Size = NumberSequence.new(0.45, 0.15)
+	spray.Transparency = NumberSequence.new(0.1, 1)
+	spray.Lifetime = NumberRange.new(0.8, 1)
+	spray.Speed = NumberRange.new(9, 11)
+	spray.SpreadAngle = Vector2.new(14, 14)
+	spray.Acceleration = Vector3.new(0, -26, 0)
+	spray.Rate = 45
+	spray.Parent = spout
+	for i = 0, 3 do
+		local a = i * math.pi / 2 + math.pi / 4
+		planter(k, math.cos(a) * 11.5, math.sin(a) * 11.5, 4.6, 4.6, rng)
+		decor("topiario", group, k.at(math.cos(a) * 15.5, 0.2, math.sin(a) * 15.5), { yaw = 0, scale = 1.2 })
+		-- Cipreses alrededor del patio, dejando libre la entrada.
+		for _, extra in ipairs({ -0.33, 0.33 }) do
+			local c = a + extra
+			decor("cipres", group, k.at(math.cos(c) * 21, 0, math.sin(c) * 21), { palette = "bosque", detail = 1, scale = 1.3 })
+		end
+		-- Bancas entre parterres, mirando al agua; la de la entrada no.
+		local b = a + math.pi / 4
+		if math.abs(math.sin(b) - 1) > 0.01 then
+			local p = k.at(math.cos(b) * 12.5, 0.2, math.sin(b) * 12.5).Position
+			local look = (k.at(0, 0.2, 0).Position - p) * Vector3.new(1, 0, 1)
+			decor("banca", group, CFrame.lookAt(p, p + look.Unit), { palette = "bosque", yaw = 0 })
+		end
+	end
+end
+
+--[[
+	EL LAGO: agua sobre un lecho, una playa de arena alrededor, un muelle
+	de tablones que entra en el agua con una banca al final, juncos,
+	nenufares, un barquito, rocas con musgo y dos sauces. Los patos que
+	nadan los pone el cliente (PondCenter).
+]]
+local function lakeGarden(model, g)
+	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
+	local wood = rgb(176, 128, 84)
+	k.cyl("Beach", 0.3, 70, 0, 0.1, 0, SAND, Enum.Material.Sand, true)
+	k.cyl("PondBed", 0.2, 61, 0, 0.17, 0, rgb(86, 160, 176))
+	local pond = k.cyl("Pond", 0.5, 60, 0, 0.3, 0, WATER, Enum.Material.Glass)
+	pond.Transparency = 0.25
+	pond.CastShadow = false
+	-- El muelle, hacia la plaza (por donde llega el sendero).
+	k.box("Pier", Vector3.new(4.6, 0.5, 18), 0, 0.85, 23, wood, Enum.Material.WoodPlanks, true)
+	for _, z in ipairs({ 15, 21, 27 }) do
+		for _, side in ipairs({ -1, 1 }) do
+			k.box("PierPost", Vector3.new(0.6, 2.6, 0.6), side * 2.4, 0.4, z, rgb(126, 92, 62), Enum.Material.Wood)
+		end
+	end
+	decor("banca", group, k.at(0, 1.1, 16.4), { palette = "bosque", yaw = 0 })
+	for i = 1, 6 do
+		local a = math.pi / 2 + i * (math.pi * 2 / 7)
+		decor("juncos", group, k.at(math.cos(a) * 29, 0.3, math.sin(a) * 29), { palette = "bosque", scale = 1.7 })
+	end
+	for i = 1, 4 do
+		local a = i * 1.55 + 0.4
+		decor("nenufar", group, k.at(math.cos(a) * (9 + i * 3), 0.58, math.sin(a) * (9 + i * 3)), { palette = "bosque", scale = 1.8 })
+	end
+	decor("barco", group, k.at(-13, 0.2, -6), { scale = 2.2 })
+	for i, a in ipairs({ 2.4, 3.6, 5.1 }) do
+		decor("roca_musgo", group, k.at(math.cos(a) * 34, 0, math.sin(a) * 34), { palette = "bosque", detail = 1, scale = 1 + i * 0.25 })
+	end
+	for _, a in ipairs({ 3.9, 5.6 }) do
+		decor("sauce", group, k.at(math.cos(a) * 41, 0, math.sin(a) * 41), { palette = "bosque", scale = 1.8 })
+	end
+	anchor(group, "PondCenter", k.at(0, 0.55, 0).Position):SetAttribute("Radius", 30)
+end
+
+-- Una manta de picnic a cuadros (vichy): base y franjas blancas.
+local function blanket(k, x, z, color)
+	k.box("Blanket", Vector3.new(8, 0.1, 6), x, 0.08, z, color)
+	for _, dz in ipairs({ -2, 0, 2 }) do
+		k.box("BlanketStripe", Vector3.new(8, 0.12, 0.8), x, 0.09, z + dz, Color3.new(1, 1, 1)).Transparency = 0.25
+	end
+	for _, dx in ipairs({ -3, -1, 1, 3 }) do
+		k.box("BlanketStripe", Vector3.new(0.8, 0.12, 6), x + dx, 0.1, z, Color3.new(1, 1, 1)).Transparency = 0.25
+	end
+end
+
+--[[
+	EL PICNIC: un cerezo grande, dos mantas a cuadros con su cesta y fruta,
+	una mesa de madera con bancos y luces de feria colgadas entre postes.
+]]
+local function picnicGarden(model, g)
+	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
+	local wood = rgb(196, 150, 104)
+	local rng = Random.new(47)
+	decor("cerezo", group, k.at(-7, 0, -8), { palette = "sakura", scale = 2.3, yaw = 30 })
+	decor("cerezo", group, k.at(12, 0, -12), { palette = "sakura", scale = 1.7 })
+	blanket(k, -2, 2, rgb(232, 78, 88))
+	blanket(k, 9, -3, rgb(90, 160, 255))
+	k.box("Basket", Vector3.new(1.6, 1, 1.2), 0.6, 0.6, 3.4, rgb(196, 150, 90))
+	k.box("BasketHandle", Vector3.new(0.15, 0.8, 1.1), 0.6, 1.4, 3.4, rgb(150, 108, 60))
+	for i = 1, 3 do
+		k.ball("Apple", 0.55, -3.5 + i * 0.7, 0.4, 0.8 + (i % 2) * 0.6, rgb(220, 50, 60))
+	end
+	-- La mesa con sus bancos.
+	k.box("TableTop", Vector3.new(6, 0.4, 3), 3, 2.4, 11, wood, Enum.Material.WoodPlanks, true)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("TableLeg", Vector3.new(0.4, 2.2, 2.6), 3 + side * 2.4, 1.1, 11, wood)
+		k.box("TableBench", Vector3.new(6, 0.3, 1), 3, 1.4, 11 + side * 2.2, wood, Enum.Material.WoodPlanks, true)
+	end
+	-- Luces de feria entre dos postes.
+	local pa, pb = k.at(-12, 0, 8), k.at(14, 0, 6)
+	for _, p in ipairs({ pa, pb }) do
+		local post = Scenery.block(group, p.Position + Vector3.new(0, 4, 0), Vector3.new(0.5, 8, 0.5), rgb(126, 92, 62), 0, Enum.Material.Wood)
+		post.Name = "LightPole"
+	end
+	stringLights(group, pa.Position + Vector3.new(0, 7.8, 0), pb.Position + Vector3.new(0, 7.8, 0), 2)
+	for i = 1, 3 do
+		decor("arbusto_flores", group, k.at(-14 + i * 7, 0, -16), { palette = "pastel", scale = 1.2 })
+	end
+	local _ = rng
+end
+
+--[[
+	EL MOLINO: un molino de viento con un campo de girasoles en filas, una
+	cerca rustica delante y pacas de heno.
+]]
+local function windmillGarden(model, g)
+	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
+	decor("molino", group, k.facing(-6, 0, -10), { scale = 2, yaw = 0 })
+	for row = 0, 1 do
+		for col = 0, 4 do
+			decor("girasol", group, k.facing(2 + col * 3 + (row % 2) * 1.5, 0, 1 + row * 3.2), { yaw = 0, scale = 1.25 })
+		end
+	end
+	decor("valla_rustica", group, k.facing(8, 0, 12), { yaw = 0, length = 16 })
+	for i, at in ipairs({ { -12, 6 }, { -9.4, 7.2 }, { -10.8, 6.6 } }) do
+		local bale = k.box("HayBale", Vector3.new(2.6, 2.2, 2.2), at[1], i == 3 and 3.2 or 1.1, at[2], rgb(232, 206, 120), Enum.Material.Fabric, true)
+		bale.Shape = Enum.PartType.Cylinder
+	end
+end
+
+local GARDEN_BUILDERS = { fuente = fountainGarden, lago = lakeGarden, picnic = picnicGarden, molino = windmillGarden }
+
+----------------------------------------------------------------------
+-- El parque
+----------------------------------------------------------------------
+
+local MEADOW = { rgb(255, 132, 168), rgb(255, 222, 96), rgb(186, 160, 255), rgb(250, 250, 255), rgb(120, 200, 255), rgb(255, 170, 110) }
+
+-- Un manojo de flores de un color (o dos) sobre el cesped.
+local function meadow(model, at, rng)
+	local a = MEADOW[rng:NextInteger(1, #MEADOW)]
+	local b = MEADOW[rng:NextInteger(1, #MEADOW)]
+	for _ = 1, rng:NextInteger(7, 12) do
+		local off = Vector3.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4))
+		local p = at + off
+		local stem = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.35, p.Z), Vector3.new(0.12, 0.7, 0.12), rgb(84, 156, 88))
+		stem.Name = "Stem"
+		stem.CastShadow = false
+		local bloom = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.78, p.Z), Vector3.new(0.6, 0.6, 0.6), rng:NextNumber() < 0.7 and a or b)
+		bloom.Shape = Enum.PartType.Ball
+		bloom.Name = "Bloom"
+		bloom.CastShadow = false
+	end
+end
+
+-- Un punto del parque (fuera del pueblo, dentro de la avenida o fuera de
+-- ella) que no cae en una parcela, una calle, un jardin ni un sendero.
+local function freeSpot(p)
+	if inPlot(p, 1) then
+		return false
+	end
+	local gx, gy = (p.X - Lobby.ORIGIN.X) / U + 20, (p.Z - Lobby.ORIGIN.Z) / U + 20
+	for _, w in ipairs(Lobby.WALKS) do
+		if gx > w[1] - 1 and gx < w[3] + 1 and gy > w[2] - 1 and gy < w[4] + 1 then
+			return false
+		end
+	end
+	for _, g in ipairs(Lobby.GARDENS) do
+		if (Vector2.new(gx, gy) - Vector2.new(g.at[1], g.at[2])).Magnitude < 7.5 then
+			return false
+		end
+		-- El sendero, de la esquina al jardin.
+		local a, b = Vector2.new(g.from[1], g.from[2]), Vector2.new(g.at[1], g.at[2])
+		local ab = b - a
+		local t = math.clamp((Vector2.new(gx, gy) - a):Dot(ab) / ab:Dot(ab), 0, 1)
+		if (Vector2.new(gx, gy) - (a + ab * t)).Magnitude < 1.4 then
+			return false
+		end
+	end
+	return true
 end
 
 ----------------------------------------------------------------------
@@ -1250,10 +1512,8 @@ function Lobby.build(parent)
 	model.Name = "Lobby"
 
 	plaza(model)
-	for i, room in ipairs(Lobby.ROOMS) do
-		if room.kind == "world" then
-			worldRoom(model, room, i)
-		elseif room.kind == "shop" then
+	for _, room in ipairs(Lobby.ROOMS) do
+		if room.kind == "shop" then
 			shopRoom(model, room)
 		elseif room.kind == "music" then
 			musicRoom(model, room)
@@ -1272,160 +1532,150 @@ function Lobby.build(parent)
 	for _, rect in ipairs(Lobby.WALKS) do
 		straightWalk(walks, rect)
 	end
-	for i, world in ipairs(Lobby.WORLDS) do
-		local d = Lobby.DIAGONALS[world.id]
-		local a, b = Lobby.at(d[1][1], d[1][2]), Lobby.at(d[2][1], d[2][2])
-		local dir = (b - a).Unit
-		-- Se mete una celda y media en cada isla: llega hasta el arco.
-		walkway(walks, a - dir * (1.5 * U), b + dir * (1.5 * U), Lobby.WALK_WIDTH * U)
-		zigzag(walks, a - dir * (1.2 * U), b + dir * (1.2 * U), Config.themes[world.id].trail, i * 131)
+	for _, g in ipairs(Lobby.GARDENS) do
+		footpath(walks, g.from, g.at, g.id == "lago" and 33 or (g.id == "fuente" and 15 or 6))
+		GARDEN_BUILDERS[g.id](model, g)
 	end
 
 	local rng = Random.new(2024)
-	--[[
-		El horizonte: tres filas de montanas en vez de una. Las de delante
-		son verdes y bajas, las del medio medianas y las del fondo altas y
-		azuladas. Asi el valle se ve profundo y la plaza queda rodeada, no
-		recortada contra el cielo.
-	]]
-	local VERDE_CERCA = rgb(150, 206, 150)
-	local VERDE_MEDIO = rgb(172, 202, 198)
-	local AZUL_FONDO = rgb(186, 196, 232)
-	-- Apoyadas EN el pasto (caida casi nula): con el parque al nivel de la
-	-- plaza, hundirlas las dejaria asomando como dientes.
-	for i = 0, 11 do
-		local a = i * 30 + rng:NextNumber(-8, 8)
-		mountain(model, a, rng:NextNumber(42, 70), rng:NextNumber(70, 110), rng, 400, 2, VERDE_CERCA)
-	end
-	for i = 0, 9 do
-		local a = i * 36 + 18 + rng:NextNumber(-10, 10)
-		mountain(model, a, rng:NextNumber(80, 120), rng:NextNumber(100, 160), rng, 520, 4, VERDE_MEDIO)
-	end
-	for i = 0, 7 do
-		local a = i * 45 + rng:NextNumber(-12, 12)
-		mountain(model, a, rng:NextNumber(150, 210), rng:NextNumber(150, 230), rng, 700, 6, AZUL_FONDO)
-	end
+	local park = Instance.new("Model")
+	park.Name = "Park"
+	park.Parent = model
 
 	--[[
-		El suelo de nubes. La plaza flota, pero debajo no puede haber un
-		agujero negro: eso es lo que hacia que se sintiera un sitio de paso
-		colgado en el vacio. Un manto ancho de nubes cierra la vista por
-		abajo y convierte la caida en algo blando (ademas, LobbyService
-		rescata a quien se cae, asi que nadie muere aqui).
+		EL CESPED. Una base de pasto y, encima, lo que le da vida:
+		  - franjas de corte dentro de la avenida (verde claro, una si y otra
+		    no), como un cesped cuidado;
+		  - manchas de verdes distintos (mas claro, mas oscuro, amarillento)
+		    sobre todo fuera, y lomas suaves;
+		  - prados de flores, matas de pasto, matas y rocas.
 	]]
-	--[[
-		El parque, AL MISMO NIVEL que las plataformas y pisable: se sale de
-		la plaza caminando y se sigue por el pasto. Antes estaba 38 studs
-		mas abajo y era solo decorado; asi el sitio se siente un lugar y no
-		una maqueta colgada.
-
-		La tapa queda un pelo por debajo de las islas (-0.25) para que sus
-		baldosas se sigan leyendo por encima.
-	]]
-	do
-		local GRASS_TOP = -0.25
-		local thickness = 24
-		local suelo = Lobby.ORIGIN + Vector3.new(0, GRASS_TOP - thickness / 2, 0)
-		local pasto = disc(model, "ParkGround", suelo, 980, thickness, rgb(150, 206, 130), Enum.Material.Grass, true)
-		pasto.CastShadow = false
-
-		-- Lomas suaves: bajas (hasta 1.8) para poder subirlas andando, de
-		-- verdes un poco distintos, que el pasto no sea una alfombra lisa.
-		for _ = 1, 12 do
-			local a = rng:NextNumber(0, math.pi * 2)
-			local r = rng:NextNumber(150, 430)
-			local alto = rng:NextNumber(0.8, 1.8)
-			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP + alto - thickness / 2, math.sin(a) * r)
-			local verde = rgb(150, 206, 130):Lerp(rgb(124, 190, 114), rng:NextNumber(0, 1))
-			local loma = disc(model, "Hill", at, rng:NextNumber(70, 180), thickness, verde, Enum.Material.Grass, true)
-			loma.CastShadow = false
+	local thickness = 24
+	local suelo = Lobby.ORIGIN + Vector3.new(0, GRASS_TOP - thickness / 2, 0)
+	disc(park, "ParkGround", suelo, Lobby.GROUND_RADIUS * 2, thickness, rgb(150, 206, 130), Enum.Material.Grass, true).CastShadow = false
+	local inner = Lobby.AVENUE_RADIUS - 3
+	for i = -14, 14, 2 do
+		local x = i * 12
+		local half = math.sqrt(math.max(inner * inner - x * x, 0))
+		if half > 6 then
+			local stripe = Scenery.block(park, Lobby.ORIGIN + Vector3.new(x, GRASS_TOP - 0.07, 0), Vector3.new(12, 0.2, half * 2), rgb(162, 216, 140), 0, Enum.Material.Grass)
+			stripe.Name = "LawnStripe"
+			stripe.CastShadow = false
 		end
+	end
+	local GREENS = { rgb(144, 202, 124), rgb(156, 210, 134), rgb(146, 200, 126), rgb(158, 208, 130), rgb(140, 198, 124) }
+	for i = 1, 44 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = i <= 10 and rng:NextNumber(60, 160) or rng:NextNumber(185, Lobby.GROUND_RADIUS - 40)
+		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP - 0.11 + i * 0.002, math.sin(a) * r)
+		local patch = disc(park, "GrassPatch", at, rng:NextNumber(26, 80), 0.2, GREENS[rng:NextInteger(1, #GREENS)], Enum.Material.Grass, false)
+		patch.CastShadow = false
+	end
+	-- Lomas suaves fuera de la avenida, para que el horizonte no sea plano.
+	for _ = 1, 14 do
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(215, Lobby.GROUND_RADIUS - 30)
+		local alto = rng:NextNumber(0.25, 0.7)
+		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP + alto - thickness / 2, math.sin(a) * r)
+		local verde = rgb(150, 206, 130):Lerp(rgb(140, 198, 122), rng:NextNumber(0, 1))
+		disc(park, "Hill", at, rng:NextNumber(60, 150), thickness, verde, Enum.Material.Grass, true).CastShadow = false
+	end
+	-- Prados de flores, matas de pasto, matas y rocas, sin pisar nada.
+	local placed = { meadow = 0, tuft = 0, rock = 0, bush = 0 }
+	for _ = 1, 900 do
+		if placed.meadow >= 26 and placed.tuft >= 60 and placed.rock >= 14 and placed.bush >= 18 then
+			break
+		end
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(20, Lobby.AVENUE_RADIUS + 110)
+		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP, math.sin(a) * r)
+		if freeSpot(at) and math.abs(r - Lobby.AVENUE_RADIUS) > 6 then
+			local roll = rng:NextNumber()
+			if roll < 0.3 and placed.meadow < 26 then
+				placed.meadow += 1
+				meadow(park, at, rng)
+			elseif roll < 0.75 and placed.tuft < 60 then
+				placed.tuft += 1
+				decor(rng:NextNumber() < 0.7 and "pasto" or "pasto_alto", park, CFrame.new(at), { palette = "bosque", detail = 1, scale = rng:NextNumber(1, 1.6) })
+			elseif roll < 0.85 and placed.rock < 14 then
+				placed.rock += 1
+				decor(rng:NextNumber() < 0.6 and "roca_musgo" or "piedras", park, CFrame.new(at), { palette = "bosque", detail = 1, scale = rng:NextNumber(0.8, 1.6) })
+			elseif placed.bush < 18 then
+				placed.bush += 1
+				decor(rng:NextNumber() < 0.5 and "arbusto_flores" or "arbusto", park, CFrame.new(at), { palette = "bosque", scale = rng:NextNumber(1, 1.5) })
+			end
+		end
+	end
 
-		-- Un lago, para que el parque tenga un sitio donde descansar la vista.
-		local lagoAt = Lobby.ORIGIN + Vector3.new(210, GRASS_TOP - 0.6, -170)
-		local lago = disc(model, "Pond", lagoAt, 150, 2, rgb(130, 206, 226), Enum.Material.Glass, false)
-		lago.CastShadow = false
-		lago.Transparency = 0.3
-
-		--[[
-			LA AVENIDA: una hilera de arboles alrededor de todo el pueblo, a
-			distancias iguales: robles y, uno de cada tres, un cerezo rosa. Es el borde verde
-			que cierra el parque y lo ordena.
-		]]
-		local AVENIDA = 188
-		local count = 22
-		for i = 1, count do
-			local a = (i / count) * math.pi * 2
-			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * AVENIDA, 0, math.sin(a) * AVENIDA)
-			if (at - lagoAt).Magnitude > 92 then
-				if i % 3 == 0 then
-					decor("cerezo", model, CFrame.new(at), { palette = "sakura", detail = 1, scale = 1.4 })
-				else
-					decor("roble", model, CFrame.new(at), { palette = "bosque", detail = 1, scale = 1.4 })
+	--[[
+		ARBOLEDAS: seis grupos de tres a cinco arboles con matas y flores al
+		pie, en los huecos entre el pueblo y la avenida (no en los jardines
+		ni en las calles). Un parque se ve vivo por sus rincones, no por
+		arboles sueltos.
+	]]
+	local GROVE = { "roble", "abedul", "cerezo", "roble", "arbol_cubos" }
+	local groves = 0
+	for _ = 1, 300 do
+		if groves >= 7 then
+			break
+		end
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(128, Lobby.AVENUE_RADIUS - 18)
+		local center = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP, math.sin(a) * r)
+		if freeSpot(center) then
+			groves += 1
+			for t = 1, rng:NextInteger(3, 5) do
+				local p = center + Vector3.new(rng:NextNumber(-11, 11), 0, rng:NextNumber(-11, 11))
+				if freeSpot(p) then
+					local id = GROVE[(t + groves) % #GROVE + 1]
+					decor(id, park, CFrame.new(p), { palette = id == "cerezo" and "sakura" or "bosque", detail = 1, scale = rng:NextNumber(1.2, 1.7) })
+				end
+			end
+			for _ = 1, 3 do
+				local p = center + Vector3.new(rng:NextNumber(-13, 13), 0, rng:NextNumber(-13, 13))
+				if freeSpot(p) then
+					if rng:NextNumber() < 0.5 then
+						decor("arbusto_flores", park, CFrame.new(p), { palette = "pastel", scale = rng:NextNumber(1, 1.4) })
+					else
+						meadow(park, p, rng)
+					end
 				end
 			end
 		end
-		-- Campo de fuera: pocas cosas, sueltas, lejos de la avenida.
-		local colocados = 0
-		local FIELD = { "roble", "abedul", "roble", "cerezo" }
-		for _ = 1, 120 do
-			if colocados >= 14 then
-				break
-			end
-			local a = rng:NextNumber(0, math.pi * 2)
-			local r = rng:NextNumber(230, 450)
-			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
-			if (at - lagoAt).Magnitude > 95 then
-				colocados += 1
-				local id = FIELD[colocados % #FIELD + 1]
-				decor(id, model, CFrame.new(at), { palette = id == "cerezo" and "sakura" or "bosque", detail = 1, scale = rng:NextNumber(1.2, 1.7) })
-			end
-		end
+	end
 
-		--[[
-			EL LAGO: un muelle de tablones (nuevo) que entra en el agua, con
-			una banca al final, juncos en la orilla, nenufares y un barquito.
-		]]
-		local toLake = (lagoAt - Lobby.ORIGIN) * Vector3.new(1, 0, 1)
-		toLake = toLake.Unit
-		local across = Vector3.new(-toLake.Z, 0, toLake.X)
-		local ground = Lobby.ORIGIN.Y
-		local pierStart = Vector3.new(lagoAt.X, ground, lagoAt.Z) - toLake * 82
-		local pierEnd = Vector3.new(lagoAt.X, ground, lagoAt.Z) - toLake * 50
-		local wood = rgb(176, 128, 84)
-		local deck = bar(model, "Pier", (pierStart + pierEnd) / 2 + Vector3.new(0, 0.25, 0), toLake, (pierEnd - pierStart).Magnitude, 5, 0.5, wood, Enum.Material.Wood)
-		deck.CanCollide = true
-		for k = 0, 3 do
-			local at = pierStart:Lerp(pierEnd, k / 3)
-			for _, sgn in ipairs({ -1, 1 }) do
-				local post = Scenery.block(model, at + across * (sgn * 2.3) - Vector3.new(0, 0.6, 0), Vector3.new(0.6, 2.2, 0.6), rgb(126, 92, 62), 0, Enum.Material.Wood)
-				post.Name = "PierPost"
-			end
+	--[[
+		LA AVENIDA: una hilera de arboles alrededor de todo el pueblo, a
+		distancias iguales: robles y, uno de cada tres, un cerezo rosa. Es el
+		borde verde que cierra el parque. Fuera, pocos arboles sueltos.
+	]]
+	local count = 28
+	for i = 1, count do
+		local a = (i / count) * math.pi * 2
+		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * Lobby.AVENUE_RADIUS, GRASS_TOP, math.sin(a) * Lobby.AVENUE_RADIUS)
+		if i % 3 == 0 then
+			decor("cerezo", park, CFrame.new(at), { palette = "sakura", detail = 1, scale = 1.5 })
+		else
+			decor("roble", park, CFrame.new(at), { palette = "bosque", scale = 1.5 })
 		end
-		local benchAt = pierEnd - toLake * 2 + Vector3.new(0, 0.5, 0)
-		decor("banca", model, CFrame.lookAt(benchAt, benchAt + toLake), { palette = "bosque", yaw = 0 })
-		for k = 1, 3 do
-			local a = k * 1.7 + 0.4
-			local shore = Vector3.new(lagoAt.X, ground, lagoAt.Z) + Vector3.new(math.cos(a) * 73, 0, math.sin(a) * 73)
-			decor("juncos", model, CFrame.new(shore), { palette = "bosque", scale = 1.6 })
+	end
+	local FIELD = { "roble", "abedul", "roble", "cerezo", "pino" }
+	local colocados = 0
+	for _ = 1, 200 do
+		if colocados >= 26 then
+			break
 		end
-		for k = 1, 2 do
-			local a = k * 2.6
-			local pad = Vector3.new(lagoAt.X, lagoAt.Y + 1.02, lagoAt.Z) + Vector3.new(math.cos(a) * 34, 0, math.sin(a) * 34)
-			decor("nenufar", model, CFrame.new(pad), { palette = "bosque", scale = 2 })
-		end
-		decor("barco", model, CFrame.new(Vector3.new(lagoAt.X, ground - 0.4, lagoAt.Z) + across * 22), { scale = 2.2 })
-
-		-- Globos en el cielo, en vez de las formas que flotaban sueltas.
-		for k, spot in ipairs({ Vector3.new(-150, 34, 120), Vector3.new(160, 52, -40) }) do
-			decor("globo", model, CFrame.new(Lobby.ORIGIN + spot), { palette = k == 2 and "pastel" or "bosque", scale = 2.4 })
-		end
+		local a = rng:NextNumber(0, math.pi * 2)
+		local r = rng:NextNumber(Lobby.AVENUE_RADIUS + 20, Lobby.GROUND_RADIUS - 60)
+		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP, math.sin(a) * r)
+		colocados += 1
+		local id = FIELD[colocados % #FIELD + 1]
+		decor(id, park, CFrame.new(at), { palette = id == "cerezo" and "sakura" or "bosque", detail = 1, scale = rng:NextNumber(1.4, 2.1) })
 	end
 
 	--[[
 		OPTIMIZACION: lo que solo adorna no participa en la fisica ni en los
-		rayos (CanQuery/CanTouch), y lo pequeno no echa sombra. El lobby
-		tiene cientos de piezas de decorado y esto es gratis de quitar.
+		rayos (CanQuery/CanTouch), y lo pequeno no echa sombra.
 	]]
 	for _, d in ipairs(model:GetDescendants()) do
 		if d:IsA("BasePart") then
@@ -1455,6 +1705,46 @@ function Lobby.build(parent)
 	model.Parent = parent
 	return model
 end
+
+--[[
+	EL GRAFO DE PASEO de los amigos (LobbyNPCs): puntos de la rejilla por
+	los que se anda sin atravesar nada, y cuales se unen. `stop`: un sitio
+	donde un NPC se para un rato a mirar (la tienda, la pista, el lago...).
+	Todo cae sobre la plaza, una calle, un sendero o un jardin, y lo que
+	sale de la plaza pasa por un hueco de los setos (lo comprueba una
+	prueba).
+]]
+Lobby.WALKERS = {
+	nodes = {
+		-- La plaza: un anillo alrededor del disco.
+		pN = { 20, 14.8 }, pNE = { 23.9, 16.1 }, pE = { 25.2, 20 }, pSE = { 23.9, 23.9 },
+		pS = { 20, 25.2, stop = true }, pSW = { 16.1, 23.9 }, pW = { 14.8, 20 }, pNW = { 16.1, 16.1 },
+		-- Calles y salas.
+		sN = { 20, 11.5 }, shop = { 20, 7.3, stop = true },
+		sE = { 28.5, 20 }, music = { 32.6, 20, stop = true },
+		sSW = { 17.5, 28.5 }, daily = { 17.5, 32.4, stop = true },
+		sSE = { 25.25, 28.5 }, taller = { 25.5, 32.5, stop = true },
+		sW = { 11.5, 20 }, fame = { 7.6, 20, stop = true },
+		-- Senderos y jardines de las esquinas.
+		cNW = { 14.4, 14.4 }, fuente = { 8.4, 8.4, stop = true },
+		cNE = { 25.6, 14.4 }, lago = { 29.3, 10.7, stop = true },
+		cSW = { 14.4, 25.6 }, picnic = { 10.3, 29.7, stop = true },
+		cSE = { 25.6, 25.6 }, molino = { 30.2, 30.2, stop = true },
+	},
+	edges = {
+		{ "pN", "pNE" }, { "pNE", "pE" }, { "pE", "pSE" }, { "pSE", "pS" },
+		{ "pS", "pSW" }, { "pSW", "pW" }, { "pW", "pNW" }, { "pNW", "pN" },
+		{ "pN", "sN" }, { "sN", "shop" },
+		{ "pE", "sE" }, { "sE", "music" },
+		{ "pSW", "sSW" }, { "sSW", "daily" },
+		{ "pSE", "sSE" }, { "sSE", "taller" },
+		{ "pW", "sW" }, { "sW", "fame" },
+		{ "pNW", "cNW" }, { "cNW", "fuente" },
+		{ "pNE", "cNE" }, { "cNE", "lago" },
+		{ "pSW", "cSW" }, { "cSW", "picnic" },
+		{ "pSE", "cSE" }, { "cSE", "molino" },
+	},
+}
 
 ----------------------------------------------------------------------
 -- Vida (cliente)
@@ -1550,45 +1840,155 @@ function Lobby.buildLife(parent, lobbyModel)
 	end
 
 	--[[
-		El cielo: nubes a varias alturas que cruzan despacio (las mueve
-		Scenery.cloud) y un sol. Ya no hay nubes por debajo: ahi abajo hay
-		un parque, y verlas desde arriba quedaria raro.
+		NUBES GRANDES Y VARIADAS: cumulos gordos (muchas bolas de tamanos
+		distintos, las de abajo un poco mas grises), nubes alargadas y bajas
+		cerca del horizonte y nubecitas. Cruzan despacio a distintas alturas;
+		algunas pasan por delante de las montanas.
 	]]
-	--[[
-		Nubes del cielo, propias del lobby: las del paisaje miden 10-18
-		studs y a 100 de altura no se veian, parecian motas. Estas son
-		gordas (50-110 studs), de varios bultos, y cruzan despacio.
-	]]
-	for _ = 1, 12 do
-		local y = top.Y + rng:NextNumber(90, 190)
-		local z = top.Z + rng:NextNumber(-620, 620)
-		local minX, maxX = top.X - 780, top.X + 780
+	local CLOUD = rgb(253, 253, 255)
+	local CLOUD_SHADE = rgb(226, 232, 246)
+	local SHAPES = {
+		cumulo = { { 0, 0.42, 0, 0.62 }, { -0.32, 0.28, 0.05, 0.5 }, { 0.34, 0.26, -0.04, 0.48 }, { -0.1, 0.62, -0.06, 0.44 },
+			{ 0.18, 0.58, 0.08, 0.4 }, { -0.55, 0.14, 0, 0.34 }, { 0.56, 0.12, 0.02, 0.32 }, { 0, 0.12, 0.05, 0.5, true },
+			{ -0.3, 0.06, -0.06, 0.36, true }, { 0.3, 0.05, 0.06, 0.36, true } },
+		larga = { { -0.62, 0.12, 0, 0.3 }, { -0.32, 0.18, 0.03, 0.36 }, { 0, 0.2, 0, 0.4 }, { 0.32, 0.17, -0.03, 0.34 },
+			{ 0.62, 0.12, 0, 0.28 }, { 0.12, 0.3, 0.02, 0.26 }, { -0.15, 0.06, 0, 0.3, true }, { 0.2, 0.05, 0, 0.3, true } },
+		chica = { { 0, 0.25, 0, 0.5 }, { -0.3, 0.12, 0, 0.36 }, { 0.3, 0.1, 0, 0.34 }, { 0, 0.05, 0.05, 0.36, true } },
+	}
+	local function cloud(kind, size, origin, drift)
 		local group = Instance.new("Model")
 		group.Name = "SkyCloud"
 		group.Parent = model
-		local w = rng:NextNumber(50, 110)
-		local blanco = rgb(252, 253, 255)
-		local origin = Vector3.new(rng:NextNumber(minX, maxX), y, z)
-		-- Varios bultos de distinto tamano: una nube de dibujo, no un ladrillo.
-		for _, b in ipairs({
-			{ Vector3.zero, Vector3.new(w, w * 0.34, w * 0.6) },
-			{ Vector3.new(w * 0.3, w * 0.1, 0), Vector3.new(w * 0.52, w * 0.4, w * 0.5) },
-			{ Vector3.new(-w * 0.28, w * 0.07, w * 0.05), Vector3.new(w * 0.46, w * 0.34, w * 0.44) },
-			{ Vector3.new(w * 0.05, w * 0.17, -w * 0.04), Vector3.new(w * 0.4, w * 0.36, w * 0.38) },
-		}) do
-			local p = Scenery.block(group, origin + b[1], b[2], blanco, 0, Enum.Material.Neon)
-			p.CastShadow = false
-			p.CanCollide = false
-			p.Transparency = 0.06
+		for _, p in ipairs(SHAPES[kind]) do
+			local d = p[4] * size
+			local ball = Scenery.block(group, origin + Vector3.new(p[1] * size, p[2] * size, p[3] * size), Vector3.new(d, d, d), p[5] and CLOUD_SHADE or CLOUD)
+			ball.Shape = Enum.PartType.Ball
+			ball.CastShadow = false
+			ball.CanCollide = false
+			ball.CanQuery = false
+			ball.CanTouch = false
 		end
-		local drift = rng:NextNumber(2.5, 5)
+		group.WorldPivot = CFrame.new(origin)
+		local minX, maxX = top.X - 760, top.X + 760
 		local ancho = maxX - minX
 		table.insert(items, {
 			update = function(now)
 				local x = minX + ((origin.X - minX) + now * drift) % ancho
-				group:PivotTo(CFrame.new(x, y, z))
+				group:PivotTo(CFrame.new(x, origin.Y, origin.Z))
 			end,
 		})
+	end
+	for i = 1, 26 do
+		local kind = i <= 11 and "cumulo" or (i <= 18 and "larga" or "chica")
+		local size = kind == "cumulo" and rng:NextNumber(42, 96) or (kind == "larga" and rng:NextNumber(60, 120) or rng:NextNumber(18, 34))
+		local y = kind == "larga" and rng:NextNumber(55, 95) or rng:NextNumber(85, 200)
+		local origin = top + Vector3.new(rng:NextNumber(-760, 760), y, rng:NextNumber(-640, 640))
+		cloud(kind, size, origin, rng:NextNumber(2, 4.5))
+	end
+
+	--[[
+		LAS MONTANAS (Decor, low poly de verdad, por facetas): un anillo
+		cercano de cerros verdes y otro lejano de picos nevados, girados y de
+		tamanos distintos. Antes eran prismas de dos cunas: "un triangulo
+		gigante". Las arma el cliente: son muchas piezas y no se mueven, asi
+		que no hace falta mandarlas por la red.
+	]]
+	local mrng = Random.new(4242)
+	for i = 0, 15 do
+		local a = (i / 16) * math.pi * 2 + mrng:NextNumber(-0.1, 0.1)
+		local r = mrng:NextNumber(400, 445)
+		local at = top + Vector3.new(math.cos(a) * r, GRASS_TOP - 1, math.sin(a) * r)
+		decor("montana", model, CFrame.new(at), { green = true, snow = false, palette = "bosque", detail = 2, scale = mrng:NextNumber(3, 4.4) })
+	end
+	for i = 0, 11 do
+		local a = (i / 12) * math.pi * 2 + 0.26 + mrng:NextNumber(-0.08, 0.08)
+		local r = mrng:NextNumber(560, 640)
+		local at = top + Vector3.new(math.cos(a) * r, GRASS_TOP - 8, math.sin(a) * r)
+		decor("montana", model, CFrame.new(at), { green = false, snow = true, palette = "bosque", detail = 1, scale = mrng:NextNumber(5.5, 8) })
+	end
+
+	-- Globos que dan vueltas despacio alrededor del parque, subiendo y bajando.
+	for k = 1, 3 do
+		local balloon = decor("globo", model, CFrame.new(top), { palette = k == 2 and "pastel" or "bosque", scale = 2.4, float = 0 })
+		local radius = 150 + k * 40
+		local height = 45 + k * 14
+		local phase = k * 2.1
+		local speed = 0.012 + k * 0.004
+		table.insert(items, {
+			update = function(now)
+				local a = phase + now * speed
+				balloon:PivotTo(CFrame.new(top + Vector3.new(math.cos(a) * radius, height + math.sin(now * 0.4 + k) * 4, math.sin(a) * radius)))
+			end,
+		})
+	end
+
+	--[[
+		PAJAROS: tres bandadas en V que dan vueltas sobre el parque batiendo
+		las alas. Cada pajaro son tres piezas (cuerpo y dos alas).
+	]]
+	for f = 1, 3 do
+		local flock = {}
+		local center = top + Vector3.new(0, 52 + f * 9, 0)
+		local radius = 70 + f * 38
+		local speed = (0.07 + f * 0.012) * (f % 2 == 0 and -1 or 1)
+		for b = 1, 5 do
+			local bird = Instance.new("Model")
+			bird.Name = "Bird"
+			bird.Parent = model
+			local dark = rgb(70, 74, 92)
+			local body = Scenery.block(bird, top, Vector3.new(0.5, 0.5, 1.4), dark)
+			local left = Scenery.block(bird, top, Vector3.new(1.8, 0.12, 0.7), dark)
+			local right = Scenery.block(bird, top, Vector3.new(1.8, 0.12, 0.7), dark)
+			for _, p in ipairs({ body, left, right }) do
+				p.CastShadow = false
+			end
+			local row = math.ceil((b - 1) / 2)
+			local side = (b % 2 == 0) and 1 or -1
+			table.insert(flock, { body = body, left = left, right = right, offset = Vector3.new(side * row * 3, 0, row * 3), phase = b * 0.7 })
+		end
+		table.insert(items, {
+			update = function(now)
+				local a = now * speed + f * 2
+				local pos = center + Vector3.new(math.cos(a) * radius, math.sin(now * 0.3 + f) * 3, math.sin(a) * radius)
+				local dir = Vector3.new(-math.sin(a), 0, math.cos(a)) * (speed > 0 and 1 or -1)
+				local frame = CFrame.lookAt(pos, pos + dir)
+				for _, bird in ipairs(flock) do
+					local at = frame * CFrame.new(bird.offset)
+					local flap = math.sin(now * 9 + bird.phase) * 0.6
+					bird.body.CFrame = at
+					bird.left.CFrame = at * CFrame.new(-0.25, 0, 0) * CFrame.Angles(0, 0, flap) * CFrame.new(-0.9, 0, 0)
+					bird.right.CFrame = at * CFrame.new(0.25, 0, 0) * CFrame.Angles(0, 0, -flap) * CFrame.new(0.9, 0, 0)
+				end
+			end,
+		})
+	end
+
+	-- Patos que nadan en el lago, en circulos, meneandose un poco.
+	local pondAnchor = lobbyModel and lobbyModel:FindFirstChild("PondCenter", true)
+	if pondAnchor then
+		local pond = pondAnchor.CFrame.Position
+		for d = 1, 3 do
+			local duck = Instance.new("Model")
+			duck.Name = "Duck"
+			duck.Parent = model
+			local white = d == 2 and rgb(255, 214, 90) or rgb(250, 250, 250)
+			local body = Scenery.block(duck, pond, Vector3.new(1.6, 1.6, 1.6), white)
+			body.Shape = Enum.PartType.Ball
+			local head = Scenery.block(duck, pond + Vector3.new(0, 1, -0.7), Vector3.new(0.95, 0.95, 0.95), white)
+			head.Shape = Enum.PartType.Ball
+			Scenery.block(duck, pond + Vector3.new(0, 0.95, -1.25), Vector3.new(0.5, 0.2, 0.45), rgb(255, 150, 40))
+			duck.WorldPivot = CFrame.new(pond)
+			local radius = 8 + d * 5
+			local speed = 0.18 / d + 0.05
+			table.insert(items, {
+				update = function(now)
+					local a = now * speed + d * 2
+					local at = pond + Vector3.new(math.cos(a) * radius, math.sin(now * 2 + d) * 0.08, math.sin(a) * radius)
+					local dir = Vector3.new(-math.sin(a), 0, math.cos(a))
+					duck:PivotTo(CFrame.lookAt(at, at + dir) * CFrame.Angles(0, 0, math.sin(now * 1.6 + d) * 0.06))
+				end,
+			})
+		end
 	end
 
 	do
@@ -1846,7 +2246,7 @@ function Lobby.buildLife(parent, lobbyModel)
 	if lobbyModel then
 		for _, obj in ipairs(lobbyModel:GetDescendants()) do
 			if obj.Name == "GemAnchor" then
-				spinningGem(obj.CFrame.Position, 3.6, Lobby.theme.corner, 0.9)
+				spinningGem(obj.CFrame.Position, obj:GetAttribute("Size") or 3.6, Lobby.theme.corner, 0.9)
 			elseif obj.Name == "Gate" then
 				local phase = rng:NextNumber(0, math.pi * 2)
 				table.insert(items, {

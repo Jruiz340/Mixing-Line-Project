@@ -2952,6 +2952,10 @@ local function enterLobby(worldId)
 		if lobbyUI.model and not lobbyUI.life then
 			lobbyUI.life = Lobby.buildLife(workspace, lobbyUI.model)
 		end
+		-- Los amigos que pasean por el parque (LobbyNPCs): una sola vez.
+		if lobbyUI.model and not lobbyUI.npcs then
+			lobbyUI.npcs = require(script.Parent:WaitForChild("LobbyNPCs")).start()
+		end
 		lobbyUI.refreshBoards()
 
 		local character = player.Character or player.CharacterAdded:Wait()

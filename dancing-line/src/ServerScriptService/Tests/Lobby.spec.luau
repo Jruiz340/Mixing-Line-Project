@@ -1,4 +1,4 @@
--- Lobby: la plaza grande se arma entera, con sus salas, pasarelas y
+-- Lobby: el parque se arma entero, con sus salas, calles, jardines y
 -- disparadores, y nada queda fuera de su sitio.
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
@@ -19,11 +19,40 @@ local function overSomething(p)
 	return nil
 end
 
+-- Si un punto de la rejilla se puede pisar: una sala, una calle, un
+-- jardin o el sendero que lleva a el.
+local function walkable(gx, gy)
+	for _, room in ipairs(Lobby.ROOMS) do
+		local r = room.rect
+		if gx >= r[1] and gx <= r[3] and gy >= r[2] and gy <= r[4] then
+			return true
+		end
+	end
+	for _, w in ipairs(Lobby.WALKS) do
+		if gx >= w[1] - 0.3 and gx <= w[3] + 0.3 and gy >= w[2] - 0.3 and gy <= w[4] + 0.3 then
+			return true
+		end
+	end
+	for _, g in ipairs(Lobby.GARDENS) do
+		local a, b = Vector2.new(g.from[1], g.from[2]), Vector2.new(g.at[1], g.at[2])
+		local p = Vector2.new(gx, gy)
+		if (p - b).Magnitude < 6 then
+			return true
+		end
+		local ab = b - a
+		local t = math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+		if (p - (a + ab * t)).Magnitude < 0.5 then
+			return true
+		end
+	end
+	return false
+end
+
 return function(t)
 	local holder = Instance.new("Folder")
 	local model = Lobby.build(holder)
 
-	t.test("build: plaza, nueve salas y el tablero de records", function()
+	t.test("build: plaza, cinco salas, cuatro jardines y el tablero de records", function()
 		t.ok(model:FindFirstChild("Plaza"))
 		local rooms = 0
 		for _, child in ipairs(model:GetChildren()) do
@@ -33,10 +62,24 @@ return function(t)
 		end
 		t.eq(rooms, #Lobby.ROOMS - 1)
 		t.ok(model:FindFirstChild("RecordsBoard"), "el tablero central es hijo directo (lo busca el cliente)")
+		for _, g in ipairs(Lobby.GARDENS) do
+			t.ok(model:FindFirstChild("Garden_" .. g.id), g.id)
+		end
+		t.ok(model:FindFirstChild("PondCenter", true), "el lago dice donde nadan los patos")
+	end)
+
+	t.test("ya no hay salas de mundo ni letreros de madera", function()
 		for _, world in ipairs(Lobby.WORLDS) do
-			local room = model:FindFirstChild("Room_" .. world.id)
-			t.ok(room and room:GetAttribute("World") == world.id, world.id)
-			t.ok(room:FindFirstChild("Board"), "tablero de " .. world.id)
+			t.no(model:FindFirstChild("Room_" .. world.id), world.id)
+		end
+		t.no(model:FindFirstChild("SignBoard", true))
+		t.no(model:FindFirstChild("SignPost", true))
+	end)
+
+	t.test("cada edificio lleva su letrero grabado", function()
+		for _, name in ipairs({ "ShopHeader", "StageHeader", "DailyHeader", "CabinHeader", "Frieze", "TutorialHeader" }) do
+			local part = model:FindFirstChild(name, true)
+			t.ok(part and part:FindFirstChildOfClass("SurfaceGui"), name)
 		end
 	end)
 
@@ -52,32 +95,26 @@ return function(t)
 		end
 	end)
 
-	t.test("disparadores: un circulo por nivel y uno por sala que hace algo", function()
+	t.test("disparadores: el tutorial y uno por sala que hace algo", function()
 		local list = Lobby.triggers(model)
 		local kinds = {}
 		for _, trig in ipairs(list) do
 			kinds[trig.kind] = (kinds[trig.kind] or 0) + 1
-			t.ok(overSomething(trig.center), "disparador sobre una isla: " .. trig.id)
+			t.ok(overSomething(trig.center), "disparador sobre una sala: " .. trig.id)
 			if trig.kind == "level" then
 				t.ok(trig.levelId and trig.world, "el circulo sabe su nivel y su mundo")
 			end
 		end
-		local levels = 0
-		for _, world in ipairs(Lobby.WORLDS) do
-			levels += math.min(Lobby.levelCount(world.id), Lobby.SLOTS)
-		end
-		-- Y el tutorial, en el centro de la plaza.
-		levels += math.min(Lobby.levelCount("tutorial"), 1)
-		t.eq(kinds.level or 0, levels)
+		t.eq(kinds.level or 0, math.min(Lobby.levelCount("tutorial"), 1))
 		for _, kind in ipairs({ "shop", "music", "daily", "community", "chest" }) do
 			t.eq(kinds[kind], 1, kind)
 		end
 	end)
 
-	t.test("se aparece sobre la plaza, y al volver de un mundo dentro de su sala", function()
+	t.test("se aparece sobre la plaza (venga de donde venga)", function()
 		t.eq(overSomething(Lobby.spawnFrame(nil).Position), "plaza")
 		for _, world in ipairs(Lobby.WORLDS) do
-			t.eq(overSomething(Lobby.spawnFrame(world.id).Position), world.id)
+			t.eq(overSomething(Lobby.spawnFrame(world.id).Position), "plaza")
 		end
 	end)
 
@@ -87,15 +124,6 @@ return function(t)
 		t.near((path[1] - path[#path]).Magnitude, 0)
 		for _, p in ipairs(path) do
 			t.eq(overSomething(p), "plaza")
-		end
-	end)
-
-	t.test("los pedestales caen dentro de su sala", function()
-		for _, world in ipairs(Lobby.WORLDS) do
-			for _, spot in ipairs(Lobby.pedestalSpots(Lobby.room(world.id))) do
-				t.eq(overSomething(spot.at), world.id)
-				t.eq(overSomething(spot.pad), world.id)
-			end
 		end
 	end)
 
@@ -112,6 +140,79 @@ return function(t)
 		t.ok((spot.CFrame.Position - center):Dot(toward) > (keeper.CFrame.Position - center):Dot(toward), "el sitio de abrir esta delante del mostrador")
 	end)
 
+	t.test("el templo de la fama: tres podios, y el tablero mira a la plaza", function()
+		local room = model:FindFirstChild("Room_fama")
+		for i = 1, 3 do
+			t.ok(room:FindFirstChild("Podium" .. i, true), "podio " .. i)
+		end
+		local _, toward = Lobby.roomFrame(Lobby.room("fama"))
+		t.ok(model.RecordsBoard.CFrame.LookVector:Dot(toward) > 0.99)
+	end)
+
+	--[[
+		LOS NPC: andan de punto en punto del grafo. Cada punto se tiene que
+		poder pisar, todo tiene que estar conectado, y un tramo que cruza la
+		linea de los setos de la plaza tiene que pasar por un hueco.
+	]]
+	t.test("el grafo de paseo: todo se pisa y todo esta unido", function()
+		local graph = Lobby.WALKERS
+		local adj = {}
+		for name, node in pairs(graph.nodes) do
+			t.ok(walkable(node[1], node[2]), "se pisa: " .. name)
+			adj[name] = {}
+		end
+		for _, e in ipairs(graph.edges) do
+			t.ok(graph.nodes[e[1]] and graph.nodes[e[2]], e[1] .. "-" .. e[2])
+			table.insert(adj[e[1]], e[2])
+			table.insert(adj[e[2]], e[1])
+		end
+		local seen, queue = { pN = true }, { "pN" }
+		while #queue > 0 do
+			local n = table.remove(queue)
+			for _, m in ipairs(adj[n]) do
+				if not seen[m] then
+					seen[m] = true
+					table.insert(queue, m)
+				end
+			end
+		end
+		for name in pairs(graph.nodes) do
+			t.ok(seen[name], "se llega a " .. name)
+		end
+	end)
+
+	t.test("el grafo de paseo no atraviesa los setos ni sale de lo que se pisa", function()
+		local graph = Lobby.WALKERS
+		local r = Lobby.room("plaza").rect
+		local out = 0.75
+		for _, e in ipairs(graph.edges) do
+			local a, b = graph.nodes[e[1]], graph.nodes[e[2]]
+			for k = 0, 40 do
+				local gx = a[1] + (b[1] - a[1]) * k / 40
+				local gy = a[2] + (b[2] - a[2]) * k / 40
+				t.ok(walkable(gx, gy), string.format("%s-%s pisa en %.1f, %.1f", e[1], e[2], gx, gy))
+				local onHedge = (math.abs(gy - (r[2] - out)) < 0.3 or math.abs(gy - (r[4] + out)) < 0.3) and gx > r[1] - out and gx < r[3] + out
+					or (math.abs(gx - (r[1] - out)) < 0.3 or math.abs(gx - (r[3] + out)) < 0.3) and gy > r[2] - out and gy < r[4] + out
+				if onHedge then
+					t.ok(Lobby.hedgeGap(gx, gy), string.format("%s-%s cruza el seto por un hueco en %.1f, %.1f", e[1], e[2], gx, gy))
+				end
+			end
+		end
+	end)
+
+	t.test("la vida del cliente se arma: nubes, montanas, globos, pajaros y patos", function()
+		local life = Lobby.buildLife(Instance.new("Folder"), model)
+		local names = {}
+		for _, d in ipairs(life:GetChildren()) do
+			names[d.Name] = (names[d.Name] or 0) + 1
+		end
+		t.ok((names.SkyCloud or 0) >= 20, "nubes")
+		t.ok((names["Montaña"] or 0) >= 20, "montanas")
+		t.ok((names.Bird or 0) >= 10, "pajaros")
+		t.ok((names.Duck or 0) == 3, "patos")
+		life:Destroy()
+	end)
+
 	t.test("no es una barbaridad de partes", function()
 		local parts = 0
 		for _, d in ipairs(model:GetDescendants()) do
@@ -119,6 +220,8 @@ return function(t)
 				parts += 1
 			end
 		end
-		t.ok(parts < 2200, tostring(parts))
+		-- El dueño prefiere detalle (el ajuste de graficos de Roblox ayuda),
+		-- pero con un techo.
+		t.ok(parts < 6000, tostring(parts))
 	end)
 end

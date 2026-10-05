@@ -44,8 +44,10 @@ function Theme.apply(theme)
 	Lighting.Ambient = theme.ambient
 	Lighting.OutdoorAmbient = theme.ambient
 	Lighting.FogColor = theme.fog
-	Lighting.FogStart = 90
-	Lighting.FogEnd = 360
+	-- Hasta donde se ve: los niveles, cerca (90-360); el lobby pide mas
+	-- (fogStart/fogEnd) para que se vean sus montanas.
+	Lighting.FogStart = theme.fogStart or 90
+	Lighting.FogEnd = theme.fogEnd or 360
 
 	-- Sol alto y suave: sombras cortas y definidas, sin caras quemadas.
 	Lighting.ClockTime = 13.5
@@ -79,7 +81,7 @@ function Theme.apply(theme)
 	-- un cielo menta); si no, el fondo es liso.
 	atmosphere.Decay = theme.skyDecay or theme.fog
 	-- Suficiente para tapar el cielo, no tanto como para lavar lo cercano.
-	atmosphere.Density = 0.48
+	atmosphere.Density = theme.atmosphere or 0.48
 	atmosphere.Haze = 2.4
 	atmosphere.Glare = 0
 	atmosphere.Offset = 0.75

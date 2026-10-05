@@ -67,9 +67,18 @@ pruebas), `Random` no da los mismos números que Roblox.
 - Modo oscuro: menús oscuros y lobby de noche; los niveles mantienen sus
   colores.
 - El lobby es un PARQUE a ras del césped (05/10/2026, antes archipiélago):
-  salas en parcelas, calles con farolas, setos, avenida de árboles; sin
-  portales; botón Jugar siempre visible. El decorado sale de `Decor`, pero
-  SOLO lo que combina (lo pidió así: no meter diseños por meter).
+  sin salas de mundo (los niveles, desde el menú); cinco edificios
+  (Tienda, Escenario, Pabellón del desafío, Taller, Templo de la fama),
+  cuatro jardines (fuente, lago, picnic, molino), calles, setos, avenida;
+  sin letreros de madera; botón Jugar siempre visible. El decorado sale de
+  `Decor`, pero SOLO lo que combina (no meter diseños por meter). No le
+  importa que pese: prefiere detalle.
+- NPCs: los AMIGOS de cada jugador pasean por el parque (`LobbyNPCs`,
+  plantillas en su PlayerGui desde LobbyService): cada jugador ve a los
+  suyos, nadie más. Dan consejos al hablarles.
+- Se puede mirar el lobby en Studio sin darle a Probar: armarlo desde el
+  modo edición en una carpeta temporal (Studio MCP), capturar y BORRARLO
+  después, y dejar la iluminación como estaba.
 - "Tu avatar" (Robux) es un diseño de LÍNEA que la reemplaza: corre el
   personaje en lugar de la línea, no encima.
 - El editor: primero solo para el dueño (`Config.editors`), luego para

@@ -54,6 +54,21 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Con el avatar, la estela y el adorno siguen saliendo.
 - [ ] En la vista previa de la tienda pasa lo mismo.
 
+**El parque, segunda vuelta (lo último):**
+- [ ] Ya no están las salas de los mundos ni los letreros de madera.
+- [ ] Escenario, Pabellón del desafío, Taller y Templo de la fama se ven
+      tan cuidados como la Tienda, cada uno con su letrero.
+- [ ] Los cuatro jardines: fuente con chorro de agua, lago con muelle y
+      patos, picnic, molino con girasoles. Se llega por senderos.
+- [ ] El césped con franjas y matices, flores, arboledas.
+- [ ] Montañas de verdad al fondo y nubes grandes; globos y pájaros
+      moviéndose.
+- [ ] El mapa se siente más recogido pero no pequeño.
+- [ ] Tus amigos (hasta 4) pasean de forma natural. Al acercarte sale
+      "Hablar": te miran, saludan y te dan un consejo. Otra persona en el
+      servidor ve a SUS amigos, no a los tuyos.
+- [ ] Se mueve bien (con el ajuste de gráficos de Roblox).
+
 **El lobby, ahora un parque:**
 - [ ] Todo a ras del césped: ya no hay islas flotando ni baldosas de colores.
 - [ ] Calles con bordillo y farolas; bancas en las diagonales.

@@ -450,6 +450,78 @@ faroles de verdad; la prueba ahora vigila que no pasen de 2200.
 Sin ver en Studio (las capturas desde Studio salían en blanco: la ventana
 no estaba dibujando). Lista en `PRUEBAS_STUDIO.md`, sección 000.
 
+### El parque, segunda vuelta (05/10/2026)
+
+El dueño: fuera las salas de los mundos; las demás bases, con el nivel de
+la Tienda; fuera los letreros de madera; el parque seguía simple y sin
+vida (pasto sin matices ni decoración); las montañas eran "un triángulo
+gigante"; nubes grandes y variadas; mapa más pequeño (sin pasarse); y
+NPCs con los avatares de los amigos de cada jugador, que paseen de forma
+natural y den consejos. Dijo también que no importa que sea pesado.
+
+Esta vez **se miró en Studio** (capturas desde el modo edición, armando
+el lobby en una carpeta temporal que luego se borró), y se corrigió lo
+que se vio: el templo y la casita de "mármol" de Roblox salían grises
+(ahora blanco liso), el frontón y el tejado del taller no se veían de
+frente (ahora el triángulo mira a la plaza), el lápiz del letrero del
+Taller no se dibujaba, las manchas de césped amarillentas parecían
+recortes y las lomas altas, discos con borde.
+
+- **Sin mundos**: las cuatro salas de las esquinas, sus arcos, pedestales y
+  tableros, fuera. Los niveles se juegan desde el menú; el tutorial sigue
+  en el centro de la plaza, ahora bajo un arco blanco "EMPIEZA AQUÍ".
+  `Lobby.WORLDS` sigue (agrupa niveles y da los colores de la línea viva).
+- **Los edificios** (`kit` + `headerSign` en `Lobby.luau`, como la Tienda):
+  - **Escenario**: tarima con concha y marquesina inclinada, cabina del DJ,
+    torres de altavoces con aros de luz, ecualizador, notas, luces de feria
+    hasta la pista, bola de disco y la pista que late.
+  - **Pabellón del desafío**: templete redondo de ocho columnas con pies y
+    capiteles dorados, cúpula dorada a escalones, trofeo, gema que gira
+    dentro, jardineras y bancas.
+  - **Taller**: cabaña con tejado a dos aguas de frente y ventanita
+    redonda, chimenea, mesa de dibujo con un nivel trazado, banco de
+    trabajo con herramientas, cubos, cajas y jardineras.
+  - **Templo de la fama**: escalinata, diez columnas, friso con el nombre,
+    frontón con remates dorados, podio numerado, tablero de récords al
+    fondo y alfombra roja.
+  - Ningún letrero de madera: cada edificio lleva el suyo grabado.
+- **Cuatro jardines en las esquinas**, por senderos de grava con piedras:
+  la **fuente** (patio, fuente de dos tazas con chorro de partículas,
+  parterres, topiarios, cipreses y bancas), el **lago** (playa, muelle con
+  banca, juncos, nenúfares, barco, rocas, sauces y patos que nadan), el
+  **picnic** (cerezos, mantas de cuadros, cesta, mesa y luces de feria) y
+  el **molino** con su campo de girasoles, cerca y pacas.
+- **El césped**: franjas de corte dentro de la avenida, manchas de verdes
+  parecidos (sutiles), lomas bajas, prados de flores, matas de pasto,
+  arbustos, rocas y **siete arboledas** entre el pueblo y la avenida.
+- **El cielo y el horizonte** (los arma cada cliente, `buildLife`): 26
+  **nubes** de tres tipos (cúmulos gordos, alargadas bajas y nubecitas),
+  **montañas** de la biblioteca (un anillo de cerros verdes y otro de
+  picos nevados), tres **globos** que dan vueltas, tres **bandadas** de
+  pájaros y los patos. Para verlas, el lobby pide niebla lejana
+  (`fogStart`/`fogEnd`/`atmosphere` en `Lobby.theme`; `Theme.apply` los
+  usa y los niveles siguen con su niebla de siempre).
+- **Mapa más pequeño**: avenida a 175 studs (`Lobby.AVENUE_RADIUS`), campo
+  hasta unos 420, montañas a 400-650.
+- **Los amigos** (`LobbyNPCs`, cliente): el servidor (LobbyService) arma
+  los avatares de hasta 4 amigos de cada jugador al azar y los deja en su
+  `PlayerGui` (Roblox solo se lo manda a él: cada uno ve a los suyos). El
+  cliente los clona y los hace pasear por el grafo `Lobby.WALKERS`
+  (plaza, calles, senderos y jardines): andan a su paso, cada uno por su
+  lado del camino, se paran un rato en los sitios con algo que ver, a
+  veces en un cruce, y miran alrededor. Con el aviso **Hablar** (E, toque
+  o mando) se paran, te miran, saludan y te dan uno de 20 **consejos** en
+  un bocadillo. Sin amigos (o en Studio sin API), pasean tres noobs.
+- Piezas: unas 4500 en el servidor y 2400 en el cliente (el dueño prefiere
+  detalle). `Scenery.animate`, sin `Heartbeat` (Lune), mueve todo una vez:
+  así las pruebas pasan también por las animaciones.
+
+Pruebas (236): el lobby sin mundos ni letreros de madera, cada edificio
+con su letrero, el templo con sus podios, los jardines, la vida del
+cliente (nubes, montañas, pájaros, patos), el grafo de paseo (todo se
+pisa, todo está unido y nada cruza un seto) y un NPC que pasea dos minutos
+simulados pasando por varios sitios sin apartarse del camino.
+
 ## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
 
 Cinco peticiones, con el orden en que conviene hacerlas y por qué:
