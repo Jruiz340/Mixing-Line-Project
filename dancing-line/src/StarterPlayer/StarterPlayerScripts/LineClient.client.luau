@@ -3667,6 +3667,7 @@ UI.sounds.hover = systemSound(Config.sounds.uiHover, 0.18)
 UI.sounds.open = systemSound(Config.sounds.uiOpen, 0.3)
 sfx.reward = systemSound(Config.sounds.reward, 0.5)
 sfx.fanfare = systemSound(Config.sounds.fanfare, 0.5)
+sfx.welcome = systemSound(Config.sounds.welcome, 0.55)
 
 --[[
 	La musica de la plaza: bajita, entra y sale en fundido. Es una lista
@@ -4130,6 +4131,18 @@ task.spawn(function()
 	-- La pantalla de carga (ReplicatedFirst/Loading) espera esta senal para
 	-- retirarse: detras ya hay un menu armado, no una pantalla negra.
 	player:SetAttribute("DancingLineReady", true)
+
+	-- La bienvenida: cuando la pantalla de carga se retira, tu personaje te
+	-- saluda con un letrero (Welcome). Una vez por sesion.
+	task.spawn(function()
+		local waited = 0
+		while player:GetAttribute("LoadingDone") ~= true and waited < 40 do
+			waited += task.wait(0.2)
+		end
+		if state == "lobby" then
+			require(script.Parent:WaitForChild("Welcome")).show(player:WaitForChild("PlayerGui"), { welcome = sfx.welcome })
+		end
+	end)
 end)
 
 UserInputService.InputBegan:Connect(function(input, processed)

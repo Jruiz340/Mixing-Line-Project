@@ -2194,6 +2194,22 @@ durazno, Editor coral). El botón de volver es "🏠 Plaza". Pausa y
 resultados: Continuar/Reintentar en menta, Continuar desde checkpoint en
 mantequilla, Menú en nube; las tarjetas se encogen en el móvil.
 
+### La bienvenida (05/10/2026)
+
+Al entrar al juego, cuando la pantalla de carga se retira (marca el
+atributo `LoadingDone` en el jugador), `Welcome.luau` monta su propia
+ScreenGui encima de todo: la pantalla se oscurece un poco, gira un halo
+con los cinco pastel, cae confeti, y en el centro aparece **tu propio
+personaje** saltando a escena y **saludándote con la mano** (una copia de
+tu avatar en un ViewportFrame con WorldModel, raíz anclada y la animación
+de saludo de Roblox: el emote de R15 o la clásica de R6), con una manita 👋
+que se mece al lado. Debajo, un **letrero de cinta rosa** con
+"¡Hola, <tu nombre>!" que entra **letra a letra** con rebote, el subtítulo
+"Te damos la bienvenida a Mixing Line ♪" y un botón "¡A jugar!" que late.
+Se va solo a los 10 s, al tocar el botón o al tocar fuera. Una vez por
+sesión. Si el avatar no carga a tiempo, sale la foto de tu busto. Suena
+`Config.sounds.welcome`.
+
 ## Menu y progreso
 
 El cliente abre en el lobby; cruzar un portal lleva al menú de ese mundo.

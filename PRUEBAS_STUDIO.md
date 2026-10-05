@@ -39,6 +39,13 @@ está conectado.
 - [ ] En el emulador de móvil (Test → Device) todo cabe y se puede tocar.
 - [ ] En el editor los botones NO crecen ni suenan al pasar (solo al apretar).
 
+**La bienvenida:**
+- [ ] Al terminar la pantalla de carga sale la bienvenida: halo de colores
+      girando, confeti, y TU personaje (con tu ropa) saludándote con la mano.
+- [ ] El letrero rosa "¡Hola, tu nombre!" entra letra a letra.
+- [ ] "¡A jugar!" la cierra; si no tocas nada, se va sola a los 10 segundos.
+- [ ] Solo sale una vez (no al volver de un nivel).
+
 ## 000. Lo de hoy (05/10/2026) — antes
 
 **El giro, corregido:**

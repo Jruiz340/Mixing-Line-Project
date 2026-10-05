@@ -734,3 +734,5 @@ end
 task.wait(0.35)
 tween(root, 0.75, { Position = UDim2.new(0, 0, -1, 0) }, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut).Completed:Wait()
 gui:Destroy()
+-- La bienvenida (Welcome, en LineClient) espera esta senal para salir.
+player:SetAttribute("LoadingDone", true)
