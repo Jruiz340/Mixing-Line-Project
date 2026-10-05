@@ -9,6 +9,12 @@
 	"Hablar" al acercarte), se paran, te miran, te saludan y te dan un
 	consejo del juego.
 
+	VAN Y VIENEN: hay mas amigos preparados que los que pasean a la vez.
+	Cada uno visita unos cuantos sitios y vuelve a la roca de la puerta
+	(Lobby.DOOR): la puerta se abre, entra y desaparece. Al rato sale otro,
+	empezando por los que aun no se han visto. Asi no son siempre los
+	mismos.
+
 	Todo es local: los demas jugadores no los ven ni chocan con ellos. Sin
 	amigos (o en Studio sin acceso a la API), pasean unos noobs.
 
@@ -289,10 +295,15 @@ end
 	Cada frame. Estados:
 	  idle  parado (en un sitio que mira, o un momento en un cruce);
 	  walk  andando por su camino, tramo a tramo, girando con suavidad;
-	  talk  hablando contigo: te mira hasta que acaba el consejo.
+	  talk  hablando contigo: te mira hasta que acaba el consejo;
+	  exiting   saliendo por la puerta de la roca hasta el paseo;
+	  entering  entrando por la puerta (al llegar, "gone": se va).
 ]]
 local function stepNPC(self, npc, dt, now)
 	local graph = Lobby.WALKERS
+	if npc.state == "gone" then
+		return
+	end
 	if npc.state == "talk" then
 		local character = Players.LocalPlayer.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
@@ -321,10 +332,16 @@ local function stepNPC(self, npc, dt, now)
 				end
 			end
 			local goal
-			for _ = 1, 8 do
-				goal = stops[npc.rng:NextInteger(1, #stops)]
-				if goal ~= npc.at and not taken[goal] then
-					break
+			if npc.visits and npc.visits <= 0 then
+				-- Ya vio bastante: vuelve a la puerta de la roca.
+				goal = "puerta"
+				npc.leaving = true
+			else
+				for _ = 1, 8 do
+					goal = stops[npc.rng:NextInteger(1, #stops)]
+					if goal ~= npc.at and not taken[goal] then
+						break
+					end
 				end
 			end
 			local path = LobbyNPCs.route(graph, npc.at, goal)
@@ -360,15 +377,42 @@ local function stepNPC(self, npc, dt, now)
 			npc.pos = Vector3.new(aim.X, 0, aim.Z) + Vector3.new(0, Lobby.ORIGIN.Y, 0)
 			npc.at = name
 			table.remove(npc.path, 1)
-			if #npc.path == 0 then
+			if #npc.path == 0 and npc.leaving and name == "puerta" then
+				npc.state = "entering"
+			elseif #npc.path == 0 then
 				npc.state = "idle"
 				npc.goal = nil
 				npc.idleUntil = now + npc.rng:NextNumber(5, 11)
+				if npc.visits and graph.nodes[name].stop then
+					npc.visits -= 1
+				end
 			elseif not graph.nodes[name].stop and npc.rng:NextNumber() < 0.12 then
 				-- A veces se para un momento en un cruce, a mirar.
 				npc.state = "idle"
 				npc.idleUntil = now + npc.rng:NextNumber(1, 2.5)
 				npc.resume = true
+			end
+		else
+			npc.pos += to.Unit * step
+			npc.targetYaw = yawOf(to.Unit)
+		end
+	elseif npc.state == "exiting" or npc.state == "entering" then
+		-- Entre la puerta y el paseo, en linea recta y algo mas despacio.
+		local point = npc.state == "exiting" and nodeAt(graph, "puerta") or Lobby.doorway()
+		local to = (point - npc.pos) * Vector3.new(1, 0, 1)
+		local step = npc.speed * 0.8 * dt
+		if npc.state == "entering" and self.openDoor and to.Magnitude < 7 then
+			self.openDoor(now)
+		end
+		if to.Magnitude <= step + 0.05 then
+			npc.pos = Vector3.new(point.X, Lobby.ORIGIN.Y, point.Z)
+			if npc.state == "exiting" then
+				npc.at = "puerta"
+				npc.state = "idle"
+				npc.idleUntil = now + npc.rng:NextNumber(0.5, 1.5)
+			else
+				npc.state = "gone"
+				return
 			end
 		else
 			npc.pos += to.Unit * step
@@ -381,7 +425,7 @@ local function stepNPC(self, npc, dt, now)
 	npc.yaw += diff * math.min(dt * 7, 1)
 
 	-- Animacion: andar o estar quieto.
-	local walking = npc.state == "walk"
+	local walking = npc.state == "walk" or npc.state == "exiting" or npc.state == "entering"
 	local body = npc.body
 	if body.tracks and body.tracks.walk then
 		if walking and not npc.walking then
@@ -447,70 +491,146 @@ local function talk(npc)
 	end
 end
 
+--[[
+	A quien le toca salir: el siguiente de la lista que no este paseando ya,
+	dando la vuelta (los que aun no se han visto van primero, porque la
+	lista se recorre en orden y empieza por el principio).
+]]
+function LobbyNPCs.nextEntry(pool, cursor, visible)
+	for k = 1, #pool do
+		local i = (cursor + k - 1) % #pool + 1
+		if not visible[pool[i].name] then
+			return pool[i], i
+		end
+	end
+	return nil, cursor
+end
+
+-- Cuantos pasean a la vez: siempre uno menos que los que hay (para que
+-- vayan variando), hasta el maximo.
+function LobbyNPCs.target(poolSize)
+	if poolSize <= 2 then
+		return math.min(poolSize, 1)
+	end
+	return math.min(LobbyNPCs.MAX, poolSize - 1)
+end
+
 function LobbyNPCs.start()
-	local self = { npcs = {}, running = true }
+	local self = { npcs = {}, running = true, pool = {}, visible = {}, cursor = 0, nextSpawnAt = math.huge }
 	local folder = Instance.new("Folder")
 	folder.Name = "LobbyNPCs"
 	folder.Parent = workspace
 	self.folder = folder
+	local graph = Lobby.WALKERS
+	local stops = LobbyNPCs.stops(graph)
+
+	-- La puerta de la roca: se abre girando sobre su bisagra.
+	local door = nil
+	task.spawn(function()
+		local lobby = workspace:WaitForChild("Lobby", 30)
+		local model = lobby and lobby:FindFirstChild("FriendDoor", true)
+		local hinge = model and model:FindFirstChild("Hinge")
+		if not hinge then
+			return
+		end
+		local pieces = {}
+		for _, p in ipairs(model:GetChildren()) do
+			if p:IsA("BasePart") and p ~= hinge then
+				table.insert(pieces, { part = p, rel = hinge.CFrame:ToObjectSpace(p.CFrame) })
+			end
+		end
+		door = { hinge = hinge.CFrame, pieces = pieces, angle = 0, openUntil = 0 }
+	end)
+	function self.openDoor(now)
+		if door then
+			door.openUntil = math.max(door.openUntil, now + 1.6)
+		end
+	end
+
+	-- Uno nuevo: desde la puerta (sale de la roca) o ya en un sitio.
+	local function spawn(entry, fromDoor, now)
+		local body = entry.template and prepareAvatar(entry.template, folder) or prepareNoob(folder)
+		local rng = Random.new(math.floor(now * 1000) % 100000 + #self.npcs * 7919)
+		local start = fromDoor and "puerta" or stops[rng:NextInteger(1, #stops)]
+		local npc = {
+			body = body, rng = rng, at = start, name = entry.name,
+			state = fromDoor and "exiting" or "idle",
+			pos = fromDoor and Lobby.doorway() or (nodeAt(graph, start) + Vector3.new(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2))),
+			yaw = rng:NextNumber(0, math.pi * 2), idleUntil = now + rng:NextNumber(0, 5),
+			speed = LobbyNPCs.WALK_SPEED * rng:NextNumber(0.85, 1.12),
+			lane = rng:NextNumber(-1.3, 1.3),
+			jitter = Vector3.new(rng:NextNumber(-2.5, 2.5), 0, rng:NextNumber(-2.5, 2.5)),
+			phase = rng:NextNumber(0, 6),
+			-- Cuantos sitios visita antes de volver a casa.
+			visits = rng:NextInteger(2, 4),
+		}
+		if fromDoor then
+			local out = nodeAt(graph, "puerta") - npc.pos
+			npc.yaw = yawOf(Vector3.new(out.X, 0, out.Z).Unit)
+			self.openDoor(now)
+		end
+		npc.targetYaw = npc.yaw
+		nameTag(body, entry.name)
+		-- Hablar: el aviso de Roblox al acercarse (tecla E, toque o mando).
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "Hablar"
+		prompt.ObjectText = entry.name
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 10
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = body.root or body.head
+		prompt.Triggered:Connect(function()
+			if npc.state ~= "exiting" and npc.state ~= "entering" and npc.state ~= "gone" then
+				talk(npc)
+			end
+		end)
+		self.visible[entry.name] = true
+		table.insert(self.npcs, npc)
+	end
 
 	task.spawn(function()
-		-- Los avatares de tus amigos (LobbyService); sin ellos, noobs.
-		local templates = {}
+		-- Los avatares de tus amigos (LobbyService los va dejando en tu
+		-- PlayerGui, uno a uno); sin ellos, noobs.
 		local gui = Players.LocalPlayer:WaitForChild("PlayerGui", 20)
 		local source = gui and gui:WaitForChild("FriendAvatars", 25)
+		local function add(m)
+			if m:IsA("Model") then
+				table.insert(self.pool, { template = m:Clone(), name = m:GetAttribute("FriendName") or m.Name })
+			end
+		end
 		if source then
-			for _ = 1, 100 do
-				if source:GetAttribute("Ready") then
+			for _, m in ipairs(source:GetChildren()) do
+				add(m)
+			end
+			source.ChildAdded:Connect(function(m)
+				task.wait()
+				add(m)
+			end)
+			for _ = 1, 150 do
+				if source:GetAttribute("Ready") or #self.pool >= 2 then
 					break
 				end
 				task.wait(0.2)
-			end
-			for _, m in ipairs(source:GetChildren()) do
-				if m:IsA("Model") then
-					table.insert(templates, m:Clone())
-				end
 			end
 		end
 		if not self.running then
 			return
 		end
-		local graph = Lobby.WALKERS
-		local stops = LobbyNPCs.stops(graph)
-		local count = #templates > 0 and math.min(#templates, LobbyNPCs.MAX) or 3
-		for i = 1, count do
-			local template = templates[i]
-			local body = template and prepareAvatar(template, folder) or prepareNoob(folder)
-			local name = template and (template:GetAttribute("FriendName") or template.Name) or NOOB_NAMES[i]
-			local rng = Random.new(i * 7919 + os.time())
-			local start = stops[(i * 3) % #stops + 1]
-			local npc = {
-				body = body, rng = rng, at = start, state = "idle",
-				pos = nodeAt(graph, start) + Vector3.new(rng:NextNumber(-2, 2), 0, rng:NextNumber(-2, 2)),
-				yaw = rng:NextNumber(0, math.pi * 2), idleUntil = os.clock() + rng:NextNumber(0, 5),
-				speed = LobbyNPCs.WALK_SPEED * rng:NextNumber(0.85, 1.12),
-				lane = rng:NextNumber(-1.3, 1.3),
-				jitter = Vector3.new(rng:NextNumber(-2.5, 2.5), 0, rng:NextNumber(-2.5, 2.5)),
-				phase = rng:NextNumber(0, 6),
-			}
-			npc.targetYaw = npc.yaw
-			nameTag(body, name)
-			-- Hablar: el aviso de Roblox al acercarse (tecla E, toque o mando).
-			local prompt = Instance.new("ProximityPrompt")
-			prompt.ActionText = "Hablar"
-			prompt.ObjectText = name
-			prompt.HoldDuration = 0
-			prompt.MaxActivationDistance = 10
-			prompt.RequiresLineOfSight = false
-			prompt.Parent = body.root or body.head
-			prompt.Triggered:Connect(function()
-				talk(npc)
-			end)
-			table.insert(self.npcs, npc)
+		if #self.pool == 0 then
+			for _, name in ipairs(NOOB_NAMES) do
+				table.insert(self.pool, { name = name })
+			end
 		end
-		for _, t in ipairs(templates) do
-			t:Destroy()
+		-- Al entrar ya hay un par paseando; los demas van saliendo.
+		local now = os.clock()
+		for _ = 1, math.min(2, LobbyNPCs.target(#self.pool)) do
+			local entry, index = LobbyNPCs.nextEntry(self.pool, self.cursor, self.visible)
+			if entry then
+				self.cursor = index
+				spawn(entry, false, now)
+			end
 		end
+		self.nextSpawnAt = now + 4
 	end)
 
 	local last = os.clock()
@@ -518,8 +638,33 @@ function LobbyNPCs.start()
 		local now = os.clock()
 		local dt = math.min(now - last, 0.1)
 		last = now
-		for _, npc in ipairs(self.npcs) do
+		for i = #self.npcs, 1, -1 do
+			local npc = self.npcs[i]
 			stepNPC(self, npc, dt, now)
+			if npc.state == "gone" then
+				-- Entro en la roca: se va, y al rato sale otro.
+				npc.body.model:Destroy()
+				self.visible[npc.name] = nil
+				table.remove(self.npcs, i)
+				self.nextSpawnAt = math.max(self.nextSpawnAt, now + npc.rng:NextNumber(4, 9))
+			end
+		end
+		if #self.pool > 0 and #self.npcs < LobbyNPCs.target(#self.pool) and now >= self.nextSpawnAt then
+			local entry, index = LobbyNPCs.nextEntry(self.pool, self.cursor, self.visible)
+			if entry then
+				self.cursor = index
+				spawn(entry, true, now)
+			end
+			self.nextSpawnAt = now + math.random(6, 14)
+		end
+		-- La puerta: se abre (hacia fuera) mientras alguien pasa, y se cierra.
+		if door then
+			local goal = now < door.openUntil and math.rad(-105) or 0
+			door.angle += (goal - door.angle) * math.min(dt * 5, 1)
+			local cf = door.hinge * CFrame.Angles(0, door.angle, 0)
+			for _, piece in ipairs(door.pieces) do
+				piece.part.CFrame = cf * piece.rel
+			end
 		end
 	end)
 

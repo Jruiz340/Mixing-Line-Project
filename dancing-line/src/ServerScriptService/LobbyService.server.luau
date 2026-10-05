@@ -328,14 +328,17 @@ end)
 
 --[[
 	LOS AMIGOS DE LA PLAZA (LobbyNPCs). Cada jugador ve pasear por el parque
-	a unos cuantos de SUS amigos de Roblox, y nadie mas los ve: el servidor
+	a unos cuantos de SUS amigos de Roblox (hasta 12 preparados, que se
+	turnan saliendo y entrando por la puerta de la roca), y nadie mas los ve: el servidor
 	arma sus avatares (solo el servidor puede) y los deja en una carpeta
 	dentro del PlayerGui de ese jugador, que Roblox solo le manda a el. El
 	cliente los clona y los pone a andar. Se eligen al azar entre sus
 	amigos (otros la proxima vez que entre). Sin amigos, o sin acceso a la
 	API (Studio), la carpeta llega vacia y el cliente pone noobs.
 ]]
-local FRIEND_NPCS = 4
+-- Cuantos amigos se preparan (pasean menos a la vez y van turnandose por
+-- la puerta de la roca: ver LobbyNPCs).
+local FRIEND_NPCS = 12
 local function buildFriends(player)
 	local folder = Instance.new("Folder")
 	folder.Name = "FriendAvatars"
@@ -358,6 +361,13 @@ local function buildFriends(player)
 			end
 		end
 	end
+	-- La carpeta llega ya al jugador y los avatares le van llegando uno a
+	-- uno: el primero puede salir sin esperar a los doce.
+	local gui = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 30)
+	if not gui or not player.Parent then
+		return
+	end
+	folder.Parent = gui
 	local rng = Random.new()
 	for k = #friends, 2, -1 do
 		local m = rng:NextInteger(1, k)
@@ -388,10 +398,6 @@ local function buildFriends(player)
 		end
 	end
 	folder:SetAttribute("Ready", true)
-	local gui = player:FindFirstChildOfClass("PlayerGui") or player:WaitForChild("PlayerGui", 30)
-	if gui and player.Parent then
-		folder.Parent = gui
-	end
 end
 Players.PlayerAdded:Connect(function(player)
 	task.spawn(buildFriends, player)

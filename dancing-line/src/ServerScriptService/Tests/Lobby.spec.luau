@@ -33,6 +33,17 @@ local function walkable(gx, gy)
 			return true
 		end
 	end
+	-- El caminito de la puerta de los amigos (del sendero a la roca).
+	do
+		local d = Lobby.DOOR
+		local a, b = Vector2.new(d.path[1], d.path[2]), Vector2.new(d.front[1], d.front[2])
+		local p = Vector2.new(gx, gy)
+		local ab = b - a
+		local t = math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+		if (p - (a + ab * t)).Magnitude < 0.5 then
+			return true
+		end
+	end
 	for _, g in ipairs(Lobby.GARDENS) do
 		local a, b = Vector2.new(g.from[1], g.from[2]), Vector2.new(g.at[1], g.at[2])
 		local p = Vector2.new(gx, gy)
@@ -66,6 +77,10 @@ return function(t)
 			t.ok(model:FindFirstChild("Garden_" .. g.id), g.id)
 		end
 		t.ok(model:FindFirstChild("PondCenter", true), "el lago dice donde nadan los patos")
+		local door = model:FindFirstChild("FriendDoor", true)
+		t.ok(door and door:FindFirstChild("Hinge") and door:FindFirstChild("Door"), "la puerta de los amigos, con su bisagra")
+		local _, gy = cell(Lobby.doorway())
+		t.ok(gy < 15, "la puerta no cae dentro del templo de la fama")
 	end)
 
 	t.test("ya no hay salas de mundo ni letreros de madera", function()

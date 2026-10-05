@@ -516,6 +516,20 @@ recortes y las lomas altas, discos con borde.
   detalle). `Scenery.animate`, sin `Heartbeat` (Lune), mueve todo una vez:
   así las pruebas pasan también por las animaciones.
 
+**La puerta de los amigos (05/10/2026).** Pedido del dueño: que los amigos
+entren y salgan por una puerta para que vayan variando, bonita pero
+discreta, "tipo una puerta en una piedra". Junto al sendero de la fuente
+hay una roca (bloques girados, gris cálido, musgo encima) con una
+puertecita redonda de madera de cuento, marco de piedra, pomo dorado,
+escalón, farolito, flores y setas, y un caminito de grava
+(`Lobby.DOOR`, `Lobby.doorway()`, nodos `pathNW` y `puerta` del grafo).
+El servidor prepara hasta 12 amigos y se los va mandando uno a uno; en el
+cliente pasean a la vez uno menos que los que hay (máximo 4). Cada uno
+visita de 2 a 4 sitios y vuelve a la roca: la puerta se abre hacia fuera
+(gira sobre su bisagra), entra y desaparece; al rato sale el siguiente
+que no esté paseando (`LobbyNPCs.nextEntry`), así no son siempre los
+mismos. Se miró en Studio (la "pizarra" la volvía azulada: ahora liso).
+
 **Los pies de los NPC (corregido el mismo día).** El dueño vio que unos
 flotaban y otros atravesaban el suelo. Dos causas: la altura de la raíz se
 sacaba de la caja del modelo, que los accesorios estiran (alas, colas,

@@ -86,4 +86,51 @@ return function(t)
 		t.ok(maxFromNode < 0.75, string.format("se aparto %.2f celdas del camino", maxFromNode))
 		t.near(npc.pos.Y, Lobby.ORIGIN.Y, 1e-6, "con los pies en el suelo")
 	end)
+
+	--[[
+		VAN Y VIENEN: hay mas amigos que los que pasean; salen por la puerta
+		de la roca, visitan unos sitios y vuelven a entrar, y sale otro.
+	]]
+	t.test("a quien le toca: el siguiente que no esta paseando, dando la vuelta", function()
+		local pool = { { name = "a" }, { name = "b" }, { name = "c" } }
+		local entry, i = LobbyNPCs.nextEntry(pool, 0, {})
+		t.eq(entry.name, "a")
+		entry, i = LobbyNPCs.nextEntry(pool, i, { b = true })
+		t.eq(entry.name, "c", "salta al que ya pasea")
+		entry = LobbyNPCs.nextEntry(pool, i, {})
+		t.eq(entry.name, "a", "y da la vuelta")
+		t.no(LobbyNPCs.nextEntry(pool, 0, { a = true, b = true, c = true }), "si pasean todos, nadie")
+		t.eq(LobbyNPCs.target(12), LobbyNPCs.MAX, "con muchos, el maximo")
+		t.eq(LobbyNPCs.target(3), 2, "siempre uno menos que los que hay, para que varien")
+		t.eq(LobbyNPCs.target(1), 1)
+	end)
+
+	t.test("un amigo sale de la roca, visita sus sitios y vuelve a entrar", function()
+		local body = LobbyNPCs.noob(Instance.new("Folder"))
+		local graph = Lobby.WALKERS
+		local door = Lobby.doorway()
+		local npc = {
+			body = body, rng = Random.new(5), at = "puerta", state = "exiting", pos = door,
+			yaw = 0, targetYaw = 0, idleUntil = 0, speed = LobbyNPCs.WALK_SPEED,
+			lane = 0.5, jitter = Vector3.new(1, 0, 1), phase = 0, visits = 2,
+		}
+		local opened = 0
+		local self = { npcs = { npc }, openDoor = function()
+			opened += 1
+		end }
+		local seen, now = {}, 0
+		for _ = 1, 6000 do
+			now += 0.1
+			LobbyNPCs.step(self, npc, 0.1, now)
+			seen[npc.state] = true
+			if npc.state == "gone" then
+				break
+			end
+		end
+		t.ok(seen.walk and seen.idle, "paseo")
+		t.eq(npc.state, "gone", "y volvio a entrar")
+		t.ok(opened > 0, "abriendo la puerta al llegar")
+		t.ok((npc.pos - door).Magnitude < 0.2, "por la puerta de la roca")
+		t.ok(graph.nodes.puerta, "la puerta esta en el grafo")
+	end)
 end

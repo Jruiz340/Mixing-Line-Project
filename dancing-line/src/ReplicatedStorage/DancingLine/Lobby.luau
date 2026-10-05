@@ -94,6 +94,23 @@ Lobby.GARDENS = {
 	{ id = "molino", at = { 34, 34 }, from = { 26, 26 } },
 }
 
+--[[
+	LA PUERTA DE LOS AMIGOS: una roca con una puertecita redonda junto al
+	sendero de la fuente. Por ella salen y entran los amigos que pasean
+	(LobbyNPCs), para que vayan variando. `at` es el centro de la roca,
+	`front` el punto del paseo delante de la puerta y `path` donde su
+	caminito se une al sendero.
+]]
+Lobby.DOOR = { at = { 9.2, 13.6 }, front = { 10.83, 11.97 }, path = { 11.4, 11.4 } }
+
+-- Donde se aparece / desaparece un amigo: justo delante de la puerta.
+function Lobby.doorway()
+	local d = Lobby.DOOR
+	local center = Lobby.at(d.at[1], d.at[2], 0)
+	local front = Lobby.at(d.front[1], d.front[2], 0)
+	return center + (front - center).Unit * 5.2
+end
+
 -- El parque: hasta donde llega la avenida de arboles y el cesped.
 Lobby.AVENUE_RADIUS = 175
 Lobby.GROUND_RADIUS = 480
@@ -1488,6 +1505,9 @@ local function freeSpot(p)
 			return false
 		end
 	end
+	if (Vector2.new(gx, gy) - Vector2.new(Lobby.DOOR.at[1], Lobby.DOOR.at[2])).Magnitude < 3.2 then
+		return false
+	end
 	for _, g in ipairs(Lobby.GARDENS) do
 		if (Vector2.new(gx, gy) - Vector2.new(g.at[1], g.at[2])).Magnitude < 7.5 then
 			return false
@@ -1501,6 +1521,114 @@ local function freeSpot(p)
 		end
 	end
 	return true
+end
+
+--[[
+	LA ROCA DE LA PUERTA: una roca grande de bloques girados (como las
+	rocas low poly del juego), con musgo encima y, en su cara, una
+	puertecita redonda de madera de cuento con su marco de piedra, su pomo
+	dorado y un escalon; al lado un farolito, flores y setas. Discreta:
+	baja, del color de la piedra, junto al sendero de la fuente. La puerta
+	(FriendDoor, con su bisagra "Hinge") la abre el cliente cuando sale o
+	entra un amigo.
+]]
+local function friendDoor(model)
+	local d = Lobby.DOOR
+	local group = Instance.new("Model")
+	group.Name = "FriendRock"
+	group.Parent = model
+	local center = Lobby.at(d.at[1], d.at[2], GRASS_TOP)
+	local front = Lobby.at(d.front[1], d.front[2], GRASS_TOP)
+	local toward = ((front - center) * Vector3.new(1, 0, 1)).Unit
+	local k = kit(group, center, toward)
+	-- Gris calido y liso (la "pizarra" de Roblox la volvia azulada y oscura).
+	local rock = rgb(178, 174, 166)
+	local rockDark = rgb(152, 148, 142)
+	local STONE = Enum.Material.SmoothPlastic
+	local moss = rgb(118, 178, 104)
+	local wood = rgb(160, 104, 62)
+	local rng = Random.new(91)
+
+	-- La roca: un bloque grande y otros girados alrededor y encima.
+	k.box("Rock", Vector3.new(11, 8.5, 9), 0, 4.1, -0.5, rock, STONE, true)
+	local lumps = {
+		{ -5.2, 3, -1, 5, 6, 6, 10, 25, 8 },
+		{ 5, 2.6, -1.5, 5.5, 5, 6, -8, -20, -6 },
+		{ 0, 8.4, -1.2, 8, 3.2, 7, 6, 15, 4 },
+		{ -2.5, 6.6, -4, 6, 5, 4, 12, 30, -10 },
+		{ 4.2, 1.3, 2.8, 3, 2.6, 2.4, 10, 40, 15 },
+		{ -4.6, 0.9, 3, 2.2, 1.8, 2, -12, 20, 10 },
+		-- Las esquinas de arriba, giradas: que se lea piedra y no caja.
+		{ -4.7, 7, 1.2, 4.2, 4.2, 4.2, 30, 15, 40 },
+		{ 4.7, 6.8, 1, 4.2, 4.2, 4.2, -25, -10, -35 },
+		{ -4.4, 7.2, -4.2, 4.6, 4.6, 4.6, 20, 35, 25 },
+		{ 4.6, 7, -4.4, 4.4, 4.4, 4.4, -30, 20, -20 },
+	}
+	for i, l in ipairs(lumps) do
+		local part = k.box("Rock", Vector3.new(l[4], l[5], l[6]), l[1], l[2], l[3], i % 2 == 0 and rockDark or rock, STONE, true)
+		part.CFrame = k.at(l[1], l[2], l[3]) * CFrame.Angles(math.rad(l[7]), math.rad(l[8]), math.rad(l[9]))
+	end
+	-- El musgo de arriba, y unas matas que cuelgan por los lados.
+	local top = k.box("Moss", Vector3.new(9.6, 1, 8.2), 0, 10.1, -1.2, moss, Enum.Material.Grass)
+	top.CFrame = k.at(0, 10.2, -1.2) * CFrame.Angles(math.rad(6), math.rad(15), math.rad(4))
+	for _, m in ipairs({ { -5.4, 6.2, -1, 3.5 }, { 5.2, 5.4, -1.5, 3 }, { -2.5, 9.2, -4, 3.8 } }) do
+		local patch = k.box("Moss", Vector3.new(m[4], 0.6, m[4] * 0.8), m[1], m[2], m[3], moss, Enum.Material.Grass)
+		patch.CFrame = k.at(m[1], m[2], m[3]) * CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), math.rad(rng:NextNumber(0, 90)), math.rad(rng:NextNumber(-12, 12)))
+	end
+
+	-- El marco de piedra y el hueco oscuro (lo que se ve con la puerta abierta).
+	local function disc(name, d, thick, z, color, parent)
+		local p = Scenery.block(parent or group, center, Vector3.new(thick, d, d), color)
+		p.Name = name
+		p.Shape = Enum.PartType.Cylinder
+		p.CFrame = k.at(0, 2.95, z) * CFrame.Angles(0, math.rad(90), 0)
+		return p
+	end
+	disc("DoorFrame", 6.6, 0.4, 4.1, rockDark).CanCollide = true
+	disc("DoorHole", 5.5, 0.08, 4.33, rgb(26, 22, 30))
+
+	-- La puerta: madera redonda con dos tablones, pomo dorado y bisagra.
+	local door = Instance.new("Model")
+	door.Name = "FriendDoor"
+	door.Parent = group
+	disc("Door", 5.3, 0.35, 4.55, wood, door).Material = Enum.Material.WoodPlanks
+	for _, x in ipairs({ -1.1, 1.1 }) do
+		local plank = Scenery.block(door, center, Vector3.new(0.35, 4.4, 0.1), rgb(128, 82, 48))
+		plank.Name = "DoorPlank"
+		plank.CFrame = k.at(x, 2.95, 4.76)
+	end
+	local knob = Scenery.block(door, center, Vector3.new(0.45, 0.45, 0.45), rgb(255, 200, 70), 0, Enum.Material.Foil)
+	knob.Shape = Enum.PartType.Ball
+	knob.Name = "DoorKnob"
+	knob.CFrame = k.at(1.7, 2.95, 4.9)
+	local hinge = Scenery.block(door, center, Vector3.new(0.3, 0.3, 0.3), rockDark)
+	hinge.Name = "Hinge"
+	hinge.Transparency = 1
+	hinge.CFrame = k.at(-2.65, 2.95, 4.55)
+
+	-- El escalon, el farolito y lo que crece al pie.
+	k.box("DoorStep", Vector3.new(5, 0.4, 2), 0, 0.2, 5.6, rockDark, STONE, true)
+	k.box("LanternPost", Vector3.new(0.3, 3.4, 0.3), 3.9, 1.7, 5.4, rgb(60, 64, 80))
+	local lamp = k.box("Lantern", Vector3.new(0.8, 0.9, 0.8), 3.9, 3.8, 5.4, rgb(255, 226, 170), Enum.Material.Neon)
+	lamp.CastShadow = false
+	local light = Instance.new("PointLight")
+	light.Color = rgb(255, 214, 160)
+	light.Range = 10
+	light.Brightness = 0.9
+	light.Parent = lamp
+	k.box("LanternCap", Vector3.new(1.1, 0.25, 1.1), 3.9, 4.37, 5.4, rgb(60, 64, 80))
+	meadow(group, k.at(-4.6, 0, 6).Position, rng)
+	meadow(group, k.at(6.2, 0, 5).Position, rng)
+	decor("hongos", group, k.at(-6.4, 0, 3.4), { palette = "bosque", scale = 1.3 })
+
+	-- El caminito de grava hasta el sendero de la fuente.
+	local a = Lobby.at(d.path[1], d.path[2])
+	local b = k.at(0, 0, 6.6).Position
+	local dir = ((b - a) * Vector3.new(1, 0, 1)).Unit
+	local length = ((b - a) * Vector3.new(1, 0, 1)).Magnitude
+	local trail = bar(group, "Path", Vector3.new((a.X + b.X) / 2, GRASS_TOP + 0.02, (a.Z + b.Z) / 2), dir, length, 3, 0.3, SAND)
+	trail.CanCollide = true
+	trail.CastShadow = false
 end
 
 ----------------------------------------------------------------------
@@ -1536,6 +1664,7 @@ function Lobby.build(parent)
 		footpath(walks, g.from, g.at, g.id == "lago" and 33 or (g.id == "fuente" and 15 or 6))
 		GARDEN_BUILDERS[g.id](model, g)
 	end
+	friendDoor(model)
 
 	local rng = Random.new(2024)
 	local park = Instance.new("Model")
@@ -1727,6 +1856,8 @@ Lobby.WALKERS = {
 		sW = { 11.5, 20 }, fame = { 7.6, 20, stop = true },
 		-- Senderos y jardines de las esquinas.
 		cNW = { 14.4, 14.4 }, fuente = { 8.4, 8.4, stop = true },
+		-- La puerta de la roca, por donde entran y salen (Lobby.DOOR).
+		pathNW = { 11.4, 11.4 }, puerta = { 10.83, 11.97 },
 		cNE = { 25.6, 14.4 }, lago = { 29.3, 10.7, stop = true },
 		cSW = { 14.4, 25.6 }, picnic = { 10.3, 29.7, stop = true },
 		cSE = { 25.6, 25.6 }, molino = { 30.2, 30.2, stop = true },
@@ -1739,7 +1870,7 @@ Lobby.WALKERS = {
 		{ "pSW", "sSW" }, { "sSW", "daily" },
 		{ "pSE", "sSE" }, { "sSE", "taller" },
 		{ "pW", "sW" }, { "sW", "fame" },
-		{ "pNW", "cNW" }, { "cNW", "fuente" },
+		{ "pNW", "cNW" }, { "cNW", "pathNW" }, { "pathNW", "fuente" }, { "pathNW", "puerta" },
 		{ "pNE", "cNE" }, { "cNE", "lago" },
 		{ "pSW", "cSW" }, { "cSW", "picnic" },
 		{ "pSE", "cSE" }, { "cSE", "molino" },
