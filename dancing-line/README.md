@@ -2244,6 +2244,16 @@ disparador que se pisa y cada frame en la plaza. Los adornos al azar del
 parque no caen sobre la torre ni su sendero (`Lobby.ZONES`, que mira
 `freeSpot`, también para los árboles de la avenida).
 
+### Pantalla negra al entrar (05/10/2026, arreglado)
+
+Al probar la gran mejora, tras la pantalla de carga todo quedaba negro.
+Causa: Rojo no había aplicado el último cambio de `default.project.json`
+y faltaban los remotos `FishCast` y `ClaimTutor`; `ProgressService` los
+esperaba con `WaitForChild` y se quedaba colgado sin contestar
+`GetProgress`, así que el cliente nunca terminaba de arrancar. Ahora
+`ProgressService` crea el remoto que falte (y avisa en Output). Si pasa
+algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
+
 ### La Academia del Editor y el Profe Noob (05/10/2026)
 
 Al **oeste, pasada la avenida**, detrás del Templo de la fama y con su

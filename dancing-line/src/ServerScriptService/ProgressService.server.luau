@@ -28,22 +28,41 @@ local Titles = require(Modules:WaitForChild("Titles"))
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
 local Remotes = Modules:WaitForChild("Remotes")
-local reportRun = Remotes:WaitForChild("ReportRun")
-local getProgress = Remotes:WaitForChild("GetProgress")
-local getGhost = Remotes:WaitForChild("GetGhost")
-local setSettings = Remotes:WaitForChild("SetSettings")
-local buySkin = Remotes:WaitForChild("BuySkin")
-local equipSkin = Remotes:WaitForChild("EquipSkin")
-local achievementUnlocked = Remotes:WaitForChild("AchievementUnlocked")
-local claimChest = Remotes:WaitForChild("ClaimChest")
-local getDaily = Remotes:WaitForChild("GetDaily")
-local claimParkour = Remotes:WaitForChild("ClaimParkour")
-local getPremium = Remotes:WaitForChild("GetPremium")
-local buyTitle = Remotes:WaitForChild("BuyTitle")
-local equipTitle = Remotes:WaitForChild("EquipTitle")
-local fishCast = Remotes:WaitForChild("FishCast")
-local fishReel = Remotes:WaitForChild("FishReel")
-local claimTutor = Remotes:WaitForChild("ClaimTutor")
+
+--[[
+	Los remotos los declara default.project.json, pero si Rojo no llego a
+	aplicar el ultimo cambio del proyecto (paso el 05/10/2026: faltaban
+	FishCast y ClaimTutor), esperarlos dejaba este script colgado para
+	siempre, sin contestar GetProgress: el cliente no terminaba de cargar y
+	se veia la pantalla negra. Ahora, si falta uno, se crea aqui.
+]]
+local function remote(name, class)
+	local found = Remotes:FindFirstChild(name)
+	if found then
+		return found
+	end
+	local made = Instance.new(class)
+	made.Name = name
+	made.Parent = Remotes
+	warn("[ProgressService] faltaba el remoto " .. name .. " (¿Rojo sin sincronizar el proyecto?); creado")
+	return made
+end
+local reportRun = remote("ReportRun", "RemoteEvent")
+local getProgress = remote("GetProgress", "RemoteFunction")
+local getGhost = remote("GetGhost", "RemoteFunction")
+local setSettings = remote("SetSettings", "RemoteEvent")
+local buySkin = remote("BuySkin", "RemoteFunction")
+local equipSkin = remote("EquipSkin", "RemoteEvent")
+local achievementUnlocked = remote("AchievementUnlocked", "RemoteEvent")
+local claimChest = remote("ClaimChest", "RemoteFunction")
+local getDaily = remote("GetDaily", "RemoteFunction")
+local claimParkour = remote("ClaimParkour", "RemoteFunction")
+local getPremium = remote("GetPremium", "RemoteFunction")
+local buyTitle = remote("BuyTitle", "RemoteFunction")
+local equipTitle = remote("EquipTitle", "RemoteEvent")
+local fishCast = remote("FishCast", "RemoteFunction")
+local fishReel = remote("FishReel", "RemoteFunction")
+local claimTutor = remote("ClaimTutor", "RemoteFunction")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
