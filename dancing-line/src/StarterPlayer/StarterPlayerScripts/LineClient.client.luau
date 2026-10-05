@@ -519,14 +519,15 @@ function home.worn(kind)
 end
 
 --[[
-	La estela, el adorno de la cabeza y tu avatar siguen a la punta de la
-	linea (LineLook): se arman con la escena y se mueven cada frame.
+	La estela, el adorno de la cabeza y tu avatar (si es tu diseño de
+	linea) siguen a la punta (LineLook): se arman con la escena y se mueven
+	cada frame.
 ]]
 home.LineLook = require(script.Parent:WaitForChild("LineLook"))
 function home.buildFx(lineTheme)
 	home.clearFx()
 	home.look = home.LineLook.new(workspace, {
-		line = home.skin(), trail = home.worn("trail"), head = home.worn("head"), runner = home.worn("runner"),
+		line = home.skin(), trail = home.worn("trail"), head = home.worn("head"),
 		theme = lineTheme, lineHeight = Config.lineHeight, scale = Config.lineWidth / 2.8,
 		runnerTemplate = home.LineLook.runnerTemplate(player.UserId),
 	})

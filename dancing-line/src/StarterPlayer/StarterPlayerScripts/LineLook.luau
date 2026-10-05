@@ -2,7 +2,9 @@
 	LineLook
 	Lo que se ve encima de la linea y detras de ella, armado en 3D a partir
 	de los diseños puestos (Skins): la ESTELA (una cinta de luz y/o
-	particulas), el ADORNO de la cabeza y TU AVATAR corriendo encima.
+	particulas), el ADORNO de la cabeza y TU AVATAR, que con el diseño de
+	linea "avatar" corre EN LUGAR de la linea (los tramos no se ven; ver
+	Skins.apply) con los pies en el suelo.
 
 	Lo usan el juego (LineClient, siguiendo a la punta de la linea) y la
 	vista previa de la tienda (SkinShop). La vista previa es un
@@ -11,7 +13,7 @@
 	se mueven y se apagan, para que en la tienda se vea la estela de verdad.
 
 	    local look = LineLook.new(parent, {
-	        line = skin, trail = skin, head = skin, runner = skin,
+	        line = skin, trail = skin, head = skin,
 	        theme = theme, scale = 1, viewport = false,
 	        runnerTemplate = Model?,   -- el avatar del jugador (ver LobbyService)
 	        lineHeight = 2.8,          -- alto de la linea (a esta escala)
@@ -376,12 +378,12 @@ function LineLook.new(parent, opts)
 		self.ribbonParts = {}
 	end
 
-	-- Tu avatar.
-	if opts.runner and opts.runner.id == "avatar" then
+	-- Tu avatar, en lugar de la linea.
+	if opts.line and opts.line.avatar then
 		local ok, runner = pcall(function()
-			return opts.runnerTemplate and prepareRunner(opts.runnerTemplate, self.folder, scale * 0.8) or nil
+			return opts.runnerTemplate and prepareRunner(opts.runnerTemplate, self.folder, scale) or nil
 		end)
-		self.runner = ok and runner or prepareNoob(self.folder, scale)
+		self.runner = ok and runner or prepareNoob(self.folder, scale / 0.8)
 	end
 
 	-- El adorno de la cabeza.
@@ -512,9 +514,11 @@ function LineLook:update(pos, dir, air)
 		self:stepRibbon(pos, dir)
 	end
 
-	-- El avatar: los pies sobre la linea, mirando hacia donde va.
+	-- El avatar: en lugar de la linea, con los pies en el suelo que pisa
+	-- la linea, mirando hacia donde va.
 	local runner = self.runner
 	if runner then
+		top = pos - Vector3.new(0, self.lineHeight / 2, 0)
 		if runner.noob then
 			local t = now * 10
 			local base = CFrame.lookAt(top, top + dir)

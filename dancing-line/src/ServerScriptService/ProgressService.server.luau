@@ -320,7 +320,7 @@ MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passI
 	if purchased and passId == Config.avatarPassId then
 		local wallet = walletOf(player)
 		wallet.skins.avatar = true
-		wallet.runner = "avatar"
+		wallet.equipped = "avatar"
 		queueSave(player)
 		syncWallet(player)
 	end

@@ -1,9 +1,13 @@
 --[[
 	Lobby
-	El hub donde los jugadores se encuentran con su avatar antes de jugar
-	(la plaza grande de la maqueta aprobada, ver README, Fase V). Es un
-	archipielago: la PLAZA DEL TOCADISCOS en el centro y nueve SALAS en
-	islas alrededor, unidas por pasarelas blancas:
+	El hub donde los jugadores se encuentran con su avatar antes de jugar.
+	Es un PARQUE MUSICAL (rehecho el 05/10/2026, ver README "El lobby, un
+	parque"): todo a ras del cesped, la PLAZA DEL TOCADISCOS en el centro,
+	enmarcada por setos con flores, y nueve SALAS en parcelas alrededor,
+	unidas por calles con bordillo, faroles y bancas; fuera, una avenida de
+	cerezos y arboles de cubos, el lago con su muelle, globos en el cielo y
+	las montanas. El decorado sale de la biblioteca Decor (solo lo que
+	combina con un parque pastel):
 
 	  - 4 salas de mundo (en las diagonales): arco de entrada del color de
 	    la linea del mundo, un PEDESTAL por nivel con un circulo delante
@@ -32,6 +36,7 @@
 local Config = require(script.Parent.Config)
 local Scenery = require(script.Parent.Scenery)
 local PathBuilder = require(script.Parent.PathBuilder)
+local Decor = require(script.Parent.Decor)
 local Chart = require(script.Parent.Chart)
 
 local Lobby = {}
@@ -297,16 +302,86 @@ local function prism(model, color, base, width, height, depth)
 	end
 end
 
--- Una pasarela recta entre dos puntos, a ras de las plataformas.
+-- Si un punto (en el mundo) cae dentro de alguna parcela.
+local function inPlot(p, margin)
+	local gx, gy = (p.X - Lobby.ORIGIN.X) / Lobby.U + 20, (p.Z - Lobby.ORIGIN.Z) / Lobby.U + 20
+	margin = margin or 0
+	for _, room in ipairs(Lobby.ROOMS) do
+		local r = room.rect
+		if gx > r[1] - margin and gx < r[3] + margin and gy > r[2] - margin and gy < r[4] + margin then
+			return true
+		end
+	end
+	return false
+end
+
+local CURB = rgb(206, 212, 222)
+
+-- Un diseno de la biblioteca Decor, con semilla fija (el lobby sale
+-- siempre igual) y la paleta que se le diga.
+local decorSeed = 0
+local function decor(id, parent, cf, opts)
+	decorSeed += 1
+	opts = table.clone(opts or {})
+	opts.seed = opts.seed or (9000 + decorSeed * 37)
+	return Decor.spawn(id, parent, cf, opts)
+end
+
+--[[
+	La FAROLA del parque (nueva, hecha para el lobby): pie, poste, farol de
+	luz calida y sombrerete. Cuatro partes: hay unas veinte, y la de la
+	biblioteca (trece partes) era demasiado para tantas.
+]]
+local LAMP_METAL = rgb(70, 76, 96)
+local function streetLamp(model, at)
+	local lamp = Instance.new("Model")
+	lamp.Name = "Lamp"
+	Scenery.block(lamp, at + Vector3.new(0, 0.3, 0), Vector3.new(1.2, 0.6, 1.2), LAMP_METAL)
+	Scenery.block(lamp, at + Vector3.new(0, 4, 0), Vector3.new(0.45, 7.4, 0.45), LAMP_METAL)
+	Scenery.block(lamp, at + Vector3.new(0, 8.3, 0), Vector3.new(1.1, 1.3, 1.1), rgb(255, 236, 190), 0, Enum.Material.Neon)
+	Scenery.block(lamp, at + Vector3.new(0, 9.1, 0), Vector3.new(1.6, 0.35, 1.6), LAMP_METAL, 45)
+	lamp.Parent = model
+	return lamp
+end
+
+--[[
+	Una CALLE recta entre dos puntos: el firme (un pelo por debajo de las
+	parcelas, para que donde se meten en ellas no se vea), dos bordillos,
+	faroles a ritmo fijo alternando de lado y, en las largas, una banca a
+	media calle. Solo sobre el cesped (no dentro de las parcelas). Asi las
+	calles se leen como calles y el parque tiene orden.
+]]
 local function walkway(model, from, to, width)
 	local dir = (to - from).Unit
 	local length = (to - from).Magnitude
 	local mid = (from + to) / 2
-	bar(model, "WalkBody", mid - Vector3.new(0, 1.6, 0), dir, length, width, 2.2, Lobby.theme.edge).CanCollide = true
-	-- Un pelo por debajo de las islas: donde se montan no hay dos caras
-	-- a la misma altura (parpadearian).
-	local top = bar(model, "Walk", mid - Vector3.new(0, 0.35, 0), dir, length, width, 0.6, Lobby.theme.path)
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local top = bar(model, "Walk", mid - Vector3.new(0, 0.38, 0), dir, length, width, 0.7, Lobby.theme.path)
 	top.CanCollide = true
+	for _, k in ipairs({ -1, 1 }) do
+		local curb = bar(model, "Curb", mid + side * (k * (width / 2 + 0.3)) - Vector3.new(0, 0.36, 0), dir, length, 0.6, 0.7, CURB)
+		curb.CastShadow = false
+	end
+	-- Faroles cada 16 studs, alternando de lado; solo donde hay cesped.
+	local count = 0
+	local d = 6
+	while d < length - 4 do
+		local at = from + dir * d
+		local k = (count % 2 == 0) and 1 or -1
+		local spot = at + side * (k * (width / 2 + 1.6))
+		if not inPlot(spot, 0.3) then
+			streetLamp(model, Vector3.new(spot.X, Lobby.ORIGIN.Y, spot.Z))
+			count += 1
+		end
+		d += 16
+	end
+	-- En las calles largas (las diagonales), una banca a media calle,
+	-- mirando a la calle, del lado sin farol.
+	local benchAt = mid + side * (-(width / 2 + 2.4))
+	if length > 40 and not inPlot(benchAt, 0.3) then
+		local p = Vector3.new(benchAt.X, Lobby.ORIGIN.Y, benchAt.Z)
+		decor("banca", model, CFrame.lookAt(p, p + side), { palette = "bosque", yaw = 0 })
+	end
 	return top
 end
 
@@ -488,35 +563,42 @@ local function trigger(part, kind, id, reach, extra)
 end
 
 --[[
-	Una isla: tapa de baldosas en dos tonos (de 2 x 2 celdas) con la cara
-	de arriba en y = 0, cuerpo del color del lado y una raiz mas estrecha
-	debajo, para que se lea flotando.
+	Una PARCELA: el suelo de una sala, a ras del cesped (no flota): una losa
+	lisa de un color con una cenefa del color de acento alrededor.
+
+	Antes cada sala era una isla flotante con su tapa de baldosas en
+	ajedrez, su cuerpo y su raiz: decenas de partes por sala y cada una de
+	un color sin relacion con las demas. Eso era lo que hacia que la plaza
+	se viera desordenada y pesada. Ahora son cinco partes por sala.
+
+	`_top2` ya no se usa (queda para no cambiar la firma).
 ]]
-local function island(model, name, rect, top1, top2, side)
+local PLOT_EDGE = 1.2
+local function island(model, name, rect, top1, _top2, side)
 	local group = Instance.new("Model")
 	group.Name = name
 	group.Parent = model
 	local x0, y0, x1, y1 = rect[1], rect[2], rect[3], rect[4]
 	local w, d = (x1 - x0) * U, (y1 - y0) * U
 	local center = Lobby.at((x0 + x1) / 2, (y0 + y1) / 2)
-	local body = Scenery.block(group, center - Vector3.new(0, 0.6 + 3, 0), Vector3.new(w, 6, d), side)
-	body.Name = "Body"
-	body.CanCollide = true
-	local root = Scenery.block(group, center - Vector3.new(0, 9.6, 0), Vector3.new(w * 0.7, 6, d * 0.7), Scenery.tint(side, -0.08))
-	root.Name = "Root"
-	local gx = x0
-	while gx < x1 do
-		local tw = math.min(2, x1 - gx)
-		local gy = y0
-		while gy < y1 do
-			local th = math.min(2, y1 - gy)
-			local even = (math.floor((gx - x0) / 2) + math.floor((gy - y0) / 2)) % 2 == 0
-			local tile = Scenery.block(group, Lobby.at(gx + tw / 2, gy + th / 2, -0.3), Vector3.new(tw * U, 0.6, th * U), even and top1 or top2)
-			tile.Name = "Tile"
-			tile.CanCollide = true
-			gy += th
-		end
-		gx += tw
+	-- La losa: su cara de arriba en y = 0, enterrada en el cesped (que esta
+	-- en -0.25), asi que asoma un escalon minimo.
+	local floor = Scenery.block(group, center - Vector3.new(0, 0.35, 0), Vector3.new(w - 0.2, 0.7, d - 0.2), top1)
+	floor.Name = "Floor"
+	floor.CanCollide = true
+	-- La cenefa, un pelo por encima y un pelo por fuera (sin caras que
+	-- peleen entre si).
+	local edges = {
+		{ Vector3.new(w, 0.76, PLOT_EDGE), Vector3.new(0, 0, (d - PLOT_EDGE) / 2) },
+		{ Vector3.new(w, 0.76, PLOT_EDGE), Vector3.new(0, 0, -(d - PLOT_EDGE) / 2) },
+		{ Vector3.new(PLOT_EDGE, 0.76, d - PLOT_EDGE * 2), Vector3.new((w - PLOT_EDGE) / 2, 0, 0) },
+		{ Vector3.new(PLOT_EDGE, 0.76, d - PLOT_EDGE * 2), Vector3.new(-(w - PLOT_EDGE) / 2, 0, 0) },
+	}
+	for _, e in ipairs(edges) do
+		local edge = Scenery.block(group, center + e[2] - Vector3.new(0, 0.34, 0), e[1], side)
+		edge.Name = "Edge"
+		edge.CastShadow = false
+		edge.CanCollide = true
 	end
 	return group, center
 end
@@ -680,27 +762,44 @@ local function worldRoom(model, room, index)
 	-- El tablero de records del mundo, junto al arco, mirando adentro.
 	board(group, "Board", archAt - toward * (1.4 * U) + sideways * (2.2 * U) + Vector3.new(0, 4.4, 0), -toward, 7, 5)
 
-	-- Paisaje del mundo alrededor, lejos de pedestales, arco y paso.
-	local rng = Random.new(index * 7919)
+	--[[
+		El paisaje del mundo, ORDENADO y de SU mundo: en las cuatro esquinas
+		de la parcela y a lo largo del borde del fondo, a distancias
+		iguales, lejos del arco y de los pedestales. Cada mundo con lo suyo
+		de la biblioteca Decor (robles y pinos en el bosque, arboles de
+		cristal y setas que brillan en la noche, cristales en la cueva,
+		cactus en el desierto). Antes eran 28 intentos al azar.
+	]]
+	local WORLD_DECOR = {
+		bosque = { ids = { "roble", "arbol_cubos", "abedul" }, palette = "bosque" },
+		noche = { ids = { "seta_gigante", "hongos_brillantes", "farol_noche" }, palette = "noche", glow = true },
+		cueva = { ids = { "estalagmita", "hongos_brillantes" }, palette = "cueva", glow = true },
+		desierto = { ids = { "saguaro", "cactus_bola", "nopal", "pilar_roca" }, palette = "desierto" },
+	}
+	local style = WORLD_DECOR[room.id] or WORLD_DECOR.bosque
 	local r = room.rect
-	for k = 1, 28 do
-		local a = rng:NextNumber(0, math.pi * 2)
-		local radius = rng:NextNumber(3.6, 5.2) * U
-		local p = center + Vector3.new(math.cos(a) * radius, 0, math.sin(a) * radius)
-		local inside = p.X > Lobby.at(r[1] + 0.6, 0).X and p.X < Lobby.at(r[3] - 0.6, 0).X
-			and p.Z > Lobby.at(0, r[2] + 0.6).Z and p.Z < Lobby.at(0, r[4] - 0.6).Z
-		local free = inside and (p - archAt).Magnitude > 2.4 * U
+	local inset = 0.9
+	local spotsDeco = {
+		Lobby.at(r[1] + inset, r[2] + inset), Lobby.at(r[3] - inset, r[2] + inset),
+		Lobby.at(r[1] + inset, r[4] - inset), Lobby.at(r[3] - inset, r[4] - inset),
+	}
+	-- El borde del fondo (el contrario a la plaza), repartido.
+	local back = center - toward * (4.1 * U)
+	for k = -2, 2 do
+		table.insert(spotsDeco, back + sideways * (k * 1.8 * U))
+	end
+	local n = 0
+	for _, p in ipairs(spotsDeco) do
+		local free = (p - archAt).Magnitude > 2.4 * U
 		for _, spot in ipairs(spots) do
-			if (p - spot.at).Magnitude < 1.4 * U or (p - spot.pad).Magnitude < 1.2 * U then
+			if (p - spot.at).Magnitude < 1.3 * U or (p - spot.pad).Magnitude < 1.1 * U then
 				free = false
 			end
 		end
 		if free then
-			if room.id == "bosque" and k % 3 == 0 then
-				Scenery.tree(group, p, rng, theme, rgb(232, 76, 70))
-			else
-				Scenery.prop(group, p, rng, theme)
-			end
+			n += 1
+			local id = style.ids[(n + index) % #style.ids + 1]
+			decor(id, group, CFrame.new(p), { palette = style.palette, glow = style.glow, detail = 1, scale = 1.1 })
 		end
 	end
 	return group
@@ -709,7 +808,9 @@ end
 -- Isla de una sala que no es mundo, con su letrero.
 local function plainRoom(model, room)
 	local c = room.colors
-	local group, center = island(model, "Room_" .. room.id, room.rect, c[1], c[2], c[3])
+	-- El suelo, claro y casi igual en todas (el color de la sala va en la
+	-- cenefa y en lo que hay encima): asi el parque combina entero.
+	local group, center = island(model, "Room_" .. room.id, room.rect, c[1]:Lerp(Color3.new(1, 1, 1), 0.6), c[2], c[3])
 	local _, toward = Lobby.roomFrame(room)
 	--[[
 		El cartel de la sala se planta en la ORILLA por la que se entra (no
@@ -898,6 +999,12 @@ local function musicRoom(model, room)
 	piano(group, center + sideways * (3.6 * U) - toward * (0.4 * U), sideways * -1, 12)
 	local spot = anchor(group, "MusicSpot", boothAt + toward * 7)
 	trigger(spot, "music", "music", 6.5)
+	-- Una bola de disco sobre la pista y un ecualizador que brilla detras
+	-- de la cabina (Decor).
+	local floorCenter = Lobby.at((r[1] + 1 + r[3] - 2) / 2, (r[2] + 1 + r[4] - 1) / 2)
+	decor("bola_disco", group, CFrame.new(floorCenter), { glow = true })
+	local eqAt = boothAt - toward * 4.5
+	decor("ecualizador", group, CFrame.lookAt(eqAt, eqAt + toward), { glow = true, yaw = 0, scale = 1.4 })
 end
 
 -- Desafio diario: un arco dorado. Por ahora avisa que llega pronto.
@@ -1052,6 +1159,70 @@ local function plaza(model)
 	Scenery.block(group, chestAt + Vector3.new(0, 1.9, -1.55), Vector3.new(0.9, 1.1, 0.2), rgb(227, 154, 18))
 	local spot = anchor(group, "ChestSpot", chestAt + Vector3.new(0, 0, 3.5))
 	trigger(spot, "chest", "chest", 3.6)
+
+	--[[
+		LOS SETOS: un marco verde con flores alrededor de la plaza, por
+		fuera, con un hueco en cada calle. Es lo que hace que la plaza se
+		lea como plaza (un sitio con borde) y no como un suelo mas. Van en
+		tramos largos (seto de Decor, con el largo del tramo) y se chocan
+		con ellos: no se atraviesan.
+	]]
+	local r = Lobby.room("plaza").rect
+	local out = 0.75 -- celdas por fuera del borde
+	local function onRoad(gx, gy)
+		for _, w in ipairs(Lobby.WALKS) do
+			if gx > w[1] - 0.6 and gx < w[3] + 0.6 and gy > w[2] - 0.6 and gy < w[4] + 0.6 then
+				return true
+			end
+		end
+		-- Las diagonales salen por las esquinas.
+		return math.abs(math.abs(gx - 20) - math.abs(gy - 20)) < 2.2
+	end
+	local function hedgeRun(fx, fy, tx, ty)
+		local a, b = Lobby.at(fx, fy), Lobby.at(tx, ty)
+		local length = (b - a).Magnitude
+		if length < 3 then
+			return
+		end
+		local hedge = decor("seto", group, CFrame.fromMatrix((a + b) / 2, (b - a).Unit, Vector3.yAxis),
+			{ length = length, flowers = true, palette = "bosque", yaw = 0 })
+		hedge.Name = "Hedge"
+		for _, part in ipairs(hedge:GetDescendants()) do
+			if part:IsA("BasePart") and part.Size.Y > 1 then
+				part.CanCollide = true
+			end
+		end
+	end
+	local sides = {
+		{ function(t) return t, r[2] - out end, r[1] - out, r[3] + out },
+		{ function(t) return t, r[4] + out end, r[1] - out, r[3] + out },
+		{ function(t) return r[1] - out, t end, r[2] - out, r[4] + out },
+		{ function(t) return r[3] + out, t end, r[2] - out, r[4] + out },
+	}
+	for _, side in ipairs(sides) do
+		local point, t0, t1 = side[1], side[2], side[3]
+		local runStart = nil
+		local step = 0.25
+		local t = t0
+		while t <= t1 + 1e-6 do
+			local gx, gy = point(t)
+			local blocked = onRoad(gx, gy)
+			if not blocked and not runStart then
+				runStart = t
+			elseif blocked and runStart then
+				local ax, ay = point(runStart)
+				local bx, by = point(t - step)
+				hedgeRun(ax, ay, bx, by)
+				runStart = nil
+			end
+			t += step
+		end
+		if runStart then
+			local ax, ay = point(runStart)
+			local bx, by = point(t1)
+			hedgeRun(ax, ay, bx, by)
+		end
+	end
 	return center
 end
 
@@ -1160,7 +1331,7 @@ function Lobby.build(parent)
 
 		-- Lomas suaves: bajas (hasta 1.8) para poder subirlas andando, de
 		-- verdes un poco distintos, que el pasto no sea una alfombra lisa.
-		for _ = 1, 20 do
+		for _ = 1, 12 do
 			local a = rng:NextNumber(0, math.pi * 2)
 			local r = rng:NextNumber(150, 430)
 			local alto = rng:NextNumber(0.8, 1.8)
@@ -1177,83 +1348,95 @@ function Lobby.build(parent)
 		lago.Transparency = 0.3
 
 		--[[
-			Arboles, matas y flores sobre el pasto, con la semilla fija de
-			siempre. Fuera del archipielago (que ocupa unos 130 studs de
-			radio) y fuera del lago: ni tapan la plaza ni crecen en el agua.
-			Sin pasarse: un parque, no una selva.
+			LA AVENIDA: una hilera de arboles alrededor de todo el pueblo, a
+			distancias iguales: robles y, uno de cada tres, un cerezo rosa. Es el borde verde
+			que cierra el parque y lo ordena.
 		]]
-		local parkTheme = Config.themes.bosque
+		local AVENIDA = 188
+		local count = 22
+		for i = 1, count do
+			local a = (i / count) * math.pi * 2
+			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * AVENIDA, 0, math.sin(a) * AVENIDA)
+			if (at - lagoAt).Magnitude > 92 then
+				if i % 3 == 0 then
+					decor("cerezo", model, CFrame.new(at), { palette = "sakura", detail = 1, scale = 1.4 })
+				else
+					decor("roble", model, CFrame.new(at), { palette = "bosque", detail = 1, scale = 1.4 })
+				end
+			end
+		end
+		-- Campo de fuera: pocas cosas, sueltas, lejos de la avenida.
 		local colocados = 0
-		for _ = 1, 260 do
-			if colocados >= 72 then
+		local FIELD = { "roble", "abedul", "roble", "cerezo" }
+		for _ = 1, 120 do
+			if colocados >= 14 then
 				break
 			end
 			local a = rng:NextNumber(0, math.pi * 2)
-			local r = rng:NextNumber(145, 460)
+			local r = rng:NextNumber(230, 450)
 			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
 			if (at - lagoAt).Magnitude > 95 then
 				colocados += 1
-				if colocados % 9 == 0 then
-					Scenery.tree(model, at, rng, parkTheme, rgb(240, 110, 120))
-				elseif colocados % 3 == 0 then
-					Scenery.bush(model, at, rng, parkTheme)
-				elseif colocados % 4 == 0 then
-					Scenery.flowers(model, at, rng, parkTheme)
-				else
-					Scenery.tree(model, at, rng, parkTheme, nil)
-				end
+				local id = FIELD[colocados % #FIELD + 1]
+				decor(id, model, CFrame.new(at), { palette = id == "cerezo" and "sakura" or "bosque", detail = 1, scale = rng:NextNumber(1.2, 1.7) })
 			end
+		end
+
+		--[[
+			EL LAGO: un muelle de tablones (nuevo) que entra en el agua, con
+			una banca al final, juncos en la orilla, nenufares y un barquito.
+		]]
+		local toLake = (lagoAt - Lobby.ORIGIN) * Vector3.new(1, 0, 1)
+		toLake = toLake.Unit
+		local across = Vector3.new(-toLake.Z, 0, toLake.X)
+		local ground = Lobby.ORIGIN.Y
+		local pierStart = Vector3.new(lagoAt.X, ground, lagoAt.Z) - toLake * 82
+		local pierEnd = Vector3.new(lagoAt.X, ground, lagoAt.Z) - toLake * 50
+		local wood = rgb(176, 128, 84)
+		local deck = bar(model, "Pier", (pierStart + pierEnd) / 2 + Vector3.new(0, 0.25, 0), toLake, (pierEnd - pierStart).Magnitude, 5, 0.5, wood, Enum.Material.Wood)
+		deck.CanCollide = true
+		for k = 0, 3 do
+			local at = pierStart:Lerp(pierEnd, k / 3)
+			for _, sgn in ipairs({ -1, 1 }) do
+				local post = Scenery.block(model, at + across * (sgn * 2.3) - Vector3.new(0, 0.6, 0), Vector3.new(0.6, 2.2, 0.6), rgb(126, 92, 62), 0, Enum.Material.Wood)
+				post.Name = "PierPost"
+			end
+		end
+		local benchAt = pierEnd - toLake * 2 + Vector3.new(0, 0.5, 0)
+		decor("banca", model, CFrame.lookAt(benchAt, benchAt + toLake), { palette = "bosque", yaw = 0 })
+		for k = 1, 3 do
+			local a = k * 1.7 + 0.4
+			local shore = Vector3.new(lagoAt.X, ground, lagoAt.Z) + Vector3.new(math.cos(a) * 73, 0, math.sin(a) * 73)
+			decor("juncos", model, CFrame.new(shore), { palette = "bosque", scale = 1.6 })
+		end
+		for k = 1, 2 do
+			local a = k * 2.6
+			local pad = Vector3.new(lagoAt.X, lagoAt.Y + 1.02, lagoAt.Z) + Vector3.new(math.cos(a) * 34, 0, math.sin(a) * 34)
+			decor("nenufar", model, CFrame.new(pad), { palette = "bosque", scale = 2 })
+		end
+		decor("barco", model, CFrame.new(Vector3.new(lagoAt.X, ground - 0.4, lagoAt.Z) + across * 22), { scale = 2.2 })
+
+		-- Globos en el cielo, en vez de las formas que flotaban sueltas.
+		for k, spot in ipairs({ Vector3.new(-150, 34, 120), Vector3.new(160, 52, -40) }) do
+			decor("globo", model, CFrame.new(Lobby.ORIGIN + spot), { palette = k == 2 and "pastel" or "bosque", scale = 2.4 })
 		end
 	end
 
 	--[[
-		Formas que flotan alrededor del archipielago: cubos apoyados en un
-		vertice, cunas y esferas de colores pastel, nunca encima de una
-		isla ni de una pasarela. El cliente las hace girar y flotar.
+		OPTIMIZACION: lo que solo adorna no participa en la fisica ni en los
+		rayos (CanQuery/CanTouch), y lo pequeno no echa sombra. El lobby
+		tiene cientos de piezas de decorado y esto es gratis de quitar.
 	]]
-	local function overIsland(p)
-		local gx, gy = (p.X - Lobby.ORIGIN.X) / U + 20, (p.Z - Lobby.ORIGIN.Z) / U + 20
-		for _, room in ipairs(Lobby.ROOMS) do
-			local r = room.rect
-			if gx > r[1] - 2 and gx < r[3] + 2 and gy > r[2] - 2 and gy < r[4] + 2 then
-				return true
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			if not d.CanCollide then
+				d.CanTouch = false
+				d.CanQuery = false
 			end
-		end
-		for _, r in ipairs(Lobby.WALKS) do
-			if gx > r[1] - 1.5 and gx < r[3] + 1.5 and gy > r[2] - 1.5 and gy < r[4] + 1.5 then
-				return true
+			local size = d.Size
+			if math.max(size.X, size.Y, size.Z) < 2.5 then
+				d.CastShadow = false
 			end
-		end
-		return math.abs(math.abs(gx - 20) - math.abs(gy - 20)) < 3 and math.abs(gx - 20) < 11
-	end
-	local placed = 0
-	for _ = 1, 400 do
-		if placed >= 30 then
-			break
-		end
-		local a = rng:NextNumber(0, math.pi * 2)
-		local r = rng:NextNumber(8, 27) * U
-		local p = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, rng:NextNumber(4, 22), math.sin(a) * r)
-		if not overIsland(p) then
-			placed += 1
-			local color = FLOATER_COLORS[rng:NextInteger(1, #FLOATER_COLORS)]
-			local s = rng:NextNumber(3, 6.5)
-			local kind = rng:NextInteger(1, 3)
-			local part
-			if kind == 1 then
-				part = Scenery.block(model, p, Vector3.new(s, s, s), color)
-				part.CFrame = CFrame.new(p) * PathBuilder.DIAMOND_TILT
-			elseif kind == 2 then
-				part = wedge(model, color, Vector3.new(s, s * 1.1, s), CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, math.pi), 0))
-			else
-				part = Scenery.block(model, p, Vector3.new(s, s, s), color)
-				part.Shape = Enum.PartType.Ball
-			end
-			part.Name = "Floater"
-			part.CastShadow = false
-			part:SetAttribute("Base", part.CFrame)
-			part:SetAttribute("Spin", rng:NextNumber(0.2, 0.6) * (rng:NextNumber() < 0.5 and -1 or 1))
-			part:SetAttribute("Phase", rng:NextNumber(0, math.pi * 2))
 		end
 	end
 
@@ -1359,8 +1542,8 @@ function Lobby.buildLife(parent, lobbyModel)
 	local span = 22 * Lobby.U
 	local beat = 60 / Lobby.BEAT_BPM
 
-	-- Mariposas sobre las islas, de los colores del hub.
-	for i = 1, 16 do
+	-- Mariposas sobre el parque, de los colores del hub.
+	for i = 1, 10 do
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = rng:NextNumber(4, 18) * Lobby.U
 		Scenery.butterfly(model, items, top + Vector3.new(math.cos(a) * r, rng:NextNumber(2, 4), math.sin(a) * r), rng, FLOATER_COLORS[(i % #FLOATER_COLORS) + 1])
@@ -1376,7 +1559,7 @@ function Lobby.buildLife(parent, lobbyModel)
 		studs y a 100 de altura no se veian, parecian motas. Estas son
 		gordas (50-110 studs), de varios bultos, y cruzan despacio.
 	]]
-	for _ = 1, 18 do
+	for _ = 1, 12 do
 		local y = top.Y + rng:NextNumber(90, 190)
 		local z = top.Z + rng:NextNumber(-620, 620)
 		local minX, maxX = top.X - 780, top.X + 780
@@ -1463,8 +1646,9 @@ function Lobby.buildLife(parent, lobbyModel)
 		se puede llegar a ellas: estan para que el mundo se sienta habitado
 		y no termine en el borde de la plaza.
 	]]
-	for k = 1, 6 do
-		local radius = 190 + k * 44
+	-- Tres bastan (antes seis): se mueven cada frame.
+	for k = 1, 3 do
+		local radius = 230 + k * 70
 		local height = ({ 34, -18, 62, 16, 90, -42 })[k]
 		local color = ({
 			rgb(90, 200, 255), rgb(255, 150, 80), rgb(170, 130, 245),

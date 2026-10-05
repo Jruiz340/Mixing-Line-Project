@@ -11,8 +11,8 @@
 	  - "logros": la lista de logros, cuanto llevas y lo que da cada uno.
 
 	LA VISTA PREVIA enseña la COMBINACION entera: la linea elegida (o la
-	que llevas) corriendo en zigzag, con su estela, su adorno y tu avatar
-	encima (LineLook). En un ViewportFrame Roblox no dibuja particulas ni
+	que llevas) corriendo en zigzag, con su estela y su adorno, o tu avatar
+	corriendo en su lugar (LineLook). En un ViewportFrame Roblox no dibuja particulas ni
 	cintas, asi que LineLook las imita con piezas: se ven igual que al jugar.
 
 	La X de arriba a la derecha (y Esc, y el boton del mando B) cierra.
@@ -21,7 +21,7 @@
 	que necesita en `ctx` y no sabe nada del resto del juego.
 	ctx:
 	  UI, Skins
-	  wallet()        -- { notas, skins, equipped, trail, head, runner }
+	  wallet()        -- { notas, skins, equipped, trail, head }
 	  stats()         -- para los logros (Skins.stats)
 	  buy(id)         -- pide al servidor; devuelve { ok, error?, notas?, skins? }
 	  equip(id)       -- pide al servidor ponerse el diseño
@@ -49,10 +49,9 @@ local ICONS = {
 	rayos = "⚡", fuego = "🔥", estelaarcoiris = "🌈", confeti = "🎉", polvo = "🌟",
 	sincabeza = "—", cubo = "🧊", nota = "🎵", orbita = "🪐", gema = "💎", estrella = "⭐",
 	auriculares = "🎧", gorro = "🥳", alas = "🕊️", halo = "😇", corona = "👑",
-	nadie = "—",
 }
 
-local KIND_LABEL = { line = "Línea", trail = "Estela", head = "Adorno", runner = "Avatar" }
+local KIND_LABEL = { line = "Línea", trail = "Estela", head = "Adorno" }
 
 function SkinShop.build(gui, ctx)
 	local UI, Skins = ctx.UI, ctx.Skins
@@ -151,8 +150,8 @@ function SkinShop.build(gui, ctx)
 	wornRow.Parent = previewBox
 	UI.list(wornRow, 6, true)
 	local wornChips = {}
-	for i, kind in ipairs({ "line", "trail", "head", "runner" }) do
-		local chip = UI.panel(wornRow, { name = kind, size = UDim2.new(0.25, -5, 1, 0), anchor = Vector2.new(0, 0), radius = 10, tone = "panel", transparency = 0, order = i })
+	for i, kind in ipairs({ "line", "trail", "head" }) do
+		local chip = UI.panel(wornRow, { name = kind, size = UDim2.new(1 / 3, -4, 1, 0), anchor = Vector2.new(0, 0), radius = 10, tone = "panel", transparency = 0, order = i })
 		wornChips[kind] = UI.text(chip, { text = "", size = 11, font = UI.font.bold, tone = "inkSoft", width = UDim2.new(1, -8, 1, 0), position = UDim2.new(0, 4, 0, 0), wrap = true })
 	end
 
@@ -231,7 +230,7 @@ function SkinShop.build(gui, ctx)
 	local tabButtons = {}
 
 	--[[
-		EL ANUNCIO: "Tu avatar corriendo", lo unico que se paga con Robux.
+		EL ANUNCIO: "Tu avatar", lo unico que se paga con Robux.
 		Con tu cara (la foto de tu avatar) y el precio; tocarlo lo elige.
 	]]
 	local banner = Instance.new("TextButton")
@@ -267,8 +266,8 @@ function SkinShop.build(gui, ctx)
 			face.Image = image
 		end
 	end)
-	UI.text(banner, { text = "TU AVATAR CORRIENDO", size = 24, font = UI.font.display, color = Color3.new(1, 1, 1), align = "Left", width = UDim2.new(0, 420, 0, 30), position = UDim2.new(0, 96, 0, 14) })
-	UI.text(banner, { text = "Tu personaje de Roblox corre encima de tu línea, con la animación de siempre", size = 13, font = UI.font.bold, color = Color3.fromRGB(255, 250, 240), align = "Left", wrap = true, width = UDim2.new(0, 380, 0, 36), position = UDim2.new(0, 96, 0, 44) })
+	UI.text(banner, { text = "TU AVATAR ES LA LÍNEA", size = 24, font = UI.font.display, color = Color3.new(1, 1, 1), align = "Left", width = UDim2.new(0, 420, 0, 30), position = UDim2.new(0, 96, 0, 14) })
+	UI.text(banner, { text = "En vez de la línea corre tu personaje de Roblox, con tu ropa y tus accesorios", size = 13, font = UI.font.bold, color = Color3.fromRGB(255, 250, 240), align = "Left", wrap = true, width = UDim2.new(0, 380, 0, 36), position = UDim2.new(0, 96, 0, 44) })
 	local bannerPrice = UI.text(banner, { text = "", size = 20, font = UI.font.display, color = Color3.new(1, 1, 1), width = UDim2.new(0, 130, 0, 44), position = UDim2.new(1, -16, 0.5, 0), anchor = Vector2.new(1, 0.5) })
 	local bannerStroke = UI.stroke(banner, Color3.new(1, 1, 1), 2.5, 0.2)
 	bannerStroke.Enabled = false
@@ -325,7 +324,7 @@ function SkinShop.build(gui, ctx)
 		holder.Parent = parent
 		UI.corner(holder, 12)
 		local kind = Skins.kindOf(skin)
-		if kind == "runner" and skin.id == "avatar" then
+		if skin.avatar then
 			local img = face:Clone()
 			img.Size = UDim2.new(0, 64, 0, 64)
 			img.Position = UDim2.new(0.5, 0, 0.5, 0)
@@ -419,7 +418,7 @@ function SkinShop.build(gui, ctx)
 			preview.look:destroy()
 		end
 		preview.look = LineLook.new(world, {
-			line = preview.line, trail = pick("trail"), head = pick("head"), runner = pick("runner"),
+			line = preview.line, trail = pick("trail"), head = pick("head"),
 			theme = ctx.theme(), viewport = true, scale = LINE / 2.8, lineHeight = LINE,
 			runnerTemplate = LineLook.runnerTemplate(player.UserId),
 		})
@@ -551,7 +550,7 @@ function SkinShop.build(gui, ctx)
 		if who == player and purchased and passId == Config.avatarPassId then
 			local wallet = ctx.wallet()
 			wallet.skins.avatar = true
-			wallet.runner = "avatar"
+			wallet.equipped = "avatar"
 			if overlay.Visible and self.mode ~= "logros" then
 				note.Text = "¡Tu avatar ya corre contigo!"
 				rebuildKeeping(Skins.byId("avatar"))

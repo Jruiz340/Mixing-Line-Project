@@ -119,6 +119,6 @@ return function(t)
 				parts += 1
 			end
 		end
-		t.ok(parts < 3500, tostring(parts))
+		t.ok(parts < 2200, tostring(parts))
 	end)
 end

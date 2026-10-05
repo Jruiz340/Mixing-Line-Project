@@ -6,11 +6,12 @@
 	el selector; lo que se arma en 3D vive en LineLook). Ver README, "La
 	tienda".
 
-	Cuatro partes que se llevan a la vez (Skins.SLOTS):
-	  line    como se ve la linea: color, material, rayas, brillo
+	Tres partes que se llevan a la vez (Skins.SLOTS):
+	  line    como se ve la linea: color, material, rayas, brillo... o TU
+	          AVATAR: con el diseño "avatar" (Robux) no hay linea, corre tu
+	          personaje de Roblox en su lugar
 	  trail   la estela que deja la punta: una cinta de luz y/o particulas
 	  head    un adorno que flota sobre la punta
-	  runner  tu avatar de Roblox corriendo encima de la linea (Robux)
 
 	Como se consigue cada diseño:
 	  - price: se compra con notas en la tienda;
@@ -128,10 +129,11 @@ Skins.LIST = {
 	{ id = "corona", kind = "head", name = "Corona", desc = "Logro: Realeza", tab = "cabezas", deco = "corona",
 		unlock = { kind = "achievement", id = "rey" } },
 
-	-- TU AVATAR ----------------------------------------------------
-	{ id = "nadie", kind = "runner", name = "Solo la línea", desc = "Sin avatar encima", tab = "especiales" },
-	{ id = "avatar", kind = "runner", name = "Tu avatar corriendo", desc = "Tu personaje de Roblox corre encima de la línea", tab = "especiales",
-		robux = Config.avatarPrice or 199 },
+	-- TU AVATAR: un diseño de linea que la REEMPLAZA. Los tramos de la
+	-- linea se vuelven invisibles (Skins.apply) y corre tu personaje
+	-- (LineLook). `color` es el de las chispas y los estallidos.
+	{ id = "avatar", name = "Tu avatar", desc = "Tu personaje de Roblox ES la línea: corre en su lugar", tab = "especiales",
+		avatar = true, color = rgb(255, 110, 146), robux = Config.avatarPrice or 199 },
 }
 
 Skins.TABS = {
@@ -146,7 +148,6 @@ Skins.SLOTS = {
 	line = { field = "equipped", default = "clasica", attribute = "Skin" },
 	trail = { field = "trail", default = "sinestela", attribute = "Trail" },
 	head = { field = "head", default = "sincabeza", attribute = "Head" },
-	runner = { field = "runner", default = "nadie", attribute = "Runner" },
 }
 
 function Skins.kindOf(skin)
@@ -370,7 +371,9 @@ function Skins.apply(part, skin, theme, index)
 	else
 		part.Material = Enum.Material.SmoothPlastic
 	end
-	part.Transparency = (skin and skin.transparency) or 0
+	-- Con el avatar no hay linea: los tramos existen (la camara y la
+	-- estela los siguen) pero no se ven.
+	part.Transparency = (skin and skin.avatar) and 1 or (skin and skin.transparency) or 0
 	part.Reflectance = (skin and skin.reflectance) or 0
 end
 

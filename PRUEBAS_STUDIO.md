@@ -48,6 +48,27 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Las fichas tienen borde de color según rareza y la etiqueta correcta
       (precio, tuya, ✓ puesta).
 
+**Tu avatar ES la línea (corregido):**
+- [ ] En la tienda, Especiales → "Tu avatar": al jugar NO se ve la línea,
+      corre tu personaje en su lugar, con los pies en el suelo.
+- [ ] Con el avatar, la estela y el adorno siguen saliendo.
+- [ ] En la vista previa de la tienda pasa lo mismo.
+
+**El lobby, ahora un parque:**
+- [ ] Todo a ras del césped: ya no hay islas flotando ni baldosas de colores.
+- [ ] Calles con bordillo y farolas; bancas en las diagonales.
+- [ ] La plaza rodeada de setos con flores, con hueco en cada calle (no se
+      atraviesan).
+- [ ] Cada mundo con su decorado ordenado (bosque, noche que brilla, cueva,
+      desierto).
+- [ ] Avenida de árboles alrededor (robles y cerezos rosas).
+- [ ] El lago con muelle, banca, juncos, nenúfares y barquito.
+- [ ] Globos en el cielo; ya no hay formas de colores flotando.
+- [ ] Sala de música con bola de disco y ecualizador.
+- [ ] Se mueve fluido (sobre todo en el celular).
+- [ ] Nada de lo de antes se rompió: tienda, música, desafío, taller, salón
+      de la fama, cofre, pedestales de los mundos y el tutorial del centro.
+
 **La casita de la plaza:**
 - [ ] En la isla de la Tienda hay una casita rosa con tejado, toldo de
       rayas, letrero "♪ TIENDA ♪", estanterías y mostrador.

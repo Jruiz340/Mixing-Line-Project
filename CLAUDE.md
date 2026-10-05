@@ -66,8 +66,12 @@ pruebas), `Random` no da los mismos números que Roblox.
   corriendo" es de Robux (GamePass; no se vende hasta que exista el pase).
 - Modo oscuro: menús oscuros y lobby de noche; los niveles mantienen sus
   colores.
-- La plaza es un archipiélago con salas (sin portales); botón Jugar
-  siempre visible.
+- El lobby es un PARQUE a ras del césped (05/10/2026, antes archipiélago):
+  salas en parcelas, calles con farolas, setos, avenida de árboles; sin
+  portales; botón Jugar siempre visible. El decorado sale de `Decor`, pero
+  SOLO lo que combina (lo pidió así: no meter diseños por meter).
+- "Tu avatar" (Robux) es un diseño de LÍNEA que la reemplaza: corre el
+  personaje en lugar de la línea, no encima.
 - El editor: primero solo para el dueño (`Config.editors`), luego para
   todos (`Config.editorOpen`, con topes de `EditorAccess`). Debe funcionar
   en PC, móvil, tableta y consola. Las ramas/caminos aleatorios están
@@ -123,7 +127,9 @@ vista previa (imita partículas en el ViewportFrame), "Tu avatar corriendo"
 con GamePass (`Config.avatarPassId`, en 0 = no se vende; el servidor arma
 el avatar en `DancingLine.Runners`), las cuentas de `Config.editors` lo
 tienen todo (`Skins.isTester`), tienda con X, y en la plaza una casita con
-tu avatar de tendero (`Config.shopkeeper`, LobbyService).
+tu avatar de tendero (`Config.shopkeeper`, LobbyService). Luego: el avatar
+pasó a reemplazar la línea, y el lobby se rehízo como parque (ver README,
+"El lobby, un parque").
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
 raíz), empezando por la sección **000. Lo de hoy** y luego **00. El modelo nuevo**. Pídele al dueño

@@ -343,7 +343,8 @@ vez: línea, estela, adorno y avatar):
   Estrella, Auriculares (puestos en la cabeza), Gorro de fiesta, Alas (que
   aletean), Halo y Corona (ahora con joyas). Los "puestos" van pegados a la
   punta y miran hacia donde va; los demás flotan y giran.
-- **Tu avatar corriendo** (Robux): tu personaje de Roblox corre encima de
+- **Tu avatar corriendo** (Robux; corregido el mismo día: ahora REEMPLAZA
+  la línea, ver "Tu avatar ES la línea"): tu personaje de Roblox corre encima de
   la línea con la animación de correr de siempre, y salta al ir por el
   aire. El servidor arma una copia de tu avatar al entrar
   (`DancingLine.Runners`, LobbyService); el cliente la clona y la anima
@@ -387,6 +388,67 @@ Pruebas: 228/228 (las del giro, del dueño con todo, de la rareza, de la
 casita, y una que arma y mueve **cada** estela con **cada** adorno y el
 avatar, en el juego y en la vista previa). `tools/test.luau` aprendió
 `Model:ScaleTo`. Sin ver en Studio todavía.
+
+### Tu avatar ES la línea (05/10/2026, corregido)
+
+El dueño lo probó: "Tu avatar" no es el personaje encima de la línea, es
+que el personaje **reemplace** la línea, un cambio de diseño notable. Ahora
+es un diseño de LÍNEA (`avatar = true`, pestaña Especiales): los tramos de
+la línea se vuelven invisibles (`Skins.apply`) y tu personaje corre en su
+lugar con los pies en el suelo que pisa la línea, a tamaño normal; la
+estela y el adorno siguen funcionando con él. Se quitó la cuarta parte
+("runner"): quedan línea, estela y adorno.
+
+## El lobby, un parque (05/10/2026)
+
+Pedido del dueño: el lobby se veía desorganizado y sin estética; quería
+calidad y optimización, "como una mini ciudad o un mini parque". Y que se
+aprovechara la biblioteca de diseños que había dado (`Decor`), **solo con
+lo que combine**, creando lo que haga falta.
+
+Qué lo hacía desordenado (leyendo el código): islas flotantes con baldosas
+en ajedrez, cada una de un color sin relación; formas de colores flotando
+al azar alrededor; árboles y adornos tirados al azar (28 intentos por
+mundo, 72 por el parque); pasarelas sueltas sin nada.
+
+Ahora es un **parque musical a ras del césped**:
+
+- **Parcelas**, no islas: cada sala es una losa lisa a ras del suelo con
+  una cenefa de su color (5 partes por sala, antes decenas de baldosas).
+  Las salas que no son mundo comparten un suelo claro: el color va en la
+  cenefa y en lo que hay encima, así el parque combina entero.
+- **Calles** con firme, bordillos y una farola nueva (4 partes) cada 16
+  studs alternando de lado; en las diagonales, una banca a media calle.
+- **La plaza enmarcada por setos con flores**, por fuera, con un hueco en
+  cada calle; se chocan, no se atraviesan.
+- **Cada mundo, ordenado y con lo suyo**: en las esquinas y el borde del
+  fondo, a distancias iguales: robles, árboles de cubos y abedules en el
+  bosque; setas gigantes, setas que brillan y faroles de noche en la
+  Noche; estalagmitas y setas brillantes en la Cueva; cactus y pilares en
+  el Desierto.
+- **La avenida**: una hilera de robles alrededor de todo el pueblo, y uno
+  de cada tres un cerezo rosa. Fuera, pocos árboles sueltos.
+- **El lago** con un muelle nuevo de tablones, una banca al final, juncos,
+  nenúfares y un barquito de vela.
+- **Globos aerostáticos** en el cielo en lugar de las formas flotantes.
+- **Sala de música**: bola de disco sobre la pista y un ecualizador que
+  brilla detrás de la cabina.
+
+De la biblioteca se usó solo lo que pega con un parque pastel (roble,
+cerezo, abedul, árbol de cubos, seto, banca, juncos, nenúfares, barco,
+globo, bola de disco, ecualizador, setas, estalagmitas, cactus, faroles de
+noche); se dejaron fuera volcanes, icebergs, calabazas, muñecos de nieve,
+islas flotantes y demás. La farola y el muelle son nuevos.
+
+**Optimización**: lo que solo adorna no participa en la física ni en los
+rayos (`CanQuery`/`CanTouch` apagados) y lo pequeño no echa sombra. En el
+cliente se mueve menos cada frame: 3 líneas lejanas (antes 6), 12 nubes
+(antes 18), 10 mariposas (antes 16) y ninguna forma flotante (antes 30).
+Las piezas fijas suben de 1165 a 1746, porque hay árboles, setos y
+faroles de verdad; la prueba ahora vigila que no pasen de 2200.
+
+Sin ver en Studio (las capturas desde Studio salían en blanco: la ventana
+no estaba dibujando). Lista en `PRUEBAS_STUDIO.md`, sección 000.
 
 ## Lo que pidió el dueño el 02/10/2026 (plan de la Fase E6)
 

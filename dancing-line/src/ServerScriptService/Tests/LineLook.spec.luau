@@ -48,8 +48,8 @@ return function(t)
 			for _, trail in ipairs(each("trail")) do
 				for _, head in ipairs(each("head")) do
 					local look = LineLook.new(holder, {
-						line = Skins.byId("neon"), trail = trail, head = head,
-						runner = Skins.byId("avatar"), viewport = viewport, scale = viewport and 0.43 or 1,
+						line = Skins.byId(head.id == "cubo" and "avatar" or "neon"), trail = trail, head = head,
+						viewport = viewport, scale = viewport and 0.43 or 1,
 					})
 					for k = 1, 3 do
 						look:update(Vector3.new(k, 1.4, 0), Vector3.new(1, 0, 0), k == 2)
