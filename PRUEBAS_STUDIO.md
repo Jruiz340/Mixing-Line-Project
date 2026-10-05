@@ -50,6 +50,18 @@ está conectado.
 - [ ] Subir otra vez enseguida: aviso "el próximo premio en 9:xx".
 - [ ] La nube "Bajar ⬇" te deja abajo, en la salida.
 
+**La pesca, en la punta del muelle del lago:**
+- [ ] La banca ya no está en el muelle (está en la arena); en la punta hay
+      una alfombrilla azul, un arco "🎣 Pesca", un cubo y una caja.
+- [ ] Al pisar la alfombrilla sale el panel de pesca abajo.
+- [ ] "Lanzar": te giras al agua, sale una caña en tu mano, el corcho vuela
+      con su hilo, salpica y se mece.
+- [ ] Al picar: salpica, botón "¡TIRA!" y la barra con la aguja. Tocar en lo
+      verde = premio (tarjeta con el pez y las notas); fuera = "se escapó".
+- [ ] Espacio o E también sirven para lanzar y tirar.
+- [ ] Al alejarte del muelle se recoge todo y vuelves a caminar.
+- [ ] Di si es muy fácil o muy difícil, y si se ve bien la caña en la mano.
+
 **La tienda Premium y los títulos:**
 - [ ] La pastilla "Premium" de la plaza abre la tienda: noche lila con
       destellos, título dorado, tus notas, la X (y Esc) cierran.

@@ -22,6 +22,423 @@ local UI = require(script.Parent:WaitForChild("UI"))
 
 local LobbyGames = {}
 
+local UserInputService = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+local Debris = game:GetService("Debris")
+
+--[[
+	LA PESCA, del lado del cliente. Al pisar la alfombrilla de la punta del
+	muelle aparece el panel de pesca abajo. "Lanzar": tu personaje mira al
+	agua, saca una caña (solo la ves tu), el corcho vuela en arco hasta el
+	agua y se queda meciendose. Cuando pica (lo decide el servidor) se hunde,
+	salpica, y aparece la barra: una aguja va y viene y hay que tocar
+	"¡TIRA!" (o Espacio / E / el boton A) con la aguja en la zona verde.
+	Lo que sale lo decide el servidor (FishReel) y se celebra con la
+	tarjeta de premio. Alejarse del muelle lo recoge todo.
+]]
+local function startFishing(ctx, games)
+	local player = Players.LocalPlayer
+	local remotes = Modules:WaitForChild("Remotes")
+	local fishCast = remotes:WaitForChild("FishCast", 10)
+	local fishReel = remotes:WaitForChild("FishReel", 10)
+	local sounds = ctx.sounds or {}
+	local spot = Lobby.fishSpot()
+	local water = Lobby.fishWater()
+	local fishing = { state = "off" }
+
+	-- El panel: abajo al centro, encima de JUGAR.
+	local panel = Instance.new("Frame")
+	panel.Name = "FishingPanel"
+	panel.AnchorPoint = Vector2.new(0.5, 1)
+	panel.Position = UDim2.new(0.5, 0, 1, -116)
+	panel.Size = UDim2.new(0, 400, 0, 176)
+	panel.BackgroundColor3 = Color3.new(1, 1, 1)
+	panel.Visible = false
+	panel.Parent = ctx.gui
+	UI.corner(panel, 26)
+	UI.stroke(panel, UI.pastel.sky.lip, 3, 0)
+	do
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Color = ColorSequence.new(Color3.new(1, 1, 1), UI.pastel.sky.top)
+		g.Parent = panel
+	end
+	UI.fit(panel, 1280, 720, 0.6, 1)
+	local function label(text, size, y, color)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Font = UI.font.display
+		l.Text = text
+		l.TextSize = size
+		l.TextColor3 = color or UI.pastel.sky.ink
+		l.Position = UDim2.new(0, 0, 0, y)
+		l.Size = UDim2.new(1, 0, 0, size + 6)
+		l.Parent = panel
+		return l
+	end
+	label("🎣 Pesca en el lago", 22, 10)
+	local status = label("", 15, 40, UI.pastel.sky.ink:Lerp(Color3.new(1, 1, 1), 0.3))
+	status.Font = UI.font.bold
+
+	-- La barra de tirar: zona verde y aguja.
+	local bar = Instance.new("Frame")
+	bar.Name = "Bar"
+	bar.AnchorPoint = Vector2.new(0.5, 0)
+	bar.Position = UDim2.new(0.5, 0, 0, 66)
+	bar.Size = UDim2.new(1, -48, 0, 22)
+	bar.BackgroundColor3 = Color3.fromRGB(226, 232, 246)
+	bar.Visible = false
+	bar.Parent = panel
+	UI.corner(bar, 11)
+	local zone = Instance.new("Frame")
+	zone.Name = "Zone"
+	zone.BackgroundColor3 = UI.pastel.mint.fill
+	zone.Size = UDim2.new(0.22, 0, 1, 0)
+	zone.Parent = bar
+	UI.corner(zone, 11)
+	UI.stroke(zone, UI.pastel.mint.lip, 2, 0)
+	local needle = Instance.new("Frame")
+	needle.Name = "Needle"
+	needle.AnchorPoint = Vector2.new(0.5, 0.5)
+	needle.BackgroundColor3 = UI.pastel.coral.lip
+	needle.Size = UDim2.new(0, 8, 1, 10)
+	needle.Position = UDim2.new(0, 0, 0.5, 0)
+	needle.Parent = bar
+	UI.corner(needle, 4)
+
+	local button = UI.tile(panel, {
+		name = "Cast", icon = "🎣", text = "Lanzar", tint = "sky", layout = "row",
+		width = UDim2.new(0, 220, 0, 60), radius = 22, textSize = 24, iconSize = 22,
+	})
+	button.AnchorPoint = Vector2.new(0.5, 1)
+	button.Position = UDim2.new(0.5, 0, 1, -12)
+
+	-- Lo de 3D: la cana, el corcho y el hilo.
+	local gear = {}
+	local function clearGear()
+		for _, thing in pairs(gear) do
+			if typeof(thing) == "Instance" then
+				thing:Destroy()
+			end
+		end
+		gear = {}
+	end
+	local function makeRod(character)
+		local hand = character:FindFirstChild("RightHand") or character:FindFirstChild("Right Arm")
+		if not hand then
+			return nil
+		end
+		local rod = Instance.new("Model")
+		rod.Name = "FishingRod"
+		local function rodPart(size, offset, color, material)
+			local p = Instance.new("Part")
+			p.Size = size
+			p.Color = color
+			p.Material = material or Enum.Material.SmoothPlastic
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CanTouch = false
+			p.Massless = true
+			p.CastShadow = false
+			p.CFrame = hand.CFrame * offset
+			p.Parent = rod
+			local weld = Instance.new("WeldConstraint")
+			weld.Part0 = hand
+			weld.Part1 = p
+			weld.Parent = p
+			return p
+		end
+		-- El mango en la mano y la vara inclinada hacia delante y arriba.
+		local grip = CFrame.new(0, -hand.Size.Y / 2, 0) * CFrame.Angles(math.rad(-50), 0, 0)
+		rodPart(Vector3.new(0.35, 1.4, 0.35), grip, Color3.fromRGB(70, 60, 90))
+		local stick = rodPart(Vector3.new(0.16, 6, 0.16), grip * CFrame.new(0, 3.6, 0), Color3.fromRGB(255, 184, 208))
+		rodPart(Vector3.new(0.5, 0.5, 0.5), grip * CFrame.new(0.3, 0.3, 0), Color3.fromRGB(255, 228, 140), Enum.Material.Foil).Shape = Enum.PartType.Ball
+		local tip = Instance.new("Attachment")
+		tip.Name = "Tip"
+		tip.Position = Vector3.new(0, 3, 0)
+		tip.Parent = stick
+		rod.Parent = character
+		return rod, tip
+	end
+	local function makeBobber(at)
+		local bobber = Instance.new("Part")
+		bobber.Name = "Bobber"
+		bobber.Shape = Enum.PartType.Ball
+		bobber.Size = Vector3.new(0.7, 0.7, 0.7)
+		bobber.Color = Color3.fromRGB(255, 96, 110)
+		bobber.Anchored = true
+		bobber.CanCollide = false
+		bobber.CanQuery = false
+		bobber.CanTouch = false
+		bobber.CFrame = CFrame.new(at)
+		bobber.Parent = workspace
+		local cap = Instance.new("Part")
+		cap.Shape = Enum.PartType.Ball
+		cap.Size = Vector3.new(0.5, 0.5, 0.5)
+		cap.Color = Color3.new(1, 1, 1)
+		cap.Anchored = true
+		cap.CanCollide = false
+		cap.CanQuery = false
+		cap.CanTouch = false
+		cap.Parent = bobber
+		local a = Instance.new("Attachment")
+		a.Name = "Line"
+		a.Position = Vector3.new(0, 0.3, 0)
+		a.Parent = bobber
+		return bobber, cap, a
+	end
+	local function splash(at, count)
+		local holder = Instance.new("Part")
+		holder.Anchored = true
+		holder.CanCollide = false
+		holder.CanQuery = false
+		holder.CanTouch = false
+		holder.Transparency = 1
+		holder.Size = Vector3.new(0.2, 0.2, 0.2)
+		holder.CFrame = CFrame.new(at)
+		holder.Parent = workspace
+		local p = Instance.new("ParticleEmitter")
+		p.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		p.Color = ColorSequence.new(Color3.fromRGB(200, 240, 255))
+		p.Size = NumberSequence.new(0.5, 0)
+		p.Lifetime = NumberRange.new(0.4, 0.8)
+		p.Speed = NumberRange.new(6, 10)
+		p.SpreadAngle = Vector2.new(40, 40)
+		p.Acceleration = Vector3.new(0, -30, 0)
+		p.EmissionDirection = Enum.NormalId.Top
+		p.Rate = 0
+		p.Parent = holder
+		p:Emit(count or 18)
+		Debris:AddItem(holder, 1.5)
+		if sounds.splash then
+			sounds.splash:Play()
+		end
+	end
+
+	local function humanoidOf()
+		local character = player.Character
+		return character, character and character:FindFirstChildOfClass("Humanoid"), character and character:FindFirstChild("HumanoidRootPart")
+	end
+
+	local function setStatus(text)
+		status.Text = text
+	end
+
+	local function stop()
+		fishing.state = "off"
+		fishing.token = nil
+		clearGear()
+		bar.Visible = false
+		panel.Visible = false
+		local _, humanoid = humanoidOf()
+		if humanoid and fishing.walk then
+			humanoid.WalkSpeed = fishing.walk
+		end
+		fishing.walk = nil
+	end
+
+	local function ready()
+		fishing.state = "ready"
+		fishing.token = nil
+		bar.Visible = false
+		UI.retint(button, "sky")
+		UI.setTileText(button, "Lanzar", "🎣")
+		local luck = (player:GetAttribute("BoostLuck") or 0) - workspace:GetServerTimeNow()
+		setStatus(luck > 0 and "🍀 Suerte x3 activa · ¡lanza!" or "Toca Lanzar y espera a que pique")
+	end
+
+	function fishing.open()
+		if fishing.state ~= "off" then
+			return
+		end
+		panel.Visible = true
+		UI.pop(panel, 0.6)
+		ready()
+	end
+
+	local function cast()
+		local character, humanoid, root = humanoidOf()
+		if not root or not fishCast then
+			return
+		end
+		fishing.state = "casting"
+		setStatus("Lanzando…")
+		-- Mirar al agua, quieto.
+		root.CFrame = CFrame.lookAt(root.Position, Vector3.new(water.X, root.Position.Y, water.Z))
+		if humanoid and not fishing.walk then
+			fishing.walk = humanoid.WalkSpeed
+			humanoid.WalkSpeed = 0
+		end
+		clearGear()
+		local rod, tip = makeRod(character)
+		gear.rod = rod
+		local ok, result = pcall(function()
+			return fishCast:InvokeServer()
+		end)
+		if not ok or typeof(result) ~= "table" or not result.ok or fishing.state ~= "casting" then
+			ready()
+			clearGear()
+			return
+		end
+		fishing.token = result.token
+		local from = tip and tip.WorldPosition or (root.Position + Vector3.new(0, 3, 0))
+		local bobber, cap, lineEnd = makeBobber(from)
+		gear.bobber = bobber
+		if tip then
+			local beam = Instance.new("Beam")
+			beam.Attachment0 = tip
+			beam.Attachment1 = lineEnd
+			beam.Width0, beam.Width1 = 0.06, 0.06
+			beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
+			beam.FaceCamera = true
+			beam.CurveSize0 = -1
+			beam.Parent = bobber
+		end
+		-- El vuelo en arco hasta el agua.
+		local t0 = os.clock()
+		while os.clock() - t0 < 0.6 and bobber.Parent do
+			local k = (os.clock() - t0) / 0.6
+			local p = from:Lerp(water, k) + Vector3.new(0, math.sin(k * math.pi) * 6, 0)
+			bobber.CFrame = CFrame.new(p)
+			cap.CFrame = bobber.CFrame * CFrame.new(0, 0.3, 0)
+			RunService.RenderStepped:Wait()
+		end
+		if fishing.state ~= "casting" then
+			return
+		end
+		splash(water, 10)
+		fishing.state = "waiting"
+		setStatus("Esperando que pique…")
+		UI.setTileText(button, "Esperando", "⏳")
+		UI.retint(button, "cloud")
+		local biteAt = os.clock() + result.bite
+		-- Se mece mientras espera; al picar se hunde y salpica.
+		while fishing.state == "waiting" and os.clock() < biteAt and bobber.Parent do
+			local y = math.sin(os.clock() * 3) * 0.12
+			bobber.CFrame = CFrame.new(water + Vector3.new(0, y, 0))
+			cap.CFrame = bobber.CFrame * CFrame.new(0, 0.3, 0)
+			RunService.RenderStepped:Wait()
+		end
+		if fishing.state ~= "waiting" then
+			return
+		end
+		fishing.state = "bite"
+		splash(water, 24)
+		setStatus("¡PICA! Toca con la aguja en lo verde")
+		UI.setTileText(button, "¡TIRA!", "⚡")
+		UI.retint(button, "coral")
+		UI.pop(button, 1.25)
+		bar.Visible = true
+		-- La zona verde: un poco mas ancha con suerte.
+		local luck = (player:GetAttribute("BoostLuck") or 0) - workspace:GetServerTimeNow() > 0
+		local width = luck and 0.3 or 0.22
+		local start = math.random() * (0.9 - width) + 0.05
+		zone.Size = UDim2.new(width, 0, 1, 0)
+		zone.Position = UDim2.new(start, 0, 0, 0)
+		fishing.zone = { start, start + width }
+		fishing.biteStart = os.clock()
+		while fishing.state == "bite" and bobber.Parent do
+			local elapsed = os.clock() - fishing.biteStart
+			if elapsed > Minigames.WINDOW then
+				fishing.state = "reeling"
+				fishing.reel(false)
+				return
+			end
+			-- La aguja va y viene, cada vez un poco mas rapido.
+			local speed = 1.2 + elapsed * 0.35
+			local x = (math.sin(elapsed * speed * math.pi) + 1) / 2
+			needle.Position = UDim2.new(x, 0, 0.5, 0)
+			fishing.needle = x
+			local dip = -0.35 + math.sin(os.clock() * 18) * 0.12
+			bobber.CFrame = CFrame.new(water + Vector3.new(0, dip, 0))
+			cap.CFrame = bobber.CFrame * CFrame.new(0, 0.3, 0)
+			RunService.RenderStepped:Wait()
+		end
+	end
+
+	function fishing.reel(hit)
+		local token = fishing.token
+		fishing.token = nil
+		bar.Visible = false
+		if sounds.reel then
+			sounds.reel:Play()
+		end
+		task.spawn(function()
+			local ok, result = pcall(function()
+				return fishReel:InvokeServer(token, hit)
+			end)
+			clearGear()
+			if fishing.state == "off" then
+				return
+			end
+			if ok and typeof(result) == "table" and result.ok then
+				local subtitle = result.rarity or ""
+				if result.duplicate then
+					subtitle = "Ya lo tenías: ¡cofre de notas!"
+				elseif result.skin then
+					subtitle = "¡Diseño nuevo! Póntelo en la tienda"
+				elseif result.title then
+					subtitle = "¡Título nuevo! Llévalo desde Premium"
+				end
+				LobbyGames.celebrate(ctx, {
+					icon = result.icon, title = result.name, subtitle = subtitle,
+					notas = (result.notas or 0) > 0 and result.notas or nil,
+					tint = (result.skin or result.title) and "lilac" or "sky",
+				})
+			else
+				ctx.toast(hit and "¡Se escapó por poco!" or "¡Se escapó! Toca cuando la aguja esté en lo verde")
+			end
+			task.wait(0.4)
+			if fishing.state ~= "off" then
+				ready()
+			end
+		end)
+	end
+
+	local function press()
+		if fishing.state == "ready" then
+			task.spawn(cast)
+		elseif fishing.state == "bite" then
+			fishing.state = "reeling"
+			local x = fishing.needle or 0
+			local hit = x >= fishing.zone[1] and x <= fishing.zone[2]
+			if hit then
+				UI.pop(zone, 1.3)
+			end
+			fishing.reel(hit)
+		end
+	end
+	button.MouseButton1Click:Connect(press)
+	UserInputService.InputBegan:Connect(function(input, processed)
+		if processed or fishing.state == "off" then
+			return
+		end
+		if input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.E or input.KeyCode == Enum.KeyCode.ButtonA then
+			press()
+		end
+	end)
+
+	function fishing.step(root)
+		if fishing.state == "off" then
+			return
+		end
+		local offset = root.Position - spot
+		if Vector2.new(offset.X, offset.Z).Magnitude > 8 then
+			stop()
+		end
+	end
+
+	-- Si se sale de la plaza (a un nivel), se recoge todo.
+	function fishing.stop()
+		if fishing.state ~= "off" then
+			stop()
+		end
+	end
+
+	games.fishing = fishing
+	return fishing
+end
+
 local function tween(object, seconds, goal, style, direction)
 	local t = TweenService:Create(object, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out), goal)
 	t:Play()
@@ -65,7 +482,10 @@ function LobbyGames.start(ctx)
 		return string.format("%d:%04.1f", seconds // 60, seconds % 60)
 	end
 
+	local fishing = startFishing(ctx, self)
+
 	function self.step(root)
+		fishing.step(root)
 		if not self.startedAt then
 			return
 		end
@@ -84,7 +504,10 @@ function LobbyGames.start(ctx)
 	end
 
 	function self.handle(trigger)
-		if trigger.kind == "parkourStart" then
+		if trigger.kind == "fish" then
+			fishing.open()
+			return true
+		elseif trigger.kind == "parkourStart" then
 			self.startedAt = os.clock()
 			timer.Visible = true
 			UI.pop(timer, 1.2)

@@ -2244,6 +2244,35 @@ disparador que se pisa y cada frame en la plaza. Los adornos al azar del
 parque no caen sobre la torre ni su sendero (`Lobby.ZONES`, que mira
 `freeSpot`, también para los árboles de la avenida).
 
+### La pesca en el lago (05/10/2026)
+
+En la **punta del muelle del lago** (la banca pasó a la arena): una
+alfombrilla azul que se pisa, un arco "🎣 Pesca" que se cruza por debajo,
+un cubo y una caja de cebos (`Lobby.FISHING`, `Lobby.fishSpot()`,
+`Lobby.fishWater()`). Al pisarla aparece el **panel de pesca** abajo:
+
+1. **Lanzar**: tu personaje mira al agua y se queda quieto, saca una
+   **caña** rosa (solo la ves tú), el **corcho** vuela en arco con su hilo
+   hasta el agua, salpica, y se mece esperando.
+2. **¡Pica!** (cuando lo decide el servidor, de 2 a 6 s): el corcho se
+   hunde y salpica, el botón se vuelve coral "¡TIRA!", y aparece la
+   **barra**: una aguja va y viene, cada vez más rápido, y hay que tocar
+   (botón, Espacio, E o A del mando) con la aguja en la **zona verde**.
+   Hay 4 s; si no, se escapa.
+3. Lo que sale lo decide el **servidor** (`FishCast` / `FishReel`): mira
+   que estés en el muelle, que el lance sea el último que pidió y que el
+   toque llegue a tiempo, y tira los dados (`Minigames.fish`). Se celebra
+   con la tarjeta de premio.
+
+**Lo que puede picar** (`Minigames.FISH`): pececito plateado (1 nota),
+carpa (2), pez globo (4), una bota vieja (0, para reírse), cangrejo (5),
+pulpo (8), pez dorado (25), cofre del lago (60) y, muy raro (0,7 %), el
+**Pececito mágico** (un adorno de cabeza que solo sale aquí) o el título
+**Pescador Legendario**; si ya los tienes, salen como un cofre de 60
+notas. La **suerte x3** (potenciador Premium) triplica lo raro y ensancha
+la zona verde. El VIP y el x2 también cuentan. Se guarda en `_fishing`
+(`count`, `caught`); a los 50 peces, el título **Rey del Lago**.
+
 ### La tienda Premium y los títulos (05/10/2026)
 
 Lo que se paga con Robux, con su ventana propia (`PremiumShop.luau`): una

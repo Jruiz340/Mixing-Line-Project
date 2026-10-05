@@ -41,6 +41,8 @@ local claimParkour = Remotes:WaitForChild("ClaimParkour")
 local getPremium = Remotes:WaitForChild("GetPremium")
 local buyTitle = Remotes:WaitForChild("BuyTitle")
 local equipTitle = Remotes:WaitForChild("EquipTitle")
+local fishCast = Remotes:WaitForChild("FishCast")
+local fishReel = Remotes:WaitForChild("FishReel")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -790,6 +792,89 @@ buyTitle.OnServerInvoke = function(player, id)
 	syncPremium(player)
 	return { ok = true }
 end
+
+--[[
+	LA PESCA (ver Minigames). Lanzar: el servidor mira que estes en la
+	punta del muelle y decide cuando pica (y un numero de lance para que no
+	se pueda recoger uno viejo). Recoger: si llega a tiempo y el jugador
+	acerto, el servidor tira los dados con la suerte que tenga y da lo que
+	salga. El Pececito y el titulo, si ya los tienes, salen como un cofre.
+]]
+local casts = {}
+local fishRng = Random.new()
+
+local function nearFishSpot(player)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return false
+	end
+	local offset = root.Position - Lobby.fishSpot()
+	return Vector2.new(offset.X, offset.Z).Magnitude < 7 and offset.Y > -3 and offset.Y < 9
+end
+
+fishCast.OnServerInvoke = function(player)
+	if not nearFishSpot(player) then
+		return { ok = false }
+	end
+	local last = casts[player.UserId]
+	if last and os.clock() - last.at < 1.5 then
+		return { ok = false }
+	end
+	local bite = fishRng:NextNumber(Minigames.BITE[1], Minigames.BITE[2])
+	local token = fishRng:NextInteger(1, 1e9)
+	casts[player.UserId] = { at = os.clock(), bite = bite, token = token }
+	return { ok = true, bite = bite, token = token }
+end
+
+fishReel.OnServerInvoke = function(player, token, success)
+	local cast = casts[player.UserId]
+	if not cast or cast.token ~= token then
+		return { ok = false }
+	end
+	-- El lance se gasta (pero se recuerda la hora, para el freno de lanzar).
+	casts[player.UserId] = { at = os.clock(), token = -1, bite = 0 }
+	if success ~= true or not Minigames.reelInTime(cast.at, cast.bite, os.clock()) then
+		return { ok = false, escaped = true }
+	end
+	local rec, data = premiumOf(player)
+	local fish = Minigames.fish(fishRng:NextNumber(), Premium.luck(rec, os.time()))
+	local fishing = Minigames.fishRecord(data._fishing)
+	fishing.count += 1
+	fishing.caught[fish.id] = (fishing.caught[fish.id] or 0) + 1
+	data._fishing = fishing
+	local wallet = walletOf(player)
+	local out = { ok = true, id = fish.id, name = fish.name, icon = fish.icon, rarity = fish.rarity, count = fishing.count }
+	local notas = fish.notas
+	if fish.skin then
+		if wallet.skins[fish.skin] then
+			notas, out.duplicate = 60, true
+		else
+			wallet.skins[fish.skin] = true
+			out.skin = fish.skin
+		end
+	elseif fish.title then
+		local titles = Titles.record(data._titles)
+		if titles.owned[fish.title] then
+			notas, out.duplicate = 60, true
+		else
+			titles.owned[fish.title] = true
+			data._titles = titles
+			out.title = fish.title
+		end
+	end
+	notas = boosted(player, notas)
+	wallet.notas += notas
+	out.notas = notas
+	queueSave(player)
+	syncWallet(player)
+	syncPremium(player)
+	return out
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	casts[player.UserId] = nil
+end)
 
 -- Ponerse un titulo suyo (o quitarselo, con "").
 equipTitle.OnServerEvent:Connect(function(player, id)

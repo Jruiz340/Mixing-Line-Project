@@ -53,7 +53,9 @@
           "ClaimParkour": { "$className": "RemoteFunction" },
           "GetPremium": { "$className": "RemoteFunction" },
           "BuyTitle": { "$className": "RemoteFunction" },
-          "EquipTitle": { "$className": "RemoteEvent" }
+          "EquipTitle": { "$className": "RemoteEvent" },
+          "FishCast": { "$className": "RemoteFunction" },
+          "FishReel": { "$className": "RemoteFunction" }
         }
       }
     },

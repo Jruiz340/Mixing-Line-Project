@@ -163,6 +163,36 @@ function Lobby.parkourStart()
 end
 
 --[[
+	LA PESCA (05/10/2026): en la punta del muelle del lago. `spot` es donde
+	se para quien pesca y `water` donde cae el corcho, los dos en el marco
+	del jardin del lago (z hacia la plaza, que es hacia donde va el
+	muelle).
+]]
+Lobby.FISHING = { spot = 16, water = 5 }
+
+local function lakeFrame()
+	local g
+	for _, garden in ipairs(Lobby.GARDENS) do
+		if garden.id == "lago" then
+			g = garden
+		end
+	end
+	local center = Lobby.at(g.at[1], g.at[2], -0.25)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	return center, toward
+end
+
+-- Donde se para quien pesca (a la altura del muelle) y donde cae el corcho.
+function Lobby.fishSpot()
+	local center, toward = lakeFrame()
+	return center + toward * Lobby.FISHING.spot + Vector3.new(0, 1.1, 0)
+end
+function Lobby.fishWater()
+	local center, toward = lakeFrame()
+	return center + toward * Lobby.FISHING.water + Vector3.new(0, 0.55, 0)
+end
+
+--[[
 	Zonas del parque donde no cae ningun adorno al azar (arboledas,
 	prados, rocas): la torre y su sendero. { centro en la rejilla, radio en
 	celdas }.
@@ -1443,7 +1473,24 @@ local function lakeGarden(model, g)
 			k.box("PierPost", Vector3.new(0.6, 2.6, 0.6), side * 2.4, 0.4, z, rgb(126, 92, 62), Enum.Material.Wood)
 		end
 	end
-	decor("banca", group, k.at(0, 1.1, 16.4), { palette = "bosque", yaw = 0 })
+	-- La banca, en la arena junto al muelle (la punta es para pescar).
+	decor("banca", group, k.at(-7, 0.3, 33), { palette = "bosque", yaw = 0 })
+	-- EL PUESTO DE PESCA, en la punta del muelle: una alfombrilla azul que
+	-- se pisa (disparador "fish"), un cartel, un cubo y una caja de cebos.
+	local fishing = Lobby.FISHING
+	local mat = k.box("FishMat", Vector3.new(4, 0.1, 3), 0, 1.13, fishing.spot, rgb(110, 180, 230))
+	trigger(mat, "fish", "fish", 3.6)
+	-- El cartel es un arco: se pasa por debajo.
+	local sign = k.box("FishSign", Vector3.new(4.4, 1.5, 0.25), 0, 7.4, fishing.spot + 2.6, rgb(250, 250, 255))
+	headerSign(sign, "🎣 Pesca", rgb(60, 120, 190), Enum.NormalId.Front)
+	headerSign(sign, "🎣 Pesca", rgb(60, 120, 190), Enum.NormalId.Back)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("FishSignPost", Vector3.new(0.3, 6.6, 0.3), side * 2.05, 4.4, fishing.spot + 2.6, rgb(126, 92, 62))
+	end
+	k.cyl("Bucket", 1.1, 1.3, 1.7, 1.65, fishing.spot + 0.4, rgb(110, 160, 210), Enum.Material.SmoothPlastic, true)
+	k.cyl("BucketWater", 0.1, 1.1, 1.7, 2.17, fishing.spot + 0.4, WATER, Enum.Material.Glass)
+	k.box("BaitBox", Vector3.new(1.2, 0.7, 0.9), -1.7, 1.45, fishing.spot + 0.6, rgb(214, 160, 120), Enum.Material.WoodPlanks, true)
+	anchor(group, "FishWater", k.at(0, 0.55, fishing.water).Position)
 	for i = 1, 6 do
 		local a = math.pi / 2 + i * (math.pi * 2 / 7)
 		decor("juncos", group, k.at(math.cos(a) * 29, 0.3, math.sin(a) * 29), { palette = "bosque", scale = 1.7 })

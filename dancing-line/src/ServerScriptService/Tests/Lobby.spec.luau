@@ -111,7 +111,7 @@ return function(t)
 	end)
 
 	-- Los minijuegos tienen sus disparadores fuera de las salas, en su sitio.
-	local GAME_TRIGGERS = { parkour = true, parkourStart = true, parkourDown = true }
+	local GAME_TRIGGERS = { parkour = true, parkourStart = true, parkourDown = true, fish = true }
 
 	t.test("disparadores: el tutorial y uno por sala que hace algo", function()
 		local list = Lobby.triggers(model)
@@ -291,6 +291,32 @@ return function(t)
 		t.no(overSomething(center), "sin sala debajo")
 		local start = Lobby.parkourStart().Position
 		t.ok((start - center).Magnitude < 30, "la salida junto a la torre")
+	end)
+
+	t.test("la pesca: la alfombrilla en la punta del muelle y el corcho en el agua", function()
+		local lake = model:FindFirstChild("Garden_lago")
+		local mat = lake and lake:FindFirstChild("FishMat")
+		t.ok(mat and mat:GetAttribute("Trigger") == "fish", "el disparador de pescar")
+		local pier = lake:FindFirstChild("Pier")
+		t.ok(pier)
+		-- La alfombrilla esta encima del muelle.
+		local local_ = pier.CFrame:PointToObjectSpace(mat.CFrame.Position)
+		t.ok(math.abs(local_.X) < pier.Size.X / 2 and math.abs(local_.Z) < pier.Size.Z / 2, "sobre el muelle")
+		t.near((Lobby.fishSpot() * Vector3.new(1, 0, 1) - mat.CFrame.Position * Vector3.new(1, 0, 1)).Magnitude, 0, 0.5)
+		-- El corcho cae dentro del estanque (radio 30) y no sobre el muelle.
+		local pond = lake:FindFirstChild("PondCenter")
+		local flat = (Lobby.fishWater() - pond.CFrame.Position) * Vector3.new(1, 0, 1)
+		t.ok(flat.Magnitude < 25, "en el agua")
+		local onPier = pier.CFrame:PointToObjectSpace(Lobby.fishWater())
+		t.ok(math.abs(onPier.Z) > pier.Size.Z / 2, "fuera del muelle")
+		-- Nada tapa el paso por el muelle hasta la punta.
+		for _, part in ipairs(lake:GetDescendants()) do
+			if part:IsA("BasePart") and part.CanCollide and part ~= pier and part.Name ~= "Beach" and part.Name ~= "PondBed" then
+				local p = pier.CFrame:PointToObjectSpace(part.CFrame.Position)
+				local over = math.abs(p.X) < 0.8 and math.abs(p.Z) < pier.Size.Z / 2 and p.Y > 0 and p.Y < 6
+				t.no(over, "estorba en el muelle: " .. part.Name)
+			end
+		end
 	end)
 
 	t.test("la vida del cliente se arma: nubes, montanas, globos, pajaros y patos", function()

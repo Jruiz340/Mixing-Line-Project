@@ -3148,7 +3148,7 @@ local function enterLobby(worldId)
 			lobbyUI.games = require(script.Parent:WaitForChild("LobbyGames")).start({
 				gui = gui,
 				toast = lobbyUI.lobbyToast,
-				sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
+				sounds = { reward = sfx.reward, fanfare = sfx.fanfare, splash = sfx.splash, reel = sfx.reel },
 			})
 		end
 		lobbyUI.refreshBoards()
@@ -3167,6 +3167,10 @@ end
 -- niveles de ese mundo, parada en ese nivel si se dice cual.
 local function openWorld(worldId, levelId)
 	lobbyUI.stopPreview()
+	-- Si estaba pescando, se recoge la cana.
+	if lobbyUI.games then
+		lobbyUI.games.fishing.stop()
+	end
 	worldFilter = worldId
 	selectedIndex = 1
 	local list = shown()
@@ -3193,6 +3197,9 @@ end
 -- abren sin filtro.
 local function openHome(tab)
 	lobbyUI.stopPreview()
+	if lobbyUI.games then
+		lobbyUI.games.fishing.stop()
+	end
 	worldFilter = nil
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
@@ -3714,6 +3721,8 @@ UI.sounds.open = systemSound(Config.sounds.uiOpen, 0.3)
 sfx.reward = systemSound(Config.sounds.reward, 0.5)
 sfx.fanfare = systemSound(Config.sounds.fanfare, 0.5)
 sfx.welcome = systemSound(Config.sounds.welcome, 0.55)
+sfx.splash = systemSound(Config.sounds.splash, 0.45)
+sfx.reel = systemSound(Config.sounds.reel, 0.4)
 
 --[[
 	La musica de la plaza: bajita, entra y sale en fundido. Es una lista
