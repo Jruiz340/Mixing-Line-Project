@@ -160,6 +160,34 @@ DECOS.alas = { spin = 0, float = false, offset = 0.4, flap = true, build = funct
 	end
 end }
 
+-- PREMIUM: una corona de oro con un aro de cristal y un diamante celeste
+-- que gira encima.
+DECOS.coronadiamante = { spin = 1, float = true, build = function(m)
+	piece(m, Vector3.new(0.35, 1.3, 1.3), CFrame.new(0, -0.25, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD, Enum.Material.Foil, Enum.PartType.Cylinder)
+	for k = 0, 5 do
+		local a = k * math.pi * 2 / 6
+		piece(m, Vector3.new(0.26, 0.55, 0.26), CFrame.new(math.cos(a) * 0.5, 0.15, math.sin(a) * 0.5) * CFrame.Angles(math.rad(45), a, 0), GOLD, Enum.Material.Foil)
+		piece(m, Vector3.new(0.17, 0.17, 0.17), CFrame.new(math.cos(a) * 0.5, 0.48, math.sin(a) * 0.5), k % 2 == 0 and rgb(255, 120, 190) or rgb(120, 220, 255), Enum.Material.Neon, Enum.PartType.Ball)
+	end
+	piece(m, Vector3.new(0.6, 0.6, 0.6), CFrame.new(0, 0.85, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), rgb(150, 230, 255), Enum.Material.Neon)
+	piece(m, Vector3.new(0.75, 0.75, 0.75), CFrame.new(0, 0.85, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), rgb(220, 245, 255), Enum.Material.ForceField)
+end }
+
+-- DEL LAGO: un pececito naranja que nada en el aire, meneando la cola.
+DECOS.pez = { spin = 0, sway = true, float = true, build = function(m)
+	local orange = rgb(255, 150, 70)
+	piece(m, Vector3.new(1.1, 0.7, 0.45), CFrame.new(), orange, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+	piece(m, Vector3.new(0.12, 0.6, 0.6), CFrame.new(-0.62, 0, 0) * CFrame.Angles(math.rad(45), 0, 0), rgb(255, 196, 90))
+	piece(m, Vector3.new(0.4, 0.12, 0.3), CFrame.new(0.05, 0.38, 0) * CFrame.Angles(0, 0, math.rad(-15)), rgb(255, 196, 90))
+	for _, side in ipairs({ -1, 1 }) do
+		piece(m, Vector3.new(0.16, 0.16, 0.08), CFrame.new(0.32, 0.1, side * 0.22), rgb(255, 255, 255), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+		piece(m, Vector3.new(0.08, 0.08, 0.06), CFrame.new(0.36, 0.1, side * 0.26), rgb(30, 30, 40), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+	end
+	-- Dos burbujitas.
+	piece(m, Vector3.new(0.18, 0.18, 0.18), CFrame.new(0.7, 0.45, 0), rgb(200, 240, 255), Enum.Material.ForceField, Enum.PartType.Ball)
+	piece(m, Vector3.new(0.12, 0.12, 0.12), CFrame.new(0.85, 0.75, 0), rgb(200, 240, 255), Enum.Material.ForceField, Enum.PartType.Ball)
+end }
+
 -- Arma el adorno; devuelve el Model y su definicion (o nil).
 local function buildDeco(parent, skin, color, scale)
 	local def = skin and skin.deco and DECOS[skin.deco]

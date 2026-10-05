@@ -152,6 +152,28 @@ return {
 	avatarPrice = 199,
 	shopkeeper = 996849004,
 
+	--[[
+		LA TIENDA PREMIUM (ver Premium.luau). Los numeros de los pases
+		(GamePass) y de los productos (Developer Product) se crean en el
+		Creator Hub: tu experiencia -> Monetizacion -> Pases / Productos de
+		desarrollador, y se copian aqui. En 0 no se venden (la tienda dice
+		"Pronto"). Los precios de aqui son solo lo que muestra la tienda: el
+		de verdad es el que pongas en el Creator Hub (que coincidan).
+	]]
+	premium = {
+		vipPass = 0,
+		vipPrice = 299,
+		packPass = 0,
+		packPrice = 249,
+		products = {
+			notas2 = 0, -- Notas x2, 30 min (49 R$)
+			luck = 0, -- Suerte de pesca x3, 30 min (39 R$)
+			notas500 = 0, -- 59 R$
+			notas1500 = 0, -- 149 R$
+			notas5000 = 0, -- 399 R$
+		},
+	},
+
 	-- Abrir el editor completo a TODOS los jugadores (niveles de la
 	-- comunidad). En false, solo las cuentas de `editors`. Lo oficial sigue
 	-- siendo solo de `editors` aunque esto este en true (ver EditorAccess).

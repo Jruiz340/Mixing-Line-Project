@@ -50,7 +50,10 @@
           "AchievementUnlocked": { "$className": "RemoteEvent" },
           "ClaimChest": { "$className": "RemoteFunction" },
           "GetDaily": { "$className": "RemoteFunction" },
-          "ClaimParkour": { "$className": "RemoteFunction" }
+          "ClaimParkour": { "$className": "RemoteFunction" },
+          "GetPremium": { "$className": "RemoteFunction" },
+          "BuyTitle": { "$className": "RemoteFunction" },
+          "EquipTitle": { "$className": "RemoteEvent" }
         }
       }
     },

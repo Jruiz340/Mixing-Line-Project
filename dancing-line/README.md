@@ -2244,6 +2244,62 @@ disparador que se pisa y cada frame en la plaza. Los adornos al azar del
 parque no caen sobre la torre ni su sendero (`Lobby.ZONES`, que mira
 `freeSpot`, también para los árboles de la avenida).
 
+### La tienda Premium y los títulos (05/10/2026)
+
+Lo que se paga con Robux, con su ventana propia (`PremiumShop.luau`): una
+noche de caramelo con destellos que suben, el título dorado, tus notas, la
+X, y cinco pestañas de pastilla a la izquierda:
+
+- **✨ Destacado**: el **Pack Premium** (línea Nebulosa, estela Cometa,
+  Corona de diamante y el título "★ Superestrella ★") y el **VIP** (+50 %
+  de notas para siempre, el título "VIP ✦" y tu nombre dorado en la
+  plaza), en grande; debajo, tu multiplicador de notas y los
+  potenciadores activos con su reloj.
+- **⚡ Potenciadores** (productos, se compran las veces que quieras):
+  **Notas x2** y **Suerte de pesca x3**, 30 minutos; si compras otro con
+  uno activo, el tiempo se suma.
+- **👑 Accesorios**: los diseños premium (y "Tu avatar corriendo"), y el
+  **Pececito**, que no se vende: solo sale pescando.
+- **🏷️ Títulos**: todos. Los tuyos se llevan o se quitan; los de notas se
+  compran ahí mismo; los demás dicen cómo se consiguen.
+- **♪ Notas**: paquetes de 500, 1500 y 5000.
+
+Se abre con la pastilla **Premium** de la plaza, con el **"+"** de tus
+notas (va a la pestaña Notas) y con el botón **🏷️ Títulos** de la tienda
+normal. Las compras usan los avisos de Roblox; al terminar, una tarjeta de
+celebración (la de los minijuegos).
+
+**Las reglas** están en `Premium.luau` (pases, productos, potenciadores,
+multiplicador) y `Titles.luau` (títulos y cómo se consiguen), los dos sin
+nada de Roblox y con pruebas. **El servidor** (`ProgressService`):
+
+- guarda `_premium` (pases, cuándo vence cada potenciador, ids de compras
+  ya dadas) y `_titles` (comprados o pescados, y el puesto);
+- mira los **pases** al entrar (`UserOwnsGamePassAsync`) y al comprarlos,
+  y entrega sus diseños;
+- da los **productos** en `ProcessReceipt`: guarda al momento y, si no
+  pudo guardar, lo deshace y contesta "todavía no" (Roblox reintenta); un
+  id de compra nunca se da dos veces;
+- aplica el **VIP y el x2** a lo que se gana jugando (corridas y la
+  torre; no al cofre ni a los logros);
+- remotos `GetPremium`, `BuyTitle`, `EquipTitle`; atributos `Vip`,
+  `BoostNotas`, `BoostLuck` y `Title`.
+
+**Los títulos** flotan sobre la cabeza de cada uno en la plaza
+(`TitleTags.server.luau`: su color o su degradado, con filo oscuro; los VIP,
+además, el nombre dorado) y salen en tu tarjeta, debajo del nombre. Se
+consiguen con notas (Bailarín, Melómano, Alma de la Fiesta, Estrella del
+Parque, Leyenda del Ritmo), con un pase (VIP, Superestrella), pescando
+(Pescador Legendario, raro; Rey del Lago por 50 peces), subiendo la torre
+10 veces (Escalador del Ritmo) o por **logros** (Perfeccionista, Realeza):
+el sistema ya admite "por logro" y se añaden más cuando haya logros nuevos.
+
+**Pendiente del dueño**: crear en el Creator Hub los pases (VIP, Pack
+Premium, Tu avatar) y los productos (Notas x2, Suerte x3, 500/1500/5000
+notas) y poner sus números en `Config.premium` y `Config.avatarPassId`.
+Mientras estén en 0, la tienda dice "Pronto" y no se vende nada. Las
+cuentas de `Config.editors` tienen todos los títulos y diseños para probar.
+
 ## Menu y progreso
 
 El cliente abre en el lobby; cruzar un portal lleva al menú de ese mundo.

@@ -22,6 +22,8 @@ local Achievements = require(Modules:WaitForChild("Achievements"))
 local Daily = require(Modules:WaitForChild("Daily"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
 local Minigames = require(Modules:WaitForChild("Minigames"))
+local Premium = require(Modules:WaitForChild("Premium"))
+local Titles = require(Modules:WaitForChild("Titles"))
 
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
@@ -36,6 +38,9 @@ local achievementUnlocked = Remotes:WaitForChild("AchievementUnlocked")
 local claimChest = Remotes:WaitForChild("ClaimChest")
 local getDaily = Remotes:WaitForChild("GetDaily")
 local claimParkour = Remotes:WaitForChild("ClaimParkour")
+local getPremium = Remotes:WaitForChild("GetPremium")
+local buyTitle = Remotes:WaitForChild("BuyTitle")
+local equipTitle = Remotes:WaitForChild("EquipTitle")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -97,7 +102,7 @@ local function save(player)
 	end)
 	if not ok then
 		warn("No se pudo guardar el progreso de " .. player.Name .. ": " .. tostring(err))
-		return
+		return false
 	end
 
 	-- Solo se escribe si los puntos cambiaron (cada escritura cuesta).
@@ -110,6 +115,7 @@ local function save(player)
 			fameWritten[player.UserId] = points
 		end
 	end
+	return true
 end
 
 --[[
@@ -296,37 +302,124 @@ local function checkAchievements(player)
 end
 
 --[[
-	"TU AVATAR CORRIENDO" se paga con Robux: es un GamePass
-	(Config.avatarPassId). Quien lo tiene, lo tiene en su cartera; se mira
-	al entrar y al comprarlo. Con el numero en 0 (el pase aun no existe)
-	no se vende, y solo lo tienen las cuentas de prueba (Skins.isTester).
+	LO PREMIUM (ver Premium y Titles). El registro va en _premium (pases,
+	potenciadores, compras ya dadas) y en _titles (titulos comprados o
+	pescados y el que se lleva puesto). El cliente lo ve por atributos:
+	Vip, BoostNotas y BoostLuck (cuando vencen, en os.time) y Title.
 ]]
-local function checkAvatarPass(player)
-	local passId = Config.avatarPassId
-	if typeof(passId) ~= "number" or passId <= 0 then
+local function premiumOf(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._premium = Premium.record(data._premium)
+	return data._premium, data
+end
+
+-- Lo que miran los titulos para saber si son tuyos.
+local function titleCtx(player, data)
+	local fishing = typeof(data._fishing) == "table" and data._fishing or {}
+	return {
+		passes = Premium.record(data._premium).passes,
+		parkour = Minigames.parkourRecord(data._parkour).count,
+		fishCount = typeof(fishing.count) == "number" and fishing.count or 0,
+		achievements = typeof(data._achievements) == "table" and data._achievements or {},
+		tester = Skins.isTester(player.UserId),
+	}
+end
+
+local function syncPremium(player)
+	local rec, data = premiumOf(player)
+	player:SetAttribute("Vip", rec.passes.vip == true)
+	player:SetAttribute("BoostNotas", rec.boosts.notas2 or 0)
+	player:SetAttribute("BoostLuck", rec.boosts.luck or 0)
+	local titles = Titles.record(data._titles)
+	local equipped = titles.equipped
+	if equipped and not Titles.owns(titles, Titles.byId(equipped), titleCtx(player, data)) then
+		equipped = nil
+	end
+	player:SetAttribute("Title", equipped or "")
+end
+
+-- Las notas de un premio jugando, con el VIP y el x2 si los hay.
+local function boosted(player, notas)
+	local rec = premiumOf(player)
+	return Premium.boosted(rec, notas, os.time())
+end
+
+-- Dar un pase: lo apunta y entrega sus disenos.
+local function grantPass(player, key)
+	local pass = Premium.pass(key)
+	if not pass then
 		return
 	end
-	local ok, owns = pcall(function()
-		return MarketplaceService:UserOwnsGamePassAsync(player.UserId, passId)
-	end)
-	if ok and owns then
-		local wallet = walletOf(player)
-		if not wallet.skins.avatar then
-			wallet.skins.avatar = true
-			queueSave(player)
-			syncWallet(player)
+	local rec = premiumOf(player)
+	rec.passes[key] = true
+	local wallet = walletOf(player)
+	for _, id in ipairs(pass.skins or {}) do
+		wallet.skins[id] = true
+	end
+	queueSave(player)
+	syncWallet(player)
+	syncPremium(player)
+end
+
+--[[
+	Los PASES se miran al entrar (UserOwnsGamePassAsync) y al comprarlos.
+	Con su numero en 0 no se venden, y solo los tienen las cuentas de
+	prueba (Skins.isTester, que no se guarda).
+]]
+local function checkPasses(player)
+	for _, pass in ipairs(Premium.PASSES) do
+		if pass.id > 0 and not premiumOf(player).passes[pass.key] then
+			local ok, owns = pcall(function()
+				return MarketplaceService:UserOwnsGamePassAsync(player.UserId, pass.id)
+			end)
+			if ok and owns then
+				grantPass(player, pass.key)
+			end
 		end
 	end
 end
 MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(player, passId, purchased)
-	if purchased and passId == Config.avatarPassId then
-		local wallet = walletOf(player)
-		wallet.skins.avatar = true
-		wallet.equipped = "avatar"
-		queueSave(player)
-		syncWallet(player)
+	local pass = Premium.passById(passId)
+	if purchased and pass then
+		grantPass(player, pass.key)
+		if pass.key == "avatar" then
+			walletOf(player).equipped = "avatar"
+			syncWallet(player)
+		end
 	end
 end)
+
+--[[
+	Los PRODUCTOS (potenciadores y paquetes de notas). Roblox llama a esto
+	cuando alguien paga, y lo vuelve a llamar hasta que se conteste
+	"dado": por eso se guarda AL MOMENTO y, si no se pudo guardar, se
+	deshace y se contesta "todavia no" (Roblox lo reintentara). El id de
+	compra se recuerda para no dar nunca dos veces lo mismo.
+]]
+MarketplaceService.ProcessReceipt = function(info)
+	local player = Players:GetPlayerByUserId(info.PlayerId)
+	local product = Premium.productById(info.ProductId)
+	if not player or not product then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	local rec = premiumOf(player)
+	local wallet = walletOf(player)
+	local before = { boosts = table.clone(rec.boosts), receipts = table.clone(rec.receipts), notas = wallet.notas }
+	local notas = Premium.grant(rec, product.key, tostring(info.PurchaseId), os.time())
+	if notas == nil then
+		-- Ya estaba dado (un reintento de Roblox).
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
+	wallet.notas += notas
+	if not save(player) then
+		rec.boosts, rec.receipts, wallet.notas = before.boosts, before.receipts, before.notas
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	syncWallet(player)
+	syncPremium(player)
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
 
 -- Al entrar: cargar su registro, su cartera, y avisar a su cliente si usa
 -- el modo oscuro (la pantalla de carga lo lee del atributo DarkMode).
@@ -338,7 +431,8 @@ Players.PlayerAdded:Connect(function(player)
 	player:SetAttribute("DarkMode", typeof(saved) == "table" and saved.dark == true)
 	player:SetAttribute("Tester", Skins.isTester(player.UserId))
 	syncWallet(player)
-	task.spawn(checkAvatarPass, player)
+	syncPremium(player)
+	task.spawn(checkPasses, player)
 end)
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
@@ -529,6 +623,8 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 
 	-- Notas por la corrida (ya aceptada), tambien al continuar.
 	local earned = Skins.reward(finished, fraction, diamonds, crowns)
+	-- Con el VIP o el potenciador x2, mas (ver Premium).
+	earned = boosted(player, earned)
 	stats.notasEarned += earned
 	if earned > 0 then
 		local wallet = walletOf(player)
@@ -645,11 +741,73 @@ claimParkour.OnServerInvoke = function(player)
 	end
 	data._parkour = after
 	local wallet = walletOf(player)
-	wallet.notas += notasOrWait
+	local reward = boosted(player, notasOrWait)
+	wallet.notas += reward
 	queueSave(player)
 	syncWallet(player)
-	return { ok = true, reward = notasOrWait, count = after.count, first = after.count == 1 }
+	-- Subir 10 veces da un titulo: que se vea al momento.
+	syncPremium(player)
+	return { ok = true, reward = reward, count = after.count, first = after.count == 1 }
 end
+
+-- Lo premium de un jugador, para su tienda: pases, potenciadores (segundos
+-- que quedan), titulos suyos y el puesto.
+getPremium.OnServerInvoke = function(player)
+	local rec, data = premiumOf(player)
+	local now = os.time()
+	local titles = Titles.record(data._titles)
+	local ctx = titleCtx(player, data)
+	local owned = {}
+	for _, t in ipairs(Titles.LIST) do
+		if Titles.owns(titles, t, ctx) then
+			owned[t.id] = true
+		end
+	end
+	return {
+		passes = rec.passes,
+		boosts = { notas2 = Premium.remaining(rec, "notas2", now), luck = Premium.remaining(rec, "luck", now) },
+		multiplier = Premium.notasMultiplier(rec, now),
+		titles = owned,
+		equipped = player:GetAttribute("Title"),
+	}
+end
+
+-- Comprar un titulo con notas (y ponerselo).
+buyTitle.OnServerInvoke = function(player, id)
+	if typeof(id) ~= "string" then
+		return { ok = false, error = "no existe" }
+	end
+	local wallet, data = walletOf(player)
+	local after, left = Titles.buy(Titles.record(data._titles), wallet.notas, id)
+	if not after then
+		return { ok = false, error = left }
+	end
+	after.equipped = id
+	data._titles = after
+	wallet.notas = left
+	queueSave(player)
+	syncWallet(player)
+	syncPremium(player)
+	return { ok = true }
+end
+
+-- Ponerse un titulo suyo (o quitarselo, con "").
+equipTitle.OnServerEvent:Connect(function(player, id)
+	local _, data = walletOf(player)
+	local rec = Titles.record(data._titles)
+	if id == nil or id == "" then
+		rec.equipped = nil
+	else
+		local title = typeof(id) == "string" and Titles.byId(id)
+		if not title or not Titles.owns(rec, title, titleCtx(player, data)) then
+			return
+		end
+		rec.equipped = id
+	end
+	data._titles = rec
+	queueSave(player)
+	syncPremium(player)
+end)
 
 -- Lo de hoy, para la plaza: el desafio y como esta el cofre.
 getDaily.OnServerInvoke = function(player)

@@ -37,6 +37,7 @@ local MarketplaceService = game:GetService("MarketplaceService")
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Config = require(Modules:WaitForChild("Config"))
+local Premium = require(Modules:WaitForChild("Premium"))
 local LineLook = require(script.Parent:WaitForChild("LineLook"))
 
 local SkinShop = {}
@@ -49,6 +50,7 @@ local ICONS = {
 	rayos = "⚡", fuego = "🔥", estelaarcoiris = "🌈", confeti = "🎉", polvo = "🌟",
 	sincabeza = "—", cubo = "🧊", nota = "🎵", orbita = "🪐", gema = "💎", estrella = "⭐",
 	auriculares = "🎧", gorro = "🥳", alas = "🕊️", halo = "😇", corona = "👑",
+	coronadiamante = "💎", pez = "🐟",
 }
 
 local KIND_LABEL = { line = "Línea", trail = "Estela", head = "Adorno" }
@@ -109,6 +111,19 @@ function SkinShop.build(gui, ctx)
 
 	local notasChip = UI.panel(canvas, { name = "Notas", size = UDim2.new(0, 190, 0, 46), position = UDim2.new(1, -92, 0, 24), anchor = Vector2.new(1, 0), radius = 23, tone = "panelSoft", transparency = 0 })
 	local notasLabel = UI.text(notasChip, { text = "", size = 20, font = UI.font.display, width = UDim2.new(1, 0, 1, 0) })
+	-- Los titulos viven en la tienda Premium (pestana Titulos); desde aqui
+	-- se llega con este boton (ctx.openTitles).
+	if ctx.openTitles then
+		local titlesTile = UI.tile(canvas, {
+			name = "Titles", icon = "🏷️", text = "Títulos", tint = "pink", layout = "row",
+			width = UDim2.new(0, 150, 0, 48), radius = 18, textSize = 18, iconSize = 18, shine = false,
+			onClick = function()
+				self.close()
+				ctx.openTitles()
+			end,
+		})
+		titlesTile.Position = UDim2.new(0, 290, 0, 24)
+	end
 	local testerChip = UI.panel(canvas, { name = "Tester", size = UDim2.new(0, 250, 0, 30), position = UDim2.new(0, 24, 0, 30), anchor = Vector2.new(0, 0), radius = 15, color = Color3.fromRGB(255, 214, 102), transparency = 0, visible = false })
 	UI.text(testerChip, { text = "🔓  Cuenta de prueba: todo tuyo", size = 13, font = UI.font.bold, color = Color3.fromRGB(70, 50, 10), width = UDim2.new(1, 0, 1, 0) })
 
@@ -293,6 +308,12 @@ function SkinShop.build(gui, ctx)
 
 	local function owns(skin)
 		return Skins.owns(ctx.wallet(), skin, ctx.stats(), player.UserId)
+	end
+
+	-- El numero del GamePass que da un diseño de Robux (0 = no se vende).
+	local function passIdFor(skin)
+		local pass = Premium.pass(skin.pass or "avatar")
+		return pass and pass.id or 0
 	end
 
 	local function stateOf(skin)
@@ -509,8 +530,10 @@ function SkinShop.build(gui, ctx)
 		note.Text = ""
 		if state == "robux" then
 			action.Text = string.format("Comprar · R$ %d", skin.robux or 0)
-			if (Config.avatarPassId or 0) <= 0 then
+			if passIdFor(skin) <= 0 then
 				note.Text = "Aún no está a la venta."
+			elseif skin.pass == "pack" then
+				note.Text = "Viene en el Pack Premium (con 2 piezas más y un título)."
 			end
 		elseif state == "locked" then
 			action.Text = "Bloqueada"
@@ -535,9 +558,9 @@ function SkinShop.build(gui, ctx)
 		choose(skin)
 	end
 
-	-- Comprar el avatar: el GamePass de Roblox (Config.avatarPassId).
-	local function buyRobux()
-		local passId = Config.avatarPassId or 0
+	-- Comprar lo de Robux: el GamePass que lo da (Premium.PASSES).
+	local function buyRobux(skin)
+		local passId = passIdFor(skin)
 		if passId <= 0 then
 			note.Text = "Aún no está a la venta (falta crear el pase en Roblox)."
 			return
@@ -547,13 +570,18 @@ function SkinShop.build(gui, ctx)
 		end)
 	end
 	MarketplaceService.PromptGamePassPurchaseFinished:Connect(function(who, passId, purchased)
-		if who == player and purchased and passId == Config.avatarPassId then
+		local pass = who == player and purchased and Premium.passById(passId)
+		if pass then
 			local wallet = ctx.wallet()
-			wallet.skins.avatar = true
-			wallet.equipped = "avatar"
+			for _, id in ipairs(pass.skins or {}) do
+				wallet.skins[id] = true
+			end
+			if pass.key == "avatar" then
+				wallet.equipped = "avatar"
+			end
 			if overlay.Visible and self.mode ~= "logros" then
-				note.Text = "¡Tu avatar ya corre contigo!"
-				rebuildKeeping(Skins.byId("avatar"))
+				note.Text = pass.key == "avatar" and "¡Tu avatar ya corre contigo!" or "¡Ya es tuyo!"
+				rebuildKeeping(self.selected or Skins.byId("avatar"))
 			end
 		end
 	end)
@@ -565,7 +593,7 @@ function SkinShop.build(gui, ctx)
 		end
 		local state = stateOf(skin)
 		if state == "robux" then
-			buyRobux()
+			buyRobux(skin)
 		elseif state == "claim" or state == "price" then
 			local result = ctx.buy(skin.id)
 			if result and result.ok then

@@ -134,6 +134,21 @@ Skins.LIST = {
 	-- (LineLook). `color` es el de las chispas y los estallidos.
 	{ id = "avatar", name = "Tu avatar", desc = "Tu personaje de Roblox ES la línea: corre en su lugar", tab = "especiales",
 		avatar = true, color = rgb(255, 110, 146), robux = Config.avatarPrice or 199 },
+
+	-- EL PACK PREMIUM (Robux, ver Premium): tres piezas que solo trae el
+	-- pase `pack`. `pass` dice que pase las da.
+	{ id = "nebulosa", name = "Nebulosa", desc = "Premium: luz de cuatro colores que brilla en la noche", tab = "especiales",
+		palette = { rgb(255, 130, 210), rgb(150, 120, 255), rgb(90, 220, 255), rgb(255, 214, 120) }, neon = true,
+		glow = rgb(220, 170, 255), burst = rgb(255, 255, 255), robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
+	{ id = "cometa", kind = "trail", name = "Cometa", desc = "Premium: una cola de luz con polvo de estrellas de colores", tab = "especiales",
+		fx = "estelar", ribbon = { colors = { rgb(255, 240, 180), rgb(255, 140, 220), rgb(140, 170, 255) }, width = 1.8, life = 0.8, light = 1 },
+		robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
+	{ id = "coronadiamante", kind = "head", name = "Corona de diamante", desc = "Premium: oro, cristal y un diamante que gira", tab = "especiales",
+		deco = "coronadiamante", robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
+
+	-- DEL LAGO: solo sale pescando, con poca suerte (Minigames.fish).
+	{ id = "pez", kind = "head", name = "Pececito", desc = "Sale pescando en el lago (¡muy raro!)", tab = "especiales",
+		deco = "pez", fish = true, unlock = { kind = "fish" } },
 }
 
 Skins.TABS = {
@@ -176,10 +191,13 @@ Skins.RARITY = {
 	legendaria = { label = "Legendaria", color = rgb(255, 176, 50) },
 	especial = { label = "De logro", color = rgb(255, 110, 150) },
 	premium = { label = "Premium", color = rgb(255, 214, 80) },
+	lago = { label = "Del lago", color = rgb(90, 200, 230) },
 }
 function Skins.rarity(skin)
 	if not skin then
 		return "gratis"
+	elseif skin.fish then
+		return "lago"
 	elseif skin.robux then
 		return "premium"
 	elseif skin.unlock then
@@ -408,6 +426,7 @@ Skins.FX = {
 	fuego = { texture = "fire", rate = 50, life = { 0.3, 0.6 }, speed = { 1, 3 }, size = { 1.5, 0.2 }, color = rgb(255, 140, 40), spread = 25, accel = Vector3.new(0, 8, 0), light = rgb(255, 150, 60) },
 	confeti = { texture = "sparkle", rate = 45, life = { 0.8, 1.4 }, speed = { 4, 8 }, size = { 0.45, 0.3 }, color = rgb(255, 120, 200), spread = 90, accel = Vector3.new(0, -14, 0), rainbow = true },
 	polvo = { texture = "sparkle", rate = 50, life = { 1, 2 }, speed = { 0.2, 1 }, size = { 0.4, 0 }, color = rgb(200, 180, 255), spread = 180, light = rgb(170, 140, 255) },
+	estelar = { texture = "sparkle", rate = 60, life = { 0.8, 1.6 }, speed = { 1, 3 }, size = { 0.6, 0 }, color = rgb(255, 230, 160), spread = 180, rainbow = true, light = rgb(255, 210, 230) },
 }
 
 -- Los colores del arcoiris, para estelas y fichas.

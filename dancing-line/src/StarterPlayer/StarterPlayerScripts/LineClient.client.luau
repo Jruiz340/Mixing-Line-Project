@@ -2676,10 +2676,10 @@ lobbyUI.card.Name = "PlayerCard"
 lobbyUI.card.BackgroundColor3 = Color3.new(1, 1, 1)
 lobbyUI.card.BackgroundTransparency = 0.15
 lobbyUI.card.BorderSizePixel = 0
-lobbyUI.card.Size = UDim2.new(0, 268, 0, 74)
+lobbyUI.card.Size = UDim2.new(0, 268, 0, 82)
 lobbyUI.card.Position = UDim2.new(0, 16, 0, 62)
 lobbyUI.card.Parent = lobbyUI.frame
-UI.corner(lobbyUI.card, 37)
+UI.corner(lobbyUI.card, 41)
 UI.stroke(lobbyUI.card, Color3.new(1, 1, 1), 3, 0.2)
 -- UIScale encoge hacia el punto de anclaje: la tarjeta queda pegada a su
 -- esquina en cualquier pantalla.
@@ -2703,15 +2703,28 @@ home.avatar:GetPropertyChangedSignal("Image"):Connect(function()
 end)
 UI.text(lobbyUI.card, {
 	text = player.DisplayName, size = 19, font = UI.font.display, align = "Left",
-	color = UI.pastel.cloud.ink, position = UDim2.new(0, 76, 0, 8), width = UDim2.new(1, -86, 0, 24),
+	color = UI.pastel.cloud.ink, position = UDim2.new(0, 76, 0, 5), width = UDim2.new(1, -86, 0, 24),
 }).TextTruncate = Enum.TextTruncate.AtEnd
+-- Tu titulo (Titles), pequeno y de su color, debajo del nombre.
+lobbyUI.titleLabel = UI.text(lobbyUI.card, {
+	text = "", size = 13, font = UI.font.display, align = "Left", color = UI.pastel.lilac.lip,
+	position = UDim2.new(0, 77, 0, 27), width = UDim2.new(1, -90, 0, 15),
+})
+function lobbyUI.refreshTitle()
+	local Titles = require(Modules:WaitForChild("Titles"))
+	local title = Titles.byId(player:GetAttribute("Title") or "")
+	lobbyUI.titleLabel.Text = title and title.text or "sin título · tienda Premium"
+	lobbyUI.titleLabel.TextColor3 = title and (title.color or title.gradient[1]) or UI.pastel.cloud.lip
+end
+lobbyUI.refreshTitle()
+player:GetAttributeChangedSignal("Title"):Connect(lobbyUI.refreshTitle)
 -- Tus notas, en una pastilla amarilla; el "+" abre la tienda premium.
 lobbyUI.notasPill = Instance.new("Frame")
 lobbyUI.notasPill.Name = "Notas"
 lobbyUI.notasPill.BackgroundColor3 = UI.pastel.butter.fill
 lobbyUI.notasPill.BorderSizePixel = 0
 lobbyUI.notasPill.Size = UDim2.new(0, 112, 0, 28)
-lobbyUI.notasPill.Position = UDim2.new(0, 74, 0, 36)
+lobbyUI.notasPill.Position = UDim2.new(0, 74, 0, 46)
 lobbyUI.notasPill.Parent = lobbyUI.card
 UI.corner(lobbyUI.notasPill, 14)
 UI.stroke(lobbyUI.notasPill, UI.pastel.butter.lip, 2, 0)
@@ -2724,7 +2737,7 @@ lobbyUI.notasPlus = UI.tile(lobbyUI.notasPill, {
 	width = UDim2.new(0, 24, 0, 26), hoverScale = 1.15,
 	onClick = function()
 		if lobbyUI.openPremium then
-			lobbyUI.openPremium()
+			lobbyUI.openPremium("notas")
 		end
 	end,
 })
@@ -2732,7 +2745,7 @@ lobbyUI.notasPlus.AnchorPoint = Vector2.new(1, 0.5)
 lobbyUI.notasPlus.Position = UDim2.new(1, -1, 0.5, 0)
 lobbyUI.players = UI.text(lobbyUI.card, {
 	size = 12, font = UI.font.bold, align = "Left", color = UI.pastel.cloud.ink:Lerp(Color3.new(1, 1, 1), 0.35),
-	position = UDim2.new(0, 192, 0, 38), width = UDim2.new(1, -198, 0, 24),
+	position = UDim2.new(0, 192, 0, 48), width = UDim2.new(1, -198, 0, 24),
 })
 lobbyUI.players.TextWrapped = true
 
@@ -3206,6 +3219,24 @@ function lobbyUI.openShop()
 		end
 	end
 	home.shop.open("shop")
+end
+-- La tienda Premium, desde su pastilla, el "+" de las notas o la tienda
+-- normal (Titulos). El avatar se queda quieto mientras esta abierta.
+function lobbyUI.openPremium(tab)
+	if (state ~= "lobby" and state ~= "menu") or not home.premium or home.premium.isOpen() then
+		return
+	end
+	local character = player.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if humanoid and state == "lobby" then
+		humanoid.WalkSpeed = 0
+	end
+	home.premium.onClose = function()
+		if humanoid and humanoid.Parent and state == "lobby" then
+			humanoid.WalkSpeed = 20
+		end
+	end
+	home.premium.open(tab)
 end
 UI.tile(lobbyUI.nav, {
 	name = "Shop", icon = "🛍️", text = "Tienda", tint = "pink", order = 1,
@@ -3834,6 +3865,11 @@ end)
 home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
 	UI = UI,
 	Skins = home.Skins,
+	openTitles = function()
+		if lobbyUI.openPremium then
+			lobbyUI.openPremium("titulos")
+		end
+	end,
 	wallet = function()
 		return home.wallet
 	end,
@@ -3877,6 +3913,26 @@ home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
 	end,
 	theme = function()
 		return UI.lastTheme or Lobby.theme
+	end,
+})
+-- La tienda Premium (Robux): potenciadores, accesorios, titulos y notas.
+home.premium = require(script.Parent:WaitForChild("PremiumShop")).build(gui, {
+	UI = UI,
+	Skins = home.Skins,
+	wallet = function()
+		return home.wallet
+	end,
+	equip = function(id)
+		local skin = home.Skins.byId(id)
+		if skin then
+			home.wallet[home.Skins.SLOTS[home.Skins.kindOf(skin)].field] = id
+		end
+		Remotes:WaitForChild("EquipSkin"):FireServer(id)
+	end,
+	celebrate = function(info)
+		require(script.Parent:WaitForChild("LobbyGames")).celebrate({
+			gui = gui, sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
+		}, info)
 	end,
 })
 --[[

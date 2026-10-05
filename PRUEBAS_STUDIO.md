@@ -50,6 +50,22 @@ está conectado.
 - [ ] Subir otra vez enseguida: aviso "el próximo premio en 9:xx".
 - [ ] La nube "Bajar ⬇" te deja abajo, en la salida.
 
+**La tienda Premium y los títulos:**
+- [ ] La pastilla "Premium" de la plaza abre la tienda: noche lila con
+      destellos, título dorado, tus notas, la X (y Esc) cierran.
+- [ ] Las cinco pestañas cambian de color al elegirlas y las fichas entran
+      con rebote.
+- [ ] Destacado: Pack Premium y VIP en grande, "Tus notas ahora: x1".
+- [ ] Como aún no hay números en `Config.premium`, comprar dice "Pronto".
+- [ ] Accesorios: Nebulosa, Cometa y Corona de diamante salen tuyos (eres
+      cuenta de prueba) y "Ponérmelo" los pone. El Pececito dice "Se pesca".
+- [ ] En la tienda normal, pestaña Especiales: los tres premium y el
+      Pececito. Probar a jugar con la Nebulosa, la Cometa y la Corona.
+- [ ] Títulos: todos tuyos (cuenta de prueba). "Llevar" uno: aparece
+      flotando sobre tu cabeza y debajo de tu nombre en tu tarjeta. "Quitar" lo quita.
+- [ ] El botón "🏷️ Títulos" de la tienda normal lleva a la pestaña Títulos.
+- [ ] El "+" junto a tus notas abre la pestaña Notas.
+
 **La bienvenida:**
 - [ ] Al terminar la pantalla de carga sale la bienvenida: halo de colores
       girando, confeti, y TU personaje (con tu ropa) saludándote con la mano.
