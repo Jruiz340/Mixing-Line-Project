@@ -2272,6 +2272,25 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
 - **Textos flotantes más pequeños**: título y nombre VIP (TitleTags),
   nombres de los amigos, el del tendero y el cartel del Tutorial.
 
+### El parque, tercera vuelta (06/10/2026)
+
+- **Pared invisible**: un anillo de 72 paredes que nadie ve, a 6 studs del
+  borde del césped (`EdgeWall`): nadie se tira del mapa.
+- **Árboles sin amontonarse**: cada árbol que se pone se apunta y ninguno
+  cae a menos de 12 studs de otro (arboledas, avenida y sueltos).
+- **Caminos orgánicos** (`gravelPath`): losas redondas de grava que se
+  solapan, de tamaños y tonos un poco distintos, que serpentean un pelo,
+  con guijarros sueltos; en todos los senderos (jardines, torre, academia,
+  puerta). Se quitaron las franjas de corte rectangulares.
+- **El lago de verdad**: agua de **Terrain** de Roblox, radio 44 (antes
+  30) y 16 de hondo, para nadar. El servidor le abre al suelo del parque
+  un agujero redondo con CSG (`SubtractAsync`) y lo llena de agua con
+  lecho de arena (`lakeWater`); si no se puede (pruebas en Lune), queda un
+  estanque de cristal. Playa en anillo, un muelle largo hasta casi el
+  centro con la pesca en la punta, juncos en la orilla, nenúfares y barco
+  flotando, sauces y rocas alrededor. Lo que se pone al azar aparta más al
+  lago (`freeSpot`), y el paseo de los amigos se para en la orilla.
+
 ### El editor, abierto a todos (06/10/2026)
 
 `Config.editorOpen = true`: cualquier jugador ve la pestaña Editor, la

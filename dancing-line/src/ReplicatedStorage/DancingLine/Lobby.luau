@@ -168,7 +168,14 @@ end
 	del jardin del lago (z hacia la plaza, que es hacia donde va el
 	muelle).
 ]]
-Lobby.FISHING = { spot = 16, water = 5 }
+Lobby.FISHING = { spot = 12, water = 1 }
+
+--[[
+	EL LAGO DE VERDAD (06/10/2026): agua de Terrain de Roblox, para nadar.
+	LAKE.radius es el del agua; LAKE.depth, lo hondo (el suelo del parque
+	tiene 24 de grueso y se le abre un agujero redondo, ver lakeWater).
+]]
+Lobby.LAKE = { radius = 44, depth = 16 }
 
 local function lakeFrame()
 	local g
@@ -1407,27 +1414,46 @@ local SAND = rgb(232, 216, 180)
 local WATER = rgb(120, 200, 226)
 local GRASS_TOP = -0.25
 
+--[[
+	UN SENDERO DE GRAVA ORGANICO (06/10/2026): antes era un rectangulo de
+	arena tirado sobre el cesped y "parecian rectangulos mal colocados".
+	Ahora son losas redondas que se solapan, de tamaños y tonos un poco
+	distintos, que serpentean un pelo a un lado y al otro, con guijarros
+	sueltos por los bordes. Se pisa igual.
+]]
+local GRAVEL = { rgb(232, 216, 180), rgb(224, 208, 170), rgb(238, 224, 190) }
+local function gravelPath(model, a, b, width)
+	a, b = Vector3.new(a.X, 0, a.Z), Vector3.new(b.X, 0, b.Z)
+	local length = (b - a).Magnitude
+	if length < 0.5 then
+		return
+	end
+	local dir = (b - a).Unit
+	local side = Vector3.new(-dir.Z, 0, dir.X)
+	local n = math.max(1, math.floor(length / (width * 0.55)))
+	for i = 0, n do
+		local p = a:Lerp(b, i / n) + side * (math.sin(i * 1.7) * width * 0.12)
+		local d = width * (0.95 + 0.12 * math.sin(i * 2.3))
+		local stone = disc(model, "Path", Vector3.new(p.X, GRASS_TOP + 0.02 + (i % 3) * 0.015, p.Z), d, 0.3, GRAVEL[i % #GRAVEL + 1], Enum.Material.SmoothPlastic, true)
+		stone.CastShadow = false
+		-- Guijarros sueltos a los lados, de vez en cuando.
+		if i % 2 == 1 then
+			local k = (i % 4 == 1) and 1 or -1
+			local q = p + side * (k * (d / 2 + 0.6))
+			local pebble = Scenery.block(model, Vector3.new(q.X, GRASS_TOP + 0.08, q.Z), Vector3.new(0.9, 0.3, 0.7), rgb(196, 194, 190), i * 37)
+			pebble.Name = "PathStone"
+			pebble.CastShadow = false
+		end
+	end
+end
+
 -- Un sendero de grava de la esquina de la plaza hacia un jardin; se para
 -- `short` studs antes de su centro.
 local function footpath(model, from, to, short)
 	local a, b = Lobby.at(from[1], from[2]), Lobby.at(to[1], to[2])
 	local dir = (b - a).Unit
 	b -= dir * (short or 0)
-	local length = (b - a).Magnitude
-	local path = bar(model, "Path", (a + b) / 2 - Vector3.new(0, 0.23, 0), dir, length, 4.5, 0.3, SAND)
-	path.CanCollide = true
-	path.CastShadow = false
-	-- Piedras planas a los lados, cada tanto, como en un jardin.
-	local side = Vector3.new(-dir.Z, 0, dir.X)
-	local d, k = 4, 1
-	while d < length - 2 do
-		local p = a + dir * d + side * (k * 3)
-		local stone = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.05, p.Z), Vector3.new(1.4, 0.2, 1.1), rgb(206, 204, 198), d * 13)
-		stone.Name = "PathStone"
-		stone.CastShadow = false
-		d += 7
-		k = -k
-	end
+	gravelPath(model, a, b, 4.5)
 end
 
 -- El marco de un jardin: centro en el suelo y mirando a la plaza.
@@ -1494,28 +1520,34 @@ local function fountainGarden(model, g)
 end
 
 --[[
-	EL LAGO: agua sobre un lecho, una playa de arena alrededor, un muelle
-	de tablones que entra en el agua con una banca al final, juncos,
-	nenufares, un barquito, rocas con musgo y dos sauces. Los patos que
-	nadan los pone el cliente (PondCenter).
+	EL LAGO: agua de verdad (Terrain, ver lakeWater: se puede nadar), una
+	playa de arena en anillo alrededor, un muelle de tablones que entra
+	hasta el centro con el puesto de pesca en la punta, juncos en la
+	orilla, nenufares y un barquito flotando, rocas con musgo y sauces. Los
+	patos que nadan los pone el cliente (PondCenter).
 ]]
 local function lakeGarden(model, g)
 	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
 	local wood = rgb(176, 128, 84)
-	k.cyl("Beach", 0.3, 70, 0, 0.1, 0, SAND, Enum.Material.Sand, true)
-	k.cyl("PondBed", 0.2, 61, 0, 0.17, 0, rgb(86, 160, 176))
-	local pond = k.cyl("Pond", 0.5, 60, 0, 0.3, 0, WATER, Enum.Material.Glass)
-	pond.Transparency = 0.25
-	pond.CastShadow = false
-	-- El muelle, hacia la plaza (por donde llega el sendero).
-	k.box("Pier", Vector3.new(4.6, 0.5, 18), 0, 0.85, 23, wood, Enum.Material.WoodPlanks, true)
-	for _, z in ipairs({ 15, 21, 27 }) do
+	local R = Lobby.LAKE.radius
+	-- La playa: un anillo de arena (no un disco: dentro va el agua).
+	for i = 0, 39 do
+		local a = i / 40 * math.pi * 2
+		local beach = k.box("Beach", Vector3.new(9, 0.3, 2 * math.pi * (R + 4) / 40 + 1), math.cos(a) * (R + 4), 0.1, math.sin(a) * (R + 4), SAND, Enum.Material.Sand, true)
+		beach.CFrame = k.at(math.cos(a) * (R + 4), 0.1, math.sin(a) * (R + 4)) * CFrame.Angles(0, -a, 0)
+		beach.CastShadow = false
+	end
+	-- El muelle, de la orilla (hacia la plaza) hasta casi el centro.
+	local pierFrom, pierTo = R + 6, 8
+	local pierLen = pierFrom - pierTo
+	k.box("Pier", Vector3.new(4.6, 0.5, pierLen), 0, 0.85, (pierFrom + pierTo) / 2, wood, Enum.Material.WoodPlanks, true)
+	for z = pierTo + 2, pierFrom - 4, 6 do
 		for _, side in ipairs({ -1, 1 }) do
-			k.box("PierPost", Vector3.new(0.6, 2.6, 0.6), side * 2.4, 0.4, z, rgb(126, 92, 62), Enum.Material.Wood)
+			k.box("PierPost", Vector3.new(0.6, 8, 0.6), side * 2.4, -2.8, z, rgb(126, 92, 62), Enum.Material.Wood)
 		end
 	end
-	-- La banca, en la arena junto al muelle (la punta es para pescar).
-	decor("banca", group, k.at(-7, 0.3, 33), { palette = "bosque", yaw = 0 })
+	-- La banca, en la arena junto al muelle.
+	decor("banca", group, k.at(-10, 0.3, R + 6), { palette = "bosque", yaw = 0 })
 	-- EL PUESTO DE PESCA, en la punta del muelle: una alfombrilla azul que
 	-- se pisa (disparador "fish"), un cartel, un cubo y una caja de cebos.
 	local fishing = Lobby.FISHING
@@ -1531,23 +1563,68 @@ local function lakeGarden(model, g)
 	k.cyl("Bucket", 1.1, 1.3, 1.7, 1.65, fishing.spot + 0.4, rgb(110, 160, 210), Enum.Material.SmoothPlastic, true)
 	k.cyl("BucketWater", 0.1, 1.1, 1.7, 2.17, fishing.spot + 0.4, WATER, Enum.Material.Glass)
 	k.box("BaitBox", Vector3.new(1.2, 0.7, 0.9), -1.7, 1.45, fishing.spot + 0.6, rgb(214, 160, 120), Enum.Material.WoodPlanks, true)
-	anchor(group, "FishWater", k.at(0, 0.55, fishing.water).Position)
-	for i = 1, 6 do
-		local a = math.pi / 2 + i * (math.pi * 2 / 7)
-		decor("juncos", group, k.at(math.cos(a) * 29, 0.3, math.sin(a) * 29), { palette = "bosque", scale = 1.7 })
+	anchor(group, "FishWater", k.at(0, -0.3, fishing.water).Position)
+	-- Juncos por la orilla (no delante del muelle).
+	for i = 1, 9 do
+		local a = math.pi / 2 + i * (math.pi * 2 / 10)
+		decor("juncos", group, k.at(math.cos(a) * (R - 1), -0.2, math.sin(a) * (R - 1)), { palette = "bosque", scale = 1.8 })
 	end
-	for i = 1, 4 do
-		local a = i * 1.55 + 0.4
-		decor("nenufar", group, k.at(math.cos(a) * (9 + i * 3), 0.58, math.sin(a) * (9 + i * 3)), { palette = "bosque", scale = 1.8 })
+	-- Nenufares y el barquito, flotando en el agua.
+	for i = 1, 7 do
+		local a = i * 1.3 + 0.4
+		local r = 12 + (i % 4) * 7
+		decor("nenufar", group, k.at(math.cos(a) * r, -0.35, math.sin(a) * r), { palette = "bosque", scale = 1.9 })
 	end
-	decor("barco", group, k.at(-13, 0.2, -6), { scale = 2.2 })
-	for i, a in ipairs({ 2.4, 3.6, 5.1 }) do
-		decor("roca_musgo", group, k.at(math.cos(a) * 34, 0, math.sin(a) * 34), { palette = "bosque", detail = 1, scale = 1 + i * 0.25 })
+	decor("barco", group, k.at(-20, -0.6, -12), { scale = 2.4 })
+	for i, a in ipairs({ 2.4, 3.6, 5.1, 0.9 }) do
+		decor("roca_musgo", group, k.at(math.cos(a) * (R + 7), 0, math.sin(a) * (R + 7)), { palette = "bosque", detail = 1, scale = 1 + i * 0.25 })
 	end
-	for _, a in ipairs({ 3.9, 5.6 }) do
-		decor("sauce", group, k.at(math.cos(a) * 41, 0, math.sin(a) * 41), { palette = "bosque", scale = 1.8 })
+	for _, a in ipairs({ 3.9, 5.6, 0.4 }) do
+		decor("sauce", group, k.at(math.cos(a) * (R + 12), 0, math.sin(a) * (R + 12)), { palette = "bosque", scale = 1.9 })
 	end
-	anchor(group, "PondCenter", k.at(0, 0.55, 0).Position):SetAttribute("Radius", 30)
+	anchor(group, "PondCenter", k.at(0, -0.1, 0).Position):SetAttribute("Radius", R - 8)
+end
+
+--[[
+	EL AGUA DEL LAGO. Se le abre al suelo del parque un agujero redondo
+	(CSG: SubtractAsync, solo en el servidor) y se llena de agua de Terrain
+	con un lecho de arena: se puede nadar. Si algo de eso no se puede (las
+	pruebas en Lune, o un fallo de CSG), queda un estanque de cristal que se
+	ve igual de bonito pero no se nada.
+]]
+local function lakeWater(park, ground)
+	local center = lakeFrame()
+	local R = Lobby.LAKE.radius
+	local surface = GRASS_TOP - 0.4
+	local ok = pcall(function()
+		local terrain = workspace:FindFirstChildOfClass("Terrain")
+		assert(terrain, "sin Terrain")
+		local hole = Instance.new("Part")
+		hole.Shape = Enum.PartType.Cylinder
+		hole.Anchored = true
+		hole.Size = Vector3.new(ground.Size.X + 4, (R + 1) * 2, (R + 1) * 2)
+		hole.CFrame = CFrame.new(center.X, ground.CFrame.Position.Y, center.Z) * CFrame.Angles(0, 0, math.rad(90))
+		local carved = ground:SubtractAsync({ hole })
+		carved.Name = ground.Name
+		carved.Anchored = true
+		carved.CastShadow = false
+		carved.UsePartColor = true
+		carved.Color = ground.Color
+		carved.Material = ground.Material
+		carved.CollisionFidelity = Enum.CollisionFidelity.PreciseConvexDecomposition
+		carved.Parent = park
+		ground:Destroy()
+		local depth = Lobby.LAKE.depth
+		terrain:FillCylinder(CFrame.new(center.X, surface - depth / 2, center.Z), depth, R + 1, Enum.Material.Water)
+		terrain:FillCylinder(CFrame.new(center.X, surface - depth - 2, center.Z), 4, R + 1, Enum.Material.Sand)
+	end)
+	if not ok then
+		local pond = disc(park, "Pond", Vector3.new(center.X, GRASS_TOP + 0.3, center.Z), R * 2, 0.5, WATER, Enum.Material.Glass, false)
+		pond.Transparency = 0.25
+		pond.CastShadow = false
+	end
+	Lobby.lakeIsWater = ok
+	return ok
 end
 
 -- Una manta de picnic a cuadros (vichy): base y franjas blancas.
@@ -1670,7 +1747,9 @@ local function freeSpot(p)
 		end
 	end
 	for _, g in ipairs(Lobby.GARDENS) do
-		if (Vector2.new(gx, gy) - Vector2.new(g.at[1], g.at[2])).Magnitude < 7.5 then
+		-- El lago (agua de verdad, grande) aparta mas.
+		local keep = g.id == "lago" and (Lobby.LAKE.radius + 12) / U or 7.5
+		if (Vector2.new(gx, gy) - Vector2.new(g.at[1], g.at[2])).Magnitude < keep then
 			return false
 		end
 		-- El sendero, de la esquina al jardin.
@@ -1785,11 +1864,7 @@ local function friendDoor(model)
 	-- El caminito de grava hasta el sendero de la fuente.
 	local a = Lobby.at(d.path[1], d.path[2])
 	local b = k.at(0, 0, 6.6).Position
-	local dir = ((b - a) * Vector3.new(1, 0, 1)).Unit
-	local length = ((b - a) * Vector3.new(1, 0, 1)).Magnitude
-	local trail = bar(group, "Path", Vector3.new((a.X + b.X) / 2, GRASS_TOP + 0.02, (a.Z + b.Z) / 2), dir, length, 3, 0.3, SAND)
-	trail.CanCollide = true
-	trail.CastShadow = false
+	gravelPath(group, a, b, 3)
 end
 
 --[[
@@ -1950,11 +2025,7 @@ local function parkourTower(model)
 	-- El sendero desde el pueblo hasta la salida.
 	local a = Lobby.at(p.pathFrom[1], p.pathFrom[2])
 	local b = k.at(0, 0, sz + 2).Position
-	local dir = ((b - a) * Vector3.new(1, 0, 1)).Unit
-	local length = ((b - a) * Vector3.new(1, 0, 1)).Magnitude
-	local trail = bar(group, "Path", Vector3.new((a.X + b.X) / 2, GRASS_TOP + 0.02, (a.Z + b.Z) / 2), dir, length, 4.5, 0.3, SAND)
-	trail.CanCollide = true
-	trail.CastShadow = false
+	gravelPath(group, a, b, 4.5)
 end
 
 --[[
@@ -2046,11 +2117,7 @@ local function academy(model)
 	-- El sendero desde detras del Templo de la fama.
 	local from = Lobby.at(a.pathFrom[1], a.pathFrom[2])
 	local to = k.at(0, 0, 16).Position
-	local dir = ((to - from) * Vector3.new(1, 0, 1)).Unit
-	local length = ((to - from) * Vector3.new(1, 0, 1)).Magnitude
-	local trail = bar(group, "Path", Vector3.new((from.X + to.X) / 2, GRASS_TOP + 0.02, (from.Z + to.Z) / 2), dir, length, 4.5, 0.3, SAND)
-	trail.CanCollide = true
-	trail.CastShadow = false
+	gravelPath(group, from, to, 4.5)
 end
 
 ----------------------------------------------------------------------
@@ -2083,7 +2150,7 @@ function Lobby.build(parent)
 		straightWalk(walks, rect)
 	end
 	for _, g in ipairs(Lobby.GARDENS) do
-		footpath(walks, g.from, g.at, g.id == "lago" and 33 or (g.id == "fuente" and 15 or 6))
+		footpath(walks, g.from, g.at, g.id == "lago" and (Lobby.LAKE.radius + 6) or (g.id == "fuente" and 15 or 6))
 		GARDEN_BUILDERS[g.id](model, g)
 	end
 	friendDoor(model)
@@ -2105,15 +2172,35 @@ function Lobby.build(parent)
 	]]
 	local thickness = 24
 	local suelo = Lobby.ORIGIN + Vector3.new(0, GRASS_TOP - thickness / 2, 0)
-	disc(park, "ParkGround", suelo, Lobby.GROUND_RADIUS * 2, thickness, rgb(150, 206, 130), Enum.Material.Grass, true).CastShadow = false
-	local inner = Lobby.AVENUE_RADIUS - 3
-	for i = -14, 14, 2 do
-		local x = i * 12
-		local half = math.sqrt(math.max(inner * inner - x * x, 0))
-		if half > 6 then
-			local stripe = Scenery.block(park, Lobby.ORIGIN + Vector3.new(x, GRASS_TOP - 0.07, 0), Vector3.new(12, 0.2, half * 2), rgb(162, 216, 140), 0, Enum.Material.Grass)
-			stripe.Name = "LawnStripe"
-			stripe.CastShadow = false
+	local ground = disc(park, "ParkGround", suelo, Lobby.GROUND_RADIUS * 2, thickness, rgb(150, 206, 130), Enum.Material.Grass, true)
+	ground.CastShadow = false
+	-- El agujero del lago y su agua (Terrain).
+	lakeWater(park, ground)
+	-- (Las franjas de corte rectangulares se quitaron el 06/10/2026: el
+	-- dueño las veia como "rectangulos mal colocados".)
+
+	--[[
+		LA PARED INVISIBLE: un anillo que nadie ve alrededor de todo el
+		cesped, para que nadie se tire del mapa.
+	]]
+	do
+		local wallRadius = Lobby.GROUND_RADIUS - 6
+		local segments = 72
+		local seg = 2 * math.pi * wallRadius / segments + 2
+		for i = 1, segments do
+			local a = (i / segments) * math.pi * 2
+			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * wallRadius, 40, math.sin(a) * wallRadius)
+			local wall = Instance.new("Part")
+			wall.Name = "EdgeWall"
+			wall.Anchored = true
+			wall.CanCollide = true
+			wall.CanQuery = false
+			wall.CanTouch = false
+			wall.CastShadow = false
+			wall.Transparency = 1
+			wall.Size = Vector3.new(seg, 90, 2)
+			wall.CFrame = CFrame.lookAt(at, Vector3.new(Lobby.ORIGIN.X, at.Y, Lobby.ORIGIN.Z))
+			wall.Parent = park
 		end
 	end
 	local GREENS = { rgb(144, 202, 124), rgb(156, 210, 134), rgb(146, 200, 126), rgb(158, 208, 130), rgb(140, 198, 124) }
@@ -2121,7 +2208,12 @@ function Lobby.build(parent)
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = i <= 10 and rng:NextNumber(60, 160) or rng:NextNumber(185, Lobby.GROUND_RADIUS - 40)
 		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP - 0.11 + i * 0.002, math.sin(a) * r)
-		local patch = disc(park, "GrassPatch", at, rng:NextNumber(26, 80), 0.2, GREENS[rng:NextInteger(1, #GREENS)], Enum.Material.Grass, false)
+		local size = rng:NextNumber(26, 80)
+		local lake = lakeFrame()
+		if ((at - lake) * Vector3.new(1, 0, 1)).Magnitude < Lobby.LAKE.radius + size / 2 + 2 then
+			continue
+		end
+		local patch = disc(park, "GrassPatch", at, size, 0.2, GREENS[rng:NextInteger(1, #GREENS)], Enum.Material.Grass, false)
 		patch.CastShadow = false
 	end
 	-- Lomas suaves fuera de la avenida, para que el horizonte no sea plano.
@@ -2166,6 +2258,20 @@ function Lobby.build(parent)
 		ni en las calles). Un parque se ve vivo por sus rincones, no por
 		arboles sueltos.
 	]]
+	-- Cada arbol que se pone se apunta: ninguno cae a menos de TREE_GAP de
+	-- otro (antes salian unos encima de otros).
+	local trees = {}
+	local TREE_GAP = 12
+	local function roomForTree(p)
+		for _, q in ipairs(trees) do
+			local dx, dz = p.X - q.X, p.Z - q.Z
+			if dx * dx + dz * dz < TREE_GAP * TREE_GAP then
+				return false
+			end
+		end
+		table.insert(trees, p)
+		return true
+	end
 	local GROVE = { "roble", "abedul", "cerezo", "roble", "arbol_cubos" }
 	local groves = 0
 	for _ = 1, 300 do
@@ -2178,8 +2284,8 @@ function Lobby.build(parent)
 		if freeSpot(center) then
 			groves += 1
 			for t = 1, rng:NextInteger(3, 5) do
-				local p = center + Vector3.new(rng:NextNumber(-11, 11), 0, rng:NextNumber(-11, 11))
-				if freeSpot(p) then
+				local p = center + Vector3.new(rng:NextNumber(-16, 16), 0, rng:NextNumber(-16, 16))
+				if freeSpot(p) and roomForTree(p) then
 					local id = GROVE[(t + groves) % #GROVE + 1]
 					decor(id, park, CFrame.new(p), { palette = id == "cerezo" and "sakura" or "bosque", detail = 1, scale = rng:NextNumber(1.2, 1.7) })
 				end
@@ -2206,7 +2312,7 @@ function Lobby.build(parent)
 	for i = 1, count do
 		local a = (i / count) * math.pi * 2
 		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * Lobby.AVENUE_RADIUS, GRASS_TOP, math.sin(a) * Lobby.AVENUE_RADIUS)
-		if not freeSpot(at) then
+		if not freeSpot(at) or not roomForTree(at) then
 			-- Un arbol de la avenida no cae sobre la torre ni su sendero.
 			continue
 		elseif i % 3 == 0 then
@@ -2224,7 +2330,7 @@ function Lobby.build(parent)
 		local a = rng:NextNumber(0, math.pi * 2)
 		local r = rng:NextNumber(Lobby.AVENUE_RADIUS + 20, Lobby.GROUND_RADIUS - 60)
 		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * r, GRASS_TOP, math.sin(a) * r)
-		if not freeSpot(at) then
+		if not freeSpot(at) or not roomForTree(at) then
 			continue
 		end
 		colocados += 1
@@ -2288,7 +2394,7 @@ Lobby.WALKERS = {
 		cNW = { 14.4, 14.4 }, fuente = { 8.4, 8.4, stop = true },
 		-- La puerta de la roca, por donde entran y salen (Lobby.DOOR).
 		pathNW = { 11.4, 11.4 }, puerta = { 10.83, 11.97 },
-		cNE = { 25.6, 14.4 }, lago = { 29.3, 10.7, stop = true },
+		cNE = { 25.6, 14.4 }, lago = { 27.6, 12.4, stop = true },
 		cSW = { 14.4, 25.6 }, picnic = { 10.3, 29.7, stop = true },
 		cSE = { 25.6, 25.6 }, molino = { 30.2, 30.2, stop = true },
 	},
