@@ -126,6 +126,9 @@ Minigames.GAMES = {
 	tiles = { rate = 0.5, cap = 24, cooldown = 30 },
 	notes = { rate = 1, cap = 40, cooldown = 30 },
 	maze = { fixed = 25, cooldown = 600 },
+	-- Los juegos de mesa del club (los cobra el servidor, BoardService:
+	-- ganar a una persona 15, empatar 5, ganar a la maquina 5).
+	mesa = { rate = 1, cap = 15, cooldown = 120 },
 }
 Minigames.DAILY_CAP = 200
 

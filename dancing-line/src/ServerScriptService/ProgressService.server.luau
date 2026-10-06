@@ -963,6 +963,34 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 	return { ok = true, reward = notas }
 end
 
+-- Lo que cobran otros servicios del servidor (el club de juegos de mesa):
+-- las mismas cuentas que los minijuegos, sin mirar donde esta el jugador.
+do
+	local award = Instance.new("BindableFunction")
+	award.Name = "AwardMinigame"
+	award.OnInvoke = function(player, id, score)
+		if not Minigames.GAMES[id] or Lobby.MINIGAMES[id] then
+			return { ok = false }
+		end
+		local _, data = walletOf(player)
+		local after, notasOrWhy, wait = Minigames.claimGame(data._games, id, score, os.time(), Daily.day())
+		if not after then
+			return { ok = false, why = notasOrWhy, wait = wait }
+		end
+		data._games = after
+		local notas = notasOrWhy
+		if notas > 0 then
+			local wallet = walletOf(player)
+			notas = boosted(player, notas)
+			wallet.notas += notas
+			syncWallet(player)
+		end
+		queueSave(player)
+		return { ok = true, reward = notas }
+	end
+	award.Parent = game:GetService("ServerStorage")
+end
+
 claimTutor.OnServerInvoke = function(player)
 	local wallet, data = walletOf(player)
 	if data._tutor == true then

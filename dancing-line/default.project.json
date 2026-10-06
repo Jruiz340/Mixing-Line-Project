@@ -60,7 +60,9 @@
           "ClaimMinigame": { "$className": "RemoteFunction" },
           "EditorSubmit": { "$className": "RemoteFunction" },
           "ReviewList": { "$className": "RemoteFunction" },
-          "ReviewDecide": { "$className": "RemoteFunction" }
+          "ReviewDecide": { "$className": "RemoteFunction" },
+          "BoardAction": { "$className": "RemoteFunction" },
+          "BoardUpdate": { "$className": "RemoteEvent" }
         }
       }
     },

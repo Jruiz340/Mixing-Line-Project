@@ -2420,6 +2420,51 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### El club de juegos de mesa (07/10/2026)
+
+El dueño pidió juegos para dos jugadores "como un ajedrez, un 4 en línea".
+Al suroeste, pasada la avenida (`Lobby.CLUB`, sendero desde el jardín de
+la fuente): una tarima redonda de madera con pérgola, guirnaldas de luces,
+topiarios y un arco "CLUB DE JUEGOS", y **seis mesas**
+(`Lobby.CLUB_TABLES`): dos de **ajedrez**, una de **damas**, dos de
+**4 en línea** (marco azul de pie) y una de **tres en raya**, cada una con
+su placa y dos sillas (Seat de Roblox).
+
+- **Cómo se juega**: te sientas; con los dos lados ocupados empieza la
+  partida. A la derecha sale el tablero en pantalla (`BoardGamesUI`):
+  tocas tu ficha (se marcan sus destinos) y adónde va; en 4 en línea, la
+  columna. Cada uno lo ve desde su lado. Si estás solo, **🤖 Contra la
+  máquina**. Durante la partida, **🏳️ Rendirse**; al acabar, **🔁 Otra**
+  (cambia quién sale; en ajedrez, de color). Saltar te levanta (a media
+  partida es rendirse). Cada turno tiene su tiempo (ajedrez 120 s, damas
+  60, 4 en línea 45, tres en raya 30); si se acaba, pierdes.
+- **Las fichas en la mesa** las pone el servidor y las ve todo el que
+  pase: piezas de ajedrez de bloques con su silueta (peón, torre con
+  almenas, caballo, alfil, dama con corona, rey con cruz), damas (la dama
+  con dos pisos y aro dorado), fichas rojas y amarillas en el marco, ✕ y ◯
+  de neón; la última jugada, marcada.
+- **Las reglas** (`BoardGames.luau`, con pruebas): ajedrez completo
+  (enroque, al paso, coronar a dama, jaque mate, ahogado, tablas por solo
+  reyes o 50 jugadas; la prueba clásica de 8902 posiciones a tres medias
+  jugadas da exacto), damas sencillas (comer obligatorio y en cadena,
+  coronar), 4 en línea y tres en raya. El servidor solo acepta jugadas de
+  la lista de legales y en tu turno. La máquina: tres en raya y 4 en línea
+  con reglas (ganar, tapar, no regalar, centro), damas y ajedrez mirando
+  dos o tres medias jugadas con algo de azar.
+- **Premio** (`Minigames.GAMES.mesa`, lo cobra el servidor con
+  `AwardMinigame` de ProgressService): ganar a una persona 15 notas,
+  tablas 5, ganar a la máquina 5; una vez cada 2 minutos y dentro del tope
+  diario de los minijuegos.
+- **Servidor**: `BoardService.server.luau` (remotos `BoardAction` y
+  `BoardUpdate`; el tablero viaja como texto: `BoardGames.encode`).
+
+### Los círculos ya no se reabren solos (07/10/2026)
+
+Al pisar el círculo del Taller o el del Tutorial se abría el menú; al
+cerrarlo con Esc, como seguías encima, se volvía a abrir sin parar. Ahora,
+al volver a la plaza, el círculo donde estás de pie queda "en espera"
+(`lobbyUI.holdTriggers`) hasta que sales de él.
+
 ### Enviar niveles a revisión (06/10/2026)
 
 El dueño pidió que los jugadores le ENVÍEN sus niveles, con la dificultad

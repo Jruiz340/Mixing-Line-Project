@@ -392,6 +392,75 @@ for _, g in pairs(Lobby.MINIGAMES) do
 end
 table.insert(Lobby.ZONES, { at = Lobby.WORLD_ZONE.at, radius = Lobby.WORLD_ZONE.radius / Lobby.U + 2, pathFrom = Lobby.WORLD_ZONE.pathFrom })
 
+--[[
+	EL CLUB DE JUEGOS DE MESA (07/10/2026): al suroeste, pasada la avenida.
+	Una tarima redonda de madera con pergola y luces, y seis mesas con dos
+	sillas cada una (Seat de Roblox: te sientas y juegas; saltar te
+	levanta). Las reglas, en BoardGames; la partida, en BoardService; el
+	tablero en pantalla, en BoardGamesUI.
+	Cada mesa: `x`, `z` en el marco del club (z hacia la plaza), y su juego.
+	El jugador 1 se sienta del lado -z de su mesa, el 2 del lado +z.
+]]
+Lobby.CLUB = { at = { -5.5, -5.5 }, pathFrom = { 1.5, 1.5 }, radius = 32 }
+Lobby.CLUB_TABLES = {
+	{ id = "mesa1", game = "ajedrez", x = -17, z = -9 },
+	{ id = "mesa2", game = "damas", x = 0, z = -9 },
+	{ id = "mesa3", game = "ajedrez", x = 17, z = -9 },
+	{ id = "mesa4", game = "cuatro", x = -17, z = 10 },
+	{ id = "mesa5", game = "tres", x = 0, z = 10 },
+	{ id = "mesa6", game = "cuatro", x = 17, z = 10 },
+}
+Lobby.TABLE_HEIGHT = 3.6
+-- La superficie del tablero, sobre el suelo del club (la mesa mide
+-- TABLE_HEIGHT + 1 y las casillas sobresalen un poco).
+Lobby.BOARD_TOP = Lobby.TABLE_HEIGHT + 1.13
+-- Lo que mide cada casilla en la mesa.
+Lobby.CELL = { ajedrez = 0.9, damas = 0.9, cuatro = 1, tres = 2 }
+table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lobby.U + 1.5, pathFrom = Lobby.CLUB.pathFrom })
+
+function Lobby.clubFrame()
+	local c = Lobby.CLUB
+	local center = Lobby.at(c.at[1], c.at[2], -0.25)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	return CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+end
+
+function Lobby.clubTable(id)
+	for _, t in ipairs(Lobby.CLUB_TABLES) do
+		if t.id == id then
+			return t
+		end
+	end
+	return nil
+end
+
+-- El centro de la tabla de una mesa (encima del tablero), en el mundo.
+function Lobby.tableFrame(id)
+	local t = Lobby.clubTable(id)
+	return Lobby.clubFrame() * CFrame.new(t.x, Lobby.BOARD_TOP, t.z)
+end
+
+--[[
+	Donde va una ficha (r, c) de una mesa. Los tableros planos tienen la
+	fila 1 del lado del jugador 1 (-z); el 4 en linea va DE PIE en medio de
+	la mesa, con la fila 1 abajo, y se ve desde los dos lados.
+]]
+function Lobby.boardCell(id, r, c)
+	local t = Lobby.clubTable(id)
+	local f = Lobby.tableFrame(id)
+	local cell = Lobby.CELL[t.game]
+	if t.game == "cuatro" then
+		-- (La columna 1 a la izquierda del jugador 1, como en su pantalla.)
+		return f * CFrame.new((4 - c) * cell, 0.62 + (r - 0.5) * cell, 0)
+	end
+	local rows = t.game == "tres" and 3 or 8
+	local mid = (rows + 1) / 2
+	-- La columna 1 a la IZQUIERDA del jugador 1 (que mira hacia +z, con
+	-- su derecha en -x): en ajedrez, la columna "a" a la izquierda de las
+	-- blancas y a la derecha de las negras, como debe ser.
+	return f * CFrame.new((mid - c) * cell, 0, (r - mid) * cell)
+end
+
 -- El marco de la zona de los mundos (z hacia la plaza del pueblo).
 function Lobby.worldZoneFrame()
 	local z = Lobby.WORLD_ZONE
@@ -2738,6 +2807,143 @@ end
 -- El hub
 ----------------------------------------------------------------------
 
+--[[
+	EL CLUB, construido: tarima redonda de madera, pergola de ocho postes
+	con vigas y guirnaldas de luces, arco de entrada con el nombre del lado
+	del pueblo, faroles y macetas; y las seis mesas: pie, tablero con sus
+	casillas (ajedrez y damas a cuadros, tres en raya con sus rayas, el 4
+	en linea un marco azul de pie con sus huecos), un cartel con el juego y
+	dos sillas (Seat) mirando a la mesa. Las fichas las pone el servidor
+	(BoardService), no este constructor.
+]]
+local function boardClub(model)
+	local group = Instance.new("Model")
+	group.Name = "BoardClub"
+	group.Parent = model
+	local f = Lobby.clubFrame()
+	local k = kit(group, f.Position, -f.LookVector)
+	local R = Lobby.CLUB.radius
+	local wood, darkWood, white = rgb(214, 170, 120), rgb(150, 104, 70), rgb(252, 252, 255)
+	k.cyl("ClubDeck", 0.8, R * 2, 0, 0.4, 0, wood, Enum.Material.WoodPlanks, true)
+	k.cyl("ClubDeckRim", 0.6, R * 2 + 1.6, 0, 0.3, 0, darkWood, Enum.Material.WoodPlanks, true)
+	-- La pergola: postes, vigas entre ellos y luces colgando.
+	local posts = 8
+	for i = 0, posts - 1 do
+		local a = (i + 0.5) / posts * math.pi * 2
+		local x, z = math.cos(a) * (R - 2), math.sin(a) * (R - 2)
+		-- Sin poste justo en la entrada (+z).
+		if not (z > R - 8 and math.abs(x) < 10) then
+			k.box("PergolaPost", Vector3.new(1.2, 11, 1.2), x, 5.9, z, white, Enum.Material.WoodPlanks, true)
+		end
+		local a2 = (i + 1.5) / posts * math.pi * 2
+		local x2, z2 = math.cos(a2) * (R - 2), math.sin(a2) * (R - 2)
+		local mid = Vector3.new((x + x2) / 2, 11.2, (z + z2) / 2)
+		local len = (Vector3.new(x2, 0, z2) - Vector3.new(x, 0, z)).Magnitude
+		local beam = k.box("PergolaBeam", Vector3.new(len + 1.2, 0.8, 0.8), mid.X, mid.Y, mid.Z, white, Enum.Material.WoodPlanks)
+		beam.CFrame = k.at(mid.X, mid.Y, mid.Z) * CFrame.Angles(0, -math.atan2(z2 - z, x2 - x), 0)
+		stringLights(group, k.at(x, 10.6, z).Position, k.at(0, 9.2, 0).Position, 1.2)
+	end
+	k.cyl("PergolaHub", 1, 3, 0, 9.4, 0, white, Enum.Material.WoodPlanks)
+	-- El arco de la entrada, del lado del pueblo.
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("ClubArchPost", Vector3.new(1.4, 10, 1.4), side * 7, 5.4, R + 2, rgb(144, 118, 224), Enum.Material.SmoothPlastic, true)
+		k.ball("ClubArchBall", 2, side * 7, 10.8, R + 2, rgb(255, 214, 90), Enum.Material.Neon)
+	end
+	local header = k.box("ClubHeader", Vector3.new(16, 2.6, 0.7), 0, 9.6, R + 2, white, Enum.Material.SmoothPlastic, true)
+	headerSign(header, "CLUB DE JUEGOS", rgb(144, 118, 224), Enum.NormalId.Back)
+	headerSign(header, "CLUB DE JUEGOS", rgb(144, 118, 224), Enum.NormalId.Front)
+	for _, p in ipairs({ { -R + 6, 0 }, { R - 6, 0 }, { -12, -R + 6 }, { 12, -R + 6 } }) do
+		decor("topiario", group, k.at(p[1], 0.8, p[2]), { palette = "pastel", scale = 1.2 })
+	end
+
+	local LIGHT, DARK = rgb(246, 232, 204), rgb(120, 84, 60)
+	for _, t in ipairs(Lobby.CLUB_TABLES) do
+		local tg = Instance.new("Model")
+		tg.Name = "Table_" .. t.id
+		tg.Parent = group
+		local tk = kit(tg, k.at(t.x, 0, t.z).Position, k.frame.LookVector * -1)
+		local H = Lobby.TABLE_HEIGHT
+		tk.cyl("TableFoot", 0.4, 4, 0, 1, 0, darkWood, Enum.Material.WoodPlanks, true)
+		tk.box("TableLeg", Vector3.new(1.2, H - 1, 1.2), 0, 0.8 + (H - 1) / 2, 0, darkWood, Enum.Material.WoodPlanks, true)
+		tk.box("TableTop", Vector3.new(10, 0.5, 9), 0, H - 0.05 + 0.8, 0, wood, Enum.Material.WoodPlanks, true)
+		local top = H + 0.8 + 0.2
+		local game = t.game
+		local cell = Lobby.CELL[game]
+		if game == "ajedrez" or game == "damas" then
+			tk.box("BoardEdge", Vector3.new(8 * cell + 0.6, 0.2, 8 * cell + 0.6), 0, top - 0.02, 0, darkWood, Enum.Material.Wood)
+			for r = 1, 8 do
+				for c = 1, 8 do
+					local x, z = (4.5 - c) * cell, (r - 4.5) * cell
+					tk.box("Square", Vector3.new(cell, 0.06, cell), x, top + 0.1, z, (r + c) % 2 == 0 and DARK or LIGHT, Enum.Material.SmoothPlastic)
+				end
+			end
+		elseif game == "tres" then
+			tk.box("BoardEdge", Vector3.new(3 * cell + 0.4, 0.12, 3 * cell + 0.4), 0, top, 0, white, Enum.Material.SmoothPlastic)
+			for _, d in ipairs({ -0.5, 0.5 }) do
+				tk.box("Line", Vector3.new(0.18, 0.06, 3 * cell), d * cell, top + 0.08, 0, rgb(144, 118, 224), Enum.Material.Neon)
+				tk.box("Line", Vector3.new(3 * cell, 0.06, 0.18), 0, top + 0.08, d * cell, rgb(144, 118, 224), Enum.Material.Neon)
+			end
+		else
+			-- 4 en linea: un marco azul de pie, de 7 x 6 huecos.
+			local blue = rgb(70, 120, 220)
+			local w, h = 7 * cell, 6 * cell
+			for _, side in ipairs({ -1, 1 }) do
+				tk.box("FrameSide", Vector3.new(0.4, h + 1, 0.8), side * (w / 2 + 0.2), top + 0.55 + h / 2, 0, blue, Enum.Material.SmoothPlastic, true)
+				tk.box("FrameFoot", Vector3.new(1, 0.3, 2.4), side * (w / 2 + 0.2), top + 0.15, 0, blue)
+			end
+			tk.box("FrameBottom", Vector3.new(w + 0.8, 0.4, 0.8), 0, top + 0.55, 0, blue, Enum.Material.SmoothPlastic, true)
+			for c = 1, 7 do
+				for r = 0, 6 do
+					tk.box("FrameBar", Vector3.new(w, 0.12, 0.6), 0, top + 0.75 + r * cell, 0, blue).Transparency = 0.3
+				end
+				tk.box("FrameRib", Vector3.new(0.12, h, 0.6), (c - 4.5) * cell, top + 0.75 + h / 2, 0, blue).Transparency = 0.3
+			end
+		end
+		-- El nombre del juego, grabado en una placa blanca en la punta de
+		-- la mesa (nada de carteles de madera: decision del dueño).
+		local def = { ajedrez = "♞ AJEDREZ", damas = "⛀ DAMAS", cuatro = "● 4 EN LÍNEA", tres = "✕ TRES EN RAYA" }
+		local plaque = tk.box("TablePlaque", Vector3.new(0.25, 1.1, 3.6), 4.7, top + 0.55, 0, white, Enum.Material.SmoothPlastic)
+		headerSign(plaque, def[game], rgb(90, 70, 150), Enum.NormalId.Right)
+		headerSign(plaque, def[game], rgb(90, 70, 150), Enum.NormalId.Left)
+		-- Las dos sillas, mirando a la mesa.
+		for side = 1, 2 do
+			local z = side == 1 and -5.6 or 5.6
+			local seatPos = tk.at(0, 2.6, z).Position
+			local tableAt = tk.at(0, 2.6, 0).Position
+			local seat = Instance.new("Seat")
+			seat.Name = "BoardSeat"
+			seat.Anchored = true
+			seat.Size = Vector3.new(3.2, 0.6, 2.6)
+			seat.Color = side == 1 and rgb(255, 184, 208) or rgb(160, 212, 255)
+			seat.Material = Enum.Material.SmoothPlastic
+			seat.TopSurface = Enum.SurfaceType.Smooth
+			seat.CFrame = CFrame.lookAt(seatPos, tableAt)
+			seat:SetAttribute("Table", t.id)
+			seat:SetAttribute("Side", side)
+			seat.Parent = tg
+			local back = Instance.new("Part")
+			back.Name = "SeatBack"
+			back.Anchored = true
+			back.Size = Vector3.new(3.2, 3, 0.4)
+			back.Color = seat.Color
+			back.Material = Enum.Material.SmoothPlastic
+			back.CFrame = seat.CFrame * CFrame.new(0, 1.5, 1.3)
+			back.Parent = tg
+			local legs = Instance.new("Part")
+			legs.Name = "SeatBase"
+			legs.Anchored = true
+			legs.Size = Vector3.new(2.6, 1.6, 2)
+			legs.Color = darkWood
+			legs.Material = Enum.Material.WoodPlanks
+			legs.CFrame = seat.CFrame * CFrame.new(0, -1.1, 0)
+			legs.Parent = tg
+		end
+	end
+	-- El sendero desde el pueblo.
+	local from = Lobby.at(Lobby.CLUB.pathFrom[1], Lobby.CLUB.pathFrom[2])
+	gravelPath(group, from, k.at(0, 0, R + 4).Position, 4.5)
+end
+
 function Lobby.build(parent)
 	local model = Instance.new("Model")
 	model.Name = "Lobby"
@@ -2772,6 +2978,7 @@ function Lobby.build(parent)
 	academy(model)
 	minigames(model)
 	worldZone(model)
+	boardClub(model)
 	-- Las bancas de los amigos, en sus paradas.
 	for name in pairs(Lobby.NPC_BENCH_SIDE) do
 		local cf = Lobby.benchFor(name)

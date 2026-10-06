@@ -1,0 +1,499 @@
+--[[
+	BoardService: las partidas del CLUB DE JUEGOS DE MESA (07/10/2026).
+
+	Cada mesa del club (Lobby.CLUB_TABLES) tiene dos sillas (Seat). Al
+	sentarse alguien, el servidor lo apunta en su lado; con los dos lados
+	ocupados empieza la partida. Si estas solo, puedes pedir jugar contra
+	la maquina (BoardGames.bot). Las jugadas llegan por BoardAction y solo
+	valen si son legales y es tu turno (BoardGames.play las compara con la
+	lista de jugadas legales). Cada jugada se pinta en la mesa (las fichas
+	son piezas del mundo: las ve todo el que pase) y se manda a los dos
+	jugadores por BoardUpdate, con el tablero como texto y sus jugadas.
+
+	Levantarse (saltar) a media partida es rendirse. Cada turno tiene su
+	tiempo (BoardGames.LIST: turnTime); si se acaba, pierde quien tenia que
+	jugar. Al acabar, el ganador cobra con AwardMinigame (ProgressService,
+	Minigames.GAMES.mesa: 15 notas a una persona, 5 a la maquina o en
+	tablas; con su espera y el tope del dia). "Otra" empieza la revancha,
+	cambiando quien sale (en ajedrez, cambiando de color: los lados se
+	intercambian).
+]]
+
+local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
+
+local Modules = ReplicatedStorage:WaitForChild("DancingLine")
+local Lobby = require(Modules:WaitForChild("Lobby"))
+local BoardGames = require(Modules:WaitForChild("BoardGames"))
+
+local Remotes = Modules:WaitForChild("Remotes")
+local function remote(name, class)
+	local r = Remotes:FindFirstChild(name)
+	if not r then
+		r = Instance.new(class)
+		r.Name = name
+		r.Parent = Remotes
+	end
+	return r
+end
+local boardAction = remote("BoardAction", "RemoteFunction")
+local boardUpdate = remote("BoardUpdate", "RemoteEvent")
+
+local rng = Random.new()
+
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+local SIDE_COLOR = {
+	ajedrez = { rgb(246, 240, 228), rgb(58, 54, 72) },
+	damas = { rgb(240, 70, 80), rgb(46, 44, 58) },
+	cuatro = { rgb(240, 70, 80), rgb(255, 210, 60) },
+	tres = { rgb(255, 110, 160), rgb(80, 160, 255) },
+}
+
+-- tables[id] = { def, seats = {Seat, Seat}, players = {Player?, Player?},
+--   state, bot (lado de la maquina o nil), first, turnStart, folder }
+local tables = {}
+
+----------------------------------------------------------------------
+-- Pintar las fichas en la mesa
+----------------------------------------------------------------------
+
+local function part(parent, size, cf, color, shape, material)
+	local p = Instance.new("Part")
+	p.Anchored = true
+	p.CanCollide = false
+	p.CanQuery = false
+	p.CanTouch = false
+	p.CastShadow = false
+	p.Size = size
+	p.CFrame = cf
+	p.Color = color
+	p.Material = material or Enum.Material.SmoothPlastic
+	p.TopSurface = Enum.SurfaceType.Smooth
+	p.BottomSurface = Enum.SurfaceType.Smooth
+	if shape then
+		p.Shape = shape
+	end
+	p.Parent = parent
+	return p
+end
+
+-- Un cilindro de pie (el de Roblox esta tumbado sobre X).
+local function column(parent, base, y, height, diameter, color)
+	return part(parent, Vector3.new(height, diameter, diameter), base * CFrame.new(0, y + height / 2, 0) * CFrame.Angles(0, 0, math.rad(90)), color, Enum.PartType.Cylinder)
+end
+
+-- Una pieza de ajedrez de bloques, con la base en `base`. Cada una tiene
+-- su silueta: el peon bajito con bola, la torre con almenas, el caballo
+-- con la cabeza inclinada, el alfil con su mitra, la dama con corona y el
+-- rey, el mas alto, con su cruz.
+local function chessPiece(parent, base, kind, color, side)
+	local trim = color:Lerp(rgb(255, 214, 90), 0.35)
+	column(parent, base, 0, 0.14, 0.72, color)
+	if kind == "P" then
+		column(parent, base, 0.14, 0.42, 0.38, color)
+		part(parent, Vector3.new(0.42, 0.42, 0.42), base * CFrame.new(0, 0.72, 0), color, Enum.PartType.Ball)
+	elseif kind == "R" then
+		column(parent, base, 0.14, 0.7, 0.52, color)
+		for i = 0, 3 do
+			local a = i * math.pi / 2
+			part(parent, Vector3.new(0.18, 0.2, 0.18), base * CFrame.new(math.cos(a) * 0.2, 0.94, math.sin(a) * 0.2), color)
+		end
+	elseif kind == "N" then
+		column(parent, base, 0.14, 0.45, 0.5, color)
+		local facing = side == 1 and 0 or math.pi
+		part(parent, Vector3.new(0.34, 0.62, 0.62), base * CFrame.Angles(0, facing, 0) * CFrame.new(0, 0.86, -0.08) * CFrame.Angles(math.rad(-25), 0, 0), color)
+		part(parent, Vector3.new(0.3, 0.14, 0.14), base * CFrame.Angles(0, facing, 0) * CFrame.new(0, 1.16, 0.14), trim)
+	elseif kind == "B" then
+		column(parent, base, 0.14, 0.75, 0.36, color)
+		part(parent, Vector3.new(0.44, 0.52, 0.44), base * CFrame.new(0, 1.02, 0), color, Enum.PartType.Ball)
+		part(parent, Vector3.new(0.14, 0.14, 0.14), base * CFrame.new(0, 1.34, 0), trim, Enum.PartType.Ball)
+	elseif kind == "Q" then
+		column(parent, base, 0.14, 0.95, 0.42, color)
+		column(parent, base, 1.05, 0.12, 0.6, trim)
+		part(parent, Vector3.new(0.36, 0.36, 0.36), base * CFrame.new(0, 1.3, 0), color, Enum.PartType.Ball)
+		part(parent, Vector3.new(0.14, 0.14, 0.14), base * CFrame.new(0, 1.52, 0), trim, Enum.PartType.Ball)
+	elseif kind == "K" then
+		column(parent, base, 0.14, 1.1, 0.46, color)
+		column(parent, base, 1.2, 0.12, 0.58, trim)
+		part(parent, Vector3.new(0.12, 0.42, 0.12), base * CFrame.new(0, 1.55, 0), trim)
+		part(parent, Vector3.new(0.34, 0.12, 0.12), base * CFrame.new(0, 1.6, 0), trim)
+	end
+end
+
+local function render(t)
+	if t.folder then
+		t.folder:Destroy()
+	end
+	local folder = Instance.new("Model")
+	folder.Name = "Pieces_" .. t.def.id
+	t.folder = folder
+	local state = t.state
+	if not state then
+		folder.Parent = workspace
+		return
+	end
+	local game = t.def.game
+	local colors = SIDE_COLOR[game]
+	local g = BoardGames.BY_ID[game]
+	for r = 1, g.rows do
+		for c = 1, g.cols do
+			local v = state.board[r][c]
+			if v ~= nil then
+				local cf = Lobby.boardCell(t.def.id, r, c)
+				if game == "ajedrez" then
+					chessPiece(folder, cf, v.p, colors[v.s], v.s)
+				elseif game == "damas" then
+					column(folder, cf, 0, 0.22, 0.72, colors[v.s])
+					if v.king then
+						column(folder, cf, 0.22, 0.22, 0.72, colors[v.s])
+						column(folder, cf, 0.44, 0.06, 0.4, rgb(255, 214, 90))
+					end
+				elseif game == "cuatro" then
+					-- Una ficha de pie, de cara a los dos jugadores.
+					part(folder, Vector3.new(0.3, 0.86, 0.86), cf * CFrame.Angles(0, math.rad(90), 0), colors[v], Enum.PartType.Cylinder, Enum.Material.SmoothPlastic)
+				else
+					if v == 1 then
+						for _, a in ipairs({ 45, -45 }) do
+							part(folder, Vector3.new(1.5, 0.25, 0.3), cf * CFrame.new(0, 0.15, 0) * CFrame.Angles(0, math.rad(a), 0), colors[1], nil, Enum.Material.Neon)
+						end
+					else
+						for i = 0, 11 do
+							local a = i / 12 * math.pi * 2
+							part(folder, Vector3.new(0.3, 0.25, 0.42), cf * CFrame.new(math.cos(a) * 0.6, 0.15, math.sin(a) * 0.6) * CFrame.Angles(0, -a, 0), colors[2], nil, Enum.Material.Neon)
+						end
+					end
+				end
+			end
+		end
+	end
+	-- La ultima jugada, marcada.
+	if state.last and game ~= "cuatro" then
+		local cell = Lobby.CELL[game]
+		for _, at in ipairs({ { state.last.r, state.last.c }, state.last.fr and { state.last.fr, state.last.fc } or nil }) do
+			if at then
+				local p = part(folder, Vector3.new(cell * 0.96, 0.04, cell * 0.96), Lobby.boardCell(t.def.id, at[1], at[2]) * CFrame.new(0, 0.01, 0), rgb(255, 214, 90), nil, Enum.Material.Neon)
+				p.Transparency = 0.55
+			end
+		end
+	end
+	folder.Parent = workspace
+end
+
+----------------------------------------------------------------------
+-- Avisar a los jugadores
+----------------------------------------------------------------------
+
+local function nameOf(t, side)
+	if t.bot == side then
+		return "🤖 Máquina"
+	end
+	local p = t.players[side]
+	return p and p.DisplayName or nil
+end
+
+local function send(t)
+	local state = t.state
+	for side = 1, 2 do
+		local player = t.players[side]
+		if player and player.Parent then
+			local payload = {
+				table = t.def.id,
+				game = t.def.game,
+				you = side,
+				names = { nameOf(t, 1) or "", nameOf(t, 2) or "" },
+				bot = t.bot ~= nil,
+				waiting = state == nil,
+			}
+			if state then
+				payload.text = BoardGames.encode(state)
+				payload.turn = state.turn
+				payload.over = state.over
+				payload.last = state.last
+				payload.chain = state.chain
+				payload.check = t.def.game == "ajedrez" and not state.over and BoardGames.inCheck(state, state.turn) or nil
+				local limit = BoardGames.BY_ID[t.def.game].turnTime
+				payload.timeLeft = math.max(0, math.floor(limit - (os.clock() - (t.turnStart or os.clock()))))
+				if not state.over and state.turn == side then
+					payload.legal = BoardGames.legal(state)
+				end
+			end
+			boardUpdate:FireClient(player, payload)
+		end
+	end
+end
+
+local function closeFor(player, id)
+	if player and player.Parent then
+		boardUpdate:FireClient(player, { table = id, closed = true })
+	end
+end
+
+----------------------------------------------------------------------
+-- La partida
+----------------------------------------------------------------------
+
+local award = nil
+local function pay(player, score, label)
+	if not player or not player.Parent then
+		return
+	end
+	award = award or ServerStorage:WaitForChild("AwardMinigame", 10)
+	if not award then
+		return
+	end
+	local ok, result = pcall(function()
+		return award:Invoke(player, "mesa", score)
+	end)
+	if ok and typeof(result) == "table" then
+		boardUpdate:FireClient(player, { table = "", prize = result.reward or 0, why = result.why, wait = result.wait, label = label })
+	end
+end
+
+local botMove
+
+local function ended(t)
+	local over = t.state.over
+	if over.winner == 0 then
+		for side = 1, 2 do
+			if t.bot ~= side and t.bot == nil then
+				pay(t.players[side], 5, "Tablas")
+			end
+		end
+	else
+		local winner = t.players[over.winner]
+		if t.bot == nil then
+			pay(winner, 15, "¡Victoria!")
+		elseif t.bot ~= over.winner then
+			pay(winner, 5, "¡Le ganaste a la máquina!")
+		end
+	end
+end
+
+local function afterMove(t)
+	t.turnStart = os.clock()
+	render(t)
+	send(t)
+	if t.state.over then
+		ended(t)
+	elseif t.bot and t.state.turn == t.bot then
+		task.delay(0.9, botMove, t)
+	end
+end
+
+function botMove(t)
+	local state = t.state
+	if not state or state.over or t.bot ~= state.turn then
+		return
+	end
+	local move = BoardGames.bot(state, rng)
+	if move then
+		BoardGames.play(state, move)
+		afterMove(t)
+	end
+end
+
+local function startGame(t)
+	-- Quien sale va cambiando de una partida a la siguiente.
+	t.first = (t.first == 1) and 2 or 1
+	if t.def.game == "ajedrez" and t.state then
+		-- En ajedrez salen siempre las blancas (lado 1): para cambiar de
+		-- color, se cambian los jugadores de lado.
+		t.players[1], t.players[2] = t.players[2], t.players[1]
+		if t.bot then
+			t.bot = 3 - t.bot
+		end
+	end
+	t.state = BoardGames.new(t.def.game, t.first)
+	afterMove(t)
+end
+
+local function stopGame(t, leaverSide)
+	if t.state and not t.state.over and leaverSide then
+		BoardGames.resign(t.state, leaverSide, "se levantó")
+		render(t)
+		send(t)
+		ended(t)
+	end
+end
+
+----------------------------------------------------------------------
+-- Las sillas
+----------------------------------------------------------------------
+
+local function sideOfPlayer(t, player)
+	for side = 1, 2 do
+		if t.players[side] == player then
+			return side
+		end
+	end
+	return nil
+end
+
+local function onSeat(t, seat)
+	local side = seat:GetAttribute("Side")
+	local occupant = seat.Occupant
+	local player = occupant and Players:GetPlayerFromCharacter(occupant.Parent)
+	if player then
+		-- (En ajedrez los lados pueden haberse cambiado: se busca hueco.)
+		local free = t.players[side] == nil and side or (t.players[3 - side] == nil and 3 - side) or nil
+		if not free then
+			return
+		end
+		t.players[free] = player
+		t.seatOf = t.seatOf or {}
+		t.seatOf[seat] = player
+		if t.bot or (t.state and t.state.over) then
+			-- Alguien se sienta donde jugaba la maquina (o en una mesa con
+			-- una partida ya acabada): se limpia.
+			t.bot = nil
+			t.state = nil
+			render(t)
+		end
+		if t.players[1] and t.players[2] then
+			t.state = nil
+			startGame(t)
+		else
+			send(t)
+		end
+	else
+		local leaver = t.seatOf and t.seatOf[seat]
+		if t.seatOf then
+			t.seatOf[seat] = nil
+		end
+		local leaverSide = leaver and sideOfPlayer(t, leaver)
+		if leaverSide then
+			stopGame(t, leaverSide)
+			t.players[leaverSide] = nil
+			closeFor(leaver, t.def.id)
+			if t.bot then
+				t.bot = nil
+			end
+			-- La mesa se limpia al rato (para que se vea como acabo).
+			task.delay(6, function()
+				if not t.players[1] and not t.players[2] then
+					t.state = nil
+					render(t)
+				end
+			end)
+			t.state = (t.state and t.state.over) and t.state or nil
+			send(t)
+		end
+	end
+end
+
+local function setup(lobby)
+	local club = lobby:WaitForChild("BoardClub", 60)
+	if not club then
+		warn("BoardService: no hay club en el lobby")
+		return
+	end
+	for _, def in ipairs(Lobby.CLUB_TABLES) do
+		local t = { def = def, players = {}, seats = {} }
+		tables[def.id] = t
+		local tm = club:WaitForChild("Table_" .. def.id, 10)
+		if tm then
+			for _, seat in ipairs(tm:GetChildren()) do
+				if seat:IsA("Seat") then
+					seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+						onSeat(t, seat)
+					end)
+				end
+			end
+		end
+	end
+end
+
+task.spawn(function()
+	setup(workspace:WaitForChild("Lobby", 120))
+end)
+
+----------------------------------------------------------------------
+-- Lo que piden los jugadores
+----------------------------------------------------------------------
+
+boardAction.OnServerInvoke = function(player, id, action, arg)
+	local t = typeof(id) == "string" and tables[id]
+	if not t then
+		return { ok = false }
+	end
+	local side = sideOfPlayer(t, player)
+	if not side then
+		return { ok = false, error = "no estás sentado en esta mesa" }
+	end
+	if action == "move" then
+		local state = t.state
+		if not state or state.over then
+			return { ok = false, error = "no hay partida" }
+		end
+		if state.turn ~= side then
+			return { ok = false, error = "no es tu turno" }
+		end
+		local ok, why = BoardGames.play(state, arg)
+		if not ok then
+			return { ok = false, error = why }
+		end
+		afterMove(t)
+		return { ok = true }
+	elseif action == "bot" then
+		if t.players[3 - side] or (t.state and not t.state.over) then
+			return { ok = false, error = "ya hay partida" }
+		end
+		t.bot = 3 - side
+		t.state = nil
+		startGame(t)
+		return { ok = true }
+	elseif action == "resign" then
+		if t.state and not t.state.over then
+			BoardGames.resign(t.state, side)
+			render(t)
+			send(t)
+			ended(t)
+		end
+		return { ok = true }
+	elseif action == "again" then
+		if t.state and t.state.over and (t.bot or (t.players[1] and t.players[2])) then
+			startGame(t)
+			return { ok = true }
+		end
+		return { ok = false, error = "falta el otro jugador" }
+	elseif action == "sync" then
+		send(t)
+		return { ok = true }
+	end
+	return { ok = false }
+end
+
+-- El reloj de cada turno.
+task.spawn(function()
+	while true do
+		task.wait(1)
+		for _, t in pairs(tables) do
+			local state = t.state
+			if state and not state.over and t.bot ~= state.turn then
+				local limit = BoardGames.BY_ID[t.def.game].turnTime
+				if os.clock() - (t.turnStart or os.clock()) > limit then
+					BoardGames.resign(state, state.turn, "se acabó su tiempo")
+					render(t)
+					send(t)
+					ended(t)
+				end
+			end
+		end
+	end
+end)
+
+Players.PlayerRemoving:Connect(function(player)
+	for _, t in pairs(tables) do
+		local side = sideOfPlayer(t, player)
+		if side then
+			stopGame(t, side)
+			t.players[side] = nil
+			t.bot = nil
+			send(t)
+		end
+	end
+end)

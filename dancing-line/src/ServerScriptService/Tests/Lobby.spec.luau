@@ -364,6 +364,31 @@ return function(t)
 		t.ok((center - Lobby.ORIGIN).Magnitude > Lobby.AVENUE_RADIUS + 20, "pasada la avenida")
 	end)
 
+	t.test("el club de juegos de mesa: seis mesas con dos sillas, y la fila 1 del lado del jugador 1", function()
+		local club = model:FindFirstChild("BoardClub")
+		t.ok(club, "el club")
+		t.no(overSomething(Lobby.clubFrame().Position), "sin sala debajo")
+		for _, def in ipairs(Lobby.CLUB_TABLES) do
+			local tm = club:FindFirstChild("Table_" .. def.id)
+			t.ok(tm, def.id)
+			local seats = {}
+			for _, s in ipairs(tm:GetChildren()) do
+				if s.ClassName == "Seat" then
+					seats[s:GetAttribute("Side")] = s
+				end
+			end
+			t.ok(seats[1] and seats[2], def.id .. " con sus dos sillas")
+			if seats[1] and seats[2] then
+				local rows = def.game == "tres" and 3 or def.game == "cuatro" and 6 or 8
+				if def.game ~= "cuatro" then
+					local near = Lobby.boardCell(def.id, 1, 1).Position
+					local far = Lobby.boardCell(def.id, rows, 1).Position
+					t.ok((near - seats[1].CFrame.Position).Magnitude < (far - seats[1].CFrame.Position).Magnitude, def.id .. ": fila 1 junto al jugador 1")
+				end
+			end
+		end
+	end)
+
 	t.test("los minijuegos: cada uno construido, fuera de las salas, y el laberinto tiene salida", function()
 		for id in pairs(Lobby.MINIGAMES) do
 			t.ok(model:FindFirstChild("Game_" .. id), id)

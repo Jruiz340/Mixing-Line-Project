@@ -3245,7 +3245,11 @@ local function enterLobby(worldId)
 	state = "lobby"
 	lobbyUI.previewing = nil
 	lobbyUI.music.Visible = false
+	-- Al volver a la plaza (por ejemplo, cerrando con Esc el menu que abrio
+	-- un circulo), el circulo donde sigues de pie NO se vuelve a abrir: hay
+	-- que salir de el primero. Antes se reabria sin parar (07/10/2026).
 	lobbyUI.triggerLock = nil
+	lobbyUI.holdTriggers = true
 
 	Theme.apply(Lobby.themeFor(settings.dark))
 	UI.setTheme(Lobby.themeFor(settings.dark))
@@ -3315,6 +3319,20 @@ local function enterLobby(worldId)
 				toast = lobbyUI.lobbyToast,
 				sounds = { reward = sfx.reward, fanfare = sfx.fanfare, splash = sfx.splash, reel = sfx.reel },
 			})
+		end
+		-- El club de juegos de mesa: el tablero en pantalla al sentarse.
+		if not lobbyUI.boardUI then
+			lobbyUI.boardUI = true
+			task.spawn(function()
+				lobbyUI.boardUI = require(script.Parent:WaitForChild("BoardGamesUI")).start({
+					UI = UI, gui = gui, toast = lobbyUI.lobbyToast,
+					celebrate = function(info)
+						require(script.Parent:WaitForChild("LobbyGames")).celebrate({
+							gui = gui, sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
+						}, info)
+					end,
+				}) or true
+			end)
 		end
 		lobbyUI.refreshBoards()
 
@@ -3564,7 +3582,12 @@ local function stepLobby()
 	end
 	if not inside then
 		lobbyUI.triggerLock = nil
+		lobbyUI.holdTriggers = nil
 		lobbyUI.closeMusic()
+		return
+	end
+	if lobbyUI.holdTriggers then
+		lobbyUI.triggerLock = inside.id
 		return
 	end
 	if lobbyUI.triggerLock == inside.id then
