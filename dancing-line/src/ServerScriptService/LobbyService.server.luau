@@ -366,7 +366,35 @@ end)
 ]]
 -- Cuantos amigos se preparan (pasean menos a la vez y van turnandose por
 -- la puerta de la roca: ver LobbyNPCs).
-local FRIEND_NPCS = 12
+local FRIEND_NPCS = 20
+-- Si hay menos amigos que esto, se completa con VISITANTES (06/10/2026:
+-- con pocos amigos el parque "se sentia vacio"): avatares de bloques con
+-- colores al azar y un nombre, sin cuenta de nadie detras.
+local MIN_WALKERS = 12
+local VISITOR_NAMES = { "Ana", "Leo", "Sofi", "Mateo", "Vale", "Nico", "Lu", "Tomi", "Emma", "Gael", "Mia", "Bruno", "Zoe", "Iker" }
+local VISITOR_COLORS = {
+	Color3.fromRGB(255, 204, 170), Color3.fromRGB(234, 184, 146), Color3.fromRGB(198, 140, 100), Color3.fromRGB(140, 96, 70),
+}
+local VISITOR_CLOTH = {
+	Color3.fromRGB(255, 150, 190), Color3.fromRGB(120, 200, 255), Color3.fromRGB(150, 230, 170), Color3.fromRGB(255, 214, 90),
+	Color3.fromRGB(190, 160, 255), Color3.fromRGB(255, 170, 110), Color3.fromRGB(90, 110, 200), Color3.fromRGB(240, 240, 250),
+}
+local function visitor(rng)
+	local desc = Instance.new("HumanoidDescription")
+	local skin = VISITOR_COLORS[rng:NextInteger(1, #VISITOR_COLORS)]
+	local top = VISITOR_CLOTH[rng:NextInteger(1, #VISITOR_CLOTH)]
+	local legs = VISITOR_CLOTH[rng:NextInteger(1, #VISITOR_CLOTH)]
+	desc.HeadColor = skin
+	desc.LeftArmColor = skin
+	desc.RightArmColor = skin
+	desc.TorsoColor = top
+	desc.LeftLegColor = legs
+	desc.RightLegColor = legs
+	local ok, model = pcall(function()
+		return Players:CreateHumanoidModelFromDescription(desc, Enum.HumanoidRigType.R15)
+	end)
+	return ok and model or nil
+end
 local function buildFriends(player)
 	local folder = Instance.new("Folder")
 	folder.Name = "FriendAvatars"
@@ -419,6 +447,32 @@ local function buildFriends(player)
 			local templateHumanoid = model:FindFirstChildOfClass("Humanoid")
 			if templateHumanoid then
 				templateHumanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			end
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.Anchored = true
+					d.CanCollide = false
+				elseif d:IsA("Script") or d:IsA("LocalScript") then
+					d:Destroy()
+				end
+			end
+			model.Parent = folder
+		end
+	end
+	-- Pocos amigos: visitantes hasta MIN_WALKERS.
+	local vrng = Random.new()
+	local tries = 0
+	while made < MIN_WALKERS and player.Parent and tries < MIN_WALKERS * 2 do
+		tries += 1
+		local model = visitor(vrng)
+		if model then
+			made += 1
+			model.Name = "Amigo" .. made
+			model:SetAttribute("FriendName", VISITOR_NAMES[vrng:NextInteger(1, #VISITOR_NAMES)])
+			model:SetAttribute("Visitor", true)
+			local h = model:FindFirstChildOfClass("Humanoid")
+			if h then
+				h.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 			end
 			for _, d in ipairs(model:GetDescendants()) do
 				if d:IsA("BasePart") then

@@ -2305,6 +2305,14 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
   anillo de neón, madera con bandas y esquinas doradas, tapa redondeada
   con cerradura y gema, luz cálida y destellos. Al reclamarlo la tapa se
   abre sobre su bisagra y saltan monedas (`lobbyUI.animateChest`).
+- **Los amigos, más y con cosas que hacer**: pasean hasta 9 a la vez (eran
+  4) de 20 preparados; quien tiene pocos amigos ve también VISITANTES
+  (avatares de colores con nombre, hasta 12 en total; LobbyService). En
+  algunas paradas hacen algo (`act` en `Lobby.WALKERS`): en la fuente, el
+  picnic y el molino se SIENTAN en una banca nueva junto al camino
+  (`Lobby.benchFor`, animación de sentarse); en la orilla del lago PESCAN
+  mirando al agua (caña en la mano, hilo y corcho que se mece); en el
+  escenario BAILAN. Un rato, y siguen. Si les hablas, lo dejan.
 - **La vida del parque** (`LobbyLife.luau`, solo en el cliente: no gasta
   servidor ni red; se quita mientras se juega un nivel):
   - **césped que se mece**: 320 mechones de tres briznas, 110 flores,

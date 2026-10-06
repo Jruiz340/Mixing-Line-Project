@@ -49,7 +49,8 @@ LobbyNPCs.TIPS = {
 	"Los tres mejores del Salón de la fama tienen estatua. ¿Serás tú?",
 	"Un impulso te lanza hacia arriba: mira bien dónde vas a caer.",
 	"Pruébate una línea en la vista previa de la Tienda antes de comprarla.",
-	"Pulsa Bailar para echarte unos pasos en la plaza.",
+	"¿Quieres bailar? Usa los emotes de Roblox, como /e dance en el chat.",
+	"En el Escenario puedes pegar el ID de tu canción y escucharla entera.",
 	"Con tu avatar como línea, ¡eres tú quien corre el nivel!",
 	"Si un tramo se te resiste, usa Continuar desde el último checkpoint.",
 	"¿Viste los patos del lago? Dicen que nunca fallan un golpe.",
@@ -59,12 +60,15 @@ LobbyNPCs.TIPS = {
 local NOOB_NAMES = { "Nubi", "Bloki", "Pixel", "Tito" }
 
 local ANIMS = {
-	R15 = { walk = "rbxassetid://507777826", idle = "rbxassetid://507766666", wave = "rbxassetid://507770239" },
-	R6 = { walk = "rbxassetid://180426354", idle = "rbxassetid://180435571", wave = "rbxassetid://128777973" },
+	R15 = { walk = "rbxassetid://507777826", idle = "rbxassetid://507766666", wave = "rbxassetid://507770239",
+		sit = "rbxassetid://2506281703", dance = "rbxassetid://507771019" },
+	R6 = { walk = "rbxassetid://180426354", idle = "rbxassetid://180435571", wave = "rbxassetid://128777973",
+		sit = "rbxassetid://178130996", dance = "rbxassetid://182435998" },
 }
 
 LobbyNPCs.WALK_SPEED = 6.5
-LobbyNPCs.MAX = 4
+-- Cuantos pasean a la vez (06/10/2026: eran 4 y "se sentia vacio").
+LobbyNPCs.MAX = 9
 
 ----------------------------------------------------------------------
 -- El camino (puro, se prueba sin Roblox)
@@ -171,6 +175,12 @@ local function prepareAvatar(template, parent)
 		tracks.idle.Looped = true
 		tracks.wave.Looped = false
 		tracks.wave.Priority = Enum.AnimationPriority.Action
+		for _, key in ipairs({ "sit", "dance" }) do
+			if tracks[key] then
+				tracks[key].Looped = true
+				tracks[key].Priority = Enum.AnimationPriority.Action
+			end
+		end
 		tracks.idle:Play(0)
 	end)
 	return { model = model, root = root, head = model:FindFirstChild("Head") or root, hip = hip, height = size.Y, tracks = tracks }
@@ -292,6 +302,109 @@ local function floorAt(pos)
 end
 
 --[[
+	LAS ACTIVIDADES de las paradas (06/10/2026): en una parada con `act`
+	(ver Lobby.WALKERS) el amigo no solo mira: se SIENTA en la banca (la
+	fuente, el picnic, el molino), PESCA en la orilla del lago (caña en la
+	mano, hilo y corcho que se mece) o BAILA en el escenario. Un rato, y
+	sigue paseando. Los noobs de bloques solo miran.
+]]
+local function makeRod(npc)
+	local model = npc.body.model
+	local hand = model:FindFirstChild("RightHand") or model:FindFirstChild("Right Arm")
+	if not hand then
+		return nil
+	end
+	local rod = Instance.new("Model")
+	rod.Name = "Rod"
+	local function rodPart(size, offset, color)
+		local p = Instance.new("Part")
+		p.Size = size
+		p.Color = color
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.Massless = true
+		p.CastShadow = false
+		p.CFrame = hand.CFrame * offset
+		p.Parent = rod
+		local weld = Instance.new("WeldConstraint")
+		weld.Part0 = hand
+		weld.Part1 = p
+		weld.Parent = p
+		return p
+	end
+	local grip = CFrame.new(0, -hand.Size.Y / 2, 0) * CFrame.Angles(math.rad(-55), 0, 0)
+	rodPart(Vector3.new(0.3, 1.2, 0.3), grip, Color3.fromRGB(70, 60, 90))
+	local stick = rodPart(Vector3.new(0.14, 5.5, 0.14), grip * CFrame.new(0, 3.3, 0), Color3.fromRGB(160, 212, 255))
+	local tip = Instance.new("Attachment")
+	tip.Position = Vector3.new(0, 2.75, 0)
+	tip.Parent = stick
+	rod.Parent = model
+	local bobber = Instance.new("Part")
+	bobber.Shape = Enum.PartType.Ball
+	bobber.Size = Vector3.new(0.6, 0.6, 0.6)
+	bobber.Color = Color3.fromRGB(255, 96, 110)
+	bobber.Anchored = true
+	bobber.CanCollide = false
+	bobber.CanQuery = false
+	bobber.CanTouch = false
+	bobber.Parent = rod
+	local a = Instance.new("Attachment")
+	a.Parent = bobber
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = tip, a
+	beam.Width0, beam.Width1 = 0.05, 0.05
+	beam.Color = ColorSequence.new(Color3.new(1, 1, 1))
+	beam.FaceCamera = true
+	beam.CurveSize0 = -1
+	beam.Parent = bobber
+	return { model = rod, bobber = bobber }
+end
+
+local function startAct(npc, act, name, now)
+	npc.state = "act"
+	npc.act = act
+	npc.actUntil = now + npc.rng:NextNumber(12, 22)
+	npc.seated = false
+	local tracks = npc.body.tracks
+	if act == "sit" then
+		local cf = Lobby.benchFor(name)
+		npc.actSpot = cf.Position
+		npc.seatYaw = yawOf(cf.LookVector)
+	elseif act == "fish" then
+		local lake = Lobby.lakeCenter()
+		local toward = ((lake - npc.pos) * Vector3.new(1, 0, 1)).Unit
+		npc.targetYaw = yawOf(toward)
+		npc.rod = makeRod(npc)
+		npc.bobberAt = npc.pos + toward * 11
+	elseif act == "dance" then
+		if tracks.idle then
+			tracks.idle:Stop(0.3)
+		end
+		if tracks.dance then
+			tracks.dance:Play(0.3)
+		end
+	end
+end
+
+local function endAct(npc)
+	local tracks = npc.body.tracks
+	for _, key in ipairs({ "sit", "dance" }) do
+		if tracks[key] and tracks[key].IsPlaying then
+			tracks[key]:Stop(0.3)
+		end
+	end
+	if tracks.idle and not tracks.idle.IsPlaying then
+		tracks.idle:Play(0.3)
+	end
+	if npc.rod then
+		npc.rod.model:Destroy()
+		npc.rod = nil
+	end
+	npc.act, npc.seated, npc.actSpot = nil, false, nil
+end
+
+--[[
 	Cada frame. Estados:
 	  idle  parado (en un sitio que mira, o un momento en un cruce);
 	  walk  andando por su camino, tramo a tramo, girando con suavidad;
@@ -304,7 +417,34 @@ local function stepNPC(self, npc, dt, now)
 	if npc.state == "gone" then
 		return
 	end
-	if npc.state == "talk" then
+	if npc.state == "act" then
+		if now > npc.actUntil then
+			endAct(npc)
+			npc.state = "idle"
+			npc.idleUntil = now + npc.rng:NextNumber(1, 2.5)
+		elseif npc.act == "sit" and not npc.seated then
+			-- Hasta la banca, y a sentarse.
+			local to = (npc.actSpot - npc.pos) * Vector3.new(1, 0, 1)
+			local step = npc.speed * 0.7 * dt
+			if to.Magnitude <= step + 0.05 then
+				npc.pos = Vector3.new(npc.actSpot.X, npc.pos.Y, npc.actSpot.Z)
+				npc.seated = true
+				npc.targetYaw = npc.seatYaw
+				local tracks = npc.body.tracks
+				if tracks.idle then
+					tracks.idle:Stop(0.2)
+				end
+				if tracks.sit then
+					tracks.sit:Play(0.3)
+				end
+			else
+				npc.pos += to.Unit * step
+				npc.targetYaw = yawOf(to.Unit)
+			end
+		elseif npc.act == "fish" and npc.rod then
+			npc.rod.bobber.CFrame = CFrame.new(Vector3.new(npc.bobberAt.X, Lobby.GRASS_TOP - 0.35 + math.sin(now * 2.4) * 0.12, npc.bobberAt.Z))
+		end
+	elseif npc.state == "talk" then
 		local character = Players.LocalPlayer.Character
 		local root = character and character:FindFirstChild("HumanoidRootPart")
 		if root then
@@ -386,6 +526,11 @@ local function stepNPC(self, npc, dt, now)
 				if npc.visits and graph.nodes[name].stop then
 					npc.visits -= 1
 				end
+				-- En una parada con algo que hacer, lo hace (no los noobs).
+				local act = graph.nodes[name].act
+				if act and not npc.body.noob and npc.body.tracks and npc.body.tracks.idle then
+					startAct(npc, act, name, now)
+				end
 			elseif not graph.nodes[name].stop and npc.rng:NextNumber() < 0.12 then
 				-- A veces se para un momento en un cruce, a mirar.
 				npc.state = "idle"
@@ -445,6 +590,10 @@ local function stepNPC(self, npc, dt, now)
 		npc.floorY = npc.floorY and npc.floorY + (floor - npc.floorY) * math.min(dt * 12, 1) or floor
 	end
 	local ground = npc.floorY or npc.pos.Y
+	-- Sentado: la cadera a la altura del asiento (la banca mide 1.4).
+	if npc.seated then
+		ground = Lobby.GRASS_TOP + 1.4 - npc.body.hip + 1.5
+	end
 	local base = CFrame.new(npc.pos.X, ground, npc.pos.Z) * CFrame.Angles(0, npc.yaw, 0)
 	if body.noob then
 		body.model:PivotTo(base)
@@ -475,6 +624,10 @@ LobbyNPCs.step = stepNPC
 LobbyNPCs.noob = prepareNoob
 
 local function talk(npc)
+	-- Si estaba sentado, pescando o bailando, lo deja para hablarte.
+	if npc.state == "act" then
+		endAct(npc)
+	end
 	npc.state = "talk"
 	npc.talkUntil = os.clock() + 6
 	local text, index = LobbyNPCs.tip(npc.rng, npc.lastTip)

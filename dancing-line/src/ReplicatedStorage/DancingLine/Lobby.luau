@@ -2221,6 +2221,21 @@ function Lobby.build(parent)
 	friendDoor(model)
 	parkourTower(model)
 	academy(model)
+	-- Las bancas de los amigos, en sus paradas.
+	for name in pairs(Lobby.NPC_BENCH_SIDE) do
+		local cf = Lobby.benchFor(name)
+		local bench = Instance.new("Model")
+		bench.Name = "NPCBench"
+		bench.Parent = model
+		local bk = kit(bench, cf.Position, cf.LookVector)
+		local wood, metal = rgb(186, 132, 86), rgb(70, 76, 96)
+		bk.box("Seat", Vector3.new(4.4, 0.35, 1.6), 0, 1.2, 0, wood, Enum.Material.WoodPlanks, true)
+		bk.box("Back", Vector3.new(4.4, 1.3, 0.3), 0, 2.15, -0.75, wood, Enum.Material.WoodPlanks, true)
+		for _, x in ipairs({ -1.8, 1.8 }) do
+			bk.box("Leg", Vector3.new(0.3, 1.1, 1.5), x, 0.55, 0, metal)
+			bk.box("Arm", Vector3.new(0.3, 0.25, 1.6), x, 1.7, 0, metal)
+		end
+	end
 
 	local rng = Random.new(2024)
 	local park = Instance.new("Model")
@@ -2451,17 +2466,17 @@ Lobby.WALKERS = {
 		pS = { 20, 25.2, stop = true }, pSW = { 16.1, 23.9 }, pW = { 14.8, 20 }, pNW = { 16.1, 16.1 },
 		-- Calles y salas.
 		sN = { 20, 11.5 }, shop = { 20, 7.3, stop = true },
-		sE = { 28.5, 20 }, music = { 32.6, 20, stop = true },
+		sE = { 28.5, 20 }, music = { 32.6, 20, stop = true, act = "dance" },
 		sSW = { 17.5, 28.5 }, daily = { 17.5, 32.4, stop = true },
 		sSE = { 25.25, 28.5 }, taller = { 25.5, 32.5, stop = true },
 		sW = { 11.5, 20 }, fame = { 7.6, 20, stop = true },
 		-- Senderos y jardines de las esquinas.
-		cNW = { 14.4, 14.4 }, fuente = { 8.4, 8.4, stop = true },
+		cNW = { 14.4, 14.4 }, fuente = { 8.4, 8.4, stop = true, act = "sit" },
 		-- La puerta de la roca, por donde entran y salen (Lobby.DOOR).
 		pathNW = { 11.4, 11.4 }, puerta = { 10.83, 11.97 },
-		cNE = { 25.6, 14.4 }, lago = { 27.6, 12.4, stop = true },
-		cSW = { 14.4, 25.6 }, picnic = { 10.3, 29.7, stop = true },
-		cSE = { 25.6, 25.6 }, molino = { 30.2, 30.2, stop = true },
+		cNE = { 25.6, 14.4 }, lago = { 27.6, 12.4, stop = true, act = "fish" },
+		cSW = { 14.4, 25.6 }, picnic = { 10.3, 29.7, stop = true, act = "sit" },
+		cSE = { 25.6, 25.6 }, molino = { 30.2, 30.2, stop = true, act = "sit" },
 	},
 	edges = {
 		{ "pN", "pNE" }, { "pNE", "pE" }, { "pE", "pSE" }, { "pSE", "pS" },
@@ -2477,6 +2492,27 @@ Lobby.WALKERS = {
 		{ "pSE", "cSE" }, { "cSE", "molino" },
 	},
 }
+
+--[[
+	LAS BANCAS DE LOS AMIGOS (06/10/2026): en las paradas con act = "sit"
+	(la fuente, el picnic, el molino) hay una banca a un lado del camino,
+	mirando al punto de la parada; el amigo va, se sienta un rato y sigue.
+	Su sitio sale de los datos (no del mapa: streaming).
+]]
+Lobby.NPC_BENCH_SIDE = { fuente = 1, picnic = -1, molino = 1 }
+function Lobby.benchFor(name)
+	local node = Lobby.WALKERS.nodes[name]
+	local p = Lobby.at(node[1], node[2], -0.25)
+	local d = ((Lobby.ORIGIN - p) * Vector3.new(1, 0, 1)).Unit
+	local s = Vector3.new(-d.Z, 0, d.X) * (Lobby.NPC_BENCH_SIDE[name] or 1)
+	local center = p + s * 6
+	-- Mira al camino (hacia la parada).
+	return CFrame.lookAt(center, center - s)
+end
+-- El centro del lago (para que el que pesca mire al agua).
+function Lobby.lakeCenter()
+	return lakeFrame()
+end
 
 ----------------------------------------------------------------------
 -- Vida (cliente)
