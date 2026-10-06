@@ -2254,6 +2254,24 @@ esperaba con `WaitForChild` y se quedaba colgado sin contestar
 `ProgressService` crea el remoto que falte (y avisa en Output). Si pasa
 algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
 
+### Arreglos del 06/10/2026 (lo que vio el dueño)
+
+- **Sin fantasmas**: el fantasma de la mejor corrida de otro jugador se
+  quitó (`Config.showGhost = false`; no se pide ni se pinta).
+- **El texto "Friend" al empezar un nivel**: los avatares de los amigos se
+  llamaban "Friend1…" y Roblox podía pintar ese nombre; ahora se llaman
+  "Amigo1…", su Humanoid no enseña nombre, y mientras se juega un nivel
+  los amigos de la plaza se quitan del mundo (`LobbyNPCs.setActive`).
+- **La pesca no servía**: la lista de disparadores de la plaza se hacía
+  una vez al entrar y, con StreamingEnabled, el muelle (lejos) aún no
+  había llegado. Ahora la lista es viva (`Lobby.triggerOf`, y LineClient
+  apunta cada disparador que llega y quita el que se va). Además es más
+  fácil: zona verde casi el doble, aguja lenta y constante, 3 intentos y
+  6 s mientras pica.
+- **Sin botón de Bailar** (Roblox ya trae sus emotes).
+- **Textos flotantes más pequeños**: título y nombre VIP (TitleTags),
+  nombres de los amigos, el del tendero y el cartel del Tutorial.
+
 ### Ciudad de Neón: un nivel hecho por Claude (05/10/2026)
 
 El dueño pidió un nivel completo, con nombre, una canción con ritmo del

@@ -2593,6 +2593,10 @@ local function loadLevel(id)
 	-- El fantasma pertenece a un nivel: al cambiar hay que soltarlo, o se
 	-- dibujaria el del nivel anterior hasta que llegue el nuevo.
 	play.ghostData = nil
+	-- Jugando, los amigos de la plaza no estan (ni sus nombres).
+	if lobbyUI.npcs and lobbyUI.npcs.setActive then
+		lobbyUI.npcs.setActive(false)
+	end
 
 	state = "loading"
 	hideResults()
@@ -3055,8 +3059,8 @@ function lobbyUI.pedestalSigns(group)
 			if not billboard then
 				billboard = Instance.new("BillboardGui")
 				billboard.Name = "PedestalSign"
-				billboard.Size = UDim2.new(0, 170, 0, 62)
-				billboard.StudsOffset = Vector3.new(0, 6, 0)
+				billboard.Size = UDim2.new(0, 128, 0, 44)
+				billboard.StudsOffset = Vector3.new(0, 5.5, 0)
 				billboard.MaxDistance = 90
 				billboard.Parent = top
 				local plate = Instance.new("Frame")
@@ -3070,8 +3074,8 @@ function lobbyUI.pedestalSigns(group)
 				stroke.Color = Color3.fromRGB(110, 232, 255)
 				stroke.Thickness = 2.5
 				stroke.Parent = plate
-				UI.text(plate, { text = "", size = 20, font = UI.font.display, color = Color3.fromRGB(255, 255, 255), height = 28, position = UDim2.new(0, 0, 0, 6) }).Name = "Title"
-				UI.text(plate, { text = "", size = 14, font = UI.font.bold, color = Color3.fromRGB(255, 200, 70), height = 20, position = UDim2.new(0, 0, 0, 34) }).Name = "Mark"
+				UI.text(plate, { text = "", size = 15, font = UI.font.display, color = Color3.fromRGB(255, 255, 255), height = 20, position = UDim2.new(0, 0, 0, 4) }).Name = "Title"
+				UI.text(plate, { text = "", size = 11, font = UI.font.bold, color = Color3.fromRGB(255, 200, 70), height = 16, position = UDim2.new(0, 0, 0, 24) }).Name = "Mark"
 			end
 			local plate = billboard.Plate
 			local ok, lvl = pcall(Chart.getLevel, levelId)
@@ -3109,10 +3113,11 @@ end
 
 -- Entrar (o volver) a la plaza. worldId dice de que portal se vuelve.
 local function enterLobby(worldId)
-	if lobbyUI.dance then
-		lobbyUI.dance.stop()
-	end
 	clearScene()
+	-- Los amigos vuelven a pasear (se quitaron al ir a jugar).
+	if lobbyUI.npcs and lobbyUI.npcs.setActive then
+		lobbyUI.npcs.setActive(true)
+	end
 	hideResults()
 	setStatus("", "")
 	home.homeFrame.Visible = false
@@ -3339,61 +3344,7 @@ lobbyUI.play = UI.tile(lobbyUI.bottom, {
 	end,
 })
 
--- Bailar en la plaza: cada toque pasa al siguiente baile (los tres de
--- Roblox) y el ultimo lo para. Caminar tambien lo para. La animacion se
--- toca en el avatar propio, asi que los demas la ven.
-lobbyUI.dance = { ids = { "rbxassetid://507771019", "rbxassetid://507776043", "rbxassetid://507777268" }, index = 0 }
-function lobbyUI.dance.stop()
-	local d = lobbyUI.dance
-	if d.track then
-		d.track:Stop(0.3)
-		d.track = nil
-	end
-	if d.moveConn then
-		d.moveConn:Disconnect()
-		d.moveConn = nil
-	end
-	d.index = 0
-	UI.setTileText(d.button, "Bailar", "💃")
-end
-function lobbyUI.dance.next()
-	local d = lobbyUI.dance
-	local character = player.Character
-	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
-	local animator = humanoid and humanoid:FindFirstChildOfClass("Animator")
-	local nextIndex = d.index + 1
-	d.stop()
-	if not animator or nextIndex > #d.ids then
-		return
-	end
-	local animation = Instance.new("Animation")
-	animation.AnimationId = d.ids[nextIndex]
-	local ok, track = pcall(function()
-		return animator:LoadAnimation(animation)
-	end)
-	if not ok or not track then
-		return
-	end
-	track.Looped = true
-	track.Priority = Enum.AnimationPriority.Action
-	track:Play(0.3)
-	d.track, d.index = track, nextIndex
-	UI.setTileText(d.button, nextIndex < #d.ids and string.format("Baile %d", nextIndex + 1) or "Parar", nextIndex < #d.ids and "🕺" or "✋")
-	d.moveConn = humanoid:GetPropertyChangedSignal("MoveDirection"):Connect(function()
-		if humanoid.MoveDirection.Magnitude > 0.1 then
-			d.stop()
-		end
-	end)
-end
-lobbyUI.dance.button = UI.tile(lobbyUI.bottom, {
-	name = "Dance", icon = "💃", text = "Bailar", tint = "coral", order = 2,
-	width = UDim2.new(0, 80, 0, 78), radius = 22,
-	onClick = function()
-		if state == "lobby" then
-			lobbyUI.dance.next()
-		end
-	end,
-})
+-- (El boton de Bailar se quito el 06/10/2026: Roblox ya trae sus emotes.)
 
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then
@@ -3418,9 +3369,37 @@ local function stepLobby()
 	-- Al volver del menu el avatar sigue parado en el mismo umbral: ese
 	-- disparador queda bloqueado hasta que se sale de el.
 	local inside = nil
-	if not lobbyUI.triggers or lobbyUI.triggersFor ~= lobbyUI.model then
-		lobbyUI.triggers = Lobby.triggers(lobbyUI.model)
+	--[[
+		La lista de disparadores es VIVA: con StreamingEnabled el mapa llega
+		por partes (lo lejano, despues), asi que una lista hecha al entrar no
+		tenia el muelle de pescar ni la torre (la pesca "no servia"). Se
+		apunta cada disparador que llega y se quita el que se va.
+	]]
+	if lobbyUI.triggersFor ~= lobbyUI.model then
 		lobbyUI.triggersFor = lobbyUI.model
+		lobbyUI.triggerMap = {}
+		for _, conn in ipairs(lobbyUI.triggerConns or {}) do
+			conn:Disconnect()
+		end
+		local function add(part)
+			local trigger = Lobby.triggerOf(part)
+			if trigger then
+				lobbyUI.triggerMap[part] = trigger
+			end
+		end
+		for _, part in ipairs(lobbyUI.model:GetDescendants()) do
+			add(part)
+		end
+		lobbyUI.triggerConns = {
+			lobbyUI.model.DescendantAdded:Connect(add),
+			lobbyUI.model.DescendantRemoving:Connect(function(part)
+				lobbyUI.triggerMap[part] = nil
+			end),
+		}
+	end
+	lobbyUI.triggers = {}
+	for _, trigger in pairs(lobbyUI.triggerMap) do
+		table.insert(lobbyUI.triggers, trigger)
 	end
 	for _, trigger in ipairs(lobbyUI.triggers) do
 		if (root.Position - trigger.center).Magnitude < trigger.reach then
@@ -4279,13 +4258,10 @@ UserInputService.InputBegan:Connect(function(input, processed)
 		return
 	end
 
-	-- En la plaza: X del mando abre Jugar; Y del mando o la tecla B, bailar.
+	-- En la plaza: X del mando abre Jugar.
 	if state == "lobby" then
 		if input.KeyCode == Enum.KeyCode.ButtonX then
 			openHome("niveles")
-			return
-		elseif input.KeyCode == Enum.KeyCode.ButtonY or input.KeyCode == Enum.KeyCode.B then
-			lobbyUI.dance.next()
 			return
 		end
 	end

@@ -47,7 +47,7 @@ end
 	El registro va en _fishing: { count, caught = { [id] = n } }.
 ]]
 Minigames.BITE = { 2, 6 }
-Minigames.WINDOW = 4
+Minigames.WINDOW = 6
 Minigames.RARE_WEIGHT = 5
 
 Minigames.FISH = {

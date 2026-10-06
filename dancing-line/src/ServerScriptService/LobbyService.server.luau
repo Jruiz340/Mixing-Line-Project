@@ -202,7 +202,7 @@ local WAVE = { R15 = "rbxassetid://507770239", R6 = "rbxassetid://128777973" }
 
 local function nameTag(head, text, sub)
 	local tag = Instance.new("BillboardGui")
-	tag.Size = UDim2.fromOffset(220, 56)
+	tag.Size = UDim2.fromOffset(160, 40)
 	tag.StudsOffset = Vector3.new(0, 2.6, 0)
 	tag.MaxDistance = 80
 	tag.Parent = head
@@ -411,9 +411,15 @@ local function buildFriends(player)
 		end)
 		if okModel and model then
 			made += 1
-			model.Name = "Friend" .. made
+			-- Sin nombre de modelo que Roblox pueda pintar ("Friend3" salia
+			-- como texto en pantalla): el nombre de verdad va en un atributo.
+			model.Name = "Amigo" .. made
 			model:SetAttribute("FriendName", friend.name)
 			model:SetAttribute("UserId", friend.id)
+			local templateHumanoid = model:FindFirstChildOfClass("Humanoid")
+			if templateHumanoid then
+				templateHumanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
+			end
 			for _, d in ipairs(model:GetDescendants()) do
 				if d:IsA("BasePart") then
 					d.Anchored = true

@@ -192,8 +192,8 @@ end
 local function nameTag(npc, name)
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "NameTag"
-	tag.Size = UDim2.fromOffset(160, 26)
-	tag.StudsOffset = Vector3.new(0, 2.2, 0)
+	tag.Size = UDim2.fromOffset(112, 18)
+	tag.StudsOffset = Vector3.new(0, 2, 0)
 	tag.MaxDistance = 45
 	tag.Parent = npc.head
 	local label = Instance.new("TextLabel")
@@ -638,6 +638,9 @@ function LobbyNPCs.start()
 		local now = os.clock()
 		local dt = math.min(now - last, 0.1)
 		last = now
+		if self.paused then
+			return
+		end
 		for i = #self.npcs, 1, -1 do
 			local npc = self.npcs[i]
 			stepNPC(self, npc, dt, now)
@@ -667,6 +670,13 @@ function LobbyNPCs.start()
 			end
 		end
 	end)
+
+	-- Mientras se juega un nivel los amigos no estan (ni sus nombres): se
+	-- quitan del mundo y se quedan quietos; al volver a la plaza, vuelven.
+	function self.setActive(on)
+		self.paused = not on
+		folder.Parent = on and workspace or nil
+	end
 
 	function self.stop()
 		self.running = false

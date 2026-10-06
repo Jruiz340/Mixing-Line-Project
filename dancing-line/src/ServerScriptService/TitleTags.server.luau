@@ -32,7 +32,7 @@ local function refresh(player)
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "TitleTag"
 	tag.Adornee = head
-	tag.Size = UDim2.new(0, 260, 0, vip and 52 or 30)
+	tag.Size = UDim2.new(0, 200, 0, vip and 38 or 22)
 	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.1, 0)
 	tag.MaxDistance = 90
 	tag.LightInfluence = 0
@@ -69,10 +69,10 @@ local function refresh(player)
 		return label
 	end
 	if title then
-		line(title.text, 0, 28, 22, title.color or Color3.new(1, 1, 1), title.gradient)
+		line(title.text, 0, 20, 16, title.color or Color3.new(1, 1, 1), title.gradient)
 	end
 	if vip then
-		line(player.DisplayName, title and 28 or 0, 24, 18, Color3.fromRGB(255, 214, 90),
+		line(player.DisplayName, title and 20 or 0, 18, 13, Color3.fromRGB(255, 214, 90),
 			{ Color3.fromRGB(255, 240, 160), Color3.fromRGB(255, 186, 60) })
 	end
 end

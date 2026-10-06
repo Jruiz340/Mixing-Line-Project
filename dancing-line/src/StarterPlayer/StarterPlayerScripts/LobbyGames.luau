@@ -335,9 +335,10 @@ local function startFishing(ctx, games)
 		UI.retint(button, "coral")
 		UI.pop(button, 1.25)
 		bar.Visible = true
-		-- La zona verde: un poco mas ancha con suerte.
+		-- La zona verde: ancha (era muy dificil), y mas con suerte.
 		local luck = (player:GetAttribute("BoostLuck") or 0) - workspace:GetServerTimeNow() > 0
-		local width = luck and 0.3 or 0.22
+		local width = luck and 0.5 or 0.38
+		fishing.tries = 3
 		local start = math.random() * (0.9 - width) + 0.05
 		zone.Size = UDim2.new(width, 0, 1, 0)
 		zone.Position = UDim2.new(start, 0, 0, 0)
@@ -350,8 +351,8 @@ local function startFishing(ctx, games)
 				fishing.reel(false)
 				return
 			end
-			-- La aguja va y viene, cada vez un poco mas rapido.
-			local speed = 1.2 + elapsed * 0.35
+			-- La aguja va y viene, tranquila.
+			local speed = 0.75
 			local x = (math.sin(elapsed * speed * math.pi) + 1) / 2
 			needle.Position = UDim2.new(x, 0, 0.5, 0)
 			fishing.needle = x
@@ -405,13 +406,23 @@ local function startFishing(ctx, games)
 		if fishing.state == "ready" then
 			task.spawn(cast)
 		elseif fishing.state == "bite" then
-			fishing.state = "reeling"
 			local x = fishing.needle or 0
-			local hit = x >= fishing.zone[1] and x <= fishing.zone[2]
+			local hit = x >= fishing.zone[1] - 0.03 and x <= fishing.zone[2] + 0.03
 			if hit then
+				fishing.state = "reeling"
 				UI.pop(zone, 1.3)
+				fishing.reel(true)
+			else
+				-- Fallar no lo espanta: hay tres intentos mientras pica.
+				fishing.tries = (fishing.tries or 1) - 1
+				if fishing.tries <= 0 then
+					fishing.state = "reeling"
+					fishing.reel(false)
+				else
+					setStatus(string.format("¡Casi! Te quedan %d intentos", fishing.tries))
+					UI.pop(bar, 1.08)
+				end
 			end
-			fishing.reel(hit)
 		end
 	end
 	button.MouseButton1Click:Connect(press)

@@ -361,22 +361,32 @@ end
 	cliente de la plaza construida (las partes con atributo Trigger), para
 	que el pedestal y su nivel salgan del mismo sitio que la geometria.
 ]]
+-- El disparador de una parte (o nil si no lo es).
+function Lobby.triggerOf(part)
+	local kind = part:IsA("BasePart") and part:GetAttribute("Trigger")
+	if not kind then
+		return nil
+	end
+	return {
+		id = part:GetAttribute("TriggerId") or kind,
+		kind = kind,
+		center = part.CFrame.Position + Vector3.new(0, 3, 0),
+		reach = part:GetAttribute("Reach") or 4,
+		world = part:GetAttribute("World"),
+		levelId = part:GetAttribute("LevelId"),
+		part = part,
+	}
+end
+
 function Lobby.triggers(model)
 	local list = {}
 	if not model then
 		return list
 	end
 	for _, part in ipairs(model:GetDescendants()) do
-		local kind = part:IsA("BasePart") and part:GetAttribute("Trigger")
-		if kind then
-			table.insert(list, {
-				id = part:GetAttribute("TriggerId") or kind,
-				kind = kind,
-				center = part.CFrame.Position + Vector3.new(0, 3, 0),
-				reach = part:GetAttribute("Reach") or 4,
-				world = part:GetAttribute("World"),
-				levelId = part:GetAttribute("LevelId"),
-			})
+		local trigger = Lobby.triggerOf(part)
+		if trigger then
+			table.insert(list, trigger)
 		end
 	end
 	return list

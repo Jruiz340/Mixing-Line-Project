@@ -199,7 +199,9 @@ return {
 	-- El fantasma corre SOBRE el camino claro, asi que un violeta palido y
 	-- muy translucido desaparece contra el. Saturado y menos transparente
 	-- se lee sin competir con la cabeza blanca del jugador.
-	showGhost = true,
+	-- El fantasma de la mejor corrida de otro jugador: QUITADO a peticion
+	-- del dueño (06/10/2026). El codigo sigue pero no se pide ni se pinta.
+	showGhost = false,
 	ghostTransparency = 0.3,
 
 	colors = {
