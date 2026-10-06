@@ -2420,6 +2420,56 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Los primitivos, como en Theme Park Tycoon 2 (10/10/2026)
+
+El dueño, con capturas de TPT2: "su sistema de objetos primitivos es muy
+amplio y bueno porque funcionan para hacer cosas nuevas juntando,
+pintando...". Dijo "dale con los primitivos" (la interfaz tipo TPT2
+queda para después).
+
+- **78 primitivos en 5 pestañas nuevas**, justo después de Básicos
+  (`Catalog.PRIMITIVE_CATEGORIES`):
+  - Cubos (18): cubos de 2, 4 y 8, bloque largo, baldosa, placa, losa
+    grande, escalón, muros (bajo, alto, largo), panel fino, vigas, barra,
+    postes, pilar grueso.
+  - Cuñas (18): rampas (normal, suave, empinada, ancha), cuñas (pequeña,
+    plana, larga), triángulo de pared, rampa del revés, cuñas de esquina
+    (normal, plana, alta), tejados (normal, largo, empinado), pirámides
+    (normal, baja) y aguja.
+  - Redondos (18): esferas de 2, 4, 8 y 16, cilindro de pie, columna
+    redonda, poste redondo, varilla, disco, plataforma redonda, moneda,
+    rueda, tubos, prismas hexagonales y octogonales.
+  - Tubos y curvas (12): tubo en T, en X, codo, esquina de 3, cruce de 6,
+    aros (tumbado y de pie, para que pase la línea), curva de tubo, medio
+    aro, arco redondo, curva de suelo y curva de muro.
+  - Inclinados (12): vigas a 30° y 45°, poste, losa, placa y muro
+    inclinados, cubo de canto, cubo de punta, cilindro, varilla y disco
+    inclinados, rampa ladeada.
+- **Cómo**: con las cinco formas que el formato de nivel ya guardaba
+  (Block, Wedge, CornerWedge, Cylinder, Ball). Un primitivo simple puede
+  traer `rot` (su giro propio, en grados) que se aplica después del giro
+  con Q/E; `Catalog.footprint` da lo que ocupa ya girado, para apoyarlo
+  en la capa, para el fantasma y para la huella del cursor. Los
+  compuestos juntan formas básicas (`paint = true`: al colocarlos se
+  pintan del color y material elegidos) y se guardan como grupo:
+  - pirámide = 4 cuñas de esquina con la punta al centro;
+  - tejado = 2 cuñas espalda con espalda;
+  - hexágono = 3 rectángulos a × a√3 girados de 60 en 60;
+  - octógono = 4 rectángulos W × W(√2−1) girados de 45 en 45;
+  - aros, arcos y curvas = tramos a lo largo del arco, con una bola en
+    cada unión.
+- Medido en Studio: la cuña sube hacia +Z y la cuña de esquina tiene la
+  punta en (+X, −Z). `Catalog.newPart` crea la parte de cada forma (ahora
+  también la cuña de esquina, que antes no se podía colocar).
+- Las fichas de los primitivos salen en celeste, como en TPT2, para leer
+  la forma de un vistazo.
+- Pruebas (`EditorPrimitives.spec`): ids únicos, que hay más de 70, que
+  cada simple se apoya justo en el suelo gire como gire, que los
+  compuestos no se hunden ni se salen de su caja, que la pirámide junta
+  las puntas en el centro y el tejado la cumbrera en medio, que los
+  prismas son regulares y que el cubo de punta tiene la diagonal de pie.
+  No se pudieron ver en Studio (la vista salía en blanco).
+
 ### Construir andando y volando, como en Theme Park Tycoon 2 (10/10/2026)
 
 El dueño: "el movimiento para construir es lento. En Theme Park Tycoon 2

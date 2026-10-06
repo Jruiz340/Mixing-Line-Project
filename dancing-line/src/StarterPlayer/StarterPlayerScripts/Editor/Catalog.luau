@@ -187,6 +187,327 @@ local function column(model, at, _, theme)
 	Scenery.block(model, at + Vector3.new(0, 12.4, 0), Vector3.new(4, 0.8, 4), theme.pathAlt)
 end
 
+----------------------------------------------------------------------
+-- PRIMITIVOS (10/10/2026), como los de Theme Park Tycoon 2: muchas
+-- variantes de las formas básicas (cubo, cuña, cuña de esquina,
+-- cilindro, esfera) en tamaños, orientaciones e inclinaciones listas, y
+-- formas compuestas (pirámide, tejado, prismas de 6 y 8 caras, tubos en
+-- T y en X, codos, aros, arcos y curvas) hechas juntando básicas. Todo se
+-- pinta con el color y el material elegidos, y se guarda como cualquier
+-- otra pieza (las compuestas, como grupo).
+--
+-- Un primitivo simple puede traer `rot` = { x, y, z } en grados: su giro
+-- propio (un cilindro de pie, un disco tumbado, una viga inclinada). Se
+-- aplica DESPUÉS del giro con Q/E, así que la inclinación gira con él.
+--
+-- Medido en Studio: la cuña (WedgePart) sube hacia +Z (alta atrás, baja
+-- delante), y la cuña de esquina (CornerWedgePart) tiene la punta en la
+-- esquina (+X, -Z). El cilindro va a lo largo de X.
+----------------------------------------------------------------------
+
+-- La parte de Roblox de cada forma.
+local function newPart(shape)
+	local part
+	if shape == "Wedge" then
+		part = Instance.new("WedgePart")
+	elseif shape == "CornerWedge" then
+		part = Instance.new("CornerWedgePart")
+	else
+		part = Instance.new("Part")
+		part.Shape = Enum.PartType[shape or "Block"] or Enum.PartType.Block
+	end
+	part.TopSurface = Enum.SurfaceType.Smooth
+	part.BottomSurface = Enum.SurfaceType.Smooth
+	return part
+end
+
+-- El giro propio de una pieza (rot en grados), o ninguno.
+local function pieceRot(piece)
+	local r = piece and piece.rot
+	if not r then
+		return CFrame.new()
+	end
+	return CFrame.Angles(math.rad(r[1] or 0), math.rad(r[2] or 0), math.rad(r[3] or 0))
+end
+
+-- La caja que ocupa una pieza ya girada (sin el giro de Q/E): para
+-- apoyarla en la capa y para la huella del cursor.
+local function footprint(piece)
+	local s = piece.size
+	if not piece.rot then
+		return s
+	end
+	local r = pieceRot(piece)
+	local x, y, z = r.XVector, r.YVector, r.ZVector
+	return Vector3.new(
+		math.abs(x.X) * s.X + math.abs(y.X) * s.Y + math.abs(z.X) * s.Z,
+		math.abs(x.Y) * s.X + math.abs(y.Y) * s.Y + math.abs(z.Y) * s.Z,
+		math.abs(x.Z) * s.X + math.abs(y.Z) * s.Y + math.abs(z.Z) * s.Z
+	)
+end
+
+-- Las piezas compuestas salen en gris claro; al colocarlas se pintan con
+-- el color y el material elegidos (paint = true, ver Actions).
+local PRIM_GREY = Color3.fromRGB(230, 232, 240)
+local function prim(model, shape, size, cf)
+	local part = newPart(shape)
+	part.Anchored = true
+	part.CanCollide = false
+	part.Material = Enum.Material.SmoothPlastic
+	part.Color = PRIM_GREY
+	part.Size = size
+	part.CFrame = cf
+	part.Parent = model
+	return part
+end
+
+-- Pirámide de base cuadrada: cuatro cuñas de esquina con la punta al centro.
+local function pyramidOf(side, height)
+	return function(model, at)
+		local q = side / 4
+		-- Cuadrante -> giro para que la punta (+X, -Z) mire al centro.
+		for _, c in ipairs({ { -1, 1, 0 }, { 1, 1, 90 }, { 1, -1, 180 }, { -1, -1, 270 } }) do
+			prim(model, "CornerWedge", Vector3.new(side / 2, height, side / 2),
+				CFrame.new(at + Vector3.new(c[1] * q, height / 2, c[2] * q)) * CFrame.Angles(0, math.rad(c[3]), 0))
+		end
+	end
+end
+
+-- Tejado a dos aguas (un prisma triangular): dos cuñas espalda con espalda.
+local function roofOf(length, height, depth)
+	return function(model, at)
+		local half = depth / 2
+		prim(model, "Wedge", Vector3.new(length, height, half), CFrame.new(at + Vector3.new(0, height / 2, -half / 2)))
+		prim(model, "Wedge", Vector3.new(length, height, half),
+			CFrame.new(at + Vector3.new(0, height / 2, half / 2)) * CFrame.Angles(0, math.pi, 0))
+	end
+end
+
+--[[
+	Prismas de N caras con bloques: un hexágono regular de lado a es la
+	union de tres rectangulos a x a·√3 girados 0, 60 y 120 grados (cada
+	esquina de cada rectangulo es un vertice del hexagono); un octogono
+	de ancho W, la de cuatro rectangulos W x W(√2-1) girados de 45 en 45.
+]]
+local function hexPrismOf(side, height)
+	return function(model, at)
+		for k = 0, 2 do
+			prim(model, "Block", Vector3.new(side, height, side * math.sqrt(3)),
+				CFrame.new(at + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, math.rad(60 * k), 0))
+		end
+	end
+end
+local function octPrismOf(width, height)
+	return function(model, at)
+		local s = width * (math.sqrt(2) - 1)
+		for k = 0, 3 do
+			prim(model, "Block", Vector3.new(width, height, s),
+				CFrame.new(at + Vector3.new(0, height / 2, 0)) * CFrame.Angles(0, math.rad(45 * k), 0))
+		end
+	end
+end
+
+-- Tubos: un cilindro a lo largo de X, de Z o de pie, por su centro.
+local AXIS = {
+	x = CFrame.new(),
+	z = CFrame.Angles(0, math.pi / 2, 0),
+	y = CFrame.Angles(0, 0, math.pi / 2),
+}
+local function tube(model, center, axis, length, d)
+	return prim(model, "Cylinder", Vector3.new(length, d, d), CFrame.new(center) * AXIS[axis])
+end
+
+local function tubeT(model, at)
+	tube(model, at + Vector3.new(0, 1, 0), "x", 12, 2)
+	tube(model, at + Vector3.new(0, 1, 3), "z", 6, 2)
+end
+local function tubeX(model, at)
+	tube(model, at + Vector3.new(0, 1, 0), "x", 12, 2)
+	tube(model, at + Vector3.new(0, 1, 0), "z", 12, 2)
+end
+local function tubeL(model, at)
+	tube(model, at + Vector3.new(3, 1, 0), "x", 6, 2)
+	tube(model, at + Vector3.new(0, 1, 3), "z", 6, 2)
+	prim(model, "Ball", Vector3.new(2, 2, 2), CFrame.new(at + Vector3.new(0, 1, 0)))
+end
+local function tubeCorner(model, at)
+	tube(model, at + Vector3.new(3, 1, 0), "x", 6, 2)
+	tube(model, at + Vector3.new(0, 1, 3), "z", 6, 2)
+	tube(model, at + Vector3.new(0, 4, 0), "y", 6, 2)
+	prim(model, "Ball", Vector3.new(2, 2, 2), CFrame.new(at + Vector3.new(0, 1, 0)))
+end
+local function tube6(model, at)
+	tube(model, at + Vector3.new(0, 6, 0), "x", 12, 2)
+	tube(model, at + Vector3.new(0, 6, 0), "z", 12, 2)
+	tube(model, at + Vector3.new(0, 6, 0), "y", 12, 2)
+	prim(model, "Ball", Vector3.new(2.6, 2.6, 2.6), CFrame.new(at + Vector3.new(0, 6, 0)))
+end
+
+--[[
+	Curvas: tramos rectos a lo largo de un arco, con una bola en cada
+	union para que no se vean grietas. `from`/`to` en grados.
+	  plano "xz": tumbada en el suelo (un aro, una curva de tubo)
+	  plano "xy": de pie (un aro por el que pasar)
+]]
+local function arcOf(radius, d, from, to, segments, plane, joints)
+	return function(model, at)
+		local a0, a1 = math.rad(from), math.rad(to)
+		local stepA = (a1 - a0) / segments
+		local chord = 2 * radius * math.sin(math.abs(stepA) / 2)
+		-- De pie: el aro entero se apoya por abajo; medio aro, por sus puntas.
+		local lift = (plane == "xy" and math.abs(to - from) >= 359.9) and (radius + d / 2) or d / 2
+		local function point(a)
+			if plane == "xy" then
+				return at + Vector3.new(radius * math.cos(a), lift + radius * math.sin(a), 0)
+			end
+			return at + Vector3.new(radius * math.cos(a), lift, radius * math.sin(a))
+		end
+		for i = 0, segments - 1 do
+			local a = a0 + stepA * (i + 0.5)
+			local mid = (point(a0 + stepA * i) + point(a0 + stepA * (i + 1))) / 2
+			local turn = plane == "xy" and CFrame.Angles(0, 0, a + math.pi / 2) or CFrame.Angles(0, -(a + math.pi / 2), 0)
+			prim(model, "Cylinder", Vector3.new(chord + 0.05, d, d), CFrame.new(mid) * turn)
+		end
+		if joints then
+			for i = 0, segments do
+				local full = math.abs(to - from) >= 359.9
+				if not (full and i == segments) then
+					prim(model, "Ball", Vector3.new(d, d, d), CFrame.new(point(a0 + stepA * i)))
+				end
+			end
+		end
+	end
+end
+
+-- Arco de piedra: bloques a lo largo de medio círculo, de pie.
+local function stoneArchOf(radius, thick, depth, segments)
+	return function(model, at)
+		local stepA = math.pi / segments
+		local chord = 2 * radius * math.sin(stepA / 2) + 0.15
+		for i = 0, segments - 1 do
+			local a = stepA * (i + 0.5)
+			local mid = at + Vector3.new(radius * math.cos(a), radius * math.sin(a), 0)
+			prim(model, "Block", Vector3.new(chord, thick, depth), CFrame.new(mid) * CFrame.Angles(0, 0, a + math.pi / 2))
+		end
+	end
+end
+
+-- Curva de suelo o de muro: un cuarto de anillo de bloques.
+local function curveOf(radius, width, height, segments)
+	return function(model, at)
+		local stepA = (math.pi / 2) / segments
+		local chord = 2 * (radius + width / 2) * math.sin(stepA / 2) + 0.1
+		for i = 0, segments - 1 do
+			local a = stepA * (i + 0.5)
+			local mid = at + Vector3.new(radius * math.cos(a), height / 2, radius * math.sin(a))
+			prim(model, "Block", Vector3.new(chord, height, width), CFrame.new(mid) * CFrame.Angles(0, -(a + math.pi / 2), 0))
+		end
+	end
+end
+
+local V = Vector3.new
+-- Un primitivo simple: forma, tamaño y, si hace falta, su giro propio.
+local function P(id, label, shape, size, rot)
+	return { id = id, label = label, shape = shape, size = size, rot = rot, prim = true }
+end
+-- Un primitivo compuesto (se pinta del color elegido al colocarlo).
+local function B(id, label, size, build)
+	return { id = id, label = label, size = size, build = build, paint = true, prim = true }
+end
+local UP = { 0, 0, 90 } -- de pie (los cilindros van a lo largo de X)
+
+local PRIMITIVE_CATEGORIES = {
+	{ id = "primCubos", label = "Cubos", items = {
+		P("pCube2", "Cubo 2", "Block", V(2, 2, 2)),
+		P("pCube4", "Cubo 4", "Block", V(4, 4, 4)),
+		P("pCube8", "Cubo 8", "Block", V(8, 8, 8)),
+		P("pBlockLong", "Bloque largo", "Block", V(4, 4, 12)),
+		P("pTile", "Baldosa", "Block", V(2, 0.4, 2)),
+		P("pPlate", "Placa", "Block", V(4, 0.4, 4)),
+		P("pSlabBig", "Losa grande", "Block", V(8, 1, 8)),
+		P("pStep", "Escalón", "Block", V(4, 1, 2)),
+		P("pWallLow", "Muro bajo", "Block", V(8, 3, 1)),
+		P("pWallTall", "Muro alto", "Block", V(4, 12, 1)),
+		P("pWallLong", "Muro largo", "Block", V(16, 4, 1)),
+		P("pPanel", "Panel fino", "Block", V(8, 8, 0.4)),
+		P("pBeam", "Viga", "Block", V(12, 1, 1)),
+		P("pBeamThick", "Viga gruesa", "Block", V(12, 2, 2)),
+		P("pBar", "Barra", "Block", V(8, 0.5, 0.5)),
+		P("pPost", "Poste", "Block", V(1, 8, 1)),
+		P("pPostThin", "Poste fino", "Block", V(0.5, 10, 0.5)),
+		P("pPillarBig", "Pilar grueso", "Block", V(4, 16, 4)),
+	} },
+	{ id = "primCunas", label = "Cuñas", items = {
+		P("pRamp", "Rampa", "Wedge", V(4, 4, 6)),
+		P("pRampSoft", "Rampa suave", "Wedge", V(4, 2, 10)),
+		P("pRampSteep", "Rampa empinada", "Wedge", V(4, 8, 3)),
+		P("pRampWide", "Rampa ancha", "Wedge", V(12, 4, 8)),
+		P("pWedgeSmall", "Cuña pequeña", "Wedge", V(2, 2, 2)),
+		P("pWedgeFlat", "Cuña plana", "Wedge", V(4, 1, 4)),
+		P("pWedgeLong", "Cuña larga", "Wedge", V(2, 2, 12)),
+		P("pWedgePanel", "Triángulo de pared", "Wedge", V(0.6, 8, 8)),
+		P("pRampUnder", "Rampa del revés", "Wedge", V(4, 4, 6), { 0, 0, 180 }),
+		P("pCorner", "Cuña de esquina", "CornerWedge", V(4, 4, 4)),
+		P("pCornerFlat", "Esquina plana", "CornerWedge", V(4, 1, 4)),
+		P("pCornerTall", "Esquina alta", "CornerWedge", V(2, 8, 2)),
+		B("pRoof", "Tejado", V(8, 4, 8), roofOf(8, 4, 8)),
+		B("pRoofLong", "Tejado largo", V(16, 4, 8), roofOf(16, 4, 8)),
+		B("pRoofSteep", "Tejado empinado", V(6, 6, 6), roofOf(6, 6, 6)),
+		B("pPyramid", "Pirámide", V(8, 8, 8), pyramidOf(8, 8)),
+		B("pPyramidLow", "Pirámide baja", V(12, 4, 12), pyramidOf(12, 4)),
+		B("pSpire", "Aguja", V(2, 10, 2), pyramidOf(2, 10)),
+	} },
+	{ id = "primRedondos", label = "Redondos", items = {
+		P("pBall2", "Esfera 2", "Ball", V(2, 2, 2)),
+		P("pBall4", "Esfera 4", "Ball", V(4, 4, 4)),
+		P("pBall8", "Esfera 8", "Ball", V(8, 8, 8)),
+		P("pBall16", "Esfera gigante", "Ball", V(16, 16, 16)),
+		P("pCylUp", "Cilindro", "Cylinder", V(4, 4, 4), UP),
+		P("pColumnRound", "Columna redonda", "Cylinder", V(12, 3, 3), UP),
+		P("pPoleRound", "Poste redondo", "Cylinder", V(10, 1, 1), UP),
+		P("pRod", "Varilla", "Cylinder", V(10, 0.4, 0.4), UP),
+		P("pDisc", "Disco", "Cylinder", V(0.6, 6, 6), UP),
+		P("pRoundPlatform", "Plataforma redonda", "Cylinder", V(1, 14, 14), UP),
+		P("pCoin", "Moneda", "Cylinder", V(0.4, 2, 2)),
+		P("pWheel", "Rueda", "Cylinder", V(1.5, 6, 6)),
+		P("pTube", "Tubo", "Cylinder", V(12, 2, 2)),
+		P("pTubeThick", "Tubo grueso", "Cylinder", V(12, 4, 4)),
+		B("pHex", "Prisma hexagonal", V(8, 4, 7), hexPrismOf(4, 4)),
+		B("pHexSlab", "Losa hexagonal", V(12, 1, 10.4), hexPrismOf(6, 1)),
+		B("pOct", "Prisma octogonal", V(6, 6, 6), octPrismOf(6, 6)),
+		B("pOctColumn", "Columna octogonal", V(4, 14, 4), octPrismOf(4, 14)),
+	} },
+	{ id = "primUniones", label = "Tubos y curvas", items = {
+		B("pTubeT", "Tubo en T", V(12, 2, 8), tubeT),
+		B("pTubeX", "Tubo en X", V(12, 2, 12), tubeX),
+		B("pTubeL", "Codo", V(7, 2, 7), tubeL),
+		B("pTubeCorner", "Esquina de 3", V(7, 7, 7), tubeCorner),
+		B("pTube6", "Cruce de 6", V(12, 12, 12), tube6),
+		B("pRing", "Aro tumbado", V(14, 1.4, 14), arcOf(6, 1.4, 0, 360, 16, "xz", true)),
+		B("pHoop", "Aro de pie", V(14, 14, 1.4), arcOf(6, 1.4, 0, 360, 16, "xy", true)),
+		B("pQuarterTube", "Curva de tubo", V(8, 2, 8), arcOf(6, 2, 0, 90, 6, "xz", true)),
+		B("pHalfHoop", "Medio aro", V(14, 8, 1.4), arcOf(6, 1.4, 0, 180, 8, "xy", true)),
+		B("pStoneArch", "Arco redondo", V(14, 8, 2), stoneArchOf(6, 1.2, 2, 10)),
+		B("pCurveFloor", "Curva de suelo", V(12, 1, 12), curveOf(8, 6, 1, 8)),
+		B("pCurveWall", "Curva de muro", V(10, 6, 10), curveOf(9, 1, 6, 8)),
+	} },
+	{ id = "primInclinados", label = "Inclinados", items = {
+		P("pSlantBeam30", "Viga a 30°", "Block", V(1, 1, 12), { 30, 0, 0 }),
+		P("pSlantBeam45", "Viga a 45°", "Block", V(1, 1, 12), { 45, 0, 0 }),
+		P("pSlantPost", "Poste inclinado", "Block", V(1, 10, 1), { 0, 0, 20 }),
+		P("pSlantSlab", "Losa inclinada", "Block", V(4, 1, 8), { 15, 0, 0 }),
+		P("pSlantPlate", "Placa a 30°", "Block", V(8, 0.4, 8), { 30, 0, 0 }),
+		P("pSlantWall", "Muro inclinado", "Block", V(8, 6, 1), { 20, 0, 0 }),
+		P("pCubeEdge", "Cubo de canto", "Block", V(4, 4, 4), { 0, 0, 45 }),
+		-- La diagonal del cubo, de pie: Z 45° y luego X -35.26° (atan 1/√2).
+		P("pCubeTip", "Cubo de punta", "Block", V(4, 4, 4), { -35.26, 0, 45 }),
+		P("pSlantCyl", "Cilindro inclinado", "Cylinder", V(12, 2, 2), { 0, 0, 45 }),
+		P("pSlantRod", "Varilla inclinada", "Cylinder", V(10, 0.5, 0.5), { 0, 0, 60 }),
+		P("pTiltDisc", "Disco inclinado", "Cylinder", V(0.6, 6, 6), { 0, 0, 60 }),
+		P("pSlantRamp", "Rampa ladeada", "Wedge", V(4, 4, 6), { 0, 0, 20 }),
+	} },
+}
+
 local CATEGORIES = {
 	{ id = "basicos", label = "Básicos", items = {
 		{ id = "block", label = "Bloque", shape = "Block", size = Vector3.new(4, 4, 4) },
@@ -276,6 +597,11 @@ local CATEGORIES = {
 	} },
 	{ id = "prefabs", label = "Mis prefabs", dynamic = true, items = {} },
 }
+
+-- Los primitivos, justo despues de Basicos (ver PRIMITIVE_CATEGORIES).
+for i, category in ipairs(PRIMITIVE_CATEGORIES) do
+	table.insert(CATEGORIES, 1 + i, category)
+end
 
 --[[
 	DECORADO (Decor.luau): 106 diseños en 11 categorías, hechos solo con
@@ -379,6 +705,10 @@ Catalog.arch = arch
 Catalog.bridge = bridge
 Catalog.tunnel = tunnel
 Catalog.column = column
+Catalog.newPart = newPart
+Catalog.pieceRot = pieceRot
+Catalog.footprint = footprint
+Catalog.PRIMITIVE_CATEGORIES = PRIMITIVE_CATEGORIES
 Catalog.CATEGORIES = CATEGORIES
 Catalog.prefabItems = prefabItems
 Catalog.findItem = findItem

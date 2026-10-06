@@ -16,28 +16,36 @@ local themed = Catalog.themed
 
 local Thumbs = {}
 
+-- Las fichas de los primitivos, en celeste (como en Theme Park Tycoon 2):
+-- se lee la forma de un vistazo. Al colocarlos salen del color elegido.
+local PRIM_TINT = Color3.fromRGB(64, 196, 235)
+
 -- El modelo de una pieza para mirarlo (no va al escenario).
 local function previewOf(piece, theme)
 	local model = Instance.new("Model")
 	if piece.shape then
-		local part
-		if piece.shape == "Wedge" then
-			part = Instance.new("WedgePart")
-		else
-			part = Instance.new("Part")
-			part.Shape = Enum.PartType[piece.shape]
-		end
+		local part = Catalog.newPart(piece.shape)
 		part.Anchored = true
 		part.Size = piece.size
 		part.Material = Enum.Material[piece.material or "SmoothPlastic"]
 		part.Color = piece.key and (theme.trail or Config.colors.trail) or (theme.path or Color3.fromRGB(230, 232, 240))
-		part.CFrame = CFrame.new(0, piece.size.Y / 2, 0)
+		if piece.prim then
+			part.Color = PRIM_TINT
+		end
+		part.CFrame = CFrame.new(0, Catalog.footprint(piece).Y / 2, 0) * Catalog.pieceRot(piece)
 		part.Parent = model
 	elseif piece.build then
 		local ok = pcall(piece.build, model, Vector3.zero, Random.new(7), theme)
 		if not ok then
 			model:Destroy()
 			return nil
+		end
+		if piece.prim then
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.Color = PRIM_TINT
+				end
+			end
 		end
 	elseif piece.prefab then
 		local clone = piece.prefab:Clone()

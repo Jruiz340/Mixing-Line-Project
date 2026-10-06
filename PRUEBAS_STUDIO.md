@@ -15,7 +15,24 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000000000. Construir andando y volando (10/10/2026) — EMPEZAR POR AQUÍ
+## 000000000000. Los primitivos (10/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] En Construir, después de Básicos hay 5 pestañas: Cubos, Cuñas,
+      Redondos, Tubos y curvas, Inclinados; las fichas salen en celeste.
+- [ ] Cada pieza se coloca apoyada en el suelo o en la capa, sin
+      hundirse ni flotar (mirar sobre todo cilindros de pie, discos e
+      inclinados).
+- [ ] El fantasma tiene la misma forma y giro que lo que se coloca.
+- [ ] Q / E giran también las inclinadas (la inclinación gira con ellas).
+- [ ] Las compuestas salen del color y material elegidos: pirámide con
+      punta en el centro, tejado con la cumbrera en medio, prismas de 6 y
+      8 caras sin huecos, tubos en T y X, codo, aros y arcos redondos
+      sin grietas.
+- [ ] Guardar y volver a abrir el nivel deja todo igual (cuñas de esquina
+      incluidas).
+- [ ] Se pueden pintar, mover, copiar y animar como cualquier pieza.
+
+## 00000000000. Construir andando y volando (10/10/2026)
 
 - [ ] Al abrir el editor apareces con tu personaje en tu nivel (no en el
       lobby), de pie sobre el suelo o encima de tus piezas.

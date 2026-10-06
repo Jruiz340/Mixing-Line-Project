@@ -122,13 +122,7 @@ local function placePiece(at, keepStep)
 
 	if piece.shape then
 		local size = piece.size
-		local part
-		if piece.shape == "Wedge" then
-			part = Instance.new("WedgePart")
-		else
-			part = Instance.new("Part")
-			part.Shape = Enum.PartType[piece.shape]
-		end
+		local part = Catalog.newPart(piece.shape)
 		part.Name = piece.label
 		part.Anchored = true
 		part.CanCollide = false
@@ -136,7 +130,10 @@ local function placePiece(at, keepStep)
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.Size = size
 		local tilt = piece.tilt and PathBuilder.DIAMOND_TILT or CFrame.new()
-		part.CFrame = CFrame.new(x, y + size.Y / 2 + (piece.tilt and 0.4 or 0), z) * yaw * tilt
+		-- Un primitivo girado (de pie, inclinado) se apoya por lo que de
+		-- verdad ocupa en alto, no por su tamano sin girar.
+		local half = Catalog.footprint(piece).Y / 2
+		part.CFrame = CFrame.new(x, y + half + (piece.tilt and 0.4 or 0), z) * yaw * tilt * Catalog.pieceRot(piece)
 		part.Color = S.color
 		part.Material = Enum.Material[piece.material or S.material]
 		if piece.floor then
@@ -259,6 +256,15 @@ local function placePiece(at, keepStep)
 		local theme = (piece.world and themed(piece.world)) or S.theme or themed(Config.defaultTheme)
 		local seed = math.floor(x * 7 + z * 13 + S.layer * 3) + #S.scene:GetChildren()
 		piece.build(model, Vector3.new(x, y, z), Random.new(seed), theme)
+		-- Los primitivos compuestos salen del color y material elegidos.
+		if piece.paint then
+			for _, d in ipairs(model:GetDescendants()) do
+				if d:IsA("BasePart") then
+					d.Color = S.color
+					d.Material = Enum.Material[S.material] or Enum.Material.SmoothPlastic
+				end
+			end
+		end
 		model.WorldPivot = CFrame.new(x, y, z)
 		model:PivotTo(CFrame.new(x, y, z) * yaw)
 		model.Parent = S.scene

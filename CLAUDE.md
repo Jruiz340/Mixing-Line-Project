@@ -252,13 +252,15 @@ Tycoon 2** (`Editor/Walk.luau`): Caminar / Volar (J) / Cámara libre arriba
 al centro; presencia `"editing"` en LobbyService (spawn junto al origen,
 suelo invisible persistente `EditorFloor`); el lobby se movió a
 `Lobby.ORIGIN = (-9000, 0, -9000)` para que no asome en el editor ni con
-niveles largos. Sin probar en Studio. Pendiente que pidió el dueño con
-capturas de TPT2: catálogo de PRIMITIVOS amplio (muchas variantes de
-cubo, cuña, cilindro, esfera, planos, postes, inclinados...) e interfaz
-cómoda tipo TPT2 para móvil.
+niveles largos. Sin probar en Studio. Luego, **78 PRIMITIVOS** como los
+de TPT2 (`Catalog.PRIMITIVE_CATEGORIES`: Cubos, Cuñas, Redondos, Tubos y
+curvas, Inclinados; `rot` = giro propio, `Catalog.footprint`/`newPart`,
+compuestos con `paint`). Pendiente que pidió el dueño con capturas de
+TPT2: la interfaz cómoda tipo TPT2 para móvil (barra de abajo con
+pestañas, mano/cuentagotas/pincel/papelera, ↻ ✗ ✓ junto a la pieza).
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

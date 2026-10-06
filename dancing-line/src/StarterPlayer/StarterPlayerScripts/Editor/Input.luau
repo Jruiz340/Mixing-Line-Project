@@ -30,6 +30,7 @@ local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Touch = require(script.Parent:WaitForChild("Touch"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local Walk = require(script.Parent:WaitForChild("Walk"))
+local Catalog = require(script.Parent:WaitForChild("Catalog"))
 local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
@@ -90,13 +91,7 @@ local function ensureGhost()
 	local shape = piece.shape or "Block"
 	if not S.ghost or S.ghostShape ~= shape then
 		if S.ghost then S.ghost:Destroy() end
-		local g
-		if shape == "Wedge" then
-			g = Instance.new("WedgePart")
-		else
-			g = Instance.new("Part")
-			g.Shape = Enum.PartType[shape]
-		end
+		local g = Catalog.newPart(shape)
 		g.Anchored = true
 		g.CanCollide = false
 		g.CastShadow = false
@@ -179,15 +174,19 @@ local function step(frameDt)
 		and not S.quickDelete
 	if showGhost then
 		ensureGhost()
-		local size = S.piece.size
-		S.ghost.CFrame = CFrame.new(snap(base.X, S.step), base.Y + size.Y / 2, snap(base.Z, S.step)) * CFrame.Angles(0, math.rad(S.yaw), 0)
+		-- Con su giro propio (cilindro de pie, viga inclinada...), apoyado
+		-- por lo que ocupa de verdad en alto. Las de varias partes son una
+		-- caja de su tamano.
+		local fp = Catalog.footprint(S.piece)
+		local own = S.piece.shape and Catalog.pieceRot(S.piece) or CFrame.new()
+		S.ghost.CFrame = CFrame.new(snap(base.X, S.step), base.Y + fp.Y / 2, snap(base.Z, S.step)) * CFrame.Angles(0, math.rad(S.yaw), 0) * own
 		S.ghost.Transparency = 0.6
 	elseif S.ghost then
 		S.ghost.Transparency = 1
 	end
 	-- La huella de lo que vas a colocar y el palo que dice a que altura
 	-- (ver Scene.updateCursor).
-	Scene.updateCursor(showGhost and base or nil, showGhost and S.piece.size or nil, S.yaw)
+	Scene.updateCursor(showGhost and base or nil, showGhost and Catalog.footprint(S.piece) or nil, S.yaw)
 
 	--[[
 		PINTAR PIEZAS ARRASTRANDO. Mantener pulsado y mover coloca una pieza
@@ -219,7 +218,7 @@ local function step(frameDt)
 	end
 	if S.painting and S.paintArmed and S.mode == "build" and S.piece and base and not overUI then
 		local cx, cz = snap(base.X, S.step), snap(base.Z, S.step)
-		local size = S.piece.size
+		local size = Catalog.footprint(S.piece)
 		local hueco = math.max(S.step, math.min(size.X, size.Z) * 0.85)
 		local last = S.paintedAt
 		if not last or (Vector3.new(cx, base.Y, cz) - last).Magnitude >= hueco then
