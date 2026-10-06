@@ -2297,6 +2297,14 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
   nerviosos, gaviotas sobre el lago, golondrinas en zigzag y un águila
   grande y sola, casi planeando (cada pájaro con cabeza y puntas de ala de
   otro color). Y cinco patos en el lago.
+- **Prueba tu canción** (escenario): en el panel de música, una caja para
+  pegar el número de un audio, Escuchar / Parar, barra y tiempo. Suena
+  solo para quien lo pone; si el audio no carga avisa ("¿es público?").
+  Para probar canciones antes de usarlas en el editor.
+- **El cofre diario, rehecho**: cofre del tesoro sobre un pedestal con
+  anillo de neón, madera con bandas y esquinas doradas, tapa redondeada
+  con cerradura y gema, luz cálida y destellos. Al reclamarlo la tapa se
+  abre sobre su bisagra y saltan monedas (`lobbyUI.animateChest`).
 - **La vida del parque** (`LobbyLife.luau`, solo en el cliente: no gasta
   servidor ni red; se quita mientras se juega un nivel):
   - **césped que se mece**: 320 mechones de tres briznas, 110 flores,

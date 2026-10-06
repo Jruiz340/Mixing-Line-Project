@@ -2857,11 +2857,110 @@ UI.text(lobbyUI.music, { text = "Escucha un trozo de cada canción", size = 13, 
 lobbyUI.musicRows = {}
 lobbyUI.previewing = nil
 
+--[[
+	PRUEBA TU CANCIÓN (06/10/2026): en el escenario, cualquiera pega el
+	numero de un audio de Roblox y lo escucha entero (con su barra y su
+	tiempo), para probar canciones antes de usarlas en el editor. Suena
+	solo para quien lo pone. Si el audio no es publico (o no existe), lo
+	dice.
+]]
+lobbyUI.tryBox = UI.textBox(lobbyUI.music, {
+	name = "SongId", placeholder = "Pega el ID de tu canción", order = 2, height = 40, size = 15,
+})
+lobbyUI.tryRow = Instance.new("Frame")
+lobbyUI.tryRow.BackgroundTransparency = 1
+lobbyUI.tryRow.Size = UDim2.new(1, 0, 0, 44)
+lobbyUI.tryRow.LayoutOrder = 3
+lobbyUI.tryRow.Parent = lobbyUI.music
+UI.list(lobbyUI.tryRow, 8, true)
+lobbyUI.tryStatus = UI.text(lobbyUI.music, { text = "", size = 13, font = UI.font.bold, tone = "inkSoft", order = 5, height = 18 })
+lobbyUI.tryBar = Instance.new("Frame")
+lobbyUI.tryBar.Size = UDim2.new(1, 0, 0, 8)
+lobbyUI.tryBar.LayoutOrder = 4
+lobbyUI.tryBar.BackgroundColor3 = UI.pastel.cloud.lip
+lobbyUI.tryBar.Visible = false
+lobbyUI.tryBar.Parent = lobbyUI.music
+UI.corner(lobbyUI.tryBar, 4)
+lobbyUI.tryFill = Instance.new("Frame")
+lobbyUI.tryFill.Size = UDim2.new(0, 0, 1, 0)
+lobbyUI.tryFill.BackgroundColor3 = UI.pastel.mint.lip
+lobbyUI.tryFill.Parent = lobbyUI.tryBar
+UI.corner(lobbyUI.tryFill, 4)
+function lobbyUI.tryClock(s)
+	s = math.max(0, math.floor(s))
+	return string.format("%d:%02d", s // 60, s % 60)
+end
+function lobbyUI.trySong()
+	local digits = (lobbyUI.tryBox.Text or ""):match("(%d%d%d%d+)")
+	if not digits then
+		lobbyUI.tryStatus.Text = "Escribe solo el número del audio (ej. 1839128813)"
+		return
+	end
+	lobbyUI.stopPreview()
+	lobbyUI.previewing = "custom"
+	sfx.lobbyMusic(false)
+	sound.SoundId = "rbxassetid://" .. digits
+	sound.Volume = sfx.musicVolume()
+	sound.PlaybackSpeed = 1
+	sound.TimePosition = 0
+	sound:Play()
+	lobbyUI.tryStatus.Text = "Cargando…"
+	lobbyUI.tryBar.Visible = true
+	task.spawn(function()
+		local t0 = os.clock()
+		while lobbyUI.previewing == "custom" and not sound.IsLoaded and os.clock() - t0 < 8 do
+			task.wait(0.1)
+		end
+		if lobbyUI.previewing ~= "custom" then
+			return
+		end
+		if not sound.IsLoaded or sound.TimeLength <= 0 then
+			lobbyUI.tryStatus.Text = "No se pudo cargar: ¿el audio es público?"
+			lobbyUI.stopPreview()
+			return
+		end
+		while lobbyUI.previewing == "custom" and sound.IsPlaying do
+			local len = sound.TimeLength
+			lobbyUI.tryFill.Size = UDim2.new(math.clamp(sound.TimePosition / len, 0, 1), 0, 1, 0)
+			lobbyUI.tryStatus.Text = string.format("♪ Sonando   %s / %s", lobbyUI.tryClock(sound.TimePosition), lobbyUI.tryClock(len))
+			task.wait(0.2)
+		end
+		if lobbyUI.previewing == "custom" then
+			lobbyUI.stopPreview()
+			lobbyUI.tryStatus.Text = "Terminó. ¿Otra?"
+		end
+	end)
+end
+UI.tile(lobbyUI.tryRow, {
+	name = "TryPlay", icon = "▶", text = "Escuchar", tint = "mint", layout = "row", order = 1,
+	width = UDim2.new(0.5, -4, 1, 0), radius = 16, textSize = 17, iconSize = 16, shine = false,
+	onClick = lobbyUI.trySong,
+})
+UI.tile(lobbyUI.tryRow, {
+	name = "TryStop", icon = "■", text = "Parar", tint = "coral", layout = "row", order = 2,
+	width = UDim2.new(0.5, -4, 1, 0), radius = 16, textSize = 17, iconSize = 14, shine = false,
+	onClick = function()
+		if lobbyUI.previewing == "custom" then
+			lobbyUI.stopPreview()
+			lobbyUI.tryStatus.Text = "Parada"
+		end
+	end,
+})
+lobbyUI.tryBox.FocusLost:Connect(function(enter)
+	if enter then
+		lobbyUI.trySong()
+	end
+end)
+UI.text(lobbyUI.music, { text = "Canciones del juego", size = 13, font = UI.font.bold, tone = "inkDim", order = 6, height = 22 })
+
 function lobbyUI.stopPreview()
 	if lobbyUI.previewing then
 		sound:Stop()
 		lobbyUI.previewing = nil
 		sfx.lobbyMusic(true)
+		if lobbyUI.tryBar then
+			lobbyUI.tryBar.Visible = false
+		end
 		for _, row in pairs(lobbyUI.musicRows) do
 			row.Text = row:GetAttribute("Label")
 		end
@@ -4032,11 +4131,72 @@ Remotes:WaitForChild("AchievementUnlocked").OnClientEvent:Connect(home.celebrate
 	Lo diario en la plaza: el cofre (junto al tocadiscos) y el panel del
 	desafio (sala Desafio). Los datos los da el servidor (GetDaily).
 ]]
+-- La tapa del cofre se abre (gira sobre su bisagra), salen monedas
+-- doradas volando, y al rato se cierra.
+function lobbyUI.animateChest()
+	local lid = lobbyUI.model and lobbyUI.model:FindFirstChild("ChestLid", true)
+	local hinge = lid and lid:FindFirstChild("ChestHinge")
+	if not hinge then
+		return
+	end
+	local pieces = {}
+	for _, p in ipairs(lid:GetChildren()) do
+		if p:IsA("BasePart") then
+			table.insert(pieces, { part = p, rel = hinge.CFrame:ToObjectSpace(p.CFrame) })
+		end
+	end
+	local base = hinge.CFrame
+	task.spawn(function()
+		local function setAngle(a)
+			local cf = base * CFrame.Angles(a, 0, 0)
+			for _, piece in ipairs(pieces) do
+				piece.part.CFrame = cf * piece.rel
+			end
+		end
+		for k = 1, 15 do
+			setAngle(-math.rad(105) * (k / 15))
+			task.wait(1 / 30)
+		end
+		-- Monedas que saltan.
+		local origin = base.Position + Vector3.new(0, 1, 0)
+		for i = 1, 14 do
+			local coin = Instance.new("Part")
+			coin.Shape = Enum.PartType.Cylinder
+			coin.Size = Vector3.new(0.15, 0.8, 0.8)
+			coin.Color = Color3.fromRGB(255, 206, 70)
+			coin.Material = Enum.Material.Neon
+			coin.Anchored = true
+			coin.CanCollide = false
+			coin.CanQuery = false
+			coin.CastShadow = false
+			coin.Parent = workspace
+			local a = i / 14 * math.pi * 2
+			local v = Vector3.new(math.cos(a) * 6, 18 + (i % 3) * 3, math.sin(a) * 6)
+			task.spawn(function()
+				local t0 = os.clock()
+				while os.clock() - t0 < 1.4 do
+					local t = os.clock() - t0
+					coin.CFrame = CFrame.new(origin + v * t + Vector3.new(0, -30 * t * t, 0)) * CFrame.Angles(0, t * 12, math.rad(90))
+					coin.Transparency = math.clamp((t - 0.9) * 2, 0, 1)
+					task.wait()
+				end
+				coin:Destroy()
+			end)
+		end
+		task.wait(3)
+		for k = 15, 0, -1 do
+			setAngle(-math.rad(105) * (k / 15))
+			task.wait(1 / 30)
+		end
+	end)
+end
+
 function lobbyUI.openChest()
 	local ok, result = pcall(function()
 		return Remotes:WaitForChild("ClaimChest"):InvokeServer()
 	end)
 	if ok and typeof(result) == "table" and result.ok then
+		lobbyUI.animateChest()
 		home.celebrate({ chest = true, name = string.format("Cofre diario · racha de %d día%s", result.streak, result.streak == 1 and "" or "s"), reward = result.reward })
 	elseif ok and typeof(result) == "table" then
 		lobbyUI.lobbyToast(string.format("Ya abriste el cofre hoy (racha de %d). ¡Vuelve mañana!", result.streak or 0))

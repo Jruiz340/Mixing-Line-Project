@@ -1340,11 +1340,70 @@ local function plaza(model)
 		tile.CastShadow = false
 		tile:SetAttribute("Index", i)
 	end
-	-- Cofre diario (por ahora decorado).
+	--[[
+		EL COFRE DIARIO (rehecho el 06/10/2026): un cofre del tesoro de
+		verdad sobre un pedestal de piedra con anillo de neon: cuerpo de
+		madera con bandas y esquinas doradas, tapa redondeada (ChestLid,
+		con su bisagra ChestHinge: el cliente la abre al reclamarlo),
+		cerradura dorada con una gema, una luz calida y destellos que suben.
+		Mira hacia el sur (+Z), donde se pisa para abrirlo.
+	]]
 	local chestAt = Lobby.at(24.3, 15.6)
-	Scenery.block(group, chestAt + Vector3.new(0, 1.2, 0), Vector3.new(4.2, 2.4, 3), rgb(255, 233, 168)).CanCollide = true
-	Scenery.block(group, chestAt + Vector3.new(0, 2.9, 0), Vector3.new(4.4, 1.1, 3.2), rgb(255, 200, 70))
-	Scenery.block(group, chestAt + Vector3.new(0, 1.9, -1.55), Vector3.new(0.9, 1.1, 0.2), rgb(227, 154, 18))
+	do
+		local ck = kit(group, chestAt, Vector3.new(0, 0, 1))
+		local woodC, woodDark = rgb(160, 104, 62), rgb(118, 74, 44)
+		local gold = rgb(255, 200, 70)
+		ck.cyl("ChestPedestal", 0.8, 7, 0, 0.4, 0, rgb(226, 222, 214), Enum.Material.SmoothPlastic, true)
+		ck.cyl("ChestRing", 0.3, 7.6, 0, 0.25, 0, rgb(255, 214, 90), Enum.Material.Neon)
+		ck.box("ChestBody", Vector3.new(4.4, 2.2, 3), 0, 1.9, 0, woodC, Enum.Material.WoodPlanks, true)
+		for _, x in ipairs({ -1.4, 1.4 }) do
+			ck.box("ChestBand", Vector3.new(0.4, 2.3, 3.1), x, 1.9, 0, gold, Enum.Material.Foil)
+		end
+		for _, c in ipairs({ { -2.1, -1.4 }, { 2.1, -1.4 }, { -2.1, 1.4 }, { 2.1, 1.4 } }) do
+			ck.box("ChestCorner", Vector3.new(0.35, 2.3, 0.35), c[1], 1.9, c[2], gold, Enum.Material.Foil)
+		end
+		ck.box("ChestTrim", Vector3.new(4.6, 0.3, 3.2), 0, 2.95, 0, woodDark, Enum.Material.Wood)
+		-- La tapa: medio cilindro tumbado con bandas, y su bisagra atras.
+		local lid = Instance.new("Model")
+		lid.Name = "ChestLid"
+		lid.Parent = group
+		local hinge = Scenery.block(lid, chestAt, Vector3.new(0.3, 0.3, 0.3), woodDark)
+		hinge.Name = "ChestHinge"
+		hinge.Transparency = 1
+		hinge.CFrame = ck.at(0, 3.1, -1.5)
+		local dome = Scenery.block(lid, chestAt, Vector3.new(4.4, 3, 3), woodC, 0, Enum.Material.WoodPlanks)
+		dome.Shape = Enum.PartType.Cylinder
+		dome.CFrame = ck.at(0, 3.1, 0)
+		for _, x in ipairs({ -1.4, 1.4 }) do
+			local band = Scenery.block(lid, chestAt, Vector3.new(0.4, 3.1, 3.1), gold, 0, Enum.Material.Foil)
+			band.Shape = Enum.PartType.Cylinder
+			band.CFrame = ck.at(x, 3.1, 0)
+		end
+		local lock = Scenery.block(lid, chestAt, Vector3.new(0.9, 1, 0.3), gold, 0, Enum.Material.Foil)
+		lock.Name = "ChestLock"
+		lock.CFrame = ck.at(0, 2.9, 1.6)
+		local gem = Scenery.block(lid, chestAt, Vector3.new(0.4, 0.4, 0.2), rgb(255, 96, 170), 0, Enum.Material.Neon)
+		gem.CFrame = ck.at(0, 2.95, 1.78) * CFrame.Angles(0, 0, math.rad(45))
+		-- Luz calida y destellos.
+		local glowPart = ck.box("ChestGlow", Vector3.new(1, 1, 1), 0, 4.2, 0, gold)
+		glowPart.Transparency = 1
+		local light = Instance.new("PointLight")
+		light.Color = rgb(255, 214, 120)
+		light.Range = 12
+		light.Brightness = 1.2
+		light.Parent = glowPart
+		local sparks = Instance.new("ParticleEmitter")
+		sparks.Name = "ChestSparkles"
+		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparks.Color = ColorSequence.new(rgb(255, 230, 140))
+		sparks.Size = NumberSequence.new(0.4, 0)
+		sparks.Lifetime = NumberRange.new(1, 1.8)
+		sparks.Rate = 6
+		sparks.Speed = NumberRange.new(1, 2)
+		sparks.SpreadAngle = Vector2.new(40, 40)
+		sparks.LightEmission = 1
+		sparks.Parent = glowPart
+	end
 	local spot = anchor(group, "ChestSpot", chestAt + Vector3.new(0, 0, 3.5))
 	trigger(spot, "chest", "chest", 3.6)
 
