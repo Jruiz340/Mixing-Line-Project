@@ -124,7 +124,7 @@ end
 Minigames.GAMES = {
 	simon = { rate = 2, cap = 12, cooldown = 30 },
 	tiles = { rate = 0.5, cap = 24, cooldown = 30 },
-	notes = { rate = 1, cap = 25, cooldown = 30 },
+	notes = { rate = 1, cap = 40, cooldown = 30 },
 	maze = { fixed = 25, cooldown = 600 },
 }
 Minigames.DAILY_CAP = 200
@@ -181,6 +181,18 @@ function Minigames.claimGame(raw, id, score, now, day)
 	end
 	rec.last[id] = now
 	return rec, notas
+end
+
+--[[
+	EL LABERINTO, sin trampas (07/10/2026): al pisar la entrada el cliente
+	avisa (ClaimMinigame "mazeStart") y el servidor apunta la hora; el cofre
+	solo paga si se entro hace al menos MAZE_MIN segundos (nadie llega antes
+	andando) y no mas de MAZE_MAX.
+]]
+Minigames.MAZE_MIN = 8
+Minigames.MAZE_MAX = 900
+function Minigames.mazeTimeOk(startedAt, now)
+	return typeof(startedAt) == "number" and now - startedAt >= Minigames.MAZE_MIN and now - startedAt <= Minigames.MAZE_MAX
 end
 
 -- El diploma de la Academia del Editor (una vez en la vida).

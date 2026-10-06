@@ -46,12 +46,13 @@ local function startFishing(ctx, games)
 	local water = Lobby.fishWater()
 	local fishing = { state = "off" }
 
-	-- El panel: abajo al centro, encima de JUGAR.
+	-- El panel: a la DERECHA, a media altura (07/10/2026: en el centro
+	-- tapaba el lago y el corcho; el dueño lo queria a un lado).
 	local panel = Instance.new("Frame")
 	panel.Name = "FishingPanel"
-	panel.AnchorPoint = Vector2.new(0.5, 1)
-	panel.Position = UDim2.new(0.5, 0, 1, -116)
-	panel.Size = UDim2.new(0, 400, 0, 176)
+	panel.AnchorPoint = Vector2.new(1, 0.5)
+	panel.Position = UDim2.new(1, -18, 0.46, 0)
+	panel.Size = UDim2.new(0, 330, 0, 176)
 	panel.BackgroundColor3 = Color3.new(1, 1, 1)
 	panel.Visible = false
 	panel.Parent = ctx.gui
@@ -108,7 +109,7 @@ local function startFishing(ctx, games)
 
 	local button = UI.tile(panel, {
 		name = "Cast", icon = "🎣", text = "Lanzar", tint = "sky", layout = "row",
-		width = UDim2.new(0, 220, 0, 60), radius = 22, textSize = 24, iconSize = 22,
+		width = UDim2.new(0, 200, 0, 58), radius = 22, textSize = 22, iconSize = 22,
 	})
 	button.AnchorPoint = Vector2.new(0.5, 1)
 	button.Position = UDim2.new(0.5, 0, 1, -12)

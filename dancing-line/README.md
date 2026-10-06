@@ -2385,6 +2385,41 @@ comprueba el servidor, no solo la interfaz):
   editor no da notas (solo cuentan para verificarlos, y eso lo juzga el
   servidor repitiendo la corrida).
 
+### Los minijuegos, rehechos (07/10/2026)
+
+El dueño los vio pequeños, confusos y fáciles de romper (en el laberinto
+se saltaban los setos). Lo que había de verdad:
+
+- **Un fallo de marcos**: las baldosas de Eco del Ritmo y Baldosas Locas se
+  construían en un marco girado media vuelta respecto al que usaba el juego
+  para saber cuál pisabas: se encendía una y contaba otra. Y las entradas
+  (arco, círculo de salida, hueco del laberinto) quedaban del lado de
+  atrás, lejos del sendero. Ahora el constructor pone cada baldosa
+  exactamente en `Lobby.simonPads()` / `Lobby.tilePads()` (lo comprueba
+  una prueba) y todo se arma en `Lobby.gameFrame` (z hacia la plaza). El
+  sendero de la zona de los mundos tenía el mismo giro y llegaba por
+  detrás: arreglado.
+- **Más grandes** (`Lobby.GAME_SIZE`): Eco del Ritmo con escenario de 40 y
+  baldosas de 10 (cada una con su símbolo ♪ ★ ♥ ◆); Baldosas Locas 5x5 de
+  5,6; el laberinto 11x11 celdas de 8 (88 de lado) con setos de **12** de
+  alto (un salto llega a ~7: ya no se saltan), suelo de tierra, faroles en
+  la entrada y un **haz de luz** sobre el cofre para orientarse; la
+  pradera de la lluvia, de 72.
+- **Más claros**: pisar el círculo de salida abre una **tarjeta a la
+  derecha** con el juego en tres pasos y el premio, y **¡Empezar!** (E o A
+  del mando); luego cuenta atrás 3-2-1. El marcador de arriba tiene una
+  **X para salir**. Cada juego tiene una **pantalla** grande al fondo que
+  dice qué toca ("👀 MIRA", "¡TU TURNO!", aciertos, notas, récord).
+  Baldosas Locas: la baldosa se pone roja cuando le queda poco, verde al
+  acertar, y cuenta rachas. Lluvia de notas: cada nota tiene su **sombra**
+  en el suelo donde va a caer, caen más cerca de ti, y las de **arcoíris**
+  valen 3 (tope 40). Al llegar al cofre del laberinto te saca a la entrada.
+- **Sin trampas en el laberinto**: al cruzar la entrada el cliente avisa
+  (`ClaimMinigame("mazeStart")`) y el servidor apunta la hora; el cofre
+  solo paga si entraste hace 8 s o más (`Minigames.mazeTimeOk`).
+- **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
+  la derecha, a media altura.
+
 ### Enviar niveles a revisión (06/10/2026)
 
 El dueño pidió que los jugadores le ENVÍEN sus niveles, con la dificultad

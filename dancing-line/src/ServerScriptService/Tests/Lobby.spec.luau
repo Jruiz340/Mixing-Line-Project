@@ -370,7 +370,25 @@ return function(t)
 			t.no(overSomething(Lobby.minigameAt(id)), id .. " sin sala debajo")
 		end
 		t.eq(#Lobby.simonPads(), 4)
-		t.eq(#Lobby.tilePads(), 16)
+		t.eq(#Lobby.tilePads(), Lobby.GAME_SIZE.tiles.n ^ 2)
+		-- Cada baldosa construida esta justo donde el juego mira (antes se
+		-- construian giradas media vuelta: se encendia una y contaba otra).
+		local simon = model:FindFirstChild("Game_simon")
+		for i, p in ipairs(Lobby.simonPads()) do
+			local pad = simon:FindFirstChild("SimonPad" .. i)
+			t.ok(pad and (pad.CFrame.Position - p).Magnitude < 0.01, "baldosa " .. i .. " de Eco del Ritmo en su sitio")
+		end
+		local tiles = model:FindFirstChild("Game_tiles")
+		for i, p in ipairs(Lobby.tilePads()) do
+			local tile = tiles:FindFirstChild("Tile" .. i)
+			t.ok(tile and (tile.CFrame.Position - p).Magnitude < 0.01, "baldosa " .. i .. " de Baldosas Locas en su sitio")
+		end
+		-- La entrada del laberinto y los circulos de salida miran a la plaza.
+		for id in pairs(Lobby.MINIGAMES) do
+			local center = Lobby.minigameAt(id)
+			local near = id == "maze" and Lobby.mazeEntry() or (Lobby.gameFrame(id) * CFrame.new(0, 0, 5)).Position
+			t.ok((near - Lobby.ORIGIN).Magnitude < (center - Lobby.ORIGIN).Magnitude, id .. ": la entrada, del lado del pueblo")
+		end
 		-- Laberinto perfecto: se llega de la entrada (columna del medio, fila
 		-- de la plaza) al centro.
 		local east, south = Lobby.mazeWalls()

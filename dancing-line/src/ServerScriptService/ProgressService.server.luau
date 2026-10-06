@@ -912,14 +912,33 @@ end)
 	juego (cerca de su centro; en el laberinto, sobre el cofre) y aplica
 	las esperas y el tope del dia (Minigames.claimGame).
 ]]
+local mazeStarts = {}
+Players.PlayerRemoving:Connect(function(player)
+	mazeStarts[player.UserId] = nil
+end)
 claimMinigame.OnServerInvoke = function(player, id, score)
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	-- La entrada del laberinto: se apunta la hora (ver Minigames.mazeTimeOk).
+	if id == "mazeStart" then
+		if root and ((root.Position - Lobby.mazeEntry()) * Vector3.new(1, 0, 1)).Magnitude < 16 then
+			mazeStarts[player.UserId] = os.clock()
+			return { ok = true }
+		end
+		return { ok = false }
+	end
 	if typeof(id) ~= "string" or not Minigames.GAMES[id] or not Lobby.MINIGAMES[id] then
 		return { ok = false }
 	end
-	local character = player.Character
-	local root = character and character:FindFirstChild("HumanoidRootPart")
 	if not root then
 		return { ok = false }
+	end
+	if id == "maze" then
+		local started = mazeStarts[player.UserId]
+		mazeStarts[player.UserId] = nil
+		if not Minigames.mazeTimeOk(started, os.clock()) then
+			return { ok = false, why = "trampa" }
+		end
 	end
 	local center = id == "maze" and Lobby.mazeGoal() or Lobby.minigameAt(id)
 	local reach = id == "maze" and 8 or 45
