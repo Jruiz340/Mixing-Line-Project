@@ -2600,6 +2600,9 @@ local function loadLevel(id)
 	if lobbyUI.life2 then
 		lobbyUI.life2.setActive(false)
 	end
+	if lobbyUI.showcase then
+		lobbyUI.showcase.setActive(false)
+	end
 
 	state = "loading"
 	hideResults()
@@ -3266,6 +3269,14 @@ local function enterLobby(worldId)
 		-- La vida del parque (cesped que se mece, hojas, viento, animales).
 		if lobbyUI.model and not lobbyUI.life2 then
 			lobbyUI.life2 = require(script.Parent:WaitForChild("LobbyLife")).start(lobbyUI.model)
+		end
+		-- La galeria del Taller: las maquetas de tus ultimos niveles (se
+		-- refresca al volver a la plaza, como mucho cada 30 s).
+		if not lobbyUI.showcase then
+			lobbyUI.showcase = require(script.Parent:WaitForChild("WorkshopShowcase")).start()
+		else
+			lobbyUI.showcase.setActive(true)
+			lobbyUI.showcase.refresh()
 		end
 		-- El Profe Noob de la Academia del Editor: una sola vez.
 		if lobbyUI.model and not lobbyUI.tutorStarted then

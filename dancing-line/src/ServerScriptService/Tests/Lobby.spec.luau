@@ -341,6 +341,14 @@ return function(t)
 		t.ok(spot.RightVector:Dot(board.CFrame.Position - spot.Position) > 5, "la pizarra a su derecha")
 	end)
 
+	t.test("la galeria del Taller: tres pedestales dentro de su sala", function()
+		local spots = Lobby.showcaseSpots()
+		t.eq(#spots, 3)
+		for i, cf in ipairs(spots) do
+			t.eq(overSomething(cf.Position), "taller", "pedestal " .. i)
+		end
+	end)
+
 	t.test("la zona de los mundos: tres portales con su mundo, lejos del pueblo", function()
 		local zone = model:FindFirstChild("WorldZone")
 		t.ok(zone, "la zona")

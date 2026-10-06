@@ -1229,6 +1229,27 @@ end
 	cubos apilados, cajas y jardineras. Acercarse a la puerta abre la
 	pestaña de crear niveles.
 ]]
+--[[
+	LA GALERIA DEL TALLER (06/10/2026): tres pedestales dentro de la cabaña,
+	en la pared de la derecha; el cliente pone en cada uno la maqueta de un
+	nivel del editor de quien mira (sus tres ultimos: WorkshopShowcase). Su
+	sitio sale de los datos: { CFrame de la cara de arriba, mirando al
+	centro de la cabaña }.
+]]
+Lobby.SHOWCASE = { { 6.6, -9.4 }, { 6.6, -5.8 }, { 6.6, -2.2 } }
+function Lobby.showcaseSpots()
+	local center, toward = Lobby.roomFrame(Lobby.room("taller"))
+	toward = axisToward(toward)
+	local frame = CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+	local list = {}
+	for i, s in ipairs(Lobby.SHOWCASE) do
+		local top = frame * CFrame.new(s[1], 2.6, s[2])
+		-- Mira hacia dentro (hacia x negativa del marco).
+		list[i] = CFrame.lookAt(top.Position, (frame * CFrame.new(0, 2.6, s[2])).Position)
+	end
+	return list
+end
+
 local function workshopRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
 	toward = axisToward(toward)
@@ -1316,6 +1337,14 @@ local function workshopRoom(model, room)
 	end
 	planter(k, -10, 12.6, 6, 2.4, rng)
 	planter(k, 10, 12.6, 6, 2.4, rng)
+
+	-- La galeria: tres pedestales con su placa (las maquetas, el cliente).
+	for i, s in ipairs(Lobby.SHOWCASE) do
+		k.cyl("ShowcasePedestal", 2.2, 2.6, s[1], 1.3, s[2], white, Enum.Material.SmoothPlastic, true)
+		k.cyl("ShowcaseRing", 0.25, 3, s[1], 2.45, s[2], accent, Enum.Material.Neon)
+		local plate = k.box("ShowcasePlate", Vector3.new(0.2, 0.6, 1.6), s[1] - 1.35, 1.6, s[2], rgb(255, 214, 102), Enum.Material.Foil)
+		plate:SetAttribute("Slot", i)
+	end
 
 	local spot = anchor(group, "WorkshopSpot", k.at(0, 0, 4).Position)
 	trigger(spot, "community", "community", 4.2)

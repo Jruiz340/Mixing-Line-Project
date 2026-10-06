@@ -2343,6 +2343,13 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
   niveles!". Los mundos (`Lobby.WORLDS`) son ahora esos tres, con sus
   temas en `Config.themes` (`primavera` y `nieve` nuevos); al marcar un
   nivel del editor como oficial se le elige mundo.
+- **La galería del Taller**: dentro de la cabaña, tres pedestales
+  (`Lobby.showcaseSpots`) con las **maquetas de tus tres últimos niveles**
+  del editor, girando despacio, con su nombre ("★ Oficial" si lo es).
+  Cada jugador ve los suyos (`WorkshopShowcase.luau` los pide con
+  EditorList/EditorLoad); sin niveles, un holograma "¡Crea un nivel!". La
+  maqueta es lo cercano al INICIO sin marcadores, escalada al pedestal. Se
+  refresca al volver a la plaza (como mucho cada 30 s).
 - **La vida del parque** (`LobbyLife.luau`, solo en el cliente: no gasta
   servidor ni red; se quita mientras se juega un nivel):
   - **césped que se mece**: 320 mechones de tres briznas, 110 flores,
