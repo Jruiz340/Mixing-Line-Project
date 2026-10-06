@@ -2420,6 +2420,28 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Lo que vio el dueño el 07/10/2026 (segunda vuelta)
+
+- **Las fichas de ajedrez en pantalla**: con los símbolos de ajedrez de
+  Unicode algunas piezas no salían con la letra de Roblox, y el peón salía
+  como emoji (negro para los dos). Ahora cada pieza es una ficha redonda,
+  blanca o negra, con su inicial en español (R rey, D dama, T torre, A
+  alfil, C caballo, P peón; la leyenda va debajo del tablero). La dama de
+  las damas es una "D" dorada, y el tres en raya usa X y O.
+- **Los pingüinos parpadeaban al deslizarse**: pasaban de tumbados a de
+  pie en cada fotograma (el que va detrás arrancaba y paraba sin parar) y
+  se hundían en el hielo. Ahora el que sigue tiene margen (arranca a más de
+  1,8 y para a menos de 0,6), deslizarse dura un rato y entra y sale poco a
+  poco, y sobre el lago helado todos pisan por encima del hielo.
+- **Las montañas tapaban las zonas**: el anillo cercano de cerros (a
+  400-445 del centro) caía dentro de las zonas temáticas: se quitó. Quedan
+  16 picos lejanos (a 650-730), dos detrás de cada zona y de su color.
+- **El borde del mapa**: además de la pared invisible (ahora de 200 de
+  alto), un anillo de **peñascos** de bloques alrededor de todo el césped
+  (`EdgeCliffs`: 140 rocas de 18 a 30 de alto, con picos más altos cada
+  tres), cada tramo del color de la zona que cierra (musgo, hojas, roca
+  roja, arenisca, nieve). Nadie los salta (un salto llega a ~7).
+
 ### Los animales de las zonas (07/10/2026)
 
 El dueño: "muchos más animales, más variedad, que unos interactúen entre

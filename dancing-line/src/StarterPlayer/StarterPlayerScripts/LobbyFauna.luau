@@ -832,7 +832,7 @@ function LobbyFauna.create(folder)
 		if a.extra then
 			base *= a.extra
 		end
-		if def.waddle and moving then
+		if def.waddle and moving and (a.slide or 0) < 0.3 then
 			base *= CFrame.Angles(0, 0, math.sin(t * 9 + a.phase) * 0.15)
 		end
 		local stride = math.clamp(a.speedNow / math.max(def.speed, 1), 0.6, 2.2)
@@ -1072,7 +1072,27 @@ function LobbyFauna.create(folder)
 		end
 	end
 
-	local function brain(a, now, dt)
+	--[[
+		Los pingüinos sobre el lago helado se tiran de panza. Antes pasaban
+		de tumbados a de pie en cada fotograma (y se metian en el hielo):
+		parpadeaban. Ahora "deslizarse" dura al menos un rato despues de
+		moverse y se entra y se sale poco a poco, por encima del hielo.
+	]]
+	local iceCenter = Lobby.landmark("frozenLake")
+	local function penguinSlide(a, now, dt)
+		local onIce = flat(a.pos - iceCenter).Magnitude < 18
+		if onIce and a.speedNow > 0.5 then
+			a.slideHold = now + 1
+		end
+		local want = (onIce and a.slideHold and now < a.slideHold) and 1 or 0
+		a.slide = (a.slide or 0) + (want - (a.slide or 0)) * math.min(1, dt * 4)
+		if a.slide > 0.02 then
+			a.extra = CFrame.new(0, 0.95 * a.slide, 0) * CFrame.Angles(math.rad(-80) * a.slide, 0, 0)
+		end
+	end
+
+	local brain
+	local function think(a, now, dt)
 		a.jump = nil
 		a.extra = nil
 		if a.fleeing and not flee(a, now, dt) then
@@ -1101,7 +1121,15 @@ function LobbyFauna.create(folder)
 			local back = CFrame.new(leader.pos) * CFrame.Angles(0, leader.yaw, 0)
 			local target = (back * CFrame.new(a.offset)).Position
 			target = Vector3.new(target.X, leader.def.swim and leader.pos.Y or groundY, target.Z)
-			if flat(target - a.pos).Magnitude > 1 then
+			-- Con margen para no arrancar y parar en cada fotograma: echa a
+			-- andar a mas de 1.8 y se para a menos de 0.6.
+			local gap = flat(target - a.pos).Magnitude
+			if gap > 1.8 then
+				a.catching = true
+			elseif gap < 0.6 then
+				a.catching = false
+			end
+			if a.catching then
 				stepToward(a, target, math.max(leader.speedNow * 1.15, a.def.speed), dt)
 				if leader.def.swim then
 					a.pos = Vector3.new(a.pos.X, leader.pos.Y, a.pos.Z)
@@ -1109,10 +1137,6 @@ function LobbyFauna.create(folder)
 			else
 				a.speedNow = 0
 				a.graze = leader.graze * 0.8
-			end
-			-- Los pingüinos que van en fila sobre el lago se tiran de panza.
-			if a.kind == "pinguino" then
-				a.extra = (Lobby.biomeAt(a.pos) and flat(a.pos - Lobby.landmark("frozenLake")).Magnitude < 18 and a.speedNow > 0.5) and CFrame.new(0, 0.5, 0) * CFrame.Angles(math.rad(-80), 0, 0) or nil
 			end
 		elseif mode == "herd" then
 			local h = a.herd
@@ -1215,6 +1239,17 @@ function LobbyFauna.create(folder)
 			end
 		else
 			wander(a, now, dt)
+		end
+	end
+
+	function brain(a, now, dt)
+		think(a, now, dt)
+		if a.kind == "pinguino" then
+			penguinSlide(a, now, dt)
+		end
+		-- Sobre el lago helado se pisa el hielo, que esta un poco mas alto.
+		if a.biome == "invierno" and not a.def.fly and flat(a.pos - iceCenter).Magnitude < 20 then
+			a.extra = CFrame.new(0, 0.18, 0) * (a.extra or CFrame.new())
 		end
 	end
 

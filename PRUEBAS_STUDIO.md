@@ -15,7 +15,16 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 000000. Lo del 07/10/2026 — EMPEZAR POR AQUÍ
+## 0000000. Segunda vuelta del 07/10/2026 — EMPEZAR POR AQUÍ
+
+- [ ] Ajedrez en pantalla: todas las piezas salen, fichas blancas y
+      negras con su letra (R, D, T, A, C, P).
+- [ ] Los pingüinos se deslizan por el lago helado sin parpadear.
+- [ ] Las montañas del fondo ya no tapan las zonas.
+- [ ] El borde del mapa: peñascos alrededor de todo, del color de cada
+      zona, y no se pueden saltar.
+
+## 000000. Lo del 07/10/2026
 
 Detalle en el README: "Los minijuegos, rehechos", "El club de juegos de
 mesa", "Los círculos ya no se reabren solos", "Las zonas temáticas

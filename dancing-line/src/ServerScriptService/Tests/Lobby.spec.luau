@@ -478,7 +478,7 @@ return function(t)
 			names[d.Name] = (names[d.Name] or 0) + 1
 		end
 		t.ok((names.SkyCloud or 0) >= 20, "nubes")
-		t.ok((names["Montaña"] or 0) >= 20, "montanas")
+		t.ok((names["Montaña"] or 0) >= 16, "montanas")
 		t.ok((names.Bird or 0) >= 10, "pajaros")
 		t.ok((names.Duck or 0) == 5, "patos")
 		t.ok((names.Bird or 0) >= 30, "pajaros de varias especies")

@@ -3610,8 +3610,71 @@ function Lobby.build(parent)
 	-- dueño las veia como "rectangulos mal colocados".)
 
 	--[[
+		EL BORDE (07/10/2026): un anillo de PEÑASCOS de bloques alrededor de
+		todo el mapa (antes solo habia una pared invisible y se veia el
+		vacio al final del cesped). Rocas grandes y giradas de 18 a 34 de
+		alto (un salto llega a ~7: no se saltan), con algun pico mas alto,
+		cada tramo del color de la zona que cierra: gris con musgo tras la
+		granja, el otoño, el bambu y la selva; roja en el oeste; arenisca en
+		el desierto y la sabana; gris azulado con nieve en el invierno.
+	]]
+	do
+		local STYLE = {
+			granja = { rgb(150, 156, 150), rgb(110, 170, 90), Enum.Material.Grass },
+			otono = { rgb(150, 138, 126), rgb(214, 140, 70), Enum.Material.Grass },
+			bambu = { rgb(140, 150, 146), rgb(110, 170, 100), Enum.Material.Grass },
+			selva = { rgb(120, 132, 120), rgb(80, 150, 70), Enum.Material.Grass },
+			oeste = { rgb(196, 112, 72), rgb(214, 136, 88), Enum.Material.Sandstone },
+			desierto = { rgb(226, 186, 120), rgb(240, 208, 150), Enum.Material.Sand },
+			sabana = { rgb(198, 160, 112), rgb(214, 190, 110), Enum.Material.Grass },
+			invierno = { rgb(168, 178, 196), rgb(248, 250, 255), Enum.Material.Snow },
+		}
+		local erng = Random.new(31337)
+		local edge = Instance.new("Model")
+		edge.Name = "EdgeCliffs"
+		edge.Parent = park
+		local count = 140
+		for i = 1, count do
+			local deg = (i / count) * 360
+			local zone = Lobby.biomeAt(Lobby.polar(deg, 400))
+			local style = STYLE[zone and zone.id or "granja"]
+			local r = Lobby.GROUND_RADIUS - 3 + erng:NextNumber(-2, 3)
+			local h = erng:NextNumber(18, 30)
+			local w = 2 * math.pi * r / count * erng:NextNumber(1.6, 2)
+			local d = erng:NextNumber(14, 20)
+			local at = Lobby.polar(deg, r, GRASS_TOP + h / 2 - 2)
+			local face = CFrame.lookAt(at, Vector3.new(Lobby.ORIGIN.X, at.Y, Lobby.ORIGIN.Z))
+			local rockColor = style[1]:Lerp(rgb(255, 255, 255), erng:NextNumber(-0.05, 0.12))
+			local rock = Scenery.block(edge, at, Vector3.new(w, h, d), rockColor, 0, style[3] == Enum.Material.Sandstone and Enum.Material.Sandstone or Enum.Material.Slate)
+			rock.Name = "EdgeRock"
+			rock.CanCollide = true
+			rock.CastShadow = false
+			rock.CFrame = face * CFrame.Angles(erng:NextNumber(-0.1, 0.1), erng:NextNumber(-0.3, 0.3), erng:NextNumber(-0.08, 0.08))
+			-- Lo de encima: musgo, hojas, arena o nieve.
+			local cap = Scenery.block(edge, at, Vector3.new(w * 0.8, 1.6, d * 0.8), style[2], 0, style[3])
+			cap.Name = "EdgeCap"
+			cap.CanCollide = true
+			cap.CastShadow = false
+			cap.CFrame = rock.CFrame * CFrame.new(erng:NextNumber(-1, 1), h / 2 + 0.6, erng:NextNumber(-1, 1)) * CFrame.Angles(0, erng:NextNumber(-0.3, 0.3), 0)
+			-- Y de vez en cuando un pico mas alto detras.
+			if i % 3 == 0 then
+				local ph = h + erng:NextNumber(8, 16)
+				local peak = Scenery.block(edge, at, Vector3.new(w * 0.6, ph, d * 0.7), rockColor:Lerp(rgb(0, 0, 0), 0.06), 0, Enum.Material.Slate)
+				peak.Name = "EdgePeak"
+				peak.CanCollide = true
+				peak.CastShadow = false
+				peak.CFrame = face * CFrame.new(erng:NextNumber(-3, 3), (ph - h) / 2 + 1, 5) * CFrame.Angles(0, erng:NextNumber(-0.4, 0.4), erng:NextNumber(-0.12, 0.12))
+				if zone and zone.id == "invierno" then
+					local snow = Scenery.block(edge, at, Vector3.new(w * 0.5, 1.4, d * 0.6), rgb(248, 250, 255), 0, Enum.Material.Snow)
+					snow.Name = "EdgeCap"
+					snow.CFrame = peak.CFrame * CFrame.new(0, ph / 2 + 0.5, 0)
+				end
+			end
+		end
+	end
+	--[[
 		LA PARED INVISIBLE: un anillo que nadie ve alrededor de todo el
-		cesped, para que nadie se tire del mapa.
+		cesped, dentro de los peñascos, por si alguien trepa por algo.
 	]]
 	do
 		local wallRadius = Lobby.GROUND_RADIUS - 6
@@ -3628,7 +3691,7 @@ function Lobby.build(parent)
 			wall.CanTouch = false
 			wall.CastShadow = false
 			wall.Transparency = 1
-			wall.Size = Vector3.new(seg, 90, 2)
+			wall.Size = Vector3.new(seg, 200, 2)
 			wall.CFrame = CFrame.lookAt(at, Vector3.new(Lobby.ORIGIN.X, at.Y, Lobby.ORIGIN.Z))
 			wall.Parent = park
 		end
@@ -4012,18 +4075,27 @@ function Lobby.buildLife(parent, lobbyModel)
 		gigante". Las arma el cliente: son muchas piezas y no se mueven, asi
 		que no hace falta mandarlas por la red.
 	]]
+	--[[
+		(07/10/2026: el anillo cercano de cerros, a 400-445, caia dentro de
+		las zonas tematicas y las tapaba: se quito. Quedan los picos
+		lejanos, bien fuera de los peñascos del borde: dos detras de cada
+		zona y de su color; nevados tras el invierno, de roca arenisca tras
+		el oeste, el desierto y la sabana, y verdes con nieve en lo alto
+		tras las demas.)
+	]]
 	local mrng = Random.new(4242)
 	for i = 0, 15 do
-		local a = (i / 16) * math.pi * 2 + mrng:NextNumber(-0.1, 0.1)
-		local r = mrng:NextNumber(400, 445)
-		local at = top + Vector3.new(math.cos(a) * r, GRASS_TOP - 1, math.sin(a) * r)
-		decor("montana", model, CFrame.new(at), { green = true, snow = false, palette = "bosque", detail = 2, scale = mrng:NextNumber(3, 4.4) })
-	end
-	for i = 0, 11 do
-		local a = (i / 12) * math.pi * 2 + 0.26 + mrng:NextNumber(-0.08, 0.08)
-		local r = mrng:NextNumber(560, 640)
-		local at = top + Vector3.new(math.cos(a) * r, GRASS_TOP - 8, math.sin(a) * r)
-		decor("montana", model, CFrame.new(at), { green = false, snow = true, palette = "bosque", detail = 1, scale = mrng:NextNumber(5.5, 8) })
+		local deg = i * 22.5 + 11.25 + mrng:NextNumber(-5, 5)
+		local zone = Lobby.biomeAt(Lobby.polar(deg, 400))
+		local id = zone and zone.id
+		local dry = id == "oeste" or id == "desierto" or id == "sabana"
+		local r = mrng:NextNumber(650, 730)
+		local at = top + Vector3.new(math.cos(math.rad(deg)) * r, GRASS_TOP - 8, math.sin(math.rad(deg)) * r)
+		decor("montana", model, CFrame.new(at), {
+			green = not dry and id ~= "invierno", snow = not dry,
+			palette = dry and "desierto" or (id == "invierno" and "nieve" or "bosque"),
+			detail = 1, scale = mrng:NextNumber(5, 7),
+		})
 	end
 
 	-- Globos que dan vueltas despacio alrededor del parque, subiendo y bajando.

@@ -214,7 +214,7 @@ alrededor del parque", "Los animales de las zonas"):
   scratchpad) y, si se cae, volver a abrirlo y avisar al dueño.
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **000000. Lo del 07/10/2026**, luego
+raíz), empezando por la sección **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

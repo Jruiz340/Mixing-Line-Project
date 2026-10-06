@@ -26,7 +26,15 @@ local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 
-local GLYPH = { K = "♚", Q = "♛", R = "♜", B = "♝", N = "♞", P = "♟" }
+--[[
+	Las piezas de ajedrez en pantalla: una ficha redonda (blanca o negra)
+	con la inicial en español. (07/10/2026: con los simbolos de ajedrez
+	unicode algunas piezas no salian en la letra de Roblox y el peon salia
+	como emoji, negro para los dos.)
+]]
+local LETTER = { K = "R", Q = "D", R = "T", B = "A", N = "C", P = "P" }
+local TOKEN = { rgb(250, 246, 236), rgb(52, 48, 66) }
+local TOKEN_INK = { rgb(52, 48, 66), rgb(250, 246, 236) }
 local SIDE_COLOR = {
 	ajedrez = { rgb(255, 255, 255), rgb(40, 36, 52) },
 	damas = { rgb(240, 70, 80), rgb(46, 44, 58) },
@@ -233,13 +241,20 @@ function BoardGamesUI.start(ctx)
 				local round = Instance.new("UICorner")
 				round.CornerRadius = UDim.new(1, 0)
 				round.Parent = piece
+				local rim = Instance.new("UIStroke")
+				rim.Name = "Rim"
+				rim.Thickness = 0
+				rim.Parent = piece
 				local glyph = Instance.new("TextLabel")
 				glyph.Name = "Glyph"
 				glyph.BackgroundTransparency = 1
-				glyph.Size = UDim2.new(1, 0, 1, 0)
-				glyph.Font = Enum.Font.GothamBold
+				glyph.AnchorPoint = Vector2.new(0.5, 0.5)
+				glyph.Position = UDim2.new(0.5, 0, 0.5, 0)
+				glyph.Size = UDim2.new(0.6, 0, 0.6, 0)
+				glyph.Font = Enum.Font.FredokaOne
 				glyph.TextScaled = true
 				glyph.Text = ""
+				glyph.ZIndex = 2
 				glyph.Parent = b
 				local dot = Instance.new("Frame")
 				dot.Name = "Dot"
@@ -298,13 +313,18 @@ function BoardGamesUI.start(ctx)
 				local cell = cells[r .. "," .. c]
 				local v = cellsOf[r][c]
 				cell.glyph.Text = ""
+				cell.glyph.TextStrokeTransparency = 1
 				cell.piece.Visible = false
+				local rim = cell.piece:FindFirstChild("Rim")
+				if rim then
+					rim.Thickness = 0
+				end
 				if data.game == "cuatro" then
 					cell.piece.Visible = true
 					cell.piece.BackgroundColor3 = v and colors[v] or rgb(200, 220, 255)
 				elseif data.game == "tres" then
 					if v then
-						cell.glyph.Text = v == 1 and "✕" or "◯"
+						cell.glyph.Text = v == 1 and "X" or "O"
 						cell.glyph.TextColor3 = colors[v]
 					end
 				elseif data.game == "damas" then
@@ -312,16 +332,23 @@ function BoardGamesUI.start(ctx)
 						cell.piece.Visible = true
 						cell.piece.BackgroundColor3 = colors[v.s]
 						if v.king then
-							cell.glyph.Text = "♛"
+							-- La dama: una "D" dorada encima.
+							cell.glyph.Text = "D"
 							cell.glyph.TextColor3 = rgb(255, 214, 90)
+							cell.glyph.TextStrokeColor3 = rgb(60, 40, 20)
+							cell.glyph.TextStrokeTransparency = 0.3
 						end
 					end
 				else
 					if v then
-						cell.glyph.Text = GLYPH[v.p]
-						cell.glyph.TextColor3 = colors[v.s]
-						cell.glyph.TextStrokeColor3 = v.s == 1 and rgb(40, 36, 52) or rgb(255, 255, 255)
-						cell.glyph.TextStrokeTransparency = 0.1
+						cell.piece.Visible = true
+						cell.piece.BackgroundColor3 = TOKEN[v.s]
+						if rim then
+							rim.Thickness = 2
+							rim.Color = TOKEN_INK[v.s]
+						end
+						cell.glyph.Text = LETTER[v.p]
+						cell.glyph.TextColor3 = TOKEN_INK[v.s]
 						if v.p == "K" and data.check and v.s == data.turn then
 							kingInCheck = cell
 						end
@@ -350,6 +377,9 @@ function BoardGamesUI.start(ctx)
 			kingInCheck.mark.Color = rgb(255, 70, 70)
 		end
 
+		-- En ajedrez, que quiere decir cada letra.
+		hint.Text = data.game == "ajedrez" and "R rey · D dama · T torre · A alfil · C caballo · P peón"
+			or "Salta para levantarte (a media partida es rendirse)."
 		local names = data.names or {}
 		local you = data.you
 		local mine, theirs = SIDE_NAME[data.game][you], SIDE_NAME[data.game][3 - you]
