@@ -1,13 +1,13 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (307), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (308), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta
 `rojo serve default.project.json`, abre tu .rbxl, Rojo → Connect y dale a
-Play. En Output debe salir `[Pruebas] 307/307 bien` (solo con
+Play. En Output debe salir `[Pruebas] 308/308 bien` (solo con
 `Config.runTests = true`). En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
@@ -15,7 +15,20 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 000000000. Zonas como escenas, seto con puertas y animales nuevos (09/10/2026) — EMPEZAR POR AQUÍ
+## 0000000000. Los noobs de las zonas (10/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] En cada zona hay un portal pequeño (dos pilares, remolino morado)
+      pegado a los peñascos del borde, sin árboles ni rocas encima.
+- [ ] De cada portal salen noobs (como tu modelo: amarillo, azul, verde,
+      con su cara) que saludan y caminan sin atravesar lagunas.
+- [ ] Van hacia un animal y hacen una tarea (globo de comida, cepillo,
+      corazón); el animal se queda quieto mientras.
+- [ ] Alguno se sube a un caballo, camello, elefante o reno y pasea
+      montado (sentado, sin hundirse ni flotar).
+- [ ] Después de unas tareas vuelven al portal y desaparecen; al rato salen.
+- [ ] Mueven brazos y piernas al andar; no se ven raros de cerca.
+
+## 000000000. Zonas como escenas, seto con puertas y animales nuevos (09/10/2026)
 
 - [ ] El seto alrededor del parque, alto, con pilares y faroles; no se salta.
 - [ ] En cada zona, una puerta grande con su nombre: al acercarte las dos

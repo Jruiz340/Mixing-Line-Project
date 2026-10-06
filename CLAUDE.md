@@ -34,7 +34,7 @@ primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (307)
+    lune run tools/test                     # todas las pruebas (308)
     lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
@@ -236,8 +236,17 @@ Jinete). Se revisó en Studio con capturas (vista previa en
 vacío). OJO: en el modo edición, `require` guarda la versión vieja de un
 módulo: para la vista previa se clona `DancingLine` a ServerStorage.
 
+**El 10/10/2026**: **noobs en las zonas** (el modelo `Workspace.Noob` del
+dueño, copiado como especie `noob` de LobbyFauna): dos por zona, salen
+de un portal pegado al borde (`Lobby.noobPortal`, modelo `NoobPortal`),
+hacen las tareas de los animales y montan (`noobThink`, `noobRide`) y
+vuelven. No se vio en Studio (se desconectó). La fauna es lenta en Lune:
+`lune run tools/test LobbyFauna` corre solo ese archivo. Las fuentes de
+LobbyFauna se arman desde trozos en el scratchpad (ya no existen fuera
+de esta sesión): editar `LobbyFauna.luau` directamente.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

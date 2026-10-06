@@ -569,6 +569,15 @@ Lobby.TRAILS = {
 	invierno = { { { 0, 302 }, { 0, 350 } }, { { 0, 350 }, { -8, 358 } }, { { 0, 350 }, { 4, 376 } } },
 }
 
+-- EL PORTAL DE LOS NOOBS de cada zona (10/10/2026): pequeño, pegado a los
+-- peñascos del borde; mira hacia el parque. De ahi salen los noobs
+-- (LobbyFauna) y por ahi se van.
+function Lobby.noobPortal(id)
+	local b = Lobby.BIOME_BY_ID[id]
+	local p = Lobby.polar(b.angle + 12, Lobby.BIOME_RING.outer - 5, Lobby.BIOME_Y)
+	return CFrame.lookAt(p, Vector3.new(Lobby.ORIGIN.X, p.Y, Lobby.ORIGIN.Z))
+end
+
 -- Las acacias de la sabana (las jirafas comen de ellas): repartidas a
 -- proposito, no al azar.
 Lobby.ACACIAS = { { -18, 340 }, { -6, 336 }, { 12, 342 }, { 19, 372 }, { -19, 400 }, { 13, 420 }, { 4, 452 }, { -4, 440 }, { 20, 446 } }
@@ -4165,6 +4174,44 @@ local function biomes(model)
 			if l[1] == b.id then
 				lagoon(bg, b, l, rng, taken)
 			end
+		end
+		-- El portal de los noobs, pegado al borde (antes que los arboles).
+		do
+			local f = Lobby.noobPortal(b.id)
+			table.insert(taken, { f.Position, 7 })
+			local pm = Instance.new("Model")
+			pm.Name = "NoobPortal"
+			pm.Parent = bg
+			local stone = rgb(170, 166, 180)
+			for _, s in ipairs({ -1, 1 }) do
+				local pillar = Scenery.block(pm, f.Position, Vector3.new(1.4, 8, 1.4), stone, 0, Enum.Material.Slate)
+				pillar.CanCollide = true
+				pillar.CFrame = f * CFrame.new(s * 3, 4, 0)
+				local gem = Scenery.block(pm, f.Position, Vector3.new(0.8, 0.8, 0.8), rgb(170, 120, 255), 0, Enum.Material.Neon)
+				gem.CFrame = f * CFrame.new(s * 3, 8.4, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45))
+			end
+			local top = Scenery.block(pm, f.Position, Vector3.new(8, 1.2, 1.6), stone, 0, Enum.Material.Slate)
+			top.CanCollide = true
+			top.CFrame = f * CFrame.new(0, 8.4, 0)
+			local swirl = Scenery.block(pm, f.Position, Vector3.new(0.3, 7.2, 4.8), rgb(140, 90, 255), 0, Enum.Material.Neon)
+			swirl.Shape = Enum.PartType.Cylinder
+			swirl.Name = "PortalSwirl"
+			swirl.Transparency = 0.25
+			swirl.CFrame = f * CFrame.new(0, 4, 0) * CFrame.Angles(0, math.rad(90), 0)
+			local sparkles = Instance.new("ParticleEmitter")
+			sparkles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+			sparkles.Color = ColorSequence.new(rgb(255, 255, 255), rgb(170, 120, 255))
+			sparkles.Size = NumberSequence.new(0.5, 0)
+			sparkles.Lifetime = NumberRange.new(1, 1.6)
+			sparkles.Rate = 12
+			sparkles.Speed = NumberRange.new(1, 2.5)
+			sparkles.LightEmission = 1
+			sparkles.Parent = swirl
+			local light = Instance.new("PointLight")
+			light.Color = rgb(170, 120, 255)
+			light.Range = 14
+			light.Brightness = 1.2
+			light.Parent = swirl
 		end
 		CUR_GROUP = bg
 		SCENE[b.id](bg, b, rng, taken)

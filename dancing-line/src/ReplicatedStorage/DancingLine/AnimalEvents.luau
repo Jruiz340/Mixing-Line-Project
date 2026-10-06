@@ -56,7 +56,7 @@ AnimalEvents.NAMES = {
 	camellito = "Camellito", escorpion = "Escorpión", lagartija = "Lagartija", fenec = "Fénec", suricata = "Suricata", jirafa = "Jirafa",
 	elefante = "Elefanta", elefantito = "Elefantito", cebra = "Cebra", leona = "Leona", leon = "León", nu = "Ñu", avestruz = "Avestruz",
 	rinoceronte = "Rinoceronte", pinguino = "Pingüino", osopolar = "Osa polar", oseznopolar = "Osezno polar", foca = "Foca",
-	reno = "Reno", zorroartico = "Zorro ártico", liebre = "Liebre", gato = "Gato", cabra = "Cabra",
+	reno = "Reno", zorroartico = "Zorro ártico", liebre = "Liebre", gato = "Gato", cabra = "Cabra", noob = "Noob",
 }
 
 --[[

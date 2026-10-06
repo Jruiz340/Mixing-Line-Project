@@ -51,7 +51,8 @@ return function(t)
 					end
 				end
 				t.ok(parts >= 6, a.kind .. " tiene piezas: " .. parts)
-				if not (a.def.fly or a.def.swim or a.def.snake or a.def.roll or a.def.small or a.kind == "escorpion") then
+				-- (El noob es el modelo del dueño: su cara es una calcomania.)
+				if not (a.def.fly or a.def.swim or a.def.snake or a.def.roll or a.def.small or a.kind == "escorpion" or a.kind == "noob") then
 					t.ok(eyes >= 6, a.kind .. " con ojos de tres piezas (" .. eyes .. ")")
 				end
 			end
@@ -101,6 +102,42 @@ return function(t)
 		end
 		t.ok(fled, "el conejo huye si llegas corriendo")
 		t.eq(fauna.weather(), "invierno", "nieve en el invierno")
+	end)
+
+	t.test("los noobs salen de su portal y hacen cosas con los animales", function()
+		local fauna = LobbyFauna.create(Instance.new("Folder"))
+		local noobs = fauna.byKind.noob or {}
+		t.eq(#noobs, 16, "dos por zona")
+		local t0 = os.clock()
+		local seen = { out = false, task = false, ride = false, back = false }
+		local outside = 0
+		-- Pasos de 0.4 s (la fauna es lenta en Lune): 100 s de parque.
+		for k = 1, 250 do
+			fauna.step(t0 + k * 0.4, 0.4, Lobby.ORIGIN, true, true)
+			for _, n in ipairs(noobs) do
+				local s = n.noob
+				if s then
+					if not n.hidden then
+						seen.out = true
+						if k % 25 == 0 and Lobby.biomeAt(n.pos) == nil then
+							outside += 1
+						end
+					end
+					if s.state == "task" then
+						seen.task = true
+					elseif s.state == "ride" then
+						seen.ride = true
+					elseif s.state == "leave" then
+						seen.back = true
+					end
+				end
+			end
+		end
+		t.eq(outside, 0, "los noobs andan por su zona")
+		t.ok(seen.out, "salen del portal")
+		t.ok(seen.task, "hacen tareas con los animales")
+		t.ok(seen.ride, "alguno monta")
+		t.ok(seen.back, "vuelven al portal")
 	end)
 
 	t.test("los eventos mandan: la gallina persigue al que se lleva su pollito", function()

@@ -2420,6 +2420,38 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Los noobs de las zonas y sus portales (10/10/2026)
+
+El dueño: "el sistema de NPC del lobby en los biomas, pero con el modelo
+de NOOB que te dejé en el explorador; que salgan de portales pequeños
+pegados al muro límite y que interactúen con las funciones de los
+animales; aprovecha lo que ya tenemos".
+
+- **El noob** es una "especie" más de `LobbyFauna` (`S.noob`), copiada
+  del `Workspace.Noob` del dueño: R6 de 7 piezas con sus colores
+  (cabeza y brazos amarillos, torso azul, piernas verdes), la malla de
+  cabeza y la cara `rbxassetid://144080495`. Usa todo lo de la fauna:
+  caminar, globos, poses (nuevo papel `arm`: braceo al andar, brazo
+  arriba en las tareas, saludo).
+- **Dos por zona** (16 en total), `mode = "noob"`, y su cerebro es
+  `noobThink`: escondido en el portal → sale saludando 👋 → elige el
+  animal libre más cercano de su zona y le hace una de SUS tareas
+  (acariciar, dar de comer, cepillar…, con los mismos globos que el
+  jugador; el animal se queda quieto y se pone contento) → a veces
+  (35 %) busca uno de montar (caballo, mustang, camello, elefante, reno)
+  y se pasea montado 14–24 s (`override noobRide`); los dos noobs de una
+  zona no van al mismo animal (`noobBy`) → tras 2–4 tareas
+  vuelve al portal y desaparece 10–25 s.
+- **El portal** (`Lobby.noobPortal(id)`): en cada zona, 12° a un lado de
+  su centro y pegado a los peñascos del borde, mirando al parque. Dos
+  pilares de pizarra con gemas de neón, dintel y un remolino morado con
+  chispas y luz (`NoobPortal` dentro del grupo de la zona; reserva su
+  sitio para que no le caigan árboles encima).
+- Pruebas: "los noobs salen de su portal y hacen cosas con los animales"
+  (16 noobs, nunca fuera de su zona, salen, hacen tareas, montan y
+  vuelven). `lune run tools/test LobbyFauna` corre solo ese archivo (el
+  filtro es nuevo en `tools/test.luau`): la fauna es lenta en Lune.
+
 ### Las zonas como escenas, el seto con puertas, animales redondos y tareas (09/10/2026)
 
 El dueño: "los animales se siguen sintiendo de mala calidad", "el botón de

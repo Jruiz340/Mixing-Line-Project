@@ -236,6 +236,15 @@ end
 local tests = game:GetService("ServerScriptService"):FindFirstChild("Tests")
 assert(tests, "no encuentro ServerScriptService.Tests en el place")
 local Spec = requireModule(tests:FindFirstChild("Spec"))
+-- `lune run tools/test LobbyFauna`: solo los archivos cuyo nombre lo lleve.
+local only = process.args[1]
+if only then
+	for _, child in ipairs(tests:GetChildren()) do
+		if child:IsA("ModuleScript") and string.sub(child.Name, -5) == ".spec" and not string.find(child.Name, only, 1, true) then
+			child:Destroy()
+		end
+	end
+end
 local results = Spec.runAll(tests, requireModule)
 print(Spec.report(results))
 process.exit(results.failed == 0 and 0 or 1)

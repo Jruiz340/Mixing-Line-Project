@@ -903,6 +903,41 @@ S.liebre = { speed = 5, run = 19, hop = 1, hopRate = 7, shy = true, idles = { "s
 	end
 end }
 
+---------------------------------------------------------------- NOOBS
+--[==[
+	EL NOOB (10/10/2026): el modelo que dejo el dueño en el Explorador (R6
+	clasico: cabeza amarilla con su cara, torso azul, piernas verdes),
+	copiado pieza a pieza para que viva en el codigo. Salen de los portales
+	del borde de cada zona y hacen con los animales lo mismo que el jugador
+	(ver noobThink). Brazos ("arm") y piernas giran desde el hombro y la
+	cadera.
+]==]
+local NOOB_YELLOW, NOOB_BLUE, NOOB_GREEN = Color3.new(0.960784, 0.803922, 0.188235), Color3.new(0.0509804, 0.411765, 0.67451), Color3.new(0.643137, 0.741176, 0.278431)
+S.noob = { speed = 6, noPet = true, build = function(b)
+	b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), NOOB_BLUE)
+	local head = b.add(Vector3.new(2, 1, 1), CFrame.new(0, 4.5, 0), NOOB_YELLOW, "head")
+	local mesh = Instance.new("SpecialMesh")
+	mesh.MeshType = Enum.MeshType.Head
+	mesh.Scale = Vector3.new(1.25, 1.25, 1.25)
+	mesh.Parent = head
+	local face = Instance.new("Decal")
+	face.Name = "face"
+	face.Texture = "rbxassetid://144080495"
+	face.Face = Enum.NormalId.Front
+	face.Parent = head
+	for _, s in ipairs({ -1, 1 }) do
+		local legPart = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 0.5, 1, 0), NOOB_GREEN, "leg", nil, nil, s)
+		b.pivotOf[legPart], b.index[legPart] = CFrame.new(s * 0.5, 2, 0), s == -1 and 1 or 2
+		local arm = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 1.5, 3, 0), NOOB_YELLOW, "arm", nil, nil, s)
+		b.pivotOf[arm] = CFrame.new(s * 1.5, 3.8, 0)
+	end
+	b.pivot = CFrame.new(0, 4, 0)
+	b.legH = 2
+	b.len = 1
+	b.headSize = Vector3.new(2, 1, 1)
+	b.headCf = CFrame.new(0, 4.5, 0)
+end }
+
 LobbyFauna.SPECIES = S
 
 --[[
@@ -991,6 +1026,10 @@ LobbyFauna.POPULATION = {
 	{ "reno", 4, "invierno", herd = true },
 	{ "liebre", 2, "invierno" },
 	{ "zorroartico", 1, "invierno", chase = "liebre" },
+	-- Los noobs (salen de los portales del borde: ver noobThink).
+	{ "noob", 2, "granja", noob = true }, { "noob", 2, "otono", noob = true }, { "noob", 2, "bambu", noob = true },
+	{ "noob", 2, "selva", noob = true }, { "noob", 2, "oeste", noob = true }, { "noob", 2, "desierto", noob = true },
+	{ "noob", 2, "sabana", noob = true }, { "noob", 2, "invierno", noob = true },
 }
 
 -- Lo que no se pisa (el granero, la piramide...): landmark -> radio.
@@ -1183,6 +1222,10 @@ function LobbyFauna.create(folder)
 			if S[kind].roll then
 				a.mode = "roll"
 			end
+			if line.noob then
+				a.mode = "noob"
+				a.hidden = true
+			end
 			if line.drink then
 				a.drink = Lobby.landmark(line.drink)
 				a.drinkR = OBSTACLES[line.drink] or 12
@@ -1251,7 +1294,10 @@ function LobbyFauna.create(folder)
 		-- de las zonas), salvo lo que vuela, nada o va en tu cabeza.
 		local pos = a.pos
 		if a.mode ~= "circle" and not (a.override and a.override.kind == "carried") then
-			pos = Vector3.new(pos.X, Lobby.groundY(pos) + 0.12, pos.Z)
+			pos = Vector3.new(pos.X, Lobby.groundY(pos) + 0.12 + (a.liftY or 0), pos.Z)
+		end
+		if a.hidden then
+			pos = Vector3.new(pos.X, -400, pos.Z)
 		end
 		local base = CFrame.new(pos) * CFrame.Angles(0, a.yaw, 0)
 		local moving = a.speedNow > 0.3
@@ -1295,7 +1341,24 @@ function LobbyFauna.create(folder)
 		for p, rest in pairs(b.rest) do
 			local l = rest
 			local role = b.role[p]
-			if role == "leg" then
+			if role == "leg" and a.sitting and b.pivotOf[p] then
+				local pv = b.pivotOf[p]
+				l = pv * CFrame.Angles(-1.45, 0, 0) * pv:Inverse() * rest
+			elseif role == "arm" then
+				local pv = b.pivotOf[p]
+				local side = b.side[p] or 1
+				local ang = 0
+				if a.armUp and side == 1 then
+					ang = -1.9 + math.sin(t * 7) * 0.35
+				elseif a.wave and side == 1 then
+					ang = -2.6
+				elseif moving then
+					ang = -math.sin(t * 9 * stride + a.phase + (side == 1 and 0 or math.pi)) * 0.6
+				end
+				if pv and ang ~= 0 then
+					l = pv * CFrame.Angles(ang, 0, 0) * pv:Inverse() * rest
+				end
+			elseif role == "leg" then
 				if moving then
 					local i = b.index[p] or 1
 					local swing = math.sin(t * 9 * stride + a.phase + ((i % 2 == 0) and math.pi or 0) + (i > 2 and math.pi or 0)) * 0.55
@@ -1717,6 +1780,12 @@ function LobbyFauna.create(folder)
 			end
 			local target = o.center + Vector3.new(math.cos(o.angle) * o.radius, 0, math.sin(o.angle) * o.radius)
 			stepToward(a, Vector3.new(target.X, groundY, target.Z), o.speed or 14, dt)
+		elseif o.kind == "noobRide" then
+			-- Lleva un noob encima: pasea despacio por su zona.
+			if not o.target or flat(o.target - a.pos).Magnitude < 1 then
+				o.target = pickTarget(a) or a.pos
+			end
+			stepToward(a, Vector3.new(o.target.X, groundY, o.target.Z), a.def.speed * 1.5, dt)
 		elseif o.kind == "ridden" then
 			-- Montado: va justo debajo del jinete, hacia donde mira.
 			if p then
@@ -1784,6 +1853,147 @@ function LobbyFauna.create(folder)
 			if okSpot(a, a.target) then
 				a.state = "walk"
 				self.say(a, "❓", 1.2)
+			end
+		end
+	end
+
+	--[==[
+		LOS NOOBS (10/10/2026): salen del portal de su zona (👋), eligen un
+		animal cercano y hacen con el lo mismo que el jugador (acariciar, dar
+		de comer, cepillar, ordeñar, recoger huevos, esquilar, lanzar el
+		palo), con el brazo y las burbujas; a veces se suben a un caballo, un
+		mustang, un camello, un elefante o un reno y pasean montados. Tras
+		unas cuantas, vuelven al portal y desaparecen un rato.
+	]==]
+	local NOOB_EMOJI = { pet = "❤️", brush = "✨", milk = "🥛", eggs = "🥚", shear = "✂️", fetch = "🦴" }
+	local NOOB_FOOD = { vaca = "🌾", caballo = "🥕", oveja = "🌾", cabra = "🌾", perro = "🦴", gato = "🐟", cerdo = "🍎", gallina = "🌽",
+		conejo = "🥕", panda = "🎋", mono = "🍌", jirafa = "🍃", elefante = "🍉", pinguino = "🐟", foca = "🐟", reno = "🥕", camello = "🌾" }
+	local RIDEABLE = { caballo = true, mustang = true, camello = true, elefante = true, reno = true }
+	local function noobPortalPos(a)
+		local f = Lobby.noobPortal(a.biome)
+		return f.Position + f.LookVector * 3
+	end
+	local function noobThink(a, now, dt)
+		local s = a.noob
+		if not s then
+			s = { state = "hidden", untilT = now + rng:NextNumber(1, 10) }
+			a.noob = s
+		end
+		a.armUp, a.wave = false, false
+		if s.state == "hidden" then
+			a.hidden = true
+			a.speedNow = 0
+			if now > s.untilT then
+				local p = noobPortalPos(a)
+				a.pos = Vector3.new(p.X, groundY, p.Z)
+				a.yaw = yawTo(flat(Lobby.ORIGIN - p))
+				a.hidden = false
+				self.say(a, "👋", 2)
+				s.state, s.untilT, s.left = "idle", now + 1.5, rng:NextInteger(2, 4)
+			end
+		elseif s.state == "idle" then
+			a.speedNow = 0
+			if now > s.untilT then
+				if s.left <= 0 then
+					s.state = "leave"
+					return
+				end
+				-- El animal mas cercano que este libre.
+				-- A veces le apetece montar: busca el de montar libre mas cercano.
+				local wantRide = rng:NextNumber() < 0.35
+				local best, bestD = nil, wantRide and 400 or 70
+				for _, an in ipairs(animals) do
+					if an.biome == a.biome and an ~= a and an.mode ~= "noob" and not an.override and not an.def.noPet and an.mode ~= "circle" and (not wantRide or RIDEABLE[an.kind])
+						and not (an.noobBy and an.noobBy ~= a and an.noobBy.noob and an.noobBy.noob.target == an) then
+						local d = flat(an.pos - a.pos).Magnitude
+						if d < bestD then
+							best, bestD = an, d
+						end
+					end
+				end
+				if best then
+					local tasks = { "pet" }
+					for _, t in ipairs(best.def.tasks or { "feed" }) do
+						if t ~= "ride" or (RIDEABLE[best.kind] and rng:NextNumber() < 0.5) then
+							table.insert(tasks, t)
+						end
+					end
+					best.noobBy = a -- (que el otro noob no vaya al mismo)
+					s.target, s.task, s.state, s.since = best, wantRide and "ride" or tasks[rng:NextInteger(1, #tasks)], "walk", now
+				else
+					local p = pickTarget(a)
+					s.goal, s.state = p or a.pos, "stroll"
+				end
+			end
+		elseif s.state == "stroll" then
+			if stepToward(a, s.goal, a.def.speed, dt) then
+				s.state, s.untilT = "idle", now + rng:NextNumber(2, 5)
+			end
+		elseif s.state == "walk" then
+			local an = s.target
+			if an.override or now - s.since > (s.task == "ride" and 50 or 25) then
+				s.state, s.untilT = "idle", now + 1
+				return
+			end
+			local away = flat(a.pos - an.pos)
+			away = away.Magnitude > 0.1 and away.Unit or Vector3.new(1, 0, 0)
+			local goal = an.pos + away * (2.2 + (an.body.len or 1) * 0.45)
+			if stepToward(a, Vector3.new(goal.X, groundY, goal.Z), a.def.speed, dt) then
+				a.yaw = yawTo(flat(an.pos - a.pos))
+				if s.task == "ride" then
+					s.state, s.untilT = "ride", now + rng:NextNumber(14, 24)
+					an.override = { kind = "noobRide" }
+					self.say(a, "🤠", 2)
+				else
+					s.state, s.untilT = "task", now + 4
+					an.override = { kind = "stay", untilT = now + 4.5 }
+					if s.task == "feed" then
+						self.say(a, NOOB_FOOD[an.kind] or "🍎", 1.8)
+						an.action = { kind = "sniff", t0 = now, untilT = now + 3.5 }
+					end
+					self.say(an, s.task == "feed" and "😋" or (NOOB_EMOJI[s.task] or "❤️"), 2.5)
+					an.happyUntil = now + 5
+				end
+			end
+		elseif s.state == "task" then
+			a.speedNow = 0
+			a.armUp = true
+			if s.target then
+				a.yaw = yawTo(flat(s.target.pos - a.pos))
+			end
+			if now > s.untilT then
+				if s.target then
+					self.say(s.target, "❤️", 1.5)
+				end
+				s.left -= 1
+				s.state, s.untilT = "idle", now + rng:NextNumber(2, 5)
+			end
+		elseif s.state == "ride" then
+			local an = s.target
+			local o = an.body.o
+			local back = o and (an.body.by + o.H * 0.5) or 2
+			a.pos = an.pos
+			a.yaw = an.yaw
+			a.liftY = back - 2 + 0.3
+			a.sitting = true
+			a.speedNow = 0
+			if now > s.untilT or not (an.override and an.override.kind == "noobRide") then
+				a.liftY, a.sitting = nil, false
+				if an.override and an.override.kind == "noobRide" then
+					an.override = { kind = "stay", untilT = now + 2 }
+				end
+				local side = Vector3.new(math.cos(an.yaw), 0, -math.sin(an.yaw))
+				a.pos = an.pos + side * 2.5
+				self.say(a, "😄", 1.5)
+				s.left -= 1
+				s.state, s.untilT = "idle", now + rng:NextNumber(2, 4)
+			end
+		elseif s.state == "leave" then
+			if stepToward(a, noobPortalPos(a), a.def.speed, dt) then
+				a.wave = true
+				self.say(a, "👋", 1.2)
+				s.state, s.untilT = "hidden", now + rng:NextNumber(10, 25)
+				a.hidden = true
 			end
 		end
 	end
@@ -1875,6 +2085,8 @@ function LobbyFauna.create(folder)
 				a.speedNow = 0
 				a.graze += (0.9 - a.graze) * math.min(1, dt)
 			end
+		elseif mode == "noob" then
+			noobThink(a, now, dt)
 		elseif mode == "hunter" then
 			hunt(a, now, dt)
 		elseif mode == "shepherd" then
