@@ -2331,6 +2331,18 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
   a su tope, espera 30 s entre premios de un mismo juego y hay un tope de
   200 notas al día entre los de puntos. Las pruebas comprueban que el
   laberinto tiene salida y llega a todas sus celdas.
+- **La zona de los mundos** (norte, pasada la avenida; sendero desde
+  detrás de la Tienda): plaza redonda de piedra con anillo de luces y un
+  obelisco "MUNDOS", y tres **portales** en arco (`Lobby.PORTALS`), cada
+  uno con su base, pilares, arco con el nombre, una puerta de luz con
+  destellos y su paisaje: **Montañas y primavera** (montaña verde con
+  nieve, cerezos, tulipanes), **Desierto** (pirámide, dunas, saguaros,
+  palmera) y **Nieve** (montaña nevada, abetos, muñeco de nieve,
+  cristales). Pisar el círculo de un portal abre los niveles de su mundo
+  (disparador "portal"); si aún no hay, avisa "¡pronto llegan sus
+  niveles!". Los mundos (`Lobby.WORLDS`) son ahora esos tres, con sus
+  temas en `Config.themes` (`primavera` y `nieve` nuevos); al marcar un
+  nivel del editor como oficial se le elige mundo.
 - **La vida del parque** (`LobbyLife.luau`, solo en el cliente: no gasta
   servidor ni red; se quita mientras se juega un nivel):
   - **césped que se mece**: 320 mechones de tres briznas, 110 flores,

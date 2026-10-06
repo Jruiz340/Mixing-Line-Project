@@ -51,10 +51,23 @@ Lobby.WALK_WIDTH = 2 -- en celdas
 	para agrupar niveles (menu, logros) y dan los colores de la linea viva.
 ]]
 Lobby.WORLDS = {
-	{ id = "bosque", label = "Bosque" },
-	{ id = "noche", label = "Noche" },
-	{ id = "cueva", label = "Cueva" },
+	{ id = "primavera", label = "Montañas y primavera" },
 	{ id = "desierto", label = "Desierto" },
+	{ id = "nieve", label = "Nieve" },
+}
+
+--[[
+	LA ZONA DE LOS MUNDOS (06/10/2026): al norte, pasada la avenida, por un
+	sendero desde detras de la Tienda. Una plaza redonda con tres PORTALES
+	en arco, uno por mundo, cada uno tematizado; pisar el circulo de un
+	portal abre los niveles oficiales de su mundo. `angle`: donde va en el
+	arco (grados; 0 es el del fondo).
+]]
+Lobby.WORLD_ZONE = { at = { 20, -17 }, pathFrom = { 20, 0.6 }, radius = 32 }
+Lobby.PORTALS = {
+	{ id = "primavera", label = "MONTAÑAS Y PRIMAVERA", angle = -48, color = Color3.fromRGB(255, 150, 196) },
+	{ id = "desierto", label = "DESIERTO", angle = 0, color = Color3.fromRGB(255, 176, 80) },
+	{ id = "nieve", label = "NIEVE", angle = 48, color = Color3.fromRGB(120, 190, 255) },
 }
 
 --[[
@@ -350,6 +363,23 @@ Lobby.ZONES = {
 }
 for _, g in pairs(Lobby.MINIGAMES) do
 	table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = g.pathFrom })
+end
+table.insert(Lobby.ZONES, { at = Lobby.WORLD_ZONE.at, radius = Lobby.WORLD_ZONE.radius / Lobby.U + 2, pathFrom = Lobby.WORLD_ZONE.pathFrom })
+
+-- El marco de la zona de los mundos (z hacia la plaza del pueblo).
+function Lobby.worldZoneFrame()
+	local z = Lobby.WORLD_ZONE
+	local center = Lobby.at(z.at[1], z.at[2], -0.25)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	return CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+end
+
+-- Donde va cada portal (su centro en el suelo, mirando al centro de la zona).
+function Lobby.portalFrame(portal)
+	local f = Lobby.worldZoneFrame()
+	local a = math.rad(portal.angle)
+	local p = (f * CFrame.new(math.sin(a) * 21, 0, -math.cos(a) * 21)).Position
+	return CFrame.lookAt(p, Vector3.new(f.Position.X, p.Y, f.Position.Z))
 end
 
 -- El parque: hasta donde llega la avenida de arboles y el cesped.
@@ -2469,6 +2499,121 @@ local function minigames(model)
 	end
 end
 
+--[[
+	LA ZONA DE LOS MUNDOS, construida: la plaza redonda de piedra clara con
+	un anillo de luces, el obelisco "MUNDOS" en el centro, el sendero desde
+	el pueblo y los tres portales. Cada portal: una base de su color, dos
+	pilares y un arco con su nombre grabado, la "puerta" de luz translucida
+	con destellos que suben, una luz, el circulo para entrar (disparador
+	"portal" con su mundo) y su paisaje alrededor.
+]]
+local function worldZone(model)
+	local group = Instance.new("Model")
+	group.Name = "WorldZone"
+	group.Parent = model
+	local f = Lobby.worldZoneFrame()
+	local k = kit(group, f.Position, f.LookVector)
+	local stone, white = rgb(234, 230, 222), rgb(252, 252, 255)
+	local R = Lobby.WORLD_ZONE.radius
+	k.cyl("ZonePlaza", 0.6, R * 2, 0, 0.3, 0, stone, Enum.Material.SmoothPlastic, true)
+	k.cyl("ZoneRim", 0.4, R * 2 + 2, 0, 0.2, 0, rgb(204, 186, 255), Enum.Material.SmoothPlastic, true)
+	for i = 0, 23 do
+		local a = i / 24 * math.pi * 2
+		k.ball("ZoneLight", 0.9, math.cos(a) * (R - 1), 0.8, math.sin(a) * (R - 1), Lobby.PORTALS[i % 3 + 1].color, Enum.Material.Neon)
+	end
+	-- El obelisco del centro.
+	k.box("Obelisk", Vector3.new(3, 9, 3), 0, 4.8, 0, white, Enum.Material.SmoothPlastic, true)
+	k.box("ObeliskBase", Vector3.new(5, 1, 5), 0, 0.9, 0, stone, Enum.Material.SmoothPlastic, true)
+	local cap = k.box("ObeliskTop", Vector3.new(2, 2, 2), 0, 10.3, 0, rgb(255, 214, 90), Enum.Material.Neon)
+	cap.CFrame = k.at(0, 10.3, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45))
+	local sign = k.box("ZoneSign", Vector3.new(3.2, 1.6, 3.2), 0, 7.4, 0, white)
+	headerSign(sign, "MUNDOS", rgb(144, 118, 224), Enum.NormalId.Back)
+	headerSign(sign, "MUNDOS", rgb(144, 118, 224), Enum.NormalId.Front)
+	for i, p in ipairs(Lobby.PORTALS) do
+		k.box("ObeliskStripe", Vector3.new(3.1, 0.6, 3.1), 0, 2 + i * 1.2, 0, p.color, Enum.Material.Neon)
+	end
+
+	for _, portal in ipairs(Lobby.PORTALS) do
+		local pf = Lobby.portalFrame(portal)
+		local pg = Instance.new("Model")
+		pg.Name = "Portal_" .. portal.id
+		pg.Parent = group
+		local pk = kit(pg, pf.Position, pf.LookVector)
+		local c = portal.color
+		local pillar, trim
+		if portal.id == "primavera" then
+			pillar, trim = rgb(150, 210, 130), rgb(255, 184, 208)
+		elseif portal.id == "desierto" then
+			pillar, trim = rgb(232, 196, 130), rgb(214, 150, 70)
+		else
+			pillar, trim = rgb(196, 228, 250), rgb(250, 252, 255)
+		end
+		pk.cyl("PortalBase", 0.6, 15, 0, 0.5, 0, trim, Enum.Material.SmoothPlastic, true)
+		for _, side in ipairs({ -1, 1 }) do
+			local post = pk.box("PortalPillar", Vector3.new(2, 12, 2), side * 5.5, 6.6, 0, pillar, portal.id == "nieve" and Enum.Material.Ice or Enum.Material.SmoothPlastic, true)
+			post.Name = "PortalPillar"
+			pk.box("PillarCap", Vector3.new(2.6, 0.8, 2.6), side * 5.5, 12.9, 0, trim)
+		end
+		local beam = pk.box("PortalHeader", Vector3.new(14, 2.4, 1.4), 0, 14.2, 0, white, Enum.Material.SmoothPlastic, true)
+		headerSign(beam, portal.label, c:Lerp(rgb(40, 30, 70), 0.35), Enum.NormalId.Back)
+		local door = pk.box("PortalDoor", Vector3.new(9, 11, 0.4), 0, 6.6, 0, c, Enum.Material.Neon)
+		door.Transparency = 0.35
+		door.CastShadow = false
+		local sparkles = Instance.new("ParticleEmitter")
+		sparkles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		sparkles.Color = ColorSequence.new(rgb(255, 255, 255), c)
+		sparkles.Size = NumberSequence.new(0.6, 0)
+		sparkles.Lifetime = NumberRange.new(1.2, 2)
+		sparkles.Rate = 18
+		sparkles.Speed = NumberRange.new(1, 3)
+		sparkles.SpreadAngle = Vector2.new(30, 30)
+		sparkles.EmissionDirection = Enum.NormalId.Top
+		sparkles.LightEmission = 1
+		sparkles.Parent = door
+		local light = Instance.new("PointLight")
+		light.Color = c
+		light.Range = 16
+		light.Brightness = 1.4
+		light.Parent = door
+		-- El circulo para entrar, delante de la puerta.
+		local padAt = pk.at(0, 0.85, 4.5).Position
+		local pad = disc(pg, "PortalPad", padAt, 5, 0.2, white, Enum.Material.SmoothPlastic, false)
+		disc(pg, "PortalPadRing", padAt - Vector3.new(0, 0.02, 0), 5.8, 0.18, c, Enum.Material.Neon, false)
+		trigger(pad, "portal", "portal:" .. portal.id, 3.4, { World = portal.id })
+		-- El paisaje de cada mundo.
+		local rng = Random.new(portal.angle + 500)
+		if portal.id == "primavera" then
+			decor("montana", pg, pk.at(0, 0, -16), { palette = "bosque", scale = 0.55, green = true, snow = true })
+			decor("cerezo", pg, pk.at(-9.5, 0, -3), { palette = "sakura", scale = 1.6 })
+			decor("cerezo", pg, pk.at(9.5, 0, -4), { palette = "sakura", scale = 1.4 })
+			decor("tulipanes", pg, pk.at(-6, 0, 3), { palette = "primavera", scale = 1.3 })
+			decor("margaritas", pg, pk.at(6, 0, 3), { palette = "primavera", scale = 1.3 })
+			meadow(pg, pk.at(0, 0, -6).Position, rng)
+		elseif portal.id == "desierto" then
+			local base = pk.at(0, 0, -17)
+			prism(pg, rgb(232, 200, 130), base, 16, 12, 16)
+			prism(pg, rgb(214, 182, 112), base * CFrame.Angles(0, math.rad(90), 0), 16, 12, 16)
+			decor("duna", pg, pk.at(-11, 0, -8), { palette = "desierto", scale = 1.2 })
+			decor("saguaro", pg, pk.at(-9, 0, -1), { palette = "desierto", scale = 1.5 })
+			decor("saguaro", pg, pk.at(9, 0, -2), { palette = "desierto", scale = 1.2 })
+			decor("palmera", pg, pk.at(11, 0, -8), { palette = "tropical", scale = 1.3 })
+			decor("cactus_bola", pg, pk.at(6, 0, 3), { palette = "desierto", scale = 1.3 })
+		else
+			disc(pg, "Snow", pk.at(0, 0.62, -4).Position, 20, 0.12, rgb(246, 249, 255), Enum.Material.Snow, false)
+			decor("montana_nevada", pg, pk.at(0, 0, -16), { palette = "nieve", scale = 0.55 })
+			decor("abeto", pg, pk.at(-9.5, 0, -3), { palette = "nieve", scale = 1.5 })
+			decor("abeto", pg, pk.at(9.5, 0, -4), { palette = "nieve", scale = 1.3 })
+			decor("muneco_nieve", pg, pk.at(7, 0, 3), { palette = "nieve", scale = 1.3 })
+			decor("cristales", pg, pk.at(-7, 0, 3), { palette = "nieve", scale = 1.2, glow = true })
+		end
+	end
+
+	-- El sendero desde detras de la Tienda.
+	local from = Lobby.at(Lobby.WORLD_ZONE.pathFrom[1], Lobby.WORLD_ZONE.pathFrom[2])
+	local to = k.at(0, 0, R + 1).Position
+	gravelPath(group, from, to, 5)
+end
+
 ----------------------------------------------------------------------
 -- El hub
 ----------------------------------------------------------------------
@@ -2506,6 +2651,7 @@ function Lobby.build(parent)
 	parkourTower(model)
 	academy(model)
 	minigames(model)
+	worldZone(model)
 	-- Las bancas de los amigos, en sus paradas.
 	for name in pairs(Lobby.NPC_BENCH_SIDE) do
 		local cf = Lobby.benchFor(name)

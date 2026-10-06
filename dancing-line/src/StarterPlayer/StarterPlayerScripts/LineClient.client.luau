@@ -3333,7 +3333,13 @@ local function openWorld(worldId, levelId)
 		end
 	end
 	if #list == 0 then
-		lobbyUI.lobbyToast("Este mundo aún no tiene niveles")
+		local label = "Este mundo"
+		for _, w in ipairs(Lobby.WORLDS) do
+			if w.id == worldId then
+				label = w.label
+			end
+		end
+		lobbyUI.lobbyToast(label .. ": ¡pronto llegan sus niveles!")
 		return
 	end
 	-- El avatar se queda quieto detras del menu.
@@ -3552,6 +3558,9 @@ local function stepLobby()
 		return
 	elseif inside.kind == "level" and inside.world then
 		openWorld(inside.world, inside.levelId)
+	elseif inside.kind == "portal" and inside.world then
+		-- Un portal de la zona de los mundos: los niveles de su mundo.
+		openWorld(inside.world, nil)
 	end
 end
 

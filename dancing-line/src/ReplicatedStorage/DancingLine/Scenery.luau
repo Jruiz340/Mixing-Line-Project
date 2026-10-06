@@ -155,6 +155,23 @@ function builders.desierto(model, at, rng, theme)
 		theme.corner, rng:NextNumber(0, 90))
 end
 
+-- Nieve: abetos de tres pisos con la punta nevada, y bolas de nieve.
+function builders.nieve(model, at, rng, _theme)
+	if rng:NextNumber() < 0.3 then
+		local d = rng:NextNumber(2, 4)
+		local ball = block(model, at + Vector3.new(0, d / 2, 0), Vector3.new(d, d, d), Color3.fromRGB(246, 249, 255))
+		ball.Shape = Enum.PartType.Ball
+		return
+	end
+	local h = rng:NextNumber(8, 14)
+	block(model, at + Vector3.new(0, 1, 0), Vector3.new(1, 2, 1), Color3.fromRGB(110, 82, 64))
+	for k = 0, 2 do
+		local w = (3 - k) * 2.2
+		block(model, at + Vector3.new(0, 2 + k * h / 4, 0), Vector3.new(w, h / 4, w), Color3.fromRGB(62, 122, 100), rng:NextNumber(0, 90))
+		block(model, at + Vector3.new(0, 2 + k * h / 4 + h / 8, 0), Vector3.new(w * 0.8, 0.5, w * 0.8), Color3.fromRGB(246, 249, 255), rng:NextNumber(0, 90))
+	end
+end
+
 -- Tutorial: cubos de colores apilados y pizarras con flechas, como una
 -- sala de practica.
 local TUTORIAL_COLORS = {

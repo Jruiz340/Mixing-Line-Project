@@ -114,6 +114,7 @@ return function(t)
 	local GAME_TRIGGERS = {
 		parkour = true, parkourStart = true, parkourDown = true, fish = true,
 		simon = true, tiles = true, maze = true, mazeStart = true, notes = true,
+		portal = true,
 	}
 
 	t.test("disparadores: el tutorial y uno por sala que hace algo", function()
@@ -340,6 +341,21 @@ return function(t)
 		t.ok(spot.RightVector:Dot(board.CFrame.Position - spot.Position) > 5, "la pizarra a su derecha")
 	end)
 
+	t.test("la zona de los mundos: tres portales con su mundo, lejos del pueblo", function()
+		local zone = model:FindFirstChild("WorldZone")
+		t.ok(zone, "la zona")
+		for _, portal in ipairs(Lobby.PORTALS) do
+			local pg = zone:FindFirstChild("Portal_" .. portal.id)
+			t.ok(pg, portal.id)
+			local pad = pg:FindFirstChild("PortalPad")
+			t.eq(pad:GetAttribute("Trigger"), "portal")
+			t.eq(pad:GetAttribute("World"), portal.id)
+			t.ok(require(game:GetService("ReplicatedStorage").DancingLine.Config).themes[portal.id], "el tema existe")
+		end
+		local center = Lobby.worldZoneFrame().Position
+		t.ok((center - Lobby.ORIGIN).Magnitude > Lobby.AVENUE_RADIUS + 20, "pasada la avenida")
+	end)
+
 	t.test("los minijuegos: cada uno construido, fuera de las salas, y el laberinto tiene salida", function()
 		for id in pairs(Lobby.MINIGAMES) do
 			t.ok(model:FindFirstChild("Game_" .. id), id)
@@ -400,6 +416,8 @@ return function(t)
 		end
 		-- El dueño prefiere detalle (el ajuste de graficos de Roblox ayuda),
 		-- pero con un techo.
-		t.ok(parts < 6000, tostring(parts))
+		-- (06/10/2026: subido de 6000 a 8000 con los minijuegos y la zona
+		-- de los mundos; con StreamingEnabled cada cliente carga lo cercano.)
+		t.ok(parts < 8000, tostring(parts))
 	end)
 end

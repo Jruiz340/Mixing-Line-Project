@@ -291,6 +291,33 @@ return {
 			props = "tutorial",
 		},
 
+		-- MONTAÑAS Y PRIMAVERA (06/10/2026): verde tierno, cielo palido y
+		-- la linea rosa cerezo.
+		primavera = {
+			ground = Color3.fromRGB(132, 204, 112),
+			fog = Color3.fromRGB(226, 240, 250),
+			ambient = Color3.fromRGB(184, 190, 178),
+			path = Color3.fromRGB(250, 248, 240),
+			pathAlt = Color3.fromRGB(232, 228, 214),
+			edge = Color3.fromRGB(96, 150, 80),
+			trail = Color3.fromRGB(255, 110, 168),
+			corner = Color3.fromRGB(255, 220, 90),
+			props = "bosque",
+		},
+
+		-- NIEVE (06/10/2026): blanco azulado, niebla fria y la linea azul.
+		nieve = {
+			ground = Color3.fromRGB(236, 244, 252),
+			fog = Color3.fromRGB(214, 232, 250),
+			ambient = Color3.fromRGB(198, 206, 222),
+			path = Color3.fromRGB(250, 252, 255),
+			pathAlt = Color3.fromRGB(220, 230, 246),
+			edge = Color3.fromRGB(150, 180, 220),
+			trail = Color3.fromRGB(70, 150, 255),
+			corner = Color3.fromRGB(255, 255, 255),
+			props = "nieve",
+		},
+
 		desierto = {
 			ground = Color3.fromRGB(238, 206, 110),
 			fog = Color3.fromRGB(246, 226, 158),
