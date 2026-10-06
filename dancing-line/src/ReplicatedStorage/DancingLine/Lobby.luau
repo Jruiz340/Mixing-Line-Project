@@ -39,7 +39,13 @@ local Chart = require(script.Parent.Chart)
 
 local Lobby = {}
 
-Lobby.ORIGIN = Vector3.new(-2600, 0, -2600)
+--[[
+	Lejos del origen, que es donde se construyen y se juegan los niveles.
+	Estaba a 3676 studs y en el editor asomaba por el horizonte (el terreno
+	de las zonas no se puede esconder solo en una pantalla); y un nivel
+	largo podia acabar llegando. Desde el 10/10/2026 esta a unos 12700.
+]]
+Lobby.ORIGIN = Vector3.new(-9000, 0, -9000)
 
 -- Lado de una celda de la rejilla, en studs. 40 celdas = 240 studs de
 -- punta a punta: grande, pero con el boton Jugar nadie tiene que caminar.

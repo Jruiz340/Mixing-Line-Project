@@ -40,12 +40,15 @@ return function(t)
 
 	--[[
 		La niebla del taller tiene un trabajo concreto: que la plaza no se
-		asome por el horizonte. La plaza esta en Lobby.ORIGIN y su borde mas
-		cercano al origen (donde se construye) anda por los 2700 studs.
+		asome por el horizonte. La plaza esta en Lobby.ORIGIN y su borde (el
+		de las zonas, con sus penascos) es el anillo exterior de las zonas.
+		Desde el 10/10/2026 la plaza esta a unos 12700 del origen.
 	]]
 	t.test("niebla del taller: la plaza queda fuera de la vista", function()
 		local Lobby = require(Modules:WaitForChild("Lobby"))
+		local borde = (Lobby.BIOME_RING and Lobby.BIOME_RING.outer or 900) + 300
 		local distancia = Lobby.ORIGIN.Magnitude
-		t.ok(Workshop.FOG_END < distancia - 900, "la niebla acaba antes de que empiece la plaza")
+		t.ok(Workshop.FOG_END < distancia - borde, "la niebla acaba antes de que empiece la plaza")
+		t.ok(distancia - borde > 8000, "un nivel largo no llega a la plaza")
 	end)
 end

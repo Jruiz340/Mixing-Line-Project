@@ -2420,6 +2420,59 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Construir andando y volando, como en Theme Park Tycoon 2 (10/10/2026)
+
+El dueño: "el movimiento para construir es lento. En Theme Park Tycoon 2
+uno se movía con su personaje por su terreno, colocaba sus bloques, los
+miraba donde quería solo moviéndose... no se podía volar, pero podías
+alejar mucho la cámara. Quiero eso, y un botón para volar". Y: "vi el
+mapa del lobby al fondo: ¿afecta a los triggers de cielo, o si se hace un
+nivel largo?".
+
+- **Tu personaje en el editor** (`Editor/Walk.luau`). Arriba al centro:
+  🚶 Caminar · 🕊 Volar · 🎥 Cámara. Se abre caminando.
+  - Caminar: WASD / palanca / mando, Espacio salta, Shift corre (24 → 42).
+    Clic derecho gira la cámara alrededor de ti y la rueda (o pellizcar)
+    la aleja hasta 600 studs. Construir es igual que antes: el clic (o el
+    toque) coloca donde apuntas.
+  - Volar (J): Espacio sube, Ctrl baja, Shift más rápido (48 → 130). En
+    el móvil el botón de saltar sube y aparece ▼ para bajar; en el mando,
+    R2 / L2. El cuerpo va anclado y se mueve a mano (sin pelear con la
+    física); `Humanoid.MoveDirection` da la dirección de cualquier control.
+  - Cámara: la cámara libre de antes; el personaje espera quieto y la
+    palanca se esconde. G pasa a ella y encuadra el nivel. Al volver a
+    Caminar apareces donde mirabas.
+  - Las piezas del nivel no guardan colisión (la línea no es física): en
+    tu pantalla, y solo mientras vas con el cuerpo, se vuelven sólidas para
+    pisarlas; los marcadores (`Stage.isMarker`) se atraviesan. Al cerrar o
+    pasar a Cámara vuelven como estaban.
+  - Con tu personaje las flechas te mueven a ti (como en cualquier juego);
+    las piezas se mueven con el gizmo o Re Pág / Av Pág. Espacio salta (la
+    canción, con su botón). Q / E siguen girando la pieza.
+  - Al probar dentro del editor (P) el cuerpo se esconde y espera.
+  - Los demás jugadores que editan su nivel están en el mismo sitio: en tu
+    pantalla se esconden y no chocan contigo.
+- **El servidor** (`LobbyService`): presencia nueva `"editing"`. Antes al
+  abrir el editor se quitaba el avatar; ahora se pone junto al origen
+  (`EDITOR_SPAWN`) y el cliente lo lleva a tu nivel. Bajo el lienzo del
+  taller hay un suelo invisible y persistente (`EditorFloor`, 3x3 placas
+  de 2048, tope en -1.9, `CanQuery = false`): no te caes al vacío. Si
+  mueres editando, vuelves al editor. El bloqueo de ratón con Shift
+  (`DevEnableMouseLock`) se apaga mientras editas.
+- **El lobby, lejos** (`Lobby.ORIGIN` de (-2600, 0, -2600) a (-9000, 0,
+  -9000), unos 12700 studs del origen). Asomaba porque el editor esconde
+  las piezas del lobby solo en tu pantalla, pero el terreno de las zonas
+  no se puede esconder así. Ahora, además, tu personaje está en el nivel
+  y con StreamingEnabled el lobby ni se carga. Un nivel tendría que medir
+  más de 8000 studs para acercarse. La niebla del taller acaba a 4500
+  (antes 2300) para ver niveles largos desde lejos.
+- **Los triggers de cielo y ambiente no se ven afectados**: cambian la
+  luz de tu pantalla (Lighting), y el lobby no está en ella mientras
+  editas o juegas; al volver al lobby, él pone su propia luz.
+- Pruebas: `EditorWalk.spec` (las piezas se pisan, los marcadores no, la
+  cámara libre las suelta) y la de la niebla del taller, que ahora pide
+  que la plaza quede a más de 8000 del borde de lo que se ve.
+
 ### Portada e imágenes para Roblox (10/10/2026)
 
 El dueño: "una mejor imagen para la portada del juego, única, llamativa,

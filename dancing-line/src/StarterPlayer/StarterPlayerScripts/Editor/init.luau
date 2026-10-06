@@ -42,6 +42,7 @@
 	  Gizmo       mover, girar y cambiar el tamano con el raton
 	  Tour        la guia paso a paso (boton Guia): marca cada herramienta
 	  Playtest    probar dentro del editor, sin salir (como Geometry Dash)
+	  Walk        construir andando o volando con tu personaje (como TPT2)
 	  Interface   la interfaz (buildUI)
 	  Input       el frame, el teclado y el raton
 	  init        (este archivo) abrir y cerrar
@@ -51,6 +52,10 @@
 	estado sin pasarlo de mano en mano.
 
 	Controles:
+	  (Con tu personaje, que es como se abre: WASD o la palanca te mueven,
+	  Espacio salta, Shift corre, clic derecho gira la camara y la rueda la
+	  aleja mucho. J vuela: Espacio sube, Ctrl baja. Las teclas de camara
+	  de abajo valen en "Camara" libre; G la pone y encuadra el nivel.)
 	  Clic izquierdo      colocar (Construir) / seleccionar (Editar) / borrar (Borrar)
 	  Arrastrar          al construir, pinta una pieza por celda (un solo deshacer)
 	  C                   la capa salta a la cara que señala el raton
@@ -97,6 +102,7 @@ local Arrange = require(script:WaitForChild("Arrange"))
 local Gizmo = require(script:WaitForChild("Gizmo"))
 local Tour = require(script:WaitForChild("Tour"))
 local Playtest = require(script:WaitForChild("Playtest"))
+local Walk = require(script:WaitForChild("Walk"))
 local Interface = require(script:WaitForChild("Interface"))
 local Input = require(script:WaitForChild("Input"))
 
@@ -143,6 +149,7 @@ local function bindAll(state)
 	Gizmo.bind(state)
 	Tour.bind(state)
 	Playtest.bind(state)
+	Walk.bind(state)
 	Interface.bind(state)
 	Input.bind(state)
 end
@@ -203,8 +210,12 @@ function Editor.start(ctx)
 		-- La rejilla de lineas de antes: apagada. El cursor es la huella de
 		-- la pieza (ver Scene.updateCursor).
 		showPlane = view.showPlane == true,
+		-- Como te mueves: con tu personaje ("walk"/"fly") o con la camara
+		-- libre ("free"). Se abre andando, como en Theme Park Tycoon 2.
+		view = view.view or "walk",
 	}
 	bindAll(S)
+	S.setView = Walk.setView
 	S.reapplyLayers = Layers.apply
 	-- Scene la necesita al montar el nivel (Theme.apply deja la niebla
 	-- del juego); se pasa asi para no atar Scene a Timeline.
@@ -238,6 +249,9 @@ function Editor.start(ctx)
 	if not view.cam then
 		frameLevel()
 	end
+	-- Tu personaje (lo pone el servidor al entrar, ver LobbyService) aparece
+	-- en el nivel, donde mira la camara.
+	Walk.open()
 
 	-- Todo lo que corre por evento va envuelto: un fallo en un frame no
 	-- puede dejar la herramienta muerta sin decir nada.
@@ -269,6 +283,7 @@ function Editor.stop()
 		end
 	end
 	if S.sound then S.sound:Destroy() end
+	Walk.close()
 	-- Devuelve la plaza como estaba y se lleva el lienzo y el clima.
 	Workshop.close()
 	if S.scene then S.scene:Destroy() end
@@ -318,6 +333,7 @@ function Editor.view()
 		showCanvas = S.showCanvas,
 		weather = S.weather,
 		showPlane = S.showPlane,
+		view = S.view,
 	}
 end
 

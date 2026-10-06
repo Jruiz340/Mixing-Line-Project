@@ -18,7 +18,7 @@
 
 	2. SU PROPIA LUZ. El taller no se ve como un nivel: niebla neutra y
 	   lejana, para mirar desde lejos sin que todo se vuelva blanco, pero no
-	   infinita, para que la plaza (que esta a 3676 studs del origen) no se
+	   infinita, para que la plaza (que esta a unos 12700 studs del origen) no se
 	   asome por el horizonte. Y por si acaso, mientras se edita la plaza se
 	   apaga en esta pantalla: nadie mas la ve apagada, porque esto es solo
 	   dibujado del cliente.
@@ -214,10 +214,11 @@ Workshop.describeWeather = describeWeather
 --[[
 	La niebla del tema esta pensada para la camara del juego, pegada a la
 	linea: desde lejos lo taparia todo de blanco. La del taller empieza
-	lejos y acaba a 2300 studs, que es lo justo para que la plaza (a 3676
-	del origen, con su borde a unos 2700) no se vea por el horizonte.
+	lejos y acaba a 4500 studs: con la camara muy alejada (o volando alto)
+	se ve un nivel largo entero, y la plaza (a unos 12700 del origen desde
+	el 10/10/2026, con su borde a unos 12000) sigue sin asomar.
 ]]
-Workshop.FOG_END = 2300
+Workshop.FOG_END = 4500
 
 function Workshop.applyLook()
 	Lighting.FogColor = Color3.fromRGB(21, 27, 36)

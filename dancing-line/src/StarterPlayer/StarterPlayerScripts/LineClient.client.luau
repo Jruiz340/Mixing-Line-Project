@@ -3665,7 +3665,9 @@ local function openLevelEditor(id, data, view)
 	lobbyUI.frame.Visible = false
 	hud.bar.Visible = false
 	camera.CameraType = Enum.CameraType.Scriptable
-	setPresence:FireServer("playing")
+	-- Al editor se va CON tu personaje (Editor/Walk): el servidor lo pone
+	-- junto al nivel en vez de quitarlo.
+	setPresence:FireServer("editing")
 	hud.progress.Text = ""
 	hud.levelName.Text = ""
 	hud.timing.Text = ""

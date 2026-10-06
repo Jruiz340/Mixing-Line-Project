@@ -245,8 +245,20 @@ vuelven. No se vio en Studio (se desconectó). La fauna es lenta en Lune:
 LobbyFauna se arman desde trozos en el scratchpad (ya no existen fuera
 de esta sesión): editar `LobbyFauna.luau` directamente.
 
+**También el 10/10/2026**: portada e imágenes en `portadas/` (icono con la
+línea en zigzag entre montañas: el dueño NO quiere el Noob ni la ciudad de
+neón en el icono). Y **el editor con tu personaje, como Theme Park
+Tycoon 2** (`Editor/Walk.luau`): Caminar / Volar (J) / Cámara libre arriba
+al centro; presencia `"editing"` en LobbyService (spawn junto al origen,
+suelo invisible persistente `EditorFloor`); el lobby se movió a
+`Lobby.ORIGIN = (-9000, 0, -9000)` para que no asome en el editor ni con
+niveles largos. Sin probar en Studio. Pendiente que pidió el dueño con
+capturas de TPT2: catálogo de PRIMITIVOS amplio (muchas variantes de
+cubo, cuña, cilindro, esfera, planos, postes, inclinados...) e interfaz
+cómoda tipo TPT2 para móvil.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

@@ -318,6 +318,55 @@ local function buildUI()
 		ui.review.Visible = true
 		S.runReview()
 	end }), "Todo lo que está mal o es sospechoso en el nivel, antes de publicarlo")
+	------------------------------------------------------------------
+	-- Como te mueves: caminar, volar o la camara libre (ver Walk)
+	------------------------------------------------------------------
+	ui.moveBar = UI.panel(gui, {
+		name = "MoveBar", size = UDim2.new(0, 318, 0, 40), position = UDim2.new(0.5, 0, 0, MARGIN * 2 + TOP_H),
+		anchor = Vector2.new(0.5, 0), padding = 4, paddingX = 5, radius = 12,
+	})
+	local moveRow = box(ui.moveBar, 1, UDim2.new(1, 0, 1, 0), true, 4)
+	ui.viewButtons = {}
+	for i, v in ipairs({
+		{ "walk", "🚶 Caminar", "Muévete con tu personaje por el nivel: WASD o la palanca, Espacio salta, la rueda aleja" },
+		{ "fly", "🕊 Volar", "Vuela para construir en alto: Espacio sube, Ctrl baja (J)" },
+		{ "free", "🎥 Cámara", "La cámara libre de antes (tu personaje espera quieto); G encuadra el nivel" },
+	}) do
+		ui.viewButtons[v[1]] = tip(UI.button(moveRow, {
+			name = "View_" .. v[1], text = v[2], size = 12, order = i, width = UDim2.new(1 / 3, -3, 1, 0),
+			radius = 9, role = "choice", onClick = function()
+				S.setView(v[1])
+			end,
+		}), v[3])
+	end
+	--[[
+		En el movil, volando: el boton de saltar de Roblox sube y este baja.
+		Se mantiene pulsado (no es un clic): mientras lo tocas, bajas.
+	]]
+	ui.flyDown = UI.button(gui, { name = "FlyDown", text = "▼", size = 26, width = UDim2.new(0, 64, 0, 64), radius = 32, role = "primary" })
+	ui.flyDown.AnchorPoint = Vector2.new(1, 1)
+	ui.flyDown.Position = UDim2.new(1, -(COL_W + MARGIN * 3), 1, -(MARGIN * 3 + DOCK_H + TIMELINE_H))
+	ui.flyDown.Visible = false
+	ui.flyDown.MouseButton1Down:Connect(function()
+		S.flyDown = true
+	end)
+	ui.flyDown.MouseButton1Up:Connect(function()
+		S.flyDown = false
+	end)
+	ui.flyDown.MouseLeave:Connect(function()
+		S.flyDown = false
+	end)
+	S.onViewChanged = function()
+		for id, button in pairs(ui.viewButtons) do
+			UI.setActive(button, S.view == id)
+		end
+		ui.flyDown.Visible = S.view == "fly" and UserInputService.TouchEnabled
+		if not ui.flyDown.Visible then
+			S.flyDown = false
+		end
+	end
+	S.onViewChanged()
+
 	ui.help = UI.panel(gui, {
 		name = "Help", size = UDim2.new(0, 520, 0, 420), position = UDim2.new(0.5, 0, 0.5, 0),
 		anchor = Vector2.new(0.5, 0.5), padding = 12, paddingX = 14, radius = 14, visible = false,

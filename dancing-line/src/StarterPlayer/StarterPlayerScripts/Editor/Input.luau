@@ -29,6 +29,7 @@ local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local Gizmo = require(script.Parent:WaitForChild("Gizmo"))
 local Touch = require(script.Parent:WaitForChild("Touch"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
+local Walk = require(script.Parent:WaitForChild("Walk"))
 local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
@@ -116,9 +117,12 @@ local function step(frameDt)
 	if not S then return end
 	-- Probando dentro del editor: el frame es de la prueba.
 	if Playtest.isRunning() then
+		-- Tu personaje se esconde y espera quieto mientras corre la prueba.
+		Walk.hold(true)
 		Playtest.step(frameDt)
 		return
 	end
+	Walk.hold(false)
 	-- Camara: teclado para desplazar. Con el tiempo REAL del frame: a 30 o
 	-- a 144 fps la camara va igual de rapido y se suaviza igual.
 	local dt = math.clamp(typeof(frameDt) == "number" and frameDt or 1 / 60, 1 / 240, 1 / 15)
@@ -129,7 +133,10 @@ local function step(frameDt)
 	local speed = c.distance * 0.9 * dt
 	-- Con Ctrl apretado las letras son atajos (Ctrl+S, Ctrl+D...), no camara.
 	local ctrlHeld = UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)
-	if not S.typing and not ctrlHeld then
+	-- Con tu personaje (caminar o volar) la camara es la suya: WASD lo
+	-- mueve a el, no a la camara (ver Walk).
+	local body = Walk.step(dt)
+	if not body and not S.typing and not ctrlHeld then
 		-- Shift acelera; I/O suben y bajan la camara (el punto que mira).
 		if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) or UserInputService:IsKeyDown(Enum.KeyCode.RightShift) then
 			speed *= 3
@@ -151,7 +158,7 @@ local function step(frameDt)
 		local goal, fov = gameCameraCFrame()
 		camera.FieldOfView = fov
 		camera.CFrame = camera.CFrame:Lerp(goal, smooth)
-	else
+	elseif not body then
 		-- Seguir la linea: mientras suena, la camara va con la cabeza.
 		if S.follow and S.playing then
 			c.target = c.target:Lerp(Timeline.headAt(S.time), math.min(1, smooth * 1.5))
@@ -545,6 +552,12 @@ local function onInputBegan(input, processed)
 	end
 	S.overUI = isOverUI()
 
+	-- Con tu personaje, el clic derecho y la rueda son de la camara de
+	-- Roblox (girar alrededor de ti y alejar), no de la camara libre.
+	if Walk.isBody() and (input.UserInputType == Enum.UserInputType.MouseButton2
+		or input.UserInputType == Enum.UserInputType.MouseButton3) then
+		return
+	end
 	if input.UserInputType == Enum.UserInputType.MouseButton2 then
 		S.orbiting = true
 		S.lastMouse = UserInputService:GetMouseLocation()
@@ -705,6 +718,14 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.R then rotateSelection("y", 90)
 	elseif key == Enum.KeyCode.T then rotateSelection("x", 90)
 	elseif key == Enum.KeyCode.F then frameSelection()
+	elseif key == Enum.KeyCode.J then
+		-- Volar / dejar de volar (desde la camara libre, a volar).
+		S.setView(S.view == "fly" and "walk" or "fly")
+	elseif (key == Enum.KeyCode.Left or key == Enum.KeyCode.Right or key == Enum.KeyCode.Up or key == Enum.KeyCode.Down)
+		and Walk.isBody() then
+		-- Con tu personaje las flechas lo mueven a el (como en cualquier
+		-- juego); las piezas se mueven con el gizmo o Re Pag / Av Pag.
+		return
 	elseif key == Enum.KeyCode.Left or key == Enum.KeyCode.Right or key == Enum.KeyCode.Up or key == Enum.KeyCode.Down
 		or key == Enum.KeyCode.PageUp or key == Enum.KeyCode.PageDown then
 		-- Shift: pasos de 4 rejillas; Alt: de media (ajuste fino).
@@ -737,11 +758,21 @@ local function onInputBegan(input, processed)
 	elseif key == Enum.KeyCode.Two then S.setMode("edit")
 	elseif key == Enum.KeyCode.Three then S.setMode("delete")
 	elseif key == Enum.KeyCode.Four then S.setMode("rhythm")
-	elseif key == Enum.KeyCode.G then frameLevel()
+	elseif key == Enum.KeyCode.G then
+		-- Ver el nivel entero es cosa de la camara libre: se cambia a ella.
+		if Walk.isBody() then
+			S.setView("free")
+		end
+		frameLevel()
 	elseif key == Enum.KeyCode.H then
 		-- Tab no sirve: Roblox lo reserva para su propia interfaz.
 		S.setDockHidden(not S.dockHidden)
-	elseif key == Enum.KeyCode.Space then setPlaying(not S.playing)
+	elseif key == Enum.KeyCode.Space then
+		-- Con tu personaje, Espacio salta (o sube volando): la cancion se
+		-- toca con su boton.
+		if not Walk.isBody() then
+			setPlaying(not S.playing)
+		end
 	elseif ctrl and (key == Enum.KeyCode.Comma or key == Enum.KeyCode.Period) then
 		-- Ctrl + , . saltan entre marcas de golpe.
 		local target = Rhythm.beatNeighbor(key == Enum.KeyCode.Comma and -1 or 1)
@@ -780,7 +811,7 @@ local function onInputChanged(input)
 				pan(delta)
 			end
 		end
-	elseif input.UserInputType == Enum.UserInputType.MouseWheel then
+	elseif input.UserInputType == Enum.UserInputType.MouseWheel and not Walk.isBody() then
 		zoom(input.Position.Z > 0 and 0.85 or 1.18)
 	end
 end

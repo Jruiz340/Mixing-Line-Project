@@ -20,7 +20,17 @@ return {
 		},
 	},
 	{
-		title = "Ratón y teclado",
+		title = "Moverte (arriba: Caminar · Volar · Cámara)",
+		lines = {
+			"Caminar (así se abre): vas con tu personaje por tu nivel, como en Theme Park Tycoon 2. W A S D o la palanca del móvil; Espacio salta; Shift corre; las piezas se pisan.",
+			"Clic derecho + mover (o arrastrar con un dedo): girar la cámara alrededor de ti. Rueda o pellizcar: alejarla mucho para ver lo que construyes.",
+			"Volar (J): Espacio sube, Ctrl baja, Shift más rápido. En el móvil: el botón de saltar sube y ▼ baja. En el mando: R2 sube, L2 baja.",
+			"Con tu personaje las flechas lo mueven a él; las piezas se mueven con las flechas del gizmo o Re Pág / Av Pág. Espacio salta (la canción, con su botón).",
+			"Cámara: la cámara libre de antes, para planear desde arriba; tu personaje espera quieto. G la pone y encuadra el nivel entero. Al volver a Caminar apareces donde mirabas.",
+		},
+	},
+	{
+		title = "Ratón y teclado (con Cámara libre)",
 		lines = {
 			"Clic: colocar / elegir / borrar según el modo (1, 2, 3, 4). Doble clic en una pieza: elegirla y encuadrarla.",
 			"Al construir, mantener pulsado y arrastrar pinta una pieza en cada celda nueva; todo es UN solo deshacer.",

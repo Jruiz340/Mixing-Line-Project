@@ -15,7 +15,28 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0000000000. Los noobs de las zonas (10/10/2026) — EMPEZAR POR AQUÍ
+## 00000000000. Construir andando y volando (10/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Al abrir el editor apareces con tu personaje en tu nivel (no en el
+      lobby), de pie sobre el suelo o encima de tus piezas.
+- [ ] Arriba al centro: 🚶 Caminar · 🕊 Volar · 🎥 Cámara; el activo se marca.
+- [ ] Caminando: WASD mueve, Espacio salta, Shift corre; puedes subirte a
+      tus piezas; los diamantes y marcadores se atraviesan.
+- [ ] Clic derecho gira la cámara alrededor de ti; la rueda la aleja mucho.
+- [ ] Colocar, editar y borrar piezas funciona igual que antes mientras caminas.
+- [ ] Volar (botón o J): Espacio sube, Ctrl baja, Shift más rápido; no te caes.
+- [ ] En el móvil: la palanca mueve, el botón de saltar sube volando y
+      aparece ▼ para bajar; tocar el mundo sigue colocando piezas.
+- [ ] Cámara: vuelve la cámara libre de siempre; la palanca desaparece;
+      G encuadra el nivel. Al volver a Caminar apareces donde mirabas.
+- [ ] Probar (P) esconde tu personaje y, al terminar, sigue donde estaba.
+- [ ] Ya NO se ve el lobby (ni sus montañas) al fondo, ni muy lejos.
+- [ ] Salir del editor te devuelve al lobby normal, con tu cámara de siempre.
+- [ ] Shift no bloquea el ratón dentro del editor (aunque tengas el bloqueo
+      con Shift activado en los ajustes de Roblox).
+- [ ] El lobby se ve igual que antes (se movió entero a otro sitio del mapa).
+
+## 0000000000. Los noobs de las zonas (10/10/2026)
 
 - [ ] En cada zona hay un portal pequeño (dos pilares, remolino morado)
       pegado a los peñascos del borde, sin árboles ni rocas encima.

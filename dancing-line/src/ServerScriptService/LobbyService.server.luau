@@ -520,6 +520,50 @@ local function spawnAt(player, worldId)
 	end
 end
 
+--[[
+	EL EDITOR, CON TU PERSONAJE (10/10/2026). Al abrir el editor ya no se
+	quita el avatar: se pone junto al origen, que es donde se construyen
+	los niveles, y el cliente (Editor/Walk) lo lleva hasta tu nivel. Ahi
+	abajo hay un suelo invisible y persistente (llega a todos con
+	StreamingEnabled), del tamano de 3x3 placas de 2048: andes por donde
+	andes construyendo, no te caes al vacio. No se ve, no lo toca el raton
+	(CanQuery = false) y la linea no lo usa (Run no es fisica).
+]]
+local EDITOR_SPAWN = CFrame.new(0, 2, 0)
+-- A ras del lienzo del taller (sus baldosas acaban en -1.9, ver Workshop).
+local EDITOR_FLOOR_TOP = -1.9
+
+local function buildEditorFloor()
+	local model = Instance.new("Model")
+	model.Name = "EditorFloor"
+	model.ModelStreamingMode = Enum.ModelStreamingMode.Persistent
+	for gx = -1, 1 do
+		for gz = -1, 1 do
+			local part = Instance.new("Part")
+			part.Name = "Floor"
+			part.Anchored = true
+			part.CanCollide = true
+			part.CanQuery = false
+			part.CanTouch = false
+			part.CastShadow = false
+			part.Transparency = 1
+			part.Size = Vector3.new(2048, 4, 2048)
+			part.CFrame = CFrame.new(gx * 2048, EDITOR_FLOOR_TOP - 2, gz * 2048)
+			part.Parent = model
+		end
+	end
+	model.Parent = workspace
+end
+buildEditorFloor()
+
+local function spawnEditor(player)
+	player:LoadCharacter()
+	local character = player.Character
+	if character and character:WaitForChild("HumanoidRootPart", 5) then
+		character:PivotTo(EDITOR_SPAWN)
+	end
+end
+
 local function removeCharacter(player)
 	local character = player.Character
 	if character then
@@ -569,6 +613,8 @@ local function watch(player)
 		task.delay(RESPAWN_SECONDS, function()
 			if player.Parent and presence[player] == "lobby" and not player.Character then
 				spawnAt(player, nil)
+			elseif player.Parent and presence[player] == "editing" and not player.Character then
+				spawnEditor(player)
 			end
 		end)
 	end)
@@ -587,6 +633,8 @@ local function watch(player)
 			task.delay(RESPAWN_SECONDS, function()
 				if player.Parent and presence[player] == "lobby" then
 					spawnAt(player, nil)
+				elseif player.Parent and presence[player] == "editing" then
+					spawnEditor(player)
 				end
 			end)
 		end)
@@ -604,7 +652,7 @@ Players.PlayerRemoving:Connect(function(player)
 end)
 
 setPresence.OnServerEvent:Connect(function(player, where, worldId)
-	if where ~= "lobby" and where ~= "playing" then
+	if where ~= "lobby" and where ~= "playing" and where ~= "editing" then
 		return
 	end
 	if worldId ~= nil and typeof(worldId) ~= "string" then
@@ -613,12 +661,19 @@ setPresence.OnServerEvent:Connect(function(player, where, worldId)
 
 	local before = presence[player]
 	presence[player] = where
+	-- En el editor, Shift es correr y sumar a la seleccion: el bloqueo de
+	-- raton con Shift de Roblox se apaga mientras editas.
+	player.DevEnableMouseLock = where ~= "editing"
 
 	if where == "lobby" then
 		if not player.Character or before ~= "lobby" then
 			removeCharacter(player)
 			spawnAt(player, worldId)
 		end
+	elseif where == "editing" then
+		-- Al editor con tu personaje (ver EDITOR_SPAWN arriba).
+		removeCharacter(player)
+		spawnEditor(player)
 	else
 		removeCharacter(player)
 	end
