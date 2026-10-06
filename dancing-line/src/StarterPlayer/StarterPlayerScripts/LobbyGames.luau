@@ -500,9 +500,20 @@ function LobbyGames.start(ctx)
 	end
 
 	local fishing = startFishing(ctx, self)
+	-- Los cuatro minijuegos del parque (Eco del Ritmo, Baldosas Locas,
+	-- Laberinto, Lluvia de Notas).
+	local minis = require(script.Parent:WaitForChild("LobbyMinigames")).start({
+		gui = ctx.gui,
+		toast = ctx.toast,
+		celebrate = function(info)
+			LobbyGames.celebrate(ctx, info)
+		end,
+	})
+	self.minis = minis
 
 	function self.step(root)
 		fishing.step(root)
+		minis.step(root.Position)
 		if not self.startedAt then
 			return
 		end
@@ -521,6 +532,9 @@ function LobbyGames.start(ctx)
 	end
 
 	function self.handle(trigger)
+		if minis.handle(trigger) then
+			return true
+		end
 		if trigger.kind == "fish" then
 			fishing.open()
 			return true

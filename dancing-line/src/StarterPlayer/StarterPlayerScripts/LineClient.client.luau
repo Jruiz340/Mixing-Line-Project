@@ -3319,9 +3319,10 @@ end
 -- niveles de ese mundo, parada en ese nivel si se dice cual.
 local function openWorld(worldId, levelId)
 	lobbyUI.stopPreview()
-	-- Si estaba pescando, se recoge la cana.
+	-- Si estaba pescando (o en un minijuego), se deja.
 	if lobbyUI.games then
 		lobbyUI.games.fishing.stop()
+		lobbyUI.games.minis.stop()
 	end
 	worldFilter = worldId
 	selectedIndex = 1
@@ -3351,6 +3352,7 @@ local function openHome(tab)
 	lobbyUI.stopPreview()
 	if lobbyUI.games then
 		lobbyUI.games.fishing.stop()
+		lobbyUI.games.minis.stop()
 	end
 	worldFilter = nil
 	local character = player.Character

@@ -2313,6 +2313,24 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
   (`Lobby.benchFor`, animación de sentarse); en la orilla del lago PESCAN
   mirando al agua (caña en la mano, hilo y corcho que se mece); en el
   escenario BAILAN. Un rato, y siguen. Si les hablas, lo dejan.
+- **Cuatro minijuegos** repartidos justo pasada la avenida, cada uno con
+  su arco, su círculo de salida y su sendero (`Lobby.MINIGAMES`; el juego
+  en `LobbyMinigames.luau`, un marcador arriba al centro):
+  - **Eco del Ritmo** (este, tras el escenario): cuatro baldosas que
+    suenan; se encienden en serie y hay que pisarlas en el mismo orden.
+    Cada ronda, una más; fallar acaba. 2 notas por ronda (hasta 24).
+  - **Baldosas Locas** (sureste): 20 rondas; pisa la baldosa encendida
+    antes de que se apague, cada vez más rápido. 1 nota cada 2 aciertos.
+  - **Laberinto de setos** (suroeste): un laberinto de verdad (9×9,
+    perfecto, con semilla fija: siempre el mismo) con reloj; cofre en el
+    centro, 25 notas cada 10 minutos.
+  - **Lluvia de Notas** (noreste): 30 s; caen notas doradas en la
+    pradera, atrapa las que puedas. 1 nota por nota (hasta 25).
+  El servidor cobra (`ClaimMinigame`, `Minigames.claimGame`): mira que
+  estés en el juego (en el laberinto, sobre el cofre), recorta los puntos
+  a su tope, espera 30 s entre premios de un mismo juego y hay un tope de
+  200 notas al día entre los de puntos. Las pruebas comprueban que el
+  laberinto tiene salida y llega a todas sus celdas.
 - **La vida del parque** (`LobbyLife.luau`, solo en el cliente: no gasta
   servidor ni red; se quita mientras se juega un nivel):
   - **césped que se mece**: 320 mechones de tres briznas, 110 flores,

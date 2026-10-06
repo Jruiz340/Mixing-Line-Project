@@ -111,7 +111,10 @@ return function(t)
 	end)
 
 	-- Los minijuegos tienen sus disparadores fuera de las salas, en su sitio.
-	local GAME_TRIGGERS = { parkour = true, parkourStart = true, parkourDown = true, fish = true }
+	local GAME_TRIGGERS = {
+		parkour = true, parkourStart = true, parkourDown = true, fish = true,
+		simon = true, tiles = true, maze = true, mazeStart = true, notes = true,
+	}
 
 	t.test("disparadores: el tutorial y uno por sala que hace algo", function()
 		local list = Lobby.triggers(model)
@@ -335,6 +338,43 @@ return function(t)
 		-- La pizarra queda a su derecha (para senalarla).
 		local board = academy:FindFirstChild("AcademyBoard")
 		t.ok(spot.RightVector:Dot(board.CFrame.Position - spot.Position) > 5, "la pizarra a su derecha")
+	end)
+
+	t.test("los minijuegos: cada uno construido, fuera de las salas, y el laberinto tiene salida", function()
+		for id in pairs(Lobby.MINIGAMES) do
+			t.ok(model:FindFirstChild("Game_" .. id), id)
+			t.no(overSomething(Lobby.minigameAt(id)), id .. " sin sala debajo")
+		end
+		t.eq(#Lobby.simonPads(), 4)
+		t.eq(#Lobby.tilePads(), 16)
+		-- Laberinto perfecto: se llega de la entrada (columna del medio, fila
+		-- de la plaza) al centro.
+		local east, south = Lobby.mazeWalls()
+		local n = Lobby.MAZE.cells
+		local mid = (n + 1) // 2
+		local seen, queue = { [mid .. "," .. n] = true }, { { mid, n } }
+		while #queue > 0 do
+			local c = table.remove(queue)
+			local i, j = c[1], c[2]
+			local moves = {}
+			if i < n and not east[i][j] then table.insert(moves, { i + 1, j }) end
+			if i > 1 and not east[i - 1][j] then table.insert(moves, { i - 1, j }) end
+			if j < n and not south[i][j] then table.insert(moves, { i, j + 1 }) end
+			if j > 1 and not south[i][j - 1] then table.insert(moves, { i, j - 1 }) end
+			for _, m in ipairs(moves) do
+				local key = m[1] .. "," .. m[2]
+				if not seen[key] then
+					seen[key] = true
+					table.insert(queue, m)
+				end
+			end
+		end
+		t.ok(seen[mid .. "," .. mid], "se llega al cofre del centro")
+		local count = 0
+		for _ in pairs(seen) do
+			count += 1
+		end
+		t.eq(count, n * n, "y a todas las celdas")
 	end)
 
 	t.test("la vida del cliente se arma: nubes, montanas, globos, pajaros y patos", function()

@@ -234,10 +234,123 @@ function Lobby.tutorSpot()
 	return CFrame.lookAt(p, p + toward)
 end
 
+--[[
+	LOS MINIJUEGOS DEL PARQUE (06/10/2026), repartidos justo pasada la
+	avenida, cada uno con su sendero:
+	  simon  ECO DEL RITMO: cuatro baldosas que suenan; repite la serie.
+	  tiles  BALDOSAS LOCAS: pisa la que se enciende antes de que se apague.
+	  maze   LABERINTO DE SETOS: llega al cofre del centro.
+	  notes  LLUVIA DE NOTAS: atrapa las notas que caen en la pradera.
+	`at` es el centro (rejilla), `pathFrom` donde empieza su sendero. Las
+	cuentas (premios, esperas) estan en Minigames; el juego, en LobbyGames.
+]]
+Lobby.MINIGAMES = {
+	simon = { at = { 52, 20 }, pathFrom = { 39.4, 20 }, radius = 4.5 },
+	tiles = { at = { 44, 44 }, pathFrom = { 37.5, 37.5 }, radius = 4 },
+	maze = { at = { -6, 46 }, pathFrom = { 3.5, 38.5 }, radius = 6.5 },
+	notes = { at = { 46, -6 }, pathFrom = { 41, 1 }, radius = 5 },
+}
+Lobby.MAZE = { cells = 9, size = 6, seed = 1234 }
+
+-- El centro de un minijuego, en el mundo (a ras del cesped).
+function Lobby.minigameAt(id)
+	local g = Lobby.MINIGAMES[id]
+	return Lobby.at(g.at[1], g.at[2], -0.25)
+end
+
+-- El marco de un minijuego (z hacia la plaza), como el de los edificios.
+local function gameFrame(id)
+	local center = Lobby.minigameAt(id)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	return CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+end
+Lobby.gameFrame = gameFrame
+
+-- Las cuatro baldosas de Eco del Ritmo: sus centros, en orden.
+function Lobby.simonPads()
+	local f = gameFrame("simon")
+	local list = {}
+	for i, c in ipairs({ { -4.2, -4.2 }, { 4.2, -4.2 }, { -4.2, 4.2 }, { 4.2, 4.2 } }) do
+		list[i] = (f * CFrame.new(c[1], 1.1, c[2])).Position
+	end
+	return list
+end
+
+-- Las 16 baldosas de Baldosas Locas (4x4), por filas.
+function Lobby.tilePads()
+	local f = gameFrame("tiles")
+	local list = {}
+	for r = 0, 3 do
+		for c = 0, 3 do
+			table.insert(list, (f * CFrame.new((c - 1.5) * 4.2, 0.6, (r - 1.5) * 4.2)).Position)
+		end
+	end
+	return list
+end
+
+--[[
+	EL LABERINTO: un laberinto perfecto (un solo camino entre dos celdas)
+	de cells x cells, sacado con una semilla fija (siempre el mismo). La
+	entrada da a la plaza y el cofre esta en la celda del centro.
+	Devuelve las paredes: { horizontales [i][j] (al sur de la celda),
+	verticales [i][j] (al este de la celda) } con true si hay pared.
+]]
+function Lobby.mazeWalls()
+	local n = Lobby.MAZE.cells
+	local rng = Random.new(Lobby.MAZE.seed)
+	local east, south, seen = {}, {}, {}
+	for i = 1, n do
+		east[i], south[i], seen[i] = {}, {}, {}
+		for j = 1, n do
+			east[i][j], south[i][j] = true, true
+		end
+	end
+	local stack = { { 1, 1 } }
+	seen[1][1] = true
+	while #stack > 0 do
+		local cur = stack[#stack]
+		local i, j = cur[1], cur[2]
+		local options = {}
+		for _, d in ipairs({ { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 } }) do
+			local a, b = i + d[1], j + d[2]
+			if a >= 1 and a <= n and b >= 1 and b <= n and not seen[a][b] then
+				table.insert(options, { a, b, d })
+			end
+		end
+		if #options == 0 then
+			table.remove(stack)
+		else
+			local pick = options[rng:NextInteger(1, #options)]
+			local a, b, d = pick[1], pick[2], pick[3]
+			if d[1] == 1 then
+				east[i][j] = false
+			elseif d[1] == -1 then
+				east[a][b] = false
+			elseif d[2] == 1 then
+				south[i][j] = false
+			else
+				south[a][b] = false
+			end
+			seen[a][b] = true
+			table.insert(stack, { a, b })
+		end
+	end
+	return east, south
+end
+
+-- Donde esta el cofre del laberinto (centro de la celda del medio).
+function Lobby.mazeGoal()
+	local f = gameFrame("maze")
+	return (f * CFrame.new(0, 0, 0)).Position
+end
+
 Lobby.ZONES = {
 	{ at = Lobby.PARKOUR.at, radius = 6.5, pathFrom = Lobby.PARKOUR.pathFrom },
 	{ at = Lobby.ACADEMY.at, radius = 5.5, pathFrom = Lobby.ACADEMY.pathFrom },
 }
+for _, g in pairs(Lobby.MINIGAMES) do
+	table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = g.pathFrom })
+end
 
 -- El parque: hasta donde llega la avenida de arboles y el cesped.
 Lobby.AVENUE_RADIUS = 175
@@ -2185,6 +2298,177 @@ local function academy(model)
 	gravelPath(group, from, to, 4.5)
 end
 
+--[[
+	LOS MINIJUEGOS, construidos. Cada uno: su sitio, un arco con letrero, un
+	circulo de salida (disparador) y su sendero desde el pueblo.
+]]
+local PASTELS = { rgb(255, 184, 208), rgb(158, 232, 196), rgb(160, 212, 255), rgb(255, 228, 140) }
+local function gameArch(group, k, z, title, color)
+	local white = rgb(252, 252, 255)
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("ArchPost", Vector3.new(1, 7, 1), side * 5.5, 3.5, z, color, Enum.Material.SmoothPlastic, true)
+		k.ball("ArchBall", 1.6, side * 5.5, 7.4, z, white)
+	end
+	local beam = k.box("GameHeader", Vector3.new(12.5, 2, 0.6), 0, 6.6, z, white, Enum.Material.SmoothPlastic, true)
+	headerSign(beam, title, color, Enum.NormalId.Back)
+	headerSign(beam, title, color, Enum.NormalId.Front)
+end
+local function startPad(group, k, x, z, kind, color)
+	local at = k.at(x, 0.12, z).Position
+	local pad = disc(group, "StartPad", at, 5, 0.2, rgb(252, 252, 255), Enum.Material.SmoothPlastic, false)
+	disc(group, "StartRing", at - Vector3.new(0, 0.02, 0), 5.8, 0.18, color, Enum.Material.Neon, false)
+	trigger(pad, kind, kind, 3)
+	return pad
+end
+
+local function minigames(model)
+	local white = rgb(252, 252, 255)
+	-- ECO DEL RITMO: un escenario redondo con cuatro baldosas de color.
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_simon"
+		group.Parent = model
+		local f = gameFrame("simon")
+		local k = kit(group, f.Position, f.LookVector)
+		k.cyl("Stage", 1, 26, 0, 0.5, 0, white, Enum.Material.SmoothPlastic, true)
+		k.cyl("StageRim", 0.8, 27.4, 0, 0.4, 0, rgb(204, 186, 255), Enum.Material.Neon)
+		for i, c in ipairs({ { -4.2, -4.2 }, { 4.2, -4.2 }, { -4.2, 4.2 }, { 4.2, 4.2 } }) do
+			local pad = k.box("SimonPad" .. i, Vector3.new(7.2, 0.25, 7.2), c[1], 1.12, c[2], PASTELS[i], Enum.Material.SmoothPlastic, true)
+			pad:SetAttribute("Pad", i)
+		end
+		-- Altavoces a los lados.
+		for _, side in ipairs({ -1, 1 }) do
+			k.box("Speaker", Vector3.new(3, 6, 3), side * 11, 4, -4, rgb(46, 50, 62), Enum.Material.SmoothPlastic, true)
+			k.cyl("Cone", 0.3, 2.2, side * 11, 4.6, -2.4, rgb(90, 94, 110))
+		end
+		gameArch(group, k, 15, "ECO DEL RITMO", rgb(144, 118, 224))
+		startPad(group, k, 0, 15, "simon", rgb(204, 186, 255))
+	end
+	-- BALDOSAS LOCAS: un tablero 4x4 con marco.
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_tiles"
+		group.Parent = model
+		local f = gameFrame("tiles")
+		local k = kit(group, f.Position, f.LookVector)
+		k.box("Board", Vector3.new(19, 0.5, 19), 0, 0.25, 0, rgb(70, 74, 96), Enum.Material.SmoothPlastic, true)
+		k.box("BoardRim", Vector3.new(20, 0.4, 20), 0, 0.2, 0, rgb(255, 214, 90), Enum.Material.Neon)
+		for r = 0, 3 do
+			for c = 0, 3 do
+				local idx = r * 4 + c + 1
+				local tile = k.box("Tile" .. idx, Vector3.new(3.8, 0.2, 3.8), (c - 1.5) * 4.2, 0.6, (r - 1.5) * 4.2, white, Enum.Material.SmoothPlastic, true)
+				tile:SetAttribute("Tile", idx)
+			end
+		end
+		gameArch(group, k, 13.5, "BALDOSAS LOCAS", rgb(226, 150, 30))
+		startPad(group, k, 0, 13.5, "tiles", rgb(255, 214, 90))
+	end
+	-- EL LABERINTO DE SETOS.
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_maze"
+		group.Parent = model
+		local f = gameFrame("maze")
+		local k = kit(group, f.Position, f.LookVector)
+		local n, s = Lobby.MAZE.cells, Lobby.MAZE.size
+		local half = n * s / 2
+		local hedge = rgb(96, 168, 86)
+		local H = 6
+		local east, south = Lobby.mazeWalls()
+		-- Celda (i, j): x = (i - 0.5) * s - half, z = (j - 0.5) * s - half.
+		-- La entrada: el borde de +z (hacia la plaza) en la columna del medio.
+		local mid = (n + 1) / 2
+		local function wall(x0, z0, x1, z1)
+			local len = math.max(math.abs(x1 - x0), math.abs(z1 - z0)) + 1.2
+			local size = (x0 == x1) and Vector3.new(1.2, H, len) or Vector3.new(len, H, 1.2)
+			local w = k.box("Hedge", size, (x0 + x1) / 2, H / 2, (z0 + z1) / 2, hedge, Enum.Material.Grass, true)
+			w.CastShadow = false
+		end
+		-- Paredes horizontales (al sur de cada celda, y el borde norte), unidas.
+		for j = 0, n do
+			local run = nil
+			for i = 1, n + 1 do
+				local has
+				if i > n then
+					has = false
+				elseif j == 0 then
+					has = true
+				elseif j == n then
+					has = not (i == mid)
+				else
+					has = south[i][j]
+				end
+				if has and not run then
+					run = i
+				elseif not has and run then
+					local z = j * s - half
+					wall((run - 1) * s - half, z, (i - 1) * s - half, z)
+					run = nil
+				end
+			end
+		end
+		for i = 0, n do
+			local run = nil
+			for j = 1, n + 1 do
+				local has
+				if j > n then
+					has = false
+				elseif i == 0 or i == n then
+					has = true
+				else
+					has = east[i][j]
+				end
+				if has and not run then
+					run = j
+				elseif not has and run then
+					local x = i * s - half
+					wall(x, (run - 1) * s - half, x, (j - 1) * s - half)
+					run = nil
+				end
+			end
+		end
+		-- El cofre del centro (meta) y la salida (cronometro).
+		local goal = k.box("MazeGoal", Vector3.new(3, 0.3, 3), 0, 0.15, 0, rgb(255, 214, 90), Enum.Material.Neon)
+		trigger(goal, "maze", "maze", 3.5)
+		k.box("MazeChest", Vector3.new(2.4, 1.6, 1.6), 0, 1.1, -1.4, rgb(186, 132, 86), Enum.Material.WoodPlanks, true)
+		k.box("MazeChestLid", Vector3.new(2.6, 0.5, 1.8), 0, 2.1, -1.4, rgb(255, 200, 70), Enum.Material.Foil)
+		gameArch(group, k, half + 4, "LABERINTO", rgb(70, 140, 70))
+		local entry = k.box("MazeEntry", Vector3.new(4, 0.2, 3), 0, 0.1, half + 2, rgb(252, 252, 255))
+		trigger(entry, "mazeStart", "mazeStart", 3)
+	end
+	-- LLUVIA DE NOTAS: una pradera redonda con esculturas de notas.
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_notes"
+		group.Parent = model
+		local f = gameFrame("notes")
+		local k = kit(group, f.Position, f.LookVector)
+		k.cyl("Meadow", 0.2, 46, 0, 0.05, 0, rgb(168, 222, 140), Enum.Material.Grass, false).CastShadow = false
+		for i = 0, 23 do
+			local a = i / 24 * math.pi * 2
+			k.ball("Edge", 1.2, math.cos(a) * 23, 0.4, math.sin(a) * 23, PASTELS[i % 4 + 1], Enum.Material.Neon)
+		end
+		for i, a in ipairs({ 0.8, 2.4, 4, 5.5 }) do
+			local x, z = math.cos(a) * 26, math.sin(a) * 26
+			local gold = rgb(255, 206, 84)
+			k.ball("NoteHead", 2.6, x - 1, 2, z, gold, Enum.Material.Neon)
+			k.box("NoteStem", Vector3.new(0.5, 6, 0.5), x + 0.2, 5, z, gold, Enum.Material.Neon)
+			k.box("NoteFlag", Vector3.new(2.2, 0.8, 0.5), x + 1.2, 7.6, z, gold, Enum.Material.Neon)
+			local _ = i
+		end
+		gameArch(group, k, 26, "LLUVIA DE NOTAS", rgb(226, 150, 30))
+		startPad(group, k, 0, 26, "notes", rgb(255, 214, 90))
+	end
+	-- Los senderos desde el pueblo.
+	for id, g in pairs(Lobby.MINIGAMES) do
+		local from = Lobby.at(g.pathFrom[1], g.pathFrom[2])
+		local f = gameFrame(id)
+		local reach = id == "maze" and (Lobby.MAZE.cells * Lobby.MAZE.size / 2 + 6) or (id == "notes" and 28 or 17)
+		local to = (f * CFrame.new(0, 0, reach)).Position
+		gravelPath(model, from, to, 4)
+	end
+end
+
 ----------------------------------------------------------------------
 -- El hub
 ----------------------------------------------------------------------
@@ -2221,6 +2505,7 @@ function Lobby.build(parent)
 	friendDoor(model)
 	parkourTower(model)
 	academy(model)
+	minigames(model)
 	-- Las bancas de los amigos, en sus paradas.
 	for name in pairs(Lobby.NPC_BENCH_SIDE) do
 		local cf = Lobby.benchFor(name)

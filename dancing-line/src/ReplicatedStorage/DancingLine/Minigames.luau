@@ -112,6 +112,77 @@ function Minigames.reelInTime(castAt, bite, now)
 	return now >= castAt + bite - 0.5 and now <= castAt + bite + Minigames.WINDOW + 0.5
 end
 
+--[[
+	LOS MINIJUEGOS DEL PARQUE (06/10/2026): Eco del Ritmo (simon), Baldosas
+	Locas (tiles), Lluvia de Notas (notes) y el Laberinto (maze). Los tres
+	primeros pagan por puntos (rate por punto, hasta cap); el laberinto da
+	un premio fijo. Cada juego tiene su espera entre premio y premio, y lo
+	que se gana con los de puntos tiene un tope por dia (DAILY_CAP), para
+	que no sean una fabrica de notas. El registro va en _games:
+	{ day, earned, last = { [juego] = os.time } }.
+]]
+Minigames.GAMES = {
+	simon = { rate = 2, cap = 12, cooldown = 30 },
+	tiles = { rate = 0.5, cap = 24, cooldown = 30 },
+	notes = { rate = 1, cap = 25, cooldown = 30 },
+	maze = { fixed = 25, cooldown = 600 },
+}
+Minigames.DAILY_CAP = 200
+
+function Minigames.gamesRecord(raw, day)
+	raw = typeof(raw) == "table" and raw or {}
+	local rec = { day = day, earned = 0, last = {} }
+	if raw.day == day and typeof(raw.earned) == "number" then
+		rec.earned = raw.earned
+	end
+	if typeof(raw.last) == "table" then
+		for id, t in pairs(raw.last) do
+			if Minigames.GAMES[id] and typeof(t) == "number" then
+				rec.last[id] = t
+			end
+		end
+	end
+	return rec
+end
+
+--[[
+	Cobrar una partida. score: los puntos (el servidor no se los cree del
+	todo: se recortan a cap). Devuelve el registro nuevo y las notas, o nil,
+	el motivo y (si es la espera) los segundos que faltan.
+]]
+function Minigames.claimGame(raw, id, score, now, day)
+	local game = Minigames.GAMES[id]
+	if not game then
+		return nil, "no existe"
+	end
+	local rec = Minigames.gamesRecord(raw, day)
+	local last = rec.last[id]
+	if last and now - last < game.cooldown then
+		return nil, "espera", game.cooldown - (now - last)
+	end
+	local notas
+	if game.fixed then
+		notas = game.fixed
+	else
+		if typeof(score) ~= "number" or score ~= score or score < 0 then
+			return nil, "puntos raros"
+		end
+		local points = math.min(math.floor(score), game.cap)
+		notas = math.floor(points * game.rate)
+		notas = math.min(notas, Minigames.DAILY_CAP - rec.earned)
+		if notas <= 0 then
+			if rec.earned >= Minigames.DAILY_CAP then
+				return nil, "tope"
+			end
+			rec.last[id] = now
+			return rec, 0
+		end
+		rec.earned += notas
+	end
+	rec.last[id] = now
+	return rec, notas
+end
+
 -- El diploma de la Academia del Editor (una vez en la vida).
 Minigames.TUTOR_REWARD = 100
 

@@ -63,6 +63,7 @@ local equipTitle = remote("EquipTitle", "RemoteEvent")
 local fishCast = remote("FishCast", "RemoteFunction")
 local fishReel = remote("FishReel", "RemoteFunction")
 local claimTutor = remote("ClaimTutor", "RemoteFunction")
+local claimMinigame = remote("ClaimMinigame", "RemoteFunction")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -901,6 +902,43 @@ end)
 	EL DIPLOMA DE LA ACADEMIA: terminar la clase del Profe Noob da 100
 	notas y el titulo "Arquitecto 🎓", una sola vez en la vida (_tutor).
 ]]
+--[[
+	LOS MINIJUEGOS DEL PARQUE: el servidor mira que estes de verdad en el
+	juego (cerca de su centro; en el laberinto, sobre el cofre) y aplica
+	las esperas y el tope del dia (Minigames.claimGame).
+]]
+claimMinigame.OnServerInvoke = function(player, id, score)
+	if typeof(id) ~= "string" or not Minigames.GAMES[id] or not Lobby.MINIGAMES[id] then
+		return { ok = false }
+	end
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not root then
+		return { ok = false }
+	end
+	local center = id == "maze" and Lobby.mazeGoal() or Lobby.minigameAt(id)
+	local reach = id == "maze" and 8 or 45
+	local flat = (root.Position - center) * Vector3.new(1, 0, 1)
+	if flat.Magnitude > reach then
+		return { ok = false }
+	end
+	local _, data = walletOf(player)
+	local after, notasOrWhy, wait = Minigames.claimGame(data._games, id, score, os.time(), Daily.day())
+	if not after then
+		return { ok = false, why = notasOrWhy, wait = wait }
+	end
+	data._games = after
+	local notas = notasOrWhy
+	if notas > 0 then
+		local wallet = walletOf(player)
+		notas = boosted(player, notas)
+		wallet.notas += notas
+		syncWallet(player)
+	end
+	queueSave(player)
+	return { ok = true, reward = notas }
+end
+
 claimTutor.OnServerInvoke = function(player)
 	local wallet, data = walletOf(player)
 	if data._tutor == true then
