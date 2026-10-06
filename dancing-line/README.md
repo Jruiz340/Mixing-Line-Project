@@ -2420,6 +2420,25 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Portada e imágenes para Roblox (10/10/2026)
+
+El dueño: "una mejor imagen para la portada del juego, única, llamativa,
+buen plano, que den ganas de entrar; y las imágenes rectangulares de la
+descripción". Las capturas de Studio salen pequeñas (506x481), así que se
+armaron escenas 3D en el navegador con lo del juego (la línea, el camino
+en zigzag, diamantes, coronas, el Noob, el parque y sus animales, el
+editor, los diseños) y se pintó encima el logo de la pantalla de carga
+(Fredoka, MIXING blanco, LINE rojo, zigzag y diamante).
+
+- En `portadas/` (raíz): `icono_512.png` (icono 512x512) y cuatro
+  miniaturas de 1920x1080: `miniatura_1_ritmo` (Ciudad de Neón),
+  `miniatura_2_parque` (+50 animales, montar), `miniatura_3_editor`
+  (crea y comparte con código) y `miniatura_4_disenos` (Lava, Hielo,
+  Arcoíris, Galaxia y tu avatar).
+- Para rehacerlas: `portadas/fuente/servidor.ps1` (sirve la carpeta y
+  guarda lo que manda la página) y abrir
+  `http://localhost:8765/portadas.html` (o `?solo=icono,parque`).
+
 ### Los noobs de las zonas y sus portales (10/10/2026)
 
 El dueño: "el sistema de NPC del lobby en los biomas, pero con el modelo
