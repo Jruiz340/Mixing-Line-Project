@@ -49,8 +49,9 @@ local RINGS = 7 -- cuantos anillos de baldosas alrededor del centro
 -- 2 studs por debajo del cero: debajo del borde del camino (-0.45) y
 -- dentro del suelo del paisaje, que lo tapa cuando lo hay.
 local CANVAS_Y = -2
-local TILE_A = Color3.fromRGB(34, 43, 56)
-local TILE_B = Color3.fromRGB(26, 33, 44)
+-- Violeta noche, a juego con la piel del editor (UI.editorPalette).
+local TILE_A = Color3.fromRGB(40, 36, 72)
+local TILE_B = Color3.fromRGB(31, 28, 57)
 
 -- Como se desvanece una baldosa segun lo lejos que este del centro: el
 -- anillo de fuera es del todo invisible, asi que el lienzo no tiene orilla.
@@ -221,7 +222,7 @@ Workshop.describeWeather = describeWeather
 Workshop.FOG_END = 4500
 
 function Workshop.applyLook()
-	Lighting.FogColor = Color3.fromRGB(21, 27, 36)
+	Lighting.FogColor = Color3.fromRGB(24, 21, 44)
 	Lighting.FogStart = 700
 	Lighting.FogEnd = Workshop.FOG_END
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")

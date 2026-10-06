@@ -15,7 +15,21 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0000000000000. Herramientas y barra de la pieza (10/10/2026) — EMPEZAR POR AQUÍ
+## 00000000000000. Silla y Noob fuera, color, fantasma y copiar piezas (10/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] En el editor ya no salen la silla, los asientos ni el Noob (en la
+      consola sale "[GameSetup] Quito ..."); no te sientas sin querer.
+- [ ] El editor tiene colores nuevos: violeta noche con turquesa; se lee bien.
+- [ ] En PC, con una pieza elegida, al pasar el ratón se ve la pieza
+      transparente con contorno turquesa, del color y material elegidos.
+- [ ] Con decorado, pirámides, tubos o arcos el fantasma es la pieza de
+      verdad (no una caja) y coincide con lo que se coloca.
+- [ ] 💧 sobre una pieza → vuelves a Poner con copias iguales (tamaño, giro,
+      color); Q/E las giran; el fantasma enseña la copia.
+- [ ] 💧 desde el pincel solo copia el color (y vuelve a pintar).
+- [ ] 🔎 Buscar con la caja vacía enseña las últimas piezas usadas.
+
+## 0000000000000. Herramientas y barra de la pieza (10/10/2026)
 
 - [ ] A la izquierda, 6 fichas con icono: 🧱 Poner, ✋ Mano, 💧 Copiar,
       🖌 Pintar, 🗑 Borrar, 🎵 Ritmo; la activa se marca y los iconos se ven.

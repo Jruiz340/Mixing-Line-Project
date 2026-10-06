@@ -269,6 +269,23 @@ local function placePiece(at, keepStep)
 		model:PivotTo(CFrame.new(x, y, z) * yaw)
 		model.Parent = S.scene
 		placed = model
+	elseif piece.copy then
+		-- Una copia del cuentagotas (Input.copyPiece): la plantilla con su
+		-- base apoyada en la capa y el giro de Q/E encima del suyo.
+		local clone = piece.copy:Clone()
+		local target = CFrame.new(x, y, z) * yaw * (piece.rel or CFrame.new())
+		if clone:IsA("BasePart") then
+			clone.CFrame = target
+		else
+			clone:PivotTo(target)
+		end
+		clone.Parent = S.scene
+		for _, d in ipairs(clone:IsA("BasePart") and { clone } or clone:GetDescendants()) do
+			if d:IsA("BasePart") and S.markJudged then
+				S.markJudged(d)
+			end
+		end
+		placed = clone
 	elseif piece.prefab then
 		-- Por referencia (ver LevelData.clonePrefab): el pivote esta en la
 		-- base, asi que apoyarlo es ponerlo en la altura elegida.

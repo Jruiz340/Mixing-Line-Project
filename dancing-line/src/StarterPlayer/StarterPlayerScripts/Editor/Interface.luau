@@ -1028,6 +1028,19 @@ local function buildUI()
 	ui.pieceButtons = {}
 	local function setPiece(piece)
 		S.piece = piece
+		-- Las ultimas piezas usadas (🔎 Buscar las ensena con la caja vacia).
+		S.recent = S.recent or {}
+		local at = table.find(S.recent, piece)
+		if at then
+			table.remove(S.recent, at)
+		end
+		table.insert(S.recent, 1, piece)
+		if #S.recent > 12 then
+			table.remove(S.recent)
+		end
+		if S.refreshSearch then
+			S.refreshSearch(true)
+		end
 		for id, b in pairs(ui.pieceButtons) do
 			UI.setActive(b, id == piece.id)
 		end
@@ -1073,7 +1086,7 @@ local function buildUI()
 	do
 		local p = page("cat:buscar")
 		local holder = box(p, 1, UDim2.new(0, 900, 1, 0), false, 6)
-		local query = UI.textBox(holder, { name = "Search", width = UDim2.new(0, 320, 0, 28), size = 12, radius = 8, placeholder = "Busca una pieza: rampa, tubo, árbol, aro..." })
+		local query = UI.textBox(holder, { name = "Search", width = UDim2.new(0, 320, 0, 28), size = 12, radius = 8, placeholder = "Busca: rampa, tubo, árbol, aro... (vacía: las últimas que usaste)" })
 		query.LayoutOrder = 1
 		local results = Instance.new("ScrollingFrame")
 		results.BackgroundTransparency = 1
@@ -1097,14 +1110,27 @@ local function buildUI()
 			end
 			return text
 		end
-		local function refresh()
+		local function refresh(fromRecent)
+			local wanted = plain(query.Text)
+			-- Elegir una pieza de la lista no la rehace mientras buscas.
+			if fromRecent and #wanted >= 2 then
+				return
+			end
 			for _, child in ipairs(results:GetChildren()) do
 				if child:IsA("GuiButton") then
 					child:Destroy()
 				end
 			end
-			local wanted = plain(query.Text)
 			if #wanted < 2 then
+				-- Con la caja vacia: las ultimas piezas que usaste.
+				for i, piece in ipairs(S.recent or {}) do
+					local b = tile(results, piece.label, i, function()
+						setPiece(piece)
+					end)
+					if not piece.copy then
+						pcall(Thumbs.attach, b, piece, S.theme)
+					end
+				end
 				return
 			end
 			local n = 0
@@ -1127,7 +1153,10 @@ local function buildUI()
 				status("Ninguna pieza se llama así.", "inkSoft")
 			end
 		end
-		query:GetPropertyChangedSignal("Text"):Connect(refresh)
+		query:GetPropertyChangedSignal("Text"):Connect(function()
+			refresh(false)
+		end)
+		S.refreshSearch = refresh
 		table.insert(buildTabs, 1, { "cat:buscar", "🔎 Buscar", 84 })
 	end
 

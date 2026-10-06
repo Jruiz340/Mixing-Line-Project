@@ -46,6 +46,36 @@ if route then
 end
 
 --[[
+	LO QUE SOBRA JUNTO AL ORIGEN (10/10/2026). El origen es donde se
+	construyen y se juegan los niveles; desde que el editor va con tu
+	personaje, ahi se veian (y no se podian quitar) cosas puestas a mano en
+	el archivo de Studio: una silla, sus asientos (te sentabas sin querer),
+	el Noob de referencia... Al arrancar la partida se quita todo lo que
+	quede suelto a menos de ORIGIN_CLEAR studs del origen. Solo en la
+	partida: el archivo de Studio queda como esta. Lo que pone el juego
+	(el lobby, a 12700 del origen; el suelo del editor) llega despues.
+]]
+local ORIGIN_CLEAR = 3000
+local KEEP = { Terrain = true, Camera = true }
+for _, child in ipairs(workspace:GetChildren()) do
+	if not KEEP[child.Name] and not child:IsA("Terrain") and not child:IsA("Camera") then
+		local at
+		if child:IsA("BasePart") then
+			at = child.CFrame.Position
+		elseif child:IsA("Model") then
+			at = child:GetPivot().Position
+		elseif child:IsA("Folder") then
+			local part = child:FindFirstChildWhichIsA("BasePart", true)
+			at = part and part.CFrame.Position
+		end
+		if at and at.Magnitude < ORIGIN_CLEAR then
+			warn(string.format("[GameSetup] Quito %s (%s): está donde se construyen los niveles.", child.Name, child.ClassName))
+			child:Destroy()
+		end
+	end
+end
+
+--[[
 	El look vive en codigo, no en propiedades puestas a mano en el editor.
 	Asi queda versionado y es reproducible: cualquiera que abra el proyecto
 	ve exactamente lo mismo sin tener que configurar nada.

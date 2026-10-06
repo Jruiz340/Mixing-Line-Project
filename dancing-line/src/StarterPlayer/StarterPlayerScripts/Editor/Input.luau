@@ -32,6 +32,7 @@ local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local Walk = require(script.Parent:WaitForChild("Walk"))
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
 local QuickBar = require(script.Parent:WaitForChild("QuickBar"))
+local Stage = require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("Stage"))
 local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
@@ -82,31 +83,165 @@ end
 -- Fantasma y actualizacion por frame
 ----------------------------------------------------------------------
 
+--[[
+	EL FANTASMA (mejorado el 10/10/2026): con una pieza elegida, al pasar
+	el raton se ve la pieza que pondrias, donde la pondrias: con su forma,
+	su giro, el color y el material elegidos, medio transparente y con un
+	contorno claro para que se lea sobre cualquier fondo. Antes las piezas
+	de varias partes (decorado, piramides, tubos, arcos, copias) eran solo
+	una caja: ahora son la pieza de verdad.
+]]
+local GHOST_ALPHA = 0.45
+
+local function ghostOutline(adornee)
+	if not S.ghostOutline then
+		local box = Instance.new("SelectionBox")
+		box.Name = "GhostOutline"
+		box.LineThickness = 0.06
+		box.SurfaceTransparency = 1
+		box.Color3 = Color3.fromRGB(110, 240, 225)
+		box.Parent = S.grid
+		S.ghostOutline = box
+	end
+	S.ghostOutline.Adornee = adornee
+	S.ghostOutline.Visible = adornee ~= nil
+end
+
+-- La pieza de varias partes (o la copia del cuentagotas), transparente.
+local function ghostModelOf(piece)
+	local model = Instance.new("Model")
+	model.Name = "GhostModel"
+	if piece.copy then
+		local c = piece.copy:Clone()
+		c.Parent = model
+		model.WorldPivot = c:GetPivot()
+	elseif piece.build then
+		pcall(piece.build, model, Vector3.zero, Random.new(7), S.theme or {})
+		model.WorldPivot = CFrame.new()
+	elseif piece.prefab then
+		local c = piece.prefab:Clone()
+		c.Parent = model
+		model.WorldPivot = c:GetPivot()
+	end
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			d.CanCollide = false
+			d.CanQuery = false
+			d.CanTouch = false
+			d.CastShadow = false
+			d.Transparency = math.max(d.Transparency, GHOST_ALPHA)
+			if piece.paint then
+				d.Color = S.color
+				d.Material = Enum.Material[S.material] or d.Material
+			end
+		elseif d:IsA("ParticleEmitter") or d:IsA("Light") or d:IsA("LayerCollector") or d:IsA("Beam") or d:IsA("Trail") then
+			d.Enabled = false
+		elseif d:IsA("BaseScript") or d:IsA("ProximityPrompt") or d:IsA("Sound") then
+			d:Destroy()
+		end
+	end
+	return model
+end
+
+local function hideGhost()
+	if S.ghost then S.ghost.Transparency = 1 end
+	if S.ghostModel and S.ghostModel.Parent then S.ghostModel.Parent = nil end
+	if S.ghostOutline then S.ghostOutline.Visible = false end
+end
+
 local function ensureGhost()
 	local piece = S.piece
 	if not piece then
-		if S.ghost then S.ghost.Transparency = 1 end
+		hideGhost()
 		return
 	end
-	-- Las piezas de varias partes se anuncian con una caja de su tamano.
-	local shape = piece.shape or "Block"
-	if not S.ghost or S.ghostShape ~= shape then
-		if S.ghost then S.ghost:Destroy() end
-		local g = Catalog.newPart(shape)
-		g.Anchored = true
-		g.CanCollide = false
-		g.CastShadow = false
-		g.Material = Enum.Material.Neon
-		g.Transparency = 0.6
-		g.Parent = S.grid
-		S.ghost = g
-		-- shape, no piece.shape: las piezas de varias partes no tienen forma
-		-- y con nil la comparacion de arriba fallaba en cada frame (se
-		-- destruia y creaba un fantasma nuevo 60 veces por segundo).
-		S.ghostShape = shape
+	if piece.shape then
+		if S.ghostModel and S.ghostModel.Parent then S.ghostModel.Parent = nil end
+		local shape = piece.shape
+		if not S.ghost or S.ghostShape ~= shape then
+			if S.ghost then S.ghost:Destroy() end
+			local g = Catalog.newPart(shape)
+			g.Anchored = true
+			g.CanCollide = false
+			g.CanQuery = false
+			g.CastShadow = false
+			g.Transparency = GHOST_ALPHA
+			g.Parent = S.grid
+			S.ghost = g
+			-- shape, no piece.shape: con nil la comparacion de arriba fallaba
+			-- en cada frame (se destruia y creaba un fantasma 60 veces por
+			-- segundo).
+			S.ghostShape = shape
+		end
+		S.ghost.Size = piece.size
+		S.ghost.Color = S.color
+		S.ghost.Material = (piece.material and Enum.Material[piece.material]) or Enum.Material[S.material] or Enum.Material.SmoothPlastic
+		ghostOutline(S.ghost)
+	else
+		if S.ghost then S.ghost.Transparency = 1 end
+		local tint = piece.paint and (tostring(S.color) .. S.material) or ""
+		if not S.ghostModel or S.ghostFor ~= piece or S.ghostTint ~= tint then
+			if S.ghostModel then S.ghostModel:Destroy() end
+			S.ghostModel = ghostModelOf(piece)
+			S.ghostFor = piece
+			S.ghostTint = tint
+		end
+		if S.ghostModel.Parent ~= S.grid then
+			S.ghostModel.Parent = S.grid
+		end
+		ghostOutline(S.ghostModel)
 	end
-	S.ghost.Size = piece.size
-	S.ghost.Color = S.color
+end
+
+--[[
+	Una pieza "copia" para el cuentagotas: la plantilla (un clon del
+	objeto) y donde va su pivote respecto a su base (el centro de abajo).
+	Se coloca apoyando esa base en la capa, con el giro de Q/E encima del
+	que ya traia (ver Actions.placePiece).
+]]
+function Input.copyPiece(obj)
+	if not obj then
+		return nil
+	end
+	local parts = Selection.partsOf(obj)
+	if #parts == 0 then
+		return nil
+	end
+	for _, part in ipairs(parts) do
+		if Stage.isMarker(part) then
+			return nil
+		end
+	end
+	local pivot = Selection.pivotOf(obj)
+	local lo = Vector3.new(math.huge, math.huge, math.huge)
+	local hi = -lo
+	for _, part in ipairs(parts) do
+		local cf, s = part.CFrame, part.Size / 2
+		local ext = Vector3.new(
+			math.abs(cf.XVector.X) * s.X + math.abs(cf.YVector.X) * s.Y + math.abs(cf.ZVector.X) * s.Z,
+			math.abs(cf.XVector.Y) * s.X + math.abs(cf.YVector.Y) * s.Y + math.abs(cf.ZVector.Y) * s.Z,
+			math.abs(cf.XVector.Z) * s.X + math.abs(cf.YVector.Z) * s.Y + math.abs(cf.ZVector.Z) * s.Z
+		)
+		lo = lo:Min(cf.Position - ext)
+		hi = hi:Max(cf.Position + ext)
+	end
+	local baseAtBottom = CFrame.new(pivot.Position.X, lo.Y, pivot.Position.Z)
+	local template = obj:Clone()
+	-- Fuera lo que el editor cuelga dentro de las piezas (marcas de
+	-- "mata/se pisa", etiquetas): apuntan a la original.
+	for _, d in ipairs(template:GetDescendants()) do
+		if d.Name == "JudgeMark" or d.Name == "EditorLabel" or d.Name == "EditorArrow" then
+			d:Destroy()
+		end
+	end
+	return {
+		id = "copy",
+		label = "Copia: " .. obj.Name,
+		copy = template,
+		rel = baseAtBottom:Inverse() * pivot,
+		size = hi - lo,
+	}
 end
 
 local function step(frameDt)
@@ -180,12 +315,18 @@ local function step(frameDt)
 		-- Con su giro propio (cilindro de pie, viga inclinada...), apoyado
 		-- por lo que ocupa de verdad en alto. Las de varias partes son una
 		-- caja de su tamano.
-		local fp = Catalog.footprint(S.piece)
-		local own = S.piece.shape and Catalog.pieceRot(S.piece) or CFrame.new()
-		S.ghost.CFrame = CFrame.new(snap(base.X, S.step), base.Y + fp.Y / 2, snap(base.Z, S.step)) * CFrame.Angles(0, math.rad(S.yaw), 0) * own
-		S.ghost.Transparency = 0.6
-	elseif S.ghost then
-		S.ghost.Transparency = 1
+		local x, z = snap(base.X, S.step), snap(base.Z, S.step)
+		local yawCF = CFrame.Angles(0, math.rad(S.yaw), 0)
+		if S.piece.shape then
+			local fp = Catalog.footprint(S.piece)
+			S.ghost.CFrame = CFrame.new(x, base.Y + fp.Y / 2, z) * yawCF * Catalog.pieceRot(S.piece)
+			S.ghost.Transparency = GHOST_ALPHA
+		elseif S.ghostModel then
+			-- Igual que la colocara Actions.placePiece: apoyada en la base.
+			S.ghostModel:PivotTo(CFrame.new(x, base.Y, z) * yawCF * (S.piece.rel or CFrame.new()))
+		end
+	else
+		hideGhost()
 	end
 	-- La huella de lo que vas a colocar y el palo que dice a que altura
 	-- (ver Scene.updateCursor).
@@ -446,15 +587,30 @@ local function clickAt(at, add)
 			refreshHighlights()
 		end
 	elseif S.mode == "pick" then
-		-- 💧 El cuentagotas: copia el color y el material de lo que tocas
-		-- y vuelve a la herramienta de antes (poner o pintar).
+		--[[
+			💧 El cuentagotas: copia el color y el material de lo que tocas.
+			Y, como en Theme Park Tycoon 2, tambien LA PIEZA: vuelves a
+			Poner con una copia exacta (tamano, giro, color, animaciones)
+			para seguir poniendo iguales. Desde el pincel solo copia el
+			color, y vuelve a pintar. Los marcadores (salida, meta,
+			diamantes...) no se copian como pieza.
+		]]
 		if hit and hit.Instance:IsA("BasePart") then
 			local part = hit.Instance
 			if S.setColor then S.setColor(part.Color) end
 			if S.setMaterial then S.setMaterial(part.Material.Name) end
-			S.status(string.format("💧 Copiado: color %d, %d, %d y %s.", math.floor(part.Color.R * 255 + 0.5),
-				math.floor(part.Color.G * 255 + 0.5), math.floor(part.Color.B * 255 + 0.5), part.Material.Name), "success")
-			S.setMode((S.pickBack and S.pickBack ~= "pick") and S.pickBack or "build")
+			local back = (S.pickBack and S.pickBack ~= "pick") and S.pickBack or "build"
+			local obj = objectOf(part)
+			local copy = back ~= "paint" and Input.copyPiece(obj)
+			if copy then
+				S.setPiece(copy)
+				back = "build"
+				S.status(string.format("💧 Copiada la pieza «%s»: ahora pones copias iguales. Q/E la giran.", obj.Name), "success")
+			else
+				S.status(string.format("💧 Copiado: color %d, %d, %d y %s.", math.floor(part.Color.R * 255 + 0.5),
+					math.floor(part.Color.G * 255 + 0.5), math.floor(part.Color.B * 255 + 0.5), part.Material.Name), "success")
+			end
+			S.setMode(back)
 		end
 	elseif S.mode == "paint" then
 		-- 🖌 El pincel: lo que tocas toma el color y el material elegidos

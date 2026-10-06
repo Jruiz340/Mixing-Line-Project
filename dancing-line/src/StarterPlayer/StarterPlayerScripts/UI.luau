@@ -135,19 +135,26 @@ end
 	de blanco grande, y un solo acento vivo para lo que esta elegido. El
 	mundo, que es lo que importa, destaca contra ella.
 ]]
+--[[
+	La piel del editor (10/10/2026, "dale un mejor color a la interfaz"):
+	antes era gris azulado apagado con acento azul. Ahora es noche violeta
+	(el cielo de los niveles) con acento turquesa (el de las herramientas
+	de Theme Park Tycoon 2): se lee bien, no compite con el rojo de la
+	linea ni con el dorado de los diamantes, y lo activo salta a la vista.
+]]
 UI.editorPalette = {
-	bg = Color3.fromRGB(16, 18, 26),
-	ink = Color3.fromRGB(232, 236, 245),
-	inkSoft = Color3.fromRGB(176, 184, 203),
-	inkDim = Color3.fromRGB(122, 132, 156),
-	panel = Color3.fromRGB(28, 31, 42),
-	panelSoft = Color3.fromRGB(40, 44, 58),
-	panelHover = Color3.fromRGB(56, 62, 80),
-	accent = Color3.fromRGB(86, 180, 255),
-	accentInk = Color3.fromRGB(9, 14, 24),
-	accentHover = Color3.fromRGB(128, 202, 255),
-	success = Color3.fromRGB(108, 226, 158),
-	danger = Color3.fromRGB(255, 108, 120),
+	bg = Color3.fromRGB(17, 15, 34),
+	ink = Color3.fromRGB(246, 243, 255),
+	inkSoft = Color3.fromRGB(200, 192, 232),
+	inkDim = Color3.fromRGB(150, 142, 190),
+	panel = Color3.fromRGB(32, 28, 60),
+	panelSoft = Color3.fromRGB(47, 42, 86),
+	panelHover = Color3.fromRGB(66, 59, 118),
+	accent = Color3.fromRGB(58, 214, 196),
+	accentInk = Color3.fromRGB(8, 30, 34),
+	accentHover = Color3.fromRGB(122, 238, 222),
+	success = Color3.fromRGB(124, 232, 150),
+	danger = Color3.fromRGB(255, 104, 124),
 }
 
 local function repaint()

@@ -2420,6 +2420,40 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### La silla y el Noob, el color del editor, el fantasma y copiar piezas (10/10/2026)
+
+El dueño: "en el modo editor me sale la silla y el noob y no los puedo
+quitar"; "todo se ve bien en celular, no lo toquemos"; "dale un mejor
+color a la interfaz"; "mira si hace falta algo para optimizar la
+construcción sin perder calidad"; y "en PC, con una pieza elegida, al
+pasar el ratón se previsualiza el bloque que pondrías: eso ayuda".
+
+- **La silla, los asientos y el Noob** eran objetos del archivo de Studio
+  junto al origen (Silla, dos Seat, el Noob de referencia). Antes no se
+  veían porque nadie iba ahí; con el editor andando, sí (y uno se sentaba
+  sin querer). `GameSetup` ahora quita al arrancar la partida todo lo que
+  quede suelto a menos de 3000 studs del origen (con un aviso en la
+  consola). El archivo de Studio no cambia; ya quitaba antes la Baseplate,
+  `DL_Route` y `DancingLineEdit` del plugin viejo.
+- **Color**: `UI.editorPalette` pasa de gris azulado con acento azul a
+  noche violeta con acento turquesa (el de TPT2); el lienzo del taller y su
+  niebla, a juego. No se tocó la distribución (en el móvil se ve bien).
+- **El fantasma** (`Input.ensureGhost`): la pieza que pondrías, donde la
+  pondrías, con su forma, su giro, el color y el material elegidos, medio
+  transparente y con contorno turquesa (`GhostOutline`). Las piezas de
+  varias partes (decorado, pirámides, tubos, arcos, prefabs, copias) ya no
+  son una caja: es la pieza de verdad (`ghostModelOf`).
+- **💧 copia la pieza**, como en TPT2: tocar una pieza con el cuentagotas
+  copia su color y material y además la pieza entera
+  (`Input.copyPiece`: un clon como plantilla y su pivote respecto a la
+  base). Vuelves a Poner con copias iguales (tamaño, giro, color,
+  animaciones), con su fantasma; Q/E giran encima del giro que traía.
+  Desde el pincel solo copia el color. Los marcadores no se copian como
+  pieza. A las copias se les quitan las marcas del editor de la original
+  y se marcan solas (`S.markJudged`).
+- **Recientes**: con la caja de 🔎 Buscar vacía salen las 12 últimas
+  piezas usadas (`S.recent`).
+
 ### Herramientas y barra de la pieza, como en Theme Park Tycoon 2 (10/10/2026)
 
 El dueño: "¿agregaste lo de las fotos, como cuando tienes algo

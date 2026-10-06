@@ -221,6 +221,8 @@ function Editor.start(ctx)
 	}
 	bindAll(S)
 	S.setView = Walk.setView
+	-- Las copias del cuentagotas se marcan al ponerlas (Actions).
+	S.markJudged = Scene.markJudged
 	S.reapplyLayers = Layers.apply
 	-- Scene la necesita al montar el nivel (Theme.apply deja la niebla
 	-- del juego); se pasa asi para no atar Scene a Timeline.
