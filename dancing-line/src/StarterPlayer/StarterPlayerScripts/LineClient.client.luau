@@ -2599,6 +2599,9 @@ local function loadLevel(id)
 	if lobbyUI.npcs and lobbyUI.npcs.setActive then
 		lobbyUI.npcs.setActive(false)
 	end
+	if lobbyUI.animalTasks then
+		lobbyUI.animalTasks.stop()
+	end
 	if lobbyUI.life2 then
 		lobbyUI.life2.setActive(false)
 	end
@@ -3275,17 +3278,24 @@ local function enterLobby(worldId)
 		-- La vida del parque (cesped que se mece, hojas, viento, animales).
 		if lobbyUI.model and not lobbyUI.life2 then
 			lobbyUI.life2 = require(script.Parent:WaitForChild("LobbyLife")).start(lobbyUI.model)
-			-- Los eventos con animales (robar un pollito, la miel de la osa...).
+			-- Las puertas de las zonas (se abren al acercarte).
+			pcall(function()
+				lobbyUI.gates = require(script.Parent:WaitForChild("LobbyGates")).start()
+			end)
+			-- Los eventos con animales (robar un pollito, la miel de la osa...)
+			-- y lo que se puede hacer con cada uno (el menu de Interactuar).
 			if lobbyUI.life2.fauna then
 				local okEvents, why = pcall(function()
-					require(script.Parent:WaitForChild("AnimalEventsClient")).start({
+					local animalCtx = {
 						fauna = lobbyUI.life2.fauna, UI = UI, gui = gui, toast = lobbyUI.lobbyToast,
 						celebrate = function(info)
 							require(script.Parent:WaitForChild("LobbyGames")).celebrate({
 								gui = gui, sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
 							}, info)
 						end,
-					})
+					}
+					animalCtx.events = require(script.Parent:WaitForChild("AnimalEventsClient")).start(animalCtx)
+					lobbyUI.animalTasks = require(script.Parent:WaitForChild("AnimalTasksClient")).start(animalCtx)
 				end)
 				if not okEvents then
 					warn("AnimalEventsClient: " .. tostring(why))

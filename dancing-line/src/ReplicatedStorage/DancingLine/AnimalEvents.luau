@@ -106,6 +106,60 @@ function AnimalEvents.finish(raw, id, startedAt, nowClock, nowTime)
 	return rec, def.reward
 end
 
+--[[
+	LAS TAREAS (09/10/2026): lo del menu de Interactuar (dar de comer,
+	cepillar, ordeñar, recoger huevos, esquilar, lanzar el palo, montar).
+	Cada una da TASK_NOTAS notas, como mucho TASK_DAILY al dia, y entre una
+	y otra TASK_GAP segundos. Todas cuentan para "Cuidador"; montar cuenta
+	las especies distintas para "Jinete". rec: { day, paid, total,
+	rides = {[especie] = true} }.
+]]
+AnimalEvents.TASKS = { pet = true, feed = true, brush = true, milk = true, eggs = true, shear = true, fetch = true, ride = true }
+AnimalEvents.TASK_NOTAS = 3
+AnimalEvents.TASK_DAILY = 20
+AnimalEvents.TASK_GAP = 3
+
+function AnimalEvents.taskRecord(raw, day)
+	raw = typeof(raw) == "table" and raw or {}
+	local rec = { day = day, paid = 0, total = typeof(raw.total) == "number" and raw.total or 0, rides = {} }
+	if raw.day == day and typeof(raw.paid) == "number" then
+		rec.paid = raw.paid
+	end
+	for k, v in pairs(typeof(raw.rides) == "table" and raw.rides or {}) do
+		if AnimalEvents.NAMES[k] and v == true then
+			rec.rides[k] = true
+		end
+	end
+	return rec
+end
+
+-- Hacer una tarea: el registro nuevo y las notas (0 si hoy ya se cobro el
+-- tope o si es acariciar, que no paga), o nil si no vale.
+function AnimalEvents.task(raw, taskId, kind, day)
+	if not AnimalEvents.TASKS[taskId] or not AnimalEvents.NAMES[kind] then
+		return nil
+	end
+	local rec = AnimalEvents.taskRecord(raw, day)
+	rec.total += 1
+	if taskId == "ride" then
+		rec.rides[kind] = true
+	end
+	local notas = 0
+	if taskId ~= "pet" and rec.paid < AnimalEvents.TASK_DAILY then
+		rec.paid += 1
+		notas = AnimalEvents.TASK_NOTAS
+	end
+	return rec, notas
+end
+
+function AnimalEvents.rideCount(rec)
+	local n = 0
+	for _ in pairs(rec.rides or {}) do
+		n += 1
+	end
+	return n
+end
+
 -- Cuantos eventos distintos ha hecho alguna vez.
 function AnimalEvents.doneCount(raw)
 	local n = 0

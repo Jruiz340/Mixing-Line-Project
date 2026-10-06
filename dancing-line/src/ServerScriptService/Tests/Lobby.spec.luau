@@ -516,6 +516,9 @@ return function(t)
 		-- y los minijuegos grandes. Lo repartido de las zonas va con poco
 		-- detalle y los arboles de alli son de bloques. Si falla, el
 		-- mensaje dice cuanto pesa cada parte.)
-		t.ok(parts < 16000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (09/10/2026: a 26000 con las zonas rehechas como escenas, el seto
+		-- con sus puertas y mucha mas vegetacion agrupada; lo repartido usa
+		-- detail 1 y los arboles grandes de bloques.)
+		t.ok(parts < 26000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

@@ -1,35 +1,22 @@
 --[[
 	LA FAUNA DEL PARQUE Y DE LAS ZONAS TEMATICAS (07/10/2026; rehecha el
-	08/10/2026 porque el dueño los veia "demasiado simples"), en el
-	cliente: solo adorna, cada uno la ve en su maquina y no gasta servidor
-	ni red. Todo de bloques, con el estilo de Dancing Line.
+	08/10/2026 y otra vez el 09/10/2026, porque el dueño los seguia viendo
+	"de mala calidad"), en el cliente: solo adorna, cada uno la ve en su
+	maquina y no gasta servidor ni red.
 
-	EL DISEÑO, especie por especie: ojos con brillo (blanco, pupila y un
-	puntito de luz), nariz, pezuñas o patitas de otro color, orejas con su
-	interior, colas con punta, y lo de cada uno (las manchas de la vaca y
-	su cencerro, la crin del caballo, la cresta y la barbilla de la
-	gallina, la lana a bolitas de la oveja, el hocico con agujeros del
-	cerdo, las rayas de la cebra hasta la cabeza, la melena del leon...).
+	EL DISEÑO (09/10/2026): ya no son cajas. Cada pieza "blanda" es un
+	ovalo (una Part con SpecialMesh de esfera, que se estira a lo que mida)
+	o un cilindro (SpecialMesh de cilindro), con textura de tela para el
+	pelo y las plumas (Fabric) y lisa para narices, ojos, pezuñas y picos.
+	Un cuadrupedo es: cuerpo con pecho y grupa que se solapan, barriga mas
+	clara, muslos que salen del cuerpo, patas de cilindro con su pezuña o
+	patita, cuello, cabeza con hocico, nariz, boca, ojos de tres piezas
+	(blanco, pupila y brillo), orejas con su interior y cola con punta. Y
+	encima lo de cada especie (manchas sobre la piel, crines, cuernos...).
+	Se miro en Studio pieza a pieza (capturas en modo edicion).
 
-	LAS ANIMACIONES: andan moviendo las patas desde la cadera, respiran,
-	parpadean, mueven las orejas, menean la cola (mas rapido si estan
-	contentos), giran la cabeza para mirar alrededor (o a ti, si te
-	acercas), pastan, y de vez en cuando hacen algo: sentarse, tumbarse,
-	DORMIRSE (con 💤), olfatear el suelo, rascarse, dar un saltito, picotear
-	o batir las alas. Encima, burbujas: ❗ si se asustan, ❤️ si los
-	acaricias, 💢 si se enfadan, ♪ si estan contentos.
-
-	CON EL JUGADOR: los asustadizos (conejos, ardillas, ciervos,
-	lagartijas, pajaritos...) huyen si llegas corriendo; los curiosos
-	(perros, cerdos, cabras, gatos...) te miran y se acercan. Todos tienen
-	un "Acariciar" al acercarte (❤️, saltito, meneo de cola; algunos te
-	siguen un rato), y algunos tienen un evento (AnimalEventsClient: robar
-	un pollito, la miel de la osa...).
-
-	Quien vive donde: LobbyFauna.POPULATION (las ocho zonas y el parque de
-	siempre). Solo piensa y se mueve lo cercano (y lo de media distancia,
-	un fotograma de cada tres), y todas las piezas se mueven juntas con
-	BulkMoveTo.
+	LAS ANIMACIONES, LAS REACCIONES Y LOS EVENTOS: ver mas abajo (pose,
+	think, aware, overrideStep) y AnimalEventsClient.
 ]]
 
 local RunService = game:GetService("RunService")
@@ -44,23 +31,30 @@ local LobbyFauna = {}
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
-local EYE = rgb(30, 28, 40)
-local WHITE = rgb(250, 250, 250)
+local EYE = rgb(26, 24, 34)
+local WHITE = rgb(250, 250, 248)
 local NOSE = rgb(46, 40, 48)
-local PINK = rgb(255, 170, 190)
+local PINK = rgb(255, 176, 194)
 local BALL = Enum.PartType.Ball
 local CYL = Enum.PartType.Cylinder
+local EGG = "egg" -- ovalo (SpecialMesh de esfera)
+local TUBE = "tube" -- cilindro de pie a lo largo de la Y de su CFrame
+local FUR = Enum.Material.Fabric
+local SMOOTH = Enum.Material.SmoothPlastic
 
 ----------------------------------------------------------------------
 -- Construir un animal: piezas con su papel
 ----------------------------------------------------------------------
 
 --[[
-	Cada pieza tiene un papel: "leg" (gira desde la cadera al andar), "wing"
-	(bate), "head", "eye" y "ear" (siguen a la cabeza; los ojos parpadean y
-	las orejas se mueven), "tail" (se menea), "seg" (serpiente, pez,
-	rodadora) o ninguno (el cuerpo). pivotOf: desde donde gira (la cadera de
-	una pata, la base de una oreja o de la cola, el hombro de un ala).
+	b.add(size, cf, color, role, shape, material, side): una pieza.
+	  shape: nil (caja), BALL/CYL (las de Roblox), EGG (ovalo del tamaño
+	  `size`), TUBE (cilindro: `size` = (grosor, largo, grosor), de pie a
+	  lo largo de la Y de `cf`).
+	  role: "leg" (gira desde la cadera al andar), "wing" (bate), "head",
+	  "eye" y "ear" (siguen a la cabeza; los ojos parpadean y las orejas se
+	  mueven), "tail" (se menea), "seg" (serpiente, pez, rodadora) o nada
+	  (el cuerpo). pivotOf: desde donde gira cada una.
 ]]
 local function newBody(name)
 	local m = Instance.new("Model")
@@ -73,14 +67,23 @@ local function newBody(name)
 		p.CanQuery = false
 		p.CanTouch = false
 		p.CastShadow = false
-		p.Size = size
 		p.Color = color
-		p.Material = material or Enum.Material.SmoothPlastic
+		p.Material = material or SMOOTH
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
-		if shape then
+		if shape == EGG or shape == TUBE then
+			local mesh = Instance.new("SpecialMesh")
+			mesh.MeshType = shape == EGG and Enum.MeshType.Sphere or Enum.MeshType.Cylinder
+			mesh.Parent = p
+			if shape == TUBE then
+				-- El cilindro de Roblox va a lo largo de X: se tumba la pieza.
+				size = Vector3.new(size.Y, size.X, size.Z)
+				cf = cf * CFrame.Angles(0, 0, math.rad(90))
+			end
+		elseif shape then
 			p.Shape = shape
 		end
+		p.Size = size
 		p.CFrame = cf
 		p.Parent = m
 		b.rest[p] = cf
@@ -94,137 +97,170 @@ local function newBody(name)
 		end
 		return p
 	end
+	-- Atajos: un ovalo de pelo y un cilindro de pelo.
+	function b.egg(size, cf, color, role, material, side)
+		return b.add(size, cf, color, role, EGG, material or FUR, side)
+	end
+	function b.tube(size, cf, color, role, material, side)
+		return b.add(size, cf, color, role, TUBE, material or FUR, side)
+	end
 	return b
 end
 
--- Ojos con vida: el blanco, la pupila y un puntito de luz.
-local function eyes(b, headCf, x, y, z, s, iris)
+-- El punto de la superficie de un ovalo (semiejes a, b, c) delante, a la
+-- altura y y al lado x dados (para poner ojos, narices y manchas encima).
+local function onEgg(size, x, y, back)
+	local a, bb, c = size.X / 2, size.Y / 2, size.Z / 2
+	local k = 1 - (x / a) ^ 2 - (y / bb) ^ 2
+	local z = c * math.sqrt(math.max(k, 0.02))
+	return back and z or -z
+end
+
+-- Ojos con vida: el blanco, la pupila (con su color) y un brillo.
+local function eyes(b, headCf, headSize, x, y, s, iris)
 	s = s or 1
 	for _, side in ipairs({ -1, 1 }) do
-		local at = headCf * CFrame.new(side * x, y, -z)
-		b.add(Vector3.new(0.22, 0.25, 0.06) * s, at, WHITE, "eye")
-		b.add(Vector3.new(0.14, 0.18, 0.06) * s, at * CFrame.new(0, -0.02 * s, -0.02), iris or EYE, "eye")
-		b.add(Vector3.new(0.05, 0.05, 0.04) * s, at * CFrame.new(0.035 * s, 0.05 * s, -0.045), WHITE, "eye")
+		local z = onEgg(headSize, side * x, y)
+		local at = headCf * CFrame.new(side * x, y, z + 0.03 * s) * CFrame.Angles(0, -side * 0.35, 0)
+		b.add(Vector3.new(0.3, 0.34, 0.16) * s, at, WHITE, "eye", EGG)
+		b.add(Vector3.new(0.2, 0.25, 0.12) * s, at * CFrame.new(0, -0.02 * s, -0.05 * s), iris or EYE, "eye", EGG)
+		b.add(Vector3.new(0.07, 0.07, 0.05) * s, at * CFrame.new(0.04 * s, 0.06 * s, -0.11 * s), WHITE, "eye", EGG)
 	end
 end
 
--- Una pata (y su pezuña o patita), que gira desde la cadera.
-local function leg(b, i, x, z, h, w, color, footColor, footH)
+-- Una pata: muslo que sale del cuerpo, la pata y la pezuña (o patita),
+-- todo girando desde la cadera.
+local function leg(b, i, x, z, h, w, color, footColor, footH, thighColor, bodyY)
 	local pivot = CFrame.new(x, h, z)
-	local fh = footColor and (footH or math.min(0.3, h * 0.25)) or 0
-	local p = b.add(Vector3.new(w, h - fh, w), CFrame.new(x, fh + (h - fh) / 2, z), color, "leg")
-	b.pivotOf[p], b.index[p] = pivot, i
+	local fh = footColor and (footH or math.clamp(h * 0.18, 0.1, 0.35)) or 0
+	local parts = {}
+	parts[1] = b.tube(Vector3.new(w, h - fh + 0.1, w), CFrame.new(x, fh + (h - fh) / 2, z), color, "leg")
+	parts[2] = b.egg(Vector3.new(w * 1.45, math.min(h * 0.5, 1.2) + 0.25, w * 1.6), CFrame.new(x, h + 0.05, z), thighColor or color, "leg")
 	if footColor then
-		local f = b.add(Vector3.new(w * 1.1, fh, w * 1.2), CFrame.new(x, fh / 2, z - 0.03), footColor, "leg")
-		b.pivotOf[f], b.index[f] = pivot, i
+		parts[3] = b.tube(Vector3.new(w * 1.15, fh, w * 1.15), CFrame.new(x, fh / 2, z - 0.02), footColor, "leg", SMOOTH)
 	end
+	for _, p in ipairs(parts) do
+		b.pivotOf[p], b.index[p] = pivot, i
+	end
+	local _ = bodyY
 end
 
 -- Una oreja (con su interior), que se mueve desde la base.
 local function ear(b, headCf, side, x, y, z, size, color, inner, tilt)
 	local base = headCf * CFrame.new(side * x, y, z) * CFrame.Angles(0, 0, -side * (tilt or 0.2))
-	local p = b.add(size, base * CFrame.new(0, size.Y / 2, 0), color, "ear", nil, nil, side)
+	local p = b.egg(size, base * CFrame.new(0, size.Y * 0.42, 0), color, "ear", nil, side)
 	b.pivotOf[p] = base
 	if inner then
-		local q = b.add(Vector3.new(size.X * 0.55, size.Y * 0.7, 0.04), base * CFrame.new(0, size.Y * 0.45, -size.Z / 2 - 0.01), inner, "ear", nil, nil, side)
+		local q = b.egg(Vector3.new(size.X * 0.6, size.Y * 0.7, size.Z * 0.6), base * CFrame.new(0, size.Y * 0.42, -size.Z * 0.28), inner, "ear", SMOOTH, side)
 		b.pivotOf[q] = base
 	end
 end
 
 --[[
 	Un cuadrupedo. o: L, W, H (cuerpo), leg (largo de pata), color, belly,
-	back (franja del lomo), chest (pecho mas alto delante), legColor, legW,
-	hoof/paw (color del pie), head (Vector3), hcolor, neck = {largo,
-	grados, grosor}, neckColor, snout (Vector3), scolor, nose (color),
-	nostrils, mouth, cheek (rubor), eye (escala), iris, ears (Vector3),
-	earColor, inner (interior de la oreja), earTilt, earY, tail (Vector3),
-	tailColor, tailTip, tailUp (grados), mane (color), spots = {{lado,
-	y, z, tamaño}...}, spotColor.
+	back (franja del lomo), chest (color del pecho o true), legColor,
+	legW, hoof/paw (color del pie), footH, head (Vector3), hcolor, neck =
+	{largo, grados, grosor}, neckColor, snout (Vector3), scolor, nose
+	(color o false), nostrils (escala), mouth, cheek, eye (escala), iris,
+	eyeY, ears (Vector3), earColor, inner, earTilt, earY, tail (Vector3),
+	tailColor, tailTip, tailUp (grados), mane (color), spots = {{lado, y,
+	z, tamaño}...}, spotColor, material (por defecto, pelo).
 ]]
 local function quad(b, o)
 	local legH = o.leg
 	local by = legH + o.H / 2
-	b.add(Vector3.new(o.W, o.H, o.L), CFrame.new(0, by, 0), o.color)
-	if o.chest then
-		b.add(Vector3.new(o.W * 1.05, o.H * 1.08, o.L * 0.38), CFrame.new(0, by + o.H * 0.04, -o.L * 0.3), o.chest == true and o.color or o.chest)
-	end
+	local mat = o.material or FUR
+	b.egg(Vector3.new(o.W, o.H, o.L), CFrame.new(0, by, 0), o.color, nil, mat)
+	b.egg(Vector3.new(o.W * 1.03, o.H * 1.06, o.L * 0.52), CFrame.new(0, by + o.H * 0.04, -o.L * 0.27), (o.chest and o.chest ~= true) and o.chest or o.color, nil, mat)
+	b.egg(Vector3.new(o.W * 0.98, o.H * 0.98, o.L * 0.5), CFrame.new(0, by + o.H * 0.02, o.L * 0.27), o.color, nil, mat)
 	if o.belly then
-		b.add(Vector3.new(o.W * 0.9, o.H * 0.3, o.L * 0.76), CFrame.new(0, legH + o.H * 0.13, 0.02), o.belly)
+		b.egg(Vector3.new(o.W * 0.8, o.H * 0.45, o.L * 0.72), CFrame.new(0, legH + o.H * 0.24, 0.02), o.belly, nil, mat)
 	end
 	if o.back then
-		b.add(Vector3.new(o.W * 0.66, o.H * 0.1, o.L * 0.86), CFrame.new(0, by + o.H / 2 + 0.01, 0.05), o.back)
+		b.egg(Vector3.new(o.W * 0.55, o.H * 0.25, o.L * 0.85), CFrame.new(0, by + o.H * 0.4, 0.05), o.back, nil, mat)
 	end
+	local bodySize = Vector3.new(o.W, o.H, o.L)
 	for _, sp in ipairs(o.spots or {}) do
-		b.add(Vector3.new(0.05, sp[4], sp[4] * 1.25), CFrame.new(sp[1] * (o.W / 2 + 0.01), by + sp[2], sp[3]), o.spotColor or EYE)
+		-- La mancha, sobre la piel (en la superficie del ovalo del cuerpo).
+		local y, z = sp[2], sp[3]
+		local k = 1 - (y / (o.H / 2)) ^ 2 - (z / (o.L / 2)) ^ 2
+		local x = (o.W / 2) * math.sqrt(math.max(k, 0.05))
+		b.egg(Vector3.new(0.25, sp[4], sp[4] * 1.25), CFrame.new(sp[1] * (x - 0.05), by + y, z), o.spotColor or EYE, nil, mat)
 	end
-	local lw = o.legW or math.max(o.W * 0.24, 0.16)
-	local lx, lz = o.W * 0.32, o.L * 0.35
+	local lw = o.legW or math.max(o.W * 0.22, 0.16)
+	local lx, lz = o.W * 0.3, o.L * 0.33
 	for i, p in ipairs({ { -lx, -lz }, { lx, -lz }, { -lx, lz }, { lx, lz } }) do
-		leg(b, i, p[1], p[2], legH, lw, o.legColor or o.color, o.hoof or o.paw, o.footH)
+		leg(b, i, p[1], p[2], legH, lw, o.legColor or o.color, o.hoof or o.paw, o.footH, o.color, by)
 	end
-	local front = Vector3.new(0, by + o.H * 0.25, -o.L / 2)
+	local front = Vector3.new(0, by + o.H * 0.22, -o.L / 2 + o.L * 0.08)
 	local headAt
 	if o.neck then
 		local len, up = o.neck[1], math.rad(o.neck[2])
 		local dir = Vector3.new(0, math.sin(up), -math.cos(up))
 		local mid = front + dir * (len / 2)
-		b.add(Vector3.new(o.neck[3], o.neck[3], len), CFrame.lookAt(mid, mid + dir), o.neckColor or o.color, "head")
+		local ncf = CFrame.lookAt(mid, mid + dir)
+		b.egg(Vector3.new(o.neck[3], o.neck[3], len + o.neck[3] * 0.6), ncf, o.neckColor or o.color, "head", mat)
 		if o.mane then
-			b.add(Vector3.new(o.neck[3] * 0.4, o.neck[3] * 0.5, len * 1.05), CFrame.lookAt(mid, mid + dir) * CFrame.new(0, o.neck[3] * 0.5, 0), o.mane, "head")
+			b.egg(Vector3.new(o.neck[3] * 0.35, o.neck[3] * 0.7, len * 1.05), ncf * CFrame.new(0, o.neck[3] * 0.42, 0.05), o.mane, "head", FUR)
 		end
 		headAt = front + dir * len
 	else
-		headAt = front + Vector3.new(0, o.H * 0.1, -o.head.Z * 0.3)
+		headAt = front + Vector3.new(0, o.H * 0.12, -o.head.Z * 0.3)
 	end
 	local hc = o.hcolor or o.color
-	local headCf = CFrame.new(headAt + Vector3.new(0, 0, -o.head.Z * 0.25))
-	b.add(o.head, headCf, hc, "head")
+	local headCf = CFrame.new(headAt + Vector3.new(0, 0, -o.head.Z * 0.2))
+	b.egg(o.head, headCf, hc, "head", mat)
 	local tipCf
 	if o.snout then
-		local sc = headCf * CFrame.new(0, -o.head.Y * 0.18, -o.head.Z / 2 - o.snout.Z / 2 + 0.05)
-		b.add(o.snout, sc, o.scolor or hc, "head")
+		local sz = -o.head.Z / 2 + o.snout.Z * 0.15
+		local sc = headCf * CFrame.new(0, -o.head.Y * 0.2, sz)
+		b.egg(o.snout, sc, o.scolor or hc, "head", mat)
 		tipCf = sc * CFrame.new(0, 0, -o.snout.Z / 2)
 		if o.nostrils then
 			for _, s in ipairs({ -1, 1 }) do
-				b.add(Vector3.new(0.12, 0.14, 0.05) * o.nostrils, tipCf * CFrame.new(s * o.snout.X * 0.22, 0, -0.02), NOSE, "head")
+				b.egg(Vector3.new(0.13, 0.1, 0.08) * o.nostrils, tipCf * CFrame.new(s * o.snout.X * 0.2, o.snout.Y * 0.05, 0.03), NOSE, "head", SMOOTH)
 			end
 		elseif o.nose ~= false then
-			b.add(Vector3.new(math.max(0.14, o.snout.X * 0.4), math.max(0.1, o.snout.Y * 0.3), 0.08), tipCf * CFrame.new(0, o.snout.Y * 0.28, -0.02), o.nose or NOSE, "head")
+			b.egg(Vector3.new(math.max(0.18, o.snout.X * 0.42), math.max(0.13, o.snout.Y * 0.32), 0.14), tipCf * CFrame.new(0, o.snout.Y * 0.22, 0.02), o.nose or NOSE, "head", SMOOTH)
 		end
 		if o.mouth then
-			b.add(Vector3.new(o.snout.X * 0.5, 0.04, 0.05), tipCf * CFrame.new(0, -o.snout.Y * 0.3, -0.02), NOSE, "head")
+			b.egg(Vector3.new(o.snout.X * 0.45, 0.05, 0.06), tipCf * CFrame.new(0, -o.snout.Y * 0.28, 0.06), NOSE, "head", SMOOTH)
 		end
 	else
 		tipCf = headCf * CFrame.new(0, -o.head.Y * 0.1, -o.head.Z / 2)
 		if o.nose ~= false then
-			b.add(Vector3.new(0.14, 0.1, 0.06), tipCf * CFrame.new(0, 0, -0.02), o.nose or NOSE, "head")
+			b.egg(Vector3.new(0.16, 0.12, 0.1), tipCf * CFrame.new(0, 0, 0.02), o.nose or NOSE, "head", SMOOTH)
 		end
 	end
-	eyes(b, headCf, o.head.X * 0.28, o.head.Y * (o.eyeY or 0.2), o.head.Z / 2, o.eye or 1, o.iris)
+	local ex = o.head.X * 0.24
+	local ey = o.head.Y * (o.eyeY or 0.12)
+	eyes(b, headCf, o.head, ex, ey, (o.eye or 1) * math.clamp(o.head.Y * 0.75, 0.55, 1.4), o.iris)
 	if o.cheek then
 		for _, s in ipairs({ -1, 1 }) do
-			b.add(Vector3.new(0.2, 0.12, 0.04), headCf * CFrame.new(s * o.head.X * 0.36, -o.head.Y * 0.12, -o.head.Z / 2 - 0.02), PINK, "head")
+			local cx, cy = o.head.X * 0.34, -o.head.Y * 0.14
+			b.egg(Vector3.new(0.24, 0.14, 0.08), headCf * CFrame.new(s * cx, cy, onEgg(o.head, cx, cy) + 0.02), PINK, "head", SMOOTH)
 		end
 	end
 	if o.ears then
 		for _, s in ipairs({ -1, 1 }) do
-			ear(b, headCf, s, o.head.X * 0.34, o.head.Y / 2 * (o.earY or 0.9), o.head.Z * 0.12, o.ears, o.earColor or hc, o.inner, o.earTilt)
+			ear(b, headCf, s, o.head.X * 0.32, o.head.Y / 2 * (o.earY or 0.85), o.head.Z * 0.1, o.ears, o.earColor or hc, o.inner, o.earTilt)
 		end
 	end
 	if o.mane and not o.neck then
-		b.add(Vector3.new(o.head.X * 1.4, o.head.Y * 1.35, o.head.Z * 0.5), headCf * CFrame.new(0, 0, o.head.Z * 0.35), o.mane, "head")
+		b.egg(Vector3.new(o.head.X * 1.55, o.head.Y * 1.5, o.head.Z * 0.7), headCf * CFrame.new(0, 0, o.head.Z * 0.3), o.mane, "head", FUR)
 	end
 	if o.tail then
-		local base = CFrame.new(0, by + o.H * 0.2, o.L / 2) * CFrame.Angles(math.rad(o.tailUp or 20), 0, 0)
-		local p = b.add(o.tail, base * CFrame.new(0, 0, o.tail.Z / 2 - 0.05), o.tailColor or o.color, "tail")
+		local base = CFrame.new(0, by + o.H * 0.2, o.L / 2 - 0.1) * CFrame.Angles(math.rad(o.tailUp or 20), 0, 0)
+		local p = b.egg(o.tail, base * CFrame.new(0, 0, o.tail.Z / 2), o.tailColor or o.color, "tail", mat)
 		b.pivotOf[p] = base
 		if o.tailTip then
-			local q = b.add(o.tail * Vector3.new(1.08, 1.08, 0.3), base * CFrame.new(0, 0, o.tail.Z - o.tail.Z * 0.15), o.tailTip, "tail")
+			local q = b.egg(o.tail * Vector3.new(1.15, 1.15, 0.4), base * CFrame.new(0, 0, o.tail.Z * 0.88), o.tailTip, "tail", mat)
 			b.pivotOf[q] = base
 		end
 	end
 	b.pivot = CFrame.new(front)
 	b.headCf = headCf
+	b.headSize = o.head
 	b.tipCf = tipCf
 	b.by = by
 	b.legH = legH
@@ -237,53 +273,56 @@ end
 	Un pajaro. o: body (Vector3), color, belly (pechera), head (numero),
 	hcolor, beak (Vector3), bcolor, leg (0 = de los que vuelan), legColor,
 	wing (Vector3), wingColor, tipColor (punta del ala), tail (Vector3),
-	tailColor, neck, neckColor, ball, ballHead, crest (color), crestSize.
+	tailColor, neck, neckColor, crest (color), crestSize.
 ]]
 local function bird(b, o)
 	local legLen = o.leg or 0.5
 	local by = legLen + o.body.Y / 2
-	b.add(o.body, CFrame.new(0, by, 0), o.color, nil, o.ball and BALL or nil)
+	b.egg(o.body, CFrame.new(0, by, 0), o.color)
 	if o.belly then
-		b.add(Vector3.new(o.body.X * 0.78, o.body.Y * 0.7, 0.12), CFrame.new(0, by - o.body.Y * 0.08, -o.body.Z / 2 + 0.03), o.belly)
+		b.egg(Vector3.new(o.body.X * 0.82, o.body.Y * 0.75, o.body.Z * 0.6), CFrame.new(0, by - o.body.Y * 0.1, -o.body.Z * 0.2), o.belly)
 	end
 	local neck = o.neck or 0
 	if neck > 0 then
-		b.add(Vector3.new(o.head * 0.45, neck, o.head * 0.45), CFrame.new(0, by + o.body.Y * 0.35 + neck / 2, -o.body.Z * 0.35), o.neckColor or o.color, "head")
+		b.tube(Vector3.new(o.head * 0.45, neck + 0.2, o.head * 0.45), CFrame.new(0, by + o.body.Y * 0.35 + neck / 2, -o.body.Z * 0.35), o.neckColor or o.color, "head")
 	end
+	local hs = Vector3.new(o.head, o.head, o.head * 1.05)
 	local headCf = CFrame.new(0, by + o.body.Y * 0.4 + neck + o.head * 0.3, -o.body.Z * 0.42)
-	b.add(Vector3.new(o.head, o.head, o.head), headCf, o.hcolor or o.color, "head", o.ballHead and BALL or nil)
-	local beakCf = headCf * CFrame.new(0, -o.head * 0.08, -o.head / 2 - o.beak.Z / 2)
-	b.add(o.beak, beakCf, o.bcolor or rgb(255, 170, 50), "head")
-	b.add(o.beak * Vector3.new(0.8, 0.5, 0.75), beakCf * CFrame.new(0, -o.beak.Y * 0.55, 0.05), (o.bcolor or rgb(255, 170, 50)):Lerp(rgb(0, 0, 0), 0.2), "head")
-	eyes(b, headCf, o.head * 0.3, o.head * 0.14, o.head / 2, math.max(0.55, o.head * 1.3), o.iris)
+	b.egg(hs, headCf, o.hcolor or o.color, "head")
+	local bc = o.bcolor or rgb(255, 170, 50)
+	local beakCf = headCf * CFrame.new(0, -o.head * 0.08, -o.head / 2 - o.beak.Z * 0.35)
+	b.egg(o.beak, beakCf, bc, "head", SMOOTH)
+	b.egg(o.beak * Vector3.new(0.8, 0.55, 0.8), beakCf * CFrame.new(0, -o.beak.Y * 0.45, 0.05), bc:Lerp(rgb(0, 0, 0), 0.2), "head", SMOOTH)
+	eyes(b, headCf, hs, o.head * 0.26, o.head * 0.1, math.max(0.5, o.head * 1.15), o.iris)
 	if o.crest then
-		local cs = o.crestSize or Vector3.new(0.12, o.head * 0.6, o.head * 0.6)
-		b.add(cs, headCf * CFrame.new(0, o.head / 2 + cs.Y / 2 - 0.05, 0.05), o.crest, "head")
+		local cs = o.crestSize or Vector3.new(0.14, o.head * 0.6, o.head * 0.6)
+		b.egg(cs, headCf * CFrame.new(0, o.head / 2 + cs.Y * 0.3, 0.05), o.crest, "head", SMOOTH)
 	end
 	for _, s in ipairs({ -1, 1 }) do
-		local pivot = CFrame.new(s * (o.body.X / 2 - 0.05), by + o.body.Y * 0.15, 0.05)
-		local w = b.add(o.wing, pivot * CFrame.new(s * o.wing.X / 2, 0, 0), o.wingColor or o.color, "wing", nil, nil, s)
+		local pivot = CFrame.new(s * (o.body.X / 2 - 0.1), by + o.body.Y * 0.15, 0.05)
+		local w = b.egg(o.wing, pivot * CFrame.new(s * o.wing.X / 2, 0, 0), o.wingColor or o.color, "wing", nil, s)
 		b.pivotOf[w] = pivot
-		local tip = b.add(Vector3.new(o.wing.X * 0.45, o.wing.Y * 0.9, o.wing.Z * 0.85), pivot * CFrame.new(s * (o.wing.X * 0.82), -0.02, o.wing.Z * 0.18),
-			o.tipColor or (o.wingColor or o.color):Lerp(rgb(0, 0, 0), 0.25), "wing", nil, nil, s)
+		local tip = b.egg(Vector3.new(o.wing.X * 0.5, o.wing.Y * 0.9, o.wing.Z * 0.85), pivot * CFrame.new(s * (o.wing.X * 0.8), -0.02, o.wing.Z * 0.2),
+			o.tipColor or (o.wingColor or o.color):Lerp(rgb(0, 0, 0), 0.25), "wing", nil, s)
 		b.pivotOf[tip] = pivot
 		if legLen > 0 then
 			local lp = CFrame.new(s * o.body.X * 0.22, legLen, 0.05)
-			local l = b.add(Vector3.new(0.12, legLen, 0.12), CFrame.new(s * o.body.X * 0.22, legLen / 2, 0.05), o.legColor or rgb(255, 170, 50), "leg")
+			local l = b.tube(Vector3.new(0.12, legLen + 0.1, 0.12), CFrame.new(s * o.body.X * 0.22, legLen / 2, 0.05), o.legColor or bc, "leg", SMOOTH)
 			b.pivotOf[l], b.index[l] = lp, s == -1 and 1 or 2
-			local toe = b.add(Vector3.new(0.3, 0.06, 0.36), CFrame.new(s * o.body.X * 0.22, 0.03, -0.08), o.legColor or rgb(255, 170, 50), "leg")
+			local toe = b.egg(Vector3.new(0.32, 0.08, 0.4), CFrame.new(s * o.body.X * 0.22, 0.04, -0.1), o.legColor or bc, "leg", SMOOTH)
 			b.pivotOf[toe], b.index[toe] = lp, s == -1 and 1 or 2
 		end
 	end
 	if o.tail then
-		local base = CFrame.new(0, by + o.body.Y * 0.1, o.body.Z / 2 - 0.1) * CFrame.Angles(math.rad(20), 0, 0)
+		local base = CFrame.new(0, by + o.body.Y * 0.1, o.body.Z / 2 - 0.15) * CFrame.Angles(math.rad(20), 0, 0)
 		for k = -1, 1 do
-			local f = b.add(o.tail * Vector3.new(k == 0 and 1 or 0.8, 1, k == 0 and 1 or 0.85), base * CFrame.Angles(0, k * 0.35, 0) * CFrame.new(0, 0, o.tail.Z / 2), o.tailColor or o.color, "tail")
+			local f = b.egg(o.tail * Vector3.new(k == 0 and 1 or 0.8, 1, k == 0 and 1 or 0.85), base * CFrame.Angles(0, k * 0.35, 0) * CFrame.new(0, 0, o.tail.Z / 2), o.tailColor or o.color, "tail")
 			b.pivotOf[f] = base
 		end
 	end
 	b.pivot = CFrame.new(0, by + o.body.Y * 0.35, -o.body.Z * 0.35)
 	b.headCf = headCf
+	b.headSize = hs
 	b.by = by
 	b.legH = legLen
 	b.len = o.body.Z
@@ -304,547 +343,563 @@ end
 	  follows te sigue un rato si lo acaricias
 	  idles   lo que hace parado: sit, lie, sleep, sniff, scratch, jump,
 	          look, peck, flap, roll, stand (por defecto, segun su tipo)
+	  tasks   lo que se puede hacer con el (AnimalTasks): feed, brush,
+	          milk, eggs, shear, fetch, ride...
 ]]
 local S = {}
 local MAMMAL = { "sniff", "look", "sit", "lie", "sleep", "scratch" }
 local HOOVED = { "look", "sniff", "lie", "sleep", "scratch" }
-local SMALL = { "look", "jump", "sniff", "sit", "sleep" }
 local BIRD = { "peck", "look", "flap", "sleep" }
+
+-- Un punto sobre la cara (delante de la cabeza ovalada), `out` hacia fuera.
+local function onHead(b, x, y, out)
+	return b.headCf * CFrame.new(x, y, onEgg(b.headSize, x, y) - (out or 0))
+end
+-- Un punto sobre el costado del cuerpo (lado -1/1, altura y, largo z).
+local function onBody(b, side, y, z)
+	local o = b.o
+	local k = 1 - (y / (o.H / 2)) ^ 2 - (z / (o.L / 2)) ^ 2
+	return CFrame.new(side * (o.W / 2) * math.sqrt(math.max(k, 0.05)), b.by + y, z)
+end
 
 ---------------------------------------------------------------- GRANJA
 S.vaca = { speed = 3.5, graze = true, curious = true, idles = HOOVED, build = function(b)
 	local black = rgb(40, 38, 46)
-	quad(b, { L = 4.2, W = 2, H = 2, leg = 1.6, color = rgb(250, 250, 248), chest = true, belly = rgb(250, 240, 236), hoof = rgb(70, 60, 60),
-		head = Vector3.new(1.4, 1.3, 1.4), snout = Vector3.new(1.25, 0.75, 0.5), scolor = rgb(255, 196, 202), nostrils = 1.2, mouth = true,
-		ears = Vector3.new(0.6, 0.28, 0.3), inner = PINK, earTilt = 1.3, earY = 0.6, tail = Vector3.new(0.16, 0.16, 1.7), tailTip = black, tailUp = -45,
-		spots = { { 1, 0.4, -0.9, 1.1 }, { -1, 0.2, 0.8, 1.2 }, { 1, -0.1, 1.2, 0.8 }, { -1, 0.5, -1.2, 0.7 } }, spotColor = black })
-	b.add(Vector3.new(0.9, 0.7, 0.05), b.headCf * CFrame.new(0.2, 0.25, -0.71), black, "head")
+	quad(b, { L = 4.2, W = 2.1, H = 2, leg = 1.6, color = rgb(250, 250, 246), chest = true, belly = rgb(250, 240, 236), hoof = rgb(70, 60, 60),
+		head = Vector3.new(1.4, 1.35, 1.5), snout = Vector3.new(1.3, 0.85, 0.75), scolor = rgb(255, 196, 202), nostrils = 1.3, mouth = true,
+		ears = Vector3.new(0.75, 0.32, 0.22), inner = PINK, earTilt = 1.35, earY = 0.55, tail = Vector3.new(0.16, 0.16, 1.7), tailTip = black, tailUp = -50,
+		spots = { { 1, 0.35, -0.9, 1.1 }, { -1, 0.2, 0.8, 1.2 }, { 1, -0.1, 1.1, 0.8 }, { -1, 0.45, -1.1, 0.7 } }, spotColor = black })
+	-- Una mancha en la cara, los cuernitos, la ubre y el cencerro.
+	b.egg(Vector3.new(0.6, 0.55, 0.2), onHead(b, 0.25, 0.25, 0.02), black, "head")
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.16, 0.45, 0.16), b.headCf * CFrame.new(s * 0.45, 0.85, 0.15) * CFrame.Angles(0, 0, -s * 0.55), rgb(240, 230, 210), "head")
+		b.tube(Vector3.new(0.17, 0.5, 0.17), b.headCf * CFrame.new(s * 0.42, 0.75, 0.15) * CFrame.Angles(0, 0, -s * 0.55), rgb(240, 230, 210), "head", SMOOTH)
+		b.egg(Vector3.new(0.18, 0.18, 0.18), b.headCf * CFrame.new(s * 0.62, 0.95, 0.15), rgb(200, 190, 170), "head", SMOOTH)
 	end
-	-- La ubre y el cencerro.
-	b.add(Vector3.new(0.8, 0.45, 0.8), CFrame.new(0, 1.5, 1), PINK)
-	b.add(Vector3.new(1.3, 0.18, 0.5), b.headCf * CFrame.new(0, -0.8, 0.4), rgb(170, 60, 50), "head")
-	b.add(Vector3.new(0.4, 0.45, 0.4), b.headCf * CFrame.new(0, -1.05, 0.1), rgb(240, 196, 70), "head", nil, Enum.Material.Metal)
+	b.egg(Vector3.new(0.85, 0.5, 0.9), CFrame.new(0, b.legH + 0.15, 0.9), PINK, nil, SMOOTH)
+	b.egg(Vector3.new(1.35, 0.3, 1.3), b.headCf * CFrame.new(0, -0.65, 0.45), rgb(170, 60, 50), "head", SMOOTH)
+	b.add(Vector3.new(0.45, 0.5, 0.45), b.headCf * CFrame.new(0, -0.95, -0.05), rgb(240, 196, 70), "head", BALL, Enum.Material.Metal)
 end }
-S.caballo = { speed = 5, run = 16, graze = true, curious = true, idles = HOOVED, build = function(b)
+S.caballo = { speed = 5, run = 16, graze = true, curious = true, idles = HOOVED, tasks = { "feed", "brush", "ride" }, build = function(b)
 	local c, mane = rgb(150, 98, 60), rgb(60, 40, 30)
-	quad(b, { L = 4, W = 1.5, H = 1.8, leg = 2.4, color = c, chest = true, legColor = rgb(130, 84, 52), hoof = rgb(46, 36, 32), footH = 0.35,
-		head = Vector3.new(0.9, 0.95, 1.5), neck = { 1.9, 52, 0.9 }, mane = mane, snout = Vector3.new(0.75, 0.65, 0.55), scolor = rgb(120, 78, 50), nostrils = 0.8,
-		ears = Vector3.new(0.2, 0.45, 0.2), inner = rgb(90, 60, 40), earTilt = 0.1, tail = Vector3.new(0.45, 0.5, 1.9), tailColor = mane, tailUp = -40 })
-	b.add(Vector3.new(0.5, 0.6, 0.3), b.headCf * CFrame.new(0, 0.5, -0.35) * CFrame.Angles(0.4, 0, 0), mane, "head")
-	b.add(Vector3.new(0.25, 0.9, 0.06), b.headCf * CFrame.new(0, 0, -0.76), WHITE, "head")
-	-- Montura (los del corral).
-	b.add(Vector3.new(1.6, 0.25, 1.4), CFrame.new(0, b.by + 0.95, -0.2), rgb(120, 60, 40), nil, nil, Enum.Material.Fabric)
-	b.add(Vector3.new(1.7, 0.6, 1), CFrame.new(0, b.by + 0.7, -0.2), rgb(200, 60, 60), nil, nil, Enum.Material.Fabric)
-end }
-S.oveja = { speed = 3, run = 9, graze = true, idles = HOOVED, build = function(b)
-	local face = rgb(56, 50, 60)
-	quad(b, { L = 2.4, W = 1.8, H = 1.7, leg = 0.9, color = rgb(248, 246, 240), legColor = face, hoof = rgb(30, 28, 34), head = Vector3.new(0.85, 0.85, 0.95),
-		hcolor = face, nose = rgb(90, 80, 90), ears = Vector3.new(0.45, 0.2, 0.25), inner = PINK, earTilt = 1.35, earY = 0.6, tail = Vector3.new(0.5, 0.5, 0.4), tailColor = WHITE })
-	for i = 1, 9 do
-		b.add(Vector3.new(0.95, 0.95, 0.95), CFrame.new((i % 3 - 1) * 0.65, b.by + 0.72 + (i % 2) * 0.1, (i // 3 - 1) * 0.75), WHITE, nil, BALL)
-	end
-	b.add(Vector3.new(0.75, 0.55, 0.75), b.headCf * CFrame.new(0, 0.5, 0.1), WHITE, "head", BALL)
-end }
-S.cabra = { speed = 4, run = 12, graze = true, curious = true, follows = true, idles = { "look", "jump", "sniff", "lie", "scratch" }, build = function(b)
-	local c = rgb(236, 230, 220)
-	quad(b, { L = 2.2, W = 1.1, H = 1.2, leg = 1.2, color = c, hoof = rgb(70, 60, 56), head = Vector3.new(0.7, 0.75, 1), snout = Vector3.new(0.5, 0.45, 0.35),
-		ears = Vector3.new(0.4, 0.15, 0.2), inner = PINK, earTilt = 1.4, earY = 0.5, tail = Vector3.new(0.18, 0.4, 0.3), tailUp = 60, iris = rgb(180, 140, 40) })
+	quad(b, { L = 4, W = 1.6, H = 1.8, leg = 2.4, color = c, chest = true, legColor = rgb(130, 84, 52), hoof = rgb(46, 36, 32), footH = 0.35,
+		head = Vector3.new(1.05, 1.1, 1.8), neck = { 1.9, 55, 1.1 }, mane = mane, snout = Vector3.new(0.85, 0.75, 0.8), scolor = rgb(120, 78, 50), nostrils = 0.9,
+		ears = Vector3.new(0.22, 0.5, 0.2), inner = rgb(90, 60, 40), earTilt = 0.1, tail = Vector3.new(0.5, 0.6, 2), tailColor = mane, tailUp = -45 })
+	b.egg(Vector3.new(0.6, 0.7, 0.4), b.headCf * CFrame.new(0, 0.45, -0.35) * CFrame.Angles(0.4, 0, 0), mane, "head")
+	b.egg(Vector3.new(0.3, 0.9, 0.12), onHead(b, 0, 0.05, 0.02), WHITE, "head", SMOOTH)
+	-- Montura con su manta y estribos.
+	b.egg(Vector3.new(1.55, 0.35, 1.5), CFrame.new(0, b.by + 0.9, -0.25), rgb(120, 60, 40), nil, Enum.Material.Leather)
+	b.egg(Vector3.new(1.7, 0.4, 1.1), CFrame.new(0, b.by + 0.72, -0.25), rgb(200, 60, 60), nil, Enum.Material.Fabric)
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.12, 0.5, 0.12), b.headCf * CFrame.new(s * 0.2, 0.55, 0.25) * CFrame.Angles(-0.5, 0, 0), rgb(150, 130, 110), "head")
+		b.tube(Vector3.new(0.06, 1, 0.06), CFrame.new(s * 0.86, b.by + 0.2, -0.25), rgb(60, 40, 30), nil, SMOOTH)
 	end
-	b.add(Vector3.new(0.18, 0.45, 0.18), b.tipCf * CFrame.new(0, -0.45, 0.05), rgb(200, 190, 176), "head")
 end }
-S.perro = { speed = 7, run = 15, curious = true, follows = true, idles = { "sit", "look", "sniff", "scratch", "lie", "jump" }, build = function(b)
+S.oveja = { speed = 3, run = 9, graze = true, idles = HOOVED, tasks = { "feed", "shear" }, build = function(b)
+	local face = rgb(56, 50, 60)
+	quad(b, { L = 2.4, W = 1.9, H = 1.75, leg = 0.9, color = rgb(248, 246, 240), legColor = face, hoof = rgb(30, 28, 34), head = Vector3.new(0.85, 0.9, 1),
+		hcolor = face, nose = rgb(90, 80, 90), ears = Vector3.new(0.5, 0.2, 0.15), inner = PINK, earTilt = 1.4, earY = 0.5, tail = Vector3.new(0.5, 0.5, 0.45), tailColor = WHITE })
+	-- La lana: muchas bolitas encima del cuerpo y un copete.
+	for i = 1, 12 do
+		local x = ((i % 4) - 1.5) * 0.48
+		local z = ((i // 4) - 1) * 0.7
+		b.add(Vector3.new(0.9, 0.9, 0.9), CFrame.new(x, b.by + 0.62 + (i % 2) * 0.08, z), WHITE, nil, BALL, FUR)
+	end
+	b.add(Vector3.new(0.7, 0.7, 0.7), b.headCf * CFrame.new(0, 0.45, 0.1), WHITE, "head", BALL, FUR)
+	b.wool = true
+end }
+S.cabra = { speed = 4, run = 12, graze = true, curious = true, follows = true, idles = { "look", "jump", "sniff", "lie", "scratch" }, tasks = { "feed" }, build = function(b)
+	local c = rgb(236, 230, 220)
+	quad(b, { L = 2.2, W = 1.15, H = 1.25, leg = 1.2, color = c, hoof = rgb(70, 60, 56), head = Vector3.new(0.7, 0.8, 1.05), snout = Vector3.new(0.5, 0.5, 0.45),
+		ears = Vector3.new(0.45, 0.16, 0.14), inner = PINK, earTilt = 1.4, earY = 0.45, tail = Vector3.new(0.2, 0.45, 0.3), tailUp = 60, iris = rgb(180, 140, 40),
+		spots = { { 1, 0.2, 0.3, 0.6 }, { -1, 0.1, -0.4, 0.5 } }, spotColor = rgb(170, 130, 100) })
+	for _, s in ipairs({ -1, 1 }) do
+		b.tube(Vector3.new(0.12, 0.6, 0.12), b.headCf * CFrame.new(s * 0.18, 0.55, 0.25) * CFrame.Angles(-0.6, 0, 0), rgb(150, 130, 110), "head", SMOOTH)
+	end
+	b.egg(Vector3.new(0.2, 0.5, 0.2), b.tipCf * CFrame.new(0, -0.45, 0.1), rgb(200, 190, 176), "head")
+end }
+S.perro = { speed = 7, run = 15, curious = true, follows = true, idles = { "sit", "look", "sniff", "scratch", "lie", "jump" }, tasks = { "feed", "fetch" }, build = function(b)
 	local black = rgb(40, 38, 44)
-	quad(b, { L = 2, W = 0.95, H = 0.95, leg = 0.8, color = black, belly = WHITE, chest = WHITE, paw = WHITE, head = Vector3.new(0.85, 0.8, 0.8), snout = Vector3.new(0.45, 0.4, 0.5),
-		scolor = WHITE, mouth = true, ears = Vector3.new(0.28, 0.42, 0.15), inner = PINK, earTilt = 0.6, tail = Vector3.new(0.22, 0.22, 1), tailTip = WHITE, tailUp = 40, cheek = true })
-	b.add(Vector3.new(0.2, 0.06, 0.25), b.tipCf * CFrame.new(0, -0.25, -0.05) * CFrame.Angles(0.5, 0, 0), rgb(255, 120, 140), "head")
-	b.add(Vector3.new(0.95, 0.16, 0.95), b.headCf * CFrame.new(0, -0.5, 0.35), rgb(220, 60, 60), "head")
+	quad(b, { L = 2, W = 1, H = 1, leg = 0.8, color = black, belly = WHITE, chest = WHITE, paw = WHITE, head = Vector3.new(0.9, 0.85, 0.85), snout = Vector3.new(0.5, 0.42, 0.6),
+		scolor = WHITE, mouth = true, ears = Vector3.new(0.32, 0.45, 0.14), inner = PINK, earTilt = 0.7, tail = Vector3.new(0.24, 0.24, 1), tailTip = WHITE, tailUp = 40, cheek = true })
+	b.egg(Vector3.new(0.18, 0.06, 0.22), b.tipCf * CFrame.new(0, -0.2, 0.14) * CFrame.Angles(0.4, 0, 0), rgb(255, 120, 140), "head", SMOOTH)
+	b.egg(Vector3.new(0.8, 0.2, 0.7), b.headCf * CFrame.new(0, -0.38, 0.5), rgb(220, 60, 60), "head", SMOOTH)
+	b.add(Vector3.new(0.18, 0.18, 0.18), b.headCf * CFrame.new(0, -0.52, 0.2), rgb(255, 214, 70), "head", BALL, Enum.Material.Metal)
 end }
-S.gato = { speed = 4, run = 13, curious = true, follows = true, idles = { "sit", "lie", "sleep", "look", "scratch" }, build = function(b)
+S.gato = { speed = 4, run = 13, curious = true, follows = true, idles = { "sit", "lie", "sleep", "look", "scratch" }, tasks = { "feed", "brush" }, build = function(b)
 	local c = ({ rgb(240, 160, 70), rgb(110, 110, 120), rgb(40, 38, 44) })[math.random(1, 3)]
-	quad(b, { L = 1.6, W = 0.75, H = 0.75, leg = 0.6, color = c, belly = WHITE, paw = WHITE, head = Vector3.new(0.8, 0.7, 0.65), snout = Vector3.new(0.35, 0.25, 0.15),
-		scolor = WHITE, nose = PINK, ears = Vector3.new(0.25, 0.32, 0.12), inner = PINK, earTilt = 0.1, tail = Vector3.new(0.16, 0.16, 1.3), tailUp = 55, iris = rgb(120, 200, 90), cheek = true })
+	quad(b, { L = 1.6, W = 0.8, H = 0.8, leg = 0.6, color = c, belly = WHITE, paw = WHITE, head = Vector3.new(0.85, 0.75, 0.7), snout = Vector3.new(0.4, 0.28, 0.25),
+		scolor = WHITE, nose = PINK, ears = Vector3.new(0.28, 0.36, 0.1), inner = PINK, earTilt = 0.1, tail = Vector3.new(0.18, 0.18, 1.3), tailUp = 55, iris = rgb(120, 200, 90), cheek = true })
 	for _, s in ipairs({ -1, 1 }) do
 		for k = -1, 1, 2 do
-			b.add(Vector3.new(0.4, 0.02, 0.02), b.tipCf * CFrame.new(s * 0.3, k * 0.04, 0) * CFrame.Angles(0, 0, s * k * 0.15), WHITE, "head")
+			b.add(Vector3.new(0.45, 0.02, 0.02), b.tipCf * CFrame.new(s * 0.32, k * 0.04, 0.05) * CFrame.Angles(0, 0, s * k * 0.15), WHITE, "head")
 		end
 	end
 end }
-S.cerdo = { speed = 2.6, graze = true, curious = true, follows = true, idles = { "sniff", "roll", "lie", "sleep", "look" }, build = function(b)
-	local pink = rgb(255, 170, 186)
-	quad(b, { L = 2.4, W = 1.6, H = 1.4, leg = 0.55, color = pink, chest = true, hoof = rgb(200, 120, 130), head = Vector3.new(1.1, 1, 0.8), snout = Vector3.new(0.6, 0.48, 0.25),
-		scolor = rgb(255, 140, 160), nostrils = 0.9, ears = Vector3.new(0.38, 0.38, 0.12), inner = rgb(255, 140, 160), earTilt = 0.9, cheek = true })
-	-- La colita en espiral.
-	local base = CFrame.new(0, b.by + 0.4, 1.2)
-	for k = 0, 3 do
-		local p = b.add(Vector3.new(0.12, 0.12, 0.22), base * CFrame.Angles(0, 0, k * 1.6) * CFrame.new(0.1, 0, 0.1 + k * 0.04), pink, "tail")
+S.cerdo = { speed = 2.6, graze = true, curious = true, follows = true, idles = { "sniff", "roll", "lie", "sleep", "look" }, tasks = { "feed", "brush" }, build = function(b)
+	local pink = rgb(255, 172, 188)
+	quad(b, { L = 2.4, W = 1.7, H = 1.5, leg = 0.55, color = pink, chest = true, hoof = rgb(200, 120, 130), head = Vector3.new(1.15, 1.05, 0.95), snout = Vector3.new(0.65, 0.52, 0.35),
+		scolor = rgb(255, 140, 160), nostrils = 0.9, ears = Vector3.new(0.42, 0.42, 0.12), inner = rgb(255, 140, 160), earTilt = 0.9, cheek = true, material = SMOOTH })
+	local base = CFrame.new(0, b.by + 0.4, 1.15)
+	for k = 0, 4 do
+		local p = b.egg(Vector3.new(0.14, 0.14, 0.24), base * CFrame.Angles(0, 0, k * 1.4) * CFrame.new(0.12, 0, 0.1 + k * 0.05), pink, "tail", SMOOTH)
 		b.pivotOf[p] = base
 	end
-	b.add(Vector3.new(0.7, 0.1, 0.9), CFrame.new(0.4, b.by + 0.71, 0.3), rgb(150, 110, 80))
+	b.egg(Vector3.new(0.7, 0.25, 0.9), onBody(b, 1, 0.35, 0.3), rgb(150, 110, 80), nil, SMOOTH)
 end }
-S.gallina = { speed = 3, hop = 0.12, hopRate = 12, idles = BIRD, build = function(b)
-	bird(b, { body = Vector3.new(0.95, 0.95, 1.15), color = rgb(252, 250, 244), belly = rgb(240, 230, 214), head = 0.58, beak = Vector3.new(0.18, 0.14, 0.3), leg = 0.45,
-		wing = Vector3.new(0.15, 0.55, 0.8), wingColor = rgb(240, 236, 226), tipColor = rgb(214, 200, 180), tail = Vector3.new(0.35, 0.7, 0.25), tailColor = rgb(230, 220, 200),
-		crest = rgb(236, 56, 56), crestSize = Vector3.new(0.12, 0.35, 0.4) })
-	-- La barbilla roja.
-	b.add(Vector3.new(0.12, 0.25, 0.14), b.headCf * CFrame.new(0, -0.38, -0.33), rgb(236, 56, 56), "head")
+S.gallina = { speed = 3, hop = 0.12, hopRate = 12, idles = BIRD, tasks = { "feed", "eggs" }, build = function(b)
+	bird(b, { body = Vector3.new(1, 1, 1.25), color = rgb(252, 250, 244), belly = rgb(240, 230, 214), head = 0.62, beak = Vector3.new(0.2, 0.16, 0.34), leg = 0.45,
+		wing = Vector3.new(0.18, 0.6, 0.85), wingColor = rgb(240, 236, 226), tipColor = rgb(214, 200, 180), tail = Vector3.new(0.4, 0.75, 0.3), tailColor = rgb(230, 220, 200),
+		crest = rgb(236, 56, 56), crestSize = Vector3.new(0.14, 0.38, 0.45) })
+	b.egg(Vector3.new(0.14, 0.28, 0.16), onHead(b, 0, -0.25, 0.08), rgb(236, 56, 56), "head", SMOOTH)
 end }
 S.pollito = { speed = 3.2, hop = 0.3, hopRate = 10, idles = { "peck", "look", "flap", "sleep" }, build = function(b)
-	bird(b, { body = Vector3.new(0.6, 0.6, 0.6), ball = true, color = rgb(255, 222, 80), head = 0.42, ballHead = true, beak = Vector3.new(0.12, 0.1, 0.16), leg = 0.18,
-		wing = Vector3.new(0.08, 0.26, 0.3), tipColor = rgb(250, 200, 60), crest = rgb(255, 236, 140), crestSize = Vector3.new(0.06, 0.16, 0.12) })
+	bird(b, { body = Vector3.new(0.62, 0.62, 0.66), color = rgb(255, 222, 80), head = 0.46, beak = Vector3.new(0.13, 0.1, 0.17), leg = 0.18,
+		wing = Vector3.new(0.1, 0.28, 0.32), tipColor = rgb(250, 200, 60), crest = rgb(255, 236, 140), crestSize = Vector3.new(0.08, 0.18, 0.14) })
 end }
 S.pato = { speed = 2.4, swim = true, build = function(b)
-	bird(b, { body = Vector3.new(1, 0.7, 1.4), color = WHITE, belly = rgb(240, 240, 236), head = 0.6, hcolor = rgb(50, 140, 84), beak = Vector3.new(0.32, 0.12, 0.42), leg = 0,
-		wing = Vector3.new(0.12, 0.4, 0.9), tipColor = rgb(80, 110, 200), tail = Vector3.new(0.35, 0.25, 0.3), neck = 0.25 })
-	b.add(Vector3.new(0.5, 0.1, 0.5), CFrame.new(0, b.by + 0.45, -0.55), WHITE, "head")
+	bird(b, { body = Vector3.new(1.05, 0.75, 1.5), color = WHITE, belly = rgb(240, 240, 236), head = 0.62, hcolor = rgb(50, 140, 84), beak = Vector3.new(0.34, 0.14, 0.46), leg = 0,
+		wing = Vector3.new(0.14, 0.42, 0.95), tipColor = rgb(80, 110, 200), tail = Vector3.new(0.35, 0.25, 0.32), neck = 0.25 })
+	b.egg(Vector3.new(0.55, 0.12, 0.55), CFrame.new(0, b.by + 0.45, -0.55), WHITE, "head")
 end }
 S.patito = { speed = 2.6, swim = true, build = function(b)
-	bird(b, { body = Vector3.new(0.5, 0.4, 0.6), ball = true, color = rgb(255, 222, 80), head = 0.36, ballHead = true, beak = Vector3.new(0.18, 0.08, 0.2), leg = 0, wing = Vector3.new(0.06, 0.2, 0.35) })
+	bird(b, { body = Vector3.new(0.52, 0.42, 0.62), color = rgb(255, 222, 80), head = 0.38, beak = Vector3.new(0.2, 0.08, 0.22), leg = 0, wing = Vector3.new(0.08, 0.2, 0.36) })
 end }
 
 ---------------------------------------------------------------- OTOÑO
-S.ardilla = { speed = 9, hop = 0.5, hopRate = 9, shy = true, idles = { "stand", "look", "sniff", "scratch" }, build = function(b)
+S.ardilla = { speed = 9, hop = 0.5, hopRate = 9, shy = true, idles = { "stand", "look", "sniff", "scratch" }, tasks = { "feed" }, build = function(b)
 	local c = rgb(196, 110, 56)
-	quad(b, { L = 0.9, W = 0.5, H = 0.5, leg = 0.25, color = c, belly = rgb(250, 230, 200), head = Vector3.new(0.48, 0.45, 0.45), cheek = true,
-		ears = Vector3.new(0.12, 0.26, 0.08), inner = PINK, earTilt = 0.05, eye = 0.75 })
-	-- La cola grande y peluda, en tres tramos.
+	quad(b, { L = 0.95, W = 0.55, H = 0.55, leg = 0.25, color = c, belly = rgb(250, 230, 200), head = Vector3.new(0.52, 0.5, 0.5), cheek = true,
+		ears = Vector3.new(0.14, 0.28, 0.08), inner = PINK, earTilt = 0.05, eye = 0.85 })
 	local base = CFrame.new(0, 0.55, 0.42)
 	for k = 0, 2 do
-		local p = b.add(Vector3.new(0.48 - k * 0.04, 0.55, 0.42), base * CFrame.Angles(math.rad(-70 + k * 45), 0, 0) * CFrame.new(0, 0, 0.25 + k * 0.05) * CFrame.new(0, k * 0.35, 0), k == 2 and rgb(220, 140, 80) or c, "tail")
+		local p = b.egg(Vector3.new(0.5 - k * 0.04, 0.65, 0.5), base * CFrame.Angles(math.rad(-70 + k * 45), 0, 0) * CFrame.new(0, 0, 0.25 + k * 0.05) * CFrame.new(0, k * 0.35, 0), k == 2 and rgb(220, 140, 80) or c, "tail")
 		b.pivotOf[p] = base
 	end
-	-- Una bellota en las patas.
-	b.add(Vector3.new(0.18, 0.2, 0.18), CFrame.new(0, 0.42, -0.62), rgb(150, 100, 50), nil, BALL)
-	b.add(Vector3.new(0.2, 0.08, 0.2), CFrame.new(0, 0.53, -0.62), rgb(110, 80, 50))
+	b.egg(Vector3.new(0.2, 0.22, 0.2), CFrame.new(0, 0.42, -0.64), rgb(150, 100, 50), nil, SMOOTH)
+	b.egg(Vector3.new(0.22, 0.1, 0.22), CFrame.new(0, 0.54, -0.64), rgb(110, 80, 50), nil, SMOOTH)
 end }
-S.erizo = { speed = 1.6, shy = true, idles = { "sniff", "sleep", "look" }, build = function(b)
-	quad(b, { L = 1, W = 0.8, H = 0.6, leg = 0.15, color = rgb(120, 90, 70), head = Vector3.new(0.42, 0.4, 0.5), hcolor = rgb(230, 200, 170), snout = Vector3.new(0.2, 0.18, 0.28),
-		scolor = rgb(230, 200, 170), eye = 0.6, cheek = true, ears = Vector3.new(0.12, 0.12, 0.05), earTilt = 0.4 })
-	for i = 1, 12 do
-		local a = (i % 4 - 1.5) * 0.45
-		b.add(Vector3.new(0.1, 0.45, 0.1), CFrame.new(math.sin(a) * 0.35, 0.65 + math.cos(a) * 0.12, (i // 4 - 1) * 0.3 + 0.1) * CFrame.Angles(math.rad(35), 0, -a), (i % 2 == 0) and rgb(80, 60, 50) or rgb(110, 84, 66))
+S.erizo = { speed = 1.6, shy = true, idles = { "sniff", "sleep", "look" }, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 1, W = 0.85, H = 0.65, leg = 0.15, color = rgb(120, 90, 70), head = Vector3.new(0.45, 0.42, 0.55), hcolor = rgb(230, 200, 170), snout = Vector3.new(0.22, 0.2, 0.3),
+		scolor = rgb(230, 200, 170), eye = 0.8, cheek = true, ears = Vector3.new(0.13, 0.13, 0.05), earTilt = 0.4 })
+	for i = 1, 14 do
+		local a = (i % 5 - 2) * 0.38
+		b.egg(Vector3.new(0.12, 0.5, 0.12), CFrame.new(math.sin(a) * 0.33, 0.68 + math.cos(a) * 0.1, (i // 5 - 1) * 0.28 + 0.1) * CFrame.Angles(math.rad(35), 0, -a), (i % 2 == 0) and rgb(80, 60, 50) or rgb(110, 84, 66), nil, SMOOTH)
 	end
 end }
-S.oso = { speed = 3, run = 14, idles = { "sit", "sniff", "sleep", "scratch", "look" }, build = function(b)
+S.oso = { speed = 3, run = 14, idles = { "sit", "sniff", "sleep", "scratch", "look" }, tasks = { "feed" }, build = function(b)
 	local c = rgb(110, 74, 50)
-	quad(b, { L = 4, W = 2.4, H = 2.4, leg = 1.3, color = c, chest = true, legW = 0.75, paw = rgb(80, 54, 38), head = Vector3.new(1.6, 1.5, 1.4), snout = Vector3.new(0.8, 0.6, 0.6),
-		scolor = rgb(190, 150, 110), ears = Vector3.new(0.5, 0.5, 0.3), inner = rgb(160, 120, 90), earTilt = 0.1, earY = 0.95, tail = Vector3.new(0.4, 0.4, 0.3), mouth = true })
-	b.add(Vector3.new(1.2, 1.1, 0.1), CFrame.new(0, b.by - 0.1, -2.02), rgb(150, 110, 80))
+	quad(b, { L = 4, W = 2.5, H = 2.5, leg = 1.3, color = c, chest = true, legW = 0.8, paw = rgb(80, 54, 38), head = Vector3.new(1.7, 1.55, 1.5), snout = Vector3.new(0.85, 0.65, 0.75),
+		scolor = rgb(190, 150, 110), ears = Vector3.new(0.55, 0.55, 0.25), inner = rgb(160, 120, 90), earTilt = 0.1, earY = 0.9, tail = Vector3.new(0.4, 0.4, 0.3), mouth = true })
+	b.egg(Vector3.new(1.3, 1.2, 0.5), CFrame.new(0, b.by - 0.1, -1.75), rgb(150, 110, 80))
 end }
 S.osezno = { speed = 3.6, idles = { "sit", "jump", "sniff", "sleep", "look" }, follows = true, build = function(b)
-	quad(b, { L = 1.6, W = 1, H = 1, leg = 0.55, color = rgb(130, 90, 60), paw = rgb(100, 70, 46), head = Vector3.new(0.9, 0.85, 0.8), snout = Vector3.new(0.4, 0.3, 0.3),
-		scolor = rgb(200, 160, 120), ears = Vector3.new(0.3, 0.3, 0.2), inner = rgb(200, 160, 120), earTilt = 0.1, eye = 0.95, cheek = true })
+	quad(b, { L = 1.6, W = 1.05, H = 1.05, leg = 0.55, color = rgb(130, 90, 60), paw = rgb(100, 70, 46), head = Vector3.new(0.95, 0.9, 0.85), snout = Vector3.new(0.42, 0.32, 0.35),
+		scolor = rgb(200, 160, 120), ears = Vector3.new(0.32, 0.32, 0.15), inner = rgb(200, 160, 120), earTilt = 0.1, eye = 1.05, cheek = true })
 end }
 S.jabali = { speed = 4, run = 11, graze = true, idles = { "sniff", "roll", "look", "lie" }, build = function(b)
-	quad(b, { L = 2.6, W = 1.2, H = 1.4, leg = 0.7, color = rgb(90, 70, 58), chest = rgb(80, 62, 52), hoof = rgb(40, 34, 32), head = Vector3.new(0.9, 0.9, 1), snout = Vector3.new(0.5, 0.45, 0.4),
-		scolor = rgb(70, 54, 46), nostrils = 0.7, ears = Vector3.new(0.25, 0.35, 0.15), inner = rgb(140, 100, 90), tail = Vector3.new(0.12, 0.12, 0.5), back = rgb(60, 46, 40) })
+	quad(b, { L = 2.6, W = 1.25, H = 1.45, leg = 0.7, color = rgb(90, 70, 58), chest = rgb(80, 62, 52), hoof = rgb(40, 34, 32), head = Vector3.new(0.95, 0.95, 1.05), snout = Vector3.new(0.55, 0.48, 0.5),
+		scolor = rgb(70, 54, 46), nostrils = 0.75, ears = Vector3.new(0.28, 0.38, 0.12), inner = rgb(140, 100, 90), tail = Vector3.new(0.12, 0.12, 0.5), back = rgb(60, 46, 40) })
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.1, 0.4, 0.1), b.headCf * CFrame.new(s * 0.3, -0.2, -0.8) * CFrame.Angles(0.4, 0, s * 0.3), WHITE, "head")
+		b.tube(Vector3.new(0.09, 0.4, 0.09), b.tipCf * CFrame.new(s * 0.26, -0.05, 0.1) * CFrame.Angles(0.4, 0, s * 0.3), WHITE, "head", SMOOTH)
 	end
 end }
 S.zorro = { speed = 6, run = 17, shy = true, idles = { "sit", "look", "sniff", "sleep", "scratch" }, build = function(b)
 	local o = rgb(240, 132, 60)
-	quad(b, { L = 2.2, W = 0.9, H = 0.9, leg = 0.8, color = o, belly = WHITE, chest = WHITE, legColor = rgb(60, 44, 40), head = Vector3.new(0.9, 0.8, 0.8),
-		snout = Vector3.new(0.45, 0.35, 0.6), scolor = WHITE, ears = Vector3.new(0.3, 0.5, 0.15), inner = rgb(60, 44, 40), earTilt = 0.05, iris = rgb(200, 140, 40),
-		tail = Vector3.new(0.6, 0.6, 1.6), tailTip = WHITE, tailUp = 25 })
+	quad(b, { L = 2.2, W = 0.95, H = 0.95, leg = 0.8, color = o, belly = WHITE, chest = WHITE, legColor = rgb(60, 44, 40), head = Vector3.new(0.95, 0.85, 0.85),
+		snout = Vector3.new(0.45, 0.38, 0.7), scolor = WHITE, ears = Vector3.new(0.34, 0.55, 0.14), inner = rgb(60, 44, 40), earTilt = 0.05, iris = rgb(200, 140, 40),
+		tail = Vector3.new(0.65, 0.65, 1.7), tailTip = WHITE, tailUp = 25 })
 end }
-S.conejo = { speed = 5, run = 19, hop = 1, hopRate = 7, shy = true, idles = { "sniff", "stand", "look", "sleep" }, build = function(b)
+S.conejo = { speed = 5, run = 19, hop = 1, hopRate = 7, shy = true, idles = { "sniff", "stand", "look", "sleep" }, tasks = { "feed" }, build = function(b)
 	local fur = rgb(214, 190, 160)
-	quad(b, { L = 1.4, W = 0.9, H = 0.9, leg = 0.3, color = fur, belly = rgb(240, 228, 210), head = Vector3.new(0.75, 0.7, 0.7), nose = PINK, cheek = true,
-		ears = Vector3.new(0.2, 0.9, 0.22), inner = PINK, earTilt = 0.12, tail = Vector3.new(0.42, 0.42, 0.32), tailColor = WHITE })
+	quad(b, { L = 1.4, W = 0.95, H = 0.95, leg = 0.3, color = fur, belly = rgb(240, 228, 210), head = Vector3.new(0.8, 0.75, 0.75), nose = PINK, cheek = true,
+		ears = Vector3.new(0.22, 0.95, 0.16), inner = PINK, earTilt = 0.12, tail = Vector3.new(0.45, 0.45, 0.35), tailColor = WHITE })
 end }
 
 ---------------------------------------------------------------- BAMBU
-S.panda = { speed = 2.2, idles = { "eat", "eat", "sit", "sleep", "roll" }, build = function(b)
+S.panda = { speed = 2.2, idles = { "eat", "eat", "sit", "sleep", "roll" }, tasks = { "feed" }, build = function(b)
 	local black = rgb(40, 38, 46)
-	quad(b, { L = 3, W = 2, H = 2, leg = 1, color = WHITE, legColor = black, legW = 0.65, head = Vector3.new(1.45, 1.3, 1.2), snout = Vector3.new(0.6, 0.45, 0.35),
-		ears = Vector3.new(0.45, 0.45, 0.2), earColor = black, earTilt = 0.1, earY = 0.95, eye = 1.4, cheek = true })
-	b.add(Vector3.new(2.06, 0.85, 1), CFrame.new(0, b.by + 0.2, -0.7), black)
+	quad(b, { L = 3, W = 2.1, H = 2.1, leg = 1, color = WHITE, legColor = black, legW = 0.7, head = Vector3.new(1.55, 1.4, 1.35), snout = Vector3.new(0.65, 0.5, 0.45),
+		ears = Vector3.new(0.5, 0.5, 0.18), earColor = black, earTilt = 0.1, earY = 0.9, eye = 1.1, cheek = true })
+	b.egg(Vector3.new(2.15, 0.95, 1.05), CFrame.new(0, b.by + 0.2, -0.7), black)
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.42, 0.46, 0.06), b.headCf * CFrame.new(s * 0.4, 0.1, -0.6) * CFrame.Angles(0, 0, s * 0.3), black, "head")
+		b.egg(Vector3.new(0.5, 0.58, 0.2), onHead(b, s * 0.36, 0.08, -0.02) * CFrame.Angles(0, 0, s * 0.35), black, "head", SMOOTH)
 	end
-	-- Una caña de bambu con hojas, para mordisquear.
-	b.add(Vector3.new(0.16, 1.6, 0.16), b.headCf * CFrame.new(0.5, -0.4, -0.8) * CFrame.Angles(0, 0, 0.9), rgb(120, 190, 90), "head")
-	b.add(Vector3.new(0.5, 0.05, 0.2), b.headCf * CFrame.new(1.05, 0, -0.8) * CFrame.Angles(0, 0, 0.5), rgb(90, 170, 80), "head")
+	b.tube(Vector3.new(0.16, 1.6, 0.16), b.headCf * CFrame.new(0.5, -0.4, -0.75) * CFrame.Angles(0, 0, 0.9), rgb(120, 190, 90), "head", SMOOTH)
+	b.egg(Vector3.new(0.55, 0.06, 0.22), b.headCf * CFrame.new(1.05, 0, -0.75) * CFrame.Angles(0, 0, 0.5), rgb(90, 170, 80), "head", SMOOTH)
 end }
 S.pandita = { speed = 2.8, follows = true, idles = { "sit", "roll", "jump", "sleep" }, build = function(b)
 	local black = rgb(40, 38, 46)
-	quad(b, { L = 1.4, W = 1, H = 1, leg = 0.5, color = WHITE, legColor = black, head = Vector3.new(0.9, 0.85, 0.75), ears = Vector3.new(0.3, 0.3, 0.15), earColor = black, eye = 1.1, cheek = true })
+	quad(b, { L = 1.4, W = 1.05, H = 1.05, leg = 0.5, color = WHITE, legColor = black, head = Vector3.new(0.95, 0.9, 0.85), ears = Vector3.new(0.32, 0.32, 0.14), earColor = black, eye = 1.1, cheek = true })
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.26, 0.28, 0.05), b.headCf * CFrame.new(s * 0.24, 0.08, -0.39), black, "head")
+		b.egg(Vector3.new(0.3, 0.34, 0.14), onHead(b, s * 0.22, 0.06, -0.02), black, "head", SMOOTH)
 	end
 end }
-S.grulla = { speed = 1.8, graze = true, shy = true, idles = { "peck", "look", "flap", "stand1" }, build = function(b)
+S.grulla = { speed = 1.8, graze = true, shy = true, idles = { "peck", "look", "flap" }, build = function(b)
 	local black = rgb(40, 38, 46)
-	bird(b, { body = Vector3.new(1, 1.1, 1.8), color = WHITE, head = 0.45, hcolor = black, beak = Vector3.new(0.12, 0.12, 0.8), bcolor = rgb(200, 180, 120), leg = 2.4,
-		legColor = black, wing = Vector3.new(0.15, 0.7, 1.4), tipColor = black, tail = Vector3.new(0.6, 0.5, 0.6), tailColor = black, neck = 1.6, neckColor = black })
-	b.add(Vector3.new(0.3, 0.12, 0.3), b.headCf * CFrame.new(0, 0.28, 0), rgb(230, 50, 50), "head")
+	bird(b, { body = Vector3.new(1.05, 1.15, 1.9), color = WHITE, head = 0.48, hcolor = black, beak = Vector3.new(0.12, 0.12, 0.85), bcolor = rgb(200, 180, 120), leg = 2.4,
+		legColor = black, wing = Vector3.new(0.18, 0.75, 1.45), tipColor = black, tail = Vector3.new(0.6, 0.5, 0.6), tailColor = black, neck = 1.6, neckColor = black })
+	b.egg(Vector3.new(0.3, 0.14, 0.3), b.headCf * CFrame.new(0, 0.25, 0), rgb(230, 50, 50), "head", SMOOTH)
 end }
 S.koi = { speed = 3, swim = true, noPet = true, build = function(b)
 	local c = ({ rgb(255, 120, 40), WHITE, rgb(255, 200, 60) })[math.random(1, 3)]
-	b.add(Vector3.new(0.7, 0.45, 1.6), CFrame.new(0, 0, 0), c, "seg")
-	b.index[b.parts[1]] = 1
-	local mid = b.add(Vector3.new(0.5, 0.36, 0.8), CFrame.new(0, 0, 1), c, "seg")
+	local body = b.add(Vector3.new(0.75, 0.5, 1.6), CFrame.new(0, 0, 0), c, "seg", EGG)
+	b.index[body] = 1
+	local mid = b.add(Vector3.new(0.5, 0.36, 0.9), CFrame.new(0, 0, 0.9), c, "seg", EGG)
 	b.index[mid] = 2
-	local fin = b.add(Vector3.new(0.05, 0.7, 0.6), CFrame.new(0, 0, 1.6), c, "seg")
+	local fin = b.add(Vector3.new(0.06, 0.75, 0.6), CFrame.new(0, 0, 1.5), c, "seg", EGG)
 	b.index[fin] = 3
-	b.add(Vector3.new(0.4, 0.2, 0.5), CFrame.new(0.2, 0.18, -0.2), rgb(255, 60, 40))
-	b.add(Vector3.new(0.3, 0.15, 0.4), CFrame.new(-0.15, 0.18, 0.4), WHITE)
+	b.add(Vector3.new(0.45, 0.22, 0.55), CFrame.new(0.15, 0.17, -0.2), rgb(255, 60, 40), nil, EGG)
+	b.add(Vector3.new(0.35, 0.18, 0.45), CFrame.new(-0.12, 0.15, 0.3), WHITE, nil, EGG)
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.05, 0.1, 0.1), CFrame.new(s * 0.36, 0.08, -0.6), EYE)
+		b.add(Vector3.new(0.08, 0.12, 0.12), CFrame.new(s * 0.33, 0.08, -0.6), EYE, nil, EGG)
+		b.add(Vector3.new(0.3, 0.05, 0.25), CFrame.new(s * 0.42, -0.1, -0.2) * CFrame.Angles(0, 0, s * 0.4), c, nil, EGG)
 	end
-	b.main = b.parts[1]
+	b.main = body
 end }
-S.ciervo = { speed = 4, run = 14, graze = true, shy = true, idles = HOOVED, build = function(b)
-	quad(b, { L = 3, W = 1.3, H = 1.3, leg = 1.7, color = rgb(196, 130, 80), belly = rgb(250, 236, 214), legColor = rgb(160, 104, 66), hoof = rgb(60, 46, 40), head = Vector3.new(0.75, 0.75, 1.1),
-		neck = { 1.3, 55, 0.6 }, snout = Vector3.new(0.45, 0.4, 0.35), scolor = rgb(176, 116, 72), ears = Vector3.new(0.3, 0.45, 0.12), inner = PINK, earTilt = 0.6, tail = Vector3.new(0.35, 0.45, 0.3), tailColor = WHITE,
-		spots = { { 1, 0.3, -0.8, 0.28 }, { 1, 0.35, 0, 0.3 }, { 1, 0.25, 0.8, 0.28 }, { -1, 0.3, -0.6, 0.28 }, { -1, 0.35, 0.3, 0.3 }, { -1, 0.25, 1, 0.26 } }, spotColor = WHITE })
+S.ciervo = { speed = 4, run = 14, graze = true, shy = true, idles = HOOVED, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 3, W = 1.35, H = 1.35, leg = 1.7, color = rgb(196, 130, 80), belly = rgb(250, 236, 214), legColor = rgb(160, 104, 66), hoof = rgb(60, 46, 40), head = Vector3.new(0.8, 0.8, 1.15),
+		neck = { 1.3, 58, 0.62 }, snout = Vector3.new(0.48, 0.42, 0.45), scolor = rgb(176, 116, 72), ears = Vector3.new(0.32, 0.5, 0.12), inner = PINK, earTilt = 0.6, tail = Vector3.new(0.35, 0.45, 0.3), tailColor = WHITE,
+		spots = { { 1, 0.3, -0.8, 0.28 }, { 1, 0.35, 0, 0.3 }, { 1, 0.25, 0.8, 0.28 }, { -1, 0.3, -0.6, 0.28 }, { -1, 0.35, 0.3, 0.3 }, { -1, 0.25, 0.9, 0.26 } }, spotColor = WHITE })
 	for _, s in ipairs({ -1, 1 }) do
-		local antler = b.add(Vector3.new(0.12, 1, 0.12), b.headCf * CFrame.new(s * 0.25, 0.85, 0.1) * CFrame.Angles(0, 0, -s * 0.35), rgb(236, 220, 190), "head")
-		b.add(Vector3.new(0.1, 0.5, 0.1), antler.CFrame * CFrame.new(0, 0.15, 0) * CFrame.Angles(0.8, 0, 0) * CFrame.new(0, 0.25, 0), rgb(236, 220, 190), "head")
+		local antler = b.tube(Vector3.new(0.12, 1, 0.12), b.headCf * CFrame.new(s * 0.25, 0.85, 0.1) * CFrame.Angles(0, 0, -s * 0.35), rgb(236, 220, 190), "head", SMOOTH)
+		b.tube(Vector3.new(0.1, 0.5, 0.1), antler.CFrame * CFrame.Angles(0, 0, math.rad(-90)) * CFrame.new(0, 0.15, 0) * CFrame.Angles(0.8, 0, 0) * CFrame.new(0, 0.25, 0), rgb(236, 220, 190), "head", SMOOTH)
 	end
 end }
-S.tanuki = { speed = 3.4, curious = true, idles = MAMMAL, build = function(b)
-	quad(b, { L = 1.6, W = 1, H = 1, leg = 0.45, color = rgb(150, 120, 90), paw = rgb(60, 50, 44), head = Vector3.new(0.9, 0.78, 0.75), snout = Vector3.new(0.35, 0.3, 0.35),
-		scolor = rgb(230, 210, 180), ears = Vector3.new(0.25, 0.25, 0.12), inner = rgb(60, 50, 44), tail = Vector3.new(0.55, 0.55, 1), tailTip = rgb(60, 50, 44), tailUp = -10 })
-	b.add(Vector3.new(0.92, 0.24, 0.05), b.headCf * CFrame.new(0, 0.12, -0.39), rgb(50, 44, 40), "head")
+S.tanuki = { speed = 3.4, curious = true, idles = MAMMAL, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 1.6, W = 1.05, H = 1.05, leg = 0.45, color = rgb(150, 120, 90), paw = rgb(60, 50, 44), head = Vector3.new(0.95, 0.82, 0.8), snout = Vector3.new(0.38, 0.32, 0.4),
+		scolor = rgb(230, 210, 180), ears = Vector3.new(0.28, 0.28, 0.12), inner = rgb(60, 50, 44), tail = Vector3.new(0.6, 0.6, 1.05), tailTip = rgb(60, 50, 44), tailUp = -10 })
+	for _, s in ipairs({ -1, 1 }) do
+		b.egg(Vector3.new(0.38, 0.28, 0.14), onHead(b, s * 0.24, 0.08, -0.02), rgb(50, 44, 40), "head", SMOOTH)
+	end
 end }
 
 ---------------------------------------------------------------- SELVA
-S.mono = { speed = 4, leap = true, curious = true, idles = { "sit", "scratch", "look", "jump" }, build = function(b)
+S.mono = { speed = 4, leap = true, curious = true, idles = { "sit", "scratch", "look", "jump" }, tasks = { "feed" }, build = function(b)
 	local c, face = rgb(140, 92, 60), rgb(240, 210, 170)
-	quad(b, { L = 1.1, W = 0.9, H = 1.2, leg = 0.7, color = c, belly = face, head = Vector3.new(0.85, 0.85, 0.7), snout = Vector3.new(0.55, 0.42, 0.22), scolor = face, mouth = true,
-		ears = Vector3.new(0.32, 0.32, 0.1), earColor = face, earTilt = 1.45, earY = 0.2 })
+	quad(b, { L = 1.1, W = 0.95, H = 1.25, leg = 0.7, color = c, belly = face, head = Vector3.new(0.9, 0.9, 0.8), snout = Vector3.new(0.6, 0.45, 0.3), scolor = face, mouth = true,
+		ears = Vector3.new(0.34, 0.34, 0.1), earColor = face, earTilt = 1.45, earY = 0.15 })
+	b.egg(Vector3.new(0.7, 0.55, 0.2), onHead(b, 0, 0.12, -0.02), face, "head", SMOOTH)
 	local base = CFrame.new(0, 1.2, 0.5)
 	for k = 0, 2 do
-		local p = b.add(Vector3.new(0.16, 0.16, 0.7), base * CFrame.Angles(math.rad(-30 - k * 35), 0, 0) * CFrame.new(0, 0, 0.35 + k * 0.6), c, "tail")
+		local p = b.egg(Vector3.new(0.17, 0.17, 0.75), base * CFrame.Angles(math.rad(-30 - k * 35), 0, 0) * CFrame.new(0, 0, 0.35 + k * 0.6), c, "tail")
 		b.pivotOf[p] = base
 	end
 end }
 S.tucan = { speed = 9, fly = true, noPet = true, build = function(b)
-	bird(b, { body = Vector3.new(0.7, 0.7, 1.2), color = rgb(30, 30, 36), belly = rgb(255, 230, 80), head = 0.55, beak = Vector3.new(0.3, 0.38, 0.95), bcolor = rgb(255, 150, 30), leg = 0,
-		wing = Vector3.new(1.2, 0.1, 0.7), tail = Vector3.new(0.4, 0.15, 0.6) })
+	bird(b, { body = Vector3.new(0.75, 0.75, 1.25), color = rgb(30, 30, 36), belly = rgb(255, 230, 80), head = 0.58, beak = Vector3.new(0.32, 0.42, 1), bcolor = rgb(255, 150, 30), leg = 0,
+		wing = Vector3.new(1.25, 0.12, 0.72), tail = Vector3.new(0.4, 0.15, 0.62) })
 end }
 S.loro = { speed = 10, fly = true, noPet = true, build = function(b)
 	local c = ({ rgb(230, 50, 50), rgb(40, 180, 90), rgb(50, 130, 230) })[math.random(1, 3)]
-	bird(b, { body = Vector3.new(0.6, 0.6, 1.1), color = c, head = 0.5, beak = Vector3.new(0.25, 0.28, 0.25), bcolor = rgb(240, 230, 200), leg = 0,
-		wing = Vector3.new(1.1, 0.1, 0.6), wingColor = rgb(255, 210, 50), tipColor = rgb(50, 130, 230), tail = Vector3.new(0.25, 0.1, 1), tailColor = rgb(50, 130, 230) })
+	bird(b, { body = Vector3.new(0.62, 0.62, 1.15), color = c, head = 0.52, beak = Vector3.new(0.27, 0.3, 0.27), bcolor = rgb(240, 230, 200), leg = 0,
+		wing = Vector3.new(1.15, 0.12, 0.62), wingColor = rgb(255, 210, 50), tipColor = rgb(50, 130, 230), tail = Vector3.new(0.25, 0.1, 1.05), tailColor = rgb(50, 130, 230) })
 end }
 S.rana = { speed = 3, hop = 1.2, hopRate = 5, shy = true, idles = { "look", "jump", "sit" }, build = function(b)
 	local g = rgb(90, 200, 90)
-	quad(b, { L = 0.8, W = 0.8, H = 0.45, leg = 0.15, color = g, belly = rgb(220, 240, 150), head = Vector3.new(0.75, 0.4, 0.45), nose = false, mouth = false, eye = 0.9, eyeY = 0.9, cheek = true,
-		spots = { { 1, 0.1, 0, 0.18 }, { -1, 0.05, 0.15, 0.15 } }, spotColor = rgb(60, 150, 60) })
-	b.add(Vector3.new(0.5, 0.04, 0.05), b.headCf * CFrame.new(0, -0.12, -0.24), rgb(40, 100, 40), "head")
+	quad(b, { L = 0.85, W = 0.85, H = 0.5, leg = 0.15, color = g, belly = rgb(220, 240, 150), head = Vector3.new(0.8, 0.45, 0.5), nose = false, mouth = false, eye = 1.15, eyeY = 0.45, cheek = true,
+		spots = { { 1, 0.1, 0, 0.2 }, { -1, 0.05, 0.15, 0.16 } }, spotColor = rgb(60, 150, 60), material = SMOOTH })
+	b.egg(Vector3.new(0.55, 0.05, 0.08), onHead(b, 0, -0.12, 0.01), rgb(40, 100, 40), "head", SMOOTH)
 end }
-S.tortuga = { speed = 0.9, idles = { "sleep", "look" }, build = function(b)
-	quad(b, { L = 1.4, W = 1.1, H = 0.35, leg = 0.25, color = rgb(120, 170, 90), head = Vector3.new(0.42, 0.38, 0.5), eye = 0.6, cheek = true })
-	b.add(Vector3.new(1.3, 0.65, 1.5), CFrame.new(0, 0.7, 0.05), rgb(110, 84, 50), nil, BALL)
+S.tortuga = { speed = 0.9, idles = { "sleep", "look" }, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 1.4, W = 1.1, H = 0.35, leg = 0.25, color = rgb(120, 170, 90), head = Vector3.new(0.45, 0.4, 0.55), eye = 0.75, cheek = true, material = SMOOTH })
+	b.egg(Vector3.new(1.35, 0.9, 1.6), CFrame.new(0, 0.6, 0.05), rgb(110, 84, 50), nil, Enum.Material.Wood)
 	for i = 0, 4 do
 		local a = i / 5 * math.pi * 2
-		b.add(Vector3.new(0.3, 0.06, 0.3), CFrame.new(math.cos(a) * 0.35, 1.02, math.sin(a) * 0.4) * CFrame.Angles(0, a, 0), rgb(150, 120, 70))
+		b.egg(Vector3.new(0.34, 0.1, 0.34), CFrame.new(math.cos(a) * 0.36, 0.95, math.sin(a) * 0.42) * CFrame.Angles(0, a, 0.35), rgb(150, 120, 70), nil, SMOOTH)
 	end
-	b.add(Vector3.new(0.35, 0.06, 0.35), CFrame.new(0, 1.04, 0), rgb(150, 120, 70))
+	b.egg(Vector3.new(0.4, 0.1, 0.4), CFrame.new(0, 1.05, 0), rgb(150, 120, 70), nil, SMOOTH)
 end }
-S.capibara = { speed = 2, graze = true, curious = true, idles = { "sit", "lie", "sleep", "look" }, build = function(b)
-	quad(b, { L = 2.2, W = 1.3, H = 1.2, leg = 0.5, color = rgb(160, 110, 70), head = Vector3.new(0.9, 0.85, 1.1), snout = Vector3.new(0.75, 0.6, 0.3), scolor = rgb(120, 84, 56), nostrils = 0.6,
-		ears = Vector3.new(0.2, 0.2, 0.1), eye = 0.8 })
-	-- Siempre con un pajarito encima (son famosos por eso).
-	b.add(Vector3.new(0.3, 0.3, 0.4), CFrame.new(0, b.by + 0.75, 0.1), rgb(255, 200, 60), nil, BALL)
-	b.add(Vector3.new(0.08, 0.06, 0.12), CFrame.new(0, b.by + 0.78, -0.12), rgb(255, 150, 40))
+S.capibara = { speed = 2, graze = true, curious = true, idles = { "sit", "lie", "sleep", "look" }, tasks = { "feed", "brush" }, build = function(b)
+	quad(b, { L = 2.2, W = 1.35, H = 1.25, leg = 0.5, color = rgb(160, 110, 70), head = Vector3.new(0.95, 0.9, 1.15), snout = Vector3.new(0.8, 0.65, 0.4), scolor = rgb(120, 84, 56), nostrils = 0.6,
+		ears = Vector3.new(0.22, 0.22, 0.1), eye = 0.85 })
+	b.add(Vector3.new(0.32, 0.32, 0.4), CFrame.new(0, b.by + 0.75, 0.1), rgb(255, 200, 60), nil, BALL, FUR)
+	b.egg(Vector3.new(0.08, 0.06, 0.14), CFrame.new(0, b.by + 0.78, -0.13), rgb(255, 150, 40), nil, SMOOTH)
 end }
 S.jaguar = { speed = 4, run = 16, idles = { "sit", "lie", "sleep", "scratch", "look" }, build = function(b)
-	quad(b, { L = 2.8, W = 1.1, H = 1.1, leg = 1, color = rgb(240, 190, 80), belly = rgb(250, 236, 200), paw = rgb(250, 236, 200), head = Vector3.new(1, 0.9, 0.9), snout = Vector3.new(0.5, 0.35, 0.3),
-		scolor = rgb(250, 236, 200), nose = PINK, ears = Vector3.new(0.25, 0.25, 0.1), inner = rgb(60, 44, 40), tail = Vector3.new(0.22, 0.22, 2), tailTip = rgb(60, 44, 40), tailUp = -10,
-		iris = rgb(200, 180, 40), spots = { { 1, 0.2, -0.9, 0.25 }, { 1, -0.1, -0.2, 0.25 }, { 1, 0.25, 0.5, 0.22 }, { 1, 0, 1.1, 0.25 }, { -1, 0.15, -0.8, 0.25 }, { -1, -0.1, 0, 0.22 }, { -1, 0.25, 0.7, 0.25 } }, spotColor = rgb(60, 44, 40) })
+	quad(b, { L = 2.8, W = 1.15, H = 1.15, leg = 1, color = rgb(240, 190, 80), belly = rgb(250, 236, 200), paw = rgb(250, 236, 200), head = Vector3.new(1.05, 0.95, 0.95), snout = Vector3.new(0.55, 0.38, 0.4),
+		scolor = rgb(250, 236, 200), nose = PINK, ears = Vector3.new(0.28, 0.28, 0.1), inner = rgb(60, 44, 40), tail = Vector3.new(0.24, 0.24, 2), tailTip = rgb(60, 44, 40), tailUp = -10,
+		iris = rgb(200, 180, 40), spots = { { 1, 0.2, -0.9, 0.28 }, { 1, -0.1, -0.2, 0.28 }, { 1, 0.25, 0.5, 0.25 }, { 1, 0, 1.0, 0.28 }, { -1, 0.15, -0.8, 0.28 }, { -1, -0.1, 0, 0.25 }, { -1, 0.25, 0.7, 0.28 } }, spotColor = rgb(60, 44, 40) })
 end }
 S.mariposa = { speed = 3, fly = true, small = true, noPet = true, build = function(b)
 	local c = ({ rgb(255, 120, 200), rgb(120, 200, 255), rgb(255, 210, 60), rgb(180, 120, 255) })[math.random(1, 4)]
-	b.add(Vector3.new(0.08, 0.08, 0.4), CFrame.new(), rgb(40, 38, 46))
+	b.add(Vector3.new(0.09, 0.09, 0.42), CFrame.new(), rgb(40, 38, 46), nil, EGG)
 	for _, s in ipairs({ -1, 1 }) do
-		-- Las antenas, con su bolita.
 		b.add(Vector3.new(0.02, 0.02, 0.3), CFrame.new(s * 0.05, 0.08, -0.32) * CFrame.Angles(0.5, s * 0.3, 0), rgb(40, 38, 46))
-		b.add(Vector3.new(0.05, 0.05, 0.05), CFrame.new(s * 0.09, 0.16, -0.45), rgb(40, 38, 46), nil, BALL)
+		b.add(Vector3.new(0.06, 0.06, 0.06), CFrame.new(s * 0.09, 0.16, -0.45), rgb(40, 38, 46), nil, BALL)
 		local pivot = CFrame.new(s * 0.04, 0, 0)
-		local w = b.add(Vector3.new(0.5, 0.04, 0.45), CFrame.new(s * 0.27, 0, -0.05), c, "wing", nil, nil, s)
+		local w = b.add(Vector3.new(0.52, 0.04, 0.48), CFrame.new(s * 0.28, 0, -0.05), c, "wing", EGG, nil, s)
 		b.pivotOf[w] = pivot
-		local w2 = b.add(Vector3.new(0.35, 0.04, 0.3), CFrame.new(s * 0.2, 0, 0.25), c:Lerp(WHITE, 0.3), "wing", nil, nil, s)
+		local w2 = b.add(Vector3.new(0.36, 0.04, 0.32), CFrame.new(s * 0.2, 0, 0.25), c:Lerp(WHITE, 0.3), "wing", EGG, nil, s)
 		b.pivotOf[w2] = pivot
 	end
 end }
 
 ---------------------------------------------------------------- OESTE
-S.mustang = { speed = 5, run = 18, graze = true, idles = HOOVED, build = function(b)
+S.mustang = { speed = 5, run = 18, graze = true, idles = HOOVED, tasks = { "feed", "brush", "ride" }, build = function(b)
 	local c, mane = rgb(196, 150, 100), rgb(90, 64, 44)
-	quad(b, { L = 4, W = 1.5, H = 1.8, leg = 2.4, color = c, chest = true, legColor = rgb(170, 126, 84), hoof = rgb(46, 36, 32), footH = 0.35,
-		head = Vector3.new(0.9, 0.95, 1.5), neck = { 1.9, 52, 0.9 }, mane = mane, snout = Vector3.new(0.75, 0.65, 0.55), scolor = rgb(170, 126, 84), nostrils = 0.8,
-		ears = Vector3.new(0.2, 0.45, 0.2), inner = rgb(120, 90, 60), earTilt = 0.1, tail = Vector3.new(0.45, 0.5, 1.9), tailColor = mane, tailUp = -40,
+	quad(b, { L = 4, W = 1.6, H = 1.8, leg = 2.4, color = c, chest = true, legColor = rgb(170, 126, 84), hoof = rgb(46, 36, 32), footH = 0.35,
+		head = Vector3.new(1.05, 1.1, 1.8), neck = { 1.9, 55, 1.1 }, mane = mane, snout = Vector3.new(0.85, 0.75, 0.8), scolor = rgb(170, 126, 84), nostrils = 0.9,
+		ears = Vector3.new(0.22, 0.5, 0.2), inner = rgb(120, 90, 60), earTilt = 0.1, tail = Vector3.new(0.5, 0.6, 2), tailColor = mane, tailUp = -45,
 		spots = { { 1, 0.3, 0.9, 0.7 }, { -1, 0.1, 1.1, 0.6 } }, spotColor = WHITE })
-	b.add(Vector3.new(0.5, 0.6, 0.3), b.headCf * CFrame.new(0, 0.5, -0.35) * CFrame.Angles(0.4, 0, 0), mane, "head")
+	b.egg(Vector3.new(0.6, 0.7, 0.4), b.headCf * CFrame.new(0, 0.45, -0.35) * CFrame.Angles(0.4, 0, 0), mane, "head")
 end }
-S.longhorn = { speed = 3, graze = true, idles = HOOVED, build = function(b)
-	quad(b, { L = 4.2, W = 2, H = 2, leg = 1.6, color = rgb(200, 120, 70), chest = true, belly = rgb(240, 220, 200), hoof = rgb(60, 46, 40), head = Vector3.new(1.3, 1.2, 1.5),
-		snout = Vector3.new(1.1, 0.6, 0.4), scolor = rgb(230, 200, 170), nostrils = 1, ears = Vector3.new(0.5, 0.25, 0.3), earTilt = 1.2, earY = 0.6,
-		tail = Vector3.new(0.16, 0.16, 1.6), tailTip = rgb(90, 60, 40), tailUp = -45, spots = { { 1, 0.3, 0.5, 1.2 }, { -1, 0.2, -0.6, 1 } }, spotColor = WHITE })
+S.longhorn = { speed = 3, graze = true, idles = HOOVED, tasks = { "feed", "brush" }, build = function(b)
+	quad(b, { L = 4.2, W = 2.1, H = 2, leg = 1.6, color = rgb(200, 120, 70), chest = true, belly = rgb(240, 220, 200), hoof = rgb(60, 46, 40), head = Vector3.new(1.35, 1.25, 1.55),
+		snout = Vector3.new(1.15, 0.7, 0.65), scolor = rgb(230, 200, 170), nostrils = 1.1, ears = Vector3.new(0.6, 0.28, 0.2), earTilt = 1.3, earY = 0.55,
+		tail = Vector3.new(0.16, 0.16, 1.6), tailTip = rgb(90, 60, 40), tailUp = -50, spots = { { 1, 0.3, 0.5, 1.2 }, { -1, 0.2, -0.6, 1 } }, spotColor = WHITE })
 	for _, s in ipairs({ -1, 1 }) do
-		local horn = b.add(Vector3.new(1.6, 0.2, 0.2), b.headCf * CFrame.new(s * 1.2, 0.55, 0) * CFrame.Angles(0, 0, s * 0.2), rgb(240, 230, 210), "head")
-		b.add(Vector3.new(0.5, 0.16, 0.16), horn.CFrame * CFrame.new(s * 0.9, 0.12, 0) * CFrame.Angles(0, 0, s * 0.7), rgb(70, 60, 50), "head")
+		local horn = b.tube(Vector3.new(0.2, 1.7, 0.2), b.headCf * CFrame.new(s * 1.15, 0.55, 0) * CFrame.Angles(0, 0, s * math.rad(-75)), rgb(240, 230, 210), "head", SMOOTH)
+		b.tube(Vector3.new(0.15, 0.5, 0.15), b.headCf * CFrame.new(s * 2, 0.85, 0) * CFrame.Angles(0, 0, -s * 0.5), rgb(70, 60, 50), "head", SMOOTH)
+		local _ = horn
 	end
 end }
 S.buitre = { speed = 12, fly = true, noPet = true, build = function(b)
-	bird(b, { body = Vector3.new(1, 0.8, 1.8), color = rgb(60, 50, 50), head = 0.5, hcolor = rgb(230, 160, 150), beak = Vector3.new(0.2, 0.25, 0.4), bcolor = rgb(240, 230, 200), leg = 0,
-		wing = Vector3.new(3, 0.12, 1.2), tipColor = rgb(30, 26, 26), tail = Vector3.new(0.9, 0.12, 0.8) })
-	b.add(Vector3.new(0.8, 0.3, 0.5), CFrame.new(0, b.by + 0.45, -0.7), WHITE)
+	bird(b, { body = Vector3.new(1.05, 0.85, 1.85), color = rgb(60, 50, 50), head = 0.52, hcolor = rgb(230, 160, 150), beak = Vector3.new(0.22, 0.26, 0.45), bcolor = rgb(240, 230, 200), leg = 0,
+		wing = Vector3.new(3, 0.14, 1.2), tipColor = rgb(30, 26, 26), tail = Vector3.new(0.9, 0.14, 0.8) })
+	b.egg(Vector3.new(0.85, 0.35, 0.55), CFrame.new(0, b.by + 0.45, -0.7), WHITE)
 end }
 S.coyote = { speed = 5, run = 17, shy = true, idles = { "sit", "look", "sniff", "howl" }, build = function(b)
-	quad(b, { L = 2.3, W = 0.9, H = 0.9, leg = 0.9, color = rgb(170, 140, 110), belly = rgb(230, 214, 190), chest = rgb(220, 200, 176), head = Vector3.new(0.85, 0.8, 0.8),
-		snout = Vector3.new(0.4, 0.35, 0.6), scolor = rgb(220, 200, 176), ears = Vector3.new(0.3, 0.5, 0.15), inner = rgb(90, 70, 60), earTilt = 0.05, iris = rgb(200, 160, 50),
-		tail = Vector3.new(0.45, 0.45, 1.4), tailTip = rgb(60, 50, 44), tailUp = -30 })
+	quad(b, { L = 2.3, W = 0.95, H = 0.95, leg = 0.9, color = rgb(170, 140, 110), belly = rgb(230, 214, 190), chest = rgb(220, 200, 176), head = Vector3.new(0.9, 0.85, 0.85),
+		snout = Vector3.new(0.42, 0.36, 0.7), scolor = rgb(220, 200, 176), ears = Vector3.new(0.34, 0.55, 0.14), inner = rgb(90, 70, 60), earTilt = 0.05, iris = rgb(200, 160, 50),
+		tail = Vector3.new(0.5, 0.5, 1.45), tailTip = rgb(60, 50, 44), tailUp = -30 })
 end }
 S.correcaminos = { speed = 6, run = 20, shy = true, idles = { "look", "peck" }, build = function(b)
-	bird(b, { body = Vector3.new(0.6, 0.6, 1.3), color = rgb(100, 90, 140), belly = rgb(220, 210, 230), head = 0.5, beak = Vector3.new(0.12, 0.12, 0.6), bcolor = rgb(240, 170, 60), leg = 0.9,
-		wing = Vector3.new(0.1, 0.4, 0.8), tail = Vector3.new(0.22, 0.22, 1.4), neck = 0.4, crest = rgb(70, 60, 120), crestSize = Vector3.new(0.12, 0.55, 0.4) })
+	bird(b, { body = Vector3.new(0.62, 0.62, 1.35), color = rgb(100, 90, 140), belly = rgb(220, 210, 230), head = 0.52, beak = Vector3.new(0.13, 0.13, 0.62), bcolor = rgb(240, 170, 60), leg = 0.9,
+		wing = Vector3.new(0.12, 0.42, 0.85), tail = Vector3.new(0.22, 0.22, 1.45), neck = 0.4, crest = rgb(70, 60, 120), crestSize = Vector3.new(0.14, 0.58, 0.42) })
 end }
 S.serpiente = { speed = 2.2, snake = true, noPet = true, build = function(b)
-	for i = 0, 6 do
-		local p = b.add(Vector3.new(0.45 - i * 0.03, 0.35, 0.8), CFrame.new(0, 0.18, i * 0.7), i % 2 == 0 and rgb(130, 160, 70) or rgb(200, 180, 90), "seg")
+	for i = 0, 7 do
+		local p = b.add(Vector3.new(0.48 - i * 0.03, 0.36, 0.85), CFrame.new(0, 0.18, i * 0.65), i % 2 == 0 and rgb(130, 160, 70) or rgb(200, 180, 90), "seg", EGG)
 		b.index[p] = i + 1
 	end
-	local head = b.add(Vector3.new(0.6, 0.4, 0.6), CFrame.new(0, 0.2, -0.6), rgb(130, 160, 70))
+	local head = b.add(Vector3.new(0.62, 0.42, 0.7), CFrame.new(0, 0.22, -0.6), rgb(130, 160, 70), nil, EGG)
 	b.main = head
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.1, 0.1, 0.05), CFrame.new(s * 0.2, 0.36, -0.88), rgb(255, 220, 60))
+		b.add(Vector3.new(0.12, 0.12, 0.08), CFrame.new(s * 0.2, 0.36, -0.86), rgb(255, 220, 60), nil, EGG)
+		b.add(Vector3.new(0.05, 0.08, 0.05), CFrame.new(s * 0.2, 0.36, -0.9), EYE, nil, EGG)
 	end
 	b.add(Vector3.new(0.06, 0.04, 0.4), CFrame.new(0, 0.15, -1.05), rgb(230, 60, 80))
 end }
 S.armadillo = { speed = 2.2, shy = true, idles = { "sniff", "roll", "look" }, build = function(b)
-	quad(b, { L = 1.3, W = 0.8, H = 0.6, leg = 0.25, color = rgb(170, 150, 130), head = Vector3.new(0.4, 0.4, 0.6), snout = Vector3.new(0.18, 0.18, 0.4), ears = Vector3.new(0.15, 0.25, 0.08), inner = PINK,
-		tail = Vector3.new(0.15, 0.15, 0.8), eye = 0.6 })
+	quad(b, { L = 1.3, W = 0.8, H = 0.6, leg = 0.25, color = rgb(170, 150, 130), head = Vector3.new(0.42, 0.42, 0.62), snout = Vector3.new(0.2, 0.2, 0.42), ears = Vector3.new(0.16, 0.26, 0.08), inner = PINK,
+		tail = Vector3.new(0.16, 0.16, 0.85), eye = 0.75, material = SMOOTH })
 	for i = -2, 2 do
-		b.add(Vector3.new(0.9, 0.18, 0.22), CFrame.new(0, 0.86, i * 0.25), i % 2 == 0 and rgb(140, 120, 104) or rgb(160, 140, 122))
+		b.egg(Vector3.new(0.92, 0.55, 0.28), CFrame.new(0, 0.6, i * 0.25), i % 2 == 0 and rgb(140, 120, 104) or rgb(160, 140, 122), nil, Enum.Material.Slate)
 	end
 end }
 S.rodadora = { speed = 7, roll = true, noPet = true, build = function(b)
-	local core = b.add(Vector3.new(1.6, 1.6, 1.6), CFrame.new(), rgb(170, 140, 90), nil, BALL)
-	core.Transparency = 0.6
-	for i = 0, 7 do
-		b.add(Vector3.new(0.12, 0.12, 2.4), CFrame.Angles(i * 0.55, i * 1.1, i * 0.3), i % 2 == 0 and rgb(190, 160, 110) or rgb(160, 130, 90), "seg")
+	local core = b.add(Vector3.new(1.6, 1.6, 1.6), CFrame.new(), rgb(170, 140, 90), nil, BALL, Enum.Material.Grass)
+	core.Transparency = 0.5
+	for i = 0, 9 do
+		b.add(Vector3.new(0.12, 0.12, 2.4), CFrame.Angles(i * 0.55, i * 1.1, i * 0.3), i % 2 == 0 and rgb(190, 160, 110) or rgb(160, 130, 90), "seg", nil, Enum.Material.Wood)
 	end
 end }
 
 ---------------------------------------------------------------- DESIERTO
-S.camello = { speed = 2.8, graze = true, idles = { "look", "lie", "sleep", "chew" }, build = function(b)
+S.camello = { speed = 2.8, graze = true, idles = { "look", "lie", "sleep", "chew" }, tasks = { "feed", "ride" }, build = function(b)
 	local c = rgb(214, 170, 110)
-	quad(b, { L = 3.4, W = 1.4, H = 1.6, leg = 2.6, color = c, hoof = rgb(150, 110, 70), head = Vector3.new(0.7, 0.7, 1.3), neck = { 2, 35, 0.7 }, snout = Vector3.new(0.6, 0.45, 0.4),
-		nostrils = 0.6, mouth = true, ears = Vector3.new(0.15, 0.25, 0.1), tail = Vector3.new(0.15, 0.15, 1), tailTip = rgb(120, 90, 60), tailUp = -50, eye = 1.1 })
-	b.add(Vector3.new(1.2, 1.25, 1.4), CFrame.new(0, b.by + 1, 0.2), c, nil, BALL)
-	b.add(Vector3.new(1.55, 0.3, 1.8), CFrame.new(0, b.by + 0.85, 0.2), rgb(200, 60, 60), nil, nil, Enum.Material.Fabric)
+	quad(b, { L = 3.4, W = 1.45, H = 1.65, leg = 2.6, color = c, hoof = rgb(150, 110, 70), head = Vector3.new(0.75, 0.75, 1.35), neck = { 2, 38, 0.72 }, snout = Vector3.new(0.62, 0.5, 0.55),
+		nostrils = 0.6, mouth = true, ears = Vector3.new(0.16, 0.26, 0.1), tail = Vector3.new(0.16, 0.16, 1), tailTip = rgb(120, 90, 60), tailUp = -50, eye = 1.1 })
+	b.egg(Vector3.new(1.25, 1.35, 1.45), CFrame.new(0, b.by + 0.95, 0.2), c)
+	b.egg(Vector3.new(1.6, 0.35, 1.85), CFrame.new(0, b.by + 0.8, 0.2), rgb(200, 60, 60), nil, FUR)
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.05, 0.5, 1.6), CFrame.new(s * 0.78, b.by + 0.55, 0.2), rgb(255, 200, 60), nil, nil, Enum.Material.Fabric)
+		b.egg(Vector3.new(0.1, 0.55, 1.65), CFrame.new(s * 0.78, b.by + 0.5, 0.2), rgb(255, 200, 60), nil, FUR)
 		for k = -1, 1 do
-			b.add(Vector3.new(0.12, 0.3, 0.12), CFrame.new(s * 0.8, b.by + 0.15, 0.2 + k * 0.5), rgb(60, 120, 200))
+			b.add(Vector3.new(0.15, 0.15, 0.15), CFrame.new(s * 0.82, b.by + 0.16, 0.2 + k * 0.5), rgb(60, 120, 200), nil, BALL)
 		end
 	end
 end }
 S.camellito = { speed = 3, follows = true, idles = { "look", "jump", "sit" }, build = function(b)
 	local c = rgb(230, 196, 140)
-	quad(b, { L = 1.7, W = 0.8, H = 0.9, leg = 1.5, color = c, hoof = rgb(170, 130, 90), head = Vector3.new(0.5, 0.5, 0.8), neck = { 1.1, 40, 0.42 }, snout = Vector3.new(0.4, 0.3, 0.26),
-		ears = Vector3.new(0.1, 0.18, 0.08), tail = Vector3.new(0.1, 0.1, 0.5), tailUp = -40, eye = 1.1, cheek = true })
-	b.add(Vector3.new(0.6, 0.6, 0.7), CFrame.new(0, b.by + 0.5, 0.1), c, nil, BALL)
+	quad(b, { L = 1.7, W = 0.85, H = 0.95, leg = 1.5, color = c, hoof = rgb(170, 130, 90), head = Vector3.new(0.55, 0.55, 0.85), neck = { 1.1, 42, 0.45 }, snout = Vector3.new(0.42, 0.34, 0.36),
+		ears = Vector3.new(0.12, 0.2, 0.08), tail = Vector3.new(0.12, 0.12, 0.5), tailUp = -40, eye = 1.25, cheek = true })
+	b.egg(Vector3.new(0.65, 0.65, 0.75), CFrame.new(0, b.by + 0.5, 0.1), c)
 end }
 S.escorpion = { speed = 2, noPet = true, idles = { "look" }, build = function(b)
 	local c = rgb(60, 40, 40)
-	quad(b, { L = 0.9, W = 0.6, H = 0.25, leg = 0.12, color = c, head = Vector3.new(0.4, 0.2, 0.3), eye = 0.45, nose = false })
+	quad(b, { L = 0.9, W = 0.6, H = 0.28, leg = 0.12, color = c, head = Vector3.new(0.42, 0.22, 0.32), eye = 0.5, nose = false, material = SMOOTH })
 	local base = CFrame.new(0, 0.3, 0.45)
 	for i = 0, 3 do
-		local p = b.add(Vector3.new(0.16, 0.16, 0.4), base * CFrame.Angles(math.rad(-40 - i * 30), 0, 0) * CFrame.new(0, 0, 0.2 + i * 0.32), i == 3 and rgb(220, 60, 60) or c, "tail")
+		local p = b.egg(Vector3.new(0.18, 0.18, 0.42), base * CFrame.Angles(math.rad(-40 - i * 30), 0, 0) * CFrame.new(0, 0, 0.2 + i * 0.32), i == 3 and rgb(220, 60, 60) or c, "tail", SMOOTH)
 		b.pivotOf[p] = base
 	end
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.12, 0.1, 0.4), CFrame.new(s * 0.3, 0.2, -0.6) * CFrame.Angles(0, s * 0.4, 0), c, "head")
-		b.add(Vector3.new(0.25, 0.14, 0.25), CFrame.new(s * 0.42, 0.2, -0.85), c, "head")
+		b.egg(Vector3.new(0.13, 0.11, 0.42), CFrame.new(s * 0.3, 0.2, -0.6) * CFrame.Angles(0, s * 0.4, 0), c, "head", SMOOTH)
+		b.egg(Vector3.new(0.28, 0.16, 0.3), CFrame.new(s * 0.42, 0.2, -0.86), c, "head", SMOOTH)
 	end
 end }
 S.lagartija = { speed = 8, shy = true, idles = { "look", "pushup" }, build = function(b)
-	quad(b, { L = 0.9, W = 0.35, H = 0.2, leg = 0.12, color = rgb(120, 170, 110), head = Vector3.new(0.3, 0.2, 0.35), eye = 0.45, nose = false, back = rgb(90, 140, 90),
-		tail = Vector3.new(0.12, 0.1, 1), tailTip = rgb(90, 140, 90) })
+	quad(b, { L = 0.95, W = 0.38, H = 0.22, leg = 0.12, color = rgb(120, 170, 110), head = Vector3.new(0.32, 0.22, 0.38), eye = 0.5, nose = false, back = rgb(90, 140, 90),
+		tail = Vector3.new(0.13, 0.11, 1.05), tailTip = rgb(90, 140, 90), material = SMOOTH })
 end }
-S.fenec = { speed = 5, run = 14, shy = true, idles = { "sit", "look", "sleep", "scratch" }, build = function(b)
-	quad(b, { L = 1.2, W = 0.6, H = 0.6, leg = 0.5, color = rgb(240, 214, 160), belly = WHITE, head = Vector3.new(0.62, 0.55, 0.55), snout = Vector3.new(0.25, 0.22, 0.35), cheek = true,
-		ears = Vector3.new(0.38, 0.85, 0.12), inner = PINK, earTilt = 0.35, earColor = rgb(240, 214, 160), tail = Vector3.new(0.35, 0.35, 0.9), tailTip = rgb(120, 90, 60) })
+S.fenec = { speed = 5, run = 14, shy = true, idles = { "sit", "look", "sleep", "scratch" }, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 1.2, W = 0.62, H = 0.62, leg = 0.5, color = rgb(240, 214, 160), belly = WHITE, head = Vector3.new(0.66, 0.6, 0.6), snout = Vector3.new(0.27, 0.24, 0.38), cheek = true,
+		ears = Vector3.new(0.42, 0.9, 0.1), inner = PINK, earTilt = 0.35, earColor = rgb(240, 214, 160), tail = Vector3.new(0.38, 0.38, 0.9), tailTip = rgb(120, 90, 60) })
 end }
 S.suricata = { speed = 5, shy = true, idles = { "stand", "stand", "look", "sniff" }, build = function(b)
-	quad(b, { L = 1, W = 0.45, H = 0.45, leg = 0.3, color = rgb(214, 180, 130), belly = rgb(240, 220, 180), head = Vector3.new(0.4, 0.42, 0.45), snout = Vector3.new(0.2, 0.2, 0.25),
-		scolor = rgb(200, 166, 120), tail = Vector3.new(0.12, 0.12, 0.8), tailTip = rgb(60, 44, 40), tailUp = -20, ears = Vector3.new(0.1, 0.1, 0.05) })
+	quad(b, { L = 1, W = 0.48, H = 0.48, leg = 0.3, color = rgb(214, 180, 130), belly = rgb(240, 220, 180), head = Vector3.new(0.42, 0.44, 0.48), snout = Vector3.new(0.22, 0.2, 0.28),
+		scolor = rgb(200, 166, 120), tail = Vector3.new(0.13, 0.13, 0.8), tailTip = rgb(60, 44, 40), tailUp = -20, ears = Vector3.new(0.12, 0.12, 0.05) })
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.13, 0.13, 0.04), b.headCf * CFrame.new(s * 0.12, 0.08, -0.23), rgb(60, 44, 40), "head")
+		b.egg(Vector3.new(0.15, 0.16, 0.08), onHead(b, s * 0.11, 0.05, -0.01), rgb(60, 44, 40), "head", SMOOTH)
 	end
 end }
 
 ---------------------------------------------------------------- SABANA
-S.jirafa = { speed = 2.6, graze = true, curious = true, idles = { "look", "chew", "sniff" }, build = function(b)
+S.jirafa = { speed = 2.6, graze = true, curious = true, idles = { "look", "chew", "sniff" }, tasks = { "feed" }, build = function(b)
 	local spot = rgb(170, 110, 60)
-	quad(b, { L = 3, W = 1.4, H = 1.6, leg = 3.6, color = rgb(240, 196, 100), hoof = rgb(80, 60, 50), head = Vector3.new(0.7, 0.7, 1.2), neck = { 5, 70, 0.6 }, mane = spot,
-		snout = Vector3.new(0.5, 0.42, 0.4), scolor = rgb(230, 200, 150), nostrils = 0.5, ears = Vector3.new(0.15, 0.28, 0.1), earTilt = 1, tail = Vector3.new(0.15, 0.15, 1.5), tailTip = rgb(60, 40, 30), tailUp = -50,
+	quad(b, { L = 3, W = 1.45, H = 1.65, leg = 3.6, color = rgb(240, 196, 100), hoof = rgb(80, 60, 50), head = Vector3.new(0.75, 0.75, 1.25), neck = { 5, 72, 0.62 }, mane = spot,
+		snout = Vector3.new(0.52, 0.45, 0.5), scolor = rgb(230, 200, 150), nostrils = 0.5, ears = Vector3.new(0.16, 0.32, 0.1), earTilt = 1, tail = Vector3.new(0.15, 0.15, 1.5), tailTip = rgb(60, 40, 30), tailUp = -50,
 		spots = { { 1, 0.4, -1, 0.5 }, { 1, -0.2, -0.3, 0.45 }, { 1, 0.3, 0.4, 0.5 }, { 1, -0.3, 1, 0.45 }, { -1, 0.3, -0.9, 0.5 }, { -1, -0.25, -0.1, 0.45 }, { -1, 0.35, 0.6, 0.5 }, { -1, -0.2, 1.1, 0.4 } }, spotColor = spot })
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.12, 0.4, 0.12), b.headCf * CFrame.new(s * 0.18, 0.5, 0.2), spot, "head")
-		b.add(Vector3.new(0.16, 0.12, 0.16), b.headCf * CFrame.new(s * 0.18, 0.72, 0.2), rgb(60, 40, 30), "head")
+		b.tube(Vector3.new(0.13, 0.4, 0.13), b.headCf * CFrame.new(s * 0.18, 0.48, 0.2), spot, "head", SMOOTH)
+		b.add(Vector3.new(0.2, 0.2, 0.2), b.headCf * CFrame.new(s * 0.18, 0.7, 0.2), rgb(60, 40, 30), "head", BALL)
 	end
 end }
-S.elefante = { speed = 2.4, graze = true, idles = { "look", "spray", "sniff", "flapEars" }, build = function(b)
+S.elefante = { speed = 2.4, graze = true, idles = { "look", "spray", "sniff", "flapEars" }, tasks = { "feed", "brush", "ride" }, build = function(b)
 	local c = rgb(160, 160, 170)
-	quad(b, { L = 5, W = 3, H = 3, leg = 2.2, color = c, chest = true, legW = 0.95, paw = rgb(220, 214, 200), footH = 0.25, head = Vector3.new(2, 2, 1.6), nose = false,
-		ears = Vector3.new(1.7, 1.9, 0.2), inner = rgb(220, 170, 176), earTilt = 1.25, earY = 0.2, tail = Vector3.new(0.2, 0.2, 1.2), tailTip = rgb(70, 70, 76), tailUp = -60, eye = 1.3 })
-	for i = 0, 3 do
-		b.add(Vector3.new(0.6 - i * 0.07, 0.8, 0.6 - i * 0.07), b.headCf * CFrame.new(0, -0.9 - i * 0.7, -0.9 - i * 0.12), c, "head")
+	quad(b, { L = 5, W = 3.1, H = 3.1, leg = 2.2, color = c, chest = true, legW = 1, paw = rgb(220, 214, 200), footH = 0.25, head = Vector3.new(2.1, 2.1, 1.75), nose = false,
+		ears = Vector3.new(1.8, 2, 0.25), inner = rgb(220, 170, 176), earTilt = 1.25, earY = 0.15, tail = Vector3.new(0.2, 0.2, 1.2), tailTip = rgb(70, 70, 76), tailUp = -60, eye = 1.1, material = SMOOTH })
+	for i = 0, 4 do
+		b.egg(Vector3.new(0.68 - i * 0.07, 0.8, 0.68 - i * 0.07), b.headCf * CFrame.new(0, -0.75 - i * 0.6, -0.95 - i * 0.1), c, "head", SMOOTH)
 	end
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.2, 0.2, 1.1), b.headCf * CFrame.new(s * 0.55, -0.7, -1) * CFrame.Angles(0.4, 0, 0), WHITE, "head")
+		b.tube(Vector3.new(0.2, 1.1, 0.2), b.headCf * CFrame.new(s * 0.55, -0.8, -0.95) * CFrame.Angles(math.rad(-60), 0, 0), WHITE, "head", SMOOTH)
 	end
 end }
 S.elefantito = { speed = 2.8, follows = true, idles = { "jump", "spray", "sit", "sleep" }, build = function(b)
 	local c = rgb(176, 176, 186)
-	quad(b, { L = 2.4, W = 1.5, H = 1.5, leg = 1.1, color = c, legW = 0.5, paw = rgb(230, 224, 210), head = Vector3.new(1.15, 1.1, 0.9), nose = false,
-		ears = Vector3.new(0.85, 0.95, 0.12), inner = rgb(230, 180, 186), earTilt = 1.25, earY = 0.2, eye = 1.2, cheek = true })
+	quad(b, { L = 2.4, W = 1.55, H = 1.55, leg = 1.1, color = c, legW = 0.52, paw = rgb(230, 224, 210), head = Vector3.new(1.2, 1.15, 0.95), nose = false,
+		ears = Vector3.new(0.9, 1, 0.14), inner = rgb(230, 180, 186), earTilt = 1.25, earY = 0.15, eye = 1.1, cheek = true, material = SMOOTH })
 	for i = 0, 2 do
-		b.add(Vector3.new(0.32, 0.45, 0.32), b.headCf * CFrame.new(0, -0.5 - i * 0.4, -0.5), c, "head")
+		b.egg(Vector3.new(0.34, 0.5, 0.34), b.headCf * CFrame.new(0, -0.45 - i * 0.4, -0.55), c, "head", SMOOTH)
 	end
 end }
-S.cebra = { speed = 4, run = 18, graze = true, shy = true, idles = HOOVED, build = function(b)
+S.cebra = { speed = 4, run = 18, graze = true, shy = true, idles = HOOVED, tasks = { "feed" }, build = function(b)
 	local black = rgb(40, 38, 46)
-	quad(b, { L = 3.4, W = 1.3, H = 1.5, leg = 2, color = WHITE, legColor = rgb(240, 240, 240), hoof = black, head = Vector3.new(0.8, 0.8, 1.4), neck = { 1.4, 50, 0.7 }, mane = black,
-		snout = Vector3.new(0.65, 0.5, 0.4), scolor = black, nostrils = 0.6, ears = Vector3.new(0.2, 0.45, 0.15), inner = black, tail = Vector3.new(0.2, 0.2, 1.3), tailTip = black, tailUp = -40 })
+	quad(b, { L = 3.4, W = 1.4, H = 1.55, leg = 2, color = WHITE, legColor = rgb(240, 240, 240), hoof = black, head = Vector3.new(0.85, 0.85, 1.45), neck = { 1.4, 52, 0.75 }, mane = black,
+		snout = Vector3.new(0.68, 0.55, 0.55), scolor = black, nostrils = 0.6, ears = Vector3.new(0.22, 0.5, 0.16), inner = black, tail = Vector3.new(0.2, 0.2, 1.3), tailTip = black, tailUp = -45 })
+	-- Las rayas: anillos oscuros sobre el cuerpo, la cara y las patas.
 	for i = 1, 7 do
-		b.add(Vector3.new(1.34, 1.54, 0.18), CFrame.new(0, b.by, (i - 4) * 0.45), black)
+		local z = (i - 4) * 0.42
+		local k = math.sqrt(math.max(1 - (z / 1.7) ^ 2, 0.1))
+		b.egg(Vector3.new(1.42 * k + 0.04, 1.57 * k + 0.04, 0.18), CFrame.new(0, b.by, z), black)
 	end
 	for i = 1, 3 do
-		b.add(Vector3.new(0.82, 0.1, 0.82), b.headCf * CFrame.new(0, 0.42 - i * 0.22, 0.1), black, "head")
-	end
-	for i = 1, 3 do
-		for _, x in ipairs({ -0.42, 0.42 }) do
-			for _, z in ipairs({ -1.19, 1.19 }) do
-				local p = b.add(Vector3.new(0.38, 0.12, 0.38), CFrame.new(x, 0.5 + i * 0.4, z), black, "leg")
-				b.pivotOf[p], b.index[p] = CFrame.new(x, 2, z), (z < 0 and 1 or 3) + (x > 0 and 1 or 0)
-			end
-		end
+		b.egg(Vector3.new(0.86, 0.12, 0.8), b.headCf * CFrame.new(0, 0.3 - i * 0.2, 0.1), black, "head")
 	end
 end }
 S.leona = { speed = 4, run = 16, idles = { "sit", "lie", "sleep", "scratch", "look" }, build = function(b)
-	quad(b, { L = 3, W = 1.2, H = 1.2, leg = 1.2, color = rgb(222, 176, 110), belly = rgb(240, 214, 170), paw = rgb(240, 214, 170), head = Vector3.new(1, 0.95, 1), snout = Vector3.new(0.5, 0.4, 0.3),
-		scolor = rgb(240, 214, 170), nose = PINK, mouth = true, ears = Vector3.new(0.25, 0.25, 0.1), inner = rgb(140, 100, 70), tail = Vector3.new(0.2, 0.2, 2), tailTip = rgb(110, 70, 40), tailUp = -20, iris = rgb(200, 160, 40) })
+	quad(b, { L = 3, W = 1.25, H = 1.25, leg = 1.2, color = rgb(222, 176, 110), belly = rgb(240, 214, 170), paw = rgb(240, 214, 170), head = Vector3.new(1.05, 1, 1.05), snout = Vector3.new(0.55, 0.42, 0.42),
+		scolor = rgb(240, 214, 170), nose = PINK, mouth = true, ears = Vector3.new(0.28, 0.28, 0.1), inner = rgb(140, 100, 70), tail = Vector3.new(0.2, 0.2, 2), tailTip = rgb(110, 70, 40), tailUp = -20, iris = rgb(200, 160, 40) })
 end }
 S.leon = { speed = 3, idles = { "lie", "sleep", "sleep", "roar", "look" }, build = function(b)
 	local mane = rgb(150, 90, 50)
-	quad(b, { L = 3.2, W = 1.4, H = 1.4, leg = 1.3, color = rgb(222, 176, 110), belly = rgb(240, 214, 170), paw = rgb(240, 214, 170), head = Vector3.new(1.1, 1, 1.1), snout = Vector3.new(0.55, 0.45, 0.3),
-		scolor = rgb(240, 214, 170), nose = PINK, mouth = true, ears = Vector3.new(0.25, 0.25, 0.1), mane = mane, tail = Vector3.new(0.2, 0.2, 2), tailTip = mane, tailUp = -20, iris = rgb(200, 160, 40) })
-	b.add(Vector3.new(1.9, 1.9, 0.8), b.headCf * CFrame.new(0, 0, 0.5), mane:Lerp(rgb(0, 0, 0), 0.1), "head")
-	b.add(Vector3.new(1.5, 0.9, 1.2), CFrame.new(0, b.by + 0.3, -1.1), mane)
+	quad(b, { L = 3.2, W = 1.45, H = 1.45, leg = 1.3, color = rgb(222, 176, 110), belly = rgb(240, 214, 170), paw = rgb(240, 214, 170), head = Vector3.new(1.15, 1.05, 1.15), snout = Vector3.new(0.58, 0.45, 0.42),
+		scolor = rgb(240, 214, 170), nose = PINK, mouth = true, ears = Vector3.new(0.28, 0.28, 0.1), mane = mane, tail = Vector3.new(0.2, 0.2, 2), tailTip = mane, tailUp = -20, iris = rgb(200, 160, 40) })
+	b.egg(Vector3.new(2.1, 2.1, 0.9), b.headCf * CFrame.new(0, 0, 0.45), mane:Lerp(rgb(0, 0, 0), 0.12), "head")
+	b.egg(Vector3.new(1.6, 1.2, 1.4), CFrame.new(0, b.by + 0.3, -1.05), mane)
 end }
 S.nu = { speed = 4, run = 15, graze = true, idles = HOOVED, build = function(b)
-	quad(b, { L = 3.2, W = 1.3, H = 1.6, leg = 1.6, color = rgb(110, 100, 100), chest = rgb(90, 84, 84), hoof = rgb(40, 36, 36), head = Vector3.new(0.8, 0.9, 1.4), snout = Vector3.new(0.7, 0.5, 0.4),
-		scolor = rgb(60, 56, 56), nostrils = 0.6, ears = Vector3.new(0.35, 0.15, 0.15), earTilt = 1.2, mane = rgb(50, 46, 46), tail = Vector3.new(0.2, 0.2, 1.3), tailTip = rgb(40, 36, 36), tailUp = -40 })
+	quad(b, { L = 3.2, W = 1.35, H = 1.65, leg = 1.6, color = rgb(110, 100, 100), chest = rgb(90, 84, 84), hoof = rgb(40, 36, 36), head = Vector3.new(0.85, 0.95, 1.45), snout = Vector3.new(0.72, 0.55, 0.55),
+		scolor = rgb(60, 56, 56), nostrils = 0.6, ears = Vector3.new(0.38, 0.16, 0.14), earTilt = 1.2, mane = rgb(50, 46, 46), tail = Vector3.new(0.2, 0.2, 1.3), tailTip = rgb(40, 36, 36), tailUp = -45 })
 	for _, s in ipairs({ -1, 1 }) do
-		local horn = b.add(Vector3.new(0.7, 0.18, 0.18), b.headCf * CFrame.new(s * 0.55, 0.55, 0.2) * CFrame.Angles(0, 0, s * 0.5), rgb(60, 56, 56), "head")
-		b.add(Vector3.new(0.14, 0.4, 0.14), horn.CFrame * CFrame.new(s * 0.32, 0.2, 0), rgb(60, 56, 56), "head")
+		b.tube(Vector3.new(0.17, 0.75, 0.17), b.headCf * CFrame.new(s * 0.5, 0.55, 0.2) * CFrame.Angles(0, 0, s * math.rad(-70)), rgb(60, 56, 56), "head", SMOOTH)
+		b.tube(Vector3.new(0.13, 0.4, 0.13), b.headCf * CFrame.new(s * 0.82, 0.75, 0.2), rgb(60, 56, 56), "head", SMOOTH)
 	end
-	b.add(Vector3.new(0.3, 0.5, 0.2), b.tipCf * CFrame.new(0, -0.4, 0.15), rgb(50, 46, 46), "head")
+	b.egg(Vector3.new(0.32, 0.6, 0.25), b.tipCf * CFrame.new(0, -0.45, 0.15), rgb(50, 46, 46), "head")
 end }
-S.avestruz = { speed = 4, run = 18, shy = true, idles = { "look", "peck", "flap" }, build = function(b)
-	bird(b, { body = Vector3.new(1.6, 1.4, 2), color = rgb(40, 38, 46), head = 0.5, hcolor = rgb(230, 200, 190), beak = Vector3.new(0.25, 0.15, 0.4), bcolor = rgb(240, 200, 150),
-		leg = 2.8, legColor = rgb(240, 200, 180), wing = Vector3.new(0.2, 0.8, 1.2), wingColor = WHITE, tipColor = rgb(240, 240, 240), tail = Vector3.new(1, 0.6, 0.5), tailColor = WHITE, neck = 2.2, neckColor = rgb(230, 200, 190) })
+S.avestruz = { speed = 4, run = 18, shy = true, idles = { "look", "peck", "flap" }, tasks = { "feed" }, build = function(b)
+	bird(b, { body = Vector3.new(1.7, 1.45, 2.1), color = rgb(40, 38, 46), head = 0.52, hcolor = rgb(230, 200, 190), beak = Vector3.new(0.27, 0.16, 0.42), bcolor = rgb(240, 200, 150),
+		leg = 2.8, legColor = rgb(240, 200, 180), wing = Vector3.new(0.25, 0.85, 1.25), wingColor = WHITE, tipColor = rgb(240, 240, 240), tail = Vector3.new(1, 0.65, 0.55), tailColor = WHITE, neck = 2.2, neckColor = rgb(230, 200, 190) })
 end }
-S.rinoceronte = { speed = 2.4, graze = true, idles = { "look", "lie", "sleep", "sniff" }, build = function(b)
+S.rinoceronte = { speed = 2.4, graze = true, idles = { "look", "lie", "sleep", "sniff" }, tasks = { "feed", "brush" }, build = function(b)
 	local c = rgb(150, 146, 150)
-	quad(b, { L = 4.4, W = 2.4, H = 2.2, leg = 1.3, color = c, chest = true, legW = 0.75, paw = rgb(110, 106, 110), head = Vector3.new(1.4, 1.3, 1.9), nose = false,
-		ears = Vector3.new(0.3, 0.45, 0.2), inner = PINK, tail = Vector3.new(0.18, 0.18, 0.8), tailTip = rgb(60, 56, 60), tailUp = -50, eye = 0.8 })
-	b.add(Vector3.new(0.45, 1.1, 0.45), b.headCf * CFrame.new(0, 0.6, -0.8) * CFrame.Angles(-0.3, 0, 0), rgb(220, 214, 200), "head")
-	b.add(Vector3.new(0.3, 0.5, 0.3), b.headCf * CFrame.new(0, 0.7, -0.2) * CFrame.Angles(-0.2, 0, 0), rgb(220, 214, 200), "head")
-	-- Con su pajarito picabueyes encima.
-	b.add(Vector3.new(0.35, 0.3, 0.5), CFrame.new(0.3, b.by + 1.25, 0.6), rgb(150, 110, 70), nil, BALL)
-	b.add(Vector3.new(0.08, 0.08, 0.2), CFrame.new(0.3, b.by + 1.3, 0.3), rgb(240, 60, 50))
+	quad(b, { L = 4.4, W = 2.5, H = 2.3, leg = 1.3, color = c, chest = true, legW = 0.8, paw = rgb(110, 106, 110), head = Vector3.new(1.45, 1.35, 2), nose = false,
+		ears = Vector3.new(0.32, 0.5, 0.18), inner = PINK, tail = Vector3.new(0.18, 0.18, 0.8), tailTip = rgb(60, 56, 60), tailUp = -50, eye = 0.85, material = Enum.Material.Slate })
+	b.egg(Vector3.new(0.5, 1.2, 0.5), onHead(b, 0, 0.3, 0.1) * CFrame.Angles(-0.35, 0, 0) * CFrame.new(0, 0.5, 0), rgb(220, 214, 200), "head", SMOOTH)
+	b.egg(Vector3.new(0.34, 0.6, 0.34), b.headCf * CFrame.new(0, 0.75, -0.3) * CFrame.Angles(-0.2, 0, 0), rgb(220, 214, 200), "head", SMOOTH)
+	b.add(Vector3.new(0.36, 0.36, 0.36), CFrame.new(0.3, b.by + 1.25, 0.6), rgb(150, 110, 70), nil, BALL, FUR)
+	b.egg(Vector3.new(0.08, 0.08, 0.22), CFrame.new(0.3, b.by + 1.3, 0.32), rgb(240, 60, 50), nil, SMOOTH)
 end }
 
 ---------------------------------------------------------------- INVIERNO
-S.pinguino = { speed = 2, waddle = true, curious = true, idles = { "look", "flap", "sleep" }, build = function(b)
+S.pinguino = { speed = 2, waddle = true, curious = true, idles = { "look", "flap", "sleep" }, tasks = { "feed" }, build = function(b)
 	local black = rgb(36, 36, 46)
-	b.add(Vector3.new(1, 1.6, 0.9), CFrame.new(0, 1, 0), black)
-	b.add(Vector3.new(0.8, 1.25, 0.1), CFrame.new(0, 0.9, -0.46), WHITE)
-	local headCf = CFrame.new(0, 2.05, -0.05)
-	b.add(Vector3.new(0.78, 0.62, 0.72), headCf, black, "head")
-	b.add(Vector3.new(0.6, 0.35, 0.08), headCf * CFrame.new(0, -0.08, -0.36), WHITE, "head")
-	b.add(Vector3.new(0.25, 0.15, 0.35), headCf * CFrame.new(0, -0.08, -0.52), rgb(255, 170, 50), "head")
-	b.add(Vector3.new(0.5, 0.25, 0.08), CFrame.new(0, 1.62, -0.47), rgb(255, 196, 60))
-	eyes(b, headCf, 0.2, 0.08, 0.4, 0.8)
+	b.egg(Vector3.new(1.15, 1.8, 1.05), CFrame.new(0, 1.05, 0), black, nil, SMOOTH)
+	b.egg(Vector3.new(0.9, 1.45, 0.4), CFrame.new(0, 0.95, -0.38), WHITE, nil, SMOOTH)
+	local hs = Vector3.new(0.85, 0.7, 0.8)
+	local headCf = CFrame.new(0, 2.1, -0.05)
+	b.egg(hs, headCf, black, "head", SMOOTH)
+	b.headCf, b.headSize = headCf, hs
+	b.egg(Vector3.new(0.6, 0.38, 0.2), onHead(b, 0, -0.1, -0.02), WHITE, "head", SMOOTH)
+	b.egg(Vector3.new(0.26, 0.15, 0.38), onHead(b, 0, -0.1, 0.12), rgb(255, 170, 50), "head", SMOOTH)
+	b.egg(Vector3.new(0.55, 0.3, 0.2), CFrame.new(0, 1.65, -0.45), rgb(255, 196, 60), nil, SMOOTH)
+	eyes(b, headCf, hs, 0.2, 0.08, 0.7)
 	for _, s in ipairs({ -1, 1 }) do
-		local pivot = CFrame.new(s * 0.5, 1.6, 0)
-		local w = b.add(Vector3.new(0.12, 1, 0.5), CFrame.new(s * 0.56, 1.1, 0), black, "wing", nil, nil, s)
-		b.pivotOf[w] = CFrame.new(s * 0.5, 1.6, 0) * CFrame.Angles(0, 0, 0)
-		local l = b.add(Vector3.new(0.3, 0.15, 0.45), CFrame.new(s * 0.22, 0.1, -0.1), rgb(255, 170, 50), "leg")
-		b.pivotOf[l], b.index[l] = CFrame.new(s * 0.22, 0.2, -0.1), s == -1 and 1 or 2
-		local _ = pivot
+		local w = b.egg(Vector3.new(0.18, 1.1, 0.55), CFrame.new(s * 0.6, 1.1, 0), black, "wing", SMOOTH, s)
+		b.pivotOf[w] = CFrame.new(s * 0.52, 1.6, 0)
+		local l = b.egg(Vector3.new(0.34, 0.15, 0.5), CFrame.new(s * 0.24, 0.08, -0.12), rgb(255, 170, 50), "leg", SMOOTH)
+		b.pivotOf[l], b.index[l] = CFrame.new(s * 0.24, 0.2, -0.12), s == -1 and 1 or 2
 	end
-	b.pivot = CFrame.new(0, 1.8, 0)
+	b.pivot = CFrame.new(0, 1.85, 0)
 	b.legH = 0.2
-	b.len = 0.9
+	b.len = 1
 end }
-S.osopolar = { speed = 3, run = 13, idles = { "sit", "sniff", "sleep", "look", "roll" }, build = function(b)
-	quad(b, { L = 4.4, W = 2.4, H = 2.4, leg = 1.4, color = rgb(246, 246, 240), chest = true, legW = 0.75, paw = rgb(230, 230, 222), head = Vector3.new(1.4, 1.3, 1.6),
-		snout = Vector3.new(0.7, 0.55, 0.6), ears = Vector3.new(0.4, 0.35, 0.2), inner = rgb(200, 200, 200), earTilt = 0.1, earY = 0.95, tail = Vector3.new(0.4, 0.4, 0.3), mouth = true })
+S.osopolar = { speed = 3, run = 13, idles = { "sit", "sniff", "sleep", "look", "roll" }, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 4.4, W = 2.5, H = 2.5, leg = 1.4, color = rgb(246, 246, 240), chest = true, legW = 0.8, paw = rgb(230, 230, 222), head = Vector3.new(1.5, 1.35, 1.7),
+		snout = Vector3.new(0.75, 0.6, 0.75), ears = Vector3.new(0.42, 0.38, 0.18), inner = rgb(200, 200, 200), earTilt = 0.1, earY = 0.9, tail = Vector3.new(0.4, 0.4, 0.3), mouth = true })
 end }
 S.oseznopolar = { speed = 3.6, follows = true, idles = { "sit", "jump", "roll", "sleep" }, build = function(b)
-	quad(b, { L = 1.7, W = 1.1, H = 1.1, leg = 0.6, color = rgb(250, 250, 246), paw = rgb(234, 234, 228), head = Vector3.new(0.9, 0.85, 0.8), snout = Vector3.new(0.35, 0.3, 0.3),
-		ears = Vector3.new(0.25, 0.25, 0.15), inner = rgb(210, 210, 210), earTilt = 0.1, cheek = true, eye = 0.95 })
+	quad(b, { L = 1.7, W = 1.15, H = 1.15, leg = 0.6, color = rgb(250, 250, 246), paw = rgb(234, 234, 228), head = Vector3.new(0.95, 0.9, 0.85), snout = Vector3.new(0.38, 0.32, 0.36),
+		ears = Vector3.new(0.27, 0.27, 0.13), inner = rgb(210, 210, 210), earTilt = 0.1, cheek = true, eye = 1.05 })
 end }
-S.foca = { speed = 1.2, curious = true, idles = { "clap", "sleep", "look" }, build = function(b)
-	b.add(Vector3.new(1.4, 1.1, 2.6), CFrame.new(0, 0.55, 0), rgb(140, 150, 166), nil, BALL)
-	for i = 1, 5 do
-		b.add(Vector3.new(0.05, 0.25, 0.25), CFrame.new((i % 2 == 0 and 1 or -1) * 0.68, 0.6, (i - 3) * 0.4), rgb(110, 120, 136))
+S.foca = { speed = 1.2, curious = true, idles = { "clap", "sleep", "look" }, tasks = { "feed" }, build = function(b)
+	b.egg(Vector3.new(1.45, 1.15, 2.7), CFrame.new(0, 0.58, 0), rgb(140, 150, 166), nil, SMOOTH)
+	for i = 1, 6 do
+		b.egg(Vector3.new(0.1, 0.25, 0.25), CFrame.new((i % 2 == 0 and 1 or -1) * 0.68, 0.7, (i - 3.5) * 0.4), rgb(110, 120, 136), nil, SMOOTH)
 	end
-	local headCf = CFrame.new(0, 1.15, -1.2)
-	b.add(Vector3.new(0.95, 0.88, 0.95), headCf, rgb(150, 160, 176), "head", BALL)
-	b.add(Vector3.new(0.45, 0.32, 0.22), headCf * CFrame.new(0, -0.12, -0.45), rgb(200, 206, 216), "head")
-	b.add(Vector3.new(0.14, 0.1, 0.06), headCf * CFrame.new(0, -0.02, -0.57), NOSE, "head")
+	local hs = Vector3.new(1, 0.92, 1)
+	local headCf = CFrame.new(0, 1.18, -1.2)
+	b.egg(hs, headCf, rgb(150, 160, 176), "head", SMOOTH)
+	b.headCf, b.headSize = headCf, hs
+	b.egg(Vector3.new(0.5, 0.36, 0.3), onHead(b, 0, -0.15, -0.05), rgb(200, 206, 216), "head", SMOOTH)
+	b.egg(Vector3.new(0.16, 0.12, 0.1), onHead(b, 0, -0.06, 0.08), NOSE, "head", SMOOTH)
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.4, 0.02, 0.02), headCf * CFrame.new(s * 0.3, -0.12, -0.52) * CFrame.Angles(0, 0, s * 0.1), WHITE, "head")
+		b.add(Vector3.new(0.42, 0.02, 0.02), onHead(b, s * 0.25, -0.15, 0.05) * CFrame.Angles(0, 0, s * 0.1), WHITE, "head")
 	end
-	eyes(b, headCf, 0.22, 0.12, 0.44, 1.1)
+	eyes(b, headCf, hs, 0.22, 0.12, 0.95)
 	for _, s in ipairs({ -1, 1 }) do
-		local f = b.add(Vector3.new(0.6, 0.12, 0.4), CFrame.new(s * 0.95, 0.25, -0.5), rgb(120, 130, 146), "wing", nil, nil, s)
+		local f = b.egg(Vector3.new(0.65, 0.14, 0.45), CFrame.new(s * 0.95, 0.25, -0.5), rgb(120, 130, 146), "wing", SMOOTH, s)
 		b.pivotOf[f] = CFrame.new(s * 0.65, 0.25, -0.5)
 	end
 	local base = CFrame.new(0, 0.2, 1.25)
-	local t = b.add(Vector3.new(1, 0.15, 0.5), base * CFrame.new(0, 0, 0.25), rgb(120, 130, 146), "tail")
+	local t = b.egg(Vector3.new(1.05, 0.16, 0.55), base * CFrame.new(0, 0, 0.25), rgb(120, 130, 146), "tail", SMOOTH)
 	b.pivotOf[t] = base
 	b.pivot = CFrame.new(0, 1, -0.8)
-	b.headCf = headCf
 	b.legH = 0.2
-	b.len = 2.6
+	b.len = 2.7
 end }
-S.reno = { speed = 3.5, run = 13, graze = true, shy = true, idles = HOOVED, build = function(b)
-	quad(b, { L = 3, W = 1.4, H = 1.4, leg = 1.6, color = rgb(150, 110, 80), belly = rgb(240, 230, 214), chest = rgb(240, 230, 214), hoof = rgb(60, 46, 40), head = Vector3.new(0.8, 0.8, 1.1),
-		neck = { 1.1, 50, 0.7 }, neckColor = rgb(240, 230, 214), snout = Vector3.new(0.5, 0.4, 0.35), ears = Vector3.new(0.3, 0.3, 0.12), inner = PINK, earTilt = 0.8,
+S.reno = { speed = 3.5, run = 13, graze = true, shy = true, idles = HOOVED, tasks = { "feed", "ride" }, build = function(b)
+	quad(b, { L = 3, W = 1.45, H = 1.45, leg = 1.6, color = rgb(150, 110, 80), belly = rgb(240, 230, 214), chest = rgb(240, 230, 214), hoof = rgb(60, 46, 40), head = Vector3.new(0.85, 0.85, 1.15),
+		neck = { 1.1, 52, 0.75 }, neckColor = rgb(240, 230, 214), snout = Vector3.new(0.52, 0.42, 0.45), ears = Vector3.new(0.34, 0.34, 0.12), inner = PINK, earTilt = 0.8,
 		tail = Vector3.new(0.3, 0.3, 0.3), tailColor = WHITE })
 	for _, s in ipairs({ -1, 1 }) do
-		local antler = b.add(Vector3.new(0.12, 1.3, 0.12), b.headCf * CFrame.new(s * 0.3, 1, 0.1) * CFrame.Angles(0, 0, -s * 0.4), rgb(236, 220, 190), "head")
-		b.add(Vector3.new(0.1, 0.6, 0.1), antler.CFrame * CFrame.new(0, 0.2, 0) * CFrame.Angles(0.9, 0, 0) * CFrame.new(0, 0.3, 0), rgb(236, 220, 190), "head")
-		b.add(Vector3.new(0.1, 0.5, 0.1), antler.CFrame * CFrame.new(0, 0.55, 0) * CFrame.Angles(-0.7, 0, 0) * CFrame.new(0, 0.25, 0), rgb(236, 220, 190), "head")
+		local base = b.headCf * CFrame.new(s * 0.28, 0.45, 0.1)
+		b.tube(Vector3.new(0.12, 1.3, 0.12), base * CFrame.Angles(0, 0, -s * 0.4) * CFrame.new(0, 0.6, 0), rgb(236, 220, 190), "head", SMOOTH)
+		b.tube(Vector3.new(0.1, 0.6, 0.1), base * CFrame.Angles(0, 0, -s * 0.4) * CFrame.new(0, 0.5, 0) * CFrame.Angles(0.9, 0, 0) * CFrame.new(0, 0.3, 0), rgb(236, 220, 190), "head", SMOOTH)
+		b.tube(Vector3.new(0.1, 0.5, 0.1), base * CFrame.Angles(0, 0, -s * 0.4) * CFrame.new(0, 0.95, 0) * CFrame.Angles(-0.7, 0, 0) * CFrame.new(0, 0.25, 0), rgb(236, 220, 190), "head", SMOOTH)
 	end
-	-- Un cascabel al cuello.
-	b.add(Vector3.new(0.9, 0.14, 0.5), b.headCf * CFrame.new(0, -0.6, 0.6), rgb(200, 50, 50), "head")
-	b.add(Vector3.new(0.3, 0.3, 0.3), b.headCf * CFrame.new(0, -0.8, 0.35), rgb(255, 210, 60), "head", BALL, Enum.Material.Metal)
+	b.egg(Vector3.new(0.95, 0.2, 0.55), b.headCf * CFrame.new(0, -0.55, 0.6), rgb(200, 50, 50), "head", SMOOTH)
+	b.add(Vector3.new(0.32, 0.32, 0.32), b.headCf * CFrame.new(0, -0.75, 0.3), rgb(255, 210, 60), "head", BALL, Enum.Material.Metal)
 end }
 S.zorroartico = { speed = 6, run = 17, shy = true, idles = { "sit", "look", "sniff", "sleep", "pounce" }, build = function(b)
-	quad(b, { L = 2, W = 0.9, H = 0.9, leg = 0.7, color = rgb(246, 248, 252), paw = rgb(230, 234, 240), head = Vector3.new(0.85, 0.75, 0.75), snout = Vector3.new(0.4, 0.32, 0.5),
-		ears = Vector3.new(0.25, 0.4, 0.12), inner = rgb(210, 214, 222), earTilt = 0.05, tail = Vector3.new(0.65, 0.65, 1.5), tailUp = 20, iris = rgb(80, 140, 200) })
+	quad(b, { L = 2, W = 0.95, H = 0.95, leg = 0.7, color = rgb(246, 248, 252), paw = rgb(230, 234, 240), head = Vector3.new(0.9, 0.8, 0.8), snout = Vector3.new(0.42, 0.34, 0.55),
+		ears = Vector3.new(0.28, 0.42, 0.12), inner = rgb(210, 214, 222), earTilt = 0.05, tail = Vector3.new(0.7, 0.7, 1.55), tailUp = 20, iris = rgb(80, 140, 200) })
 end }
-S.liebre = { speed = 5, run = 19, hop = 1, hopRate = 7, shy = true, idles = { "sniff", "stand", "look" }, build = function(b)
-	quad(b, { L = 1.5, W = 0.9, H = 0.95, leg = 0.35, color = rgb(250, 252, 255), head = Vector3.new(0.75, 0.7, 0.7), nose = PINK, cheek = true,
-		ears = Vector3.new(0.2, 1, 0.24), inner = PINK, earTilt = 0.15, earColor = rgb(250, 252, 255) })
+S.liebre = { speed = 5, run = 19, hop = 1, hopRate = 7, shy = true, idles = { "sniff", "stand", "look" }, tasks = { "feed" }, build = function(b)
+	quad(b, { L = 1.5, W = 0.95, H = 1, leg = 0.35, color = rgb(250, 252, 255), head = Vector3.new(0.8, 0.75, 0.75), nose = PINK, cheek = true,
+		ears = Vector3.new(0.22, 1.05, 0.16), inner = PINK, earTilt = 0.15, earColor = rgb(250, 252, 255) })
 	for _, s in ipairs({ -1, 1 }) do
-		b.add(Vector3.new(0.22, 0.2, 0.05), b.headCf * CFrame.new(s * 0.22, 0.88, 0.12), rgb(40, 38, 46), "ear")
+		b.egg(Vector3.new(0.24, 0.24, 0.18), b.headCf * CFrame.new(s * 0.27, 1.25, 0.08), rgb(40, 38, 46), "ear")
 	end
 end }
 
@@ -939,10 +994,13 @@ LobbyFauna.POPULATION = {
 }
 
 -- Lo que no se pisa (el granero, la piramide...): landmark -> radio.
-local OBSTACLES = {
-	barn = 16, corral = 20, camp = 7, zen = 15, koi = 15, temple = 20, falls = 9, saloon = 15, tower = 5, wagon = 6,
-	pyramid = 23, oasis = 13, waterhole = 16, bigRock = 13, igloo = 9, farmPond = 9, mud = 8,
-}
+-- (Desde el 09/10/2026 salen de Lobby.LANDMARKS: lo que aparta cada sitio.)
+local OBSTACLES = {}
+for name, l in pairs(Lobby.LANDMARKS) do
+	if (l[4] or 0) > 0 then
+		OBSTACLES[name] = l[4]
+	end
+end
 LobbyFauna.OBSTACLES = OBSTACLES
 
 local function yawTo(dir)
@@ -983,6 +1041,13 @@ function LobbyFauna.create(folder)
 	local obstacles = {}
 	for name, r in pairs(OBSTACLES) do
 		table.insert(obstacles, { name = name, at = Lobby.landmark(name), r = r })
+	end
+	-- Y las lagunas (las de agua: el lago helado si se pisa).
+	for i, l in ipairs(Lobby.LAGOONS or {}) do
+		if l[5] ~= "hielo" then
+			local b = Lobby.BIOME_BY_ID[l[1] ]
+			table.insert(obstacles, { name = "laguna" .. i, at = Lobby.polar(b.angle + l[2], l[3], 0), r = l[4] + 1.5 })
+		end
 	end
 
 	-- Un sitio al azar de la zona (o del parque).
@@ -1182,7 +1247,13 @@ function LobbyFauna.create(folder)
 	local function pose(a, t)
 		local b = a.body
 		local def = a.def
-		local base = CFrame.new(a.pos) * CFrame.Angles(0, a.yaw, 0)
+		-- A ras del suelo de donde este (el cesped del parque o la meseta
+		-- de las zonas), salvo lo que vuela, nada o va en tu cabeza.
+		local pos = a.pos
+		if a.mode ~= "circle" and not (a.override and a.override.kind == "carried") then
+			pos = Vector3.new(pos.X, Lobby.groundY(pos) + 0.12, pos.Z)
+		end
+		local base = CFrame.new(pos) * CFrame.Angles(0, a.yaw, 0)
 		local moving = a.speedNow > 0.3
 		local lift = 0
 		if def.hop and moving then
@@ -1646,6 +1717,13 @@ function LobbyFauna.create(folder)
 			end
 			local target = o.center + Vector3.new(math.cos(o.angle) * o.radius, 0, math.sin(o.angle) * o.radius)
 			stepToward(a, Vector3.new(target.X, groundY, target.Z), o.speed or 14, dt)
+		elseif o.kind == "ridden" then
+			-- Montado: va justo debajo del jinete, hacia donde mira.
+			if p then
+				a.pos = Vector3.new(p.X, a.pos.Y, p.Z)
+				a.yaw = self.playerYaw
+			end
+			a.speedNow = self.playerSpeed > 1 and math.max(a.def.speed, self.playerSpeed * 0.6) or 0
 		elseif o.kind == "stay" then
 			a.speedNow = 0
 			if p then
@@ -1732,9 +1810,9 @@ function LobbyFauna.create(folder)
 			local speed = a.def.speed
 			a.angle += a.dir * speed / math.max(a.radius, 1) * dt
 			local p = a.center + Vector3.new(math.cos(a.angle) * a.radius, 0, math.sin(a.angle) * a.radius)
-			local y = groundY + a.height
+			local y = Lobby.groundY(a.center) + 0.12 + a.height
 			if a.def.swim then
-				y = groundY + 0.05 + (a.height or 0)
+				y = (Lobby.biomeAt(a.center) and Lobby.WATER_Y or groundY) + 0.05 + (a.height or 0)
 			elseif a.def.fly then
 				y += math.sin(now * 0.7 + a.phase) * 1.2
 			end
@@ -1895,6 +1973,14 @@ function LobbyFauna.create(folder)
 			end
 			if flat(a.pos - iceCenter).Magnitude < 20 then
 				a.extra = CFrame.new(0, 0.18, 0) * (a.extra or CFrame.new())
+			end
+		end
+		-- El boton de "Acariciar", fuera mientras va contigo, te sigue o esta
+		-- en un evento (estorbaba encima de la cabeza y se amontonaba).
+		if a.prompt then
+			local want = a.override == nil and not a.fleeing
+			if a.prompt.Enabled ~= want then
+				a.prompt.Enabled = want
 			end
 		end
 		-- Se acaba la burbuja.
@@ -2080,6 +2166,10 @@ function LobbyFauna.start()
 			prompt.Parent = a.body.main
 			a.prompt = prompt
 			prompt.Triggered:Connect(function()
+				if self.onPrompt then
+					self.onPrompt(a)
+					return
+				end
 				if self.events and self.events.prompt(a) then
 					return
 				end

@@ -186,7 +186,7 @@ function AnimalEventsClient.start(ctx)
 		glow.Parent = main
 		return m, main
 	end
-	local ground = (Lobby.GRASS_TOP or -0.25) + 0.12
+	local ground = (Lobby.BIOME_Y or 2.75) + 0.12
 	local function towardPark(name, dist, side)
 		local p = Lobby.landmark(name)
 		local d = flat(Lobby.ORIGIN - p).Unit
@@ -205,7 +205,7 @@ function AnimalEventsClient.start(ctx)
 	end, "Robar la miel", "Tarro de miel", function()
 		self.begin("miel")
 	end)
-	local sackAt = towardPark("mud", 10, -5)
+	local sackAt = towardPark("mud", 13, -5)
 	prop("FeedSack", sackAt, function(m, base)
 		local sack = part(m, Vector3.new(1.4, 1.8, 1.2), base * CFrame.new(0, 0.9, 0), rgb(214, 190, 140), nil, Enum.Material.Fabric)
 		part(m, Vector3.new(1.45, 0.3, 1.25), base * CFrame.new(0, 1.5, 0), rgb(170, 140, 90), nil, Enum.Material.Fabric)
@@ -334,6 +334,32 @@ function AnimalEventsClient.start(ctx)
 		end
 	end
 	quit.MouseButton1Click:Connect(self.cancel)
+
+	-- El evento de un animal, para el menu de Interactuar: texto y que hacer.
+	function self.eventFor(a)
+		if a.kind == "pollito" and a.mother then
+			return "Robar pollito", function()
+				self.begin("pollito", a)
+			end
+		elseif a.kind == "panda" then
+			return "Buscarle bambú", function()
+				self.begin("bambu", a)
+			end
+		elseif a == leadCamel then
+			return "¿Qué te pasa?", function()
+				self.begin("camellito", a)
+			end
+		elseif a.kind == "pinguino" then
+			return "¡Echar una carrera!", function()
+				self.begin("pinguinos", a)
+			end
+		elseif a.kind == "mustang" then
+			return "Domar (rodeo)", function()
+				self.begin("rodeo", a)
+			end
+		end
+		return nil
+	end
 
 	-- Si se toca el animal de un evento: empezar ese evento.
 	function self.prompt(a)

@@ -1003,8 +1003,34 @@ local lastAnimalPet = {}
 Players.PlayerRemoving:Connect(function(player)
 	animalStarts[player.UserId] = nil
 	lastAnimalPet[player.UserId] = nil
+	lastAnimalTask[player.UserId] = nil
 end)
-animalEvent.OnServerInvoke = function(player, action, arg)
+local lastAnimalTask = {}
+animalEvent.OnServerInvoke = function(player, action, arg, kind)
+	if action == "task" then
+		local now = os.clock()
+		if now - (lastAnimalTask[player.UserId] or 0) < AnimalEvents.TASK_GAP - 0.5 then
+			return { ok = false }
+		end
+		lastAnimalTask[player.UserId] = now
+		local stats, data = statsOf(player)
+		local rec, notas = AnimalEvents.task(data._animalTasks, arg, kind, Daily.day())
+		if not rec then
+			return { ok = false }
+		end
+		data._animalTasks = rec
+		stats.animalTasks = rec.total
+		stats.rides = AnimalEvents.rideCount(rec)
+		if notas > 0 then
+			local wallet = walletOf(player)
+			notas = boosted(player, notas)
+			wallet.notas += notas
+			syncWallet(player)
+		end
+		queueSave(player)
+		checkAchievements(player)
+		return { ok = true, reward = notas }
+	end
 	if action == "pet" then
 		if typeof(arg) ~= "string" or not AnimalEvents.NAMES[arg] then
 			return { ok = false }

@@ -32,6 +32,8 @@ Achievements.LIST = {
 	-- Los animales (08/10/2026). Los `secret` no dicen que son hasta que
 	-- se consiguen (en la lista salen como "Logro secreto").
 	{ id = "amigo-animales", name = "Amigo de los animales", desc = "Acaricia 15 animales de especies distintas", stat = "animalFriends", goal = 15, reward = 100 },
+	{ id = "cuidador", name = "Cuidador", desc = "Haz 30 tareas con los animales (dar de comer, cepillar, ordeñar...)", stat = "animalTasks", goal = 30, reward = 150 },
+	{ id = "jinete", name = "Jinete", desc = "Monta a tres animales distintos", stat = "rides", goal = 3, reward = 120 },
 	{ id = "ladron-pollitos", name = "Ladrón de pollitos", desc = "Roba un pollito y aguanta 25 segundos sin que la gallina te alcance", stat = "pollito", goal = 1, reward = 150, secret = true },
 	{ id = "guardabosques", name = "Guardabosques", desc = "Completa los nueve eventos de animales", stat = "animalEvents", goal = 9, reward = 300, secret = true },
 }
@@ -45,7 +47,7 @@ function Achievements.byId(id)
 end
 
 -- Los contadores que lleva el servidor (en _stats del registro).
-Achievements.COUNTERS = { "runs", "deaths", "finishes", "continues", "notasEarned", "precise", "verified", "animalFriends", "pollito", "animalEvents" }
+Achievements.COUNTERS = { "runs", "deaths", "finishes", "continues", "notasEarned", "precise", "verified", "animalFriends", "pollito", "animalEvents", "animalTasks", "rides" }
 
 function Achievements.counters(raw)
 	local out = {}
