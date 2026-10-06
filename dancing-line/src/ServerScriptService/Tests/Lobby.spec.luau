@@ -364,6 +364,33 @@ return function(t)
 		t.ok((center - Lobby.ORIGIN).Magnitude > Lobby.AVENUE_RADIUS + 20, "pasada la avenida")
 	end)
 
+	t.test("las zonas tematicas: ocho, cada sitio en su zona y lejos de lo demas", function()
+		local biomes = model:FindFirstChild("Biomes")
+		t.ok(biomes, "construidas")
+		for _, b in ipairs(Lobby.BIOMES) do
+			t.ok(biomes:FindFirstChild("Biome_" .. b.id), b.id)
+			local center = Lobby.polar(b.angle, 380)
+			t.eq(Lobby.biomeAt(center), b, "el centro de " .. b.id)
+		end
+		for name, l in pairs(Lobby.LANDMARKS) do
+			local p = Lobby.landmark(name)
+			local inBiome = Lobby.biomeAt(p)
+			t.ok(inBiome and inBiome.id == l[1], name .. " en su zona")
+			-- Fuera de los minijuegos, la torre, los portales y el club.
+			for _, zone in ipairs(Lobby.ZONES) do
+				local zc = Lobby.at(zone.at[1], zone.at[2])
+				t.ok(((p - zc) * Vector3.new(1, 0, 1)).Magnitude > zone.radius * Lobby.U + 10, name .. " lejos de una zona del parque")
+			end
+		end
+		-- Las zonas no pisan la pared invisible.
+		t.ok(Lobby.BIOME_RING.outer < Lobby.GROUND_RADIUS - 6)
+		local rng = Random.new(5)
+		for _ = 1, 50 do
+			local p = Lobby.biomeSpot("invierno", rng, 8)
+			t.eq(Lobby.biomeAt(p).id, "invierno")
+		end
+	end)
+
 	t.test("el club de juegos de mesa: seis mesas con dos sillas, y la fila 1 del lado del jugador 1", function()
 		local club = model:FindFirstChild("BoardClub")
 		t.ok(club, "el club")
@@ -469,6 +496,26 @@ return function(t)
 		-- pero con un techo.
 		-- (06/10/2026: subido de 6000 a 8000 con los minijuegos y la zona
 		-- de los mundos; con StreamingEnabled cada cliente carga lo cercano.)
-		t.ok(parts < 8000, tostring(parts))
+		local per = {}
+		for _, child in ipairs(model:GetChildren()) do
+			local n = 0
+			for _, d in ipairs(child:GetDescendants()) do
+				if d:IsA("BasePart") then n += 1 end
+			end
+			per[#per + 1] = child.Name .. "=" .. n
+		end
+		local biomes = model:FindFirstChild("Biomes")
+		for _, child in ipairs(biomes and biomes:GetChildren() or {}) do
+			local n = 0
+			for _, d in ipairs(child:GetDescendants()) do
+				if d:IsA("BasePart") then n += 1 end
+			end
+			per[#per + 1] = child.Name .. "=" .. n
+		end
+		-- (07/10/2026: subido a 16000 con las ocho zonas tematicas, el club
+		-- y los minijuegos grandes. Lo repartido de las zonas va con poco
+		-- detalle y los arboles de alli son de bloques. Si falla, el
+		-- mensaje dice cuanto pesa cada parte.)
+		t.ok(parts < 16000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

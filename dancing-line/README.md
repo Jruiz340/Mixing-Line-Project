@@ -2420,6 +2420,45 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Las zonas temáticas alrededor del parque (07/10/2026)
+
+El dueño pidió que alrededor hubiera zonas con tema (desierto, invierno,
+oeste, otoño "y así") para darle vida al mapa. El anillo de fuera
+(`Lobby.BIOME_RING`, de 300 a 466 studs del centro: pasados los
+minijuegos, la torre, los portales y el club, hasta la pared invisible) se
+reparte en **ocho porciones de 45°** (`Lobby.BIOMES`), cada una con su
+suelo (manchas grandes que se solapan y se salen un poco, para que el paso
+de una a otra no sea una raya), su vegetación y lo que la distingue:
+
+- **La Granja**: campos arados con hileras de lechuga, maíz y trigo,
+  girasoles, un granero rojo con silo, balas de paja, un corral con valla y
+  abrevadero, un charco de barro, un estanque, un espantapájaros y una casita.
+- **El Bosque de Otoño**: árboles naranjas y abedules, montones de hojas,
+  setas, calabazas, troncos, un campamento con tienda y fogata, y un
+  riachuelo con su puente.
+- **El Jardín de Bambú**: bambú, cerezos, bonsáis, un torii a la entrada
+  con faroles, un jardín zen rastrillado con tres rocas y un estanque de
+  carpas con puente y nenúfares.
+- **La Selva**: palmeras, helechos, flores, una cascada y las ruinas de un
+  templo escalonado con musgo, lianas y escalera.
+- **El Lejano Oeste**: tierra roja, mesetas, arcos y pilares de roca,
+  saguaros, un SALOON con porche y puertas batientes, un depósito de agua
+  sobre patas y una carreta.
+- **El Desierto**: dunas, una pirámide, un oasis con palmeras y una jaima.
+- **La Sabana**: hierba dorada, acacias de copa plana, baobabs, una charca,
+  termiteros y la gran roca.
+- **El Invierno**: nieve, bosque de abetos nevados, un lago helado con
+  icebergs, un iglú con su túnel, un muñeco de nieve y cristales.
+
+Los sitios que las distinguen tienen posición fija (`Lobby.LANDMARKS`,
+`Lobby.landmark`): los usan también los animales (van a beber a la charca,
+al corral...). Para no pasarse de peso, lo repartido usa `detail = 1` de
+Decor, y los abetos y palmeras de las zonas son de bloques (`blockFir`,
+`blockPalm`: 8 y 12 partes; los de Decor tienen 80 y 57). El parque entero
+pasa de ~8000 a ~14300 partes (tope de la prueba: 16000); con
+StreamingEnabled cada cliente carga lo cercano. Los árboles sueltos, las
+lomas y las manchas de verde del parque ya no salen fuera del anillo.
+
 ### El club de juegos de mesa (07/10/2026)
 
 El dueño pidió juegos para dos jugadores "como un ajedrez, un 4 en línea".
