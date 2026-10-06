@@ -43,6 +43,7 @@
 	  Tour        la guia paso a paso (boton Guia): marca cada herramienta
 	  Playtest    probar dentro del editor, sin salir (como Geometry Dash)
 	  Walk        construir andando o volando con tu personaje (como TPT2)
+	  QuickBar    la barra junto a la pieza: ↻ ▼ ▲ altura pasos Se pisa ✕ ✓
 	  Interface   la interfaz (buildUI)
 	  Input       el frame, el teclado y el raton
 	  init        (este archivo) abrir y cerrar
@@ -103,6 +104,7 @@ local Gizmo = require(script:WaitForChild("Gizmo"))
 local Tour = require(script:WaitForChild("Tour"))
 local Playtest = require(script:WaitForChild("Playtest"))
 local Walk = require(script:WaitForChild("Walk"))
+local QuickBar = require(script:WaitForChild("QuickBar"))
 local Interface = require(script:WaitForChild("Interface"))
 local Input = require(script:WaitForChild("Input"))
 
@@ -150,6 +152,7 @@ local function bindAll(state)
 	Tour.bind(state)
 	Playtest.bind(state)
 	Walk.bind(state)
+	QuickBar.bind(state)
 	Interface.bind(state)
 	Input.bind(state)
 end
@@ -213,6 +216,8 @@ function Editor.start(ctx)
 		-- Como te mueves: con tu personaje ("walk"/"fly") o con la camara
 		-- libre ("free"). Se abre andando, como en Theme Park Tycoon 2.
 		view = view.view or "walk",
+		-- Cuanto gira cada vez (QuickBar): 90, 45, 15 o 5 grados.
+		rotStep = view.rotStep or 90,
 	}
 	bindAll(S)
 	S.setView = Walk.setView
@@ -334,6 +339,7 @@ function Editor.view()
 		weather = S.weather,
 		showPlane = S.showPlane,
 		view = S.view,
+		rotStep = S.rotStep,
 	}
 end
 

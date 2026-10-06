@@ -31,6 +31,7 @@ local Touch = require(script.Parent:WaitForChild("Touch"))
 local Rhythm = require(script.Parent:WaitForChild("Rhythm"))
 local Walk = require(script.Parent:WaitForChild("Walk"))
 local Catalog = require(script.Parent:WaitForChild("Catalog"))
+local QuickBar = require(script.Parent:WaitForChild("QuickBar"))
 local MAX_ZOOM = Common.MAX_ZOOM
 local snap = Common.snap
 local updateGrid = Scene.updateGrid
@@ -164,6 +165,8 @@ local function step(frameDt)
 	-- El taller sigue a la camara: el lienzo se rellena por delante y el
 	-- clima cae donde estas mirando (ver Workshop).
 	Workshop.update(c.target)
+	-- La barra junto a lo elegido (↻ ▼ ▲ altura... ✕ ✓) lo sigue en pantalla.
+	QuickBar.update()
 
 	local onPlane, hit = pick()
 	local overUI = S.overUI
@@ -442,6 +445,28 @@ local function clickAt(at, add)
 			obj:Destroy()
 			refreshHighlights()
 		end
+	elseif S.mode == "pick" then
+		-- 💧 El cuentagotas: copia el color y el material de lo que tocas
+		-- y vuelve a la herramienta de antes (poner o pintar).
+		if hit and hit.Instance:IsA("BasePart") then
+			local part = hit.Instance
+			if S.setColor then S.setColor(part.Color) end
+			if S.setMaterial then S.setMaterial(part.Material.Name) end
+			S.status(string.format("💧 Copiado: color %d, %d, %d y %s.", math.floor(part.Color.R * 255 + 0.5),
+				math.floor(part.Color.G * 255 + 0.5), math.floor(part.Color.B * 255 + 0.5), part.Material.Name), "success")
+			S.setMode((S.pickBack and S.pickBack ~= "pick") and S.pickBack or "build")
+		end
+	elseif S.mode == "paint" then
+		-- 🖌 El pincel: lo que tocas toma el color y el material elegidos
+		-- (la pieza entera, con todas sus partes). Ctrl+Z lo deshace.
+		if hit then
+			local obj = objectOf(hit.Instance)
+			snapshot({ obj })
+			for _, part in ipairs(Selection.partsOf(obj)) do
+				part.Color = S.color
+				part.Material = Enum.Material[S.material] or part.Material
+			end
+		end
 	end
 	return false
 end
@@ -711,10 +736,10 @@ local function onInputBegan(input, processed)
 			clearSelection()
 		end
 	elseif key == Enum.KeyCode.Q then
-		if S.mode == "build" then S.turnPiece(90) else S.cam.yaw += math.rad(45) end
+		if S.mode == "build" then S.turnPiece(S.rotStep or 90) else S.cam.yaw += math.rad(45) end
 	elseif key == Enum.KeyCode.E then
-		if S.mode == "build" then S.turnPiece(-90) else S.cam.yaw -= math.rad(45) end
-	elseif key == Enum.KeyCode.R then rotateSelection("y", 90)
+		if S.mode == "build" then S.turnPiece(-(S.rotStep or 90)) else S.cam.yaw -= math.rad(45) end
+	elseif key == Enum.KeyCode.R then rotateSelection("y", S.rotStep or 90)
 	elseif key == Enum.KeyCode.T then rotateSelection("x", 90)
 	elseif key == Enum.KeyCode.F then frameSelection()
 	elseif key == Enum.KeyCode.J then

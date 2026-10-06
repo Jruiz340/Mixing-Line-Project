@@ -256,11 +256,11 @@ niveles largos. Sin probar en Studio. Luego, **78 PRIMITIVOS** como los
 de TPT2 (`Catalog.PRIMITIVE_CATEGORIES`: Cubos, Cuñas, Redondos, Tubos y
 curvas, Inclinados; `rot` = giro propio, `Catalog.footprint`/`newPart`,
 compuestos con `paint`). Pendiente que pidió el dueño con capturas de
-TPT2: la interfaz cómoda tipo TPT2 para móvil (barra de abajo con
+TPT2: hechas las herramientas con icono (💧 cuentagotas, 🖌 pincel), la barra de la pieza (`QuickBar`) y 🔎 Buscar; quedaría rehacer la interfaz entera para móvil (barra de abajo con
 pestañas, mano/cuentagotas/pincel/papelera, ↻ ✗ ✓ junto a la pieza).
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

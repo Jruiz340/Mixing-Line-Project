@@ -35,6 +35,7 @@ local Layers = require(script.Parent:WaitForChild("Layers"))
 local Channels = require(script.Parent:WaitForChild("Channels"))
 local Motion = require(script.Parent:WaitForChild("Motion"))
 local Thumbs = require(script.Parent:WaitForChild("Thumbs"))
+local QuickBar = require(script.Parent:WaitForChild("QuickBar"))
 local Tour = require(script.Parent:WaitForChild("Tour"))
 local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local UserInputService = game:GetService("UserInputService")
@@ -619,17 +620,22 @@ local function buildUI()
 		anchor = Vector2.new(0, 0), padding = 8, paddingX = 8, radius = 12,
 	})
 	UI.list(ui.left, 6)
+	--[[
+		LAS HERRAMIENTAS, con icono (10/10/2026, como la barra de abajo de
+		Theme Park Tycoon 2): poner, la mano (elegir y mover), el
+		cuentagotas (copiar color y material), el pincel (pintar tocando),
+		borrar y ritmo. Seis fichas grandes, de dos en dos, en el mismo
+		hueco que ocupaban los cuatro botones de modo.
+	]]
 	ui.modeButtons = {}
-	for i, mode in ipairs({ { "build", "Construir" }, { "edit", "Editar" }, { "delete", "Borrar" }, { "rhythm", "Ritmo" } }) do
-		ui.modeButtons[mode[1]] = tip(UI.button(ui.left, {
-			name = "Mode_" .. mode[1], text = mode[2], size = 13, order = i, height = 36, role = "choice", radius = 10,
-			onClick = function() S.setMode(mode[1]) end,
-		}), ({
-			build = "Construir (1): coloca piezas del catálogo",
-			edit = "Editar (2): elige y cambia lo que ya está",
-			delete = "Borrar (3): toca una pieza para quitarla",
-			rhythm = "Ritmo (4): la canción, el tempo y las marcas de golpe",
-		})[mode[1]])
+	local toolGrid = grid(ui.left, 1, 2, 3, 42)
+	for i, tool in ipairs(QuickBar.TOOLS) do
+		local b = tile(toolGrid, tool[2] .. "\n" .. tool[3], i, function() S.setMode(tool[1]) end)
+		b.Name = "Mode_" .. tool[1]
+		b.TextSize = 11
+		b.TextWrapped = true
+		b.LineHeight = 1.05
+		ui.modeButtons[tool[1]] = tip(b, tool[4])
 	end
 	-- Girar la pieza antes de colocarla (Q/E con teclado).
 	S.turnPiece = function(degrees)
@@ -637,7 +643,7 @@ local function buildUI()
 		S.status(string.format("La pieza se colocará girada %d°.", S.yaw), "inkSoft")
 	end
 	ui.turnPieceButton = UI.button(ui.left, { name = "TurnPiece", text = "↻ Girar pieza", size = 12, order = 5, height = 28, radius = 9, onClick = function()
-		S.turnPiece(90)
+		S.turnPiece(S.rotStep or 90)
 	end })
 	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 6, height = 72, wrap = true, align = "Left" })
 	ui.hint.TextYAlignment = Enum.TextYAlignment.Top
@@ -1059,6 +1065,72 @@ local function buildUI()
 		table.insert(buildTabs, { "cat:" .. category.id, category.label, category.tabWidth })
 	end
 
+	--[[
+		🔎 BUSCAR (10/10/2026, la lupa de Theme Park Tycoon 2): con cientos
+		de piezas en decenas de pestañas, escribir "tubo" o "árbol" es más
+		rápido que buscar pestaña por pestaña. Sin tildes ni mayúsculas.
+	]]
+	do
+		local p = page("cat:buscar")
+		local holder = box(p, 1, UDim2.new(0, 900, 1, 0), false, 6)
+		local query = UI.textBox(holder, { name = "Search", width = UDim2.new(0, 320, 0, 28), size = 12, radius = 8, placeholder = "Busca una pieza: rampa, tubo, árbol, aro..." })
+		query.LayoutOrder = 1
+		local results = Instance.new("ScrollingFrame")
+		results.BackgroundTransparency = 1
+		results.BorderSizePixel = 0
+		results.Size = UDim2.new(1, 0, 1, -34)
+		results.CanvasSize = UDim2.new()
+		results.AutomaticCanvasSize = Enum.AutomaticSize.Y
+		results.ScrollBarThickness = 4
+		results.ScrollingDirection = Enum.ScrollingDirection.Y
+		results.LayoutOrder = 2
+		results.Parent = holder
+		local layout = Instance.new("UIGridLayout")
+		layout.CellSize = UDim2.new(1 / 5, -4, 0, 30)
+		layout.CellPadding = UDim2.new(0, 4, 0, 4)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = results
+		local function plain(text)
+			text = string.lower(text or "")
+			for from, to in pairs({ ["á"] = "a", ["é"] = "e", ["í"] = "i", ["ó"] = "o", ["ú"] = "u", ["ü"] = "u", ["ñ"] = "n", ["Á"] = "a", ["É"] = "e", ["Í"] = "i", ["Ó"] = "o", ["Ú"] = "u", ["Ñ"] = "n" }) do
+				text = string.gsub(text, from, to)
+			end
+			return text
+		end
+		local function refresh()
+			for _, child in ipairs(results:GetChildren()) do
+				if child:IsA("GuiButton") then
+					child:Destroy()
+				end
+			end
+			local wanted = plain(query.Text)
+			if #wanted < 2 then
+				return
+			end
+			local n = 0
+			for _, category in ipairs(CATEGORIES) do
+				if not category.dynamic then
+					for _, piece in ipairs(category.items) do
+						if n < 60 and string.find(plain(piece.label .. " " .. category.label), wanted, 1, true) then
+							n += 1
+							piece.world = piece.world or category.world
+							local b = tile(results, piece.label, n, function()
+								setPiece(piece)
+								status(string.format("%s (%s).", piece.label, category.label), "inkSoft")
+							end)
+							pcall(Thumbs.attach, b, piece, S.theme)
+						end
+					end
+				end
+			end
+			if n == 0 then
+				status("Ninguna pieza se llama así.", "inkSoft")
+			end
+		end
+		query:GetPropertyChangedSignal("Text"):Connect(refresh)
+		table.insert(buildTabs, 1, { "cat:buscar", "🔎 Buscar", 84 })
+	end
+
 	---------------- Paginas de EDITAR ----------------
 	-- Transformar: mover, rotar, tamano.
 	local pt = page("transform")
@@ -1146,6 +1218,8 @@ local function buildUI()
 		status(string.format("%d pieza%s: %s %s.", n, n == 1 and "" or "s", value and "ahora" or "ya no", que), value and "success" or "inkSoft")
 		if S.onSelectionChanged then S.onSelectionChanged() end
 	end
+	-- La barra junto a la pieza (QuickBar) usa el mismo interruptor.
+	S.toggleAttr = toggleAttr
 	ui.solidButton = UI.button(judgeCol, { text = "Sólido (mata)", size = 12, order = 1, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Solid") end })
 	ui.floorButton = UI.button(judgeCol, { text = "Suelo (se pisa)", size = 12, order = 2, height = 30, radius = 10, role = "choice", onClick = function() toggleAttr("Floor") end })
 	-- Con el raton: el gizmo que aparece sobre la seleccion (ver Gizmo).
@@ -1489,6 +1563,8 @@ local function buildUI()
 			paintSelection(color, nil)
 		end
 	end
+	-- El cuentagotas (Input, modo "pick") copia con estas dos.
+	S.setColor = setColor
 	for i, color in ipairs(colors) do
 		local b = Instance.new("TextButton")
 		b.Text = ""
@@ -1584,6 +1660,7 @@ local function buildUI()
 	for i, name in ipairs(MATERIALS) do
 		ui.materialButtons[name] = tile(materialGrid, name, i, function() setMaterial(name) end)
 	end
+	S.setMaterial = setMaterial
 	-- Organizar: repetir, alinear, repartir, reflejar y elegir (Arrange).
 	-- Todo se deshace con Ctrl+Z, como cualquier otra accion.
 	local po = page("arrange")
@@ -1839,6 +1916,9 @@ local function buildUI()
 		end
 	end, "soft").Size = UDim2.new(1, 0, 1, 0)
 
+	-- Cuentagotas: solo una explicacion.
+	UI.text(page("pickHelp"), { text = "💧 Toca cualquier pieza del nivel: su color y su material pasan a ser los elegidos (para poner o para pintar con 🖌).", size = 12, tone = "inkDim", wrap = true, width = UDim2.new(1, 0, 1, 0), align = "Left" })
+
 	-- Borrar: solo una explicacion.
 	local pd = page("delete")
 	UI.text(pd, { text = "Clic sobre una pieza para borrarla. Con Editar puedes elegir varias y pulsar Borrar (o Supr).", size = 12, tone = "inkDim", wrap = true, width = UDim2.new(1, 0, 1, 0), align = "Left" })
@@ -1847,6 +1927,10 @@ local function buildUI()
 	-- Modo
 	------------------------------------------------------------------
 	local function setMode(mode)
+		-- El cuentagotas vuelve, tras copiar, a la herramienta de antes.
+		if mode == "pick" and S.mode ~= "pick" then
+			S.pickBack = S.mode
+		end
 		S.mode = mode
 		ui.turnPieceButton.Visible = mode == "build"
 		for id, b in pairs(ui.modeButtons) do
@@ -1855,7 +1939,19 @@ local function buildUI()
 		ui.hint.Text = mode == "build" and "Clic en el suelo coloca la pieza elegida. Q/E la giran. Shift+clic elige."
 			or mode == "edit" and "Clic elige (Shift suma, arrastre en vacío barre). Flechas mueven, R rota, Supr borra."
 			or mode == "rhythm" and "Espacio reproduce. Pulsa M en cada golpe para marcarlo. Supr quita el más cercano."
+			or mode == "pick" and "Toca una pieza: copias su color y su material, y vuelves a lo que hacías."
+			or mode == "paint" and "Elige color y material abajo y toca piezas para pintarlas. 💧 copia el de una pieza."
 			or "Clic sobre una pieza para borrarla."
+		if mode == "paint" then
+			-- El pincel enseña el color y el material, que es lo que pinta.
+			setTabs({ { "style", "Color y material", 112 } })
+			showPage("style")
+			return
+		elseif mode == "pick" then
+			setTabs({})
+			showPage("pickHelp")
+			return
+		end
 		if mode == "build" then
 			setTabs(buildTabs)
 			local pageId = "cat:" .. (S.category or CATEGORIES[1].id)
@@ -2058,6 +2154,7 @@ local function buildUI()
 	-- Que se ve cuando cambia la seleccion
 	------------------------------------------------------------------
 	S.onSelectionChanged = function()
+		QuickBar.refresh()
 		S.refreshCount()
 		local list = selectedList()
 		local first = list[1]
@@ -2354,6 +2451,8 @@ local function buildUI()
 	elseif not S.piece then
 		setPiece(CATEGORIES[1].items[1])
 	end
+	-- La barra junto a la pieza (↻ ▼ ▲ altura pasos Se pisa ✕ ✓).
+	QuickBar.build(ui, gui, tip)
 	setMode(S.mode or "build")
 	S.onRhythmChanged()
 	S.onTimeChanged()

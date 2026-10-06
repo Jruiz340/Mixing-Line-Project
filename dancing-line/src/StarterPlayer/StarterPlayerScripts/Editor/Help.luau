@@ -30,6 +30,15 @@ return {
 		},
 	},
 	{
+		title = "Herramientas y la barra de la pieza",
+		lines = {
+			"A la izquierda: 🧱 Poner, ✋ Mano (elegir y mover), 💧 Copiar (cuentagotas: toca una pieza y copias su color y material), 🖌 Pintar (toca piezas para pintarlas), 🗑 Borrar y 🎵 Ritmo.",
+			"Con algo elegido sale encima una barra: ↻ girar, ▼ ▲ bajar y subir, su altura en metros, ⇔ el paso al mover, el paso de giro (90°, 45°, 15° o 5°), Se pisa, ✕ quitar y ✓ listo.",
+			"Con el dedo, al poner una pieza ya sale la barra: pones, ajustas y ✓ (como en Theme Park Tycoon 2). Con el ratón sale con la Mano.",
+			"🔎 Buscar (la primera pestaña del catálogo): escribe \"tubo\", \"rampa\", \"árbol\"... y salen las piezas de todas las pestañas.",
+		},
+	},
+	{
 		title = "Ratón y teclado (con Cámara libre)",
 		lines = {
 			"Clic: colocar / elegir / borrar según el modo (1, 2, 3, 4). Doble clic en una pieza: elegirla y encuadrarla.",

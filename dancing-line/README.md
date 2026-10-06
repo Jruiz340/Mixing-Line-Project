@@ -2420,6 +2420,34 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Herramientas y barra de la pieza, como en Theme Park Tycoon 2 (10/10/2026)
+
+El dueño: "¿agregaste lo de las fotos, como cuando tienes algo
+seleccionado y los otros botones que pueden ayudar?". No estaba; se hizo.
+
+- **Seis herramientas con icono** (`QuickBar.TOOLS`) en la columna
+  izquierda, en el hueco de los cuatro botones de modo: 🧱 Poner, ✋ Mano
+  (Editar), 💧 Copiar, 🖌 Pintar, 🗑 Borrar y 🎵 Ritmo. Siguen los nombres
+  `Mode_*` (la guía los usa).
+  - 💧 Cuentagotas (modo `"pick"`): tocas una pieza y su color y material
+    pasan a ser los elegidos (`S.setColor` / `S.setMaterial`); luego vuelves
+    a la herramienta de antes (`S.pickBack`), por ejemplo al pincel.
+  - 🖌 Pincel (modo `"paint"`): enseña "Color y material" abajo y lo que
+    tocas se pinta entero (todas sus partes); Ctrl+Z lo deshace.
+- **La barra de la pieza** (`Editor/QuickBar.luau`): con algo elegido,
+  encima flota ↻ girar · ▼ ▲ bajar/subir · la altura de su base en metros ·
+  ⇔ paso de la rejilla · paso de giro (90°, 45°, 15° o 5°; `S.rotStep`, que
+  también usan R, Q/E y "Girar pieza") · Se pisa (`S.toggleAttr("Floor")`)
+  · ✕ quitar · ✓ listo. Sigue a la pieza en pantalla sin salirse. Con el
+  dedo sale también al poner (la pieza puesta queda elegida: pones,
+  ajustas, ✓). Con el ratón sale solo con la Mano, porque poniendo piezas
+  taparía el sitio del siguiente clic.
+- **🔎 Buscar**: la primera pestaña del catálogo. Escribes "tubo", "rampa",
+  "árbol"... (sin tildes ni mayúsculas) y salen hasta 60 piezas de todas
+  las pestañas, con su miniatura.
+- Guía (Tour) y Ayuda actualizadas. Prueba: `EditorQuickBar.spec` (paso de
+  giro, altura de la base girada, las seis herramientas).
+
 ### Los primitivos, como en Theme Park Tycoon 2 (10/10/2026)
 
 El dueño, con capturas de TPT2: "su sistema de objetos primitivos es muy

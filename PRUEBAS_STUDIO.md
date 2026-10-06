@@ -15,7 +15,21 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 000000000000. Los primitivos (10/10/2026) — EMPEZAR POR AQUÍ
+## 0000000000000. Herramientas y barra de la pieza (10/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] A la izquierda, 6 fichas con icono: 🧱 Poner, ✋ Mano, 💧 Copiar,
+      🖌 Pintar, 🗑 Borrar, 🎵 Ritmo; la activa se marca y los iconos se ven.
+- [ ] Con la Mano, al elegir una pieza sale encima la barra: ↻ ▼ ▲, altura
+      en metros, ⇔ paso, giro 90°, Se pisa, ✕, ✓. Cada botón hace lo suyo.
+- [ ] El giro cambia de 90 a 45, 15 y 5; R, Q/E y "Girar pieza" usan ese paso.
+- [ ] La barra sigue a la pieza al mover la cámara y no se sale de la pantalla.
+- [ ] En el móvil: al poner una pieza sale la barra sobre ella; ✓ la suelta.
+- [ ] 💧: tocar una pieza copia su color y material y vuelve a lo de antes.
+- [ ] 🖌: abajo sale Color y material; tocar piezas las pinta; Ctrl+Z deshace.
+- [ ] 🔎 Buscar: escribir "tubo" o "arbol" enseña las piezas; tocar una la elige.
+- [ ] La guía (botón Guía) y la ayuda (?) hablan de las herramientas nuevas.
+
+## 000000000000. Los primitivos (10/10/2026)
 
 - [ ] En Construir, después de Básicos hay 5 pestañas: Cubos, Cuñas,
       Redondos, Tubos y curvas, Inclinados; las fichas salen en celeste.
