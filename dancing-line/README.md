@@ -2420,6 +2420,63 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Los animales de las zonas (07/10/2026)
+
+El dueño: "muchos más animales, más variedad, que unos interactúen entre
+sí (un zorro persiguiendo un conejo, un oso con sus crías, caballos
+pastando...) e innova". `LobbyFauna.luau` (cliente, lo arranca LobbyLife;
+solo adorna y no gasta servidor): **unas 50 especies y ~150 animales** de
+bloques, cada zona con los suyos (`LobbyFauna.POPULATION`):
+
+- **Granja**: vacas que pastan, caballos dentro del corral, un rebaño de
+  ovejas con su **perro pastor** dando vueltas alrededor, cerdos en el
+  barro, **gallinas con sus pollitos detrás**, una **pata con patitos**
+  nadando en el estanque y mariposas.
+- **Otoño**: ardillas que corren a saltos, erizos, una **osa con dos
+  oseznos** que va a beber al riachuelo, jabalíes y un **zorro que acecha
+  y persigue a los conejos**.
+- **Bambú**: pandas **sentados comiendo bambú** (y un pandita), grullas
+  metidas en el estanque, **carpas koi nadando** en círculo, ciervos con
+  manchas en manada y tanukis.
+- **Selva**: monos que dan **brincos** alrededor del templo, tucanes y
+  loros volando en círculo, ranas a saltos y capibaras junto a la
+  cascada, tortugas, un jaguar y mariposas.
+- **Oeste**: una manada de **mustangs que a veces sale al galope**, vacas
+  de cuernos largos, buitres en círculo, un **coyote que persigue al
+  correcaminos**, serpientes que reptan, armadillos y **rodadoras** que
+  cruzan con el viento dando botes.
+- **Desierto**: una **caravana de camellos** en fila que va a beber al
+  oasis, escorpiones, lagartijas, fenecs, **suricatas que se ponen de pie a
+  vigilar** y buitres sobre la pirámide.
+- **Sabana**: **jirafas que van a comer de las acacias** (estiran el
+  cuello), una **elefanta con su cría** que va a la charca, una manada de
+  cebras y una **leona que las acecha: al echar a correr, sale huyendo toda
+  la manada**, un león tumbado junto a la gran roca, ñus, avestruces y un
+  rinoceronte.
+- **Invierno**: **pingüinos en fila que se tiran de panza** al cruzar el
+  lago helado, una **osa polar con sus crías**, focas tumbadas que
+  aletean, renos en manada y un **zorro ártico que persigue a las
+  liebres**.
+
+Cómo se portan: pasear y pararse (los que pastan bajan la cabeza), ir a
+beber, seguir a la madre (o al de delante, en fila), ir en manada (y huir
+todos juntos), acechar y perseguir (el cazador se acerca despacio y a 28
+studs echa a correr; la presa siempre corre un poco más y al rato los dos
+se cansan: nadie atrapa a nadie), volar o nadar en círculo, brincar,
+rodar, ponerse de pie, sentarse o tumbarse. No pisan el granero, la
+pirámide, el templo... (`OBSTACLES`) ni salen de su zona.
+
+**El tiempo de cada zona** alrededor de la cámara: nieve en el invierno,
+hojas naranjas en otoño, pétalos en el bambú, luciérnagas en la selva y
+polvo en el oeste y el desierto. Y los árboles de otoño también sueltan
+hojas naranjas (LobbyLife).
+
+Rendimiento: solo piensa y se mueve lo cercano (a menos de 140 studs; a
+media distancia, un fotograma de cada tres) y todas las piezas se mueven
+juntas con `BulkMoveTo`. La prueba (`LobbyFauna.spec`) simula dos minutos
+con todos: nadie se sale de su zona ni del parque, y los cuatro cazadores
+persiguen a alguien.
+
 ### Las zonas temáticas alrededor del parque (07/10/2026)
 
 El dueño pidió que alrededor hubiera zonas con tema (desierto, invierno,

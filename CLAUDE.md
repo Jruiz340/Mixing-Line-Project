@@ -34,7 +34,7 @@ primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (290)
+    lune run tools/test                     # todas las pruebas (302)
     lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
@@ -191,10 +191,32 @@ vuelta", "El editor, abierto a todos", "Enviar niveles a revisión"):
 - Aviso pendiente para el dueño: la canción del Tutorial mide ~128 BPM y
   su archivo dice 100 (no se cambió).
 
+**El 07/10/2026** (README: "Los minijuegos, rehechos", "El club de juegos
+de mesa", "Los círculos ya no se reabren solos", "Las zonas temáticas
+alrededor del parque", "Los animales de las zonas"):
+- Minijuegos más grandes y claros (`Lobby.GAME_SIZE`, tarjeta "Cómo se
+  juega" con ¡Empezar!, 3-2-1, pantallas, X para salir). Había un fallo:
+  las baldosas se construían giradas media vuelta (se encendía una y
+  contaba otra); ahora salen de `Lobby.simonPads/tilePads` y todo se arma
+  en `Lobby.gameFrame` (z hacia la plaza). Laberinto 11x11 con setos de 12
+  y `Minigames.mazeTimeOk` (ClaimMinigame "mazeStart"). Pesca a la derecha.
+- Club de juegos de mesa (`Lobby.CLUB`, `BoardGames.luau` = reglas con
+  pruebas, `BoardService.server.luau`, `BoardGamesUI.luau`; remotos
+  `BoardAction`/`BoardUpdate`; premio por `AwardMinigame`, un
+  BindableFunction de ProgressService en ServerStorage).
+- `lobbyUI.holdTriggers`: al volver a la plaza, el círculo donde estás no
+  se reabre hasta que sales de él.
+- Ocho zonas temáticas (`Lobby.BIOMES`, `BIOME_RING`, `LANDMARKS`,
+  `biomeAt`) y su fauna (`LobbyFauna.luau`, ~50 especies, lo arranca
+  LobbyLife). El parque pasa a ~14300 partes (tope de la prueba 16000).
+- OJO: con Rojo encendido, la herramienta Write (y Edit) también lo tumba
+  (archivo `.tmp`); escribir en `src` con Lune (patch/splice del
+  scratchpad) y, si se cae, volver a abrirlo y avisar al dueño.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **00000. Lo del 06/10/2026**, luego
-**0000**, **000** y **00. El modelo nuevo**. Pídele al dueño que la
-recorra y empieza por lo que falle.
+raíz), empezando por la sección **000000. Lo del 07/10/2026**, luego
+**00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
+que la recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
 

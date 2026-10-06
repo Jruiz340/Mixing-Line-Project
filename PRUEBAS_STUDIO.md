@@ -1,13 +1,13 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (290), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (302), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta
 `rojo serve default.project.json`, abre tu .rbxl, Rojo → Connect y dale a
-Play. En Output debe salir `[Pruebas] 290/290 bien` (solo con
+Play. En Output debe salir `[Pruebas] 302/302 bien` (solo con
 `Config.runTests = true`). En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
@@ -15,7 +15,54 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000. Lo del 06/10/2026 — EMPEZAR POR AQUÍ
+## 000000. Lo del 07/10/2026 — EMPEZAR POR AQUÍ
+
+Detalle en el README: "Los minijuegos, rehechos", "El club de juegos de
+mesa", "Los círculos ya no se reabren solos", "Las zonas temáticas
+alrededor del parque" y "Los animales de las zonas".
+
+**Arreglos:**
+- [ ] Pescar: el panel sale a la DERECHA, no en el centro.
+- [ ] Pisa el círculo del Taller (o el del Tutorial), cierra el menú con
+      Esc: ya NO se vuelve a abrir mientras sigas encima. Sal del círculo
+      y vuelve a entrar: ahí sí se abre.
+
+**Minijuegos** (más grandes; entrada del lado del camino):
+- [ ] Al pisar el círculo sale una tarjeta a la derecha con cómo se juega
+      y "¡Empezar!" (o E); luego 3-2-1. Arriba, el marcador con una X para
+      salir.
+- [ ] Eco del Ritmo: la baldosa que se enciende es la que cuenta al
+      pisarla (antes contaba otra). La pantalla del fondo dice MIRA / ¡TU
+      TURNO!.
+- [ ] Baldosas Locas (5x5): la amarilla se pone roja cuando le queda poco.
+- [ ] Laberinto: los setos son altos y no se saltan; el haz de luz marca
+      el cofre; al llegar te saca a la entrada.
+- [ ] Lluvia de notas: cada nota tiene su sombra en el suelo; las de
+      arcoíris valen 3.
+
+**Club de juegos de mesa** (al suroeste, sendero desde el jardín de la
+fuente):
+- [ ] Siéntate en una silla: sale el tablero a la derecha. Solo: "🤖 Contra
+      la máquina". Prueba las cuatro mesas (ajedrez, damas, 4 en línea,
+      tres en raya).
+- [ ] Las fichas se ven en la mesa de verdad (las ve quien pase).
+- [ ] Con dos cuentas (o con tu tester): uno en cada silla, juegan entre
+      ellos; ganar da 15 notas. Saltar a media partida es rendirse.
+
+**Zonas temáticas** (alrededor de todo, pasados los minijuegos):
+- [ ] Granja, Otoño, Bambú, Selva, Oeste, Desierto, Sabana e Invierno, cada
+      una con su suelo, su vegetación y su sitio especial (granero, templo,
+      saloon, pirámide, iglú...).
+- [ ] Los animales: que se vean bien (sin flotar ni hundirse) y hagan lo
+      suyo: el zorro persigue a los conejos, la osa con sus oseznos, las
+      gallinas con pollitos, la caravana de camellos, la leona y las cebras
+      huyendo, los pingüinos tirándose de panza en el lago helado...
+- [ ] El tiempo de cada zona: nieve en el invierno, hojas en otoño, pétalos
+      en el bambú, luciérnagas en la selva, polvo en el oeste y el desierto.
+- [ ] Que el juego vaya fluido por las zonas (si va lento, avisa: se puede
+      quitar detalle o animales).
+
+## 00000. Lo del 06/10/2026
 
 Detalle de todo en el README: "Arreglos del 06/10/2026", "El parque,
 tercera vuelta", "El editor, abierto a todos" y "Enviar niveles a

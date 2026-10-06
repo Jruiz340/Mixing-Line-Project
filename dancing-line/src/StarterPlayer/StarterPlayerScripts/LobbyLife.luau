@@ -136,8 +136,9 @@ end
 -- Hojas
 ----------------------------------------------------------------------
 
-local TREES = { roble = "verde", abedul = "amarilla", sauce = "verde", pino = "verde", arbol_cubos = "verde", cerezo = "rosa" }
+local TREES = { roble = "verde", abedul = "amarilla", sauce = "verde", pino = "verde", arbol_cubos = "verde", cerezo = "rosa", arbol_otono = "naranja", roble_frutal = "verde" }
 local LEAF_COLORS = {
+	naranja = { rgb(236, 120, 50), rgb(214, 80, 50), rgb(244, 170, 60), rgb(190, 90, 40) },
 	verde = { rgb(120, 190, 90), rgb(150, 206, 96), rgb(214, 196, 80) },
 	amarilla = { rgb(240, 214, 90), rgb(232, 170, 70), rgb(200, 210, 90) },
 	rosa = { rgb(255, 186, 214), rgb(255, 214, 230), rgb(255, 160, 196) },
@@ -518,10 +519,23 @@ function LobbyLife.start(lobbyModel)
 		end
 	end)
 
+	-- Los animales de las zonas tematicas (LobbyFauna), aparte.
+	local okFauna, fauna = pcall(function()
+		return require(script.Parent:WaitForChild("LobbyFauna")).start()
+	end)
+	if okFauna then
+		self.fauna = fauna
+	else
+		warn("LobbyFauna: " .. tostring(fauna))
+	end
+
 	-- Mientras se juega un nivel, todo esto se quita y se para.
 	function self.setActive(on)
 		self.paused = not on
 		folder.Parent = on and workspace or nil
+		if self.fauna then
+			self.fauna.setActive(on)
+		end
 	end
 
 	return self
