@@ -62,7 +62,8 @@
           "ReviewList": { "$className": "RemoteFunction" },
           "ReviewDecide": { "$className": "RemoteFunction" },
           "BoardAction": { "$className": "RemoteFunction" },
-          "BoardUpdate": { "$className": "RemoteEvent" }
+          "BoardUpdate": { "$className": "RemoteEvent" },
+          "AnimalEvent": { "$className": "RemoteFunction" }
         }
       }
     },

@@ -3275,6 +3275,22 @@ local function enterLobby(worldId)
 		-- La vida del parque (cesped que se mece, hojas, viento, animales).
 		if lobbyUI.model and not lobbyUI.life2 then
 			lobbyUI.life2 = require(script.Parent:WaitForChild("LobbyLife")).start(lobbyUI.model)
+			-- Los eventos con animales (robar un pollito, la miel de la osa...).
+			if lobbyUI.life2.fauna then
+				local okEvents, why = pcall(function()
+					require(script.Parent:WaitForChild("AnimalEventsClient")).start({
+						fauna = lobbyUI.life2.fauna, UI = UI, gui = gui, toast = lobbyUI.lobbyToast,
+						celebrate = function(info)
+							require(script.Parent:WaitForChild("LobbyGames")).celebrate({
+								gui = gui, sounds = { reward = sfx.reward, fanfare = sfx.fanfare },
+							}, info)
+						end,
+					})
+				end)
+				if not okEvents then
+					warn("AnimalEventsClient: " .. tostring(why))
+				end
+			end
 		end
 		-- La galeria del Taller: las maquetas de tus ultimos niveles (se
 		-- refresca al volver a la plaza, como mucho cada 30 s).

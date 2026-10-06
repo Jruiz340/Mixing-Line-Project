@@ -34,7 +34,7 @@ primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (302)
+    lune run tools/test                     # todas las pruebas (307)
     lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
@@ -213,8 +213,17 @@ alrededor del parque", "Los animales de las zonas"):
   (archivo `.tmp`); escribir en `src` con Lune (patch/splice del
   scratchpad) y, si se cae, volver a abrirlo y avisar al dueño.
 
+**El 08/10/2026**: los animales rehechos (`LobbyFauna.luau`: `quad`/`bird`
+con ojos de tres piezas, pezuñas, orejas que se mueven, colas, idles,
+burbujas, huir/acercarse al jugador, "Acariciar" con ProximityPrompt; 52
+especies, también las del parque, que LobbyLife ya no saca) y nueve
+eventos con animales (`AnimalEventsClient.luau`, reglas y premios en
+`AnimalEvents.luau`, remoto `AnimalEvent` en ProgressService; logros
+"Amigo de los animales" y los secretos "Ladrón de pollitos" y
+"Guardabosques": `secret = true` en Achievements, SkinShop los oculta).
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

@@ -2420,6 +2420,85 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Los animales, rehechos, y los eventos con animales (08/10/2026)
+
+El dueño: "los animales son demasiado simples: uno por uno mejóralos, más
+animados, detallados, con más animaciones y eventos; que el jugador pueda
+interactuar con ellos; que te puedas robar un pollito y la gallina te
+persiga, y si aguantas x tiempo te dé monedas y un logro secreto; y así
+eventos con animales de alrededor".
+
+**El diseño** (`LobbyFauna.luau`, reescrito): cada animal se arma con
+`quad` (cuadrúpedos) o `bird` (aves), que ahora ponen ojos de tres piezas
+(blanco, pupila y brillo), nariz u orificios, boca, rubor, pezuñas o
+patitas de otro color, orejas con su interior, colas con punta, pecho,
+franja del lomo y manchas. Y lo de cada especie: la vaca con manchas,
+ubre y cencerro; el caballo con crin, mechón, lucero y montura; la oveja
+de bolitas de lana; la cabra con cuernos y perilla; el perro pastor con
+collar y lengua; el gato con bigotes; el cerdo con colita en espiral; la
+gallina con cresta y barbilla; la ardilla con su cola en tres tramos y una
+bellota; el erizo de púas; la osa con pecho claro; el panda con su caña
+de bambú; la carpa koi con manchas; el ciervo moteado con astas; el mono
+con cola enroscada; la capibara con un pajarito encima; el jaguar
+moteado; el longhorn con cuernos de punta oscura; la serpiente con lengua;
+el camello con manta y borlas; el escorpión con aguijón rojo; la jirafa
+moteada con crin y osiconos; la elefanta con orejas rosadas por dentro; la
+cebra rayada hasta las patas y la cara; el león con melena doble; el ñu
+con barba; el rinoceronte con su picabueyes; el pingüino con pechera
+amarilla; la foca con bigotes; el reno con cascabel; la liebre ártica con
+puntas negras en las orejas... Hay 52 especies (nuevas: cabra, gato y
+camellito).
+
+**Las animaciones**: las patas giran desde la cadera (y la pezuña con
+ellas), respiran, parpadean, mueven las orejas, menean la cola (deprisa
+si están contentos), giran la cabeza para mirar alrededor o a ti, pastan,
+y parados hacen cosas (`idles`): sentarse, tumbarse, **dormirse (💤)**,
+olfatear, rascarse, dar un saltito, picotear, batir las alas, revolcarse,
+ponerse de pie (suricatas, ardillas, conejos), aullar a la luna (coyote),
+rugir (león), echarse agua (elefantes), aplaudir (focas), comer bambú
+(pandas), rumiar... Burbujas encima: ❗ susto, ❤️ cariño, 💢 enfado,
+😋, 💤, 📸...
+
+**Con el jugador**: los asustadizos (conejos, ardillas, ciervos, cebras,
+lagartijas, zorros...) **huyen si llegas corriendo**; los curiosos
+(perros, gatos, cabras, cerdos, vacas, pingüinos, focas...) te miran,
+menean la cola y a veces **se acercan a verte (❓)**. Todos los de tierra
+tienen **"Acariciar"** (E, o X en mando): ❤️, saltito y meneo de cola;
+perros, gatos, cabras, cerdos y las crías **te siguen** un rato. Acariciar
+15 especies distintas da el logro **"Amigo de los animales"**. Los
+animales del parque de siempre (conejos, ardillas, gatos, un perro y
+mariposas) también son ahora de LobbyFauna (LobbyLife ya no saca los
+suyos).
+
+**Los eventos** (`AnimalEventsClient.luau`; reglas y premios en
+`AnimalEvents.luau`; remoto `AnimalEvent`):
+
+| Evento | Zona | Cómo empieza | Qué hay que hacer |
+| --- | --- | --- | --- |
+| 🐥 ¡Roba un pollito! | Granja | "Robar pollito" en un pollito | Te lo llevas en la cabeza y su gallina te persigue (cada vez más rápida, con arrancones 💢). Aguanta 25 s sin que te alcance ni salir de la granja |
+| 🍯 La miel de la osa | Otoño | El tarro junto al campamento | La osa te persigue 20 s |
+| 🐷 ¡Cerditos escapados! | Granja | El saco de comida junto al barro | Atrapa a los tres cerdos (45 s) |
+| 🐒 El mono ladrón | Selva | El cesto de plátanos delante del templo | Alcanza al mono que se llevó el plátano (40 s) |
+| 🎋 Comida para el panda | Bambú | "Dar de comer" en un panda | Cuatro brotes brillan por la zona: recógelos y vuelve (90 s) |
+| 🐪 El camellito perdido | Desierto | "¿Qué te pasa?" en el primer camello | Busca al camellito (❗), te sigue: llévalo a la caravana (2 min) |
+| 🐧 Carrera de pingüinos | Invierno | "¡Echar una carrera!" en un pingüino | 3-2-1 y a la bandera del otro lado del lago |
+| 📷 Safari | Sabana | La cámara junto a la charca | Acércate a seis animales distintos (150 s) |
+| 🤠 Rodeo | Oeste | "Domar" en un mustang | Corre a su lado 8 s en total mientras da vueltas (45 s) |
+
+Premios de 25 a 40 notas, una vez cada 8 minutos por evento (se puede
+repetir antes, sin premio). El del pollito da además el logro secreto
+**"Ladrón de pollitos"** (150 notas), y hacer los nueve, el secreto
+**"Guardabosques"** (300). En la lista de logros, los secretos salen como
+"🔒 Logro secreto" hasta conseguirlos.
+
+**El servidor**: los animales viven solo en el cliente, así que se fía lo
+justo: al empezar apunta la hora y mira que estés en la zona del evento;
+al acabar mira que haya pasado al menos `minTime` (nadie aguanta 25 s en
+10), que no se pase de `maxTime`, que sigas en la zona y la espera entre
+premios (`AnimalEvents.finish`). Acariciar cuenta especies distintas en
+`_pets` (como mucho una cada 0,8 s). Contadores nuevos en `_stats`:
+`animalFriends`, `pollito`, `animalEvents`.
+
 ### Lo que vio el dueño el 07/10/2026 (segunda vuelta)
 
 - **Las fichas de ajedrez en pantalla**: con los símbolos de ajedrez de

@@ -1,19 +1,25 @@
--- LobbyFauna: los animales de las zonas tematicas (cliente). Aqui se mira
--- que cada especie se arme, que todos piensen y se muevan un buen rato sin
--- romperse ni salirse de su zona, y que las persecuciones pasen. Lo bonito
--- se mira en Studio.
+-- LobbyFauna: los animales del parque y de las zonas tematicas (cliente).
+-- Aqui se mira que cada especie se arme con su detalle, que todos piensen
+-- y se muevan un buen rato sin romperse ni salirse de su zona, que las
+-- persecuciones pasen, que reaccionen al jugador y que los eventos puedan
+-- mandar en ellos. Lo bonito se mira en Studio.
 
 local StarterScripts = game:GetService("StarterPlayer"):WaitForChild("StarterPlayerScripts")
 local LobbyFauna = require(StarterScripts:WaitForChild("LobbyFauna"))
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Lobby = require(Modules:WaitForChild("Lobby"))
+local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
+
+local function flat(v)
+	return Vector3.new(v.X, 0, v.Z)
+end
 
 return function(t)
-	t.test("cada especie de la lista existe y vive en una zona que existe", function()
+	t.test("cada especie de la lista existe, tiene nombre y vive en una zona que existe", function()
 		local kinds = 0
 		for _, line in ipairs(LobbyFauna.POPULATION) do
 			t.ok(LobbyFauna.SPECIES[line[1]], line[1])
-			t.ok(Lobby.BIOME_BY_ID[line[3]], line[1] .. " en " .. line[3])
+			t.ok(line[3] == "parque" or Lobby.BIOME_BY_ID[line[3]], line[1] .. " en " .. line[3])
 			if line.family then
 				t.ok(LobbyFauna.SPECIES[line.family[1]], line.family[1])
 			end
@@ -21,23 +27,55 @@ return function(t)
 				t.ok(Lobby.LANDMARKS[line.home], line.home)
 			end
 		end
-		for _ in pairs(LobbyFauna.SPECIES) do
+		for kind in pairs(LobbyFauna.SPECIES) do
 			kinds += 1
+			t.ok(AnimalEvents.NAMES[kind], kind .. " tiene nombre")
 		end
-		t.ok(kinds >= 45, "especies: " .. kinds)
+		t.ok(kinds >= 50, "especies: " .. kinds)
 	end)
 
-	t.test("todos piensan y se mueven dos minutos sin salirse del parque, y hay persecuciones", function()
+	t.test("cada animal tiene su detalle: ojos con brillo y muchas piezas", function()
 		local folder = Instance.new("Folder")
 		local fauna = LobbyFauna.create(folder)
-		t.ok(#fauna.animals >= 120, "animales: " .. #fauna.animals)
-		-- (Con el mismo reloj que usan al nacer: os.clock.)
+		local seen = {}
+		for _, a in ipairs(fauna.animals) do
+			if not seen[a.kind] then
+				seen[a.kind] = true
+				local b = a.body
+				t.ok(b.main ~= nil, a.kind .. " tiene cuerpo")
+				local eyes, parts = 0, 0
+				for p in pairs(b.rest) do
+					parts += 1
+					if b.role[p] == "eye" then
+						eyes += 1
+					end
+				end
+				t.ok(parts >= 6, a.kind .. " tiene piezas: " .. parts)
+				if not (a.def.fly or a.def.swim or a.def.snake or a.def.roll or a.def.small or a.kind == "escorpion") then
+					t.ok(eyes >= 6, a.kind .. " con ojos de tres piezas (" .. eyes .. ")")
+				end
+			end
+		end
+	end)
+
+	t.test("todos piensan y se mueven dos minutos sin salirse, hay persecuciones y reaccionan al jugador", function()
+		local folder = Instance.new("Folder")
+		local fauna = LobbyFauna.create(folder)
+		t.ok(#fauna.animals >= 140, "animales: " .. #fauna.animals)
 		local t0 = os.clock()
-		local chased = {}
+		local chased, fled = {}, false
 		local eye = Lobby.polar(337.5, 380)
+		local bunny
+		for _, a in ipairs(fauna.animals) do
+			if a.kind == "conejo" and a.biome == "parque" then
+				bunny = a
+			end
+		end
 		for k = 1, 1200 do
-			-- (Pensar sin colocar las piezas, salvo de vez en cuando: en
-			-- Lune colocar es lento.)
+			-- El jugador llega corriendo junto a un conejo del parque.
+			if bunny and k % 100 == 1 then
+				fauna.setPlayer(bunny.pos + Vector3.new(3, 0, 0), Vector3.new(16, 0, 0), 0)
+			end
 			local parts, cframes = fauna.step(t0 + k * 0.1, 0.1, eye, true, k % 200 ~= 0)
 			t.eq(#parts, #cframes)
 			for _, a in ipairs(fauna.animals) do
@@ -45,12 +83,15 @@ return function(t)
 					chased[a.kind] = true
 				end
 			end
+			if bunny and bunny.fleeing and bunny.fleeing.player then
+				fled = true
+			end
 		end
 		for _, a in ipairs(fauna.animals) do
-			local r = ((a.pos - Lobby.ORIGIN) * Vector3.new(1, 0, 1)).Magnitude
+			local r = flat(a.pos - Lobby.ORIGIN).Magnitude
 			t.ok(r < Lobby.GROUND_RADIUS - 5, a.kind .. " dentro del parque (" .. math.floor(r) .. ")")
 			t.ok(a.pos == a.pos, a.kind .. " sin NaN")
-			if a.mode ~= "circle" and a.mode ~= "follow" and not a.def.fly then
+			if a.mode ~= "circle" and a.mode ~= "follow" and not a.def.fly and a.biome ~= "parque" then
 				local b = Lobby.biomeAt(a.pos)
 				t.ok(b ~= nil and b.id == a.biome, a.kind .. " en su zona")
 			end
@@ -58,6 +99,40 @@ return function(t)
 		for _, kind in ipairs({ "zorro", "coyote", "leona", "zorroartico" }) do
 			t.ok(chased[kind], kind .. " persiguio a alguien")
 		end
+		t.ok(fled, "el conejo huye si llegas corriendo")
 		t.eq(fauna.weather(), "invierno", "nieve en el invierno")
+	end)
+
+	t.test("los eventos mandan: la gallina persigue al que se lleva su pollito", function()
+		local folder = Instance.new("Folder")
+		local fauna = LobbyFauna.create(folder)
+		local chick
+		for _, a in ipairs(fauna.animals) do
+			if a.kind == "pollito" and a.mother then
+				chick = a
+			end
+		end
+		t.ok(chick, "hay un pollito con madre")
+		local hen = chick.mother
+		local me = hen.pos + Vector3.new(20, 2.8, 0)
+		fauna.setPlayer(me, Vector3.zero, 0)
+		chick.override = { kind = "carried" }
+		hen.override = { kind = "chase", speed = 15, every = 4, burst = 24, burstLen = 0.9 }
+		local before = flat(hen.pos - me).Magnitude
+		local t0 = os.clock()
+		for k = 1, 10 do
+			fauna.step(t0 + k * 0.1, 0.1, me, true)
+		end
+		t.ok(flat(hen.pos - me).Magnitude < before - 10, "la gallina se acerca")
+		t.ok((chick.pos - (me + Vector3.new(0, 2.5, 0))).Magnitude < 0.01, "el pollito va en tu cabeza")
+		-- Acariciar a un perro: te sigue.
+		local dog
+		for _, a in ipairs(fauna.animals) do
+			if a.kind == "perro" and a.biome == "parque" then
+				dog = a
+			end
+		end
+		fauna.pet(dog)
+		t.eq(dog.override and dog.override.kind, "follow", "el perro te sigue")
 	end)
 end

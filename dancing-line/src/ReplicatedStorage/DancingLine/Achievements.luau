@@ -29,6 +29,11 @@ Achievements.LIST = {
 	{ id = "ahorrador", name = "Ahorrador", desc = "Gana 2000 notas jugando", stat = "notasEarned", goal = 2000, reward = 200, skin = "estrellas" },
 	{ id = "estiloso", name = "Con estilo", desc = "Consigue 5 diseños", stat = "skinsOwned", goal = 5, reward = 100, skin = "halo" },
 	{ id = "creador", name = "Creador", desc = "Verifica un nivel tuyo en el editor", stat = "verified", goal = 1, reward = 150 },
+	-- Los animales (08/10/2026). Los `secret` no dicen que son hasta que
+	-- se consiguen (en la lista salen como "Logro secreto").
+	{ id = "amigo-animales", name = "Amigo de los animales", desc = "Acaricia 15 animales de especies distintas", stat = "animalFriends", goal = 15, reward = 100 },
+	{ id = "ladron-pollitos", name = "Ladrón de pollitos", desc = "Roba un pollito y aguanta 25 segundos sin que la gallina te alcance", stat = "pollito", goal = 1, reward = 150, secret = true },
+	{ id = "guardabosques", name = "Guardabosques", desc = "Completa los nueve eventos de animales", stat = "animalEvents", goal = 9, reward = 300, secret = true },
 }
 
 local byId = {}
@@ -40,7 +45,7 @@ function Achievements.byId(id)
 end
 
 -- Los contadores que lleva el servidor (en _stats del registro).
-Achievements.COUNTERS = { "runs", "deaths", "finishes", "continues", "notasEarned", "precise", "verified" }
+Achievements.COUNTERS = { "runs", "deaths", "finishes", "continues", "notasEarned", "precise", "verified", "animalFriends", "pollito", "animalEvents" }
 
 function Achievements.counters(raw)
 	local out = {}

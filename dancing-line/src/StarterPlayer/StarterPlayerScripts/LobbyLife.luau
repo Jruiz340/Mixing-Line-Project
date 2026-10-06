@@ -398,7 +398,9 @@ function LobbyLife.start(lobbyModel)
 
 	-- Animales.
 	local animals = {}
-	for kind, count in pairs({ conejo = 4, pollito = 4, zorro = 2, ciervo = 2 }) do
+	-- (08/10/2026: los animales del parque los pone ahora LobbyFauna, con
+	-- todo su detalle y sus reacciones; aqui ya no sale ninguno.)
+	for kind, count in pairs({ conejo = 0, pollito = 0, zorro = 0, ciervo = 0 }) do
 		for _ = 1, count do
 			local a = makeAnimal(folder, kind)
 			a.pos = spot(rng, 40, 175) or Lobby.ORIGIN

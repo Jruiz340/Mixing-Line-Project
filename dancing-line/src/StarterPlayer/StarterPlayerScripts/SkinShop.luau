@@ -656,8 +656,10 @@ function SkinShop.build(gui, ctx)
 		for i, a in ipairs(ctx.achievements()) do
 			local card = UI.panel(grid, { name = a.def.id, size = UDim2.new(0, 300, 0, 112), anchor = Vector2.new(0, 0), radius = 16, tone = "panelSoft", transparency = a.done and 0 or 0.25 })
 			card.LayoutOrder = (a.done and 0 or 100) + i
-			UI.text(card, { text = (a.done and "✓  " or "") .. a.def.name, size = 18, font = UI.font.display, tone = a.done and "accent" or "ink", align = "Left", width = UDim2.new(1, -24, 0, 24), position = UDim2.new(0, 12, 0, 10) })
-			UI.text(card, { text = a.def.desc, size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left", wrap = true, width = UDim2.new(1, -24, 0, 30), position = UDim2.new(0, 12, 0, 36) })
+			-- Los secretos no se cuentan hasta que se consiguen.
+			local hidden = a.def.secret and not a.done
+			UI.text(card, { text = (a.done and "✓  " or "") .. (hidden and "🔒 Logro secreto" or a.def.name), size = 18, font = UI.font.display, tone = a.done and "accent" or "ink", align = "Left", width = UDim2.new(1, -24, 0, 24), position = UDim2.new(0, 12, 0, 10) })
+			UI.text(card, { text = hidden and "¿Qué será? Explora el parque y sus animales..." or a.def.desc, size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left", wrap = true, width = UDim2.new(1, -24, 0, 30), position = UDim2.new(0, 12, 0, 36) })
 			local reward = string.format("♪ %d", a.def.reward or 0)
 			if a.def.skin and Skins.byId(a.def.skin) then
 				reward ..= "  +  " .. Skins.byId(a.def.skin).name

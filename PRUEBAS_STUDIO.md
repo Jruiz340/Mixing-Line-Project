@@ -1,13 +1,13 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (302), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (307), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
 **Antes de empezar:** en la carpeta `dancing-line` ejecuta
 `rojo serve default.project.json`, abre tu .rbxl, Rojo → Connect y dale a
-Play. En Output debe salir `[Pruebas] 302/302 bien` (solo con
+Play. En Output debe salir `[Pruebas] 307/307 bien` (solo con
 `Config.runTests = true`). En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
@@ -15,7 +15,29 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0000000. Segunda vuelta del 07/10/2026 — EMPEZAR POR AQUÍ
+## 00000000. Los animales y sus eventos (08/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Los animales se ven más detallados (ojos con brillo, narices,
+      pezuñas, manchas...), parpadean, mueven orejas y cola, miran
+      alrededor, se sientan, se tumban y se duermen (💤).
+- [ ] Llega corriendo hacia un conejo o una ardilla: huye (❗). Un perro o
+      una cabra te miran y se acercan (❓).
+- [ ] "Acariciar" (E) en varios: ❤️ y saltito; el perro, el gato y la
+      cabra te siguen un rato.
+- [ ] 🐥 En la granja, "Robar pollito": la gallina te persigue; aguanta 25 s
+      → notas y logro secreto "Ladrón de pollitos".
+- [ ] 🍯 Otoño: el tarro de miel junto al campamento → la osa te persigue.
+- [ ] 🐷 Granja: el saco de comida junto al barro → atrapa a los cerditos.
+- [ ] 🐒 Selva: el cesto de plátanos delante del templo → alcanza al mono.
+- [ ] 🎋 Bambú: "Dar de comer" a un panda → recoge los 4 brotes que brillan.
+- [ ] 🐪 Desierto: "¿Qué te pasa?" al primer camello → busca al camellito.
+- [ ] 🐧 Invierno: "¡Echar una carrera!" a un pingüino → llega a la bandera.
+- [ ] 📷 Sabana: la cámara junto a la charca → fotos a seis animales.
+- [ ] 🤠 Oeste: "Domar" a un mustang → corre a su lado 8 s.
+- [ ] En Logros, los secretos salen como "🔒 Logro secreto" hasta tenerlos.
+- [ ] Que vaya fluido (si no, avisa: se pueden quitar animales o detalle).
+
+## 0000000. Segunda vuelta del 07/10/2026
 
 - [ ] Ajedrez en pantalla: todas las piezas salen, fichas blancas y
       negras con su letra (R, D, T, A, C, P).

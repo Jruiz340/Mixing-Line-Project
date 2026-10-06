@@ -22,6 +22,7 @@ local Achievements = require(Modules:WaitForChild("Achievements"))
 local Daily = require(Modules:WaitForChild("Daily"))
 local Lobby = require(Modules:WaitForChild("Lobby"))
 local Minigames = require(Modules:WaitForChild("Minigames"))
+local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
 local Premium = require(Modules:WaitForChild("Premium"))
 local Titles = require(Modules:WaitForChild("Titles"))
 
@@ -64,6 +65,7 @@ local fishCast = remote("FishCast", "RemoteFunction")
 local fishReel = remote("FishReel", "RemoteFunction")
 local claimTutor = remote("ClaimTutor", "RemoteFunction")
 local claimMinigame = remote("ClaimMinigame", "RemoteFunction")
+local animalEvent = remote("AnimalEvent", "RemoteFunction")
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -989,6 +991,83 @@ do
 		return { ok = true, reward = notas }
 	end
 	award.Parent = game:GetService("ServerStorage")
+end
+
+--[[
+	LOS ANIMALES (08/10/2026; ver AnimalEvents): acariciar (cuenta las
+	especies distintas para "Amigo de los animales") y los eventos (start
+	apunta la hora si estas en su zona; finish paga si es creible).
+]]
+local animalStarts = {}
+local lastAnimalPet = {}
+Players.PlayerRemoving:Connect(function(player)
+	animalStarts[player.UserId] = nil
+	lastAnimalPet[player.UserId] = nil
+end)
+animalEvent.OnServerInvoke = function(player, action, arg)
+	if action == "pet" then
+		if typeof(arg) ~= "string" or not AnimalEvents.NAMES[arg] then
+			return { ok = false }
+		end
+		local now = os.clock()
+		if now - (lastAnimalPet[player.UserId] or 0) < 0.8 then
+			return { ok = false }
+		end
+		lastAnimalPet[player.UserId] = now
+		local stats, data = statsOf(player)
+		data._pets = typeof(data._pets) == "table" and data._pets or {}
+		if not data._pets[arg] then
+			data._pets[arg] = true
+			local n = 0
+			for _ in pairs(data._pets) do
+				n += 1
+			end
+			stats.animalFriends = n
+			queueSave(player)
+			checkAchievements(player)
+		end
+		return { ok = true }
+	end
+	local def = typeof(arg) == "string" and AnimalEvents.BY_ID[arg]
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart")
+	if not def or not root then
+		return { ok = false }
+	end
+	local zone = Lobby.biomeAt(root.Position)
+	if not zone or zone.id ~= def.biome then
+		return { ok = false, why = "zona" }
+	end
+	if action == "start" then
+		animalStarts[player.UserId] = { id = arg, t = os.clock() }
+		return { ok = true }
+	elseif action == "finish" then
+		local started = animalStarts[player.UserId]
+		animalStarts[player.UserId] = nil
+		if not started or started.id ~= arg then
+			return { ok = false, why = "no empezado" }
+		end
+		local stats, data = statsOf(player)
+		local rec, notas, wait = AnimalEvents.finish(data._animalEvents, arg, started.t, os.clock(), os.time())
+		if not rec then
+			return { ok = false, why = notas }
+		end
+		data._animalEvents = rec
+		stats.animalEvents = AnimalEvents.doneCount(rec)
+		if arg == "pollito" then
+			stats.pollito = (stats.pollito or 0) + 1
+		end
+		if notas > 0 then
+			local wallet = walletOf(player)
+			notas = boosted(player, notas)
+			wallet.notas += notas
+			syncWallet(player)
+		end
+		queueSave(player)
+		checkAchievements(player)
+		return { ok = true, reward = notas, wait = wait }
+	end
+	return { ok = false }
 end
 
 claimTutor.OnServerInvoke = function(player)
