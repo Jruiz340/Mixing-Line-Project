@@ -15,7 +15,28 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000000. Los animales y sus eventos (08/10/2026) — EMPEZAR POR AQUÍ
+## 000000000. Zonas como escenas, seto con puertas y animales nuevos (09/10/2026) — EMPEZAR POR AQUÍ
+
+- [ ] El seto alrededor del parque, alto, con pilares y faroles; no se salta.
+- [ ] En cada zona, una puerta grande con su nombre: al acercarte las dos
+      hojas se abren hacia fuera; al irte se cierran. Pasas por la rampa.
+- [ ] Cada zona se ve ordenada: suelo de terreno con textura, caminos con
+      faroles y bancas, árboles en bosquecillos, un bosque al fondo.
+- [ ] Las lagunas: agua de verdad, honda (se nada), con orilla, juncos,
+      nenúfares; las grandes con muelle y banca.
+- [ ] Los puentes cruzan el agua de orilla a orilla (el rojo del estanque de
+      las carpas en el bambú, el del arroyo en el otoño).
+- [ ] Los animales se ven redondeados y con textura (no cajas) y pisan bien
+      el suelo nuevo.
+- [ ] El botón "Interactuar" no aparece cuando el animal va contigo (pollito
+      en la cabeza, cría que te sigue, el que montas).
+- [ ] Interactuar abre el menú: dar de comer, cepillar, ordeñar una vaca,
+      recoger huevos, esquilar una oveja, lanzar el palo a un perro.
+- [ ] Montar un caballo (o mustang, camello, elefante, reno): vas encima y
+      te lleva; saltar te baja.
+- [ ] Que el juego vaya fluido por las zonas (si va lento, avisa).
+
+## 00000000. Los animales y sus eventos (08/10/2026)
 
 - [ ] Los animales se ven más detallados (ojos con brillo, narices,
       pezuñas, manchas...), parpadean, mueven orejas y cola, miran

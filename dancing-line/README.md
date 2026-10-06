@@ -2420,6 +2420,96 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Las zonas como escenas, el seto con puertas, animales redondos y tareas (09/10/2026)
+
+El dueño: "los animales se siguen sintiendo de mala calidad", "el botón de
+acariciar estorba", "la distribución de las cosas parece aleatoria: todo
+debe verse organizado, natural, amplio", "las fuentes están bugueadas,
+árboles mal distribuidos, los puentes con agua mal hechos", "crea más
+lagunas", "el lobby cerrado por una valla con puertas grandes que se
+abren", "apóyate en Studio con capturas" y "más tareas con los animales".
+Todo se miró en Studio en modo edición (carpeta temporal, capturas,
+borrada después; iluminación y terreno como estaban).
+
+**Los animales, redondos y con textura** (`LobbyFauna.luau`): se probó en
+Studio un prototipo y se rehízo la base. Ya no son cajas: cada pieza
+"blanda" es un óvalo (Part con SpecialMesh de esfera, que se estira a lo
+que mida) o un cilindro (SpecialMesh de cilindro), con textura de tela
+(Fabric) en el pelo y las plumas y lisa en ojos, narices, pezuñas y picos.
+`quad`: cuerpo con pecho y grupa que se solapan, barriga, muslos que salen
+del cuerpo, patas de cilindro con pezuña, cuello, cabeza con hocico,
+nariz u orificios, boca, ojos esféricos de tres piezas sobre la cara
+(`onEgg` los pone en la superficie del óvalo), orejas con su interior y
+cola con punta. Las manchas van sobre la piel. Cada especie se repasó
+(vaca con mancha en la cara, cuernitos, ubre y cencerro; caballo con
+cabeza grande, crin, lucero y montura con estribos; perro con collar y
+chapa; etc.).
+
+**El botón de Interactuar no estorba**: se apaga mientras el animal va
+contigo (el pollito en tu cabeza), te sigue, lo montas o está en un
+evento.
+
+**Las zonas, rehechas como escenas** (`Lobby`: `BIOMES`, `LANDMARKS`,
+`LAGOONS`, `TRAILS`, y el constructor `SCENE`):
+- **Suelo de terreno de Roblox** (con su textura y su hierba que se
+  mueve), una meseta a `BIOME_Y` = 4,75, cada zona con su material
+  (hierba, hojarasca naranja, arenisca roja, arena, tierra dorada,
+  nieve). El suelo de piezas del parque llega solo hasta el seto.
+  Medido en Studio: el terreno sube su superficie 2 studs sobre lo que se
+  rellena y el agua solo queda en múltiplos de 4; `tfill` lo compensa y
+  todo relleno es grueso.
+- **Caminos** de terreno (tierra, o baldosa en otoño, bambú e invierno)
+  desde la puerta hacia cada sitio, con **faroles** del estilo de la zona
+  cada 30 studs y **una banca** junto a uno de cada dos.
+- **14 lagunas** de agua de verdad (antes una por zona, y de mentira):
+  hondas (fondo a -3: se puede nadar), con forma de varios lóbulos (un
+  círculo solo sale octogonal), orilla de arena o barro, juncos, rocas y
+  nenúfares en la orilla real (`shoreAlong`), y las grandes con **muelle**
+  y banca. El lago del invierno y una charca más, de hielo pisable.
+- **Puentes de verdad**: cuando un camino cruza agua, un puente de tablas
+  en arco con barandillas de orilla a orilla (rojo en el bambú). El
+  arroyo del otoño sale de la orilla del lago y el camino lo cruza con su
+  puente. (Los caminos se pintan antes que el agua: el agua los corta.)
+- **Cada sitio en su lugar**, de cara al camino: granero con silo, casa
+  de campo, gallinero, corral con valla y abrevadero, corral del barro,
+  cuatro campos en cuadrícula con espantapájaros y girasoles detrás,
+  huerto; cabaña y campamento en otoño; torii, jardín zen y **pagoda** de
+  tres pisos en el bambú; templo con antorchas y cascada en la selva; una
+  **calle** con el saloon y la **tienda** enfrente en el oeste; pirámide
+  con obeliscos, oasis con corro de palmeras y jaimas en el desierto;
+  acacias colocadas a mano, gran roca y termiteros en la sabana; dos
+  iglús, muñeco de nieve y cristales en el invierno.
+- **Árboles en bosquecillos** (el mejor sitio de varios: ni en fila ni
+  amontonados), con matas al pie, **bosque de fondo** en dos hileras junto
+  a los peñascos, bosquecillos de relleno y **prados de flores** en los
+  claros, y una hilera de rocas y matas entre zona y zona.
+
+**El seto con puertas** (`parkFence`, `LobbyGates.luau`): el parque queda
+rodeado por un seto recortado de 14 de alto (no se salta ni desde la
+meseta) con pilares de piedra y faroles, y en cada zona una **puerta
+grande**: dos torres con tejado de su color, un arco con el nombre
+("GRANJA", "OTOÑO"...), suelo de piedra y dos hojas de madera con
+herrajes que **se abren hacia fuera al acercarte** (a 30 studs) y se
+cierran al irte (las mueve tu cliente; el choque también). Fuera, una
+rampa de terreno sube a la meseta. Del pueblo a cada puerta, un camino de
+grava con farolas.
+
+**Más que hacer con los animales** (`AnimalTasksClient.luau`): el botón
+ahora es **Interactuar** y abre un menú a la derecha: ❤️ Acariciar,
+🥕 Dar de comer (cada uno su comida), 🪮 Cepillar (brilla), 🥛 Ordeñar
+(vacas: cubo de leche), 🥚 Recoger huevos (gallinas: nido y huevo),
+✂️ Esquilar (ovejas: se quedan sin lana 90 s), 🦴 Lanzar el palo (perros:
+corren y te lo traen), **🐎 Montar** (caballos, mustangs, camellos,
+elefantes y renos: subes la cadera de tu personaje, te sientas y el
+animal va debajo contigo, más rápido; saltar te baja) y el evento del
+animal si tiene. Cada tarea da 3 notas (hasta 20 tareas pagadas al día,
+una cada 3 s: `AnimalEvents.task`) y cuenta para los logros **Cuidador**
+(30 tareas) y **Jinete** (montar tres especies distintas).
+
+Peso: el parque pasa a ~24 600 partes (tope de la prueba: 26 000); lo que
+más pesaba (helechos de 40 partes, margaritas, rocas de Decor en las
+lindes) se cambió por cosas más ligeras.
+
 ### Los animales, rehechos, y los eventos con animales (08/10/2026)
 
 El dueño: "los animales son demasiado simples: uno por uno mejóralos, más

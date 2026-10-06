@@ -3093,6 +3093,18 @@ end
 	hasta WATER_Y. La de hielo es solo hielo pisable encima del suelo.
 	Devuelve los circulos (para los puentes y para apartar la vegetacion).
 ]]
+-- Si p esta libre de lo apartado (lo usan las orillas, antes de `free`).
+local function isFree(taken, p, gap)
+	for _, q in ipairs(taken) do
+		local dx, dz = p.X - q[1].X, p.Z - q[1].Z
+		local need = gap + q[2]
+		if dx * dx + dz * dz < need * need then
+			return false
+		end
+	end
+	return true
+end
+
 -- Los circulos de una laguna (sin construirla: los caminos los necesitan
 -- antes, para no poner faroles en el agua).
 local function lagoonCircles(b, l)
@@ -3172,6 +3184,7 @@ local function lagoon(group, b, l, rng, taken)
 		else
 			decor("roca_musgo", group, CFrame.new(at + Vector3.new(0, -0.3, 0)), { scale = rng:NextNumber(0.9, 1.3), detail = 1 })
 		end
+		table.insert(taken, { at, 2.5 })
 	end
 	-- Las lagunas grandes tienen un muelle de madera que entra en el agua,
 	-- del lado del parque, y una banca en la orilla.
@@ -3199,8 +3212,19 @@ local function lagoon(group, b, l, rng, taken)
 				post.CFrame = frame * CFrame.new(s * 1.8, -1.4, -len / 2 + 1 + k * (len - 2) / 3)
 			end
 		end
-		local benchAt = shoreAlong(circles, c[1] - side * (c[2] * 0.3), toPark) + toPark * 3.5
-		decor("banca", group, CFrame.lookAt(benchAt, Vector3.new(c[1].X, BY, c[1].Z)), { scale = 1.2 })
+		-- La banca, en un sitio libre de la orilla (probando a un lado y a otro).
+		local benchAt = nil
+		for _, f in ipairs({ -0.3, -0.6, 0.6, 0, -0.9 }) do
+			local p = shoreAlong(circles, c[1] + side * (c[2] * f), toPark) + toPark * 3.5
+			if isFree(taken, p, 2) then
+				benchAt = p
+				break
+			end
+		end
+		if benchAt then
+			decor("banca", group, CFrame.lookAt(benchAt, Vector3.new(c[1].X, BY, c[1].Z)), { scale = 1.2 })
+			table.insert(taken, { benchAt, 2.5 })
+		end
 		table.insert(taken, { shoreP, 4 })
 	end
 	if style == "agua" then

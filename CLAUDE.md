@@ -222,8 +222,22 @@ eventos con animales (`AnimalEventsClient.luau`, reglas y premios en
 "Amigo de los animales" y los secretos "Ladrón de pollitos" y
 "Guardabosques": `secret = true` en Achievements, SkinShop los oculta).
 
+**El 09/10/2026**: animales redondeados con SpecialMesh (óvalos y
+cilindros, Fabric para el pelo; `quad`/`bird`/`onEgg` en LobbyFauna);
+zonas rehechas como escenas con **terreno** (`BIOME_Y` 4.75, `WATER_Y` 4,
+`tfill` compensa que el terreno sube 2 studs y que el agua va en
+múltiplos de 4; rellenos gruesos), `LANDMARKS`/`LAGOONS`/`TRAILS`,
+puentes donde un camino cruza agua, muelles, faroles y bancas, bosquecillos;
+**seto con puertas** (`parkFence`, `Lobby.gateFrame`, cliente
+`LobbyGates.luau`); menú **Interactuar** con tareas y **montar**
+(`AnimalTasksClient.luau`, `AnimalEvents.task`, logros Cuidador y
+Jinete). Se revisó en Studio con capturas (vista previa en
+`ClaudePreview`, borrada; el terreno de Studio estaba vacío y se dejó
+vacío). OJO: en el modo edición, `require` guarda la versión vieja de un
+módulo: para la vista previa se clona `DancingLine` a ServerStorage.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 
