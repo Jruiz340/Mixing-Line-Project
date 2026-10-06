@@ -50,6 +50,21 @@ está conectado.
 - [ ] Subir otra vez enseguida: aviso "el próximo premio en 9:xx".
 - [ ] La nube "Bajar ⬇" te deja abajo, en la salida.
 
+**Ciudad de Neón (el nivel nuevo):**
+- [ ] Sale en el menú de niveles (mundo noche) con su maqueta.
+- [ ] Junto a JUGAR: "🧭 Guía" (enciende/apaga las flechas antes de jugar)
+      y "🎨 Línea" (elegir el diseño). Con la guía encendida, flechas en cada giro.
+- [ ] La música va a tempo con los giros (128 BPM): si notas que todo va
+      un poquito antes o después, se ajusta el "desfase" en Ritmo.
+- [ ] Avenida ancha con aceras y bordillos de neón, la ciudad alrededor,
+      baldosas que suben al acercarte, pilares que laten en los drops.
+- [ ] Los 6 saltos: plataforma celeste, vuelas sobre el canal azul.
+- [ ] Cámara y cielo cambian en cada drop; textos en pantalla.
+- [ ] Se puede terminar (dura 2:20) y recoger 10 diamantes y 3 coronas.
+- [ ] Pestaña Editor → elegir Ciudad de Neón en el carrusel → "Copiar":
+      se abre una copia editable.
+- [ ] Dime qué te parece la dificultad y qué cambiarías.
+
 **La Academia del Editor (al oeste, pasada la avenida, detrás del Templo de la fama):**
 - [ ] El pabellón se ve bien: pizarra, columnas de colores, pupitres, el
       frontis "ACADEMIA DEL EDITOR", el sendero hasta él.

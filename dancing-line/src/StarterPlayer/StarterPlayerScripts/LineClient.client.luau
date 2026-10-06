@@ -889,6 +889,14 @@ home.lineButton = UI.tile(home.levelsCanvas, {
 	width = UDim2.new(0, 140, 0, 64), radius = 24, textSize = 20, iconSize = 22,
 })
 home.lineButton.Position = UDim2.new(0.5, 132, 0, 410)
+-- A la izquierda, la guia de giros: se decide ANTES de empezar, aqui
+-- mismo (y en Perfil). Menta encendida, nube apagada (se conecta al final).
+home.guideButton = UI.tile(home.levelsCanvas, {
+	name = "Guide", icon = "🧭", text = "Guía: no", tint = "cloud", layout = "row",
+	width = UDim2.new(0, 140, 0, 64), radius = 24, textSize = 18, iconSize = 22,
+})
+home.guideButton.AnchorPoint = Vector2.new(1, 0)
+home.guideButton.Position = UDim2.new(0.5, -132, 0, 410)
 
 function home.arrow(text, x, name)
 	local b = UI.tile(home.levelsCanvas, {
@@ -1781,7 +1789,9 @@ local function refreshGuideButton()
 		and "Guía de giros: activada   ·   tocar para apagar"
 		or "Guía de giros: apagada   ·   tocar para activar"
 	pauseUI.guide.Text = (settings.guide and "Guía de giros: activada" or "Guía de giros: apagada")
-		.. "   ·   se cambia en Perfil antes de empezar"
+		.. "   ·   se cambia antes de empezar (botón Guía)"
+	UI.setTileText(home.guideButton, settings.guide and "Guía: sí" or "Guía: no")
+	UI.retint(home.guideButton, settings.guide and "mint" or "cloud")
 end
 
 -- Modo oscuro: repinta los menus y, si se esta en el lobby, pone la noche.
@@ -3850,6 +3860,7 @@ results.toEditor.MouseButton1Click:Connect(function()
 	end
 end)
 home.profileGuideButton.MouseButton1Click:Connect(toggleGuide)
+home.guideButton.MouseButton1Click:Connect(toggleGuide)
 home.calibrate = require(script.Parent:WaitForChild("Calibrate")).build(gui, {
 	UI = UI,
 	clickSound = Config.sounds.click,

@@ -56,9 +56,15 @@ pruebas), `Random` no da los mismos números que Roblox.
   el README, "EL MODELO NUEVO".
 - **Nada se genera solo**: inicio, meta, diamantes, coronas y checkpoints
   los coloca el dueño a mano. Nunca añadir nada aleatorio ni automático.
-- Por ahora **un solo nivel**: el Tutorial (`Levels/Tutorial.luau`, ya de
-  piezas). Los demás los hará él con el editor. Los niveles viejos se
-  borraron (04/10).
+- Niveles: el Tutorial y **Ciudad de Neón** (`Levels/CiudadDeNeon.luau`,
+  05/10/2026: el dueño pidió que Claude hiciera uno; lo arma
+  `tools/levels/CiudadDeNeon.luau`). Los demás los hará él con el editor.
+  Pidió "camino grande y amplio, no lineal con vacío".
+- La guía de giros y la línea se eligen ANTES de la canción (botones
+  🧭 Guía y 🎨 Línea junto a JUGAR).
+- Medir el tempo de una canción sin Probar: AudioPlayer + AudioAnalyzer en
+  modo edición (ver README, "Ciudad de Neón"). El Tutorial mide ~128 BPM,
+  no 100: preguntarle al dueño antes de tocarlo.
 - Checkpoints: al morir puedes **Continuar** desde el último (caja con
   corazón o corona) pero empiezas con 0 diamantes y 0 coronas; llegar al
   final cuenta como completado.

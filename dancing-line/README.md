@@ -2254,6 +2254,62 @@ esperaba con `WaitForChild` y se quedaba colgado sin contestar
 `ProgressService` crea el remoto que falte (y avisa en Output). Si pasa
 algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
 
+### Ciudad de Neón: un nivel hecho por Claude (05/10/2026)
+
+El dueño pidió un nivel completo, con nombre, una canción con ritmo del
+catálogo y las herramientas del editor bien usadas. Está en
+`Levels/CiudadDeNeon.luau` (DATOS, como el Tutorial: se juega desde el
+menú y con "Copiar" en la pestaña Editor se abre una copia para
+retocarla). Lo armó `tools/levels/CiudadDeNeon.luau`, un cuaderno que
+coloca cada pieza con números y no corre nunca en el juego.
+
+**La canción**: "Neon Beats" (Creator Store 100211958181285), medida en
+Studio SIN darle a Probar: un AudioPlayer en modo edición, sin conectar
+a los altavoces (no suena), cableado a un AudioAnalyzer; se graba la
+energía de graves y medios 60 veces por segundo y se saca el tempo por
+autocorrelación y la fase con un peine. El método se validó con dos
+relojes del Creator Store de tempo conocido (midió 99,99 y 135,01 BPM).
+Resultado: **128,00 BPM, primer golpe a 0,016 s**, 142 s, estable de
+principio a fin. Estructura por compases: intro (0-3), subida (4-15),
+drop (16-31), drop 2 (32-47), calma (48-63), final (64-75).
+(De paso: la canción del Tutorial mide unos 128 BPM, no los 100 que
+dice su archivo.)
+
+**El nivel** (140,6 s, 163 toques, 6 saltos, 3.354 piezas), siguiendo lo
+que pidió el dueño: **carretera ancha, nada de un hilo sobre el vacío**.
+
+- **Avenidas** de 20 studs en las partes tranquilas y 16 en los drops,
+  con **aceras** alrededor, **bordillos de neón** del color de cada
+  sección (Sólidos: chocar es perder) y baldosas que **suben desde abajo**
+  cuando la línea se acerca (rise por Area).
+- **Una ciudad** alrededor: manzanas de edificios con azoteas y ventanas de
+  neón (más bajos cerca de la avenida para no tapar la cámara), rascacielos
+  al fondo, suelo con cuadrícula de neón.
+- **Por secciones**: intro con un giro por compás; subida cada dos golpes
+  con farolas que se encienden al pasar y un último compás a cada golpe;
+  **drop** con giros seguidos, pilares con cubos que **laten** con cada
+  golpe y **saltos** (plataformas de impulso del ancho de la carretera:
+  vuelas justo dos golpes sobre un canal de luz); **drop 2** con
+  **contratiempos**; **calma** más lenta (velocidad x0,85) con cubos que
+  flotan; **final** más rápido (x1,15) y una meta dorada con confeti.
+- **Cámara** (claves): se acerca antes del drop, se abre con temblor en
+  cada drop, se inclina en el drop 2 y sube lenta en la calma. **Cielo**
+  (claves): color de niebla, bloom y saturación por sección. **Chispas**
+  en cada drop y **textos** en pantalla ("Se acerca el drop…", "¡Impulso!",
+  "Ojo a los contratiempos", "Respira…").
+- **Lo que se recoge**: 10 diamantes (uno en lo alto de un salto: se coge
+  volando), 3 coronas y 2 checkpoints de corazón.
+- **Justo**: el cuaderno comprueba con la simulación del juego que se
+  completa recogiéndolo todo y que **tocando 0,2 s antes o después en
+  todos los toques también se completa**. Tras cada salto el siguiente
+  toque va un golpe después de aterrizar (para que tocar un pelo antes no
+  caiga en el aire), y el impulso y la meta cubren todo el ancho.
+
+**La guía, antes de empezar**: en el menú de niveles, a la izquierda de
+JUGAR, el botón **🧭 Guía** (menta encendida, nube apagada) enciende o
+apaga las flechas de giro antes de la canción; a la derecha sigue **🎨
+Línea** para elegir el diseño. También sigue en Perfil.
+
 ### La Academia del Editor y el Profe Noob (05/10/2026)
 
 Al **oeste, pasada la avenida**, detrás del Templo de la fama y con su
