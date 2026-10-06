@@ -289,6 +289,11 @@ local function challengeToday()
 				table.insert(levels, id)
 			end
 		end
+		-- Si el dueño marco niveles "Diario" (panel Revisar), solo esos.
+		levels = Daily.pool(levels, function(id)
+			local level = Chart.getLevel(id)
+			return level ~= nil and level.daily == true
+		end)
 		-- Lo que tiene cada nivel (lo que puso su autor) decide que reglas
 		-- tocan: sin coronas no se piden coronas, y los diamantes se piden
 		-- por el numero de ese nivel.

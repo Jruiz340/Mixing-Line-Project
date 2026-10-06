@@ -72,6 +72,25 @@ function Daily.claim(record, today)
 end
 
 --[[
+	LOS NIVELES DEL DESAFIO (06/10/2026): si el dueño marco alguno como
+	"Diario" (al aceptarlo en la revision, o en la pestana Oficiales del
+	panel Revisar), solo esos; si no, todos. Ordenados por id para que
+	todos los servidores repartan igual el mismo dia.
+	isDaily(id) -> true si ese nivel esta marcado.
+]]
+function Daily.pool(levels, isDaily)
+	local marked = {}
+	for _, id in ipairs(levels) do
+		if isDaily and isDaily(id) then
+			table.insert(marked, id)
+		end
+	end
+	local out = table.clone(#marked > 0 and marked or levels)
+	table.sort(out)
+	return out
+end
+
+--[[
 	El desafio del dia: un nivel de la lista (que se reparte por dia) y una
 	regla. Si el nivel no tiene coronas, la regla de coronas no toca.
 	levels: ids en orden; crownsOf(id): cuantas coronas tiene ese nivel.

@@ -1,20 +1,71 @@
 # Lista de pruebas en Studio
 
 Todo esto se hizo en la nube sin poder abrir Studio. Las pruebas
-automáticas pasan (220), pero hay que verlo con los ojos. Ve marcando
+automáticas pasan (290), pero hay que verlo con los ojos. Ve marcando
 [x] y anota lo que falle, con captura si puedes; luego se lo pasas a
 Claude.
 
-**Antes de empezar:** en la carpeta `dancing-line` ejecuta `rojo serve`,
-abre tu .rbxl, Rojo → Connect y dale a Play. En Output debe salir
-`[Pruebas] 220/220 bien` (solo con `Config.runTests = true`). En "Game Settings → Security" activa "Enable
+**Antes de empezar:** en la carpeta `dancing-line` ejecuta
+`rojo serve default.project.json`, abre tu .rbxl, Rojo → Connect y dale a
+Play. En Output debe salir `[Pruebas] 290/290 bien` (solo con
+`Config.runTests = true`). En "Game Settings → Security" activa "Enable
 Studio Access to API Services" (sin eso no se guarda nada).
 
 > **Probado el 01/10/2026** (jugando el juego publicado, no en Studio: el
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0000. La gran mejora (05/10/2026, por la tarde) — EMPEZAR POR AQUÍ
+## 00000. Lo del 06/10/2026 — EMPEZAR POR AQUÍ
+
+Detalle de todo en el README: "Arreglos del 06/10/2026", "El parque,
+tercera vuelta", "El editor, abierto a todos" y "Enviar niveles a
+revisión".
+
+**Arreglos:**
+- [ ] Al empezar un nivel ya no sale ningún texto "Friend" ni fantasmas.
+- [ ] Pescar en la punta del muelle funciona y es más fácil (zona verde
+      grande, aguja lenta, 3 intentos).
+- [ ] No hay botón de Bailar (usa los emotes de Roblox).
+- [ ] Los nombres flotantes y el cartel del Tutorial son más pequeños.
+
+**El parque:**
+- [ ] No te puedes tirar del mapa (pared invisible en el borde).
+- [ ] Los árboles no se montan unos sobre otros.
+- [ ] Los caminos son de losas de grava redondas, no rectángulos.
+- [ ] El lago es de agua de verdad, grande y hondo: se puede nadar.
+- [ ] El sol es amarillo, con rayos que giran y halos que laten.
+- [ ] Pájaros variados (bandadas, gaviotas, golondrinas, un águila) y
+      cinco patos en el lago.
+- [ ] Césped que se mece, flores, hojas que caen, remolinos de viento y
+      animales de bloques (conejos, pollitos, zorros, ciervos).
+- [ ] Escenario: en el panel de música, pega el número de una canción y
+      dale a Escuchar.
+- [ ] El cofre diario nuevo: al reclamarlo se abre la tapa y saltan monedas.
+- [ ] Los amigos: más a la vez; se sientan en bancas, pescan en la orilla
+      y bailan en el escenario.
+- [ ] Los cuatro minijuegos pasada la avenida: Eco del Ritmo, Baldosas
+      Locas, Laberinto de setos y Lluvia de Notas (dan notas).
+- [ ] La zona de los mundos al norte (sendero detrás de la Tienda): tres
+      portales (Montañas y primavera, Desierto, Nieve); pisar uno abre sus
+      niveles.
+- [ ] El Taller: dentro, las maquetas de tus tres últimos niveles girando.
+
+**Editor abierto a todos y revisión** (mejor con una segunda cuenta que
+NO esté en `Config.editors`):
+- [ ] La segunda cuenta ve la pastilla Editor, crea un nivel y lo guarda;
+      no ve "Hacer oficial" ni la pastilla 📋 Revisar.
+- [ ] Con esa cuenta: completa el nivel desde el INICIO, luego en su
+      ficha **Enviar** → elige dificultad → "¡Enviado!". La ficha dice
+      "📨 En revisión". Prueba también "Retirar de la revisión".
+- [ ] Con tu cuenta: pastilla **📋 Revisar** → pestaña Enviados → ahí
+      está. **Jugar** lo abre. Ponle estrellas, dificultad, mundo y
+      "Diario: Sí", y **Aceptar**.
+- [ ] Ahora aparece en su portal del mundo elegido y en la pestaña
+      ⭐ Oficiales (con 📅). La otra cuenta ve "✅ ¡Aceptado! ★★★★☆".
+- [ ] Rechazar otro con una nota: el autor ve "❌ No aceptado: …".
+- [ ] Al día siguiente, el desafío diario es uno de los marcados Diario.
+
+## 0000. La gran mejora (05/10/2026, por la tarde)
 
 **Antes de nada:** en Studio, Rojo → **Connect** (el servidor ya corre
 desde la carpeta `dancing-line`). Si Studio sigue con lo viejo, es que no

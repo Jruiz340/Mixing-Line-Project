@@ -2385,6 +2385,48 @@ comprueba el servidor, no solo la interfaz):
   editor no da notas (solo cuentan para verificarlos, y eso lo juzga el
   servidor repitiendo la corrida).
 
+### Enviar niveles a revisión (06/10/2026)
+
+El dueño pidió que los jugadores le ENVÍEN sus niveles, con la dificultad
+que creen que tienen, y tener un botón para revisarlos, darles nota y
+elegir cuáles van al desafío diario.
+
+- **El jugador** (pestaña Editor): en cada nivel suyo, botón **Enviar**;
+  se abre una fila con las cinco dificultades (🟢 Fácil, 🟡 Normal,
+  🟠 Difícil, 🔴 Experto, 😈 Demonio). Tiene que estar **verificado**
+  (completado desde el INICIO después del último guardado). Máximo 3
+  esperando a la vez por cuenta, 150 en toda la cola, 5 s entre envíos.
+  La ficha dice cómo va: "📨 En revisión", "✅ ¡Aceptado! ★★★★☆" o
+  "❌ No aceptado: <nota del dueño>". Mientras espera puede cambiar la
+  dificultad o **retirarlo**; si lo rechazan, puede volver a enviarlo; si
+  lo borra, sale de la cola.
+- **El dueño** (solo `Config.editors`): pastilla **📋 Revisar** en la
+  plaza (`ReviewPanel.luau`), con tres pestañas:
+  - **📨 Enviados**: del más viejo al más nuevo. Cada nivel: autor,
+    cuándo, la dificultad que dice el autor, lo que dura, y avisos si lo
+    cambió después de enviarlo o si ya no está verificado. **Jugar** (lo
+    abre como cualquier nivel), **estrellas** 1 a 5, **dificultad**
+    final, **mundo** (Montañas y primavera, Desierto, Nieve), **Diario**
+    sí/no, una nota para el autor, y **Aceptar** (pasa a oficial en ese
+    mundo) o **Rechazar**.
+  - **⭐ Oficiales**: todos los oficiales, para ponerlos o quitarlos del
+    diario y cambiar sus estrellas y dificultad.
+  - **🗂️ Decididos**: las últimas decisiones.
+- **El desafío diario** (`Daily.pool`): si hay algún oficial marcado
+  "Diario", el desafío elige solo entre esos; si no, entre todos, como
+  antes. La lista se ordena por id para que todos los servidores elijan
+  el mismo nivel el mismo día.
+- **Servidor** (`EditorService`): remotos `EditorSubmit` (enviar, o
+  retirar con "cancel"), `ReviewList` y `ReviewDecide` (solo el dueño;
+  acciones accept, reject, daily, rate). La cola está en el DataStore
+  `MixingLine_Review_v1`, clave `queue`, y se cambia con UpdateAsync. Las
+  reglas están en `Submissions.luau` (con sus pruebas). Los oficiales
+  guardan además `daily`, `stars` y `difficulty`, que van al nivel
+  (`level.daily`…) y a la lista ligera del menú. El dueño puede abrir
+  cualquier nivel con `EditorLoad` (así revisa). Cada 5 minutos cada
+  servidor relee el índice de oficiales: lo que aceptas en un servidor
+  llega a los demás sin reiniciarlos.
+
 ### Ciudad de Neón: un nivel hecho por Claude (05/10/2026)
 
 El dueño pidió un nivel completo, con nombre, una canción con ritmo del

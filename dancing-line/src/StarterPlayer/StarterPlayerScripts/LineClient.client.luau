@@ -49,6 +49,8 @@ local editorRemotes = {
 	restore = Remotes:WaitForChild("EditorRestore"),
 	share = Remotes:WaitForChild("EditorShare"),
 	import = Remotes:WaitForChild("EditorImport"),
+	-- Enviar a revision (lo crea EditorService si el proyecto no lo trae).
+	submit = Remotes:WaitForChild("EditorSubmit"),
 }
 -- Quien ve la pestana del editor (ver EditorAccess: los duenos, y todos si
 -- Config.editorOpen). El servidor lo vuelve a comprobar en cada remoto.
@@ -3460,6 +3462,28 @@ for i, tab in ipairs({
 		end,
 	})
 end
+-- REVISAR (solo el dueño): los niveles que envian los jugadores (ReviewPanel).
+if require(Modules:WaitForChild("EditorAccess")).canMarkOfficial(Players.LocalPlayer.UserId) then
+	UI.tile(lobbyUI.nav, {
+		name = "Review", icon = "📋", text = "Revisar", tint = "sky", order = 9, textSize = 13,
+		onClick = function()
+			if state ~= "lobby" then
+				return
+			end
+			lobbyUI.review = lobbyUI.review or require(script.Parent:WaitForChild("ReviewPanel")).build(gui, {
+				UI = UI, LevelData = LevelData,
+				play = function(id, lvl)
+					if home.playEditorLevel then
+						home.playEditorLevel(id, lvl)
+					end
+				end,
+			})
+			if not lobbyUI.review.isOpen() then
+				lobbyUI.review.open()
+			end
+		end,
+	})
+end
 
 -- JUGAR, siempre a mano: no hace falta caminar hasta una sala.
 lobbyUI.play = UI.tile(lobbyUI.bottom, {
@@ -4385,10 +4409,24 @@ task.spawn(function()
 	end
 	refreshOfficials()
 
+	-- Jugar un nivel del editor (la lista del editor y el panel Revisar).
+	function home.playEditorLevel(id, lvl)
+		Chart.register(id, lvl)
+		home.registerLevel(id)
+		worldFilter = nil
+		for i, existing in ipairs(levelOrder) do
+			if existing == id then
+				selectedIndex = i
+			end
+		end
+		loadLevel(id)
+	end
+
 	if home.editorTab then
 		home.editorHome = EditorHome.build(home.editorTab, {
 			UI = UI, Config = Config, Chart = Chart, LevelData = LevelData,
 			ShareCode = require(Modules:WaitForChild("ShareCode")),
+			Submissions = require(Modules:WaitForChild("Submissions")),
 			remotes = editorRemotes,
 			-- Lo oficial es solo de los duenos (el servidor tambien lo mira).
 			canMarkOfficial = require(Modules:WaitForChild("EditorAccess")).canMarkOfficial(Players.LocalPlayer.UserId),
@@ -4396,17 +4434,7 @@ task.spawn(function()
 				local id = shown()[selectedIndex]
 				return id and Chart.getLevel(id) or nil
 			end,
-			play = function(id, lvl)
-				Chart.register(id, lvl)
-				home.registerLevel(id)
-				worldFilter = nil
-				for i, existing in ipairs(levelOrder) do
-					if existing == id then
-						selectedIndex = i
-					end
-				end
-				loadLevel(id)
-			end,
+			play = home.playEditorLevel,
 			onOfficialsChanged = refreshOfficials,
 			edit = openLevelEditor,
 		})

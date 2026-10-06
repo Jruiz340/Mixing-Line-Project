@@ -8,18 +8,26 @@
 
 	Es un modulo aparte para no cargar a LineClient de locales: recibe lo
 	que necesita en `ctx` y no sabe nada del resto del juego.
+
+	ENVIAR (06/10/2026): un jugador envia un nivel suyo verificado al dueño
+	para que lo revise, eligiendo la dificultad que cree que tiene (ver
+	Submissions). La ficha dice como va: en revision, aceptado (con sus
+	estrellas) o no aceptado (con la nota del dueño).
 ]]
 
 local Players = game:GetService("Players")
 
 local EditorHome = {}
 
-local WORLD_LABELS = { bosque = "Bosque", noche = "Noche", cueva = "Cueva", desierto = "Desierto" }
+local WORLD_LABELS = {
+	bosque = "Bosque", noche = "Noche", cueva = "Cueva", desierto = "Desierto",
+	primavera = "Montañas y primavera", nieve = "Nieve",
+}
 
 --[[
 	ctx:
-	  UI, Config, Chart, LevelData
-	  remotes: { save, list, load, delete, official, share, import }
+	  UI, Config, Chart, LevelData, Submissions
+	  remotes: { save, list, load, delete, official, share, import, submit }
 	  play(id, level)         -- registra y carga un nivel del editor
 	  template()              -- el nivel elegido en el carrusel (tabla) o nil
 	  onOfficialsChanged()    -- para que el inicio y el lobby se repinten
@@ -138,13 +146,30 @@ function EditorHome.build(parent, ctx)
 			text = entry.updated and os.date("guardado %d/%m/%Y %H:%M", entry.updated) or "",
 			size = 12, tone = "inkDim", align = "Left", order = 2, height = 16,
 		})
+		-- Como va su envio a revision.
+		local reviewText = ctx.Submissions and ctx.Submissions.label(entry.review)
+		if reviewText then
+			local tone = entry.review.status == "accepted" and "success" or entry.review.status == "rejected" and "danger" or "accent"
+			UI.text(c, { text = reviewText, size = 13, font = UI.font.bold, tone = tone, align = "Left", order = 3, height = 18, wrap = true })
+		end
 
 		local row = Instance.new("Frame")
 		row.BackgroundTransparency = 1
 		row.Size = UDim2.new(1, 0, 0, 36)
-		row.LayoutOrder = 3
+		row.LayoutOrder = 4
 		row.Parent = c
 		UI.list(row, 6, true)
+
+		-- Elegir la dificultad al enviar: una fila que se abre debajo.
+		local choose = Instance.new("Frame")
+		choose.Name = "Difficulty"
+		choose.BackgroundTransparency = 1
+		choose.Size = UDim2.new(1, 0, 0, 0)
+		choose.AutomaticSize = Enum.AutomaticSize.Y
+		choose.LayoutOrder = 5
+		choose.Visible = false
+		choose.Parent = c
+		UI.list(choose, 6)
 
 		local function load()
 			setStatus("Cargando " .. entry.name .. "...")
@@ -194,6 +219,61 @@ function EditorHome.build(parent, ctx)
 			end,
 		})
 		officialButton.Visible = ctx.canMarkOfficial ~= false
+
+		-- Enviar a revision (los jugadores; el dueño lo hace oficial directo).
+		local pending = entry.review and entry.review.status == "pending"
+		local accepted = entry.review and entry.review.status == "accepted"
+		local submitButton = UI.button(row, {
+			name = "Submit", text = pending and "En revisión" or "Enviar", size = 13,
+			width = UDim2.new(0.3, -5, 1, 0), radius = 10, role = "primary",
+			onClick = function()
+				choose.Visible = not choose.Visible
+			end,
+		})
+		submitButton.Visible = ctx.canMarkOfficial == false and ctx.remotes.submit ~= nil and not entry.official and not accepted
+		if submitButton.Visible then
+			UI.text(choose, {
+				text = pending and "¿Cambiar la dificultad, o retirarlo de la revisión?"
+					or "¿Qué dificultad crees que tiene? (Tiene que estar completado desde el INICIO.)",
+				size = 13, tone = "inkSoft", align = "Left", order = 1, height = 18, wrap = true,
+			})
+			local picks = Instance.new("Frame")
+			picks.BackgroundTransparency = 1
+			picks.Size = UDim2.new(1, 0, 0, 34)
+			picks.LayoutOrder = 2
+			picks.Parent = choose
+			UI.list(picks, 5, true)
+			local function send(difficulty)
+				setStatus(difficulty == "cancel" and "Retirando..." or "Enviando " .. entry.name .. "...")
+				local ok, result = pcall(function()
+					return ctx.remotes.submit:InvokeServer(entry.id, difficulty)
+				end)
+				if ok and typeof(result) == "table" and result.ok then
+					setStatus(difficulty == "cancel" and "Retirado de la revisión."
+						or "¡Enviado! El dueño del juego lo jugará y te dirá qué le parece.", "success")
+					refresh()
+				else
+					setStatus((ok and typeof(result) == "table" and result.error) or "No se pudo enviar.", "danger")
+				end
+			end
+			for i, d in ipairs(ctx.Submissions.DIFFICULTIES) do
+				UI.button(picks, {
+					name = d.id, text = d.icon .. " " .. d.text, size = 12, order = i, radius = 10,
+					tint = d.tint, width = UDim2.new(0.2, -4, 1, 0),
+					onClick = function()
+						send(d.id)
+					end,
+				})
+			end
+			if pending then
+				UI.button(choose, {
+					name = "Cancel", text = "Retirar de la revisión", size = 12, order = 3, height = 30, radius = 10, role = "ghost",
+					onClick = function()
+						send("cancel")
+					end,
+				})
+			end
+		end
 		UI.button(row, {
 			name = "Share", text = "Código", size = 13, width = UDim2.new(0.18, -5, 1, 0), radius = 10,
 			onClick = function()

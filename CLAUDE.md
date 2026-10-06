@@ -34,7 +34,7 @@ primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (228)
+    lune run tools/test                     # todas las pruebas (290)
     lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
@@ -167,9 +167,34 @@ cosa con su sección; nada visto aún en Studio):
 - OJO al editar con Rojo encendido: `perl -i` y `sed -i` dejan archivos
   temporales que TUMBAN a Rojo. Editar con Lune (escribe en el sitio) o Edit.
 
+**El 06/10/2026** (README: "Arreglos del 06/10/2026", "El parque, tercera
+vuelta", "El editor, abierto a todos", "Enviar niveles a revisión"):
+- Sin fantasmas (`Config.showGhost = false`), sin texto "Friend" (amigos
+  "Amigo1…", se quitan al jugar), pesca arreglada (disparadores VIVOS por
+  StreamingEnabled: `Lobby.triggerOf`) y más fácil; sin botón Bailar.
+- Parque: pared invisible, árboles separados, caminos de grava
+  (`gravelPath`), lago de agua Terrain (CSG `SubtractAsync` + relleno),
+  sol animado, pájaros variados y patos, `LobbyLife.luau` (césped, flores,
+  hojas, viento, animales), prueba de canción por ID en el escenario,
+  cofre nuevo que se abre, amigos que se sientan/pescan/bailan (hasta 9,
+  más visitantes), 4 minijuegos (`LobbyMinigames.luau`, `ClaimMinigame`),
+  zona de los mundos con 3 portales (primavera, desierto, nieve) y galería
+  del Taller (`WorkshopShowcase.luau`).
+- Editor abierto a todos (`Config.editorOpen = true`) con topes, freno de
+  lecturas y oficiales protegidos.
+- ENVIAR A REVISIÓN: el jugador envía un nivel verificado con dificultad
+  (`EditorSubmit`); el dueño revisa en la pastilla 📋 Revisar
+  (`ReviewPanel.luau`, `ReviewList`/`ReviewDecide`): estrellas,
+  dificultad, mundo, Diario, aceptar (= oficial) o rechazar con nota.
+  Reglas en `Submissions.luau`; cola en `MixingLine_Review_v1`; el
+  desafío diario usa solo los oficiales "Diario" si hay (`Daily.pool`).
+- Aviso pendiente para el dueño: la canción del Tutorial mide ~128 BPM y
+  su archivo dice 100 (no se cambió).
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **0000. La gran mejora**, luego **000** y **00. El modelo nuevo**. Pídele al dueño
-que la recorra y empieza por lo que falle.
+raíz), empezando por la sección **00000. Lo del 06/10/2026**, luego
+**0000**, **000** y **00. El modelo nuevo**. Pídele al dueño que la
+recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
 
@@ -183,6 +208,6 @@ que la recorra y empieza por lo que falle.
    cierra con B, pero no se navega con el mando).
 4. E6: portada del nivel, importar/exportar, teletransporte; publicar en la
    comunidad con el modelo nuevo (la comunidad vieja se borró).
-5. Filtrado de texto: ya se filtran los textos de jugadores al guardar
-   (`EditorService.filterTexts`); revisar nombres de nivel cuando se abra
-   a todos.
+5. Filtrado de texto: ya se filtran los textos y el nombre del nivel de
+   los jugadores al guardar (`filterTexts`, `filterName`); falta la nota
+   del dueño al rechazar (la escribe el dueño, así que no urge).
