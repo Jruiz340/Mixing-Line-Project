@@ -87,8 +87,9 @@ pruebas), `Random` no da los mismos números que Roblox.
   después, y dejar la iluminación como estaba.
 - "Tu avatar" (Robux) es un diseño de LÍNEA que la reemplaza: corre el
   personaje en lugar de la línea, no encima.
-- El editor: primero solo para el dueño (`Config.editors`), luego para
-  todos (`Config.editorOpen`, con topes de `EditorAccess`). Debe funcionar
+- El editor: ABIERTO A TODOS desde el 06/10/2026 (`Config.editorOpen =
+  true`, topes de `EditorAccess`; ver README, "El editor, abierto a
+  todos"). Lo oficial sigue siendo solo de `Config.editors`. Debe funcionar
   en PC, móvil, tableta y consola. Las ramas/caminos aleatorios están
   descartados. Referencia de interfaz: Geometry Dash.
 - No publicar nada todavía.

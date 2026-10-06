@@ -180,7 +180,10 @@ return {
 	-- Abrir el editor completo a TODOS los jugadores (niveles de la
 	-- comunidad). En false, solo las cuentas de `editors`. Lo oficial sigue
 	-- siendo solo de `editors` aunque esto este en true (ver EditorAccess).
-	editorOpen = false,
+	-- Abierto a todos el 06/10/2026 (lo pidio el dueño): cualquiera crea
+	-- sus niveles con los topes de abajo; lo oficial sigue siendo solo de
+	-- `editors`, y el servidor lo comprueba todo (EditorService).
+	editorOpen = true,
 
 	-- Topes de un jugador que no esta en `editors` (cuando editorOpen):
 	-- cuantos niveles guarda, cuantas piezas y partes por nivel, y cuantos

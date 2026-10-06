@@ -2272,6 +2272,27 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
 - **Textos flotantes más pequeños**: título y nombre VIP (TitleTags),
   nombres de los amigos, el del tendero y el cartel del Tutorial.
 
+### El editor, abierto a todos (06/10/2026)
+
+`Config.editorOpen = true`: cualquier jugador ve la pestaña Editor, la
+pastilla 🛠️ de la plaza, y crea sus niveles. Lo que NO tiene (y lo
+comprueba el servidor, no solo la interfaz):
+
+- **Topes de jugador** (`Config.playerEditorLimits`): 20 niveles, 1500
+  piezas y 3000 partes por nivel, 8 s entre guardado y guardado.
+- **Nada oficial**: marcar oficial es solo de `Config.editors`; y un nivel
+  oficial (aunque fuera de un jugador) solo lo guarda o lo borra un dueño
+  (el autor tiene que guardarlo como copia).
+- **Solo lo suyo**: guardar, borrar, compartir, ver copias y restaurar
+  exigen ser el autor.
+- **Filtro de Roblox** en los textos en pantalla Y en el nombre del nivel.
+- **Freno de lecturas**: 30 peticiones de lista/carga/copias cada 10 s
+  por cuenta (para que nadie gaste el DataStore de todo el servidor).
+- **Sin ventajas de dueño**: lo de "cuenta de prueba" (todo desbloqueado,
+  títulos) sigue siendo solo de `Config.editors`; jugar tus niveles del
+  editor no da notas (solo cuentan para verificarlos, y eso lo juzga el
+  servidor repitiendo la corrida).
+
 ### Ciudad de Neón: un nivel hecho por Claude (05/10/2026)
 
 El dueño pidió un nivel completo, con nombre, una canción con ritmo del

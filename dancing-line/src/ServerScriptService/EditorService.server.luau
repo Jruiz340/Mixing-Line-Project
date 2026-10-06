@@ -100,6 +100,43 @@ local function isEditor(player)
 	return EditorAccess.canEdit(player.UserId)
 end
 
+--[[
+	EL FRENO DE LECTURAS. Con el editor abierto a todos, un cliente podria
+	pedir niveles, listas o copias sin parar y gastar el presupuesto de
+	DataStore de TODO el servidor. Cada cuenta puede hacer 30 peticiones
+	cada 10 segundos (de sobra para usar el editor); los dueños, sin freno.
+]]
+local reads = {}
+local function readAllowed(player)
+	if EditorAccess.isOwner(player.UserId) then
+		return true
+	end
+	local now = os.clock()
+	local r = reads[player.UserId]
+	if not r or now - r.start > 10 then
+		r = { start = now, n = 0 }
+		reads[player.UserId] = r
+	end
+	r.n += 1
+	return r.n <= 30
+end
+game:GetService("Players").PlayerRemoving:Connect(function(player)
+	reads[player.UserId] = nil
+end)
+
+-- El NOMBRE de un nivel de jugador tambien lo ven otros (codigo para
+-- compartir, oficiales): pasa por el filtro de Roblox como los textos.
+local function filterName(data, userId)
+	local name = data.meta and data.meta.name
+	if typeof(name) ~= "string" or name == "" then
+		return
+	end
+	local ok, result = pcall(function()
+		return TextService:FilterStringAsync(name, userId, Enum.TextFilterContext.PublicChat):GetNonChatStringForBroadcastAsync()
+	end)
+	data.meta.name = (ok and typeof(result) == "string" and result ~= "") and result or "Nivel"
+end
+
 -- Ultimo guardado de cada cuenta, para el tope de ritmo (EditorAccess).
 local lastSave = {}
 
@@ -289,6 +326,7 @@ local function saveFor(player, id, raw)
 	end
 	if not EditorAccess.canMarkOfficial(player.UserId) then
 		filterTexts(data, player.UserId)
+		filterName(data, player.UserId)
 	end
 	data.meta.author = { userId = player.UserId, name = player.DisplayName }
 	data.meta.updated = os.time()
@@ -308,6 +346,15 @@ local function saveFor(player, id, raw)
 	local existing = loadLevel(id)
 	if existing and existing.meta.author and existing.meta.author.userId ~= player.UserId then
 		return { ok = false, error = "ese nivel es de otra cuenta" }
+	end
+	-- Un nivel OFICIAL lo juega todo el mundo: solo un dueño lo cambia
+	-- (aunque el autor sea un jugador al que se le hizo oficial).
+	if existing and not EditorAccess.isOwner(player.UserId) then
+		for _, entry in ipairs(loadOfficial()) do
+			if entry.id == id then
+				return { ok = false, error = "es un nivel oficial: guárdalo como copia para cambiarlo" }
+			end
+		end
 	end
 	-- Los topes de esta cuenta: cuantos niveles, cuantas piezas.
 	local allowed, reason = EditorAccess.check(player.UserId, data, #loadIndex(player.UserId), existing == nil)
@@ -443,7 +490,7 @@ editorImport.OnServerInvoke = function(player, text)
 end
 
 editorList.OnServerInvoke = function(player)
-	if not isEditor(player) then
+	if not isEditor(player) or not readAllowed(player) then
 		return {}
 	end
 	local index = loadIndex(player.UserId)
@@ -463,7 +510,7 @@ end
 
 -- Cargar un nivel: el autor siempre; cualquiera si es oficial (para jugarlo).
 editorLoad.OnServerInvoke = function(player, id)
-	if typeof(id) ~= "string" then
+	if typeof(id) ~= "string" or #id > 80 or not readAllowed(player) then
 		return nil
 	end
 	local isOfficial = false
@@ -489,6 +536,13 @@ editorDelete.OnServerInvoke = function(player, id)
 	local data = loadLevel(id)
 	if not data or not data.meta.author or data.meta.author.userId ~= player.UserId then
 		return { ok = false, error = "ese nivel no es tuyo" }
+	end
+	if not EditorAccess.isOwner(player.UserId) then
+		for _, entry in ipairs(loadOfficial()) do
+			if entry.id == id then
+				return { ok = false, error = "es un nivel oficial: solo el dueño del juego puede quitarlo" }
+			end
+		end
 	end
 	for i, entry in ipairs(loadOfficial()) do
 		if entry.id == id then
@@ -557,7 +611,7 @@ end
 
 -- Las copias de un nivel tuyo, de la mas nueva a la mas vieja.
 editorHistory.OnServerInvoke = function(player, id)
-	if not isEditor(player) or typeof(id) ~= "string" then
+	if not isEditor(player) or typeof(id) ~= "string" or not readAllowed(player) then
 		return {}
 	end
 	local data = loadLevel(id)
@@ -575,7 +629,7 @@ end
 -- luego guardas, esa version pasa a ser la actual (y la de ahora se
 -- convierte a su vez en copia).
 editorRestore.OnServerInvoke = function(player, id, slot)
-	if not isEditor(player) or typeof(id) ~= "string" or typeof(slot) ~= "number" then
+	if not isEditor(player) or typeof(id) ~= "string" or typeof(slot) ~= "number" or not readAllowed(player) then
 		return nil
 	end
 	local data = loadLevel(id)
