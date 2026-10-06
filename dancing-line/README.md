@@ -2430,7 +2430,9 @@ en zigzag, diamantes, coronas, el Noob, el parque y sus animales, el
 editor, los diseños) y se pintó encima el logo de la pantalla de carga
 (Fredoka, MIXING blanco, LINE rojo, zigzag y diamante).
 
-- En `portadas/` (raíz): `icono_512.png` (icono 512x512) y cuatro
+- En `portadas/` (raíz): `icono_512.png` (icono 512x512: la línea roja
+  subiendo en zigzag entre montañas, sin el Noob, que "no simboliza
+  nada"; poco detalle en la cabeza, sin brillos que tapen) y cuatro
   miniaturas de 1920x1080: `miniatura_1_ritmo` (Ciudad de Neón),
   `miniatura_2_parque` (+50 animales, montar), `miniatura_3_editor`
   (crea y comparte con código) y `miniatura_4_disenos` (Lava, Hielo,
