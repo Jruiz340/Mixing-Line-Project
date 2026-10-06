@@ -2290,6 +2290,26 @@ algo parecido: reconectar Rojo en Studio (Disconnect y Connect).
   centro con la pesca en la punta, juncos en la orilla, nenúfares y barco
   flotando, sauces y rocas alrededor. Lo que se pone al azar aparta más al
   lago (`freeSpot`), y el paseo de los amigos se para en la orilla.
+- **El sol**, amarillo y vivo: núcleo amarillo con centro claro, doce
+  rayos que giran despacio (en el plano que mira al parque) y halos
+  dorados que laten.
+- **Pájaros variados**: bandadas en V, pajaritos de colores bajos y
+  nerviosos, gaviotas sobre el lago, golondrinas en zigzag y un águila
+  grande y sola, casi planeando (cada pájaro con cabeza y puntas de ala de
+  otro color). Y cinco patos en el lago.
+- **La vida del parque** (`LobbyLife.luau`, solo en el cliente: no gasta
+  servidor ni red; se quita mientras se juega un nivel):
+  - **césped que se mece**: 320 mechones de tres briznas, 110 flores,
+    tréboles y piedrecitas por los sitios libres; los cercanos se mecen con
+    el viento, que va en ráfagas;
+  - **hojas que caen** de los árboles cercanos, balanceándose y girando
+    (pétalos rosas de los cerezos), y se apagan en el suelo;
+  - **viento**: remolinos de estela blanca que cruzan el aire en las
+    ráfagas;
+  - **animales** de bloques, estilo Dancing Line: conejos y pollitos que
+    van a saltitos, zorros y ciervos que mueven las patas; pasean de un
+    sitio libre a otro sin cruzar salas, calles ni el lago, y se paran a
+    mirar.
 
 ### El editor, abierto a todos (06/10/2026)
 

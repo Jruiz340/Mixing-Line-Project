@@ -1413,6 +1413,7 @@ end
 local SAND = rgb(232, 216, 180)
 local WATER = rgb(120, 200, 226)
 local GRASS_TOP = -0.25
+Lobby.GRASS_TOP = GRASS_TOP
 
 --[[
 	UN SENDERO DE GRAVA ORGANICO (06/10/2026): antes era un rectangulo de
@@ -1720,7 +1721,12 @@ end
 
 -- Un punto del parque (fuera del pueblo, dentro de la avenida o fuera de
 -- ella) que no cae en una parcela, una calle, un jardin ni un sendero.
-local function freeSpot(p)
+local freeSpot
+-- (Lo usa tambien el cliente: LobbyLife pone ahi su cesped y sus animales.)
+function Lobby.freeSpot(p)
+	return freeSpot(p)
+end
+function freeSpot(p)
 	if inPlot(p, 1) then
 		return false
 	end
@@ -2590,51 +2596,91 @@ function Lobby.buildLife(parent, lobbyModel)
 	end
 
 	--[[
-		PAJAROS: tres bandadas en V que dan vueltas sobre el parque batiendo
-		las alas. Cada pajaro son tres piezas (cuerpo y dos alas).
+		PAJAROS, VARIADOS (06/10/2026). Cada especie es una bandada que da
+		vueltas (o zigzaguea) sobre un sitio, batiendo las alas a su ritmo:
+		  - bandadas en V oscuras, altas, sobre todo el parque;
+		  - pajaritos de colores (azul, rojo, amarillo), bajos y nerviosos;
+		  - gaviotas blancas de puntas grises sobre el lago;
+		  - golondrinas que van rapido haciendo eses;
+		  - un aguila grande y sola, muy alta, que casi planea.
+		Cada pajaro: cuerpo, cabeza y dos alas (las puntas de otro color).
 	]]
-	for f = 1, 3 do
-		local flock = {}
-		local center = top + Vector3.new(0, 52 + f * 9, 0)
-		local radius = 70 + f * 38
-		local speed = (0.07 + f * 0.012) * (f % 2 == 0 and -1 or 1)
-		for b = 1, 5 do
-			local bird = Instance.new("Model")
-			bird.Name = "Bird"
-			bird.Parent = model
-			local dark = rgb(70, 74, 92)
-			local body = Scenery.block(bird, top, Vector3.new(0.5, 0.5, 1.4), dark)
-			local left = Scenery.block(bird, top, Vector3.new(1.8, 0.12, 0.7), dark)
-			local right = Scenery.block(bird, top, Vector3.new(1.8, 0.12, 0.7), dark)
-			for _, p in ipairs({ body, left, right }) do
-				p.CastShadow = false
-			end
-			local row = math.ceil((b - 1) / 2)
-			local side = (b % 2 == 0) and 1 or -1
-			table.insert(flock, { body = body, left = left, right = right, offset = Vector3.new(side * row * 3, 0, row * 3), phase = b * 0.7 })
-		end
-		table.insert(items, {
-			update = function(now)
-				local a = now * speed + f * 2
-				local pos = center + Vector3.new(math.cos(a) * radius, math.sin(now * 0.3 + f) * 3, math.sin(a) * radius)
-				local dir = Vector3.new(-math.sin(a), 0, math.cos(a)) * (speed > 0 and 1 or -1)
-				local frame = CFrame.lookAt(pos, pos + dir)
-				for _, bird in ipairs(flock) do
-					local at = frame * CFrame.new(bird.offset)
-					local flap = math.sin(now * 9 + bird.phase) * 0.6
-					bird.body.CFrame = at
-					bird.left.CFrame = at * CFrame.new(-0.25, 0, 0) * CFrame.Angles(0, 0, flap) * CFrame.new(-0.9, 0, 0)
-					bird.right.CFrame = at * CFrame.new(0.25, 0, 0) * CFrame.Angles(0, 0, -flap) * CFrame.new(0.9, 0, 0)
+	local lakeCenter = lakeFrame()
+	local SPECIES = {
+		{ name = "v", count = 5, flocks = 3, body = rgb(70, 74, 92), tip = rgb(52, 56, 72), size = 1, flap = 9, height = 56, radius = 90, speed = 0.08, form = "v" },
+		{ name = "color", count = 6, flocks = 3, size = 0.6, flap = 16, height = 18, radius = 46, speed = 0.22, form = "loose",
+			colors = { rgb(90, 160, 255), rgb(255, 96, 96), rgb(255, 214, 70), rgb(140, 220, 120) } },
+		{ name = "gaviota", count = 4, flocks = 1, body = rgb(250, 250, 252), tip = rgb(120, 126, 140), size = 1.2, flap = 5, height = 22, radius = 30, speed = 0.12, form = "loose", around = lakeCenter },
+		{ name = "golondrina", count = 3, flocks = 2, body = rgb(40, 48, 90), tip = rgb(240, 120, 90), size = 0.7, flap = 14, height = 26, radius = 120, speed = 0.18, form = "zig" },
+		{ name = "aguila", count = 1, flocks = 1, body = rgb(120, 82, 52), tip = rgb(250, 250, 250), size = 2.6, flap = 1.6, height = 95, radius = 160, speed = 0.035, form = "v" },
+	}
+	local flockIndex = 0
+	for _, sp in ipairs(SPECIES) do
+		for f = 1, sp.flocks do
+			flockIndex += 1
+			local flock = {}
+			local around = sp.around or top
+			local center = around + Vector3.new(0, sp.height + f * 6, 0)
+			local radius = sp.radius + f * 26
+			local speed = sp.speed * ((flockIndex % 2 == 0) and -1 or 1)
+			local s = sp.size
+			for b = 1, sp.count do
+				local bird = Instance.new("Model")
+				bird.Name = "Bird"
+				bird.Parent = model
+				local color = sp.colors and sp.colors[(b + f) % #sp.colors + 1] or sp.body
+				local tip = sp.tip or color:Lerp(rgb(255, 255, 255), 0.35)
+				local body = Scenery.block(bird, top, Vector3.new(0.5 * s, 0.5 * s, 1.4 * s), color)
+				local head = Scenery.block(bird, top, Vector3.new(0.42 * s, 0.42 * s, 0.42 * s), color)
+				local left = Scenery.block(bird, top, Vector3.new(1.8 * s, 0.12 * s, 0.7 * s), color)
+				local right = Scenery.block(bird, top, Vector3.new(1.8 * s, 0.12 * s, 0.7 * s), color)
+				local leftTip = Scenery.block(bird, top, Vector3.new(0.6 * s, 0.13 * s, 0.6 * s), tip)
+				local rightTip = Scenery.block(bird, top, Vector3.new(0.6 * s, 0.13 * s, 0.6 * s), tip)
+				for _, p in ipairs({ body, head, left, right, leftTip, rightTip }) do
+					p.CastShadow = false
 				end
-			end,
-		})
+				local offset
+				if sp.form == "v" then
+					local row = math.ceil((b - 1) / 2)
+					local side = (b % 2 == 0) and 1 or -1
+					offset = Vector3.new(side * row * 3 * s, 0, row * 3 * s)
+				else
+					offset = Vector3.new(rng:NextNumber(-5, 5), rng:NextNumber(-2, 2), rng:NextNumber(-5, 5))
+				end
+				table.insert(flock, { body = body, head = head, left = left, right = right, leftTip = leftTip, rightTip = rightTip, offset = offset, phase = b * 0.7, s = s })
+			end
+			table.insert(items, {
+				update = function(now)
+					local a = now * speed + flockIndex * 1.7
+					local wobble = sp.form == "zig" and math.sin(now * 2.2 + f) * 18 or 0
+					local pos = center + Vector3.new(math.cos(a) * (radius + wobble), math.sin(now * 0.3 + f) * 3, math.sin(a) * (radius + wobble))
+					local dir = Vector3.new(-math.sin(a), 0, math.cos(a)) * (speed > 0 and 1 or -1)
+					local frame = CFrame.lookAt(pos, pos + dir)
+					for i, bird in ipairs(flock) do
+						local jitter = sp.form == "loose" and Vector3.new(math.sin(now * 1.3 + i) * 1.5, math.sin(now * 1.9 + i * 2) * 0.8, 0) or Vector3.zero
+						local at = frame * CFrame.new(bird.offset + jitter)
+						local flap = math.sin(now * sp.flap + bird.phase) * 0.6
+						local bs = bird.s
+						bird.body.CFrame = at
+						bird.head.CFrame = at * CFrame.new(0, 0.12 * bs, -0.8 * bs)
+						local l = at * CFrame.new(-0.25 * bs, 0, 0) * CFrame.Angles(0, 0, flap) * CFrame.new(-0.9 * bs, 0, 0)
+						local r = at * CFrame.new(0.25 * bs, 0, 0) * CFrame.Angles(0, 0, -flap) * CFrame.new(0.9 * bs, 0, 0)
+						bird.left.CFrame = l
+						bird.right.CFrame = r
+						bird.leftTip.CFrame = l * CFrame.new(-0.8 * bs, 0, 0)
+						bird.rightTip.CFrame = r * CFrame.new(0.8 * bs, 0, 0)
+					end
+				end,
+			})
+		end
 	end
 
 	-- Patos que nadan en el lago, en circulos, meneandose un poco.
 	local pondAnchor = lobbyModel and lobbyModel:FindFirstChild("PondCenter", true)
 	if pondAnchor then
 		local pond = pondAnchor.CFrame.Position
-		for d = 1, 3 do
+		local pondRadius = pondAnchor:GetAttribute("Radius") or 30
+		for d = 1, 5 do
 			local duck = Instance.new("Model")
 			duck.Name = "Duck"
 			duck.Parent = model
@@ -2645,8 +2691,8 @@ function Lobby.buildLife(parent, lobbyModel)
 			head.Shape = Enum.PartType.Ball
 			Scenery.block(duck, pond + Vector3.new(0, 0.95, -1.25), Vector3.new(0.5, 0.2, 0.45), rgb(255, 150, 40))
 			duck.WorldPivot = CFrame.new(pond)
-			local radius = 8 + d * 5
-			local speed = 0.18 / d + 0.05
+			local radius = math.min(10 + d * 5.5, pondRadius)
+			local speed = (0.18 / d + 0.05) * ((d % 2 == 0) and -1 or 1)
 			table.insert(items, {
 				update = function(now)
 					local a = now * speed + d * 2
@@ -2659,34 +2705,55 @@ function Lobby.buildLife(parent, lobbyModel)
 	end
 
 	do
-		-- Un sol de dibujo: bola brillante con dos halos cada vez mas
-		-- tenues. Cruza el cielo muy despacio, pero lo justo para notarlo.
+		--[[
+			EL SOL (06/10/2026): AMARILLO de verdad y vivo. Un nucleo amarillo
+			con un centro mas claro, doce rayos que giran despacio (en el
+			plano que mira al parque, como un dibujo), y halos dorados que
+			laten suavemente. Cruza el cielo muy despacio.
+		]]
 		local sunAt = top + Vector3.new(0, 300, -620)
-		-- El nucleo, blanco puro: es lo que hace que se lea como sol y no
-		-- como una pelota amarilla pegada al cielo.
-		local sun = Scenery.block(model, sunAt, Vector3.new(120, 120, 120), rgb(255, 253, 240), 0, Enum.Material.Neon)
+		local sun = Scenery.block(model, sunAt, Vector3.new(110, 110, 110), rgb(255, 210, 50), 0, Enum.Material.Neon)
 		sun.Shape = Enum.PartType.Ball
 		sun.CastShadow = false
-		sun.CanCollide = false
+		sun.Name = "Sun"
+		local glow = Scenery.block(model, sunAt, Vector3.new(80, 80, 80), rgb(255, 244, 170), 0, Enum.Material.Neon)
+		glow.Shape = Enum.PartType.Ball
+		glow.CastShadow = false
 		local halos = {}
-		for i = 1, 4 do
-			local d = 120 + i * 48
-			local halo = Scenery.block(model, sunAt, Vector3.new(d, d, d), rgb(255, 240, 186), 0, Enum.Material.Neon)
+		for i = 1, 3 do
+			local d = 120 + i * 50
+			local halo = Scenery.block(model, sunAt, Vector3.new(d, d, d), rgb(255, 214, 90), 0, Enum.Material.Neon)
 			halo.Shape = Enum.PartType.Ball
 			halo.CastShadow = false
-			halo.CanCollide = false
-			-- El resplandor se apaga hacia fuera, no de golpe.
-			halo.Transparency = 0.35 + (i - 1) * 0.15
-			halos[i] = halo
+			halo.Transparency = 0.5 + (i - 1) * 0.15
+			halos[i] = { part = halo, base = halo.Transparency, size = d }
+		end
+		local rays = {}
+		for i = 1, 12 do
+			local long = i % 2 == 0
+			local ray = Scenery.block(model, sunAt, Vector3.new(14, long and 70 or 46, 2), rgb(255, 200, 40), 0, Enum.Material.Neon)
+			ray.CastShadow = false
+			ray.Transparency = 0.15
+			rays[i] = { part = ray, angle = i / 12 * math.pi * 2, reach = long and 98 or 86 }
 		end
 		table.insert(items, {
 			update = function(now)
 				-- Una vuelta entera cada ocho minutos: se mueve, pero no marea.
 				local a = now * (math.pi * 2 / 480)
 				local at = top + Vector3.new(math.sin(a) * 640, 260 + math.cos(a * 0.5) * 70, -math.cos(a) * 640)
+				local face = CFrame.lookAt(at, top + Vector3.new(0, 20, 0))
 				sun.CFrame = CFrame.new(at)
-				for _, halo in ipairs(halos) do
-					halo.CFrame = CFrame.new(at)
+				glow.CFrame = face * CFrame.new(0, 0, -16)
+				local pulse = math.sin(now * 1.4)
+				for i, h in ipairs(halos) do
+					h.part.CFrame = CFrame.new(at)
+					h.part.Transparency = h.base + pulse * 0.05 * i
+				end
+				local spin = now * 0.12
+				for _, r in ipairs(rays) do
+					local ang = r.angle + spin
+					local reach = r.reach + math.sin(now * 2 + r.angle * 3) * 5
+					r.part.CFrame = face * CFrame.Angles(0, 0, ang) * CFrame.new(0, reach, -4)
 				end
 			end,
 		})

@@ -2593,9 +2593,12 @@ local function loadLevel(id)
 	-- El fantasma pertenece a un nivel: al cambiar hay que soltarlo, o se
 	-- dibujaria el del nivel anterior hasta que llegue el nuevo.
 	play.ghostData = nil
-	-- Jugando, los amigos de la plaza no estan (ni sus nombres).
+	-- Jugando, los amigos de la plaza no estan (ni sus nombres), ni la vida.
 	if lobbyUI.npcs and lobbyUI.npcs.setActive then
 		lobbyUI.npcs.setActive(false)
+	end
+	if lobbyUI.life2 then
+		lobbyUI.life2.setActive(false)
 	end
 
 	state = "loading"
@@ -3114,9 +3117,12 @@ end
 -- Entrar (o volver) a la plaza. worldId dice de que portal se vuelve.
 local function enterLobby(worldId)
 	clearScene()
-	-- Los amigos vuelven a pasear (se quitaron al ir a jugar).
+	-- Los amigos vuelven a pasear (se quitaron al ir a jugar), y la vida.
 	if lobbyUI.npcs and lobbyUI.npcs.setActive then
 		lobbyUI.npcs.setActive(true)
+	end
+	if lobbyUI.life2 then
+		lobbyUI.life2.setActive(true)
 	end
 	hideResults()
 	setStatus("", "")
@@ -3157,6 +3163,10 @@ local function enterLobby(worldId)
 		-- Los amigos que pasean por el parque (LobbyNPCs): una sola vez.
 		if lobbyUI.model and not lobbyUI.npcs then
 			lobbyUI.npcs = require(script.Parent:WaitForChild("LobbyNPCs")).start()
+		end
+		-- La vida del parque (cesped que se mece, hojas, viento, animales).
+		if lobbyUI.model and not lobbyUI.life2 then
+			lobbyUI.life2 = require(script.Parent:WaitForChild("LobbyLife")).start(lobbyUI.model)
 		end
 		-- El Profe Noob de la Academia del Editor: una sola vez.
 		if lobbyUI.model and not lobbyUI.tutorStarted then
