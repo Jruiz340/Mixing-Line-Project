@@ -6,7 +6,8 @@
 	el selector; lo que se arma en 3D vive en LineLook). Ver README, "La
 	tienda".
 
-	Tres partes que se llevan a la vez (Skins.SLOTS):
+	Cuatro partes que se llevan a la vez (Skins.SLOTS):
+	  figure  un PERSONAJE 3D en la punta (LineSkins, 03/11/2026)
 	  line    como se ve la linea: color, material, rayas, brillo... o TU
 	          AVATAR: con el diseño "avatar" (Robux) no hay linea, corre tu
 	          personaje de Roblox en su lugar
@@ -149,11 +150,73 @@ Skins.LIST = {
 	-- DEL LAGO: solo sale pescando, con poca suerte (Minigames.fish).
 	{ id = "pez", kind = "head", name = "Pececito", desc = "Sale pescando en el lago (¡muy raro!)", tab = "especiales",
 		deco = "pez", fish = true, unlock = { kind = "fish" } },
+
+	-- PERSONAJES 3D: el que no lleva ninguno.
+	{ id = "sinfigura", kind = "figure", name = "Sin personaje", desc = "Solo la línea", tab = "figuras" },
 }
 
+--[[
+	LOS PERSONAJES 3D (03/11/2026): las 36 skins del paquete LineSkins
+	(ReplicatedStorage.DancingLine.LineSkins), modelos 3D animados que van
+	en la punta de la linea con su propia estela y sus huellas. Son una
+	cuarta parte (slot "figure"): con uno puesto, la linea se pinta con sus
+	colores y el adorno y la estela normales se apagan (LineLook).
+
+	Aqui solo van sus datos (id, nombre, tema, rareza y precio), para que
+	el servidor pueda cobrar y validar sin cargar los modelos; la prueba
+	LineSkins.spec comprueba que coinciden con el paquete. Precio por
+	rareza (Skins.FIGURE_PRICE).
+]]
+Skins.FIGURE_PRICE = { Rara = 2500, ["Épica"] = 4000, Legendaria = 6500 }
+Skins.FIGURE_THEMES = { "Animales", "Personajes", "Naturaleza", "Fantasía", "Sci-Fi", "Abstractas" }
+Skins.FIGURES = {
+	{ "oso_explorador", "Osito Explorador", "Animales", "Rara", "Un osito con sombrero y mochila que no para de explorar" },
+	{ "zorro_artico", "Zorro Ártico", "Animales", "Épica", "Blanco como la nieve, con bufanda turquesa" },
+	{ "pinguino_tobogan", "Pingüino Tobogán", "Animales", "Rara", "Se tira de barriga con su gorro de invierno" },
+	{ "colibri_esmeralda", "Colibrí Esmeralda", "Animales", "Épica", "Aletea tan rápido que casi no se ve" },
+	{ "rana_saltarina", "Rana Saltarina", "Animales", "Rara", "Salta de tramo en tramo, croac" },
+	{ "oso_polar", "Oso Polar con Gafas", "Animales", "Épica", "Un sabio del hielo con sus gafas redondas" },
+	{ "chiva_patinadora", "Chiva Patinadora", "Animales", "Legendaria", "Una cabra con patines que no se cae nunca" },
+	{ "gato_raton", "Gato y Ratón", "Animales", "Legendaria", "El gato persigue al ratón... sin alcanzarlo" },
+	{ "chiguiro_zen", "Chigüiro Zen", "Animales", "Épica", "Tranquilo, con una mandarina en la cabeza" },
+	{ "tucan", "Tucán", "Animales", "Épica", "Un pico de todos los colores" },
+	{ "ajolote", "Ajolote", "Animales", "Épica", "Rosa, sonriente y con branquias de colores" },
+	{ "t_rex", "T-Rex", "Animales", "Legendaria", "Bracitos cortos, rugido enorme" },
+	{ "morita", "Morita", "Personajes", "Legendaria", "La perrita del creador del juego, con su pelota de tenis" },
+	{ "pareja_gala", "Pareja de Gala", "Personajes", "Legendaria", "Bailan cogidos de la mano y dan la vuelta en cada giro" },
+	{ "abuelo_obrero", "Abuelo Obrero", "Personajes", "Legendaria", "Trabajador de toda la vida, deja cemento a su paso" },
+	{ "astronauta", "Astronauta", "Personajes", "Legendaria", "Directo desde el espacio, casco y todo" },
+	{ "flor_cerezo", "Flor de Cerezo", "Naturaleza", "Épica", "Pétalos rosas que se quedan en el camino" },
+	{ "bellota_surfista", "Bellota Surfista", "Naturaleza", "Rara", "Surfea sobre una hoja de arce" },
+	{ "geoda_amatista", "Geoda de Amatista", "Naturaleza", "Legendaria", "Cristales violetas que brillan" },
+	{ "copo_nieve", "Copo de Nieve", "Naturaleza", "Épica", "Un copo perfecto que gira y gira" },
+	{ "seta_luminosa", "Seta Luminosa", "Naturaleza", "Épica", "Brilla en la oscuridad del bosque" },
+	{ "dragon_bebe", "Dragón Bebé", "Fantasía", "Legendaria", "Pequeño pero escupe fuego en los giros" },
+	{ "fenix", "Fénix", "Fantasía", "Legendaria", "Un pájaro de fuego que renace" },
+	{ "fantasmita", "Fantasmita", "Fantasía", "Épica", "Asusta poquito y lleva su farol" },
+	{ "rey_slime", "Rey Slime", "Fantasía", "Legendaria", "Gelatinoso, verde y con corona" },
+	{ "grimorio_arcano", "Grimorio Arcano", "Fantasía", "Épica", "Un libro de hechizos que pasa sus páginas" },
+	{ "platillo_volador", "Platillo Volador", "Sci-Fi", "Épica", "Un marcianito al volante" },
+	{ "cohete_retro", "Cohete Retro", "Sci-Fi", "Rara", "Como en las pelis de antes" },
+	{ "robot_monociclo", "Robot Monociclo", "Sci-Fi", "Épica", "Un robot que va sobre una sola rueda" },
+	{ "nucleo_atomico", "Núcleo Atómico", "Sci-Fi", "Épica", "Electrones que giran sin parar" },
+	{ "sonda_satelite", "Sonda Satélite", "Sci-Fi", "Rara", "Con sus paneles solares abiertos" },
+	{ "teseracto", "Teseracto", "Abstractas", "Legendaria", "Un cubo dentro de otro cubo, en cuatro dimensiones" },
+	{ "helice_adn", "Hélice de ADN", "Abstractas", "Épica", "La espiral de la vida, en colores" },
+	{ "galaxia_espiral", "Galaxia Espiral", "Abstractas", "Legendaria", "Estrellas girando alrededor de un sol" },
+	{ "ecualizador", "Ecualizador", "Abstractas", "Épica", "Barras que bailan al ritmo de la música" },
+	{ "giroscopio", "Giroscopio", "Abstractas", "Legendaria", "Anillos de oro que giran en todas direcciones" },
+}
+for _, f in ipairs(Skins.FIGURES) do
+	table.insert(Skins.LIST, {
+		id = f[1], kind = "figure", figure = f[1], name = f[2], theme = f[3], figureRarity = f[4],
+		desc = f[5], tab = "figuras", price = Skins.FIGURE_PRICE[f[4]],
+	})
+end
+
 Skins.TABS = {
-	{ id = "todo", label = "Todo" }, { id = "lineas", label = "Líneas" }, { id = "estelas", label = "Estelas" },
-	{ id = "cabezas", label = "Cabezas" }, { id = "especiales", label = "Especiales" },
+	{ id = "todo", label = "Todo" }, { id = "figuras", label = "Personajes 3D" }, { id = "lineas", label = "Líneas" },
+	{ id = "estelas", label = "Estelas" }, { id = "cabezas", label = "Cabezas" }, { id = "especiales", label = "Especiales" },
 }
 
 -- Que se puede llevar a la vez: una pieza de cada parte, la gratis de
@@ -163,6 +226,8 @@ Skins.SLOTS = {
 	line = { field = "equipped", default = "clasica", attribute = "Skin" },
 	trail = { field = "trail", default = "sinestela", attribute = "Trail" },
 	head = { field = "head", default = "sincabeza", attribute = "Head" },
+	-- Un personaje 3D (LineSkins) en la punta de la linea.
+	figure = { field = "figure", default = "sinfigura", attribute = "Figure" },
 }
 
 function Skins.kindOf(skin)
@@ -196,6 +261,9 @@ Skins.RARITY = {
 function Skins.rarity(skin)
 	if not skin then
 		return "gratis"
+	elseif skin.figureRarity then
+		-- Los personajes 3D traen su rareza del paquete.
+		return ({ Rara = "rara", ["Épica"] = "epica", Legendaria = "legendaria" })[skin.figureRarity] or "rara"
 	elseif skin.fish then
 		return "lago"
 	elseif skin.robux then

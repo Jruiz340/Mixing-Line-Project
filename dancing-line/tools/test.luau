@@ -126,6 +126,10 @@ roblox.implementMethod("Model", "PivotTo", function(model, target)
 		model.WorldPivot = target
 	end
 end)
+-- Lanzar particulas (las skins 3D, LineSkins): aqui no hay nada que dibujar.
+pcall(roblox.implementMethod, "ParticleEmitter", "Emit", function() end)
+pcall(roblox.implementMethod, "ParticleEmitter", "Clear", function() end)
+pcall(roblox.implementMethod, "Trail", "Clear", function() end)
 -- ScaleTo: cada parte crece y se aleja del pivote en la misma proporcion.
 roblox.implementMethod("Model", "ScaleTo", function(model, factor)
 	local pivot = model:GetPivot()

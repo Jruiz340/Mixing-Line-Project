@@ -1,32 +1,41 @@
 --[[
-	SkinShop
-	La pantalla de los diseños de la linea. Tres modos sobre la misma
-	pantalla:
+	SkinShop — la tienda de diseños, rehecha el 03/11/2026
 
-	  - "pick": antes de jugar un nivel. Eliges, lo ves correr en la vista
-	    previa y "Jugar con <diseño>" lo pone y empieza.
-	  - "shop": la tienda. Pestañas por tipo, el anuncio de "Tu avatar
-	    corriendo" (Robux) arriba, y comprar con notas, reclamar los de
-	    logro o ponértelo.
-	  - "logros": la lista de logros, cuanto llevas y lo que da cada uno.
+	"Rediseña toda la tienda: muchísimo mejor, más interactiva, grande,
+	detallada, mejor menú, previsualización, interfaz". Con la llegada de los
+	36 PERSONAJES 3D (LineSkins), la tienda pasa a ser un escaparate:
 
-	LA VISTA PREVIA enseña la COMBINACION entera: la linea elegida (o la
-	que llevas) corriendo en zigzag, con su estela y su adorno, o tu avatar
-	corriendo en su lugar (LineLook). En un ViewportFrame Roblox no dibuja particulas ni
-	cintas, asi que LineLook las imita con piezas: se ven igual que al jugar.
+	  ┌ TIENDA ·························· ♪ notas · 🏷 Títulos · ✕ ┐
+	  │ ⭐ Destacados │ 🔎 buscar · ordenar   │   LA VITRINA          │
+	  │ 🧸 Personajes │ [temas: 🐾 🧑 🌸 🐉…]  │   (3D, gira, corre,   │
+	  │ 〰 Líneas     │ ┌───┐┌───┐┌───┐       │    se le prueba un    │
+	  │ ✨ Estelas    │ │ 3D││ 3D││ 3D│ ...   │    giro y un choque)  │
+	  │ 🎩 Adornos    │ └───┘└───┘└───┘       │   rareza · nombre     │
+	  │ 💎 Especiales │                       │   descripción         │
+	  │ 🎒 Lo mío     │                       │   ♪ precio  [Comprar] │
+	  │ PUESTO AHORA  │                       │                       │
+	  └───────────────┴───────────────────────┴───────────────────────┘
 
-	La X de arriba a la derecha (y Esc, y el boton del mando B) cierra.
+	- Menú lateral con lo que hay en cada sección y cuánto tienes.
+	- Fichas grandes: los personajes 3D salen en 3D en su ficha (y corren
+	  al pasar el ratón por encima); líneas, estelas y adornos con su
+	  muestra. Borde y franja del color de su rareza; ✓ si lo llevas.
+	- Buscador (sin tildes ni mayúsculas) y orden por rareza, precio o nombre.
+	- LA VITRINA: el personaje sobre un pedestal con su línea detrás. Se
+	  gira arrastrando (ratón o dedo), se acerca con ＋ −, y se le prueba:
+	  🏃 correr / 🧍 quieto, ↪ un giro (cada uno reacciona a su manera) y
+	  💥 un choque (estalla y vuelve). Las líneas, estelas y adornos se ven
+	  corriendo en zigzag, como al jugar (LineLook).
+	- Comprar celebra: tarjeta con confeti del color de la rareza.
 
-	Es un modulo aparte para no cargar a LineClient de locales: recibe lo
-	que necesita en `ctx` y no sabe nada del resto del juego.
-	ctx:
-	  UI, Skins
-	  wallet()        -- { notas, skins, equipped, trail, head }
-	  stats()         -- para los logros (Skins.stats)
-	  buy(id)         -- pide al servidor; devuelve { ok, error?, notas?, skins? }
-	  equip(id)       -- pide al servidor ponerse el diseño
-	  theme()         -- el tema del nivel elegido (para la Clasica)
-	  achievements()  -- { { def, done, cur, goal } } para el modo "logros"
+	Tres modos sobre la misma pantalla (lo pide LineClient):
+	  "pick"   antes de jugar: eliges y "Jugar con…" lo pone y empieza.
+	  "shop"   la tienda.
+	  "logros" la lista de logros.
+
+	ctx (lo da LineClient; la tienda no sabe nada más del juego):
+	  UI, Skins, wallet(), stats(), buy(id), equip(id), theme(),
+	  achievements(), openTitles()
 ]]
 
 local Players = game:GetService("Players")
@@ -36,151 +45,509 @@ local UserInputService = game:GetService("UserInputService")
 local MarketplaceService = game:GetService("MarketplaceService")
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
-local Config = require(Modules:WaitForChild("Config"))
 local Premium = require(Modules:WaitForChild("Premium"))
 local LineLook = require(script.Parent:WaitForChild("LineLook"))
+
+-- Los personajes 3D se cargan la primera vez que se abre la tienda.
+local LineSkins = nil
+local function lineSkins()
+	if not LineSkins then
+		LineSkins = require(Modules:WaitForChild("LineSkins"))
+	end
+	return LineSkins
+end
 
 local SkinShop = {}
 
 local W, H = 1280, 720
 
+local function rgb(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+
+-- La tienda tiene su propia piel: noche violeta de escaparate, con
+-- turquesa para lo activo y dorado para los precios. No sigue al tema del
+-- nivel: los diseños son lo que tiene que lucir.
+local C = {
+	bgTop = rgb(34, 24, 72),
+	bgBottom = rgb(12, 9, 30),
+	panel = rgb(30, 24, 62),
+	panel2 = rgb(44, 36, 88),
+	card = rgb(40, 32, 80),
+	cardHover = rgb(56, 46, 108),
+	ink = rgb(248, 245, 255),
+	inkSoft = rgb(200, 192, 232),
+	inkDim = rgb(146, 138, 186),
+	accent = rgb(58, 214, 196),
+	accentInk = rgb(8, 30, 34),
+	gold = rgb(255, 204, 84),
+	good = rgb(108, 226, 150),
+	bad = rgb(255, 110, 128),
+	robux = rgb(255, 196, 64),
+}
+
+local FONT = { display = Enum.Font.FredokaOne, bold = Enum.Font.GothamBold, body = Enum.Font.GothamMedium }
+
 -- El icono de cada estela y cada adorno en su ficha.
 local ICONS = {
 	sinestela = "—", cinta = "🎀", humo = "💨", chispas = "✨", nieve = "❄️", burbujas = "🫧",
-	rayos = "⚡", fuego = "🔥", estelaarcoiris = "🌈", confeti = "🎉", polvo = "🌟",
+	rayos = "⚡", fuego = "🔥", estelaarcoiris = "🌈", confeti = "🎉", polvo = "🌟", cometa = "☄️",
 	sincabeza = "—", cubo = "🧊", nota = "🎵", orbita = "🪐", gema = "💎", estrella = "⭐",
 	auriculares = "🎧", gorro = "🥳", alas = "🕊️", halo = "😇", corona = "👑",
-	coronadiamante = "💎", pez = "🐟",
+	coronadiamante = "💎", pez = "🐟", sinfigura = "🚫",
 }
 
-local KIND_LABEL = { line = "Línea", trail = "Estela", head = "Adorno" }
+local CATS = {
+	{ id = "destacados", icon = "⭐", label = "Destacados" },
+	{ id = "figuras", icon = "🧸", label = "Personajes 3D" },
+	{ id = "lineas", icon = "〰️", label = "Líneas" },
+	{ id = "estelas", icon = "✨", label = "Estelas" },
+	{ id = "cabezas", icon = "🎩", label = "Adornos" },
+	{ id = "especiales", icon = "💎", label = "Especiales" },
+	{ id = "mio", icon = "🎒", label = "Lo mío" },
+}
+
+local THEME_ICON = {
+	Animales = "🐾", Personajes = "🧑", Naturaleza = "🌸", ["Fantasía"] = "🐉", ["Sci-Fi"] = "🚀", Abstractas = "🌀",
+}
+
+local KIND = {
+	line = { icon = "〰️", label = "Línea" },
+	trail = { icon = "✨", label = "Estela" },
+	head = { icon = "🎩", label = "Adorno" },
+	figure = { icon = "🧸", label = "Personaje 3D" },
+}
+
+-- Orden de las rarezas, de la más especial a la más común.
+local RARITY_ORDER = { legendaria = 1, premium = 2, epica = 3, especial = 4, lago = 5, rara = 6, comun = 7, gratis = 8 }
+
+-- Sin tildes ni mayúsculas, para buscar.
+local function plain(text)
+	text = string.lower(text or "")
+	for from, to in pairs({ ["á"] = "a", ["é"] = "e", ["í"] = "i", ["ó"] = "o", ["ú"] = "u", ["ü"] = "u", ["ñ"] = "n",
+		["Á"] = "a", ["É"] = "e", ["Í"] = "i", ["Ó"] = "o", ["Ú"] = "u", ["Ñ"] = "n" }) do
+		text = string.gsub(text, from, to)
+	end
+	return text
+end
+
+-- 1500 -> "1.500"
+local function thousands(n)
+	local s = tostring(math.floor(n or 0))
+	local out = string.reverse(s):gsub("(%d%d%d)", "%1."):reverse()
+	return (string.gsub(out, "^%.", ""))
+end
+
+----------------------------------------------------------------------
+-- Piezas de interfaz (con la piel de la tienda)
+----------------------------------------------------------------------
+
+local function corner(parent, radius)
+	local c = Instance.new("UICorner")
+	c.CornerRadius = UDim.new(0, radius or 12)
+	c.Parent = parent
+	return c
+end
+
+local function stroke(parent, color, thickness, transparency)
+	local s = Instance.new("UIStroke")
+	s.Color = color or C.ink
+	s.Thickness = thickness or 1.5
+	s.Transparency = transparency or 0.85
+	s.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	s.Parent = parent
+	return s
+end
+
+local function gradient(parent, from, to, rotation, transparency)
+	local g = Instance.new("UIGradient")
+	g.Color = ColorSequence.new(from, to)
+	g.Rotation = rotation or 90
+	if transparency then
+		g.Transparency = transparency
+	end
+	g.Parent = parent
+	return g
+end
+
+local function frame(parent, props)
+	local f = Instance.new("Frame")
+	f.Name = props.name or "Frame"
+	f.BorderSizePixel = 0
+	f.Size = props.size or UDim2.new(1, 0, 1, 0)
+	f.Position = props.pos or UDim2.new()
+	f.AnchorPoint = props.anchor or Vector2.zero
+	f.BackgroundColor3 = props.color or C.panel
+	f.BackgroundTransparency = props.alpha or 0
+	f.LayoutOrder = props.order or 0
+	f.Visible = props.visible ~= false
+	if props.z then
+		f.ZIndex = props.z
+	end
+	f.Parent = parent
+	if props.radius then
+		corner(f, props.radius)
+	end
+	return f
+end
+
+local function label(parent, text, props)
+	local l = Instance.new("TextLabel")
+	l.Name = props.name or "Label"
+	l.BackgroundTransparency = 1
+	l.BorderSizePixel = 0
+	l.Text = text or ""
+	l.Font = props.font or FONT.bold
+	l.TextSize = props.textSize or 14
+	l.TextColor3 = props.color or C.ink
+	l.TextXAlignment = Enum.TextXAlignment[props.align or "Center"]
+	l.TextYAlignment = Enum.TextYAlignment[props.valign or "Center"]
+	l.TextWrapped = props.wrap == true
+	l.TextScaled = props.scaled == true
+	l.Size = props.size or UDim2.new(1, 0, 0, 20)
+	l.Position = props.pos or UDim2.new()
+	l.AnchorPoint = props.anchor or Vector2.zero
+	l.LayoutOrder = props.order or 0
+	l.RichText = props.rich == true
+	if props.z then
+		l.ZIndex = props.z
+	end
+	l.Parent = parent
+	return l
+end
+
+--[[
+	Un botón de la tienda: crece un poco al pasar por encima, se hunde al
+	pulsar y suena (UI.hover / UI.click). `color`/`hover` de fondo.
+]]
+local function button(UI, parent, props)
+	local b = Instance.new("TextButton")
+	b.Name = props.name or "Button"
+	b.AutoButtonColor = false
+	b.BorderSizePixel = 0
+	b.Text = props.text or ""
+	b.Font = props.font or FONT.bold
+	b.TextSize = props.textSize or 15
+	b.TextColor3 = props.ink or C.ink
+	b.BackgroundColor3 = props.color or C.panel2
+	b.BackgroundTransparency = props.alpha or 0
+	b.Size = props.size or UDim2.new(0, 120, 0, 40)
+	b.Position = props.pos or UDim2.new()
+	b.AnchorPoint = props.anchor or Vector2.zero
+	b.LayoutOrder = props.order or 0
+	b.TextWrapped = props.wrap == true
+	if props.z then
+		b.ZIndex = props.z
+	end
+	b.Parent = parent
+	corner(b, props.radius or 12)
+	local scale = Instance.new("UIScale")
+	scale.Parent = b
+	local base, hover = props.color or C.panel2, props.hover or C.cardHover
+	local quick = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+	b.MouseEnter:Connect(function()
+		if b:GetAttribute("Active") ~= true then
+			TweenService:Create(b, quick, { BackgroundColor3 = hover }):Play()
+		end
+		TweenService:Create(scale, quick, { Scale = props.grow or 1.04 }):Play()
+		pcall(UI.hover)
+	end)
+	b.MouseLeave:Connect(function()
+		if b:GetAttribute("Active") ~= true then
+			TweenService:Create(b, quick, { BackgroundColor3 = b:GetAttribute("Base") or base }):Play()
+		end
+		TweenService:Create(scale, quick, { Scale = 1 }):Play()
+	end)
+	b.MouseButton1Down:Connect(function()
+		TweenService:Create(scale, quick, { Scale = 0.95 }):Play()
+	end)
+	b.MouseButton1Up:Connect(function()
+		TweenService:Create(scale, quick, { Scale = 1 }):Play()
+	end)
+	if props.onClick then
+		b.MouseButton1Click:Connect(function()
+			pcall(UI.click)
+			props.onClick()
+		end)
+	end
+	b:SetAttribute("Base", base)
+	return b
+end
+
+-- Pinta un botón como activo (turquesa) o normal.
+local function setActive(b, on, base)
+	b:SetAttribute("Active", on == true)
+	b.BackgroundColor3 = on and C.accent or (base or b:GetAttribute("Base") or C.panel2)
+	b.TextColor3 = on and C.accentInk or C.ink
+	for _, d in ipairs(b:GetDescendants()) do
+		if d:IsA("TextLabel") and d:GetAttribute("Follow") then
+			d.TextColor3 = on and C.accentInk or (d:GetAttribute("Follow") == "dim" and C.inkDim or C.ink)
+		end
+	end
+end
+
+----------------------------------------------------------------------
+-- La tienda
+----------------------------------------------------------------------
 
 function SkinShop.build(gui, ctx)
 	local UI, Skins = ctx.UI, ctx.Skins
 	local player = Players.LocalPlayer
-	local self: any = { mode = "pick", tab = "todo", selected = nil, onPlay = nil, onClose = nil }
+	local self: any = {
+		mode = "shop", cat = "destacados", theme = nil, query = "", sort = "rareza",
+		selected = nil, onPlay = nil, onClose = nil,
+	}
 
-	local overlay = Instance.new("Frame")
-	overlay.Name = "SkinShop"
-	overlay.Size = UDim2.new(1, 0, 1, 0)
-	overlay.BorderSizePixel = 0
-	overlay.BackgroundTransparency = 0.04
-	overlay.Visible = false
-	overlay.ZIndex = 20
-	overlay.Parent = gui
-	UI.bind(overlay, function(p)
-		overlay.BackgroundColor3 = p.bg
-	end)
-	-- Un brillo suave de arriba abajo: la tienda no es un menu mas.
-	local glow = Instance.new("UIGradient")
-	glow.Rotation = 90
-	glow.Transparency = NumberSequence.new(0, 0)
-	glow.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(225, 215, 240))
-	glow.Parent = overlay
+	local overlay = frame(gui, { name = "SkinShop", color = C.bgBottom, visible = false, z = 20 })
+	gradient(overlay, C.bgTop, C.bgBottom, 90)
+	-- Dos manchas de luz que respiran detrás de todo.
+	local glows = {}
+	for i, spec in ipairs({ { 0.18, 0.2, rgb(150, 90, 255) }, { 0.85, 0.75, rgb(58, 214, 196) } }) do
+		local g = frame(overlay, { name = "Glow" .. i, size = UDim2.new(0, 700, 0, 700), pos = UDim2.new(spec[1], 0, spec[2], 0), anchor = Vector2.new(0.5, 0.5), color = spec[3], alpha = 0.86, radius = 350 })
+		glows[i] = g
+	end
 
-	local canvas = Instance.new("Frame")
-	canvas.BackgroundTransparency = 1
-	canvas.AnchorPoint = Vector2.new(0.5, 0.5)
-	canvas.Position = UDim2.new(0.5, 0, 0.5, 0)
-	canvas.Size = UDim2.new(0, W, 0, H)
-	canvas.Parent = overlay
-	local scale = Instance.new("UIScale")
-	scale.Parent = canvas
+	local canvas = frame(overlay, { name = "Canvas", size = UDim2.new(0, W, 0, H), pos = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), alpha = 1 })
+	local canvasScale = Instance.new("UIScale")
+	canvasScale.Parent = canvas
 	local function fit()
 		local size = overlay.AbsoluteSize
 		if size.X > 0 then
-			scale.Scale = math.clamp(math.min(size.X / W, size.Y / H), 0.4, 1.5)
+			canvasScale.Scale = math.clamp(math.min(size.X / W, size.Y / H), 0.4, 1.6)
 		end
 	end
 	overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 
-	----------------------------------------------------------------
-	-- Arriba: titulo, notas y la X
+	local function owns(skin)
+		return Skins.owns(ctx.wallet(), skin, ctx.stats(), player.UserId)
+	end
+	local function notas()
+		return player:GetAttribute("Notas") or ctx.wallet().notas or 0
+	end
+	local function worn(kind)
+		local slot = Skins.SLOTS[kind]
+		return Skins.byId(ctx.wallet()[slot.field]) or Skins.byId(slot.default)
+	end
+	local function rarityOf(skin)
+		return Skins.RARITY[Skins.rarity(skin)] or Skins.RARITY.gratis
+	end
+	-- El número del GamePass que da un diseño de Robux (0 = no se vende).
+	local function passIdFor(skin)
+		local pass = Premium.pass(skin.pass or "avatar")
+		return pass and pass.id or 0
+	end
 
-	local title = UI.text(canvas, { text = "", size = 38, font = UI.font.display, width = UDim2.new(0, 700, 0, 44), position = UDim2.new(0.5, 0, 0, 16), anchor = Vector2.new(0.5, 0) })
-	local subtitle = UI.text(canvas, { text = "", size = 15, font = UI.font.bold, tone = "inkSoft", width = UDim2.new(0, 760, 0, 20), position = UDim2.new(0.5, 0, 0, 60), anchor = Vector2.new(0.5, 0) })
+	-- Lo que se puede hacer con un diseño, y la etiqueta corta de su ficha.
+	local function stateOf(skin)
+		local wallet, stats = ctx.wallet(), ctx.stats()
+		local equipped = wallet[Skins.SLOTS[Skins.kindOf(skin)].field]
+		if skin.id == equipped then
+			return "equipped", "✓ Puesto"
+		elseif skin.unlock and Skins.unlocked(skin, stats) and not wallet.skins[skin.id] then
+			return "claim", "¡Reclámalo!"
+		elseif owns(skin) then
+			return "owned", "Tuyo"
+		elseif skin.robux then
+			return "robux", string.format("R$ %d", skin.robux)
+		elseif skin.unlock then
+			return "locked", "🔒 Bloqueado"
+		end
+		return "price", "♪ " .. thousands(skin.price or 0)
+	end
 
-	--[[
-		LA X: arriba a la derecha, redonda y grande, que es donde todo el
-		mundo la busca. Antes solo habia un "Volver" a la izquierda y el
-		dueño no encontraba como salir.
-	]]
-	local close = UI.button(canvas, { name = "Close", text = "✕", size = 26, font = UI.font.display, width = UDim2.new(0, 54, 0, 54), radius = 27 })
-	close.AnchorPoint = Vector2.new(1, 0)
-	close.Position = UDim2.new(1, -24, 0, 20)
+	------------------------------------------------------------------
+	-- Arriba: título, notas, títulos y la X
+	------------------------------------------------------------------
 
-	local notasChip = UI.panel(canvas, { name = "Notas", size = UDim2.new(0, 190, 0, 46), position = UDim2.new(1, -92, 0, 24), anchor = Vector2.new(1, 0), radius = 23, tone = "panelSoft", transparency = 0 })
-	local notasLabel = UI.text(notasChip, { text = "", size = 20, font = UI.font.display, width = UDim2.new(1, 0, 1, 0) })
-	-- Los titulos viven en la tienda Premium (pestana Titulos); desde aqui
-	-- se llega con este boton (ctx.openTitles).
+	local title = label(canvas, "TIENDA", { font = FONT.display, textSize = 44, align = "Left", size = UDim2.new(0, 520, 0, 48), pos = UDim2.new(0, 28, 0, 18) })
+	local titleGradient = gradient(title, rgb(255, 255, 255), rgb(200, 180, 255), 90)
+	titleGradient.Enabled = true
+	local subtitle = label(canvas, "", { font = FONT.bold, textSize = 14, color = C.inkSoft, align = "Left", size = UDim2.new(0, 640, 0, 18), pos = UDim2.new(0, 30, 0, 66) })
+
+	local close = button(UI, canvas, { name = "Close", text = "✕", font = FONT.display, textSize = 26, size = UDim2.new(0, 54, 0, 54), pos = UDim2.new(1, -24, 0, 20), anchor = Vector2.new(1, 0), radius = 27, color = C.panel2, hover = C.bad, grow = 1.08 })
+
+	local notasChip = frame(canvas, { name = "Notas", size = UDim2.new(0, 210, 0, 50), pos = UDim2.new(1, -92, 0, 22), anchor = Vector2.new(1, 0), color = C.panel2, radius = 25 })
+	stroke(notasChip, C.gold, 2, 0.35)
+	local notasLabel = label(notasChip, "", { font = FONT.display, textSize = 22, color = C.gold, size = UDim2.new(1, 0, 1, 0) })
+
 	if ctx.openTitles then
-		local titlesTile = UI.tile(canvas, {
-			name = "Titles", icon = "🏷️", text = "Títulos", tint = "pink", layout = "row",
-			width = UDim2.new(0, 150, 0, 48), radius = 18, textSize = 18, iconSize = 18, shine = false,
+		button(UI, canvas, {
+			name = "Titles", text = "🏷️  Títulos", font = FONT.display, textSize = 18, size = UDim2.new(0, 150, 0, 50),
+			pos = UDim2.new(1, -316, 0, 22), anchor = Vector2.new(1, 0), radius = 25, color = rgb(255, 150, 196), hover = rgb(255, 178, 214), ink = rgb(110, 20, 64),
 			onClick = function()
 				self.close()
 				ctx.openTitles()
 			end,
 		})
-		titlesTile.Position = UDim2.new(0, 290, 0, 24)
 	end
-	local testerChip = UI.panel(canvas, { name = "Tester", size = UDim2.new(0, 250, 0, 30), position = UDim2.new(0, 24, 0, 30), anchor = Vector2.new(0, 0), radius = 15, color = Color3.fromRGB(255, 214, 102), transparency = 0, visible = false })
-	UI.text(testerChip, { text = "🔓  Cuenta de prueba: todo tuyo", size = 13, font = UI.font.bold, color = Color3.fromRGB(70, 50, 10), width = UDim2.new(1, 0, 1, 0) })
+
+	local testerChip = frame(canvas, { name = "Tester", size = UDim2.new(0, 240, 0, 26), pos = UDim2.new(0, 560, 0, 34), color = C.gold, radius = 13, visible = false })
+	label(testerChip, "🔓  Cuenta de prueba: todo tuyo", { textSize = 12, color = rgb(70, 50, 10), size = UDim2.new(1, 0, 1, 0) })
 
 	local function refreshNotas()
-		local n = player:GetAttribute("Notas") or ctx.wallet().notas or 0
-		notasLabel.Text = "♪  " .. tostring(n) .. " notas"
+		notasLabel.Text = "♪  " .. thousands(notas())
 	end
-	player:GetAttributeChangedSignal("Notas"):Connect(refreshNotas)
+	player:GetAttributeChangedSignal("Notas"):Connect(function()
+		if overlay.Visible then
+			refreshNotas()
+		end
+	end)
 
-	----------------------------------------------------------------
-	-- Vista previa
+	------------------------------------------------------------------
+	-- A la izquierda: el menú y lo que llevas puesto
+	------------------------------------------------------------------
 
-	local previewBox = UI.panel(canvas, { name = "Preview", size = UDim2.new(0, 560, 0, 586), position = UDim2.new(0, 24, 0, 100), anchor = Vector2.new(0, 0), radius = 26, tone = "panelSoft", transparency = 0 })
+	local rail = frame(canvas, { name = "Rail", size = UDim2.new(0, 200, 0, 612), pos = UDim2.new(0, 24, 0, 96), color = C.panel, alpha = 0.15, radius = 22 })
+	stroke(rail, C.ink, 1, 0.9)
+	local railList = frame(rail, { name = "List", size = UDim2.new(1, -16, 0, 7 * 52), pos = UDim2.new(0, 8, 0, 8), alpha = 1 })
+	local railLayout = Instance.new("UIListLayout")
+	railLayout.Padding = UDim.new(0, 4)
+	railLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	railLayout.Parent = railList
+	local catButtons, catCounts = {}, {}
+
+	label(rail, "PUESTO AHORA", { textSize = 11, color = C.inkDim, align = "Left", size = UDim2.new(1, -24, 0, 16), pos = UDim2.new(0, 14, 0, 7 * 52 + 22) })
+	local wornList = frame(rail, { name = "Worn", size = UDim2.new(1, -16, 0, 4 * 50), pos = UDim2.new(0, 8, 0, 7 * 52 + 42), alpha = 1 })
+	local wornLayout = Instance.new("UIListLayout")
+	wornLayout.Padding = UDim.new(0, 4)
+	wornLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	wornLayout.Parent = wornList
+	local wornButtons = {}
+
+	------------------------------------------------------------------
+	-- En medio: buscar, ordenar, temas y las fichas
+	------------------------------------------------------------------
+
+	local middle = frame(canvas, { name = "Middle", size = UDim2.new(0, 528, 0, 612), pos = UDim2.new(0, 236, 0, 96), alpha = 1 })
+	local searchBox = Instance.new("TextBox")
+	searchBox.Name = "Search"
+	searchBox.ClearTextOnFocus = false
+	searchBox.Text = ""
+	searchBox.PlaceholderText = "🔎  Buscar: dragón, oso, fuego, oro…"
+	searchBox.PlaceholderColor3 = C.inkDim
+	searchBox.Font = FONT.bold
+	searchBox.TextSize = 15
+	searchBox.TextColor3 = C.ink
+	searchBox.TextXAlignment = Enum.TextXAlignment.Left
+	searchBox.BackgroundColor3 = C.panel2
+	searchBox.BorderSizePixel = 0
+	searchBox.Size = UDim2.new(0, 330, 0, 42)
+	searchBox.Parent = middle
+	corner(searchBox, 21)
+	local searchPad = Instance.new("UIPadding")
+	searchPad.PaddingLeft = UDim.new(0, 16)
+	searchPad.PaddingRight = UDim.new(0, 16)
+	searchPad.Parent = searchBox
+	stroke(searchBox, C.ink, 1, 0.85)
+
+	local SORTS = { { "rareza", "Rareza" }, { "precio", "Precio" }, { "nombre", "Nombre" } }
+	local sortButton = button(UI, middle, { name = "Sort", text = "", textSize = 14, size = UDim2.new(0, 186, 0, 42), pos = UDim2.new(1, 0, 0, 0), anchor = Vector2.new(1, 0), radius = 21 })
+
+	local themeRow = frame(middle, { name = "Themes", size = UDim2.new(1, 0, 0, 36), pos = UDim2.new(0, 0, 0, 52), alpha = 1, visible = false })
+	local themeLayout = Instance.new("UIListLayout")
+	themeLayout.FillDirection = Enum.FillDirection.Horizontal
+	themeLayout.Padding = UDim.new(0, 6)
+	themeLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	themeLayout.Parent = themeRow
+	local themeButtons = {}
+
+	local content = Instance.new("ScrollingFrame")
+	content.Name = "Content"
+	content.BackgroundTransparency = 1
+	content.BorderSizePixel = 0
+	content.ScrollBarThickness = 6
+	content.ScrollBarImageColor3 = C.accent
+	content.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	content.CanvasSize = UDim2.new()
+	content.ScrollingDirection = Enum.ScrollingDirection.Y
+	content.Parent = middle
+	local contentLayout = Instance.new("UIListLayout")
+	contentLayout.Padding = UDim.new(0, 12)
+	contentLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	contentLayout.Parent = content
+	local contentPad = Instance.new("UIPadding")
+	contentPad.PaddingTop = UDim.new(0, 4)
+	contentPad.PaddingBottom = UDim.new(0, 12)
+	contentPad.PaddingLeft = UDim.new(0, 2)
+	contentPad.PaddingRight = UDim.new(0, 8)
+	contentPad.Parent = content
+
+	local emptyLabel = label(middle, "", { textSize = 15, color = C.inkDim, wrap = true, size = UDim2.new(1, -40, 0, 60), pos = UDim2.new(0.5, 0, 0, 160), anchor = Vector2.new(0.5, 0), visible = false })
+	emptyLabel.Visible = false
+
+	------------------------------------------------------------------
+	-- A la derecha: LA VITRINA
+	------------------------------------------------------------------
+
+	local stage = frame(canvas, { name = "Stage", size = UDim2.new(0, 480, 0, 612), pos = UDim2.new(0, 776, 0, 96), color = C.panel, alpha = 0.05, radius = 26 })
+	stroke(stage, C.ink, 1.5, 0.85)
+	local stageBack = frame(stage, { name = "Back", size = UDim2.new(1, -16, 0, 372), pos = UDim2.new(0, 8, 0, 8), color = rgb(255, 255, 255), radius = 20 })
+	gradient(stageBack, rgb(70, 52, 140), rgb(22, 16, 48), 90)
 	local viewport = Instance.new("ViewportFrame")
+	viewport.Name = "Vitrina"
 	viewport.BackgroundTransparency = 1
-	viewport.Size = UDim2.new(1, 0, 1, -150)
-	viewport.Ambient = Color3.fromRGB(205, 205, 215)
-	viewport.LightColor = Color3.fromRGB(255, 255, 255)
-	viewport.LightDirection = Vector3.new(-1, -2, -0.6)
-	viewport.Parent = previewBox
-	-- Las animaciones (el avatar corriendo) solo funcionan dentro de un WorldModel.
+	viewport.Size = UDim2.new(1, 0, 1, 0)
+	viewport.Ambient = rgb(170, 160, 200)
+	viewport.LightColor = rgb(255, 250, 240)
+	viewport.LightDirection = Vector3.new(-0.6, -1, -0.8)
+	viewport.Parent = stageBack
+	corner(viewport, 20)
 	local world = Instance.new("WorldModel")
 	world.Parent = viewport
 	local vcam = Instance.new("Camera")
-	vcam.FieldOfView = 30
+	vcam.FieldOfView = 34
 	vcam.Parent = viewport
 	viewport.CurrentCamera = vcam
 
-	local rarityPill = UI.panel(previewBox, { name = "Rarity", size = UDim2.new(0, 120, 0, 24), position = UDim2.new(0, 18, 1, -142), anchor = Vector2.new(0, 0), radius = 12, color = Color3.new(1, 1, 1), transparency = 0 })
-	local rarityLabel = UI.text(rarityPill, { text = "", size = 13, font = UI.font.bold, color = Color3.new(1, 1, 1), width = UDim2.new(1, 0, 1, 0) })
-	local kindLabel = UI.text(previewBox, { text = "", size = 13, font = UI.font.bold, tone = "inkDim", align = "Left", width = UDim2.new(0, 200, 0, 24), position = UDim2.new(0, 148, 1, -142) })
-	local skinName = UI.text(previewBox, { text = "", size = 30, font = UI.font.display, align = "Left", width = UDim2.new(1, -36, 0, 36), position = UDim2.new(0, 18, 1, -114) })
-	local skinDesc = UI.text(previewBox, { text = "", size = 14, font = UI.font.bold, tone = "inkSoft", align = "Left", wrap = true, width = UDim2.new(1, -36, 0, 22), position = UDim2.new(0, 18, 1, -78) })
-	-- Lo que llevas puesto de cada parte.
-	local wornRow = Instance.new("Frame")
-	wornRow.BackgroundTransparency = 1
-	wornRow.Size = UDim2.new(1, -36, 0, 30)
-	wornRow.Position = UDim2.new(0, 18, 1, -46)
-	wornRow.Parent = previewBox
-	UI.list(wornRow, 6, true)
-	local wornChips = {}
-	for i, kind in ipairs({ "line", "trail", "head" }) do
-		local chip = UI.panel(wornRow, { name = kind, size = UDim2.new(1 / 3, -4, 1, 0), anchor = Vector2.new(0, 0), radius = 10, tone = "panel", transparency = 0, order = i })
-		wornChips[kind] = UI.text(chip, { text = "", size = 11, font = UI.font.bold, tone = "inkSoft", width = UDim2.new(1, -8, 1, 0), position = UDim2.new(0, 4, 0, 0), wrap = true })
+	-- Los controles de la vitrina, sobre ella, abajo.
+	local stageControls = frame(stageBack, { name = "Controls", size = UDim2.new(1, -20, 0, 40), pos = UDim2.new(0.5, 0, 1, -10), anchor = Vector2.new(0.5, 1), alpha = 1 })
+	local controlsLayout = Instance.new("UIListLayout")
+	controlsLayout.FillDirection = Enum.FillDirection.Horizontal
+	controlsLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	controlsLayout.Padding = UDim.new(0, 6)
+	controlsLayout.SortOrder = Enum.SortOrder.LayoutOrder
+	controlsLayout.Parent = stageControls
+	local function control(text, order, width, hint, onClick)
+		local b = button(UI, stageControls, { name = hint, text = text, textSize = 13, size = UDim2.new(0, width, 1, 0), order = order, radius = 20, color = rgb(20, 14, 44), hover = rgb(60, 48, 120), alpha = 0.15, onClick = onClick })
+		return b
 	end
+	local hintLabel = label(stageBack, "Arrastra para girar", { textSize = 11, color = C.inkSoft, size = UDim2.new(0, 200, 0, 16), pos = UDim2.new(0.5, 0, 0, 10), anchor = Vector2.new(0.5, 0) })
+	hintLabel.TextTransparency = 0.25
 
-	-- El zigzag de la vista previa (una tira de suelo) y la linea que lo recorre.
+	-- La ficha del diseño elegido, bajo la vitrina.
+	local info = frame(stage, { name = "Info", size = UDim2.new(1, -32, 0, 216), pos = UDim2.new(0, 16, 0, 388), alpha = 1 })
+	local rarityPill = frame(info, { name = "Rarity", size = UDim2.new(0, 116, 0, 26), color = C.gold, radius = 13 })
+	local rarityLabel = label(rarityPill, "", { textSize = 12, color = rgb(255, 255, 255), size = UDim2.new(1, 0, 1, 0) })
+	local kindLabel = label(info, "", { textSize = 13, color = C.inkSoft, align = "Left", size = UDim2.new(0, 300, 0, 26), pos = UDim2.new(0, 126, 0, 0) })
+	local nameLabel = label(info, "", { font = FONT.display, textSize = 32, align = "Left", size = UDim2.new(1, 0, 0, 38), pos = UDim2.new(0, 0, 0, 32) })
+	nameLabel.TextTruncate = Enum.TextTruncate.AtEnd
+	local descLabel = label(info, "", { font = FONT.body, textSize = 14, color = C.inkSoft, align = "Left", valign = "Top", wrap = true, size = UDim2.new(1, 0, 0, 40), pos = UDim2.new(0, 0, 0, 74) })
+	local priceLabel = label(info, "", { font = FONT.display, textSize = 28, color = C.gold, align = "Left", size = UDim2.new(0, 180, 0, 56), pos = UDim2.new(0, 0, 0, 130) })
+	local action = button(UI, info, { name = "Action", text = "", font = FONT.display, textSize = 20, size = UDim2.new(0, 250, 0, 56), pos = UDim2.new(1, 0, 0, 128), anchor = Vector2.new(1, 0), radius = 18, color = C.accent, hover = rgb(120, 238, 222), ink = C.accentInk, grow = 1.05 })
+	local secondary = button(UI, info, { name = "Secondary", text = "Quitar", textSize = 13, size = UDim2.new(0, 110, 0, 26), pos = UDim2.new(1, 0, 0, 0), anchor = Vector2.new(1, 0), radius = 13, color = C.panel2 })
+	secondary.Visible = false
+	local noteLabel = label(info, "", { textSize = 12, color = C.inkSoft, align = "Right", wrap = true, size = UDim2.new(1, 0, 0, 22), pos = UDim2.new(0, 0, 0, 190) })
+
+	------------------------------------------------------------------
+	-- La escena del zigzag: líneas, estelas y adornos corriendo
+	------------------------------------------------------------------
+
+	local zig = Instance.new("Folder")
+	zig.Name = "Zigzag"
 	local PATH = { Vector3.new(0, 0, 0), Vector3.new(16, 0, 0), Vector3.new(16, 0, 12), Vector3.new(28, 0, 12), Vector3.new(28, 0, 24), Vector3.new(40, 0, 24) }
 	local LINE = 1.2
-	local function part(size, cf, color)
+	local function part(parent, size, cf, color, material)
 		local p = Instance.new("Part")
 		p.Anchored = true
+		p.CanCollide = false
+		p.CastShadow = false
 		p.Size = size
 		p.CFrame = cf
 		p.Color = color
-		p.Material = Enum.Material.SmoothPlastic
-		p.Parent = world
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = parent
 		return p
 	end
 	for i = 1, #PATH - 1 do
@@ -188,29 +555,186 @@ function SkinShop.build(gui, ctx)
 		local mid = (a + b) / 2
 		local len = (b - a).Magnitude
 		local horizontal = math.abs(b.X - a.X) > 0
-		part(horizontal and Vector3.new(len + 3, 1, 3) or Vector3.new(3, 1, len + 3), CFrame.new(mid - Vector3.new(0, 0.5, 0)), Color3.fromRGB(248, 248, 252))
-		part(horizontal and Vector3.new(len + 3, 2, 3) or Vector3.new(3, 2, len + 3), CFrame.new(mid - Vector3.new(0, 2, 0)), Color3.fromRGB(124, 207, 188))
+		part(zig, horizontal and Vector3.new(len + 3, 1, 3) or Vector3.new(3, 1, len + 3), CFrame.new(mid - Vector3.new(0, 0.5, 0)), rgb(244, 242, 252))
+		part(zig, horizontal and Vector3.new(len + 3, 2, 3) or Vector3.new(3, 2, len + 3), CFrame.new(mid - Vector3.new(0, 2, 0)), rgb(124, 110, 220))
 	end
-	local segments = {}
+	local zigSegments = {}
 	for i = 1, #PATH - 1 do
-		segments[i] = part(Vector3.new(LINE, LINE, LINE), CFrame.new(PATH[i] + Vector3.new(0, LINE / 2, 0)), Color3.new(1, 1, 1))
+		zigSegments[i] = part(zig, Vector3.new(LINE, LINE, LINE), CFrame.new(PATH[i] + Vector3.new(0, LINE / 2, 0)), rgb(255, 255, 255))
 	end
-	local center = Vector3.new(20, 0, 12)
-	vcam.CFrame = CFrame.lookAt(center + Vector3.new(-30, 52, 46), center)
+	local zigCenter = Vector3.new(20, 0, 12)
 
-	local preview = { line = nil, look = nil }
-	local loopStart = os.clock()
-	local renderConn = nil
+	------------------------------------------------------------------
+	-- La escena del pedestal: un personaje 3D
+	------------------------------------------------------------------
 
-	local function stepPreview()
+	local ped = Instance.new("Folder")
+	ped.Name = "Pedestal"
+	local FIG = 3 -- el ancho de la línea en la vitrina
+	local floorY = -FIG / 2
+	local disc = part(ped, Vector3.new(0.8, 26, 26), CFrame.new(0, floorY - 0.4, 0) * CFrame.Angles(0, 0, math.rad(90)), rgb(56, 44, 110))
+	disc.Shape = Enum.PartType.Cylinder
+	local rim = part(ped, Vector3.new(0.5, 27.4, 27.4), CFrame.new(0, floorY - 0.7, 0) * CFrame.Angles(0, 0, math.rad(90)), C.accent, Enum.Material.Neon)
+	rim.Shape = Enum.PartType.Cylinder
+	local base = part(ped, Vector3.new(3, 30, 30), CFrame.new(0, floorY - 2.4, 0) * CFrame.Angles(0, 0, math.rad(90)), rgb(30, 22, 64))
+	base.Shape = Enum.PartType.Cylinder
+	-- La línea detrás del personaje (con sus colores) y las rayas del suelo
+	-- que corren hacia atrás al "correr".
+	local pedLine = part(ped, Vector3.new(FIG, FIG, 11), CFrame.new(0, 0, 6), rgb(255, 255, 255))
+	local stripes = {}
+	for i = 1, 6 do
+		stripes[i] = part(ped, Vector3.new(FIG + 1.4, 0.06, 0.45), CFrame.new(0, floorY + 0.03, -10 + i * 3.4), rgb(255, 255, 255), Enum.Material.Neon)
+		stripes[i].Transparency = 0.6
+	end
+
+	local view = {
+		scene = nil, -- "zig" o "ped"
+		look = nil, -- LineLook del zigzag
+		figure = nil, -- la instancia LineSkins del pedestal
+		figureId = nil,
+		yaw = math.rad(205), pitch = math.rad(16), dist = 24,
+		dragging = false, lastDrag = nil, autoSpin = true, idleSince = 0,
+		running = true, facing = 0, turnSign = 1, loopStart = os.clock(), last = os.clock(),
+		stripeShift = 0, crashing = false,
+	}
+
+	local runButton = control("🧍 Quieto", 1, 100, "Run", function()
+		view.running = not view.running
+	end)
+	control("↪ Girar", 2, 86, "Turn", function()
+		if view.figure then
+			view.facing += view.turnSign * math.rad(90)
+			pcall(view.figure.notifyTurn, view.figure, view.turnSign)
+			view.turnSign = -view.turnSign
+		end
+	end)
+	local crashButton = control("💥 Choque", 3, 96, "Crash", function()
+		if view.figure and not view.crashing then
+			view.crashing = true
+			pcall(view.figure.die, view.figure)
+			task.delay(1.7, function()
+				if view.figure then
+					pcall(view.figure.revive, view.figure)
+				end
+				view.crashing = false
+			end)
+		end
+	end)
+	control("＋", 4, 40, "ZoomIn", function()
+		view.dist = math.clamp(view.dist * 0.82, 10, 46)
+	end)
+	control("－", 5, 40, "ZoomOut", function()
+		view.dist = math.clamp(view.dist * 1.2, 10, 46)
+	end)
+
+	-- Arrastrar sobre la vitrina gira la cámara (ratón o dedo).
+	viewport.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			view.dragging = true
+			view.lastDrag = input.Position
+			view.autoSpin = false
+		end
+	end)
+	viewport.InputChanged:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseWheel then
+			view.dist = math.clamp(view.dist * (input.Position.Z > 0 and 0.88 or 1.14), 10, 46)
+		end
+	end)
+	UserInputService.InputChanged:Connect(function(input)
+		if view.dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			local delta = input.Position - (view.lastDrag or input.Position)
+			view.lastDrag = input.Position
+			view.yaw -= delta.X * 0.012
+			view.pitch = math.clamp(view.pitch + delta.Y * 0.008, math.rad(-5), math.rad(60))
+			view.idleSince = os.clock()
+		end
+	end)
+	UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			if view.dragging then
+				view.dragging = false
+				view.idleSince = os.clock()
+			end
+		end
+	end)
+
+	local function clearScenes()
+		if view.look then
+			view.look:destroy()
+			view.look = nil
+		end
+		if view.figure then
+			pcall(view.figure.destroy, view.figure)
+			view.figure = nil
+			view.figureId = nil
+		end
+		zig.Parent = nil
+		ped.Parent = nil
+	end
+
+	-- Las líneas, estelas y adornos: la combinación entera, corriendo en zigzag.
+	local function showZig(skin)
+		clearScenes()
+		view.scene = "zig"
+		zig.Parent = world
+		local kind = Skins.kindOf(skin)
+		local function pick(k)
+			return kind == k and skin or worn(k)
+		end
+		local line = pick("line")
+		for i, seg in ipairs(zigSegments) do
+			Skins.apply(seg, line, ctx.theme(), i)
+		end
+		view.look = LineLook.new(world, {
+			line = line, trail = pick("trail"), head = pick("head"),
+			theme = ctx.theme(), viewport = true, scale = LINE / 2.8, lineHeight = LINE,
+			runnerTemplate = LineLook.runnerTemplate(player.UserId),
+		})
+		view.loopStart = os.clock()
+		stageControls.Visible = false
+		hintLabel.Text = "Así se ve al jugar"
+	end
+
+	-- Un personaje 3D, en el pedestal.
+	local function showFigure(skin)
+		clearScenes()
+		view.scene = "ped"
+		ped.Parent = world
+		view.facing = 0
+		view.crashing = false
+		view.dist = 24
+		view.pitch = math.rad(16)
+		stageControls.Visible = true
+		hintLabel.Text = "Arrastra para girar · rueda para acercar"
+		if not skin.figure then
+			-- "Sin personaje": solo la línea.
+			pedLine.Color = Skins.lineColor(worn("line"), ctx.theme(), 1)
+			pedLine.Material = Enum.Material.SmoothPlastic
+			pedLine.Transparency = 0
+			return
+		end
+		local ok, inst = pcall(function()
+			return lineSkins().create(skin.figure, { parent = ped, scale = FIG, decor = false, estela = false })
+		end)
+		if ok then
+			view.figure = inst
+			view.figureId = skin.figure
+			pcall(inst.styleSegment, inst, pedLine)
+			pedLine.Transparency = 0
+		else
+			warn("[SkinShop] no se pudo armar " .. tostring(skin.figure) .. ": " .. tostring(inst))
+		end
+	end
+
+	local function stepZig()
 		local total = 0
 		for i = 1, #PATH - 1 do
 			total += (PATH[i + 1] - PATH[i]).Magnitude
 		end
-		local d = ((os.clock() - loopStart) * 12) % (total + 10)
+		local d = ((os.clock() - view.loopStart) * 12) % (total + 10)
 		local acc = 0
 		local headAt, headDir = PATH[#PATH], (PATH[#PATH] - PATH[#PATH - 1]).Unit
-		for i, seg in ipairs(segments) do
+		for i, seg in ipairs(zigSegments) do
 			local a, b = PATH[i], PATH[i + 1]
 			local len = (b - a).Magnitude
 			local along = math.clamp(d - acc, 0, len)
@@ -228,144 +752,110 @@ function SkinShop.build(gui, ctx)
 				headAt, headDir = p + dir * (LINE / 2), dir
 			end
 		end
-		if preview.look then
-			preview.look:update(headAt + Vector3.new(0, LINE / 2, 0), headDir, false)
+		if view.look then
+			view.look:update(headAt + Vector3.new(0, LINE / 2, 0), headDir, false)
 		end
+		vcam.CFrame = CFrame.lookAt(zigCenter + Vector3.new(-30, 52, 46), zigCenter)
 	end
 
-	----------------------------------------------------------------
-	-- Pestañas, anuncio y fichas
+	local function stepPed(dt)
+		-- Gira solo mientras no la toques (y vuelve a girar a los 3 s).
+		if not view.dragging and (view.autoSpin or os.clock() - view.idleSince > 3) then
+			view.autoSpin = true
+			view.yaw += dt * 0.35
+		end
+		local dir = Vector3.new(-math.sin(view.facing), 0, -math.cos(view.facing))
+		local head = CFrame.lookAt(Vector3.zero, dir)
+		pedLine.CFrame = head * CFrame.new(0, 0, FIG / 2 + 5.5)
+		local speed = view.running and 8 * FIG or 0
+		view.stripeShift = (view.stripeShift + dt * (view.running and 10 or 0)) % 3.4
+		for i, s in ipairs(stripes) do
+			local z = ((i * 3.4 + view.stripeShift) % 20.4) - 10.2
+			s.CFrame = head * CFrame.new(0, floorY + 0.03, z)
+			s.Transparency = 0.55 + math.abs(z) / 22
+		end
+		if view.figure then
+			pcall(view.figure.update, view.figure, dt, head, { direction = dir, speed = speed })
+		end
+		local target = Vector3.new(0, FIG * 0.45, 0)
+		local offset = Vector3.new(math.sin(view.yaw) * math.cos(view.pitch), math.sin(view.pitch), math.cos(view.yaw) * math.cos(view.pitch)) * view.dist
+		vcam.CFrame = CFrame.lookAt(target + offset, target)
+		runButton.Text = view.running and "🧍 Quieto" or "🏃 Correr"
+		crashButton.Text = view.crashing and "…" or "💥 Choque"
+	end
 
-	local tabsRow = Instance.new("Frame")
-	tabsRow.BackgroundTransparency = 1
-	tabsRow.Position = UDim2.new(0, 608, 0, 100)
-	tabsRow.Size = UDim2.new(0, 648, 0, 44)
-	tabsRow.Parent = canvas
-	UI.list(tabsRow, 8, true)
-	local tabButtons = {}
+	------------------------------------------------------------------
+	-- Las fichas
+	------------------------------------------------------------------
 
-	--[[
-		EL ANUNCIO: "Tu avatar", lo unico que se paga con Robux.
-		Con tu cara (la foto de tu avatar) y el precio; tocarlo lo elige.
-	]]
-	local banner = Instance.new("TextButton")
-	banner.Name = "AvatarBanner"
-	banner.Text = ""
-	banner.AutoButtonColor = false
-	banner.BorderSizePixel = 0
-	banner.Position = UDim2.new(0, 608, 0, 152)
-	banner.Size = UDim2.new(0, 648, 0, 92)
-	banner.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	banner.Parent = canvas
-	UI.corner(banner, 20)
-	local bannerGradient = Instance.new("UIGradient")
-	bannerGradient.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 196, 64)),
-		ColorSequenceKeypoint.new(0.5, Color3.fromRGB(255, 120, 170)),
-		ColorSequenceKeypoint.new(1, Color3.fromRGB(150, 110, 255)),
-	})
-	bannerGradient.Parent = banner
-	local face = Instance.new("ImageLabel")
-	face.BackgroundColor3 = Color3.fromRGB(255, 255, 255)
-	face.BackgroundTransparency = 0.3
-	face.Size = UDim2.new(0, 72, 0, 72)
-	face.Position = UDim2.new(0, 10, 0.5, 0)
-	face.AnchorPoint = Vector2.new(0, 0.5)
-	face.Parent = banner
-	UI.corner(face, 36)
-	task.spawn(function()
-		local ok, image = pcall(function()
-			return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+	-- Las miniaturas 3D de los personajes: se arman de una en una (cada
+	-- una son cientos de piezas) y la que tienes debajo del ratón corre.
+	local thumbs = {} -- [id] = { inst, cf, world }
+	local thumbQueue = {}
+	local hoverThumb = nil
+
+	local function buildThumb(skin, holder)
+		if not holder.Parent then
+			return
+		end
+		local vp = Instance.new("ViewportFrame")
+		vp.Name = "Thumb3D"
+		vp.BackgroundTransparency = 1
+		vp.Size = UDim2.new(1, 0, 1, 0)
+		vp.Ambient = rgb(185, 178, 210)
+		vp.LightColor = rgb(255, 250, 240)
+		vp.LightDirection = Vector3.new(-0.5, -1, -0.9)
+		vp.Parent = holder
+		local wm = Instance.new("WorldModel")
+		wm.Parent = vp
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 30
+		cam.Parent = vp
+		vp.CurrentCamera = cam
+		local ok, inst = pcall(function()
+			return lineSkins().create(skin.figure, { parent = wm, scale = 1, decor = false, estela = false })
 		end)
-		if ok then
-			face.Image = image
+		if not ok then
+			vp:Destroy()
+			return
 		end
-	end)
-	UI.text(banner, { text = "TU AVATAR ES LA LÍNEA", size = 24, font = UI.font.display, color = Color3.new(1, 1, 1), align = "Left", width = UDim2.new(0, 420, 0, 30), position = UDim2.new(0, 96, 0, 14) })
-	UI.text(banner, { text = "En vez de la línea corre tu personaje de Roblox, con tu ropa y tus accesorios", size = 13, font = UI.font.bold, color = Color3.fromRGB(255, 250, 240), align = "Left", wrap = true, width = UDim2.new(0, 380, 0, 36), position = UDim2.new(0, 96, 0, 44) })
-	local bannerPrice = UI.text(banner, { text = "", size = 20, font = UI.font.display, color = Color3.new(1, 1, 1), width = UDim2.new(0, 130, 0, 44), position = UDim2.new(1, -16, 0.5, 0), anchor = Vector2.new(1, 0.5) })
-	local bannerStroke = UI.stroke(banner, Color3.new(1, 1, 1), 2.5, 0.2)
-	bannerStroke.Enabled = false
-
-	local grid = Instance.new("ScrollingFrame")
-	grid.BackgroundTransparency = 1
-	grid.BorderSizePixel = 0
-	grid.ScrollBarThickness = 6
-	grid.AutomaticCanvasSize = Enum.AutomaticSize.Y
-	grid.CanvasSize = UDim2.new()
-	grid.Parent = canvas
-	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.new(0, 152, 0, 176)
-	layout.CellPadding = UDim2.new(0, 10, 0, 10)
-	layout.SortOrder = Enum.SortOrder.LayoutOrder
-	layout.Parent = grid
-	UI.pad(grid, 4, 4)
-
-	local action = UI.button(canvas, { name = "Action", text = "", size = 22, font = UI.font.display, role = "primary", width = UDim2.new(0, 360, 0, 62), radius = 18 })
-	action.AnchorPoint = Vector2.new(1, 1)
-	action.Position = UDim2.new(1, -24, 1, -24)
-	local note = UI.text(canvas, { text = "", size = 14, font = UI.font.bold, tone = "inkSoft", align = "Right", wrap = true, width = UDim2.new(0, 280, 0, 40), position = UDim2.new(1, -396, 1, -34), anchor = Vector2.new(1, 1) })
-
-	local function owns(skin)
-		return Skins.owns(ctx.wallet(), skin, ctx.stats(), player.UserId)
-	end
-
-	-- El numero del GamePass que da un diseño de Robux (0 = no se vende).
-	local function passIdFor(skin)
-		local pass = Premium.pass(skin.pass or "avatar")
-		return pass and pass.id or 0
-	end
-
-	local function stateOf(skin)
-		local wallet, stats = ctx.wallet(), ctx.stats()
-		local equipped = wallet[Skins.SLOTS[Skins.kindOf(skin)].field]
-		if skin.id == equipped then
-			return "equipped", "✓ puesta"
-		elseif skin.unlock and Skins.unlocked(skin, stats) and not wallet.skins[skin.id] then
-			return "claim", "¡ganada! reclámala"
-		elseif owns(skin) then
-			return "owned", "tuya"
-		elseif skin.robux then
-			return "robux", string.format("R$ %d", skin.robux)
-		elseif skin.unlock then
-			return "locked", "🔒 " .. skin.desc
+		local cf = CFrame.new()
+		pcall(inst.update, inst, 1 / 60, cf, { speed = 0 })
+		local lo, hi = Vector3.new(math.huge, math.huge, math.huge), Vector3.new(-math.huge, -math.huge, -math.huge)
+		for _, d in ipairs(wm:GetDescendants()) do
+			if d:IsA("BasePart") and d.Transparency < 0.95 then
+				local p, s = d.CFrame.Position, d.Size / 2
+				local r = math.max(s.X, s.Y, s.Z)
+				lo = lo:Min(p - Vector3.new(r, r, r))
+				hi = hi:Max(p + Vector3.new(r, r, r))
+			end
 		end
-		return "price", string.format("♪ %d", skin.price or 0)
+		local center = (lo.X < math.huge) and (lo + hi) / 2 or Vector3.zero
+		local extent = (lo.X < math.huge) and (hi - lo).Magnitude or 2
+		cam.CFrame = CFrame.lookAt(center + Vector3.new(0.85, 0.45, -1.4).Unit * extent * 1.15, center)
+		thumbs[skin.id] = { inst = inst, cf = cf, vp = vp, rest = 0 }
 	end
 
-	-- La muestra de una ficha: la linea en L (con su material y sus rayas),
-	-- o el icono de la estela / el adorno, sobre el color de su rareza.
-	local function swatch(parent, skin)
-		local holder = Instance.new("Frame")
-		holder.BorderSizePixel = 0
-		holder.Size = UDim2.new(1, -16, 0, 78)
-		holder.Position = UDim2.new(0, 8, 0, 10)
-		holder.BackgroundColor3 = Skins.RARITY[Skins.rarity(skin)].color
-		holder.BackgroundTransparency = 0.78
-		holder.Parent = parent
-		UI.corner(holder, 12)
+	-- La muestra de una línea (en L, con su material y sus rayas) o el
+	-- icono de la estela / el adorno, con la cinta de sus colores.
+	local face = nil
+	local function swatch(holder, skin)
 		local kind = Skins.kindOf(skin)
 		if skin.avatar then
-			local img = face:Clone()
-			img.Size = UDim2.new(0, 64, 0, 64)
-			img.Position = UDim2.new(0.5, 0, 0.5, 0)
-			img.AnchorPoint = Vector2.new(0.5, 0.5)
-			img.Parent = holder
+			if face then
+				local img = face:Clone()
+				img.Size = UDim2.new(0, 84, 0, 84)
+				img.Position = UDim2.new(0.5, 0, 0.5, 0)
+				img.AnchorPoint = Vector2.new(0.5, 0.5)
+				img.Parent = holder
+			end
 			return
 		end
 		if kind ~= "line" then
-			local icon = UI.text(holder, { text = ICONS[skin.id] or "?", size = 42, font = UI.font.display, width = UDim2.new(1, 0, 1, 0) })
+			local icon = label(holder, ICONS[skin.id] or "?", { font = FONT.display, textSize = 54, size = UDim2.new(1, 0, 1, -10) })
 			icon.TextTransparency = (ICONS[skin.id] == "—") and 0.5 or 0
-			-- La cinta de la estela, de sus colores, por debajo del icono.
 			if skin.ribbon then
-				local bar = Instance.new("Frame")
-				bar.BorderSizePixel = 0
-				bar.Size = UDim2.new(0.8, 0, 0, 6)
-				bar.Position = UDim2.new(0.1, 0, 1, -12)
-				bar.BackgroundColor3 = Color3.new(1, 1, 1)
-				bar.Parent = holder
-				UI.corner(bar, 3)
-				local g = Instance.new("UIGradient")
+				local bar = frame(holder, { size = UDim2.new(0.76, 0, 0, 8), pos = UDim2.new(0.12, 0, 1, -16), color = rgb(255, 255, 255), radius = 4 })
 				local colors = skin.ribbon.rainbow and Skins.RAINBOW or skin.ribbon.colors
 				local keys = {}
 				for i, c in ipairs(colors) do
@@ -374,6 +864,7 @@ function SkinShop.build(gui, ctx)
 				if #keys == 1 then
 					table.insert(keys, ColorSequenceKeypoint.new(1, colors[1]))
 				end
+				local g = Instance.new("UIGradient")
 				g.Color = ColorSequence.new(keys)
 				g.Transparency = NumberSequence.new(1, 0)
 				g.Parent = bar
@@ -382,179 +873,537 @@ function SkinShop.build(gui, ctx)
 		end
 		local theme = ctx.theme()
 		local pieces = {
-			{ UDim2.new(0.14, 0, 0.62, 0), UDim2.new(0.42, 0, 0, 14) },
-			{ UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0, 14, 0.58, 0) },
-			{ UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0.38, 0, 0, 14) },
+			{ UDim2.new(0.12, 0, 0.64, 0), UDim2.new(0.44, 0, 0, 18) },
+			{ UDim2.new(0.5, 0, 0.16, 0), UDim2.new(0, 18, 0.6, 0) },
+			{ UDim2.new(0.5, 0, 0.16, 0), UDim2.new(0.38, 0, 0, 18) },
 		}
-		for i, piece in ipairs(pieces) do
-			local f = Instance.new("Frame")
-			f.BorderSizePixel = 0
-			f.Position = piece[1]
-			f.Size = piece[2]
-			f.BackgroundColor3 = Skins.lineColor(skin, theme, i)
-			f.BackgroundTransparency = math.min(skin.transparency or 0, 0.5)
-			f.Parent = holder
-			UI.corner(f, 3)
+		for i, p in ipairs(pieces) do
+			local f = frame(holder, { pos = p[1], size = p[2], color = Skins.lineColor(skin, theme, i), alpha = math.min(skin.transparency or 0, 0.5), radius = 4 })
 			if skin.rainbow then
-				local g = Instance.new("UIGradient")
 				local keys = {}
 				for k, c in ipairs(Skins.RAINBOW) do
 					table.insert(keys, ColorSequenceKeypoint.new((k - 1) / (#Skins.RAINBOW - 1), c))
 				end
+				local g = Instance.new("UIGradient")
 				g.Color = ColorSequence.new(keys)
 				g.Parent = f
 			elseif skin.neon or skin.glow then
-				-- Lo que brilla lleva un halo.
-				UI.stroke(f, skin.glow or Skins.lineColor(skin, theme, i), 2, 0.4)
+				stroke(f, skin.glow or Skins.lineColor(skin, theme, i), 2.5, 0.35)
 			end
 		end
 	end
 
 	local cards = {}
+	local grid = nil
+	local choose -- (skin) se define más abajo
 	local refresh
 
-	-- Lo que se lleva puesto de una parte (en la cartera).
-	local function worn(kind)
-		local slot = Skins.SLOTS[kind]
-		return Skins.byId(ctx.wallet()[slot.field]) or Skins.byId(slot.default)
+	local function makeCard(skin, order)
+		local rarity = rarityOf(skin)
+		local state, tagText = stateOf(skin)
+		local card = button(UI, grid, { name = skin.id, size = UDim2.new(0, 162, 0, 214), order = order, radius = 18, color = C.card, hover = C.cardHover, grow = 1.05 })
+		local rareStroke = stroke(card, rarity.color, 2, 0.45)
+		rareStroke.Name = "Rarity"
+		local pick = stroke(card, C.accent, 3.5, 0)
+		pick.Name = "Pick"
+		pick.Enabled = self.selected ~= nil and self.selected.id == skin.id
+		-- La vitrina de la ficha, del color de su rareza.
+		local thumb = frame(card, { name = "Thumb", size = UDim2.new(1, -12, 0, 128), pos = UDim2.new(0, 6, 0, 6), color = rarity.color, alpha = 0.35, radius = 14 })
+		gradient(thumb, rgb(255, 255, 255), rgb(120, 110, 170), 90, NumberSequence.new(0.35, 0.75))
+		thumb.ClipsDescendants = true
+		if skin.figure then
+			table.insert(thumbQueue, { skin = skin, holder = thumb })
+			local chip = frame(card, { name = "Chip3D", size = UDim2.new(0, 36, 0, 20), pos = UDim2.new(0, 12, 0, 12), color = rgb(20, 14, 44), alpha = 0.25, radius = 10, z = 3 })
+			label(chip, "3D", { font = FONT.display, textSize = 13, color = C.accent, size = UDim2.new(1, 0, 1, 0), z = 3 })
+		else
+			swatch(thumb, skin)
+		end
+		if state == "equipped" then
+			local eq = frame(card, { name = "Equipped", size = UDim2.new(0, 28, 0, 28), pos = UDim2.new(1, -12, 0, 12), anchor = Vector2.new(1, 0), color = C.good, radius = 14, z = 3 })
+			label(eq, "✓", { font = FONT.display, textSize = 16, color = rgb(10, 40, 20), size = UDim2.new(1, 0, 1, 0), z = 3 })
+		end
+		label(card, skin.name, { font = FONT.display, textSize = 16, wrap = true, size = UDim2.new(1, -14, 0, 38), pos = UDim2.new(0, 7, 0, 136) })
+		label(card, rarity.label, { textSize = 11, color = rarity.color, size = UDim2.new(1, 0, 0, 14), pos = UDim2.new(0, 0, 0, 172) })
+		local tagColor = state == "equipped" and C.good or (state == "price" and C.panel2) or (state == "robux" and C.robux) or (state == "claim" and C.gold) or C.panel2
+		local tag = frame(card, { name = "Tag", size = UDim2.new(1, -24, 0, 22), pos = UDim2.new(0.5, 0, 1, -8), anchor = Vector2.new(0.5, 1), color = tagColor, radius = 11 })
+		label(tag, tagText, { textSize = 12, color = (state == "equipped" or state == "robux" or state == "claim") and rgb(30, 24, 10) or (state == "price" and C.gold or C.inkSoft), size = UDim2.new(1, -6, 1, 0), pos = UDim2.new(0, 3, 0, 0) })
+		if state == "locked" then
+			card.BackgroundTransparency = 0.3
+		end
+		card.MouseEnter:Connect(function()
+			hoverThumb = skin.id
+		end)
+		card.MouseLeave:Connect(function()
+			if hoverThumb == skin.id then
+				hoverThumb = nil
+			end
+		end)
+		card.MouseButton1Click:Connect(function()
+			pcall(UI.click)
+			choose(skin)
+		end)
+		cards[skin.id] = card
+		return card
 	end
 
-	local function refreshWorn()
-		for kind, label in pairs(wornChips) do
-			label.Text = KIND_LABEL[kind] .. ": " .. worn(kind).name
-		end
-	end
-
-	-- Rehace la vista previa con lo elegido y, de lo demas, lo que llevas.
-	local function rebuildPreview(skin)
-		local kind = Skins.kindOf(skin)
-		local function pick(k)
-			return kind == k and skin or worn(k)
-		end
-		preview.line = pick("line")
-		for i, seg in ipairs(segments) do
-			Skins.apply(seg, preview.line, ctx.theme(), i)
-		end
-		if preview.look then
-			preview.look:destroy()
-		end
-		preview.look = LineLook.new(world, {
-			line = preview.line, trail = pick("trail"), head = pick("head"),
-			theme = ctx.theme(), viewport = true, scale = LINE / 2.8, lineHeight = LINE,
-			runnerTemplate = LineLook.runnerTemplate(player.UserId),
-		})
-		loopStart = os.clock()
-	end
-
-	local function choose(skin)
-		self.selected = skin
-		local kind = Skins.kindOf(skin)
-		rebuildPreview(skin)
-		local rarity = Skins.RARITY[Skins.rarity(skin)]
-		rarityPill.BackgroundColor3 = rarity.color
-		rarityLabel.Text = rarity.label
-		kindLabel.Text = KIND_LABEL[kind]
-		skinName.Text = skin.name
-		skinDesc.Text = skin.desc or ""
-		for id, card in pairs(cards) do
-			local stroke = card:FindFirstChild("Pick")
-			if stroke then
-				stroke.Enabled = id == skin.id
+	-- Las secciones: lo que sale en cada una.
+	local function featured()
+		-- Cada día, otros tres personajes legendarios de portada.
+		local legends = {}
+		for _, s in ipairs(Skins.LIST) do
+			if s.figure and s.figureRarity == "Legendaria" then
+				table.insert(legends, s)
 			end
 		end
-		bannerStroke.Enabled = skin.id == "avatar"
+		local day = math.floor(os.time() / 86400)
+		local out = {}
+		for k = 0, 2 do
+			if #legends > 0 then
+				table.insert(out, legends[(day * 7 + k * 5) % #legends + 1])
+			end
+		end
+		local seen = {}
+		local list = {}
+		for _, s in ipairs(out) do
+			if not seen[s.id] then
+				seen[s.id] = true
+				table.insert(list, s)
+			end
+		end
+		for _, id in ipairs({ "dragon_bebe", "morita", "astronauta", "arcoiris", "estelaarcoiris", "alas", "galaxia", "fuego" }) do
+			local s = Skins.byId(id)
+			if s and not seen[id] and #list < 9 then
+				seen[id] = true
+				table.insert(list, s)
+			end
+		end
+		return list
+	end
+
+	local function itemsFor(cat)
+		local list = {}
+		local q = plain(self.query)
+		if #q >= 2 then
+			for _, s in ipairs(Skins.LIST) do
+				if string.find(plain(s.name .. " " .. (s.desc or "") .. " " .. (s.theme or "")), q, 1, true) then
+					table.insert(list, s)
+				end
+			end
+			return list
+		end
+		if cat == "destacados" then
+			return featured()
+		end
+		for _, s in ipairs(Skins.LIST) do
+			local ok = false
+			if cat == "figuras" then
+				ok = Skins.kindOf(s) == "figure" and (self.theme == nil or s.theme == self.theme or s.id == "sinfigura")
+			elseif cat == "mio" then
+				ok = owns(s)
+			else
+				ok = s.tab == cat and Skins.kindOf(s) ~= "figure"
+			end
+			if ok then
+				table.insert(list, s)
+			end
+		end
+		return list
+	end
+
+	local function sortItems(list)
+		local keep = {}
+		for i, s in ipairs(list) do
+			keep[s] = i
+		end
+		table.sort(list, function(a, b)
+			-- Lo gratis ("sin…") siempre primero: es la forma de quitarse algo.
+			local fa, fb = (a.price or a.robux or a.unlock) == nil, (b.price or b.robux or b.unlock) == nil
+			if fa ~= fb then
+				return fa
+			end
+			if self.sort == "nombre" then
+				return plain(a.name) < plain(b.name)
+			elseif self.sort == "precio" then
+				local pa, pb = a.robux and 1e7 + a.robux or (a.price or 0), b.robux and 1e7 + b.robux or (b.price or 0)
+				if pa ~= pb then
+					return pa < pb
+				end
+			else
+				local ra, rb = RARITY_ORDER[Skins.rarity(a)] or 9, RARITY_ORDER[Skins.rarity(b)] or 9
+				if ra ~= rb then
+					return ra < rb
+				end
+			end
+			return keep[a] < keep[b]
+		end)
+		return list
+	end
+
+	-- Las portadas de "Destacados".
+	local function banner(order, props)
+		local b = button(UI, content, { name = props.name, size = UDim2.new(1, -6, 0, 112), order = order, radius = 20, color = rgb(255, 255, 255), hover = rgb(255, 255, 255), grow = 1.02, onClick = props.onClick })
+		gradient(b, props.from, props.to, 0)
+		label(b, props.title, { font = FONT.display, textSize = 24, color = rgb(255, 255, 255), align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, props.left or 20, 0, 18) })
+		label(b, props.text, { font = FONT.bold, textSize = 13, color = rgb(255, 250, 240), align = "Left", valign = "Top", wrap = true, size = UDim2.new(1, -(props.left or 20) - 150, 0, 44), pos = UDim2.new(0, props.left or 20, 0, 52) })
+		local cta = frame(b, { size = UDim2.new(0, 120, 0, 40), pos = UDim2.new(1, -16, 0.5, 0), anchor = Vector2.new(1, 0.5), color = rgb(255, 255, 255), alpha = 0.15, radius = 20 })
+		label(cta, props.cta, { font = FONT.display, textSize = 17, color = rgb(255, 255, 255), size = UDim2.new(1, 0, 1, 0) })
+		stroke(b, rgb(255, 255, 255), 2, 0.6)
+		return b, cta
+	end
+
+	local setCat
+
+	local function buildContent()
+		for _, child in ipairs(content:GetChildren()) do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
+		end
+		for _, entry in pairs(thumbs) do
+			pcall(entry.inst.destroy, entry.inst)
+		end
+		thumbs = {}
+		thumbQueue = {}
+		hoverThumb = nil
+		cards = {}
+		local searching = #plain(self.query) >= 2
+		if self.cat == "destacados" and not searching then
+			banner(1, {
+				name = "NewFigures", title = "NUEVO · PERSONAJES 3D", cta = "Ver →",
+				text = "36 personajes animados que corren en la punta de tu línea: animales, astronautas, dragones…",
+				from = rgb(150, 90, 255), to = rgb(255, 110, 170),
+				onClick = function()
+					setCat("figuras")
+				end,
+			})
+			local avatar = Skins.byId("avatar")
+			if avatar then
+				local avatarState = stateOf(avatar)
+				local b, cta = banner(2, {
+					name = "AvatarBanner", title = "TU AVATAR ES LA LÍNEA", left = 110,
+					cta = avatarState == "equipped" and "✓ Puesto" or (avatarState == "owned" and "Tuyo" or string.format("R$ %d", avatar.robux or 0)),
+					text = "En vez de la línea corre tu personaje de Roblox, con tu ropa y tus accesorios",
+					from = rgb(255, 196, 64), to = rgb(255, 120, 170),
+					onClick = function()
+						choose(avatar)
+					end,
+				})
+				if face then
+					local img = face:Clone()
+					img.Size = UDim2.new(0, 80, 0, 80)
+					img.Position = UDim2.new(0, 18, 0.5, 0)
+					img.AnchorPoint = Vector2.new(0, 0.5)
+					img.Parent = b
+				end
+				if avatarState == "equipped" then
+					cta.BackgroundColor3 = C.good
+				end
+			end
+			label(content, "DESTACADOS DE HOY", { font = FONT.display, textSize = 15, color = C.inkSoft, align = "Left", size = UDim2.new(1, 0, 0, 18), order = 3 })
+		end
+		grid = frame(content, { name = "Grid", size = UDim2.new(1, -6, 0, 0), alpha = 1, order = 4 })
+		grid.AutomaticSize = Enum.AutomaticSize.Y
+		local layout = Instance.new("UIGridLayout")
+		layout.CellSize = UDim2.new(0, 162, 0, 214)
+		layout.CellPadding = UDim2.new(0, 10, 0, 12)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = grid
+		local items = sortItems(itemsFor(self.cat))
+		for i, skin in ipairs(items) do
+			makeCard(skin, i)
+		end
+		emptyLabel.Visible = #items == 0
+		emptyLabel.Text = searching and "No hay nada que se llame así. Prueba con otra palabra." or (self.cat == "mio" and "Aún no tienes diseños: ¡las notas se ganan jugando!" or "")
+		content.CanvasPosition = Vector2.zero
+	end
+
+	------------------------------------------------------------------
+	-- Menú, temas y orden
+	------------------------------------------------------------------
+
+	local function countFor(cat)
+		local total, mine = 0, 0
+		for _, s in ipairs(Skins.LIST) do
+			local inCat
+			if cat == "figuras" then
+				inCat = Skins.kindOf(s) == "figure" and s.id ~= "sinfigura"
+			elseif cat == "mio" or cat == "destacados" then
+				inCat = false
+			else
+				inCat = s.tab == cat and Skins.kindOf(s) ~= "figure"
+			end
+			if inCat then
+				total += 1
+				if owns(s) then
+					mine += 1
+				end
+			end
+		end
+		return total, mine
+	end
+
+	for i, cat in ipairs(CATS) do
+		local b = button(UI, railList, { name = cat.id, size = UDim2.new(1, 0, 0, 48), order = i, radius = 14, color = C.panel, hover = C.panel2, alpha = 0, grow = 1.02,
+			onClick = function()
+				setCat(cat.id)
+			end })
+		local icon = label(b, cat.icon, { font = FONT.display, textSize = 20, size = UDim2.new(0, 36, 1, 0), pos = UDim2.new(0, 8, 0, 0) })
+		icon:SetAttribute("Follow", "ink")
+		local text = label(b, cat.label, { font = FONT.display, textSize = 16, align = "Left", size = UDim2.new(1, -96, 1, 0), pos = UDim2.new(0, 46, 0, 0) })
+		text:SetAttribute("Follow", "ink")
+		local count = label(b, "", { textSize = 11, color = C.inkDim, align = "Right", size = UDim2.new(0, 46, 1, 0), pos = UDim2.new(1, -10, 0, 0), anchor = Vector2.new(1, 0) })
+		count:SetAttribute("Follow", "dim")
+		catButtons[cat.id] = b
+		catCounts[cat.id] = count
+	end
+
+	local function refreshCounts()
+		for _, cat in ipairs(CATS) do
+			local total, mine = countFor(cat.id)
+			catCounts[cat.id].Text = total > 0 and string.format("%d/%d", mine, total) or ""
+		end
+	end
+
+	local function buildThemes()
+		for _, b in pairs(themeButtons) do
+			b:Destroy()
+		end
+		themeButtons = {}
+		local list = { { nil, "Todos" } }
+		for _, theme in ipairs(Skins.FIGURE_THEMES) do
+			table.insert(list, { theme, (THEME_ICON[theme] or "") .. " " .. theme })
+		end
+		for i, entry in ipairs(list) do
+			local key = entry[1] or "todos"
+			local b = button(UI, themeRow, { name = key, text = entry[2], textSize = 12, size = UDim2.new(0, i == 1 and 56 or 0, 1, 0), order = i, radius = 18, color = C.panel2,
+				onClick = function()
+					self.theme = entry[1]
+					for k, other in pairs(themeButtons) do
+						setActive(other, k == key)
+					end
+					buildContent()
+				end })
+			if i > 1 then
+				b.AutomaticSize = Enum.AutomaticSize.X
+				local pad = Instance.new("UIPadding")
+				pad.PaddingLeft = UDim.new(0, 10)
+				pad.PaddingRight = UDim.new(0, 10)
+				pad.Parent = b
+			end
+			themeButtons[key] = b
+			setActive(b, (self.theme or "todos") == key)
+		end
+	end
+
+	local function placeContent()
+		local themed = self.cat == "figuras" and #plain(self.query) < 2
+		themeRow.Visible = themed
+		local top = themed and 96 or 54
+		content.Position = UDim2.new(0, 0, 0, top)
+		content.Size = UDim2.new(1, 0, 1, -top)
+	end
+
+	function setCat(id)
+		self.cat = id
+		for other, b in pairs(catButtons) do
+			setActive(b, other == id, C.panel)
+		end
+		if id ~= "figuras" then
+			self.theme = nil
+		end
+		buildThemes()
+		placeContent()
+		buildContent()
+	end
+
+	local function refreshSort()
+		for _, s in ipairs(SORTS) do
+			if s[1] == self.sort then
+				sortButton.Text = "Ordenar: " .. s[2] .. "  ▾"
+			end
+		end
+	end
+	sortButton.MouseButton1Click:Connect(function()
+		pcall(UI.click)
+		local i = 1
+		for k, s in ipairs(SORTS) do
+			if s[1] == self.sort then
+				i = k
+			end
+		end
+		self.sort = SORTS[i % #SORTS + 1][1]
+		refreshSort()
+		buildContent()
+	end)
+	refreshSort()
+
+	searchBox:GetPropertyChangedSignal("Text"):Connect(function()
+		self.query = searchBox.Text
+		placeContent()
+		buildContent()
+	end)
+
+	-- Lo que llevas puesto: tocarlo lo enseña en la vitrina.
+	local function refreshWorn()
+		for _, b in pairs(wornButtons) do
+			b:Destroy()
+		end
+		wornButtons = {}
+		for i, kind in ipairs({ "figure", "line", "trail", "head" }) do
+			local skin = worn(kind)
+			local b = button(UI, wornList, { name = kind, size = UDim2.new(1, 0, 0, 44), order = i, radius = 12, color = C.panel2, alpha = 0.2,
+				onClick = function()
+					choose(skin)
+				end })
+			label(b, KIND[kind].icon, { font = FONT.display, textSize = 16, size = UDim2.new(0, 30, 1, 0), pos = UDim2.new(0, 6, 0, 0) })
+			label(b, KIND[kind].label, { textSize = 10, color = C.inkDim, align = "Left", size = UDim2.new(1, -44, 0, 14), pos = UDim2.new(0, 38, 0, 5) })
+			local n = label(b, skin.name, { font = FONT.display, textSize = 14, align = "Left", size = UDim2.new(1, -44, 0, 20), pos = UDim2.new(0, 38, 0, 19) })
+			n.TextTruncate = Enum.TextTruncate.AtEnd
+			wornButtons[kind] = b
+		end
+	end
+
+	------------------------------------------------------------------
+	-- Elegir, comprar, ponerse
+	------------------------------------------------------------------
+
+	function choose(skin)
+		self.selected = skin
+		local kind = Skins.kindOf(skin)
+		if kind == "figure" then
+			showFigure(skin)
+		else
+			showZig(skin)
+		end
+		local rarity = rarityOf(skin)
+		rarityPill.BackgroundColor3 = rarity.color
+		rarityLabel.Text = rarity.label
+		local kindText = KIND[kind].icon .. "  " .. KIND[kind].label
+		if skin.theme then
+			kindText ..= "  ·  " .. (THEME_ICON[skin.theme] or "") .. " " .. skin.theme
+		end
+		kindLabel.Text = kindText
+		nameLabel.Text = skin.name
+		descLabel.Text = skin.desc or ""
+		for id, card in pairs(cards) do
+			local p = card:FindFirstChild("Pick")
+			if p then
+				p.Enabled = id == skin.id
+			end
+		end
+		UI.pop(stageBack, 1.03)
 		refresh()
 	end
 
-	local function visible(skin)
-		if self.tab == "todo" then
-			return skin.id ~= "avatar" -- el avatar va en el anuncio de arriba
-		end
-		return skin.tab == self.tab
-	end
-
-	local function buildCards()
-		for _, card in pairs(cards) do
-			card:Destroy()
-		end
-		cards = {}
-		for i, skin in ipairs(Skins.LIST) do
-			if visible(skin) then
-				local state, tagText = stateOf(skin)
-				local card = UI.button(grid, { name = skin.id, text = "", order = i, radius = 16 })
-				card.Size = UDim2.new(0, 152, 0, 176)
-				swatch(card, skin)
-				UI.text(card, { text = skin.name, size = 16, font = UI.font.display, width = UDim2.new(1, -10, 0, 36), position = UDim2.new(0, 5, 0, 92), wrap = true })
-				-- La etiqueta de abajo: precio, "tuya", "puesta"...
-				local tag = UI.panel(card, { name = "Tag", size = UDim2.new(1, -20, 0, 26), position = UDim2.new(0.5, 0, 1, -10), anchor = Vector2.new(0.5, 1), radius = 13,
-					color = state == "equipped" and Color3.fromRGB(80, 200, 130) or (state == "robux" and Color3.fromRGB(255, 196, 64)) or nil,
-					tone = "panel", transparency = 0 })
-				UI.text(tag, { text = tagText, size = 12, font = UI.font.bold, tone = (state == "equipped" or state == "robux") and nil or "inkSoft",
-					color = (state == "equipped" or state == "robux") and Color3.new(1, 1, 1) or nil, width = UDim2.new(1, -6, 1, 0), position = UDim2.new(0, 3, 0, 0) })
-				-- El borde de su rareza.
-				local rare = UI.stroke(card, Skins.RARITY[Skins.rarity(skin)].color, 2, 0.35)
-				rare.Name = "Rarity"
-				local pick = Instance.new("UIStroke")
-				pick.Name = "Pick"
-				pick.Thickness = 4
-				pick.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-				pick.Enabled = self.selected ~= nil and self.selected.id == skin.id
-				pick.Parent = card
-				UI.bind(pick, function(p)
-					pick.Color = p.accent
-				end)
-				if state == "locked" then
-					card.BackgroundTransparency = 0.35
-				end
-				card.MouseButton1Click:Connect(function()
-					choose(skin)
-				end)
-				cards[skin.id] = card
-			end
-		end
-	end
-
-	-- El boton de abajo dice lo que se puede hacer con lo elegido.
 	function refresh()
 		refreshNotas()
-		refreshWorn()
-		local avatar = Skins.byId("avatar")
-		local avatarState = stateOf(avatar)
-		bannerPrice.Text = avatarState == "equipped" and "✓ Puesto" or (avatarState == "owned" and "Tuyo" or string.format("R$ %d", avatar.robux or 0))
 		local skin = self.selected
 		if not skin then
 			return
 		end
 		local state = stateOf(skin)
 		action.Visible = true
-		note.Text = ""
+		noteLabel.Text = ""
+		noteLabel.TextColor3 = C.inkSoft
+		secondary.Visible = false
+		action.BackgroundColor3 = C.accent
+		action.TextColor3 = C.accentInk
 		if state == "robux" then
-			action.Text = string.format("Comprar · R$ %d", skin.robux or 0)
+			priceLabel.Text = string.format("R$ %d", skin.robux or 0)
+			priceLabel.TextColor3 = C.robux
+			action.Text = "Comprar con Robux"
+			action.BackgroundColor3 = C.robux
+			action.TextColor3 = rgb(60, 40, 0)
 			if passIdFor(skin) <= 0 then
-				note.Text = "Aún no está a la venta."
+				noteLabel.Text = "Aún no está a la venta."
 			elseif skin.pass == "pack" then
-				note.Text = "Viene en el Pack Premium (con 2 piezas más y un título)."
+				noteLabel.Text = "Viene en el Pack Premium (con 2 piezas más y un título)."
 			end
 		elseif state == "locked" then
-			action.Text = "Bloqueada"
-			note.Text = skin.desc
+			priceLabel.Text = "🔒"
+			priceLabel.TextColor3 = C.inkDim
+			action.Text = "Bloqueado"
+			action.BackgroundColor3 = C.panel2
+			action.TextColor3 = C.inkDim
+			noteLabel.Text = skin.desc or ""
 		elseif state == "claim" then
-			action.Text = "Reclamar " .. skin.name
+			priceLabel.Text = "¡Ganado!"
+			priceLabel.TextColor3 = C.gold
+			action.Text = "Reclamar"
+			action.BackgroundColor3 = C.gold
+			action.TextColor3 = rgb(70, 50, 0)
 		elseif state == "price" then
-			action.Text = string.format("Comprar · ♪ %d", skin.price)
-			local notas = player:GetAttribute("Notas") or ctx.wallet().notas or 0
-			if notas < skin.price then
-				note.Text = string.format("Te faltan %d notas: se ganan jugando.", skin.price - notas)
+			priceLabel.Text = "♪ " .. thousands(skin.price)
+			priceLabel.TextColor3 = C.gold
+			action.Text = "Comprar"
+			local missing = (skin.price or 0) - notas()
+			if missing > 0 then
+				noteLabel.Text = string.format("Te faltan ♪ %s: se ganan jugando.", thousands(missing))
+				noteLabel.TextColor3 = C.bad
+				action.BackgroundColor3 = C.panel2
+				action.TextColor3 = C.inkSoft
 			end
-		elseif self.mode == "pick" then
-			action.Text = "Jugar con " .. skin.name
 		else
-			action.Text = state == "equipped" and "✓ Puesta" or "Ponérmela"
+			priceLabel.Text = state == "equipped" and "✓ Puesto" or "Tuyo"
+			priceLabel.TextColor3 = state == "equipped" and C.good or C.inkSoft
+			if self.mode == "pick" then
+				action.Text = "▶  Jugar con esto"
+			else
+				action.Text = state == "equipped" and "✓ Puesto" or "Ponérmelo"
+				if state == "equipped" then
+					action.BackgroundColor3 = C.panel2
+					action.TextColor3 = C.good
+				end
+			end
+			-- Un personaje puesto se puede quitar (volver a la línea sola).
+			secondary.Visible = state == "equipped" and Skins.kindOf(skin) == "figure" and skin.id ~= "sinfigura"
 		end
 	end
 
+	-- Comprar: una tarjeta que celebra, con confeti del color de la rareza.
+	local celebration = frame(canvas, { name = "Celebrate", size = UDim2.new(0, 440, 0, 220), pos = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), color = C.panel2, radius = 28, visible = false, z = 40 })
+	local celebrationStroke = stroke(celebration, C.gold, 4, 0)
+	local celebrationTitle = label(celebration, "¡ES TUYO!", { font = FONT.display, textSize = 40, size = UDim2.new(1, 0, 0, 48), pos = UDim2.new(0, 0, 0, 40), z = 41 })
+	local celebrationName = label(celebration, "", { font = FONT.display, textSize = 24, color = C.inkSoft, size = UDim2.new(1, -20, 0, 30), pos = UDim2.new(0, 10, 0, 100), z = 41 })
+	local celebrationHint = label(celebration, "Ya lo llevas puesto", { textSize = 13, color = C.inkDim, size = UDim2.new(1, 0, 0, 18), pos = UDim2.new(0, 0, 0, 150), z = 41 })
+	local celebrationScale = Instance.new("UIScale")
+	celebrationScale.Parent = celebration
+
+	local function celebrate(skin)
+		local rarity = rarityOf(skin)
+		celebrationStroke.Color = rarity.color
+		celebrationName.Text = skin.name
+		celebrationTitle.TextColor3 = rarity.color
+		celebrationHint.Text = Skins.kindOf(skin) == "figure" and "Ya corre contigo en la punta de la línea" or "Ya lo llevas puesto"
+		celebration.Visible = true
+		celebrationScale.Scale = 0.6
+		TweenService:Create(celebrationScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()
+		pcall(UI.whoosh)
+		local colors = { rarity.color, C.gold, C.accent, rgb(255, 130, 190), rgb(255, 255, 255) }
+		local rng = Random.new()
+		for k = 1, 36 do
+			local bit = frame(canvas, { size = UDim2.new(0, rng:NextInteger(8, 14), 0, rng:NextInteger(5, 9)), pos = UDim2.new(0.5, rng:NextInteger(-60, 60), 0.5, rng:NextInteger(-40, 20)), anchor = Vector2.new(0.5, 0.5), color = colors[k % #colors + 1], z = 42, radius = 2 })
+			bit.Rotation = rng:NextInteger(0, 360)
+			local angle = rng:NextNumber(0, math.pi * 2)
+			local dist = rng:NextInteger(160, 380)
+			TweenService:Create(bit, TweenInfo.new(1.4, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				Position = UDim2.new(0.5, math.cos(angle) * dist, 0.5, math.sin(angle) * dist * 0.7 + 120),
+				Rotation = bit.Rotation + rng:NextInteger(-360, 360),
+				BackgroundTransparency = 1,
+			}):Play()
+			task.delay(1.5, function()
+				bit:Destroy()
+			end)
+		end
+		task.delay(1.9, function()
+			celebration.Visible = false
+		end)
+	end
+
 	local function rebuildKeeping(skin)
-		buildCards()
+		refreshCounts()
+		refreshWorn()
+		buildContent()
 		choose(skin)
 	end
 
@@ -562,7 +1411,7 @@ function SkinShop.build(gui, ctx)
 	local function buyRobux(skin)
 		local passId = passIdFor(skin)
 		if passId <= 0 then
-			note.Text = "Aún no está a la venta (falta crear el pase en Roblox)."
+			noteLabel.Text = "Aún no está a la venta (falta crear el pase en Roblox)."
 			return
 		end
 		pcall(function()
@@ -580,8 +1429,9 @@ function SkinShop.build(gui, ctx)
 				wallet.equipped = "avatar"
 			end
 			if overlay.Visible and self.mode ~= "logros" then
-				note.Text = pass.key == "avatar" and "¡Tu avatar ya corre contigo!" or "¡Ya es tuyo!"
-				rebuildKeeping(self.selected or Skins.byId("avatar"))
+				local skin = self.selected or Skins.byId("avatar")
+				rebuildKeeping(skin)
+				celebrate(skin)
 			end
 		end
 	end)
@@ -597,10 +1447,12 @@ function SkinShop.build(gui, ctx)
 		elseif state == "claim" or state == "price" then
 			local result = ctx.buy(skin.id)
 			if result and result.ok then
-				note.Text = "¡Es tuya!"
 				ctx.equip(skin.id)
+				celebrate(skin)
 			else
-				note.Text = (result and result.error) or "No se pudo."
+				noteLabel.Text = (result and result.error) or "No se pudo."
+				noteLabel.TextColor3 = C.bad
+				UI.pop(action, 0.9)
 			end
 			task.delay(0.3, function()
 				rebuildKeeping(skin)
@@ -621,79 +1473,118 @@ function SkinShop.build(gui, ctx)
 		end
 	end)
 
-	banner.MouseButton1Click:Connect(function()
-		choose(Skins.byId("avatar"))
+	secondary.MouseButton1Click:Connect(function()
+		pcall(UI.click)
+		ctx.equip("sinfigura")
+		task.delay(0.2, function()
+			rebuildKeeping(Skins.byId("sinfigura"))
+		end)
 	end)
 
-	local function setTab(id)
-		self.tab = id
-		for other, b in pairs(tabButtons) do
-			UI.setActive(b, other == id)
-		end
-		buildCards()
-	end
-	for i, tab in ipairs(Skins.TABS) do
-		local b = UI.button(tabsRow, { name = tab.id, text = tab.label, size = 16, order = i, role = "tab", width = UDim2.new(0, 120, 1, 0), radius = 14 })
-		tabButtons[tab.id] = b
-		b.MouseButton1Click:Connect(function()
-			setTab(tab.id)
-		end)
-	end
-
-	----------------------------------------------------------------
+	------------------------------------------------------------------
 	-- Logros
+	------------------------------------------------------------------
 
-	--[[
-		Modo "logros": la lista de logros (ctx.achievements()), cada uno con
-		lo que pide, cuanto llevas y lo que da. Los cumplidos, con borde de
-		color y ✓.
-	]]
-	local function buildAchievementCards()
-		for _, card in pairs(cards) do
-			card:Destroy()
+	local function buildAchievements()
+		for _, child in ipairs(content:GetChildren()) do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
 		end
-		cards = {}
+		grid = frame(content, { name = "Grid", size = UDim2.new(1, -6, 0, 0), alpha = 1, order = 1 })
+		grid.AutomaticSize = Enum.AutomaticSize.Y
+		local layout = Instance.new("UIGridLayout")
+		layout.CellSize = UDim2.new(0, 290, 0, 116)
+		layout.CellPadding = UDim2.new(0, 12, 0, 12)
+		layout.SortOrder = Enum.SortOrder.LayoutOrder
+		layout.Parent = grid
 		for i, a in ipairs(ctx.achievements()) do
-			local card = UI.panel(grid, { name = a.def.id, size = UDim2.new(0, 300, 0, 112), anchor = Vector2.new(0, 0), radius = 16, tone = "panelSoft", transparency = a.done and 0 or 0.25 })
-			card.LayoutOrder = (a.done and 0 or 100) + i
-			-- Los secretos no se cuentan hasta que se consiguen.
+			local card = frame(grid, { name = a.def.id, color = a.done and C.panel2 or C.card, radius = 18, order = (a.done and 0 or 100) + i })
+			stroke(card, a.done and C.accent or C.ink, a.done and 2 or 1, a.done and 0.2 or 0.88)
 			local hidden = a.def.secret and not a.done
-			UI.text(card, { text = (a.done and "✓  " or "") .. (hidden and "🔒 Logro secreto" or a.def.name), size = 18, font = UI.font.display, tone = a.done and "accent" or "ink", align = "Left", width = UDim2.new(1, -24, 0, 24), position = UDim2.new(0, 12, 0, 10) })
-			UI.text(card, { text = hidden and "¿Qué será? Explora el parque y sus animales..." or a.def.desc, size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left", wrap = true, width = UDim2.new(1, -24, 0, 30), position = UDim2.new(0, 12, 0, 36) })
-			local reward = string.format("♪ %d", a.def.reward or 0)
+			label(card, (a.done and "✓  " or "") .. (hidden and "🔒 Logro secreto" or a.def.name), { font = FONT.display, textSize = 18, color = a.done and C.accent or C.ink, align = "Left", size = UDim2.new(1, -24, 0, 24), pos = UDim2.new(0, 14, 0, 10) })
+			label(card, hidden and "¿Qué será? Explora el parque y sus animales..." or a.def.desc, { textSize = 12, color = C.inkSoft, align = "Left", valign = "Top", wrap = true, size = UDim2.new(1, -28, 0, 30), pos = UDim2.new(0, 14, 0, 38) })
+			local reward = "♪ " .. thousands(a.def.reward or 0)
 			if a.def.skin and Skins.byId(a.def.skin) then
 				reward ..= "  +  " .. Skins.byId(a.def.skin).name
 			end
-			UI.text(card, { text = reward, size = 12, font = UI.font.bold, tone = "accent", align = "Left", width = UDim2.new(0.6, 0, 0, 18), position = UDim2.new(0, 12, 0, 84) })
-			UI.text(card, { text = a.done and "cumplido" or string.format("%d / %d", a.cur, a.goal), size = 12, font = UI.font.bold, tone = "inkDim", align = "Right", width = UDim2.new(0.4, -12, 0, 18), position = UDim2.new(0.6, 0, 0, 84) })
-			local track = Instance.new("Frame")
-			track.BorderSizePixel = 0
-			track.Size = UDim2.new(1, -24, 0, 4)
-			track.Position = UDim2.new(0, 12, 0, 74)
-			track.Parent = card
-			UI.corner(track, 2)
-			UI.bind(track, function(pal) track.BackgroundColor3 = pal.panel end)
-			local fill = Instance.new("Frame")
-			fill.BorderSizePixel = 0
-			fill.Size = UDim2.new(a.goal > 0 and math.clamp(a.cur / a.goal, 0, 1) or 0, 0, 1, 0)
-			fill.Parent = track
-			UI.corner(fill, 2)
-			UI.bind(fill, function(pal) fill.BackgroundColor3 = pal.accent end)
-			cards[a.def.id] = card
+			label(card, reward, { textSize = 12, color = C.gold, align = "Left", size = UDim2.new(0.6, 0, 0, 18), pos = UDim2.new(0, 14, 0, 88) })
+			label(card, a.done and "cumplido" or string.format("%d / %d", a.cur, a.goal), { textSize = 12, color = C.inkDim, align = "Right", size = UDim2.new(0.4, -14, 0, 18), pos = UDim2.new(0.6, 0, 0, 88) })
+			local track = frame(card, { size = UDim2.new(1, -28, 0, 6), pos = UDim2.new(0, 14, 0, 76), color = C.bgBottom, radius = 3 })
+			frame(track, { size = UDim2.new(a.goal > 0 and math.clamp(a.cur / a.goal, 0, 1) or 0, 0, 1, 0), color = C.accent, radius = 3 })
 		end
 	end
 
-	----------------------------------------------------------------
+	------------------------------------------------------------------
+	-- Cada frame
+	------------------------------------------------------------------
+
+	local renderConn = nil
+	local function step()
+		local now = os.clock()
+		local dt = math.clamp(now - view.last, 0, 0.1)
+		view.last = now
+		if view.scene == "zig" then
+			stepZig()
+		elseif view.scene == "ped" then
+			stepPed(dt)
+		end
+		-- Las miniaturas 3D: una nueva por frame, y la de debajo del ratón corre.
+		local nextThumb = table.remove(thumbQueue, 1)
+		if nextThumb then
+			buildThumb(nextThumb.skin, nextThumb.holder)
+		end
+		for id, entry in pairs(thumbs) do
+			if id == hoverThumb then
+				entry.rest = 1
+				pcall(entry.inst.update, entry.inst, dt, entry.cf, { speed = 8 })
+			elseif entry.rest > 0 then
+				entry.rest -= dt
+				pcall(entry.inst.update, entry.inst, dt, entry.cf, { speed = 0 })
+			end
+		end
+		-- Las manchas de luz del fondo respiran despacio.
+		local k = math.sin(now * 0.5)
+		glows[1].BackgroundTransparency = 0.86 + k * 0.03
+		glows[2].BackgroundTransparency = 0.88 - k * 0.03
+	end
+
+	------------------------------------------------------------------
 	-- Abrir y cerrar
+	------------------------------------------------------------------
+
+	task.spawn(function()
+		local ok, image = pcall(function()
+			return Players:GetUserThumbnailAsync(player.UserId, Enum.ThumbnailType.HeadShot, Enum.ThumbnailSize.Size150x150)
+		end)
+		if ok then
+			face = Instance.new("ImageLabel")
+			face.Name = "Face"
+			face.BackgroundColor3 = rgb(255, 255, 255)
+			face.BackgroundTransparency = 0.3
+			face.Image = image
+			corner(face, 42)
+		end
+	end)
 
 	function self.open(mode, opts)
 		opts = opts or {}
 		self.mode = mode
+		self.onPlay = opts.onPlay
 		local logros = mode == "logros"
 		testerChip.Visible = Skins.isTester(player.UserId) and not logros
-		previewBox.Visible = not logros
-		action.Visible = not logros
-		note.Visible = not logros
+		rail.Visible = not logros
+		stage.Visible = not logros
+		searchBox.Visible = not logros
+		sortButton.Visible = not logros
+		themeRow.Visible = false
+		overlay.Visible = true
+		fit()
+		refreshNotas()
+		pcall(UI.whoosh)
+		if not renderConn then
+			renderConn = RunService.RenderStepped:Connect(step)
+		end
 		if logros then
 			local list = ctx.achievements()
 			local done = 0
@@ -704,39 +1595,36 @@ function SkinShop.build(gui, ctx)
 			end
 			title.Text = "LOGROS"
 			subtitle.Text = string.format("%d de %d cumplidos · cada uno da notas, y algunos un diseño único", done, #list)
-			tabsRow.Visible = false
-			banner.Visible = false
-			grid.Position = UDim2.new(0, 24, 0, 100)
-			grid.Size = UDim2.new(1, -48, 0, 596)
-			layout.CellSize = UDim2.new(0, 300, 0, 112)
-			buildAchievementCards()
-			overlay.Visible = true
-			fit()
-			refreshNotas()
+			middle.Position = UDim2.new(0, 24, 0, 96)
+			middle.Size = UDim2.new(1, -48, 0, 612)
+			content.Position = UDim2.new(0, 0, 0, 0)
+			content.Size = UDim2.new(1, 0, 1, 0)
+			emptyLabel.Visible = false
+			clearScenes()
+			view.scene = nil
+			buildAchievements()
 			return
 		end
-		layout.CellSize = UDim2.new(0, 152, 0, 176)
-		self.onPlay = opts.onPlay
-		local shop = mode == "shop"
-		title.Text = shop and "TIENDA" or "ELIGE TU LÍNEA"
-		subtitle.Text = opts.subtitle or (shop and "Líneas, estelas, adornos y tu avatar · se compran con notas, y las especiales se ganan" or "")
-		tabsRow.Visible = true
-		banner.Visible = shop
-		grid.Position = UDim2.new(0, 608, 0, shop and 254 or 152)
-		grid.Size = UDim2.new(0, 660, 0, shop and 360 or 462)
-		local equipped = worn("line")
-		self.selected = equipped
-		setTab("todo")
-		overlay.Visible = true
-		fit()
-		choose(equipped)
+		middle.Position = UDim2.new(0, 236, 0, 96)
+		middle.Size = UDim2.new(0, 528, 0, 612)
+		title.Text = mode == "shop" and "TIENDA" or "ELIGE TU LOOK"
+		subtitle.Text = opts.subtitle or (mode == "shop" and "Personajes 3D, líneas, estelas y adornos · se compran con notas, y los especiales se ganan" or "")
+		self.query = ""
+		searchBox.Text = ""
+		refreshCounts()
+		refreshWorn()
+		-- Abre en Destacados, enseñando el personaje que llevas (o la línea).
+		local figure = worn("figure")
+		local first = (figure and figure.figure) and figure or worn("line")
+		setCat(mode == "pick" and (figure and figure.figure and "figuras" or "lineas") or "destacados")
+		choose(first)
 		local s = Instance.new("UIScale")
 		s.Scale = 0.94
-		s.Parent = previewBox
-		TweenService:Create(s, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-		if not renderConn then
-			renderConn = RunService.RenderStepped:Connect(stepPreview)
-		end
+		s.Parent = stage
+		TweenService:Create(s, TweenInfo.new(0.3, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		task.delay(0.35, function()
+			s:Destroy()
+		end)
 	end
 
 	function self.close()
@@ -745,9 +1633,17 @@ function SkinShop.build(gui, ctx)
 			renderConn:Disconnect()
 			renderConn = nil
 		end
-		if preview.look then
-			preview.look:destroy()
-			preview.look = nil
+		clearScenes()
+		view.scene = nil
+		for _, entry in pairs(thumbs) do
+			pcall(entry.inst.destroy, entry.inst)
+		end
+		thumbs = {}
+		thumbQueue = {}
+		for _, child in ipairs(content:GetChildren()) do
+			if child:IsA("GuiObject") then
+				child:Destroy()
+			end
 		end
 		if self.onClose then
 			self.onClose()
@@ -759,9 +1655,10 @@ function SkinShop.build(gui, ctx)
 	end
 
 	close.MouseButton1Click:Connect(function()
+		pcall(UI.click)
 		self.close()
 	end)
-	-- Esc, o B en el mando, tambien cierran.
+	-- Esc, o B en el mando, también cierran.
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if overlay.Visible and not processed and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB) then
 			self.close()

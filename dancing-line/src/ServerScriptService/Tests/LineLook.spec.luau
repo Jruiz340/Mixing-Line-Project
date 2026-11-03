@@ -60,4 +60,31 @@ return function(t)
 		end
 		t.eq(#holder:GetChildren(), 0, "destroy no deja nada")
 	end)
+
+	-- Los personajes 3D (LineSkins, 03/11/2026) en la punta: en el juego y
+	-- en la vista previa; pintan los tramos, estallan y vuelven.
+	t.test("un personaje 3D va en la punta, pinta la linea, estalla y vuelve", function()
+		local holder = Instance.new("Folder")
+		for _, viewport in ipairs({ false, true }) do
+			for _, id in ipairs({ "morita", "dragon_bebe", "teseracto" }) do
+				local look = LineLook.new(holder, {
+					line = Skins.byId("neon"), trail = Skins.byId("fuego"), head = Skins.byId("alas"),
+					figure = Skins.byId(id), viewport = viewport, scale = viewport and 0.43 or 1,
+				})
+				t.ok(look.figure ~= nil, id .. ": se arma el personaje")
+				t.ok(look.deco == nil and look.holder == nil, id .. ": sin adorno ni estela encima")
+				for k = 1, 4 do
+					look:update(Vector3.new(k, 1.4, 0), Vector3.new(1, 0, 0), k == 3)
+				end
+				local seg = Instance.new("Part")
+				look:styleSegment(seg)
+				look:die()
+				look:revive()
+				look:update(Vector3.new(5, 1.4, 0), Vector3.new(0, 0, 1), false)
+				look:destroy()
+				seg:Destroy()
+			end
+		end
+		t.eq(#holder:GetChildren(), 0, "destroy no deja nada")
+	end)
 end

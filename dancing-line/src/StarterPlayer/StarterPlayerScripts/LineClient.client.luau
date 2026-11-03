@@ -531,8 +531,11 @@ end
 home.LineLook = require(script.Parent:WaitForChild("LineLook"))
 function home.buildFx(lineTheme)
 	home.clearFx()
+	-- El personaje 3D (LineSkins), si llevas uno: manda sobre estela y adorno.
+	local figure = home.worn("figure")
 	home.look = home.LineLook.new(workspace, {
 		line = home.skin(), trail = home.worn("trail"), head = home.worn("head"),
+		figure = (figure and figure.figure) and figure or nil,
 		theme = lineTheme, lineHeight = Config.lineHeight, scale = Config.lineWidth / 2.8,
 		runnerTemplate = home.LineLook.runnerTemplate(player.UserId),
 	})
@@ -1837,6 +1840,10 @@ local function linePart()
 	-- La linea puesta (Skins): la Clasica es el color del mundo.
 	home.segments = (home.segments or 0) + 1
 	home.Skins.apply(p, home.skin(), theme, home.segments)
+	-- Con un personaje 3D, el tramo toma sus colores (LineLook).
+	if home.look then
+		home.look:styleSegment(p)
+	end
 	p.Parent = trailFolder
 	return p
 end
@@ -2210,6 +2217,10 @@ local function playDeathAnimation(crashed)
 
 	spawnBurst(headPart.Position, Config.colors.danger, Config.deathBurstCount)
 	spawnBurst(headPart.Position, home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
+	-- El personaje 3D estalla en pedazos (LineLook).
+	if home.look then
+		home.look:die()
+	end
 
 	local falling = (play.flyer and play.flyer.Transparency < 1 and play.flyer) or (play.trail and play.trail.part)
 	play.trail, play.flyer = nil, nil

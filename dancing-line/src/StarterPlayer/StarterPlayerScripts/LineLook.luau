@@ -14,6 +14,7 @@
 
 	    local look = LineLook.new(parent, {
 	        line = skin, trail = skin, head = skin,
+	        figure = skin?,            -- un personaje 3D (LineSkins) en la punta
 	        theme = theme, scale = 1, viewport = false,
 	        runnerTemplate = Model?,   -- el avatar del jugador (ver LobbyService)
 	        lineHeight = 2.8,          -- alto de la linea (a esta escala)
@@ -28,6 +29,14 @@ local Players = game:GetService("Players")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Skins = require(Modules:WaitForChild("Skins"))
 local Scenery = require(Modules:WaitForChild("Scenery"))
+-- Los personajes 3D (03/11/2026): se cargan la primera vez que hacen falta.
+local LineSkins = nil
+local function lineSkins()
+	if not LineSkins then
+		LineSkins = require(Modules:WaitForChild("LineSkins"))
+	end
+	return LineSkins
+end
 
 local LineLook = {}
 LineLook.__index = LineLook
@@ -352,6 +361,29 @@ function LineLook.new(parent, opts)
 	local scale = self.scale
 	local lineColor = Skins.lineColor(opts.line, opts.theme, 1)
 
+	--[[
+		EL PERSONAJE 3D (LineSkins): va en la punta con su propia estela y
+		sus huellas, y la linea se pinta con sus colores (styleSegment).
+		Con uno puesto no se arman ni la estela, ni el adorno, ni el avatar:
+		se amontonarian. Su escala es el ancho de la linea.
+	]]
+	local figure = opts.figure
+	if figure and figure.figure then
+		local ok, inst = pcall(function()
+			return lineSkins().create(figure.figure, {
+				parent = self.folder, scale = scale * 2.8,
+				decor = not self.viewport and opts.decor ~= false,
+				estela = not self.viewport,
+			})
+		end)
+		if ok then
+			self.figure = inst
+			self.figureId = figure.figure
+			return self
+		end
+		warn("[LineLook] no se pudo armar el personaje " .. tostring(figure.figure) .. ": " .. tostring(inst))
+	end
+
 	-- La estela.
 	local trail = opts.trail
 	self.fx = trail and trail.fx and Skins.FX[trail.fx] or nil
@@ -537,6 +569,15 @@ function LineLook:update(pos, dir, air)
 	local scale = self.scale
 	local top = pos + Vector3.new(0, self.lineHeight / 2, 0)
 
+	-- El personaje 3D: su centro a medio ancho del suelo que pisa la linea.
+	if self.figure then
+		local width = scale * 2.8
+		local center = Vector3.new(pos.X, pos.Y - self.lineHeight / 2 + width / 2, pos.Z)
+		self.lastCF = CFrame.lookAt(center, center + dir)
+		self.figure:update(dt, self.lastCF, { direction = dir, airborne = air == true, speed = self.showcaseSpeed })
+		return
+	end
+
 	if self.holder then
 		self.holder.CFrame = facing
 	elseif self.viewport then
@@ -615,7 +656,70 @@ function LineLook:update(pos, dir, air)
 	end
 end
 
+-- Con un personaje 3D, los tramos de la linea toman sus colores.
+function LineLook:styleSegment(part)
+	if self.figure then
+		pcall(self.figure.styleSegment, self.figure, part)
+	end
+end
+
+-- Al chocar o caer: el personaje estalla. Al seguir (checkpoint): vuelve.
+function LineLook:die()
+	if self.figure then
+		pcall(self.figure.die, self.figure)
+		--[[
+			El juego deja de mover la punta al morir, pero los pedazos del
+			personaje tienen que seguir volando: aqui se siguen animando un
+			rato por su cuenta (hasta que se rehaga la escena o pasen 3 s).
+		]]
+		if self.deathConn then
+			self.deathConn:Disconnect()
+		end
+		local started = os.clock()
+		local last = started
+		local ok, conn = pcall(function()
+			return game:GetService("RunService").Heartbeat:Connect(function()
+			local now = os.clock()
+			if not self.figure or now - started > 3 then
+				if self.deathConn then
+					self.deathConn:Disconnect()
+					self.deathConn = nil
+				end
+				return
+			end
+			pcall(self.figure.update, self.figure, math.min(now - last, 0.1), self.lastCF or CFrame.new())
+			last = now
+			end)
+		end)
+		self.deathConn = ok and conn or nil
+	end
+end
+function LineLook:revive()
+	if self.deathConn then
+		self.deathConn:Disconnect()
+		self.deathConn = nil
+	end
+	if self.figure then
+		pcall(self.figure.revive, self.figure)
+	end
+end
+
+-- Al girar la linea (el personaje reacciona: se inclina, escupe fuego...).
+function LineLook:turned(sign)
+	if self.figure then
+		pcall(self.figure.notifyTurn, self.figure, sign)
+	end
+end
+
 function LineLook:destroy()
+	if self.deathConn then
+		self.deathConn:Disconnect()
+		self.deathConn = nil
+	end
+	if self.figure then
+		pcall(self.figure.destroy, self.figure)
+		self.figure = nil
+	end
 	if self.folder then
 		self.folder:Destroy()
 		self.folder = nil

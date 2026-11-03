@@ -15,7 +15,26 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000000000000. Silla y Noob fuera, color, fantasma y copiar piezas (10/10/2026) — EMPEZAR POR AQUÍ
+## 000000000000000. Personajes 3D y la tienda nueva (03/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] La tienda abre grande, con fondo violeta y el menú a la izquierda
+      (Destacados, Personajes 3D, Líneas, Estelas, Adornos, Especiales, Lo mío).
+- [ ] En Personajes 3D salen los 36 EN 3D en sus fichas; al pasar el ratón
+      por una, corre. Los temas (Animales, Personajes…) filtran.
+- [ ] La vitrina: el personaje en su pedestal con su línea detrás; gira solo,
+      se gira arrastrando, ＋ − y la rueda acercan; Correr/Quieto, Girar y
+      Choque hacen lo suyo (Morita quieta se echa con su pelota).
+- [ ] Buscar "dragon" o "oso" encuentra; Ordenar cambia el orden.
+- [ ] Comprar un personaje (con notas) celebra con confeti y lo pone.
+- [ ] Jugando con un personaje: va en la punta, gira suave, deja estela y
+      huellas, la línea toma sus colores; al chocar estalla.
+- [ ] Quitar el personaje (botón Quitar) deja la línea sola otra vez.
+- [ ] Líneas, estelas y adornos se ven corriendo en el zigzag como antes.
+- [ ] El modo "elegir antes de jugar" y los Logros siguen funcionando.
+- [ ] En el móvil la tienda cabe y va fluida (si no, avisar: se pueden
+      quitar las huellas o las miniaturas 3D).
+
+## 00000000000000. Silla y Noob fuera, color, fantasma y copiar piezas (10/10/2026)
 
 - [ ] En el editor ya no salen la silla, los asientos ni el Noob (en la
       consola sale "[GameSetup] Quito ..."); no te sientas sin querer.

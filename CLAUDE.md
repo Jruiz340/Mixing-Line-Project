@@ -34,7 +34,7 @@ primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
 Desde `dancing-line/`, con `rojo` y `lune` (0.10.x) instalados:
 
-    lune run tools/test                     # todas las pruebas (308)
+    lune run tools/test                     # todas las pruebas (las 3 de LineSkins tardan un poco)
     lune run tools/compile                  # que todo compile (y el tope de 200 locales)
     rojo sourcemap default.project.json -o sourcemap.json
     luau-lsp analyze --platform roblox --definitions=@roblox=<rbx.d.luau> --sourcemap sourcemap.json src
@@ -258,9 +258,21 @@ curvas, Inclinados; `rot` = giro propio, `Catalog.footprint`/`newPart`,
 compuestos con `paint`). Pendiente que pidió el dueño con capturas de
 TPT2: hechas las herramientas con icono (💧 cuentagotas, 🖌 pincel), la barra de la pieza (`QuickBar`) y 🔎 Buscar; quedaría rehacer la interfaz entera para móvil (barra de abajo con
 pestañas, mano/cuentagotas/pincel/papelera, ↻ ✗ ✓ junto a la pieza).
+El dueño dijo que en el móvil el editor "se ve bien, no lo toquemos".
+
+**El 03/11/2026 (tras dos meses)**: Rojo estaba sirviendo la PLANTILLA de
+la raíz; ahora `default.project.json` de la raíz apunta a
+`dancing-line/default.project.json` (la plantilla vieja está en
+`_plantilla-rojo-no-usar/`), así que da igual qué carpeta abra VS Code.
+Y **los 36 PERSONAJES 3D** (paquete `LineSkins/` del dueño, copiado a
+`ReplicatedStorage/DancingLine/LineSkins`): cuarta parte `figure`
+(`Skins.FIGURES`, `Skins.FIGURE_PRICE`), en el juego por `LineLook`
+(`styleSegment`, `die`), y **la tienda rehecha entera** (`SkinShop.luau`:
+menú lateral, buscador, fichas 3D, vitrina interactiva). Ver README, "Los
+personajes 3D y la tienda nueva".
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

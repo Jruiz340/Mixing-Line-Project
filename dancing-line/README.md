@@ -2420,6 +2420,58 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Los personajes 3D y la tienda nueva (03/11/2026)
+
+Tras dos meses sin tocarlo, el dueño trajo `LineSkins/` (raíz del
+proyecto): 36 skins de alta calidad hechas en otro chat. "Impleméntalas en
+la tienda y rediseña toda la tienda: muchísimo mejor, más interactiva,
+grande, detallada, mejor menú, previsualización, interfaz".
+
+- **El paquete** se copió tal cual a `ReplicatedStorage/DancingLine/LineSkins`
+  (init + Builder + Runtime + Skins/<Tema>/*.luau; ver su README en
+  `LineSkins/LineSkins/LineSkins/README.md`). Son modelos 3D de piezas de
+  Roblox (88 a 760), con huesos, animación, partículas, estela plana y
+  huellas en el suelo. Todo cosmético y en el cliente.
+- **Una cuarta parte**, `figure` (`Skins.SLOTS.figure`, atributo `Figure`,
+  campo `_wallet.figure`, gratis `"sinfigura"`). Los datos de los 36 están
+  en `Skins.FIGURES` (id, nombre, tema, rareza, descripción) para que el
+  servidor cobre y valide sin cargar modelos; `LineSkins.spec` comprueba que
+  coinciden con el paquete. Precio por rareza (`Skins.FIGURE_PRICE`): Rara
+  2500, Épica 4000, Legendaria 6500 notas. Compra y equipar van por los
+  remotos de siempre (`BuySkin`, `EquipSkin`), que ya eran genéricos.
+- **En el juego** (`LineLook`): con un personaje puesto se crea en la punta
+  (escala = ancho de la línea) con su estela y sus huellas, y la estela, el
+  adorno y el avatar normales no se arman (se amontonarían). Cada tramo
+  nuevo de la línea toma sus colores (`LineLook:styleSegment`, desde
+  `LineClient`); al morir estalla (`LineLook:die`, que sigue animando los
+  pedazos 3 s por su cuenta porque el juego deja de mover la punta).
+- **La tienda nueva** (`SkinShop.luau`, rehecha entera; mismos modos
+  "pick", "shop" y "logros" y el mismo `ctx`):
+  - piel propia de escaparate (noche violeta, turquesa y dorado) con dos
+    manchas de luz que respiran;
+  - menú lateral: ⭐ Destacados, 🧸 Personajes 3D, 〰️ Líneas, ✨ Estelas,
+    🎩 Adornos, 💎 Especiales, 🎒 Lo mío, con cuánto tienes de cada uno, y
+    debajo "Puesto ahora" (las 4 partes; tocarlas las enseña);
+  - en medio: buscador (sin tildes), orden (rareza / precio / nombre),
+    temas de los personajes (🐾 🧑 🌸 🐉 🚀 🌀) y fichas grandes. Los
+    personajes salen EN 3D en su ficha (se arman de uno en uno por frame) y
+    corren al pasar el ratón; borde y franja del color de su rareza; ✓ si
+    lo llevas;
+  - Destacados: portada "Nuevo · Personajes 3D", la de "Tu avatar" (Robux)
+    y los destacados del día (tres legendarios que cambian cada día);
+  - LA VITRINA: el personaje en un pedestal con su línea detrás. Se gira
+    arrastrando, se acerca con la rueda o ＋ −, y se prueba: 🏃 correr / 🧍
+    quieto, ↪ girar (cada uno reacciona a su manera), 💥 choque (estalla y
+    vuelve). Gira sola si no la tocas. Líneas, estelas y adornos se ven en
+    el zigzag de siempre (LineLook);
+  - comprar celebra con una tarjeta y confeti del color de la rareza; un
+    personaje puesto se puede quitar.
+- `tools/test.luau` imita `ParticleEmitter:Emit/Clear` y `Trail:Clear` (en
+  Lune no existen). Pruebas: `LineSkins.spec` (los 36 se arman, corren,
+  giran, caen, mueren y reviven; datos = paquete; la cartera) y una nueva
+  en `LineLook.spec` (el personaje en la punta, sin adorno ni estela,
+  pinta, estalla y vuelve). Nada visto aún en Studio.
+
 ### La silla y el Noob, el color del editor, el fantasma y copiar piezas (10/10/2026)
 
 El dueño: "en el modo editor me sale la silla y el noob y no los puedo
