@@ -2439,12 +2439,16 @@ grande, detallada, mejor menú, previsualización, interfaz".
   coinciden con el paquete. Precio por rareza (`Skins.FIGURE_PRICE`): Rara
   2500, Épica 4000, Legendaria 6500 notas. Compra y equipar van por los
   remotos de siempre (`BuySkin`, `EquipSkin`), que ya eran genéricos.
-- **En el juego** (`LineLook`): con un personaje puesto se crea en la punta
-  (escala = ancho de la línea) con su estela y sus huellas, y la estela, el
-  adorno y el avatar normales no se arman (se amontonarían). Cada tramo
-  nuevo de la línea toma sus colores (`LineLook:styleSegment`, desde
-  `LineClient`); al morir estalla (`LineLook:die`, que sigue animando los
-  pedazos 3 s por su cuenta porque el juego deja de mover la punta).
+- **En el juego** (`LineLook`): el personaje ES la línea, como "Tu avatar"
+  (el dueño, 03/11: "la skin es la línea; no debe haber una línea atrás").
+  Se crea en la punta (escala = ancho de la línea) con su estela plana y
+  sus huellas; los tramos y el cubo que vuela en los saltos existen pero
+  no se ven (`LineLook:styleSegment` los pone transparentes, desde
+  `LineClient.linePart`). La estela, el adorno y el avatar normales no se
+  arman. Los destellos al girar, chocar y ganar salen del color del
+  personaje (`home.figureTint`). Al morir estalla (`LineLook:die`, que sigue
+  animando los pedazos 3 s por su cuenta porque el juego deja de mover la
+  punta).
 - **La tienda nueva** (`SkinShop.luau`, rehecha entera; mismos modos
   "pick", "shop" y "logros" y el mismo `ctx`):
   - piel propia de escaparate (noche violeta, turquesa y dorado) con dos
@@ -2459,13 +2463,15 @@ grande, detallada, mejor menú, previsualización, interfaz".
     lo llevas;
   - Destacados: portada "Nuevo · Personajes 3D", la de "Tu avatar" (Robux)
     y los destacados del día (tres legendarios que cambian cada día);
-  - LA VITRINA: el personaje en un pedestal con su línea detrás. Se gira
+  - LA VITRINA: el personaje en un pedestal, sin línea detrás (él es la
+    línea; con "Sin personaje" se ve la línea sola). Se gira
     arrastrando, se acerca con la rueda o ＋ −, y se prueba: 🏃 correr / 🧍
     quieto, ↪ girar (cada uno reacciona a su manera), 💥 choque (estalla y
     vuelve). Gira sola si no la tocas. Líneas, estelas y adornos se ven en
     el zigzag de siempre (LineLook);
   - comprar celebra con una tarjeta y confeti del color de la rareza; un
-    personaje puesto se puede quitar.
+    personaje puesto se puede quitar; si eliges una línea, estela o adorno
+    llevando un personaje, avisa de que no se verá hasta quitarlo.
 - `tools/test.luau` imita `ParticleEmitter:Emit/Clear` y `Trail:Clear` (en
   Lune no existen). Pruebas: `LineSkins.spec` (los 36 se arman, corren,
   giran, caen, mueren y reviven; datos = paquete; la cartera) y una nueva

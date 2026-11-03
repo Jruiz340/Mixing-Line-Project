@@ -578,8 +578,8 @@ function SkinShop.build(gui, ctx)
 	rim.Shape = Enum.PartType.Cylinder
 	local base = part(ped, Vector3.new(3, 30, 30), CFrame.new(0, floorY - 2.4, 0) * CFrame.Angles(0, 0, math.rad(90)), rgb(30, 22, 64))
 	base.Shape = Enum.PartType.Cylinder
-	-- La línea detrás del personaje (con sus colores) y las rayas del suelo
-	-- que corren hacia atrás al "correr".
+	-- La línea, solo con "Sin personaje" (un personaje ES la línea: no
+	-- lleva línea detrás), y las rayas del suelo que corren hacia atrás.
 	local pedLine = part(ped, Vector3.new(FIG, FIG, 11), CFrame.new(0, 0, 6), rgb(255, 255, 255))
 	local stripes = {}
 	for i = 1, 6 do
@@ -716,11 +716,10 @@ function SkinShop.build(gui, ctx)
 		local ok, inst = pcall(function()
 			return lineSkins().create(skin.figure, { parent = ped, scale = FIG, decor = false, estela = false })
 		end)
+		pedLine.Transparency = 1
 		if ok then
 			view.figure = inst
 			view.figureId = skin.figure
-			pcall(inst.styleSegment, inst, pedLine)
-			pedLine.Transparency = 0
 		else
 			warn("[SkinShop] no se pudo armar " .. tostring(skin.figure) .. ": " .. tostring(inst))
 		end
@@ -1358,6 +1357,12 @@ function SkinShop.build(gui, ctx)
 			-- Un personaje puesto se puede quitar (volver a la línea sola).
 			secondary.Visible = state == "equipped" and Skins.kindOf(skin) == "figure" and skin.id ~= "sinfigura"
 		end
+		-- Con un personaje puesto, el personaje ES la línea: líneas, estelas
+		-- y adornos no se ven hasta quitarlo.
+		local figureOn = worn("figure")
+		if Skins.kindOf(skin) ~= "figure" and figureOn and figureOn.figure and noteLabel.Text == "" then
+			noteLabel.Text = string.format("Llevas a %s: él es tu línea. Quítalo para ver esto al jugar.", figureOn.name)
+		end
 	end
 
 	-- Comprar: una tarjeta que celebra, con confeti del color de la rareza.
@@ -1374,7 +1379,7 @@ function SkinShop.build(gui, ctx)
 		celebrationStroke.Color = rarity.color
 		celebrationName.Text = skin.name
 		celebrationTitle.TextColor3 = rarity.color
-		celebrationHint.Text = Skins.kindOf(skin) == "figure" and "Ya corre contigo en la punta de la línea" or "Ya lo llevas puesto"
+		celebrationHint.Text = Skins.kindOf(skin) == "figure" and "Ahora es tu línea: corre en su lugar" or "Ya lo llevas puesto"
 		celebration.Visible = true
 		celebrationScale.Scale = 0.6
 		TweenService:Create(celebrationScale, TweenInfo.new(0.35, Enum.EasingStyle.Back, Enum.EasingDirection.Out), { Scale = 1 }):Play()

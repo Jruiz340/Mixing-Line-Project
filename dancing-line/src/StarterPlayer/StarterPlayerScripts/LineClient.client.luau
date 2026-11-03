@@ -531,8 +531,15 @@ end
 home.LineLook = require(script.Parent:WaitForChild("LineLook"))
 function home.buildFx(lineTheme)
 	home.clearFx()
-	-- El personaje 3D (LineSkins), si llevas uno: manda sobre estela y adorno.
+	-- El personaje 3D (LineSkins), si llevas uno: ES la linea. Sus destellos
+	-- (girar, chocar, ganar) salen de su color.
 	local figure = home.worn("figure")
+	home.figureTint = nil
+	if figure and figure.figure then
+		pcall(function()
+			home.figureTint = require(Modules:WaitForChild("LineSkins")).lineStyle(figure.figure).color
+		end)
+	end
 	home.look = home.LineLook.new(workspace, {
 		line = home.skin(), trail = home.worn("trail"), head = home.worn("head"),
 		figure = (figure and figure.figure) and figure or nil,
@@ -1840,7 +1847,7 @@ local function linePart()
 	-- La linea puesta (Skins): la Clasica es el color del mundo.
 	home.segments = (home.segments or 0) + 1
 	home.Skins.apply(p, home.skin(), theme, home.segments)
-	-- Con un personaje 3D, el tramo toma sus colores (LineLook).
+	-- Con un personaje 3D no hay linea: el tramo no se ve (LineLook).
 	if home.look then
 		home.look:styleSegment(p)
 	end
@@ -1931,6 +1938,9 @@ end
 -- El color del estallido al girar: el acento del nivel, o el de la línea
 -- puesta si tiene uno propio.
 local function turnBurstColor()
+	if home.figureTint then
+		return home.figureTint
+	end
 	local skin = home.skin()
 	return skin.id == home.Skins.DEFAULT and theme.corner or home.Skins.burstColor(skin, theme, home.segments)
 end
@@ -2216,7 +2226,7 @@ local function playDeathAnimation(crashed)
 	local dir, speed = s.dir, s.speed
 
 	spawnBurst(headPart.Position, Config.colors.danger, Config.deathBurstCount)
-	spawnBurst(headPart.Position, home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
+	spawnBurst(headPart.Position, home.figureTint or home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
 	-- El personaje 3D estalla en pedazos (LineLook).
 	if home.look then
 		home.look:die()
@@ -2321,7 +2331,7 @@ local function win(elapsed)
 	clockStarted = false
 	fadeOutMusic()
 	if headPart then
-		spawnBurst(headPart.Position, home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
+		spawnBurst(headPart.Position, home.figureTint or home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
 		spawnBurst(headPart.Position, theme.corner, Config.deathBurstCount)
 	end
 

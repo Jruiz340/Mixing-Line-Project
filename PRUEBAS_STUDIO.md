@@ -21,13 +21,14 @@ Studio Access to API Services" (sin eso no se guarda nada).
       (Destacados, Personajes 3D, Líneas, Estelas, Adornos, Especiales, Lo mío).
 - [ ] En Personajes 3D salen los 36 EN 3D en sus fichas; al pasar el ratón
       por una, corre. Los temas (Animales, Personajes…) filtran.
-- [ ] La vitrina: el personaje en su pedestal con su línea detrás; gira solo,
+- [ ] La vitrina: el personaje en su pedestal, SIN línea detrás; gira solo,
       se gira arrastrando, ＋ − y la rueda acercan; Correr/Quieto, Girar y
       Choque hacen lo suyo (Morita quieta se echa con su pelota).
 - [ ] Buscar "dragon" o "oso" encuentra; Ordenar cambia el orden.
 - [ ] Comprar un personaje (con notas) celebra con confeti y lo pone.
-- [ ] Jugando con un personaje: va en la punta, gira suave, deja estela y
-      huellas, la línea toma sus colores; al chocar estalla.
+- [ ] Jugando con un personaje: él ES la línea (no se ve ninguna línea de
+      bloques detrás ni el cubo al saltar); gira suave, deja su estela plana
+      y sus huellas; los destellos salen de su color; al chocar estalla.
 - [ ] Quitar el personaje (botón Quitar) deja la línea sola otra vez.
 - [ ] Líneas, estelas y adornos se ven corriendo en el zigzag como antes.
 - [ ] El modo "elegir antes de jugar" y los Logros siguen funcionando.

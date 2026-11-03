@@ -63,7 +63,7 @@ return function(t)
 
 	-- Los personajes 3D (LineSkins, 03/11/2026) en la punta: en el juego y
 	-- en la vista previa; pintan los tramos, estallan y vuelven.
-	t.test("un personaje 3D va en la punta, pinta la linea, estalla y vuelve", function()
+	t.test("un personaje 3D ES la linea: esconde los tramos, estalla y vuelve", function()
 		local holder = Instance.new("Folder")
 		for _, viewport in ipairs({ false, true }) do
 			for _, id in ipairs({ "morita", "dragon_bebe", "teseracto" }) do
@@ -78,6 +78,7 @@ return function(t)
 				end
 				local seg = Instance.new("Part")
 				look:styleSegment(seg)
+				t.eq(seg.Transparency, 1, id .. ": el personaje ES la linea, los tramos no se ven")
 				look:die()
 				look:revive()
 				look:update(Vector3.new(5, 1.4, 0), Vector3.new(0, 0, 1), false)

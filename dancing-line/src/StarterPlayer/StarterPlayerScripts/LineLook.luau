@@ -362,10 +362,12 @@ function LineLook.new(parent, opts)
 	local lineColor = Skins.lineColor(opts.line, opts.theme, 1)
 
 	--[[
-		EL PERSONAJE 3D (LineSkins): va en la punta con su propia estela y
-		sus huellas, y la linea se pinta con sus colores (styleSegment).
-		Con uno puesto no se arman ni la estela, ni el adorno, ni el avatar:
-		se amontonarian. Su escala es el ancho de la linea.
+		EL PERSONAJE 3D (LineSkins): ES la linea, como "Tu avatar". Va en
+		la punta con su propia estela plana y sus huellas, y los tramos de
+		la linea no se ven (styleSegment los esconde; siguen existiendo
+		para la camara y la logica). Con uno puesto no se arman ni la
+		estela, ni el adorno, ni el avatar. Su escala es el ancho de la
+		linea.
 	]]
 	local figure = opts.figure
 	if figure and figure.figure then
@@ -656,10 +658,15 @@ function LineLook:update(pos, dir, air)
 	end
 end
 
--- Con un personaje 3D, los tramos de la linea toman sus colores.
+--[[
+	Con un personaje 3D no hay linea: el personaje ES la linea (03/11/2026,
+	"la skin es la linea, como con la skin del personaje"). Los tramos y el
+	cubo que vuela en los saltos existen pero no se ven; lo que queda
+	detras es la estela plana del personaje y sus huellas.
+]]
 function LineLook:styleSegment(part)
 	if self.figure then
-		pcall(self.figure.styleSegment, self.figure, part)
+		part.Transparency = 1
 	end
 end
 
