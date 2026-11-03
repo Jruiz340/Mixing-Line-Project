@@ -25,6 +25,7 @@ local Players = game:GetService("Players")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Lobby = require(Modules:WaitForChild("Lobby"))
 local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
+local Icons = require(Modules:WaitForChild("Icons"))
 
 local LobbyFauna = {}
 
@@ -1278,6 +1279,7 @@ function LobbyFauna.create(folder)
 			end
 		end
 		a.bubbleLabel.Text = text
+		Icons.swap(a.bubbleLabel) -- con dibujo propio si lo hay (🥕, ♪, 💧...)
 		a.bubble.Enabled = true
 	end
 

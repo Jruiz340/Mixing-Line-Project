@@ -12,6 +12,18 @@ local TweenService = game:GetService("TweenService")
 
 local UI = {}
 
+-- Los iconos propios (ReplicatedStorage/DancingLine/Icons): el emoji de una
+-- pastilla se cambia por su dibujo. Se busca al usarlo, por si no está.
+local iconsModule: any = nil
+function UI.icons()
+	if iconsModule == nil then
+		local folder = game:GetService("ReplicatedStorage"):FindFirstChild("DancingLine")
+		local m = folder and folder:FindFirstChild("Icons")
+		iconsModule = m and require(m) or false
+	end
+	return iconsModule
+end
+
 -- Redondeada y gorda para titulos, como la del original; Gotham para leer.
 UI.font = {
 	display = Enum.Font.FredokaOne,
@@ -665,6 +677,9 @@ function UI.tile(parent, props)
 			icon.Position = UDim2.new(0.5, 0, 0.4, 0)
 		end
 		icon.Parent = face
+		if UI.icons() then
+			UI.icons().swap(icon)
+		end
 	end
 	if hasText then
 		local label = Instance.new("TextLabel")
@@ -736,6 +751,9 @@ function UI.setTileText(tile, text, icon)
 	end
 	if face and face:FindFirstChild("Icon") and icon then
 		face.Icon.Text = icon
+		if UI.icons() then
+			UI.icons().swap(face.Icon)
+		end
 	end
 end
 

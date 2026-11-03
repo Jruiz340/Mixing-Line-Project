@@ -77,6 +77,9 @@ gui.IgnoreGuiInset = true
 -- propios textos (ZIndex 1) y se ve como un cuadro vacio.
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = player:WaitForChild("PlayerGui")
+-- Los iconos propios: todo emoji suelto de la interfaz (de cualquier
+-- pantalla, ahora y después) se cambia por su dibujo. Ver Icons.luau.
+require(Modules:WaitForChild("Icons")).watch(player:WaitForChild("PlayerGui"))
 
 --[[
 	Luau admite como mucho 200 variables locales por ambito, y este archivo
@@ -624,6 +627,7 @@ for i = 1, 10 do
 	note.BackgroundTransparency = 1
 	note.Font = UI.font.display
 	note.Text = home.notes[(i - 1) % #home.notes + 1]
+	note:SetAttribute("KeepEmoji", true) -- de colores: se quedan como texto
 	note.TextSize = home.driftRng:NextInteger(22, 46)
 	note.Size = UDim2.new(0, 50, 0, 50)
 	note.AnchorPoint = Vector2.new(0.5, 0.5)

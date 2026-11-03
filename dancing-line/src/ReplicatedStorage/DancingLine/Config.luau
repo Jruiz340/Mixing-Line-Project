@@ -50,11 +50,12 @@ return {
 	figureScale = 1.75,
 	--[[
 		Las fotos de los personajes 3D en las fichas de la tienda: la hoja
-		`LineSkins/.../catalogo.png` (880x1600, 5 columnas, casillas de
-		176x200, la foto en los 172 de arriba) subida a Roblox. Sin subir
-		(image = ""), las fichas llevan un emoji grande.
+		`assets/iconos/personajes.png` (el catalogo.png del paquete
+		reempaquetado en 6x6 casillas de 168x165 = 1008x990, porque Roblox
+		achica lo que pase de 1024), subida el 03/11/2026. El orden es el de
+		Skins.FIGURES. Con image = "", las fichas llevan un icono grande.
 	]]
-	figureSheet = { image = "", columns = 5, cell = Vector2.new(176, 200), crop = Vector2.new(176, 172) },
+	figureSheet = { image = "rbxassetid://103660885538933", columns = 6, cell = Vector2.new(168, 165), crop = Vector2.new(168, 165) },
 
 	-- Camara isometrica.
 	-- El camino avanza hacia +X y +Z, asi que la camara va en NEGATIVO:

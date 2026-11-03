@@ -15,7 +15,20 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0000000000000000. Segunda vuelta: tamaño, saltos, tienda fluida y tienda del lobby (03/11/2026) — EMPEZAR POR AQUÍ
+## 00000000000000000. Iconos propios y fotos de personajes (03/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Las pastillas de la plaza (Tienda, Perfil, Editor...) muestran los
+      dibujos nuevos (pegatinas pastel con contorno), no emojis.
+- [ ] En la tienda, las fichas de los personajes tienen su FOTO (no un
+      emoji) y las estelas/adornos sus iconos nuevos; "sin estela" es una
+      señal roja de prohibido.
+- [ ] Los botones del editor (cuentagotas, pincel, papelera, ✓ de la barra
+      de la pieza...) llevan los dibujos nuevos y se ven del tamaño justo.
+- [ ] Las burbujas de los animales (🥕, 💧, ♪...) salen con dibujo propio.
+- [ ] Nada se ve doble (dibujo + emoji encima) ni cortado. Si algún icono
+      queda raro o grande, dime cuál.
+
+## 0000000000000000. Segunda vuelta: tamaño, saltos, tienda fluida y tienda del lobby (03/11/2026)
 
 - [ ] Al empezar un nivel con un personaje NO se ve el cubo de la línea.
 - [ ] En un impulso (salto) no aparece el bloque: vuela el personaje.

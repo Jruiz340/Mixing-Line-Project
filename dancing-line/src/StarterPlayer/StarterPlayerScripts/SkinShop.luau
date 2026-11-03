@@ -85,9 +85,9 @@ local FONT = { display = Enum.Font.FredokaOne, bold = Enum.Font.GothamBold, body
 local LIP = 6
 
 local ICONS = {
-	sinestela = "—", cinta = "🎀", humo = "💨", chispas = "✨", nieve = "❄️", burbujas = "🫧",
+	sinestela = "🚫", cinta = "🎀", humo = "💨", chispas = "✨", nieve = "❄️", burbujas = "🫧",
 	rayos = "⚡", fuego = "🔥", estelaarcoiris = "🌈", confeti = "🎉", polvo = "🌟", cometa = "☄️",
-	sincabeza = "—", cubo = "🧊", nota = "🎵", orbita = "🪐", gema = "💎", estrella = "⭐",
+	sincabeza = "🚫", cubo = "🧊", nota = "🎵", orbita = "🪐", gema = "💎", estrella = "⭐",
 	auriculares = "🎧", gorro = "🥳", alas = "🕊️", halo = "😇", corona = "👑",
 	coronadiamante = "💎", pez = "🐟", sinfigura = "🚫",
 	-- Los personajes 3D, si no está subido el catálogo de imágenes.
@@ -397,7 +397,7 @@ function SkinShop.build(gui, ctx)
 		local kind = Skins.kindOf(skin)
 		if kind ~= "line" then
 			local icon = label(holder, ICONS[skin.id] or "✨", { font = FONT.display, textSize = big and 96 or 58, size = UDim2.new(1, 0, 1, skin.ribbon and -14 or 0) })
-			icon.TextTransparency = (ICONS[skin.id] == "—") and 0.5 or 0
+			icon.TextTransparency = (ICONS[skin.id] == "🚫") and 0.5 or 0
 			if skin.ribbon then
 				local bar = frame(holder, { size = UDim2.new(0.74, 0, 0, 8), pos = UDim2.new(0.13, 0, 1, -16), color = C.white, radius = 4 })
 				local colors = skin.ribbon.rainbow and Skins.RAINBOW or skin.ribbon.colors

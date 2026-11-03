@@ -2420,6 +2420,43 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
+
+El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis
+tematizados de todo el juego". Hecho así:
+
+- **La hoja de iconos**: 93 dibujos con el estilo de la interfaz pastel
+  (pegatina redonda, contorno oscuro `#2f2a4a`, colores pastel, brillo
+  blanco), en una sola imagen de 10 columnas de casillas de 100 px
+  (1000x1000; Roblox achica lo que pase de 1024). Se dibuja con código en
+  `assets/iconos/fuente/iconos.html` (abrirla con `servidor.ps1` de esa
+  carpeta: guarda `assets/iconos/iconos.png`) y está subida como
+  `rbxassetid://137120699432739`. Para añadir uno: dibujarlo al FINAL de
+  `ICONS` en la página, volver a subir la hoja y poner el nombre al final de
+  `Icons.LIST` y el id nuevo en `Icons.SHEET`.
+- **`Icons.luau`** (ReplicatedStorage/DancingLine): `LIST` (el orden de la
+  hoja), `EMOJI` (qué emoji se cambia por qué dibujo, ~150),
+  `Icons.image(parent, nombre o emoji, props)`, `Icons.apply(img, …)`, y
+  `Icons.swap(label)`: si el texto de una etiqueta es SOLO un emoji con
+  dibujo, pone el dibujo encima (hijo `_Icon`) y esconde el texto (el
+  texto sigue siendo el emoji, así que el código que lo compara no cambia;
+  si alguien la desvanece, el dibujo la sigue). `Icons.watch(PlayerGui)`
+  (lo llama `LineClient`) lo hace con TODA la interfaz, ahora y después:
+  pastillas de la plaza, tienda, editor, minijuegos, paneles... Además
+  `UI.tile`/`UI.setTileText` lo hacen directamente y las burbujas de los
+  animales (`LobbyFauna` `say`) también.
+- Lo que NO cambia: los emojis dentro de una frase ("🎓 Academia"),
+  porque Roblox no mete imágenes en mitad de un texto; las notas de colores
+  que suben por el fondo del menú (atributo `KeepEmoji`); y los emojis sin
+  dibujo todavía (se pueden ir añadiendo).
+- En la tienda, "sin estela/sin adorno" es el icono 🚫 propio (antes "—").
+- **Las fotos de los personajes** en las fichas de la tienda: el
+  `catalogo.png` del paquete (880x1600, pasaba de 1024) reempaquetado en
+  6x6 casillas de 168x165 (`assets/iconos/personajes.png`, 1008x990, misma
+  página), subido como `rbxassetid://103660885538933`;
+  `Config.figureSheet` ya lo usa (6 columnas).
+- Prueba: `Icons.spec.luau` (hoja, emojis, nombres, swap).
+
 ### Personajes más grandes, tienda fluida y la tienda del lobby (03/11/2026, segunda vuelta)
 
 El dueño, tras probar: al empezar el nivel se veía el cubo de siempre
