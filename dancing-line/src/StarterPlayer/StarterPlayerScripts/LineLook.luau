@@ -371,9 +371,12 @@ function LineLook.new(parent, opts)
 	]]
 	local figure = opts.figure
 	if figure and figure.figure then
+		-- Más grande que la línea (opts.figureScale, Config.figureScale).
+		self.figureWidth = scale * 2.8 * (opts.figureScale or 1)
+		self.steady = Skins.FIGURE_STEADY and Skins.FIGURE_STEADY[figure.figure] == true
 		local ok, inst = pcall(function()
 			return lineSkins().create(figure.figure, {
-				parent = self.folder, scale = scale * 2.8,
+				parent = self.folder, scale = self.figureWidth,
 				decor = not self.viewport and opts.decor ~= false,
 				estela = not self.viewport,
 			})
@@ -381,6 +384,31 @@ function LineLook.new(parent, opts)
 		if ok then
 			self.figure = inst
 			self.figureId = figure.figure
+			-- La huella: un cuadrado tenue en el suelo, del ancho de la LÍNEA,
+			-- que dice dónde está el choque aunque el personaje sea grande.
+			if not self.viewport and (opts.figureScale or 1) > 1.05 then
+				local tint = Color3.new(1, 1, 1)
+				pcall(function()
+					tint = lineSkins().lineStyle(figure.figure).color
+				end)
+				local w = scale * 2.8
+				local pad = Instance.new("Model")
+				pad.Name = "Huella"
+				for i, spec in ipairs({ { 0, w / 2, w, 0.16 }, { 0, -w / 2, w, 0.16 }, { w / 2, 0, 0.16, w }, { -w / 2, 0, 0.16, w } }) do
+					local bar = piece(pad, Vector3.new(spec[3], 0.06, spec[4]), CFrame.new(spec[1], 0, spec[2]), tint, Enum.Material.Neon)
+					bar.Name = "Bar" .. i
+					bar.Transparency = 0.35
+				end
+				local fill = piece(pad, Vector3.new(w, 0.04, w), CFrame.new(), tint, Enum.Material.Neon)
+				fill.Name = "Fill"
+				fill.Transparency = 0.85
+				pad.Parent = self.folder
+				self.footprint = pad
+				self.footprintParts = {}
+				for _, p in ipairs(pad:GetChildren()) do
+					self.footprintParts[p] = p.CFrame
+				end
+			end
 			return self
 		end
 		warn("[LineLook] no se pudo armar el personaje " .. tostring(figure.figure) .. ": " .. tostring(inst))
@@ -571,12 +599,35 @@ function LineLook:update(pos, dir, air)
 	local scale = self.scale
 	local top = pos + Vector3.new(0, self.lineHeight / 2, 0)
 
-	-- El personaje 3D: su centro a medio ancho del suelo que pisa la linea.
+	-- El personaje 3D: apoyado en el suelo que pisa la linea (su centro a
+	-- medio ancho propio por encima). Los "quietos" miran siempre igual.
 	if self.figure then
-		local width = scale * 2.8
-		local center = Vector3.new(pos.X, pos.Y - self.lineHeight / 2 + width / 2, pos.Z)
-		self.lastCF = CFrame.lookAt(center, center + dir)
-		self.figure:update(dt, self.lastCF, { direction = dir, airborne = air == true, speed = self.showcaseSpeed })
+		local width = self.figureWidth or scale * 2.8
+		local floor = pos.Y - self.lineHeight / 2
+		local center = Vector3.new(pos.X, floor + width / 2, pos.Z)
+		local look = dir
+		if self.steady then
+			self.steadyDir = self.steadyDir or dir
+			look = self.steadyDir
+		end
+		self.lastCF = CFrame.lookAt(center, center + look)
+		self.figure:update(dt, self.lastCF, { direction = look, airborne = air == true, speed = self.showcaseSpeed })
+		if self.footprint then
+			local base = CFrame.lookAt(Vector3.new(pos.X, floor + 0.05, pos.Z), Vector3.new(pos.X, floor + 0.05, pos.Z) + dir)
+			local parts = {}
+			local cfs = {}
+			for p, rel in pairs(self.footprintParts) do
+				table.insert(parts, p)
+				table.insert(cfs, base * rel)
+			end
+			if self.parent and self.parent:IsDescendantOf(workspace) then
+				workspace:BulkMoveTo(parts, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+			else
+				for i, p in ipairs(parts) do
+					p.CFrame = cfs[i]
+				end
+			end
+		end
 		return
 	end
 

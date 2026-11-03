@@ -41,6 +41,20 @@ return {
 	lineWidth = 2.8,
 	lineHeight = 2.8,
 	headSize = 3,
+	--[[
+		Los personajes 3D (LineSkins) se ven MÁS GRANDES que la línea: a su
+		ancho se veían diminutos. El choque sigue siendo el de la línea (su
+		cubo); una huella cuadrada en el suelo, del ancho de la línea, dice
+		dónde está de verdad (LineLook).
+	]]
+	figureScale = 1.75,
+	--[[
+		Las fotos de los personajes 3D en las fichas de la tienda: la hoja
+		`LineSkins/.../catalogo.png` (880x1600, 5 columnas, casillas de
+		176x200, la foto en los 172 de arriba) subida a Roblox. Sin subir
+		(image = ""), las fichas llevan un emoji grande.
+	]]
+	figureSheet = { image = "", columns = 5, cell = Vector2.new(176, 200), crop = Vector2.new(176, 172) },
 
 	-- Camara isometrica.
 	-- El camino avanza hacia +X y +Z, asi que la camara va en NEGATIVO:

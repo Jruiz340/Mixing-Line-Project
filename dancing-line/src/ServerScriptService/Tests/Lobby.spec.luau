@@ -165,6 +165,39 @@ return function(t)
 		t.ok((spot.CFrame.Position - center):Dot(toward) > (keeper.CFrame.Position - center):Dot(toward), "el sitio de abrir esta delante del mostrador")
 	end)
 
+	t.test("la tienda nueva: destacado, ocho vitrinas y la pasarela de lineas", function()
+		local room = model:FindFirstChild("Room_tienda")
+		local center, toward = Lobby.roomFrame(Lobby.room("tienda"))
+		local featured = room:FindFirstChild("ShopFeatured")
+		t.ok(featured, "la plataforma del destacado")
+		t.ok(featured.CFrame.LookVector:Dot(toward) > 0.99, "el destacado mira a la plaza")
+		for i = 1, #Lobby.SHOP_CASES do
+			local case = room:FindFirstChild("ShopCase_" .. i)
+			t.ok(case, "vitrina " .. i)
+			if case then
+				local toCenter = Vector3.new(center.X - case.CFrame.Position.X, 0, center.Z - case.CFrame.Position.Z)
+				t.ok(case.CFrame.LookVector:Dot(toCenter.Unit) > 0.5, "la vitrina " .. i .. " mira hacia dentro")
+			end
+		end
+		for i = 1, #Lobby.SHOP_RUNWAY do
+			t.ok(room:FindFirstChild("ShopRunway_" .. i), "punto " .. i .. " de la pasarela")
+		end
+		t.ok(room:FindFirstChild("ShopRunwaySign"), "el cartel de la pasarela")
+		-- Lo de las vitrinas: 8 distintos, Morita y la Pareja siempre, sin el destacado.
+		local Skins = require(game:GetService("ReplicatedStorage").DancingLine.Skins)
+		for day = 100, 110 do
+			local list = Skins.showcaseFigures(day)
+			t.eq(#list, 8, "ocho vitrinas")
+			local seen = {}
+			for _, s in ipairs(list) do
+				t.ok(not seen[s.id], "sin repetir")
+				seen[s.id] = true
+			end
+			t.ok(seen.morita and seen.pareja_gala, "Morita y la Pareja siempre")
+			t.ok(not seen[Skins.featuredFigure(day).id], "el destacado va en el centro, no en una vitrina")
+		end
+	end)
+
 	t.test("el templo de la fama: tres podios, y el tablero mira a la plaza", function()
 		local room = model:FindFirstChild("Room_fama")
 		for i = 1, 3 do

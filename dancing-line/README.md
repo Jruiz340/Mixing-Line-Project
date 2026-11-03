@@ -2420,6 +2420,65 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### Personajes más grandes, tienda fluida y la tienda del lobby (03/11/2026, segunda vuelta)
+
+El dueño, tras probar: al empezar el nivel se veía el cubo de siempre
+tapando la skin; en los saltos (impulso) salía el bloque hasta aterrizar;
+las skins se veían "súper chiquitas"; las abstractas hacían un giro raro
+y trabado en cada toque; la tienda iba trabada en un móvil potente y "no
+quedó linda" ("investiga interfaces de tiendas"); y la tienda del lobby
+tenía que ser mucho mejor, con las líneas y los personajes a la vista
+(por ejemplo Morita en una vitrina para verla y comprarla).
+
+- **El cubo al empezar**: el primer tramo se crea antes que el personaje;
+  ahora, al armar el personaje, `LineClient` esconde lo ya dibujado.
+- **El bloque en los saltos**: en el aire el juego ponía el cubo volador
+  visible cada frame; con personaje (o "Tu avatar") se queda invisible.
+- **Más grandes**: `Config.figureScale = 1.75` (el personaje se dibuja
+  1,75 veces el ancho de la línea, apoyado en el suelo). El choque sigue
+  siendo el de la línea; una HUELLA cuadrada tenue del ancho de la línea,
+  del color del personaje, va en el suelo bajo él para que se sepa dónde
+  está (`LineLook`, modelo "Huella"). La estela crece con él.
+- **Los quietos** (`Skins.FIGURE_STEADY`: las 5 abstractas, Núcleo
+  Atómico y Copo de Nieve) miran siempre igual: ni giran ni hacen la
+  reacción de giro; su estela sigue el camino. En la vitrina no sale ↪.
+- **Fluidez**: el paquete movía las piezas una a una dentro de las
+  vitrinas (fuera de workspace); ahora usa el `BulkMoveTo` del WorldModel
+  (`Runtime`: `rig.bulk` es el WorldRoot). Y la tienda ya no tiene 36
+  miniaturas 3D vivas: una sola vista 3D (la vitrina).
+- **La tienda, tercera versión** (`SkinShop.luau`, rehecha con una guía
+  sacada de la guía de UI de Roblox, las de Fortnite para tiendas y foros
+  de Roblox sobre ViewportFrames): la piel PASTEL del juego (fichas con
+  relieve); la vitrina grande a la izquierda con el precio y el botón de
+  comprar debajo (lo importante a la vista en 3 segundos); secciones en
+  fichas de color arriba a la derecha; "Destacado del día" grande
+  (`Skins.featuredFigure`, el mismo de la tienda del lobby); fichas 2D con
+  la foto del personaje (recorte de `catalogo.png` cuando esté subido:
+  `Config.figureSheet.image`; si no, un emoji grande); precio en ROJO si
+  no alcanza y botón gris; comprar/ponerse ya no rehace la tienda (solo
+  cambia las fichas); buscar espera a que dejes de escribir;
+  `open(mode, { select = id })` abre enseñando un diseño.
+- **La tienda del lobby** (`Lobby.shopRoom`, rehecha; vista en Studio en
+  modo edición y borrada): una boutique de cristal que ocupa la parcela
+  (60x48), con letrero TIENDA grande (fondo de color, letras blancas), la
+  línea en zigzag de neón en el tejado, toldo, macetas; dentro, la
+  PLATAFORMA del destacado del día bajo una cúpula y un foco, OCHO
+  VITRINAS (`Lobby.SHOP_CASES`; `Skins.showcaseFigures`: Morita y la
+  Pareja de Gala siempre y seis que cambian cada día), el mostrador con el
+  tendero y estanterías; fuera, la PASARELA DE LÍNEAS (lila con zigzag
+  blanco, `Lobby.SHOP_RUNWAY`) con su cartel a un lado (un arco a lo ancho
+  tapaba la fachada). El cliente (`ShopShowcase.luau`, lo arranca
+  `LineClient` al entrar a la plaza) pone los personajes 3D, sus carteles
+  (nombre, rareza, precio en rojo si no alcanza, "Tuyo", "✓ Puesto") y
+  "Ver en la tienda" (abre la tienda con ese elegido), hace girar el
+  destacado (a ratos corre) y pasea por la pasarela las líneas, estelas y
+  adornos de uno en uno con su nombre. Solo anima con el jugador cerca y
+  las 3 vitrinas más cercanas; lejos lo deshace.
+- Pruebas: en `LineLook.spec` la huella y los quietos; en `Lobby.spec` la
+  tienda nueva (destacado mirando a la plaza, 8 vitrinas mirando dentro,
+  la pasarela, y que las vitrinas no repiten, llevan siempre a Morita y la
+  Pareja y no repiten el destacado).
+
 ### Los personajes 3D y la tienda nueva (03/11/2026)
 
 Tras dos meses sin tocarlo, el dueño trajo `LineSkins/` (raíz del

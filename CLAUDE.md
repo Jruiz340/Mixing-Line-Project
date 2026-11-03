@@ -269,10 +269,18 @@ Y **los 36 PERSONAJES 3D** (paquete `LineSkins/` del dueño, copiado a
 (`Skins.FIGURES`, `Skins.FIGURE_PRICE`), en el juego por `LineLook`
 (`styleSegment`, `die`), y **la tienda rehecha entera** (`SkinShop.luau`:
 menú lateral, buscador, fichas 3D, vitrina interactiva). Ver README, "Los
-personajes 3D y la tienda nueva".
+personajes 3D y la tienda nueva". El personaje ES la línea (los tramos no
+se ven). Segunda vuelta el mismo día: personajes 1,75x más grandes con
+huella del ancho de la línea, los "quietos" (`Skins.FIGURE_STEADY`) no
+giran, tienda v3 PASTEL y ligera (una sola vista 3D; las fichas usan
+`Config.figureSheet.image` = `catalogo.png` subido, PENDIENTE de subir;
+sin ella, emojis) y la **tienda del lobby** rehecha (boutique con
+destacado del día, 8 vitrinas con personajes y pasarela de líneas;
+`Lobby.shopRoom` + cliente `ShopShowcase.luau`). La "pareja de gala" y
+Morita son de la familia del dueño.
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por la sección **0000000000000000** (segunda vuelta de personajes y tiendas, 03/11), luego **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

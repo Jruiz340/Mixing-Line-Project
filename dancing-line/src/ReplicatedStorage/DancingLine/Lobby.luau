@@ -1188,30 +1188,62 @@ local function plainRoom(model, room)
 end
 
 --[[
-	LA TIENDA: una casita de dulces, del color de su isla (rosa y nata), con
-	tejado a dos aguas, toldo de rayas con bolitas, escaparates en los
-	lados y estanterias llenas de muestras de linea. Detras del mostrador
-	atiende el tendero (el avatar del dueño, ver LobbyService). Acercarse
-	al mostrador abre la tienda (ShopSpot). Delante, pedestales con una L
-	de cada color, como un escaparate en la calle.
+	LA TIENDA (rehecha el 03/11/2026: "mucho mejor, más detallada, más
+	grande, dinámica, interactiva; que se vean en el lobby las líneas que
+	puedes elegir; por ejemplo Morita en una vitrina para verla y comprarla").
 
-	Todo se mide en un marco propio: x a lo ancho, y hacia arriba y z hacia
-	la plaza (la casa mira a la plaza).
+	Una BOUTIQUE de cristal que ocupa toda la parcela:
+
+	  - Fachada de cristal hacia la plaza, con columnas blancas, el letrero
+	    TIENDA en grande, un toldo de rayas sobre la puerta y una línea en
+	    zigzag de neón por el borde del tejado (el logo del juego).
+	  - Dentro: en el centro, la PLATAFORMA del destacado del día (un
+	    personaje legendario girando bajo una cúpula de cristal y un foco);
+	    a los lados, OCHO VITRINAS de cristal con un personaje 3D en cada
+	    una (Morita y la Pareja de Gala siempre, y seis que cambian cada
+	    día; ver Skins.showcaseFigures). Acercarse a una vitrina deja "Ver
+	    en la tienda": abre la tienda con ese personaje elegido.
+	  - Al fondo, el mostrador con el tendero (el avatar del dueño) y las
+	    estanterías con muestras de línea; acercarse al mostrador abre la
+	    tienda (ShopSpot), como siempre.
+	  - Fuera, LA PASARELA DE LÍNEAS: una tarima con un zigzag por el que
+	    corren, de una en una, las líneas y estelas de la tienda, con su
+	    nombre en el arco de encima ("Ver en la tienda" también).
+
+	Lo que se mueve lo pone el CLIENTE (ShopShowcase): los personajes 3D
+	son cosméticos y pesan, y cada jugador ve su precio o si ya es suyo.
+	Aquí solo van el edificio y los SITIOS (anclas):
+	  ShopFeatured        la plataforma del destacado (mirando a la plaza)
+	  ShopCase_1..8       las vitrinas (mirando al centro de la tienda)
+	  ShopRunway_1..5     los puntos del zigzag de la pasarela
+	  ShopRunwaySign      el arco de la pasarela
+	Se conservan ShopHeader (+ShopTitle), ShopCounter, ShopKeeperSpot y
+	ShopSpot (las pruebas y LobbyService los buscan).
+
+	Todo se mide en el marco de la parcela (60 x 48): x a lo ancho, y hacia
+	arriba y z hacia la plaza.
 ]]
-local SHOP_SAMPLES = { rgb(240, 82, 66), rgb(90, 200, 255), rgb(255, 200, 70), rgb(255, 74, 216) }
 local SHELF_COLORS = {
 	rgb(124, 207, 188), rgb(255, 150, 196), rgb(150, 215, 255), rgb(98, 80, 200), rgb(255, 196, 64),
 	rgb(235, 60, 70), rgb(255, 74, 216), rgb(140, 255, 60), rgb(170, 110, 255), rgb(255, 110, 20),
 }
+Lobby.SHOP_CASES = {
+	{ -21, -19 }, { -21, -12.5 }, { -21, -6 }, { -21, 0.5 },
+	{ 21, -19 }, { 21, -12.5 }, { 21, -6 }, { 21, 0.5 },
+}
+Lobby.SHOP_RUNWAY = { { -22, 21 }, { -11, 21 }, { -11, 16.5 }, { 0, 16.5 }, { 0, 12 }, { 11, 12 } }
+Lobby.SHOP_RUNWAY_TOP = 1.1 -- la altura de la cara de arriba del zigzag
+
 local function shopRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
 	local right = Vector3.yAxis:Cross(toward)
 	local frame = CFrame.fromMatrix(center, right, Vector3.yAxis, toward)
-	local cream = rgb(255, 246, 236)
+	local cream = rgb(255, 248, 240)
 	local wall = room.colors[2]
 	local accent = room.colors[3]
 	local white = rgb(255, 255, 255)
 	local hot = rgb(255, 110, 150)
+	local glassColor = rgb(200, 236, 255)
 
 	local function box(name, size, x, y, z, color, material, collide)
 		local part = Scenery.block(group, center, size, color, 0, material)
@@ -1220,128 +1252,257 @@ local function shopRoom(model, room)
 		part.CanCollide = collide == true
 		return part
 	end
-
-	-- El suelo de la casa, las paredes y los escaparates.
-	box("ShopDeck", Vector3.new(30, 0.4, 20), 0, 0.2, -4, cream, nil, true)
-	box("ShopWall", Vector3.new(30, 12, 1), 0, 6.4, -13.5, wall, nil, true)
-	box("ShopWainscot", Vector3.new(30.2, 2.4, 1.2), 0, 1.6, -13.5, accent)
-	for _, side in ipairs({ -1, 1 }) do
-		box("ShopWall", Vector3.new(1, 12, 14), side * 14.5, 6.4, -7, wall, nil, true)
-		box("ShopWainscot", Vector3.new(1.2, 2.4, 14.2), side * 14.5, 1.6, -7, accent)
-		local glass = box("ShopWindow", Vector3.new(1.15, 3.6, 5.2), side * 14.5, 7, -7, rgb(190, 235, 255), Enum.Material.Glass)
-		glass.Transparency = 0.45
-		box("ShopWindowFrame", Vector3.new(1.25, 0.35, 5.8), side * 14.5, 8.95, -7, white)
-		box("ShopWindowFrame", Vector3.new(1.25, 0.35, 5.8), side * 14.5, 5.05, -7, white)
-		-- Postes de la esquina de delante.
-		box("ShopPost", Vector3.new(1.2, 10.4, 1.2), side * 14.4, 5.6, 0, white, nil, true)
+	local function glass(name, size, x, y, z, collide)
+		local g = box(name, size, x, y, z, glassColor, Enum.Material.Glass, collide)
+		g.Transparency = 0.72
+		g.CastShadow = false
+		return g
 	end
-
-	-- El letrero de la fachada: una viga blanca con TIENDA en grande.
-	local header = box("ShopHeader", Vector3.new(30, 2.6, 1), 0, 11.7, 0.2, white)
-	local gui = Instance.new("SurfaceGui")
-	gui.Name = "ShopTitle"
-	gui.Face = Enum.NormalId.Back
-	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 40
-	gui.MaxDistance = 300
-	gui.Parent = header
-	local title = Instance.new("TextLabel")
-	title.BackgroundTransparency = 1
-	title.Size = UDim2.fromScale(1, 1)
-	title.Font = Enum.Font.FredokaOne
-	title.TextScaled = true
-	title.TextColor3 = accent
-	title.Text = "♪  TIENDA  ♪"
-	title.Parent = gui
-
-	-- Tejado a dos aguas, con la cumbrera blanca.
-	prism(group, accent, frame * CFrame.new(0, 13, -6.5), 32, 6, 17)
-	box("ShopRidge", Vector3.new(32.4, 0.6, 0.8), 0, 19, -6.5, white)
-
-	-- Toldo de rayas, inclinado hacia la plaza, con bolitas en el borde.
-	local tilt = math.rad(22)
-	for i = 0, 13 do
-		local x = -13 + i * 2
-		local color = i % 2 == 0 and white or hot
-		local stripe = box("ShopAwning", Vector3.new(2, 0.25, 4.5), x, 9.6, 2.2, color)
-		stripe.CFrame = frame * CFrame.new(x, 9.6, 2.2) * CFrame.Angles(tilt, 0, 0)
-		local ball = Instance.new("Part")
-		ball.Name = "ShopAwningBall"
+	local function neon(name, size, x, y, z, color)
+		local n = box(name, size, x, y, z, color, Enum.Material.Neon)
+		n.CastShadow = false
+		return n
+	end
+	local function upright(name, diameter, height, x, y, z, color, material, collide)
+		local d = disc(group, name, (frame * CFrame.new(x, y, z)).Position, diameter, height, color, material, collide)
+		return d
+	end
+	local function lamp(x, y, z, color, range)
+		local ball = box("ShopBulb", Vector3.new(1.1, 1.1, 1.1), x, y, z, color or rgb(255, 236, 200), Enum.Material.Neon)
 		ball.Shape = Enum.PartType.Ball
-		ball.Anchored = true
-		ball.CanCollide = false
-		ball.Material = Enum.Material.SmoothPlastic
-		ball.Color = color
-		ball.Size = Vector3.new(0.9, 0.9, 0.9)
-		ball.CFrame = frame * CFrame.new(x, 9.6 - 2.25 * math.sin(tilt) - 0.35, 2.2 + 2.25 * math.cos(tilt))
-		ball.Parent = group
+		ball.CastShadow = false
+		local light = Instance.new("PointLight")
+		light.Color = color or rgb(255, 226, 180)
+		light.Range = range or 18
+		light.Brightness = 1.1
+		light.Parent = ball
+		return ball
+	end
+	local function sign(part, face, text, color, ppStud)
+		local gui = Instance.new("SurfaceGui")
+		gui.Name = part.Name == "ShopHeader" and "ShopTitle" or "Sign"
+		gui.Face = face
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = ppStud or 40
+		gui.MaxDistance = 300
+		gui.LightInfluence = 0
+		gui.Parent = part
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, 1)
+		t.Font = Enum.Font.FredokaOne
+		t.TextScaled = true
+		t.TextColor3 = color
+		t.Text = text
+		t.Parent = gui
+		return gui
 	end
 
-	-- El mostrador, con su caja registradora.
-	box("ShopCounter", Vector3.new(20, 3.4, 2.6), 0, 2.1, -1.5, rgb(255, 232, 240), nil, true)
-	box("ShopCounterTop", Vector3.new(21, 0.4, 3.2), 0, 3.95, -1.5, accent)
-	for k = -4, 4 do
-		box("ShopCounterStripe", Vector3.new(0.5, 3.4, 0.1), k * 2.2, 2.1, -0.15, white)
-	end
-	box("ShopRegister", Vector3.new(1.8, 1.2, 1.4), 6.5, 4.75, -1.8, rgb(52, 56, 74))
-	box("ShopRegisterScreen", Vector3.new(1.4, 0.6, 0.1), 6.5, 5.6, -1.45, rgb(110, 232, 255), Enum.Material.Neon).CastShadow = false
+	------------------------------------------------------------------
+	-- El edificio
+	------------------------------------------------------------------
 
-	-- Estanterias en la pared del fondo, llenas de muestras.
-	local n = 0
-	for row, y in ipairs({ 4.2, 6.9, 9.6 }) do
-		box("ShopShelf", Vector3.new(26, 0.35, 1.8), 0, y, -12.4, white)
-		for k = -2, 2 do
-			n += 1
-			local color = SHELF_COLORS[(n - 1) % #SHELF_COLORS + 1]
-			local x = k * 5 + (row % 2 == 0 and 1.2 or 0)
-			-- Una L de linea, como las de la tienda.
-			box("ShelfSample", Vector3.new(2.2, 0.7, 0.7), x - 0.4, y + 0.55, -12.4, color, Enum.Material.Neon).CastShadow = false
-			box("ShelfSample", Vector3.new(0.7, 0.7, 1.5), x + 0.75, y + 0.55, -12.0, color, Enum.Material.Neon).CastShadow = false
+	box("ShopDeck", Vector3.new(54, 0.4, 31), 0, 0.2, -8, cream, nil, true)
+	-- Baldosas en damero suave, del rosa de la sala.
+	for gx = -6, 6 do
+		for gz = -7, 0 do
+			if (gx + gz) % 2 == 0 then
+				box("ShopTile", Vector3.new(3.9, 0.06, 3.6), gx * 4, 0.43, -21 + (gz + 7) * 3.65 - 0.6, rgb(255, 232, 240)).CastShadow = false
+			end
+		end
+	end
+	-- La alfombra del pasillo: de la puerta al mostrador.
+	box("ShopRug", Vector3.new(7, 0.12, 22), 0, 0.5, -4, accent).CastShadow = false
+	box("ShopRugEdge", Vector3.new(7.6, 0.1, 22.6), 0, 0.46, -4, white).CastShadow = false
+
+	-- Paredes: fondo y laterales, con zócalo de color.
+	box("ShopWall", Vector3.new(54, 16, 1), 0, 8.2, -23.5, wall, nil, true)
+	box("ShopWainscot", Vector3.new(54.2, 2.6, 1.3), 0, 1.7, -23.5, accent)
+	for _, side in ipairs({ -1, 1 }) do
+		box("ShopWall", Vector3.new(1, 16, 30), side * 26.5, 8.2, -8.5, wall, nil, true)
+		box("ShopWainscot", Vector3.new(1.3, 2.6, 30.2), side * 26.5, 1.7, -8.5, accent)
+		-- Ventanales altos en los laterales (por encima de las vitrinas).
+		for _, z in ipairs({ -15.5, -3 }) do
+			glass("ShopWindow", Vector3.new(1.2, 3.4, 9), side * 26.5, 12.6, z)
+			box("ShopWindowFrame", Vector3.new(1.3, 0.3, 9.6), side * 26.5, 14.4, z, white)
+			box("ShopWindowFrame", Vector3.new(1.3, 0.3, 9.6), side * 26.5, 10.8, z, white)
 		end
 	end
 
-	-- El sitio del tendero: detras del mostrador, mirando a la plaza.
-	local keeperAt = (frame * CFrame.new(0, 0.4, -5)).Position
+	-- La fachada: columnas blancas y cristal; la puerta (x -6..6) abierta.
+	for _, x in ipairs({ -26.5, -16, -6, 6, 16, 26.5 }) do
+		box("ShopColumn", Vector3.new(1.8, 12, 1.8), x, 6.2, 6.6, white, nil, true)
+		box("ShopColumnBase", Vector3.new(2.4, 0.8, 2.4), x, 0.8, 6.6, accent)
+	end
+	for _, span in ipairs({ { -26.5, -16 }, { -16, -6 }, { 6, 16 }, { 16, 26.5 } }) do
+		local mid, w = (span[1] + span[2]) / 2, math.abs(span[2] - span[1]) - 1.8
+		glass("ShopGlass", Vector3.new(w, 10.6, 0.4), mid, 5.7, 6.6, true)
+		box("ShopGlassSill", Vector3.new(w, 0.5, 1), mid, 0.65, 6.6, white, nil, true)
+	end
+
+	-- El letrero de la fachada: TIENDA en grande.
+	-- Fondo de color y letras blancas: se lee desde toda la plaza.
+	local header = box("ShopHeader", Vector3.new(54, 4.4, 1.4), 0, 14.4, 6.8, accent)
+	sign(header, Enum.NormalId.Back, "♪  TIENDA  ♪", white, 30)
+	box("ShopHeaderTrim", Vector3.new(54.4, 0.5, 1.6), 0, 12.2, 6.8, white)
+	-- El tejado: plano, con borde, y la línea en zigzag de neón (el logo).
+	box("ShopRoof", Vector3.new(56, 1, 32), 0, 17.1, -8.4, accent)
+	box("ShopRoofTrim", Vector3.new(56.6, 0.6, 1.2), 0, 16.6, 7.6, white)
+	local zig = { { -24, 0 }, { -18, 1 }, { -12, 0 }, { -6, 1 }, { 0, 0 }, { 6, 1 }, { 12, 0 }, { 18, 1 }, { 24, 0 } }
+	for i = 1, #zig - 1 do
+		local a = (frame * CFrame.new(zig[i][1], 18.2 + zig[i][2] * 1.6, 7.4)).Position
+		local b = (frame * CFrame.new(zig[i + 1][1], 18.2 + zig[i + 1][2] * 1.6, 7.4)).Position
+		local seg = bar(group, "ShopZigzag", (a + b) / 2, (b - a).Unit, (b - a).Magnitude + 0.6, 0.6, 0.6, rgb(255, 82, 90), Enum.Material.Neon)
+		seg.CastShadow = false
+	end
+
+	-- El toldo de rayas sobre la puerta, con bolitas en el borde.
+	local tilt = math.rad(22)
+	for i = 0, 5 do
+		local x = -5 + i * 2
+		local color = i % 2 == 0 and white or hot
+		local stripe = box("ShopAwning", Vector3.new(2, 0.25, 4.2), x, 11.4, 8.4, color)
+		stripe.CFrame = frame * CFrame.new(x, 11.4, 8.4) * CFrame.Angles(tilt, 0, 0)
+		local ball = box("ShopAwningBall", Vector3.new(0.9, 0.9, 0.9), x, 11.4 - 2.1 * math.sin(tilt) - 0.35, 8.4 + 2.1 * math.cos(tilt), color)
+		ball.Shape = Enum.PartType.Ball
+	end
+
+	-- Lámparas que cuelgan del techo, a lo largo del pasillo.
+	for _, z in ipairs({ -18, -10, -2, 4 }) do
+		box("ShopLampCord", Vector3.new(0.15, 3, 0.15), 0, 15.1, z, rgb(80, 70, 90))
+		lamp(0, 13.4, z, rgb(255, 236, 205), 22)
+	end
+
+	------------------------------------------------------------------
+	-- Al fondo: el mostrador y las estanterías
+	------------------------------------------------------------------
+
+	box("ShopCounter", Vector3.new(16, 3.4, 2.6), 0, 2.1, -16.5, rgb(255, 232, 240), nil, true)
+	box("ShopCounterTop", Vector3.new(17, 0.4, 3.2), 0, 3.95, -16.5, accent)
+	for k = -3, 3 do
+		box("ShopCounterStripe", Vector3.new(0.5, 3.4, 0.1), k * 2.2, 2.1, -15.15, white)
+	end
+	box("ShopRegister", Vector3.new(1.8, 1.2, 1.4), 5.5, 4.75, -16.8, rgb(52, 56, 74))
+	neon("ShopRegisterScreen", Vector3.new(1.4, 0.6, 0.1), 5.5, 5.6, -16.45, rgb(110, 232, 255))
+	-- Una cesta de "notas" (monedas) sobre el mostrador.
+	for k = 0, 5 do
+		local coin = box("ShopCoin", Vector3.new(0.2, 0.9, 0.9), -5 + (k % 3) * 0.9, 4.6 + math.floor(k / 3) * 0.25, -16.5 + (k % 2) * 0.4, rgb(255, 204, 64), Enum.Material.Neon)
+		coin.Shape = Enum.PartType.Cylinder
+		coin.CastShadow = false
+	end
+	-- Estanterías en la pared del fondo, con muestras de línea en L.
+	local n = 0
+	for row, y in ipairs({ 7.2, 10.2 }) do
+		box("ShopShelf", Vector3.new(44, 0.35, 1.8), 0, y, -22.6, white)
+		for k = -5, 5 do
+			n += 1
+			local color = SHELF_COLORS[(n - 1) % #SHELF_COLORS + 1]
+			local x = k * 4 + (row % 2 == 0 and 1.6 or 0)
+			neon("ShelfSample", Vector3.new(2, 0.6, 0.6), x - 0.4, y + 0.5, -22.6, color)
+			neon("ShelfSample", Vector3.new(0.6, 0.6, 1.3), x + 0.7, y + 0.5, -22.25, color)
+		end
+	end
+	-- El cartel del fondo, sobre las estanterías.
+	local banner = box("ShopBackSign", Vector3.new(30, 2.6, 0.4), 0, 13.6, -22.9, white)
+	sign(banner, Enum.NormalId.Back, "¡PERSONAJES NUEVOS CADA DÍA!", hot, 30)
+
+	-- El tendero, detrás del mostrador, mirando a la plaza.
+	local keeperAt = (frame * CFrame.new(0, 0.4, -19.5)).Position
 	local keeper = anchor(group, "ShopKeeperSpot", keeperAt)
 	keeper.CFrame = CFrame.lookAt(keeperAt, keeperAt + toward)
 
-	-- Farolillos a los lados de la entrada.
+	-- Acercarse al mostrador abre la tienda (por delante del tendero).
+	local spot = anchor(group, "ShopSpot", (frame * CFrame.new(0, 0, -13)).Position)
+	trigger(spot, "shop", "shop", 4)
+
+	------------------------------------------------------------------
+	-- En el centro: la plataforma del destacado del día
+	------------------------------------------------------------------
+
+	local fz = -5
+	upright("ShopFeaturedBase", 12, 1, 0, 0.9, fz, white, nil, true)
+	upright("ShopFeaturedRing", 12.8, 0.6, 0, 0.7, fz, rgb(255, 196, 64), Enum.Material.Neon, false).CastShadow = false
+	upright("ShopFeaturedTop", 9.5, 0.4, 0, 1.55, fz, rgb(255, 236, 244), nil, false)
+	-- La cúpula: un cilindro de cristal, sin techo que tape.
+	local dome = upright("ShopFeaturedDome", 10, 9, 0, 6.2, fz, glassColor, Enum.Material.Glass, true)
+	dome.Transparency = 0.88
+	dome.CastShadow = false
+	upright("ShopFeaturedCap", 10.6, 0.5, 0, 10.9, fz, rgb(255, 196, 64), Enum.Material.Neon, false).CastShadow = false
+	-- El foco que la ilumina desde el techo.
+	local spotPart = box("ShopFeaturedSpot", Vector3.new(1.4, 0.8, 1.4), 0, 16.2, fz, rgb(60, 60, 80))
+	local spotLight = Instance.new("SpotLight")
+	spotLight.Face = Enum.NormalId.Bottom
+	spotLight.Angle = 40
+	spotLight.Range = 22
+	spotLight.Brightness = 3
+	spotLight.Color = rgb(255, 240, 220)
+	spotLight.Parent = spotPart
+	local featuredAt = (frame * CFrame.new(0, 1.75, fz)).Position
+	local featured = anchor(group, "ShopFeatured", featuredAt)
+	featured.CFrame = CFrame.lookAt(featuredAt, featuredAt + toward)
+	-- Su placa, mirando a la puerta.
+	local plaque = box("ShopFeaturedPlaque", Vector3.new(6, 1.4, 0.3), 0, 1.6, fz + 6.3, white)
+	plaque.CFrame = frame * CFrame.new(0, 1.6, fz + 6.3) * CFrame.Angles(math.rad(-20), 0, 0)
+	sign(plaque, Enum.NormalId.Back, "⭐ DESTACADO DEL DÍA", accent, 40)
+
+	------------------------------------------------------------------
+	-- A los lados: las ocho vitrinas
+	------------------------------------------------------------------
+
+	for i, spec in ipairs(Lobby.SHOP_CASES) do
+		local x, z = spec[1], spec[2]
+		box("ShopCaseBase", Vector3.new(6, 2.4, 6), x, 1.6, z, white, nil, true)
+		neon("ShopCaseGlow", Vector3.new(6.2, 0.25, 6.2), x, 2.85, z, accent)
+		glass("ShopCaseGlass", Vector3.new(5.6, 7, 5.6), x, 6.5, z, true)
+		box("ShopCaseCap", Vector3.new(6.2, 0.6, 6.2), x, 10.3, z, white)
+		local bulb = lamp(x, 9.6, z, rgb(255, 245, 230), 12)
+		bulb.Size = Vector3.new(0.7, 0.7, 0.7)
+		local at = (frame * CFrame.new(x, 2.98, z)).Position
+		local inward = (frame * CFrame.new(0, 2.98, z)).Position - at
+		local case = anchor(group, "ShopCase_" .. i, at)
+		case.CFrame = CFrame.lookAt(at, at + inward.Unit)
+	end
+
+	------------------------------------------------------------------
+	-- Fuera: la pasarela de líneas
+	------------------------------------------------------------------
+
+	box("ShopRunwayDeck", Vector3.new(52, 0.8, 15), 0, 0.4, 16, rgb(186, 166, 244), nil, true)
+	neon("ShopRunwayEdge", Vector3.new(52.4, 0.2, 0.4), 0, 0.85, 23.6, accent)
+	neon("ShopRunwayEdge", Vector3.new(52.4, 0.2, 0.4), 0, 0.85, 8.4, accent)
+	local top = Lobby.SHOP_RUNWAY_TOP
+	for i = 1, #Lobby.SHOP_RUNWAY - 1 do
+		local a, b = Lobby.SHOP_RUNWAY[i], Lobby.SHOP_RUNWAY[i + 1]
+		local mx, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
+		local lx, lz = math.abs(b[1] - a[1]) + 4, math.abs(b[2] - a[2]) + 4
+		box("ShopRunwayTile", Vector3.new(lx, 0.3, lz), mx, top - 0.15, mz, rgb(255, 255, 255), nil, false).CastShadow = false
+	end
+	for i, p in ipairs(Lobby.SHOP_RUNWAY) do
+		anchor(group, "ShopRunway_" .. i, (frame * CFrame.new(p[1], top, p[2])).Position)
+	end
+	--[[
+		El cartel de la pasarela: a un lado (a la derecha, donde no pasa el
+		zigzag), no un arco a lo ancho: el arco tapaba la fachada desde la
+		plaza (visto en Studio el 03/11/2026).
+	]]
+	for _, x in ipairs({ 15, 25 }) do
+		box("ShopRunwayPost", Vector3.new(0.9, 7, 0.9), x, 4.3, 20.5, white, nil, true)
+	end
+	local board = box("ShopRunwayArch", Vector3.new(11.6, 3, 0.6), 20, 6.6, 20.5, accent)
+	sign(board, Enum.NormalId.Back, "〰 PRUEBA LAS LÍNEAS 〰", white, 30)
+	lamp(15, 8.2, 20.5, rgb(255, 214, 160), 18)
+	lamp(25, 8.2, 20.5, rgb(255, 214, 160), 18)
+	local signAt = (frame * CFrame.new(20, 6.6, 20.5)).Position
+	anchor(group, "ShopRunwaySign", signAt)
+
+	-- Macetas a los lados de la puerta.
 	for _, side in ipairs({ -1, 1 }) do
-		box("ShopLampPost", Vector3.new(0.5, 7, 0.5), side * 17.5, 3.5, 3, rgb(126, 92, 62), Enum.Material.Wood)
-		local lamp = box("ShopLamp", Vector3.new(1.5, 1.5, 1.5), side * 17.5, 7.4, 3, rgb(255, 226, 170), Enum.Material.Neon)
-		lamp.Shape = Enum.PartType.Ball
-		lamp.CastShadow = false
-		local light = Instance.new("PointLight")
-		light.Color = rgb(255, 214, 160)
-		light.Range = 16
-		light.Brightness = 1.2
-		light.Parent = lamp
+		upright("ShopPot", 2.6, 2.2, side * 9, 1.5, 9, rgb(240, 150, 180), nil, true)
+		local bush = box("ShopBush", Vector3.new(3, 3, 3), side * 9, 3.6, 9, rgb(120, 200, 120))
+		bush.Shape = Enum.PartType.Ball
+		local flower = box("ShopFlower", Vector3.new(0.8, 0.8, 0.8), side * 9 + 0.6, 4.8, 9.4, rgb(255, 120, 170))
+		flower.Shape = Enum.PartType.Ball
 	end
-
-	-- La alfombra de la entrada.
-	box("ShopRug", Vector3.new(12, 0.12, 4.5), 0, 0.08, 8.2, accent).CastShadow = false
-
-	-- Escaparate en la calle: pedestales con una L de cada color.
-	for i, color in ipairs(SHOP_SAMPLES) do
-		local x = ({ -24, -16, 16, 24 })[i]
-		local at = (frame * CFrame.new(x, 0, 12)).Position
-		local base = CFrame.lookAt(at, at + toward)
-		local stand = Scenery.block(group, at, Vector3.new(4.5, 3, 4.5), Lobby.theme.path)
-		stand.CFrame = base + Vector3.new(0, 1.5, 0)
-		stand.CanCollide = true
-		local pa = (base * CFrame.new(-1.4, 0, 1)).Position + Vector3.new(0, 3.3, 0)
-		local pb = (base * CFrame.new(0.4, 0, 1)).Position + Vector3.new(0, 3.3, 0)
-		local pc = (base * CFrame.new(0.4, 0, -1.2)).Position + Vector3.new(0, 3.3, 0)
-		for _, seg in ipairs({ { pa, pb }, { pb, pc } }) do
-			local dir = (seg[2] - seg[1]).Unit
-			local part = bar(group, "Sample", (seg[1] + seg[2]) / 2, dir, (seg[2] - seg[1]).Magnitude + 0.8, 0.8, 0.6, color, Enum.Material.Neon)
-			part.CastShadow = false
-		end
-	end
-
-	-- Acercarse al mostrador abre la tienda.
-	local spot = anchor(group, "ShopSpot", (frame * CFrame.new(0, 0, 4.5)).Position)
-	trigger(spot, "shop", "shop", 5)
 end
 
 --[[

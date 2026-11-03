@@ -110,14 +110,16 @@ function Rig:solve(rootCF, scale)
 			cfList[j] = world[rec.bone] * rec.cf
 		end
 	end
-	if self.bulk == false then
-		-- fuera de workspace (p.ej. ViewportFrame/WorldModel): asignación directa
+	if not self.bulk then
+		-- fuera de un mundo (sin WorldRoot): asignación directa
 		local list = self.partList
 		for j = 1, #list do
 			list[j].CFrame = cfList[j]
 		end
 	else
-		workspace:BulkMoveTo(self.partList, cfList, MOVE_MODE)
+		-- workspace o el WorldModel de una vitrina (03/11/2026: antes la
+		-- vitrina movía pieza a pieza y la tienda se trababa en el móvil)
+		self.bulk:BulkMoveTo(self.partList, cfList, MOVE_MODE)
 	end
 end
 
@@ -328,7 +330,7 @@ function Runtime.new(def, opts)
 	self.decorFolder = nil
 
 	model.Parent = opts.parent or workspace
-	self.rig.bulk = model:IsDescendantOf(workspace)
+	self.rig.bulk = model:FindFirstAncestorWhichIsA("WorldRoot") or false
 	-- pose inicial para que no aparezca en el origen
 	if def.init then
 		def.init(self.fx, self.state)
@@ -641,12 +643,12 @@ function Runtime:_stepDeath(dt)
 		end
 	end
 	if #parts > 0 then
-		if self.rig.bulk == false then
+		if not self.rig.bulk then
 			for k = 1, #parts do
 				parts[k].CFrame = cfs[k]
 			end
 		else
-			workspace:BulkMoveTo(parts, cfs, MOVE_MODE)
+			self.rig.bulk:BulkMoveTo(parts, cfs, MOVE_MODE)
 		end
 	end
 end
@@ -700,7 +702,7 @@ function Runtime:setVisible(on)
 	self.visible = on
 	self.model.Parent = on and (self.opts.parent or workspace) or nil
 	if on then
-		self.rig.bulk = self.model:IsDescendantOf(workspace)
+		self.rig.bulk = self.model:FindFirstAncestorWhichIsA("WorldRoot") or false
 	end
 	if self.decorFolder then
 		self.decorFolder.Parent = on and self.model.Parent or nil

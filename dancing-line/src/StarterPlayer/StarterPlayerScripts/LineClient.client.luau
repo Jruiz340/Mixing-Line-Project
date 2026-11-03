@@ -542,7 +542,7 @@ function home.buildFx(lineTheme)
 	end
 	home.look = home.LineLook.new(workspace, {
 		line = home.skin(), trail = home.worn("trail"), head = home.worn("head"),
-		figure = (figure and figure.figure) and figure or nil,
+		figure = (figure and figure.figure) and figure or nil, figureScale = Config.figureScale,
 		theme = lineTheme, lineHeight = Config.lineHeight, scale = Config.lineWidth / 2.8,
 		runnerTemplate = home.LineLook.runnerTemplate(player.UserId),
 	})
@@ -1982,7 +1982,9 @@ local function syncTrail(s, quiet)
 	play.drawn = #path
 	if s.air then
 		local cube = flyer()
-		cube.Transparency = 0
+		-- Con un personaje 3D o tu avatar no hay cubo: vuela el personaje.
+		local hidden = (home.look ~= nil and home.look.figure ~= nil) or home.skin().avatar == true
+		cube.Transparency = hidden and 1 or 0
 		cube.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
 	else
 		growTrail(s.pos)
@@ -2429,6 +2431,15 @@ local function buildScene()
 	headPart.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
 	headPart.Parent = workspace
 	home.buildFx(theme)
+	-- Lo que ya estaba dibujado (el primer tramo, el cubo) antes de armar al
+	-- personaje: con uno puesto, tampoco se ve.
+	if home.look and trailFolder then
+		for _, p in ipairs(trailFolder:GetChildren()) do
+			if p:IsA("BasePart") then
+				home.look:styleSegment(p)
+			end
+		end
+	end
 	home.updateFx(headPart.Position, s.dir, s.air)
 
 	-- La cámara ya mira a la salida: la cuenta atrás enseña lo que viene.
@@ -3325,6 +3336,28 @@ local function enterLobby(worldId)
 		end
 		-- La galeria del Taller: las maquetas de tus ultimos niveles (se
 		-- refresca al volver a la plaza, como mucho cada 30 s).
+		-- La tienda del lobby: personajes en las vitrinas, el destacado del
+		-- día y la pasarela de líneas (ShopShowcase, 03/11/2026).
+		if not lobbyUI.shopShowcase then
+			local okShop, why = pcall(function()
+				lobbyUI.shopShowcase = require(script.Parent:WaitForChild("ShopShowcase")).start({
+					openShop = function(id)
+						if state == "lobby" and not home.shop.isOpen() then
+							lobbyUI.openShop(id)
+						end
+					end,
+					owns = function(skin)
+						return home.Skins.owns(home.wallet, skin, nil, player.UserId)
+					end,
+					wallet = function()
+						return home.wallet
+					end,
+				})
+			end)
+			if not okShop then
+				warn("ShopShowcase: " .. tostring(why))
+			end
+		end
 		if not lobbyUI.showcase then
 			lobbyUI.showcase = require(script.Parent:WaitForChild("WorkshopShowcase")).start()
 		else
@@ -3452,7 +3485,8 @@ end
 
 -- La tienda de lineas, desde el mostrador o desde la barra. El avatar se
 -- queda quieto mientras esta abierta.
-function lobbyUI.openShop()
+-- `select`: el diseño que la tienda enseña al abrir (las vitrinas del lobby).
+function lobbyUI.openShop(select)
 	local character = player.Character
 	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
 	if humanoid then
@@ -3463,7 +3497,7 @@ function lobbyUI.openShop()
 			humanoid.WalkSpeed = 20
 		end
 	end
-	home.shop.open("shop")
+	home.shop.open("shop", { select = select })
 end
 -- La tienda Premium, desde su pastilla, el "+" de las notas o la tienda
 -- normal (Titulos). El avatar se queda quieto mientras esta abierta.

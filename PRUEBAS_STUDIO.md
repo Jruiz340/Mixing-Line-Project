@@ -15,7 +15,26 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 000000000000000. Personajes 3D y la tienda nueva (03/11/2026) — EMPEZAR POR AQUÍ
+## 0000000000000000. Segunda vuelta: tamaño, saltos, tienda fluida y tienda del lobby (03/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Al empezar un nivel con un personaje NO se ve el cubo de la línea.
+- [ ] En un impulso (salto) no aparece el bloque: vuela el personaje.
+- [ ] El personaje se ve grande (1,75 veces la línea) y debajo hay una
+      huella cuadrada tenue del ancho de la línea; los choques son justos.
+- [ ] Teseracto, Galaxia, Hélice, Ecualizador, Giroscopio, Núcleo y Copo
+      NO giran en cada toque; su estela sigue el camino.
+- [ ] La tienda va fluida en el móvil, con colores pastel y fichas con
+      relieve; vitrina grande a la izquierda; precio en rojo si no alcanza.
+- [ ] "Destacado del día" grande arriba; las secciones arriba a la derecha.
+- [ ] En el lobby, la tienda nueva: letrero TIENDA grande, cristal, el
+      destacado girando en el centro, 8 vitrinas con personajes (Morita y la
+      Pareja de Gala siempre), carteles con precio, y "Ver en la tienda"
+      (E o tocar) abre la tienda con ese personaje.
+- [ ] Fuera, la pasarela: corren líneas/estelas/adornos de uno en uno y el
+      cartel dice cuál es; "Ver en la tienda" abre ese.
+- [ ] Sigue pudiéndose abrir la tienda acercándose al mostrador.
+
+## 000000000000000. Personajes 3D y la tienda nueva (03/11/2026)
 
 - [ ] La tienda abre grande, con fondo violeta y el menú a la izquierda
       (Destacados, Personajes 3D, Líneas, Estelas, Adornos, Especiales, Lo mío).

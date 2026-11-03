@@ -168,6 +168,15 @@ Skins.LIST = {
 	rareza (Skins.FIGURE_PRICE).
 ]]
 Skins.FIGURE_PRICE = { Rara = 2500, ["Épica"] = 4000, Legendaria = 6500 }
+--[[
+	Las que NO giran con la línea (03/11/2026): formas que ya se mueven
+	solas (espirales, órbitas, anillos). Girarlas 90° en cada toque se
+	veía trabado; van siempre mirando igual y su estela sigue el camino.
+]]
+Skins.FIGURE_STEADY = {
+	teseracto = true, helice_adn = true, galaxia_espiral = true, ecualizador = true, giroscopio = true,
+	nucleo_atomico = true, copo_nieve = true,
+}
 Skins.FIGURE_THEMES = { "Animales", "Personajes", "Naturaleza", "Fantasía", "Sci-Fi", "Abstractas" }
 Skins.FIGURES = {
 	{ "oso_explorador", "Osito Explorador", "Animales", "Rara", "Un osito con sombrero y mochila que no para de explorar" },
@@ -212,6 +221,58 @@ for _, f in ipairs(Skins.FIGURES) do
 		id = f[1], kind = "figure", figure = f[1], name = f[2], theme = f[3], figureRarity = f[4],
 		desc = f[5], tab = "figuras", price = Skins.FIGURE_PRICE[f[4]],
 	})
+end
+
+local function figuresOf(rarity)
+	local out = {}
+	for _, s in ipairs(Skins.LIST) do
+		if s.figure and (rarity == nil or s.figureRarity == rarity) then
+			table.insert(out, s)
+		end
+	end
+	return out
+end
+
+function Skins.today()
+	return math.floor(os.time() / 86400)
+end
+
+-- El personaje destacado del día: uno legendario que cambia cada día. La
+-- tienda (su portada) y la plataforma del centro de la tienda del lobby
+-- enseñan el mismo.
+function Skins.featuredFigure(day)
+	local legends = figuresOf("Legendaria")
+	return legends[((day or Skins.today()) * 7) % math.max(#legends, 1) + 1]
+end
+
+--[[
+	Los de las vitrinas de la tienda del lobby (8): Morita y la Pareja de
+	Gala siempre (son de la familia del creador), y seis más que cambian
+	cada día, sin repetir el destacado.
+]]
+Skins.SHOWCASE_ALWAYS = { "morita", "pareja_gala" }
+function Skins.showcaseFigures(day)
+	day = day or Skins.today()
+	local featured = Skins.featuredFigure(day)
+	local out, seen = {}, { [featured and featured.id or ""] = true }
+	for _, id in ipairs(Skins.SHOWCASE_ALWAYS) do
+		local s = Skins.byId(id)
+		if s and not seen[id] then
+			seen[id] = true
+			table.insert(out, s)
+		end
+	end
+	local all = figuresOf(nil)
+	local k = 0
+	while #out < 8 and k < #all * 3 do
+		k += 1
+		local s = all[(day * 13 + k * 5) % #all + 1]
+		if not seen[s.id] then
+			seen[s.id] = true
+			table.insert(out, s)
+		end
+	end
+	return out
 end
 
 Skins.TABS = {

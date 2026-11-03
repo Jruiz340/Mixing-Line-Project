@@ -63,6 +63,25 @@ return function(t)
 
 	-- Los personajes 3D (LineSkins, 03/11/2026) en la punta: en el juego y
 	-- en la vista previa; pintan los tramos, estallan y vuelven.
+	t.test("personaje grande: huella del ancho de la linea; los quietos no giran", function()
+		local holder = Instance.new("Folder")
+		local look = LineLook.new(holder, { figure = Skins.byId("galaxia_espiral"), scale = 1, figureScale = 1.75 })
+		t.ok(look.footprint ~= nil, "lleva huella")
+		t.ok(math.abs(look.figureWidth - 2.8 * 1.75) < 1e-6, "se dibuja 1.75 veces la linea")
+		look:update(Vector3.new(0, 1.4, 0), Vector3.new(1, 0, 0), false)
+		local first = look.lastCF.LookVector
+		look:update(Vector3.new(0, 1.4, 1), Vector3.new(0, 0, 1), false)
+		t.ok((look.lastCF.LookVector - first).Magnitude < 1e-4, "la galaxia no gira al girar la linea")
+		look:destroy()
+		local bear = LineLook.new(holder, { figure = Skins.byId("oso_explorador"), scale = 1, figureScale = 1.75 })
+		bear:update(Vector3.new(0, 1.4, 0), Vector3.new(1, 0, 0), false)
+		local a = bear.lastCF.LookVector
+		bear:update(Vector3.new(0, 1.4, 1), Vector3.new(0, 0, 1), false)
+		t.ok((bear.lastCF.LookVector - a).Magnitude > 0.5, "el osito si gira")
+		bear:destroy()
+		t.eq(#holder:GetChildren(), 0)
+	end)
+
 	t.test("un personaje 3D ES la linea: esconde los tramos, estalla y vuelve", function()
 		local holder = Instance.new("Folder")
 		for _, viewport in ipairs({ false, true }) do
