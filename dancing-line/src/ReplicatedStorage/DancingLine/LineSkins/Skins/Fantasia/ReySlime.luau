@@ -15,6 +15,27 @@ local VELVET_D = "#7d1428"
 local ERMINE = "#fbf8f0"
 local STRIDE = 1.2
 
+-- Estilo vóxel (03/11/2026): rehecho a cubitos como Morita.
+local PX = 0.035
+local PAL = {
+	K = "#10301a", -- ojos
+	X = "#ffffff",
+	m = "#1c4a24", -- boca
+	T = "#ff8fa0", -- lengua
+	P = "#ff9fb0", -- mejillas
+	G = GOLD,
+	g = GOLD_D,
+	R = "#e3234f", -- rubí
+	U = "#3fa0ff", -- zafiro
+	V = { VELVET, "Fabric" },
+	v = { VELVET_D, "Fabric" },
+	E = { ERMINE, "Fabric" },
+	e = "#1a1a1a",
+}
+-- una capa de gelatina translúcida
+local function goo(b, center, size, color, alpha)
+	b:box("jelly", size * PX, CF(center * PX), color or GOO, "Glass", alpha or 0.28)
+end
 return {
 	id = "rey_slime",
 	name = "Rey Slime",
@@ -28,78 +49,72 @@ return {
 		b:bone("jelly", "blob", CF())
 		b:bone("face", "blob", V(0, 0.3, -0.33))
 		b:bone("crown", "blob", V(0, 0.62, 0.02))
-		b:bone("cape", "blob", V(0, 0.48, 0.2))
-		b:bone("cape2", "cape", V(0, -0.22, 0.06))
+		b:bone("cape", "blob", V(0, 0.48, 0.24))
+		b:bone("cape2", "cape", V(0, -0.22, 0.03))
 		b:bone("loot", "blob", V(0, 0.25, 0.02))
 
-		-- cuerpo de gelatina (capas)
-		b:ellipsoid("jelly", V(0.84, 0.66, 0.8), CF(0, 0.31, 0), GOO, "Glass", 0.35)
-		b:ellipsoid("jelly", V(0.62, 0.46, 0.6), CF(0, 0.26, 0), GOO_D, "SmoothPlastic", 0.55)
-		b:ellipsoid("jelly", V(1.0, 0.12, 0.96), CF(0, 0.05, 0), GOO, "Glass", 0.3)
-		-- brillos especulares
-		b:ellipsoid("jelly", V(0.16, 0.08, 0.06), CF(-0.2, 0.52, -0.25) * A(20, 30, 20), "#ffffff", "Neon", 0.2)
-		b:ball("jelly", 0.05, V(-0.08, 0.58, -0.25), "#ffffff", "Neon", 0.25)
-		-- burbujas internas
-		for i = 0, 8 do
-			local a = i * 2.4
-			local r = 0.12 + (i % 3) * 0.06
-			b:ball("jelly", 0.04 + (i % 3) * 0.02, V(math.cos(a) * r, 0.16 + (i % 4) * 0.08, math.sin(a) * r), "#d6ffd8", "Glass", 0.4)
-		end
-		-- tesoros tragados: moneda, llave y hueso de pez
-		b:cyl("loot", 0.025, 0.12, CF(0.14, 0, 0.1) * A(0, 30, 70), GOLD, "Metal", 0.2)
-		b:ring("loot", CF(-0.14, 0.05, 0.08) * A(90, 20, 0), 0.04, 0.018, 10, "#b8c0c8", "Metal", 0.2)
-		b:rod("loot", V(-0.14, 0.01, 0.08), V(-0.14, -0.15, 0.06), 0.022, "#b8c0c8", "Metal", 0.2)
-		b:box("loot", V(0.05, 0.022, 0.022), CF(-0.115, -0.12, 0.065), "#b8c0c8", "Metal", 0.2)
-		b:box("loot", V(0.04, 0.022, 0.022), CF(-0.12, -0.08, 0.065), "#b8c0c8", "Metal", 0.2)
-		b:rod("loot", V(0.0, -0.12, -0.08), V(0.0, -0.12, 0.12), 0.015, "#e8e8e0", "SmoothPlastic", 0.25)
-		for k = 0, 3 do
-			local z = -0.04 + k * 0.045
-			b:rod("loot", V(-0.05, -0.1, z), V(0.05, -0.14, z), 0.01, "#e8e8e0", "SmoothPlastic", 0.25)
+		-- el cuerpo: gelatina escalonada como una pirámide de cubos blanda
+		goo(b, V(0, 3, 0), V(20, 6, 19))
+		goo(b, V(0, 9, 0), V(18.6, 6, 17.6))
+		goo(b, V(0, 13.8, 0), V(16, 3.6, 15))
+		goo(b, V(0, 16.6, 0), V(11, 2, 10))
+		-- un núcleo más oscuro dentro y un charquito a los pies
+		goo(b, V(0, 7, 0), V(13, 9, 12), GOO_D, 0.55)
+		goo(b, V(0, 0.4, 0), V(22, 0.8, 21), GOO_D, 0.4)
+		-- brillos de la gelatina
+		b:box("jelly", V(3, 1.6, 0.4) * PX, CF(-5.5 * PX, 14.5 * PX, -7.6 * PX), "#eaffef", "Neon", 0.2)
+		b:box("jelly", V(1.2, 1.2, 0.4) * PX, CF(-2.6 * PX, 15.3 * PX, -7.6 * PX), "#eaffef", "Neon", 0.2)
+		b:box("jelly", V(0.4, 3, 2.4) * PX, CF(-9.5 * PX, 10 * PX, -3 * PX), "#eaffef", "Neon", 0.35)
+		-- gotas que escurren por los lados
+		for k = 0, 5 do
+			local a = k * math.pi / 3
+			local x, z = math.cos(a) * 9.6, math.sin(a) * 9.2
+			goo(b, V(x, 5.4 - (k % 2) * 1.4, z), V(1.6, 3 + (k % 2) * 1.6, 1.6), GOO_D, 0.35)
 		end
 
-		-- cara
-		b:ellipsoid("face", V(0.1, 0.15, 0.05), CF(-0.11, 0.04, 0), "#123a1a", "SmoothPlastic")
-		b:ellipsoid("face", V(0.1, 0.15, 0.05), CF(0.11, 0.04, 0), "#123a1a", "SmoothPlastic")
-		b:ball("face", 0.04, V(-0.125, 0.08, -0.03), "#ffffff", "Neon")
-		b:ball("face", 0.04, V(0.095, 0.08, -0.03), "#ffffff", "Neon")
-		local smile = {}
-		for i = 0, 8 do
-			local a = math.rad(195 + i * 18.75)
-			smile[#smile + 1] = V(math.cos(a) * 0.09, -0.08 + math.sin(a) * 0.05, -0.01)
+		-- la cara: ojos enormes con brillo, sonrisa y mejillas
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("face", V(sx * 3.6 * PX, 0.8 * PX, 0), V(3, 4.2, 0.5), PX, PAL, "K")
+			b:pixelBox("face", V(sx * 3.6 * PX - 0.6 * PX, 1.9 * PX, -0.35 * PX), V(1.2, 1.2, 0.1), PX, PAL, "X")
+			b:pixelBox("face", V(sx * 3.6 * PX + 0.7 * PX, -0.4 * PX, -0.35 * PX), V(0.6, 0.6, 0.1), PX, PAL, "X")
+			b:pixelBox("face", V(sx * 6.6 * PX, -2 * PX, 0), V(2.2, 1, 0.3), PX, PAL, "P")
 		end
-		b:tube("face", smile, 0.02, "#123a1a", "SmoothPlastic")
-		b:disc("face", V(-0.2, -0.05, 0.03), V(-0.5, 0, -1), 0.08, 0.01, "#ff8fa8", "SmoothPlastic", 0.2)
-		b:disc("face", V(0.2, -0.05, 0.03), V(0.5, 0, -1), 0.08, 0.01, "#ff8fa8", "SmoothPlastic", 0.2)
+		b:pixels("face", CF(0, -3 * PX, -0.1 * PX), PX, {
+			"m.....m",
+			".mmmmm.",
+			"..mTm..",
+		}, PAL, ".", 0.4 * PX)
 
-		-- corona
-		b:cyl("crown", 0.1, 0.36, CF(0, 0, 0) * A(0, 0, 90), GOLD, "Metal")
-		b:ring("crown", CF(0, -0.045, 0), 0.18, 0.03, 18, GOLD_D, "Metal")
-		b:ring("crown", CF(0, 0.045, 0), 0.18, 0.025, 18, GOLD_D, "Metal")
-		local gems = { "#e8304a", "#3a7bff", "#2fd07a", "#a64dff", "#3a7bff" }
-		for i = 0, 4 do
-			local a = math.rad(i * 72 - 90)
-			local base = V(math.cos(a) * 0.17, 0.05, math.sin(a) * 0.17)
-			local tip = V(math.cos(a) * 0.17, 0.2, math.sin(a) * 0.17)
-			local side = V(-math.sin(a), 0, math.cos(a)) * 0.07
-			b:tri("crown", base + side, base - side, tip, GOLD, "Metal", 0, 0.03)
-			b:ball("crown", 0.05, tip, GOLD_D, "Metal")
-			b:ball("crown", 0.04, V(math.cos(a) * 0.185, 0.0, math.sin(a) * 0.185), gems[i + 1], "Glass", 0.05)
-		end
-		b:crystal("crown", V(0, 0.0, -0.185), V(0, 0, -1), 0.035, 0.02, 0.025, 6, "#e8304a", "Glass", 0, 0.02)
+		-- tesoros tragados que giran dentro
+		b:pixelBox("loot", V(-2.5 * PX, 1 * PX, 0), V(3, 3, 0.9), PX, PAL, "G", { front = { "GgG", "gGg", "GgG" } })
+		b:box("loot", V(2.2, 2.2, 2.2) * PX, CF(3 * PX, -1.5 * PX, 1 * PX) * A(45, 45, 0), "#e3234f", "Glass", 0.1)
+		b:pixelBox("loot", V(0.5 * PX, -3.5 * PX, -1 * PX), V(2, 0.8, 2), PX, PAL, "G")
+		b:box("loot", V(1.6, 1.6, 1.6) * PX, CF(-1 * PX, 3.6 * PX, 1.5 * PX) * A(45, 0, 45), "#3fa0ff", "Glass", 0.1)
 
-		-- capa real
-		local function capeSeg(bone, w0, w1, h, col)
-			b:quad(bone, V(-w0, 0, 0), V(w0, 0, 0), V(w1, -h, 0.04), V(-w1, -h, 0.04), col, "Fabric", 0, 0.03)
+		-- corona de oro de cubitos con joyas
+		b:pixelBox("crown", V(0, 1.2 * PX, 0), V(9, 2.4, 9), PX, PAL, "G", {
+			front = { "GRGGUGGRG", "ggggggggg" }, back = { "GUGGRGGUG", "ggggggggg" },
+			left = { "GRGGUGGRG", "ggggggggg" }, right = { "GUGGRGGUG", "ggggggggg" },
+		})
+		for _, x in ipairs({ -1, 0, 1 }) do
+			for _, z in ipairs({ -1, 0, 1 }) do
+				if x ~= 0 or z ~= 0 then
+					local corner = x ~= 0 and z ~= 0
+					b:pixelBox("crown", V(x * 3.8 * PX, (corner and 3.8 or 3.2) * PX, z * 3.8 * PX), V(1.4, corner and 2.8 or 1.6, 1.4), PX, PAL, "G")
+					if corner then
+						b:pixelBox("crown", V(x * 3.8 * PX, 5.6 * PX, z * 3.8 * PX), V(0.8, 0.8, 0.8), PX, PAL, "R")
+					end
+				end
+			end
 		end
-		capeSeg("cape", 0.28, 0.33, 0.24, VELVET)
-		capeSeg("cape2", 0.33, 0.38, 0.22, VELVET_D)
-		b:ring("cape", CF(0, 0.02, -0.15) * A(-10, 0, 0), 0.23, 0.08, 18, ERMINE, "Fabric", 0, 25, 155)
-		for i = -2, 2 do
-			b:ball("cape2", 0.05, V(i * 0.08, -0.23, 0.045), ERMINE, "Fabric")
-			b:box("cape2", V(0.015, 0.03, 0.015), CF(i * 0.08, -0.23, 0.02), "#1a1a1a", "SmoothPlastic")
-		end
-		b:box("cape", V(0.02, 0.04, 0.02), CF(-0.15, -0.02, 0.0), "#1a1a1a", "SmoothPlastic")
-		b:box("cape", V(0.02, 0.04, 0.02), CF(0.15, -0.02, 0.0), "#1a1a1a", "SmoothPlastic")
+
+		-- capa real de terciopelo con cuello de armiño
+		b:pixelBox("cape", V(0, 0.6 * PX, 0), V(15, 1.8, 2.4), PX, PAL, "E", {
+			top = { "EEeEEEEeEEEEeEE", "EEEEEeEEEEeEEEE" }, back = { "EEeEEEEeEEEEeEE", "EEEEEeEEEEeEEEE" },
+		})
+		b:pixelBox("cape", V(0, -3.6 * PX, 0.6 * PX), V(15, 6.6, 0.8), PX, PAL, "V", { back = { "VVVVVVVVVVVVVVV", "VVvVVVVVVVVVvVV", "VVVVVVVVVVVVVVV", "VVVVVVvVVVVVVVV", "VVVVVVVVVVVVVVV", "VvVVVVVVVVVVVvV" } })
+		b:pixelBox("cape2", V(0, -3 * PX, 0), V(16, 6, 0.8), PX, PAL, "V", { back = { "VVVVVVVVVVVVVVVV", "VVVvVVVVVVVVvVVV", "VVVVVVVVVVVVVVVV", "VVVVVVVvVVVVVVVV", "VVVVVVVVVVVVVVVV", "VVVVVVVVVVVVVVVV" } })
+		b:pixelBox("cape2", V(0, -6.4 * PX, 0), V(16.4, 0.8, 1), PX, PAL, "G")
 
 		b:collect("drip", function()
 			b:emitter("blob", CF(0, 0.05, 0), "bubble", { Rate = 4, Color = GOO, Speed = { 0.2, 0.5 }, Size = { 0.06, 0.1 }, Acceleration = { 0, 0.3, 0 } })
@@ -111,6 +126,7 @@ return {
 			})
 		end)
 	end,
+
 
 	init = function(fx, s)
 		s.lastHop = 0

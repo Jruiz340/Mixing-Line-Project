@@ -29,6 +29,9 @@ Studio Access to API Services" (sin eso no se guarda nada).
       flotan: corchea, estrella, diamante, vinilo, halo, pez.
 - [ ] Si tenías un diseño que se quitó (Eléctrica, Tóxica, Cubo, Órbita,
       Gorro, estelas de logro), tienes su reemplazo.
+- [ ] Zorro, Pingüino, Colibrí, Oso Polar, Fantasmita y Rey Slime son de
+      cubitos (como Morita) y se mueven bien; su foto en la tienda es la
+      nueva.
 
 ## 00000000000000000. Iconos propios y fotos de personajes (03/11/2026)
 

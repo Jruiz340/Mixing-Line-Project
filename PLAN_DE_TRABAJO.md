@@ -28,7 +28,7 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       grande y girando, no desde lejos.
 
 ## Fase 3. Seis personajes a estilo voxel
-- [ ] Zorro Ártico, Pingüino, Colibrí, Oso Polar (con gafas), Fantasmita y
+- [x] Zorro Ártico, Pingüino, Colibrí, Oso Polar (con gafas), Fantasmita y
       Rey Slime rehechos a cubitos, con el nivel de detalle de Morita.
       Mismas animaciones (correr, caer, impulso). Nueva foto en la hoja de
       la tienda.

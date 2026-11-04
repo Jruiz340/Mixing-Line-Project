@@ -12,6 +12,22 @@ local LANTERN = "#c9a14a"
 local FLAME = "#ffd36b"
 local LOBES = 9
 
+-- Estilo vóxel (03/11/2026): rehecho a cubitos como Morita.
+local PX = 0.035
+local PAL = {
+	K = "#1d1830", -- ojos
+	X = "#ffffff",
+	m = "#5a2a4a", -- boca
+	P = "#ffb3c8", -- mejillas
+	B = "#b48cff", -- lazo
+	b = "#8a62e0",
+	Q = "#c9a14a", -- latón del farol
+	q = "#8a6a2a",
+}
+-- una caja translúcida de la sábana
+local function sheet(b, bone, center, size, alpha)
+	b:box(bone, size * PX, CF(center * PX), SHEET, "SmoothPlastic", alpha or 0.12)
+end
 return {
 	id = "fantasmita",
 	name = "Fantasmita",
@@ -22,66 +38,84 @@ return {
 
 	build = function(b)
 		b:bone("body", "root", V(0, 0.12, 0))
-		b:bone("eyeL", "body", V(-0.11, 0.2, -0.27))
-		b:bone("eyeR", "body", V(0.11, 0.2, -0.27))
-		b:bone("mouth", "body", V(0, 0.06, -0.3))
-		b:bone("armL", "body", V(-0.29, 0.0, -0.04))
-		b:bone("armR", "body", V(0.29, 0.0, -0.04))
-		b:bone("lantern", "armR", V(0.12, -0.08, -0.08))
+		b:bone("eyeL", "body", V(-0.1, 0.16, -0.27))
+		b:bone("eyeR", "body", V(0.1, 0.16, -0.27))
+		b:bone("mouth", "body", V(0, 0.03, -0.27))
+		b:bone("armL", "body", V(-0.28, -0.02, -0.04))
+		b:bone("armR", "body", V(0.28, -0.02, -0.04))
+		b:bone("lantern", "armR", V(0.1, -0.1, -0.08))
 		b:bone("bow", "body", V(0.17, 0.43, -0.05))
 		for i = 1, LOBES do
 			local a = (i - 1) / LOBES * math.pi * 2
-			b:bone("lobe" .. i, "body", V(math.cos(a) * 0.27, -0.2, math.sin(a) * 0.25))
+			b:bone("lobe" .. i, "body", V(math.cos(a) * 0.24, -0.2, math.sin(a) * 0.22))
 		end
 
-		-- sábana: cúpula + cuerpo + faldón
-		b:ellipsoid("body", V(0.62, 0.62, 0.58), CF(0, 0.16, 0), SHEET, "SmoothPlastic", 0.12)
-		b:ellipsoid("body", V(0.6, 0.42, 0.56), CF(0, -0.06, 0), SHEET, "SmoothPlastic", 0.12)
+		-- la sábana: una cúpula escalonada de cubos (casi un cubo con las
+		-- esquinas mordidas) y el faldón de lóbulos que ondea
+		sheet(b, "body", V(0, 0, 0), V(15, 12, 14))
+		sheet(b, "body", V(0, 7.5, 0), V(13, 3, 12))
+		sheet(b, "body", V(0, 9.8, 0), V(10, 1.6, 9))
+		sheet(b, "body", V(0, 11, 0), V(6, 0.8, 5))
+		-- bordes redondeados a escalón en los costados
+		for _, sx in ipairs({ -1, 1 }) do
+			sheet(b, "body", V(sx * 7.9, 2, 0), V(0.8, 8, 12))
+		end
+		sheet(b, "body", V(0, 2, 7.4), V(13, 8, 0.8))
 		for i = 1, LOBES do
-			local a = (i - 1) / LOBES * math.pi * 2
-			b:ellipsoid("lobe" .. i, V(0.19, 0.26, 0.19), CF(0, -0.08, 0) * A(math.deg(math.sin(a)) * 0.2, 0, -math.deg(math.cos(a)) * 0.2), SHEET, "SmoothPlastic", 0.12)
-			b:ball("lobe" .. i, 0.12, V(0, -0.2, 0), SHEET, "SmoothPlastic", 0.12)
+			sheet(b, "lobe" .. i, V(0, -1.5, 0), V(4.6, 5, 4.6))
+			sheet(b, "lobe" .. i, V(0, -4.6, 0), V(3, 1.6, 3))
+			sheet(b, "lobe" .. i, V(0, -5.8, 0), V(1.4, 0.8, 1.4))
 		end
 		-- brillo interior
 		b:collect("inner", function()
-			b:ball("body", 0.36, V(0, 0.08, 0), GLOW, "Neon", 0.75)
+			b:box("body", V(11, 11, 10) * PX, CF(0, 1.6 * PX, 0), GLOW, "Neon", 0.75)
 		end)
-		-- cara
-		for _, sx in ipairs({ -1, 1 }) do
-			local e = sx < 0 and "eyeL" or "eyeR"
-			b:ellipsoid(e, V(0.1, 0.15, 0.06), CF(0, 0, 0), "#1b1a2e", "SmoothPlastic")
-			b:ball(e, 0.045, V(-0.02 * sx + 0.0, 0.035, -0.03), "#ffffff", "Neon")
-			b:ball(e, 0.02, V(0.02 * sx, -0.035, -0.03), "#ffffff", "Neon")
-			b:disc("body", V(sx * 0.19, 0.1, -0.24), V(sx * 0.7, 0, -1), 0.08, 0.01, "#ff9ec7", "SmoothPlastic", 0.1)
-		end
-		b:ellipsoid("mouth", V(0.09, 0.075, 0.05), CF(0, 0, 0), "#2a1630", "SmoothPlastic")
-		b:ellipsoid("mouth", V(0.05, 0.03, 0.03), CF(0, -0.02, -0.015), "#ff7fa4", "SmoothPlastic")
-		-- lacito
-		b:tri("bow", V(0, 0, 0), V(-0.11, 0.06, 0), V(-0.1, -0.06, 0.02), "#a774ff", "SmoothPlastic", 0, 0.03)
-		b:tri("bow", V(0, 0, 0), V(0.11, 0.06, 0), V(0.1, -0.06, 0.02), "#a774ff", "SmoothPlastic", 0, 0.03)
-		b:ball("bow", 0.05, V(0, 0, 0), "#8e5cf0", "SmoothPlastic")
-		-- bracitos
-		b:ellipsoid("armL", V(0.14, 0.1, 0.1), CF(-0.05, -0.02, 0) * A(0, 0, 30), SHEET, "SmoothPlastic", 0.12)
-		b:ellipsoid("armR", V(0.14, 0.1, 0.1), CF(0.05, -0.02, 0) * A(0, 0, -30), SHEET, "SmoothPlastic", 0.12)
 
-		-- farolillo
-		b:ring("lantern", CF(0, 0.12, 0), 0.03, 0.015, 8, LANTERN, "Metal")
-		b:rod("lantern", V(0, 0.12, 0), V(0, 0.07, 0), 0.012, LANTERN, "Metal")
-		b:cone("lantern", V(0, 0.04, 0), V(0, 0.08, 0), 0.08, 6, LANTERN, "Metal")
-		b:cyl("lantern", 0.02, 0.15, CF(0, 0.04, 0) * A(0, 0, 90), "#8a6a2a", "Metal")
-		for k = 0, 3 do
-			local a = math.rad(k * 90 + 45)
-			b:rod("lantern", V(math.cos(a) * 0.06, 0.04, math.sin(a) * 0.06), V(math.cos(a) * 0.06, -0.12, math.sin(a) * 0.06), 0.015, LANTERN, "Metal")
+		-- cara: ojos grandes de píxel, boquita y mejillas
+		for _, n in ipairs({ "eyeL", "eyeR" }) do
+			local sx = n == "eyeL" and -1 or 1
+			b:pixelBox(n, V(0, 0, -0.3 * PX), V(2.4, 3.4, 0.4), PX, PAL, "K")
+			b:pixelBox(n, V(-sx * 0.4 * PX, 0.8 * PX, -0.6 * PX), V(0.9, 0.9, 0.1), PX, PAL, "X")
+			b:pixelBox(n, V(sx * 0.5 * PX, -0.9 * PX, -0.6 * PX), V(0.4, 0.4, 0.1), PX, PAL, "X")
 		end
-		b:box("lantern", V(0.1, 0.14, 0.1), CF(0, -0.04, 0) * A(0, 45, 0), "#ffe9a8", "Glass", 0.45)
-		b:cyl("lantern", 0.025, 0.15, CF(0, -0.13, 0) * A(0, 0, 90), "#8a6a2a", "Metal")
+		b:pixels("mouth", CF(0, 0, -0.5 * PX), PX * 0.8, {
+			"m...m",
+			".mmm.",
+		}, PAL, ".", 0.3 * PX)
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("body", V(sx * 4.6 * PX, 2.2 * PX, -7.25 * PX), V(2, 1, 0.2), PX, PAL, "P")
+		end
+
+		-- bracitos
+		for _, n in ipairs({ "armL", "armR" }) do
+			local sx = n == "armL" and -1 or 1
+			sheet(b, n, V(sx * 1.2, -0.4, 0), V(3.4, 3, 3))
+			sheet(b, n, V(sx * 2.6, -1.2, 0), V(1.6, 1.6, 2))
+		end
+
+		-- farolillo de latón con cristal y llama
+		b:pixelBox("lantern", V(0, 0.9 * PX, 0), V(3.6, 0.7, 3.6), PX, PAL, "Q")
+		b:pixelBox("lantern", V(0, 1.6 * PX, 0), V(1.8, 0.7, 1.8), PX, PAL, "q")
+		b:pixelBox("lantern", V(0, 2.4 * PX, 0), V(0.5, 1, 0.5), PX, PAL, "q")
+		b:box("lantern", V(3, 3.4, 3) * PX, CF(0, -1.2 * PX, 0), "#ffe9a8", "Glass", 0.45)
+		for _, c in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+			b:pixelBox("lantern", V(c[1] * 1.55 * PX, -1.2 * PX, c[2] * 1.55 * PX), V(0.5, 3.4, 0.5), PX, PAL, "Q")
+		end
+		b:pixelBox("lantern", V(0, -3.2 * PX, 0), V(3.6, 0.7, 3.6), PX, PAL, "Q")
 		b:collect("flame", function()
-			b:ellipsoid("lantern", V(0.04, 0.07, 0.04), CF(0, -0.04, 0), FLAME, "Neon")
-			b:ball("lantern", 0.025, V(0, -0.06, 0), "#ffffff", "Neon")
+			b:box("lantern", V(1.2, 1.8, 1.2) * PX, CF(0, -1.4 * PX, 0), FLAME, "Neon")
+			b:box("lantern", V(0.6, 0.8, 0.6) * PX, CF(0, -1.9 * PX, 0), "#ffffff", "Neon")
 		end)
 		b:collect("lampLight", function()
 			b:light("lantern", V(0, -0.04, 0), "#ffcf7a", 8, 1.8)
 		end)
+
+		-- lazo violeta en la cabeza
+		b:pixelBox("bow", V(0, 0, 0), V(1.6, 1.6, 1.6), PX, PAL, "b")
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("bow", V(sx * 1.9 * PX, 0, 0), V(2.2, 2.6, 1.2), PX, PAL, "B", { front = { "BB", "Bb", "BB" } })
+			b:pixelBox("bow", V(sx * 1 * PX, -1.6 * PX, 0), V(0.8, 1.6, 0.8), PX, PAL, "b")
+		end
 
 		b:collect("wisps", function()
 			b:emitter("body", CF(0, -0.3, 0.1), "smoke", {
@@ -93,6 +127,7 @@ return {
 			b:emitter("body", CF(), "sparkle", { Rate = 0, Color = { GLOW, "#ffffff" }, Speed = { 1.5, 3 } })
 		end)
 	end,
+
 
 	animate = function(p, t, s, fx)
 		local m = s.move

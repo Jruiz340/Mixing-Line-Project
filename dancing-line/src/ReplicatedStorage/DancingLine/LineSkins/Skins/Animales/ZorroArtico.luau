@@ -1,18 +1,79 @@
 --!nonstrict
--- Zorro Ártico: zorrito blanco de cola esponjosa que galopa a cuatro patas,
--- con bufanda tejida turquesa y vaho de frío. Levanta nieve y deja escarcha.
+-- Zorro Ártico (estilo vóxel, 03/11/2026): zorrito blanco de cola enorme y
+-- esponjosa, antifaz gris claro, ojos ámbar y bufanda tejida turquesa a
+-- rayas. Galopa a cuatro patas levantando nieve, con vaho de frío, y deja
+-- escarcha. Rehecho a cubitos como Morita (antes era de óvalos).
 local V, CF = Vector3.new, CFrame.new
 local Builder = require(script.Parent.Parent.Parent.Builder)
 local A = Builder.A
+local grid, setPx = Builder.grid, Builder.setPx
 local sin, cos, abs, clamp, exp = math.sin, math.cos, math.abs, math.clamp, math.exp
 
-local WHITE = "#f4f6f8"
-local WHITE_S = "#dfe6ec"
-local SHADOW = "#c9d4de"
-local NOSE = "#26262c"
-local SCARF = "#2bb3a8"
-local SCARF_D = "#1d8a82"
-local SCARF_L = "#e8f7f5"
+local PX = 0.035
+
+local PAL = {
+	W = { "#f4f7fa", "Fabric" }, -- pelaje blanco
+	w = { "#dfe7ee", "Fabric" }, -- sombra del pelaje
+	g = { "#c6d2dd", "Fabric" }, -- sombra honda
+	H = { "#ffffff", "Fabric" }, -- mechones claros
+	E = "#d89a1e", -- iris ámbar
+	e = "#a86e0e",
+	K = "#18161c", -- pupila
+	N = "#26252c", -- nariz
+	n = "#46444e",
+	X = "#ffffff",
+	P = "#f2aeb8", -- interior de la oreja
+	T = "#e9808f", -- lengua
+	S = { "#2bb3a8", "Fabric" }, -- bufanda
+	s = { "#1d857d", "Fabric" },
+	L = { "#e8f7f5", "Fabric" },
+}
+
+local function hash(x, y, s)
+	return bit32.bxor(x * 73856093, y * 19349663, s * 83492791)
+end
+
+-- pelaje: mechones en diagonal y motas de sombra, que se vea esponjoso
+local function fur(w, h, seed, base)
+	base = base or "W"
+	local rows = grid(w, h, base)
+	for y = 1, h do
+		for x = 1, w do
+			local wave = (x + math.floor(y / 2) + seed) % 5
+			local r = hash(x, y, seed) % 9
+			local ch
+			if wave == 0 and r < 5 then
+				ch = "w"
+			elseif r == 7 then
+				ch = "H"
+			elseif r == 3 and wave == 2 then
+				ch = "g"
+			end
+			if ch and ch ~= base then
+				setPx(rows, x, y, ch)
+			end
+		end
+	end
+	return rows
+end
+
+-- tejido de la bufanda: rayas con puntos de punto
+local function knit(w, h, vertical)
+	local rows = grid(w, h, "S")
+	for y = 1, h do
+		for x = 1, w do
+			local k = vertical and y or x
+			if k % 4 == 0 then
+				setPx(rows, x, y, "L")
+			elseif k % 4 == 2 then
+				setPx(rows, x, y, "s")
+			elseif (x + y) % 2 == 0 then
+				setPx(rows, x, y, "s")
+			end
+		end
+	end
+	return rows
+end
 
 return {
 	id = "zorro_artico",
@@ -23,116 +84,135 @@ return {
 	line = { color = "#bfe3f2", material = "Ice" },
 
 	build = function(b)
-		b:bone("body", "root", V(0, -0.06, 0.02))
-		b:bone("head", "body", V(0, 0.2, -0.33))
-		b:bone("eyeL", "head", V(-0.07, 0.035, -0.125))
-		b:bone("eyeR", "head", V(0.07, 0.035, -0.125))
-		b:bone("earL", "head", V(-0.085, 0.1, 0.02))
-		b:bone("earR", "head", V(0.085, 0.1, 0.02))
-		b:bone("jaw", "head", V(0, -0.07, -0.1))
-		b:bone("legFL", "body", V(-0.1, -0.08, -0.2))
-		b:bone("legFR", "body", V(0.1, -0.08, -0.2))
-		b:bone("legBL", "body", V(-0.11, -0.06, 0.2))
-		b:bone("legBR", "body", V(0.11, -0.06, 0.2))
-		b:bone("tail1", "body", V(0, 0.07, 0.3))
-		b:bone("tail2", "tail1", V(0, 0.02, 0.24))
-		b:bone("tail3", "tail2", V(0, 0.01, 0.26))
-		b:bone("scarf", "body", V(0.06, 0.12, -0.2))
+		local bodyY = -0.5 + 6 * PX + 3.5 * PX
+		b:bone("body", "root", V(0, bodyY, 0.04))
+		b:bone("head", "body", V(0, 4 * PX, -8.5 * PX))
+		b:bone("eyeL", "head", V(-2 * PX, 1.2 * PX, -3.16 * PX))
+		b:bone("eyeR", "head", V(2 * PX, 1.2 * PX, -3.16 * PX))
+		b:bone("earL", "head", V(-2.6 * PX, 3 * PX, 0.6 * PX))
+		b:bone("earR", "head", V(2.6 * PX, 3 * PX, 0.6 * PX))
+		b:bone("jaw", "head", V(0, -2.6 * PX, -3.6 * PX))
+		b:bone("legFL", "body", V(-2.4 * PX, -3 * PX, -5 * PX))
+		b:bone("legFR", "body", V(2.4 * PX, -3 * PX, -5 * PX))
+		b:bone("legBL", "body", V(-2.6 * PX, -2.5 * PX, 4.8 * PX))
+		b:bone("legBR", "body", V(2.6 * PX, -2.5 * PX, 4.8 * PX))
+		b:bone("tail1", "body", V(0, 2 * PX, 7 * PX))
+		b:bone("tail2", "tail1", V(0, 0.5 * PX, 4 * PX))
+		b:bone("tail3", "tail2", V(0, 0.3 * PX, 4.2 * PX))
+		b:bone("scarf", "body", V(4.4 * PX, 3 * PX, -6 * PX))
 
 		-- cuerpo
-		b:ellipsoid("body", V(0.34, 0.32, 0.62), CF(0, 0, 0), WHITE, "Fabric")
-		b:ellipsoid("body", V(0.27, 0.09, 0.46), CF(0, 0.13, 0.04), WHITE_S, "Fabric")
-		b:ellipsoid("body", V(0.3, 0.3, 0.26), CF(0, -0.01, -0.24), WHITE, "Fabric")
-		-- pelaje del pecho (mechones)
-		for i = 0, 6 do
-			local a = math.rad(-60 + i * 20)
-			local p = V(math.sin(a) * 0.1, -0.08 - math.cos(a) * 0.02, -0.35 + math.abs(math.sin(a)) * 0.05)
-			b:ball("body", 0.08 + (i % 2) * 0.02, p, i % 2 == 0 and WHITE or WHITE_S, "Fabric")
-		end
-		-- mechones a los costados
-		for _, sx in ipairs({ -1, 1 }) do
-			for i = 0, 3 do
-				local z = -0.15 + i * 0.12
-				b:ellipsoid("body", V(0.06, 0.1, 0.14), CF(sx * 0.14, -0.07 + (i % 2) * 0.03, z) * A(20, 0, sx * -25), i % 2 == 0 and WHITE_S or WHITE, "Fabric")
-			end
-		end
-		-- bufanda tejida
-		b:ring("body", CF(0, 0.11, -0.27) * A(-55, 0, 0), 0.135, 0.075, 16, SCARF, "Fabric")
-		for i = 0, 7 do
-			local a = math.rad(i * 45)
-			b:box("body", V(0.022, 0.08, 0.04), CF(0, 0.11, -0.27) * A(-55, 0, 0) * CF(math.cos(a) * 0.135, 0, math.sin(a) * 0.135) * A(0, -math.deg(a), 0), SCARF_L, "Fabric")
-		end
-		b:box("scarf", V(0.07, 0.025, 0.2), CF(0, 0, 0.1), SCARF, "Fabric")
-		b:box("scarf", V(0.072, 0.027, 0.03), CF(0, 0, 0.08), SCARF_L, "Fabric")
-		b:box("scarf", V(0.072, 0.027, 0.03), CF(0, 0, 0.15), SCARF_D, "Fabric")
-		for i = -1, 1 do
-			b:box("scarf", V(0.015, 0.02, 0.05), CF(i * 0.025, 0, 0.215), SCARF_L, "Fabric")
-		end
-
-		-- patas delanteras
-		for _, n in ipairs({ "legFL", "legFR" }) do
-			b:ellipsoid(n, V(0.11, 0.17, 0.13), CF(0, -0.04, 0), WHITE, "Fabric")
-			b:capsule(n, V(0, -0.1, 0), V(0, -0.3, -0.01), 0.065, WHITE, "Fabric")
-			b:ellipsoid(n, V(0.085, 0.05, 0.12), CF(0, -0.33, -0.03), WHITE_S, "Fabric")
-			for i = -1, 1 do
-				b:ball(n, 0.025, V(i * 0.022, -0.335, -0.09), SHADOW, "Fabric")
-			end
-		end
-		-- patas traseras
-		for _, n in ipairs({ "legBL", "legBR" }) do
-			b:ellipsoid(n, V(0.14, 0.22, 0.2), CF(0, -0.04, 0.0), WHITE, "Fabric")
-			b:capsule(n, V(0, -0.12, 0.03), V(0, -0.22, 0.07), 0.07, WHITE, "Fabric")
-			b:capsule(n, V(0, -0.22, 0.07), V(0, -0.32, 0.03), 0.06, WHITE, "Fabric")
-			b:ellipsoid(n, V(0.085, 0.05, 0.12), CF(0, -0.35, 0.0), WHITE_S, "Fabric")
-			for i = -1, 1 do
-				b:ball(n, 0.025, V(i * 0.022, -0.355, -0.06), SHADOW, "Fabric")
+		b:pixelBox("body", V(0, 0, 0), V(8, 7, 14), PX, PAL, "W", {
+			left = fur(14, 7, 1), right = fur(14, 7, 2), top = fur(8, 14, 3), back = fur(8, 7, 4), front = fur(8, 7, 5),
+			bottom = fur(8, 14, 6, "w"),
+		})
+		-- lomo un poco más alto
+		b:pixelBox("body", V(0, 3.9 * PX, 0.5 * PX), V(6, 1, 11), PX, PAL, "W", { top = fur(6, 11, 7), left = fur(11, 1, 8) })
+		-- pechera esponjosa que sobresale
+		b:pixelBox("body", V(0, -0.6 * PX, -7.5 * PX), V(6, 5, 2), PX, PAL, "H", { front = fur(6, 5, 9, "H") })
+		b:pixelBox("body", V(0, -3.2 * PX, -6.8 * PX), V(4, 1.4, 2), PX, PAL, "H")
+		-- mechones a los costados de la barriga
+		for k = 0, 4 do
+			for _, sx in ipairs({ -1, 1 }) do
+				b:pixelBox("body", V(sx * (3.4 - (k % 2) * 0.5) * PX, -3.9 * PX, (-4 + k * 2) * PX), V(1, 0.8, 1.2), PX, PAL, k % 2 == 0 and "w" or "W")
 			end
 		end
 
-		-- cola esponjosa
-		b:ellipsoid("tail1", V(0.17, 0.17, 0.3), CF(0, 0, 0.12) * A(-10, 0, 0), WHITE, "Fabric")
-		b:ellipsoid("tail2", V(0.24, 0.24, 0.32), CF(0, 0, 0.13), WHITE, "Fabric")
-		b:ellipsoid("tail3", V(0.21, 0.21, 0.28), CF(0, 0, 0.1), WHITE, "Fabric")
-		b:ellipsoid("tail3", V(0.13, 0.13, 0.14), CF(0, 0, 0.24), "#ffffff", "Fabric")
-		for _, bn in ipairs({ "tail1", "tail2", "tail3" }) do
-			local r = bn == "tail2" and 0.1 or 0.075
-			for k = 0, 5 do
-				local a = math.rad(k * 60 + (bn == "tail2" and 30 or 0))
-				local dir = V(math.cos(a), math.sin(a), 0)
-				b:ball(bn, 0.09, dir * r + V(0, 0, 0.13), k % 2 == 0 and WHITE_S or WHITE, "Fabric")
-			end
+		-- bufanda tejida: vuelta al cuello y la punta que ondea (hueso scarf)
+		b:pixelBox("body", V(0, 2.6 * PX, -7 * PX), V(10, 3, 3.6), PX, PAL, "S", {
+			front = knit(10, 3), left = knit(4, 3), right = knit(4, 3), top = knit(10, 4), back = knit(10, 3),
+		})
+		-- el nudo de la bufanda, delante y a un lado
+		b:pixelBox("body", V(2.4 * PX, 1.2 * PX, -8.9 * PX), V(2, 2, 1), PX, PAL, "s")
+		b:pixelBox("scarf", V(0, 0, 3 * PX), V(2.4, 0.8, 6), PX, PAL, "S", { top = knit(2, 6, true), left = knit(6, 1, false) })
+		for k = -1, 1 do
+			b:pixelBox("scarf", V(k * 0.8 * PX, 0, 6.4 * PX), V(0.4, 0.5, 1), PX, PAL, "L")
 		end
 
 		-- cabeza
-		b:ellipsoid("head", V(0.3, 0.26, 0.28), CF(0, 0, 0), WHITE, "Fabric")
-		b:ellipsoid("head", V(0.22, 0.08, 0.2), CF(0, 0.1, 0.02), WHITE_S, "Fabric")
-		-- mejillas con mechones
+		b:pixelBox("head", V(0, 0.5 * PX, 0), V(8, 6, 6), PX, PAL, "W", {
+			front = {
+				"WWWWWWWW",
+				"WWwWWwWW",
+				"WWWWWWWW",
+				"wWWWWWWw",
+				"wwWWWWww",
+				"wwWWWWww",
+			},
+			top = fur(8, 6, 21), back = fur(8, 6, 22), left = fur(6, 6, 23), right = fur(6, 6, 24),
+		})
+		-- mejillas con mechones que salen a los lados
 		for _, sx in ipairs({ -1, 1 }) do
-			b:tri("head", V(sx * 0.12, 0.0, -0.04), V(sx * 0.13, -0.1, 0.04), V(sx * 0.22, -0.08, 0.08), WHITE, "Fabric", 0, 0.03)
-			b:tri("head", V(sx * 0.12, -0.04, -0.02), V(sx * 0.12, -0.11, 0.06), V(sx * 0.19, -0.13, 0.1), WHITE_S, "Fabric", 0, 0.03)
+			b:pixelBox("head", V(sx * 4.6 * PX, -1.4 * PX, 0.4 * PX), V(1.4, 3, 3.4), PX, PAL, "H", { front = { "H", "w", "w" } })
+			b:pixelBox("head", V(sx * 5.3 * PX, -2.4 * PX, 0.8 * PX), V(0.8, 1.4, 2), PX, PAL, "w")
 		end
-		-- hocico
-		b:taper("head", V(0, -0.02, -0.1), V(0, -0.04, -0.27), 0.17, 0.08, 4, WHITE, "Fabric")
-		b:ellipsoid("head", V(0.065, 0.045, 0.05), CF(0, -0.03, -0.285), NOSE, "SmoothPlastic")
-		b:ball("head", 0.018, V(-0.012, -0.018, -0.305), "#ffffff", "Neon")
-		b:rod("head", V(0, -0.055, -0.27), V(0, -0.07, -0.25), 0.012, NOSE)
-		-- bigotes
+		-- hocico fino y largo con la nariz negra
+		b:pixelBox("head", V(0, -1.1 * PX, -4.6 * PX), V(4, 3, 3.4), PX, PAL, "W", {
+			front = { "WWWW", "wWWw", "wwww" },
+			top = { "WWWW", "WwWW", "WWWW" },
+			left = { "WWw", "WWw", "wwg" },
+		})
+		b:pixelBox("head", V(0, -0.2 * PX, -6.5 * PX), V(2, 1.6, 0.8), PX, PAL, "N", { front = { "nN", "NN" } })
+		b:pixelBox("head", V(-0.45 * PX, 0.3 * PX, -6.95 * PX), V(0.5, 0.4, 0.1), PX, PAL, "X")
+		-- cejas
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("head", V(sx * 2.1 * PX, 2.8 * PX, -3.1 * PX), V(2.2, 0.6, 0.4), PX, PAL, "w")
+		end
+		-- bigotes de cubitos finos
 		for _, sx in ipairs({ -1, 1 }) do
 			for k = 0, 1 do
-				b:rod("head", V(sx * 0.04, -0.045 - k * 0.012, -0.24), V(sx * 0.15, -0.03 - k * 0.04, -0.21), 0.006, "#b8c4cf")
+				b:pixelBox("head", V(sx * 3.3 * PX, (-1.2 - k * 0.8) * PX, -5 * PX), V(2.4, 0.2, 0.2), PX, PAL, "g")
 			end
 		end
-		-- mandíbula (se abre al jadear)
-		b:ellipsoid("jaw", V(0.1, 0.035, 0.14), CF(0, 0, -0.07), WHITE, "Fabric")
-		b:ellipsoid("jaw", V(0.06, 0.02, 0.08), CF(0, 0.012, -0.08), "#e88895", "SmoothPlastic")
-		-- ojos ámbar
-		b:eye("eyeL", V(0, 0, 0), 0.065, { iris = "#e0a024", look = V(-0.3, 0, -1) })
-		b:eye("eyeR", V(0, 0, 0), 0.065, { iris = "#e0a024", look = V(0.3, 0, -1) })
-		-- orejas triangulares
-		for _, sx in ipairs({ -1, 1 }) do
-			local ear = sx < 0 and "earL" or "earR"
-			b:cone(ear, V(0, 0, 0), V(sx * 0.04, 0.17, 0.02), 0.06, 4, WHITE, "Fabric")
-			b:tri(ear, V(sx * -0.03, 0.02, -0.045), V(sx * 0.05, 0.02, -0.045), V(sx * 0.035, 0.14, -0.012), "#f2b8c0", "SmoothPlastic", 0, 0.012)
+
+		-- mandíbula (se abre al jadear) con la lengua
+		b:pixelBox("jaw", V(0, -0.3 * PX, -0.9 * PX), V(3.4, 1, 3), PX, PAL, "W", { bottom = fur(3, 3, 25, "w") })
+		b:pixelBox("jaw", V(0, 0.25 * PX, -1 * PX), V(2, 0.3, 2.2), PX, PAL, "T")
+
+		-- ojos ámbar (hueso propio para parpadear)
+		for _, n in ipairs({ "eyeL", "eyeR" }) do
+			local sx = n == "eyeL" and -1 or 1
+			b:pixelBox(n, V(0, 0, 0), V(1.8, 1.8, 0.3), PX, PAL, "E", { front = { "eE", "EE" } })
+			b:pixelBox(n, V(sx * 0.15 * PX, -0.05 * PX, -0.17 * PX), V(0.9, 1.3, 0.1), PX, PAL, "K")
+			b:pixelBox(n, V(-sx * 0.35 * PX, 0.45 * PX, -0.24 * PX), V(0.5, 0.5, 0.1), PX, PAL, "X")
+			-- contorno oscuro de "antifaz" del zorro
+			b:pixelBox(n, V(sx * 0.9 * PX, -0.6 * PX, 0.02 * PX), V(0.9, 0.5, 0.25), PX, PAL, "g")
+		end
+
+		-- orejas grandes en punta (tres pisos), con el interior rosa
+		for _, n in ipairs({ "earL", "earR" }) do
+			b:pixelBox(n, V(0, 0.8 * PX, 0), V(3, 1.6, 1.6), PX, PAL, "W", { back = fur(3, 2, 30) })
+			b:pixelBox(n, V(0, 2.3 * PX, 0.1 * PX), V(2.2, 1.6, 1.3), PX, PAL, "W")
+			b:pixelBox(n, V(0, 3.6 * PX, 0.2 * PX), V(1.2, 1.2, 1), PX, PAL, "W")
+			b:pixelBox(n, V(0, 4.4 * PX, 0.25 * PX), V(0.6, 0.6, 0.8), PX, PAL, "w")
+			b:pixelBox(n, V(0, 1.4 * PX, -0.82 * PX), V(1.8, 2.2, 0.1), PX, PAL, "P")
+			b:pixelBox(n, V(0, 3 * PX, -0.67 * PX), V(0.8, 1.2, 0.1), PX, PAL, "P")
+		end
+
+		-- patas delanteras finas con "calcetines" grises
+		for _, n in ipairs({ "legFL", "legFR" }) do
+			b:pixelBox(n, V(0, -1.6 * PX, 0), V(2.6, 3.6, 2.6), PX, PAL, "W", { front = fur(3, 4, 40), left = fur(3, 4, 41) })
+			b:pixelBox(n, V(0, -4.4 * PX, 0), V(2.2, 2.4, 2.2), PX, PAL, "w")
+			b:pixelBox(n, V(0, -6 * PX, -0.4 * PX), V(2.6, 1, 3), PX, PAL, "g", { top = { "g.g", "ggg", "ggg" } })
+		end
+		-- patas traseras (muslo grande y corvejón)
+		for _, n in ipairs({ "legBL", "legBR" }) do
+			b:pixelBox(n, V(0, -1 * PX, 0.4 * PX), V(3.2, 4.2, 4), PX, PAL, "W", { left = fur(4, 4, 42), right = fur(4, 4, 43), back = fur(3, 4, 44) })
+			b:pixelBox(n, V(0, -4.4 * PX, 1 * PX), V(2.2, 2.8, 2.2), PX, PAL, "w")
+			b:pixelBox(n, V(0, -6.5 * PX, 0.4 * PX), V(2.6, 1, 3), PX, PAL, "g")
+		end
+
+		-- la cola enorme, en tres tramos que engordan y una punta blanquísima
+		b:pixelBox("tail1", V(0, 0, 2 * PX), V(3.4, 3.4, 4.4), PX, PAL, "W", { top = fur(3, 4, 50), left = fur(4, 3, 51), right = fur(4, 3, 52) })
+		b:pixelBox("tail2", V(0, 0, 2.1 * PX), V(5.2, 5, 4.6), PX, PAL, "W", {
+			top = fur(5, 5, 53), left = fur(5, 5, 54), right = fur(5, 5, 55), bottom = fur(5, 5, 56, "w"),
+		})
+		b:pixelBox("tail3", V(0, 0, 1.9 * PX), V(4.6, 4.4, 4.2), PX, PAL, "W", { top = fur(5, 4, 57), left = fur(4, 4, 58), right = fur(4, 4, 59) })
+		b:pixelBox("tail3", V(0, 0.2 * PX, 4.8 * PX), V(3, 3, 2), PX, PAL, "H")
+		b:pixelBox("tail3", V(0, 0.4 * PX, 6 * PX), V(1.6, 1.6, 1), PX, PAL, "H")
+		-- mechones sueltos en la cola
+		for k = 0, 3 do
+			b:pixelBox("tail2", V(((k % 2) - 0.5) * 5.6 * PX, (1 - k * 0.8) * PX, (1 + k) * PX), V(0.8, 1.2, 1.2), PX, PAL, k % 2 == 0 and "H" or "w")
 		end
 
 		-- efectos
@@ -142,7 +222,7 @@ return {
 			})
 		end)
 		b:collect("breath", function()
-			b:emitter("head", CF(0, -0.04, -0.3) * A(-90, 0, 0), "smoke", {
+			b:emitter("head", CF(0, -0.04, -0.26) * A(-90, 0, 0), "smoke", {
 				Rate = 0, Color = "#ffffff", Size = { 0.05, 0.16 }, Transparency = { 0.4, 1 }, Lifetime = { 0.4, 0.6 }, Speed = { 0.3, 0.5 },
 			})
 		end)
@@ -159,31 +239,31 @@ return {
 		local gal = sin(ph)
 		local lift = abs(sin(ph))
 
-		p.body = CF(0, lift * 0.07 * m, 0) * A(cos(ph) * 7 * m - 10 * air, 0, -s.lean * 16)
-		p.head = A(-cos(ph) * 6 * m + sin(t * 1.5) * 3 - 8 * m, s.lean * 15 + sin(t * 0.7) * 4 * (1 - m), 0)
-		p.jaw = A(12 * m + sin(ph * 2) * 4 * m, 0, 0)
+		p.body = CF(0, lift * 0.06 * m, 0) * A(cos(ph) * 6 * m - 10 * air, 0, 0)
+		p.head = A(-cos(ph) * 5 * m + sin(t * 1.5) * 3 - 6 * m, sin(t * 0.7) * 5 * (1 - m), 0)
+		p.jaw = A(10 * m + sin(ph * 2) * 4 * m, 0, 0)
 
-		local amp = 48 * m * (1 - air)
+		local amp = 46 * m * (1 - air)
 		p.legFL = A(gal * amp - 35 * air, 0, 0)
 		p.legFR = A(sin(ph + 0.45) * amp - 35 * air, 0, 0)
 		p.legBL = A(sin(ph + math.pi) * amp + 40 * air, 0, 0)
 		p.legBR = A(sin(ph + math.pi + 0.45) * amp + 40 * air, 0, 0)
 
 		local wag = sin(t * 4)
-		p.tail1 = A(-18 + sin(ph) * 10 * m + 15 * air, wag * 10 - s.lean * 20, 0)
-		p.tail2 = A(8 + sin(ph - 0.7) * 12 * m, sin(t * 4 - 0.8) * 14, 0)
-		p.tail3 = A(10 + sin(ph - 1.4) * 14 * m, sin(t * 4 - 1.6) * 16, 0)
+		p.tail1 = A(-14 + sin(ph) * 8 * m + 15 * air, wag * 10, 0)
+		p.tail2 = A(6 + sin(ph - 0.7) * 10 * m, sin(t * 4 - 0.8) * 12, 0)
+		p.tail3 = A(8 + sin(ph - 1.4) * 12 * m, sin(t * 4 - 1.6) * 14, 0)
 
-		p.scarf = A(-25 * m + sin(t * 14) * 12 * m, 20 + sin(t * 9) * 15 * m, 0)
-		local wig = s.turn * sin(t * 45) * 20
-		p.earL = A(-10 * m, 0, 8 - wig)
-		p.earR = A(-10 * m, 0, -8 + wig)
+		p.scarf = A(-20 * m + sin(t * 14) * 10 * m, 15 + sin(t * 9) * 12 * m, 0)
+		local twitch = (t % 4) < 0.15 and 12 or 0
+		p.earL = A(-8 * m, 0, 6 + twitch)
+		p.earR = A(-8 * m, 0, -6)
 
 		local blink = (t % 2.8) < 0.12 and 0.12 or 1
 		fx:stretch("eyeL", V(1, blink, 1))
 		fx:stretch("eyeR", V(1, blink, 1))
 		local land = exp(-s.landT * 9)
-		fx:stretch("body", V(1 + land * 0.15, 1 - land * 0.2, 1 + 0.06 * lift * m))
+		fx:stretch("body", V(1 + land * 0.12, 1 - land * 0.16, 1))
 
 		fx:rate("snow", m > 0.2 and 30 * m or 0)
 		if t > s.nextBreath then
@@ -202,17 +282,17 @@ return {
 		variants = 2,
 		max = 30,
 		build = function(b, v)
-			b:bone("frost", "root", CF(v == 1 and -0.22 or 0.2, 0.505, 0) * Builder.A(0, v * 25, 0))
-			local c = "#dff4ff"
-			for i = 0, 5 do
-				local a = math.rad(i * 60)
-				local d = V(math.cos(a), 0, math.sin(a))
-				local side = V(-d.Z, 0, d.X)
-				b:rod("frost", V(), d * 0.12, 0.012, c, "Neon", 0.2)
-				b:rod("frost", d * 0.07, d * 0.1 + side * 0.03, 0.008, c, "Neon", 0.2)
-				b:rod("frost", d * 0.07, d * 0.1 - side * 0.03, 0.008, c, "Neon", 0.2)
-			end
-			b:ball("frost", 0.03, V(), "#ffffff", "Neon")
+			-- escarcha: un copito de cubitos en el suelo
+			b:bone("frost", "root", CF(v == 1 and -0.22 or 0.2, 0.505, 0) * A(0, v * 25, 0))
+			b:pixels("frost", CFrame.fromMatrix(V(), V(1, 0, 0), V(0, 0, -1)), 0.025, {
+				"..#.#..",
+				"#..#..#",
+				".#.#.#.",
+				"..###..",
+				".#.#.#.",
+				"#..#..#",
+				"..#.#..",
+			}, { ["#"] = { "#dff4ff", "Neon" } }, ".", 0.01)
 		end,
 		animate = function(p, age, seed, fx)
 			local g = clamp(age / 0.25, 0, 1)

@@ -41,6 +41,53 @@ local function wing(b, bone, sx)
 	end)
 end
 
+-- Estilo vóxel (03/11/2026): rehecho a cubitos como Morita.
+local PX = 0.03
+local vgrid, vset = Builder.grid, Builder.setPx
+local VPAL = {
+	G = { "#17a873", "Foil" }, -- verde esmeralda iridiscente
+	g = { "#0f7f57", "Foil" },
+	L = { "#3fe0a6", "Foil" },
+	W = "#d9efd2", -- pecho
+	w = "#c2dcb9",
+	R = { "#e3234f", "Foil" }, -- gorguera rubí
+	r = { "#ff6a8c", "Foil" },
+	D = "#4a5652", -- pico, patas
+	K = "#101414",
+	X = "#ffffff",
+	F = { "#4f6f73", "SmoothPlastic" }, -- plumas del ala
+	f = { "#6f9396", "SmoothPlastic" },
+	T = "#f3f3f3",
+}
+local function vhash(x, y, s)
+	return bit32.bxor(x * 73856093, y * 19349663, s * 83492791)
+end
+-- plumaje con destellos
+local function shimmer(w, h, seed)
+	local rows = vgrid(w, h, "G")
+	for y = 1, h do
+		for x = 1, w do
+			local r = vhash(x, y, seed) % 7
+			if r == 0 then
+				vset(rows, x, y, "L")
+			elseif r == 3 then
+				vset(rows, x, y, "g")
+			end
+		end
+	end
+	return rows
+end
+local function voxWing(b, bone, sx)
+	-- plumas en escalera, del hombro hacia fuera y hacia atrás
+	b:pixelBox(bone, V(sx * 3.2 * PX, 0, 0.6 * PX), V(6, 0.8, 4), PX, VPAL, "G", { top = shimmer(6, 4, 31) })
+	b:pixelBox(bone, V(sx * 7.6 * PX, 0, 1.2 * PX), V(4, 0.7, 3.4), PX, VPAL, "F", { top = { "FfFf", "fFfF", "FfFf" } })
+	b:pixelBox(bone, V(sx * 10.6 * PX, 0, 1.8 * PX), V(3, 0.6, 2.4), PX, VPAL, "f")
+	b:pixelBox(bone, V(sx * 12.6 * PX, 0, 2.4 * PX), V(1.6, 0.5, 1.6), PX, VPAL, "F")
+	-- "borrón" de movimiento: da sensación de aleteo ultrarrápido
+	b:collect("blur", function()
+		b:box(bone, V(0.62, 0.012, 0.36), CF(sx * 0.27, 0, 0.12), "#cfe7ea", "Glass", 0.82)
+	end)
+end
 return {
 	id = "colibri_esmeralda",
 	name = "Colibrí Esmeralda",
@@ -57,47 +104,44 @@ return {
 		b:bone("tail", "body", V(0, -0.08, 0.17))
 		b:bone("feet", "body", V(0, -0.1, -0.02))
 
-		-- cuerpo
-		b:ellipsoid("body", V(0.2, 0.22, 0.38), CF(0, 0, 0), GREEN, "Foil")
-		b:ellipsoid("body", V(0.16, 0.1, 0.3), CF(0, 0.08, 0.01), GREEN_L, "Foil")
-		b:ellipsoid("body", V(0.15, 0.13, 0.28), CF(0, -0.06, 0.0), BELLY, "SmoothPlastic")
-		-- gorguera rubí (garganta)
-		b:ellipsoid("body", V(0.15, 0.12, 0.12), CF(0, 0.02, -0.17), RUBY, "Foil")
-		for i = -1, 1 do
-			b:tri("body", V(i * 0.04, 0.0, -0.2), V(i * 0.05 - 0.02, -0.09, -0.14), V(i * 0.05 + 0.02, -0.09, -0.14), RUBY_L, "Foil", 0, 0.015)
-		end
-		-- patitas recogidas
-		for _, x in ipairs({ -0.04, 0.04 }) do
-			b:rod("feet", V(x, 0, 0), V(x, -0.05, 0.03), 0.015, DARK)
-			for k = -1, 1 do
-				b:rod("feet", V(x, -0.05, 0.03), V(x + k * 0.012, -0.065, 0.0), 0.008, DARK)
-			end
-		end
+		-- cuerpo: verde esmeralda por encima, pecho claro
+		b:pixelBox("body", V(0, 0, 0.5 * PX), V(6, 6, 10), PX, VPAL, "G", {
+			top = shimmer(6, 10, 1), left = shimmer(10, 6, 2), right = shimmer(10, 6, 3), back = shimmer(6, 6, 4),
+			bottom = vgrid(6, 10, "W"), front = { "GGGGGG", "GGGGGG", "GWWWWG", "WWWWWW", "WwWWwW", "WWWWWW" },
+		})
+		b:pixelBox("body", V(0, -2.4 * PX, -0.5 * PX), V(5, 1.6, 7), PX, VPAL, "W", { bottom = { "WwWwW", "wWwWw", "WwWwW", "wWwWw", "WwWwW", "wWwWw", "WwWwW" } })
 
-		-- cabeza
-		b:ball("head", 0.17, V(0, 0, 0), Builder.shade(GREEN, -0.1), "Foil")
-		b:ellipsoid("head", V(0.12, 0.06, 0.12), CF(0, 0.06, 0.01), GREEN_L, "Foil")
-		b:eye("head", V(-0.06, 0.02, -0.04), 0.05, { iris = "#111", look = V(-0.8, 0.1, -0.6) })
-		b:eye("head", V(0.06, 0.02, -0.04), 0.05, { iris = "#111", look = V(0.8, 0.1, -0.6) })
-		-- manchita blanca detrás del ojo
-		b:ball("head", 0.025, V(-0.075, 0.015, 0.0), "#ffffff", "SmoothPlastic")
-		b:ball("head", 0.025, V(0.075, 0.015, 0.0), "#ffffff", "SmoothPlastic")
-		-- pico largo
-		b:taper("head", V(0, -0.005, -0.07), V(0, -0.03, -0.4), 0.035, 0.01, 6, DARK, "SmoothPlastic")
+		-- cabeza con la gorguera rubí bajo el pico
+		b:pixelBox("head", V(0, 0.6 * PX, -0.5 * PX), V(5.4, 5, 5.4), PX, VPAL, "G", {
+			top = shimmer(5, 5, 5), left = shimmer(5, 5, 6), right = shimmer(5, 5, 7), back = shimmer(5, 5, 8),
+			front = { "GGGGG", "GGGGG", "GGGGG", "GGGGG", "GRrRG" },
+		})
+		b:pixelBox("head", V(0, -2.1 * PX, -1.6 * PX), V(4, 0.8, 2.6), PX, VPAL, "R", { bottom = { "RrRr", "rRrR", "RrRr" } })
+		-- pico largo y fino
+		b:pixelBox("head", V(0, -0.2 * PX, -6.6 * PX), V(0.9, 0.9, 7), PX, VPAL, "D")
+		b:pixelBox("head", V(0, -0.35 * PX, -10.3 * PX), V(0.6, 0.6, 1), PX, VPAL, "K")
+		-- ojos a los lados, con su brillo y la mancha blanca detrás
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("head", V(sx * 2.75 * PX, 1 * PX, -1.2 * PX), V(0.3, 1.6, 1.6), PX, VPAL, "K")
+			b:pixelBox("head", V(sx * 2.92 * PX, 1.4 * PX, -1.6 * PX), V(0.1, 0.6, 0.6), PX, VPAL, "X")
+			b:pixelBox("head", V(sx * 2.8 * PX, 1 * PX, 0.6 * PX), V(0.2, 0.6, 1), PX, VPAL, "X")
+		end
 
 		-- alas
-		wing(b, "wingL", -1)
-		wing(b, "wingR", 1)
+		voxWing(b, "wingL", -1)
+		voxWing(b, "wingR", 1)
 
-		-- cola en horquilla
-		for i = -2, 2 do
-			local a = math.rad(i * 14)
-			local len = 0.2 + abs(i) * 0.03
-			local dir = V(math.sin(a), -0.15, math.cos(a))
-			local tip = dir * len
-			local side = V(dir.Z, 0, -dir.X) * 0.03
-			b:tri("tail", side, tip, -side, i == 0 and GREEN or DARK, "SmoothPlastic", 0, 0.012)
-			b:tri("tail", tip + side * 0.8 - dir * 0.04, tip, tip - side * 0.8 - dir * 0.04, "#f3f3f3", "SmoothPlastic", 0, 0.013)
+		-- cola en abanico con puntas blancas
+		b:pixelBox("tail", V(0, 0, 2.4 * PX), V(4, 0.7, 4.6), PX, VPAL, "g", { top = { "gGGg", "GgGG", "ggGg", "gggg" } })
+		b:pixelBox("tail", V(0, 0, 5.2 * PX), V(5, 0.6, 1.2), PX, VPAL, "D")
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("tail", V(sx * 2.2 * PX, 0, 5.6 * PX), V(1.2, 0.6, 1.4), PX, VPAL, "T")
+		end
+
+		-- patitas
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("feet", V(sx * 1 * PX, -0.6 * PX, 0), V(0.6, 1.2, 0.6), PX, VPAL, "D")
+			b:pixelBox("feet", V(sx * 1 * PX, -1.2 * PX, -0.4 * PX), V(0.6, 0.4, 1.2), PX, VPAL, "D")
 		end
 
 		b:collect("glitter", function()
@@ -107,6 +151,7 @@ return {
 			Lifetime = 0.35, Color = { GREEN_L, RUBY_L }, Transparency = { 0.3, 1 }, LightEmission = 0.8,
 		})
 	end,
+
 
 	animate = function(p, t, s, fx)
 		local m = s.move

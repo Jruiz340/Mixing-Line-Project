@@ -15,6 +15,64 @@ local HAT = "#e0393e"
 local HAT_L = "#f4f1ea"
 local GOGGLE = "#3fc7e8"
 
+-- Estilo vóxel (03/11/2026): rehecho a cubitos como Morita.
+local PX = 0.035
+local grid, setPx = Builder.grid, Builder.setPx
+local PAL = {
+	K = "#22262e", -- negro
+	k = "#343b47", -- negro con brillo
+	W = "#f7f6f1", -- panza
+	w = "#e4e2da",
+	Y = "#fbe3a0", -- pecho amarillento
+	O = "#ff9a1f", -- pico y patas
+	o = "#e0700f",
+	R = { "#d8343a", "Fabric" }, -- gorro
+	r = { "#b42a30", "Fabric" },
+	C = { "#f4f1ea", "Fabric" }, -- vuelta y pompón
+	c = { "#ddd8cc", "Fabric" },
+	D = "#2f2f3a", -- correa de las gafas
+	G = { "#3fc7e8", "Glass" }, -- cristal
+	X = "#ffffff",
+	P = "#ffb0b8", -- mejillas
+}
+local function hash(x, y, s)
+	return bit32.bxor(x * 73856093, y * 19349663, s * 83492791)
+end
+-- negro con brillos sueltos (plumas)
+local function feathers(w, h, seed)
+	local rows = grid(w, h, "K")
+	for y = 1, h do
+		for x = 1, w do
+			if (x + y * 2 + seed) % 6 == 0 and hash(x, y, seed) % 3 == 0 then
+				setPx(rows, x, y, "k")
+			end
+		end
+	end
+	return rows
+end
+-- tejido del gorro: canalé vertical
+local function rib(w, h)
+	local rows = grid(w, h, "R")
+	for y = 1, h do
+		for x = 1, w do
+			if x % 2 == 0 then
+				setPx(rows, x, y, "r")
+			end
+		end
+	end
+	return rows
+end
+-- costado: negro arriba, panza blanca abajo con una curva
+local function side(w, h)
+	local rows = grid(w, h, "K")
+	for x = 1, w do
+		local cut = h - 3 - ((x > 3 and x < w - 2) and 1 or 0)
+		for y = cut + 1, h do
+			setPx(rows, x, y, "W")
+		end
+	end
+	return rows
+end
 return {
 	id = "pinguino_tobogan",
 	name = "Pingüino Tobogán",
@@ -35,65 +93,90 @@ return {
 		b:bone("footR", "body", V(0.08, -0.06, 0.4))
 		b:bone("tail", "body", V(0, 0.02, 0.43))
 
-		-- cuerpo tumbado
-		b:ellipsoid("body", V(0.42, 0.34, 0.84), CF(0, 0, 0), BLACK, "SmoothPlastic")
-		b:ellipsoid("body", V(0.36, 0.22, 0.78), CF(0, -0.07, -0.02), BELLY, "SmoothPlastic")
-		b:ellipsoid("body", V(0.2, 0.06, 0.5), CF(0, 0.155, 0.02), BLACK_L, "SmoothPlastic")
-		-- pecho amarillento
-		b:ellipsoid("body", V(0.24, 0.14, 0.2), CF(0, -0.02, -0.34), "#fbe7a1", "SmoothPlastic")
-		-- cola
-		b:wedge("tail", V(0.14, 0.05, 0.14), CF(0, 0, 0.04) * A(0, 180, 0), BLACK, "SmoothPlastic")
+		-- cuerpo tumbado de panza (trineo)
+		b:pixelBox("body", V(0, 0, 0), V(11, 8, 22), PX, PAL, "K", {
+			top = feathers(11, 22, 1), back = feathers(11, 8, 2), left = side(22, 8), right = side(22, 8),
+			bottom = grid(11, 22, "W"), front = { "KKKKKKKKKKK", "KKKKKKKKKKK", "KWWWWWWWWWK", "WWWWWWWWWWW", "WWWWWWWWWWW", "WWWWWWWWWWW", "WWWWWWWWWWW", "WWWWWWWWWWW" },
+		})
+		-- lomo un poco más alto, y la panza blanca que asoma por debajo
+		b:pixelBox("body", V(0, 4.4 * PX, 1 * PX), V(8, 1, 17), PX, PAL, "K", { top = feathers(8, 17, 3) })
+		b:pixelBox("body", V(0, -4.3 * PX, -1 * PX), V(9, 1, 18), PX, PAL, "W", { bottom = grid(9, 18, "w") })
+		-- pecho amarillento bajo el cuello
+		b:pixelBox("body", V(0, -1.4 * PX, -11.3 * PX), V(7, 4, 1), PX, PAL, "Y")
+		-- colita
+		b:pixelBox("tail", V(0, 0, 1 * PX), V(4, 1.2, 3), PX, PAL, "K")
+		b:pixelBox("tail", V(0, 0, 2.8 * PX), V(2.4, 1, 1.4), PX, PAL, "k")
 
-		-- cabeza
-		b:ellipsoid("head", V(0.34, 0.33, 0.32), CF(0, 0.05, -0.03), BLACK, "SmoothPlastic")
-		b:ellipsoid("head", V(0.26, 0.22, 0.14), CF(0, 0.02, -0.15), BELLY, "SmoothPlastic")
-				-- pico
-		b:cone("head", V(0, -0.0, -0.2), V(0, -0.02, -0.36), 0.05, 8, ORANGE, "SmoothPlastic")
-		b:rod("head", V(0, -0.01, -0.2), V(0, -0.02, -0.34), 0.01, ORANGE_D)
-		-- mejillas
-		for _, x in ipairs({ -0.1, 0.1 }) do
-			b:disc("head", V(x, -0.02, -0.17), V(x * 3, -0.2, -1), 0.06, 0.01, "#ffb0b8", "SmoothPlastic", 0.1)
-		end
-		-- ojos
-		b:eye("eyeL", V(0, 0, 0), 0.07, { iris = "#1c1c22", look = V(-0.2, 0, -1) })
-		b:eye("eyeR", V(0, 0, 0), 0.07, { iris = "#1c1c22", look = V(0.2, 0, -1) })
-		-- gafas de esquí sobre la frente
-		b:ring("head", CF(0, 0.13, -0.03) * A(-15, 0, 0), 0.172, 0.035, 20, "#2f2f3a", "Rubber", 0, 0, 360)
-		for _, x in ipairs({ -0.07, 0.07 }) do
-			b:ellipsoid("head", V(0.11, 0.075, 0.04), CF(x, 0.17, -0.165) * A(-30, 0, 0), GOGGLE, "Glass", 0.15)
-			b:ring("head", CF(x, 0.17, -0.165) * A(60, 0, 0), 0.055, 0.018, 12, "#f2f2f2", "SmoothPlastic")
-			b:ball("head", 0.018, V(x - 0.02, 0.185, -0.19), "#ffffff", "Neon")
-		end
-		b:box("head", V(0.03, 0.025, 0.03), CF(0, 0.17, -0.17), "#f2f2f2", "SmoothPlastic")
-		-- gorro de lana
-		b:ellipsoid("head", V(0.3, 0.2, 0.29), CF(0, 0.2, 0.0), HAT, "Fabric")
-		b:ring("head", CF(0, 0.15, 0.0) * A(-8, 0, 0), 0.15, 0.07, 18, HAT_L, "Fabric")
-		for i = 0, 7 do
-			local a = math.rad(i * 45)
-			b:rod("head", V(math.cos(a) * 0.12, 0.17, math.sin(a) * 0.12), V(math.cos(a) * 0.04, 0.29, math.sin(a) * 0.04), 0.02, "#c62e33", "Fabric")
-		end
-		b:ball("pom", 0.12, V(0, 0, 0), HAT_L, "Fabric")
-		for i = 0, 5 do
-			local a = math.rad(i * 60)
-			b:ball("pom", 0.05, V(math.cos(a) * 0.05, math.sin(i) * 0.03, math.sin(a) * 0.05), "#ffffff", "Fabric")
+		-- cabeza con la cara blanca
+		b:pixelBox("head", V(0, 1.4 * PX, -1 * PX), V(10, 9, 9), PX, PAL, "K", {
+			front = {
+				"KKKKKKKKKK",
+				"KKKKKKKKKK",
+				"KKKKKKKKKK",
+				"KWWWKKWWWK",
+				"WWWWWWWWWW",
+				"WWWWWWWWWW",
+				"KWWWWWWWWK",
+				"KKWWWWWWKK",
+				"KKKWWWWKKK",
+			},
+			left = feathers(9, 9, 4), right = feathers(9, 9, 5), back = feathers(10, 9, 6),
+		})
+		-- pico naranja en dos piezas
+		b:pixelBox("head", V(0, -0.4 * PX, -6.8 * PX), V(3.2, 1.4, 3.6), PX, PAL, "O", { top = { "OoO", "OOO", "OOO" } })
+		b:pixelBox("head", V(0, -1.5 * PX, -6.4 * PX), V(2.6, 0.9, 2.8), PX, PAL, "o")
+		-- mejillas rosadas
+		for _, sx in ipairs({ -1, 1 }) do
+			b:pixelBox("head", V(sx * 3.4 * PX, -1.4 * PX, -5.56 * PX), V(1.6, 1, 0.1), PX, PAL, "P")
 		end
 
-		-- aletas
-		for _, sx in ipairs({ -1, 1 }) do
-			local fin = sx < 0 and "finL" or "finR"
-			b:ellipsoid(fin, V(0.36, 0.045, 0.14), CF(sx * 0.16, 0, 0.03) * A(0, sx * 12, 0), BLACK, "SmoothPlastic")
-			b:ellipsoid(fin, V(0.3, 0.02, 0.1), CF(sx * 0.16, -0.022, 0.03) * A(0, sx * 12, 0), BELLY, "SmoothPlastic")
+		-- ojos (hueso propio para parpadear)
+		for _, n in ipairs({ "eyeL", "eyeR" }) do
+			local sx = n == "eyeL" and -1 or 1
+			b:pixelBox(n, V(0, 0, -0.2 * PX), V(1.8, 2.2, 0.3), PX, PAL, "K")
+			b:pixelBox(n, V(-sx * 0.35 * PX, 0.5 * PX, -0.4 * PX), V(0.6, 0.6, 0.1), PX, PAL, "X")
 		end
-		-- patas palmeadas
+
+		-- gafas de esquí sobre la frente: correa alrededor y dos cristales
+		b:pixelBox("head", V(0, 3.9 * PX, -1 * PX), V(10.4, 1.4, 9.4), PX, PAL, "D")
 		for _, sx in ipairs({ -1, 1 }) do
-			local foot = sx < 0 and "footL" or "footR"
-			b:capsule(foot, V(0, 0, 0), V(0, -0.02, 0.05), 0.05, ORANGE_D, "SmoothPlastic")
-			local toes = { V(-0.06, -0.03, 0.17), V(0, -0.03, 0.19), V(0.06, -0.03, 0.17) }
-			b:tri(foot, V(0, -0.025, 0.05), toes[1], toes[2], ORANGE, "SmoothPlastic", 0, 0.02)
-			b:tri(foot, V(0, -0.025, 0.05), toes[2], toes[3], ORANGE, "SmoothPlastic", 0, 0.02)
-			for _, tp in ipairs(toes) do
-				b:rod(foot, V(0, -0.02, 0.05), tp, 0.022, ORANGE_D, "SmoothPlastic")
-				b:ball(foot, 0.028, tp, ORANGE_D, "SmoothPlastic")
+			b:pixelBox("head", V(sx * 2.3 * PX, 4 * PX, -5.9 * PX), V(3.8, 2.4, 0.6), PX, PAL, "C")
+			b:pixelBox("head", V(sx * 2.3 * PX, 4 * PX, -6.15 * PX), V(3, 1.6, 0.3), PX, PAL, "G")
+			b:pixelBox("head", V(sx * 2.3 * PX - 0.7 * PX, 4.4 * PX, -6.35 * PX), V(0.6, 0.5, 0.1), PX, PAL, "X")
+		end
+
+		-- gorro de lana: vuelta crema, cuerpo rojo de canalé y la cúpula
+		b:pixelBox("head", V(0, 5.6 * PX, -0.8 * PX), V(10.8, 1.8, 9.8), PX, PAL, "C", {
+			front = { "CcCcCcCcCcC", "cCcCcCcCcCc" }, left = { "CcCcCcCcCc", "cCcCcCcCcC" }, back = { "CcCcCcCcCcC", "cCcCcCcCcCc" },
+		})
+		b:pixelBox("head", V(0, 7.6 * PX, -0.6 * PX), V(10, 2.4, 9), PX, PAL, "R", { front = rib(10, 2), left = rib(9, 2), back = rib(10, 2), right = rib(9, 2) })
+		b:pixelBox("head", V(0, 9.2 * PX, -0.3 * PX), V(7.6, 1, 6.8), PX, PAL, "R", { top = rib(8, 7) })
+		b:pixelBox("head", V(0, 9.9 * PX, 0), V(4.6, 0.6, 4), PX, PAL, "r")
+
+		-- pompón (se mueve solo)
+		b:pixelBox("pom", V(0, 0.4 * PX, 0), V(3.2, 3, 3.2), PX, PAL, "C", {
+			front = { "CcC", "cCc", "CcC" }, left = { "cCc", "CcC", "cCc" }, top = { "CcC", "cCc", "CcC" },
+		})
+		for k = 0, 3 do
+			local a = k * math.pi / 2
+			b:pixelBox("pom", V(math.cos(a) * 1.7 * PX, (0.6 + (k % 2) * 0.6) * PX, math.sin(a) * 1.7 * PX), V(1, 1, 1), PX, PAL, k % 2 == 0 and "c" or "C")
+		end
+
+		-- aletas: planchas negras con el envés blanco
+		for _, n in ipairs({ "finL", "finR" }) do
+			local sx = n == "finL" and -1 or 1
+			-- aleta ancha que se estrecha hacia la punta (no un palo)
+			b:pixelBox(n, V(sx * 2.6 * PX, 0, 1 * PX), V(5, 1.2, 6), PX, PAL, "K", { bottom = grid(5, 6, "W"), top = feathers(5, 6, 7) })
+			b:pixelBox(n, V(sx * 6.2 * PX, -0.05 * PX, 1.8 * PX), V(2.6, 1.05, 4.4), PX, PAL, "K", { bottom = grid(3, 4, "W") })
+			b:pixelBox(n, V(sx * 8.2 * PX, -0.1 * PX, 2.4 * PX), V(1.6, 0.9, 2.6), PX, PAL, "k")
+		end
+
+		-- patas palmeadas, con los tres dedos marcados
+		for _, n in ipairs({ "footL", "footR" }) do
+			b:pixelBox(n, V(0, -0.4 * PX, 1 * PX), V(1.6, 1.2, 2), PX, PAL, "o")
+			b:pixelBox(n, V(0, -0.9 * PX, 3.4 * PX), V(3.6, 0.7, 3.2), PX, PAL, "O", { top = { "O.O.O", "OOOOO", "OOOOO" } })
+			for k = -1, 1 do
+				b:pixelBox(n, V(k * 1.3 * PX, -0.8 * PX, 5.2 * PX), V(0.9, 0.8, 0.8), PX, PAL, "o")
 			end
 		end
 
@@ -108,6 +191,7 @@ return {
 			})
 		end)
 	end,
+
 
 	animate = function(p, t, s, fx)
 		local m = s.move

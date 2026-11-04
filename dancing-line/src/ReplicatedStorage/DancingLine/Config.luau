@@ -55,7 +55,9 @@ return {
 		achica lo que pase de 1024), subida el 03/11/2026. El orden es el de
 		Skins.FIGURES. Con image = "", las fichas llevan un icono grande.
 	]]
-	figureSheet = { image = "rbxassetid://103660885538933", columns = 6, cell = Vector2.new(168, 165), crop = Vector2.new(168, 165) },
+	-- 03/11/2026 (fase 3): con las fotos nuevas de los 6 rehechos a cubitos
+	-- (assets/iconos/fuente/personajes.html las mete en la hoja).
+	figureSheet = { image = "rbxassetid://114656318430136", columns = 6, cell = Vector2.new(168, 165), crop = Vector2.new(168, 165) },
 
 	-- Camara isometrica.
 	-- El camino avanza hacia +X y +Z, asi que la camara va en NEGATIVO:

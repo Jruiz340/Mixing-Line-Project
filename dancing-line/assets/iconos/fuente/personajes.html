@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Hoja de personajes</title>
+<style>body{margin:0;padding:16px;background:#222;color:#eee;font:13px monospace}img{max-width:100%}</style>
+</head>
+<body>
+<div id="log"></div>
+<div id="out"></div>
+<script>
+/* Cambia en la hoja de personajes (personajes.png, 6x6 casillas de 168x165,
+   orden de Skins.FIGURES) las fotos de los que se rehicieron a cubitos. Las
+   fotos son capturas de Studio sobre fondo negro (fotos/<id>.jpg): se
+   recorta un cuadrado alrededor del personaje y el negro se pinta del azul
+   del catálogo. Guarda personajes.png (servidor.ps1). */
+const $log = document.getElementById('log');
+const log = (s) => { $log.textContent += s + '\n'; };
+const W = 168, H = 165, COLS = 6;
+// id, índice en la hoja, centro del recorte en la captura (x, y) y lado
+const FOTOS = [
+  ['zorro_artico', 1, 425, 262, 290],
+  ['pinguino_tobogan', 2, 435, 252, 400],
+  ['colibri_esmeralda', 3, 455, 178, 250],
+  ['oso_polar', 5, 425, 252, 300],
+  ['fantasmita', 23, 452, 212, 280],
+  ['rey_slime', 24, 450, 252, 290],
+];
+const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src + '?' + Date.now(); });
+(async () => {
+  const sheet = await load('/personajes.png');
+  const c = document.createElement('canvas');
+  c.width = sheet.width; c.height = sheet.height;
+  const g = c.getContext('2d');
+  g.drawImage(sheet, 0, 0);
+  // el color de fondo del catálogo, de una esquina de la primera casilla
+  const bg = g.getImageData(3, 3, 1, 1).data;
+  log('fondo ' + bg[0] + ',' + bg[1] + ',' + bg[2]);
+  for (const [id, index, cx, cy, side] of FOTOS) {
+    const img = await load('/fotos/' + id + '.jpg');
+    const t = document.createElement('canvas');
+    t.width = W; t.height = H;
+    const tg = t.getContext('2d');
+    tg.imageSmoothingQuality = 'high';
+    const sh = side * H / W;
+    tg.drawImage(img, cx - side / 2, cy - sh / 2, side, sh, 0, 0, W, H);
+    const d = tg.getImageData(0, 0, W, H);
+    for (let p = 0; p < d.data.length; p += 4) {
+      const r = d.data[p], gg = d.data[p + 1], b = d.data[p + 2];
+      const lum = r + gg + b;
+      if (lum < 30) { d.data[p] = bg[0]; d.data[p + 1] = bg[1]; d.data[p + 2] = bg[2]; }
+      else if (lum < 60) { const k = (lum - 30) / 30; d.data[p] = bg[0] * (1 - k) + r * k; d.data[p + 1] = bg[1] * (1 - k) + gg * k; d.data[p + 2] = bg[2] * (1 - k) + b * k; }
+    }
+    tg.putImageData(d, 0, 0);
+    g.drawImage(t, (index % COLS) * W, Math.floor(index / COLS) * H);
+    log('ok ' + id);
+  }
+  const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+  const res = await fetch('/guardar/personajes.png', { method: 'POST', body: blob });
+  const im = document.createElement('img'); im.src = URL.createObjectURL(blob); document.getElementById('out').appendChild(im);
+  log('guardado ' + (await res.text()));
+  window.listo = true;
+})().catch((e) => log('ERROR ' + e));
+</script>
+</body>
+</html>

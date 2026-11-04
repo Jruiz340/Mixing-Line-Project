@@ -2464,6 +2464,20 @@ Fase 2, el catálogo de líneas, adornos y efectos:
 - Pruebas: `Skins.spec` (catálogo barato con familias, degradado,
   reemplazos, no se vende lo retirado).
 
+Fase 3, seis personajes a cubitos (estilo vóxel de Morita): Zorro Ártico,
+Pingüino Tobogán, Colibrí Esmeralda, Oso Polar con Gafas, Fantasmita y Rey
+Slime. Solo cambió su `build` (cajas de píxeles `pixelBox` con dibujos en
+las caras: pelaje con mechones, bufandas tejidas a rayas, ojos con brillo,
+gafas de píxel, gelatina escalonada translúcida, sábana de cubos...); los
+huesos, animaciones, efectos y decoraciones son los mismos. El Zorro se
+rehízo entero (su escarcha también es de cubitos). Herramienta:
+`splice_build` (en el borrador de la sesión) cambia solo el bloque
+`build` de un archivo de skin. Revisados con capturas en Studio. Las fotos
+de la tienda de esos seis se rehicieron: capturas de Studio sobre fondo
+negro que `assets/iconos/fuente/personajes.html` recorta, pinta del azul
+del catálogo y mete en `personajes.png` (subida de nuevo,
+`Config.figureSheet`).
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis
