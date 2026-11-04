@@ -897,6 +897,15 @@ local function decor(id, parent, cf, opts)
 	decorSeed += 1
 	opts = table.clone(opts or {})
 	opts.seed = opts.seed or (9000 + decorSeed * 37)
+	-- El gran rediseño (03/11/2026): en el lobby, todo de cubitos y con un
+	-- toque cálido que apaga los colores chillones (árboles, flores, rocas).
+	if opts.voxel == nil then
+		opts.voxel = true
+	end
+	if opts.tint == nil then
+		opts.tint = rgb(150, 128, 92)
+		opts.tintAmount = opts.tintAmount or 0.18
+	end
 	return Decor.spawn(id, parent, cf, opts)
 end
 
@@ -5149,7 +5158,8 @@ function Lobby.build(parent)
 	local thickness = 24
 	local suelo = Lobby.ORIGIN + Vector3.new(0, GRASS_TOP - thickness / 2, 0)
 	-- (Hasta el seto: fuera, las zonas tematicas son de terreno.)
-	local ground = disc(park, "ParkGround", suelo, (Lobby.FENCE_R + 4) * 2, thickness, rgb(150, 206, 130), Enum.Material.Grass, true)
+	-- verde más cálido y menos chillón (03/11/2026)
+	local ground = disc(park, "ParkGround", suelo, (Lobby.FENCE_R + 4) * 2, thickness, rgb(128, 170, 98), Enum.Material.Grass, true)
 	ground.CastShadow = false
 	-- El agujero del lago y su agua (Terrain).
 	lakeWater(park, ground)

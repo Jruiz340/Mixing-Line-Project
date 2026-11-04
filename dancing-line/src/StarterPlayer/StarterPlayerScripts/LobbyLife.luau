@@ -53,8 +53,9 @@ end
 -- Cesped, flores y detalles
 ----------------------------------------------------------------------
 
-local BLADES = { rgb(118, 186, 96), rgb(132, 198, 104), rgb(104, 172, 88), rgb(146, 206, 112) }
-local PETALS = { rgb(255, 140, 180), rgb(255, 224, 96), rgb(190, 160, 255), rgb(255, 255, 255), rgb(130, 200, 255), rgb(255, 170, 110) }
+-- 03/11/2026: hierba y flores en tonos más naturales (antes chillones).
+local BLADES = { rgb(112, 160, 86), rgb(126, 172, 94), rgb(100, 148, 78), rgb(138, 180, 100) }
+local PETALS = { rgb(214, 120, 140), rgb(232, 196, 96), rgb(170, 150, 210), rgb(240, 232, 214), rgb(120, 160, 200), rgb(222, 150, 100) }
 
 -- Un sitio libre del parque al azar, entre dos radios desde el centro.
 local function spot(rng, r0, r1)

@@ -48,6 +48,8 @@ Studio Access to API Services" (sin eso no se guarda nada).
       verde azulado, azul, ciruela, coral y carbón, con letra Gotham; los
       menús oscuros y cálidos. ¿Se lee todo bien? ¿Algún texto no cabe?
 - [ ] La tienda parece una cabaña (madera y pergamino), sin blanco.
+- [ ] Los árboles del parque son de cubitos, el césped de un verde más
+      cálido y las flores menos chillonas: ¿combina todo?
 - [ ] Los animales del mapa son de cubitos (como Morita): se mueven, montan
       y hacen sus tareas igual que antes. ¿Cuáles quieres más trabajados?
 - [ ] La plaza: piedra, adoquines, vinilo burdeos, arcos de madera en cada

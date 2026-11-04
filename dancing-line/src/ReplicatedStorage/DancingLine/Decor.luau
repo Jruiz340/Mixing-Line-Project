@@ -527,6 +527,12 @@ function Ctx:part(class, cf, size, color, material, shape)
 	p.CanTouch = false
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
+	-- opts.voxel (el lobby, 03/11/2026): bolas y cilindros salen cajas,
+	-- como los personajes y los animales de cubitos. El editor de niveles
+	-- no lo pasa: sus decorados siguen igual.
+	if shape and self.opts.voxel and (shape == Enum.PartType.Ball or shape == Enum.PartType.Cylinder) then
+		shape = nil
+	end
 	if shape then
 		p.Shape = shape
 	end

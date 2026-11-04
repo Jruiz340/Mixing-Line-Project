@@ -2585,6 +2585,16 @@ Fase 6 (segunda parte), la plaza y lo principal del lobby:
   verdad (antes menta claro y blanco). Letreros sin emojis ni estrellas.
 - Falta: repasar sillas/bancas y decorados sueltos del resto del parque.
 
+**El parque a juego** (03/11/2026, "el césped, árboles y demás también
+deben combinar"): el `decor` del lobby pasa `voxel = true` (en `Decor`,
+`Ctx:part` convierte bolas y cilindros en cajas; el editor de niveles no
+lo pasa y sus decorados siguen igual) y un tinte cálido suave (`tint`
+tierra al 18 %) que apaga los colores chillones; el césped (`ParkGround`)
+es de un verde más cálido y la hierba y las flores de `LobbyLife` en
+tonos naturales. Arreglado de paso en `LobbyFauna`: las direcciones sin
+largo (dos puntos iguales) daban NaN y el animal se perdía (`unit()` y
+destino roto = llegado); la prueba de la fauna fallaba a veces por eso.
+
 Fase 7 (primera vuelta), los animales a cubitos: `LobbyFauna.VOXEL =
 true`. Las piezas que eran óvalos y cilindros (EGG, TUBE, BALL, CYL) se
 hacen cajas del mismo tamaño, `onEgg` devuelve la cara plana y los ojos

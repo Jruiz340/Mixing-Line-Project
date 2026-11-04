@@ -1073,6 +1073,15 @@ local function flat(v)
 	return Vector3.new(v.X, 0, v.Z)
 end
 
+-- Una dirección sin largo (dos puntos iguales) daba NaN con .Unit y el
+-- animal se perdía (03/11/2026): con esto sale una dirección cualquiera.
+local function unit(v)
+	if v.Magnitude > 1e-4 then
+		return v.Unit
+	end
+	return Vector3.new(1, 0, 0)
+end
+
 -- El angulo mas corto de a a b.
 local function angleDiff(a, b)
 	return (b - a + math.pi) % (2 * math.pi) - math.pi
@@ -1453,6 +1462,10 @@ function LobbyFauna.create(folder)
 	self.pickTarget = pickTarget
 
 	local function stepToward(a, target, speed, dt)
+		if target ~= target then
+			a.speedNow = 0
+			return true -- un destino roto (NaN): se da por llegado
+		end
 		local to = flat(target - a.pos)
 		local dist = to.Magnitude
 		if dist < 0.4 then
@@ -1474,12 +1487,12 @@ function LobbyFauna.create(folder)
 		end
 		local c
 		if a.biome == "parque" then
-			c = Lobby.ORIGIN + flat(a.pos - Lobby.ORIGIN).Unit * 120
+			c = Lobby.ORIGIN + unit(flat(a.pos - Lobby.ORIGIN)) * 120
 		else
 			local b = Lobby.BIOME_BY_ID[a.biome]
 			c = Lobby.polar(b.angle, (Lobby.BIOME_RING.inner + Lobby.BIOME_RING.outer) / 2, groundY)
 		end
-		return a.pos + flat(c - a.pos).Unit * 6
+		return a.pos + unit(flat(c - a.pos)) * 6
 	end
 	self.clampToBiome = clampToBiome
 
@@ -1771,7 +1784,7 @@ function LobbyFauna.create(folder)
 				a.catching = false
 			end
 			if a.catching then
-				local target = p + flat(a.pos - p).Unit * dist
+				local target = p + unit(flat(a.pos - p)) * dist
 				stepToward(a, Vector3.new(target.X, groundY, target.Z), math.max(a.def.speed * 1.8, math.min(self.playerSpeed * 1.05, 22)), dt)
 			else
 				a.speedNow = 0
@@ -1873,7 +1886,7 @@ function LobbyFauna.create(folder)
 			self.say(a, "❗", 1)
 		elseif a.def.curious and d < 18 and d > 6 and a.state == "idle" and not a.action and rng:NextNumber() < 0.004 then
 			-- Se acerca a ver quien eres.
-			a.target = Vector3.new(p.X, groundY, p.Z) + flat(a.pos - p).Unit * 4
+			a.target = Vector3.new(p.X, groundY, p.Z) + unit(flat(a.pos - p)) * 4
 			if okSpot(a, a.target) then
 				a.state = "walk"
 				self.say(a, "❓", 1.2)
