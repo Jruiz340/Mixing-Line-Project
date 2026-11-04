@@ -90,6 +90,7 @@ local ICONS = {
 	sincabeza = "🚫", cubo = "🧊", nota = "🎵", orbita = "🪐", gema = "💎", estrella = "⭐",
 	auriculares = "🎧", gorro = "🥳", alas = "🕊️", halo = "😇", corona = "👑",
 	coronadiamante = "💎", pez = "🐟", sinfigura = "🚫",
+	gafas = "😎", orejas = "🐱", flor = "🌸", antena = "📡", copa = "🎩", vaquero = "🤠", vinilo = "💿", alasoro = "🕊️",
 	-- Los personajes 3D, si no está subido el catálogo de imágenes.
 	oso_explorador = "🐻", zorro_artico = "🦊", pinguino_tobogan = "🐧", colibri_esmeralda = "🐦",
 	rana_saltarina = "🐸", oso_polar = "🥽", chiva_patinadora = "🐐", gato_raton = "🐱",
@@ -106,7 +107,6 @@ local CATS = {
 	{ id = "destacados", icon = "⭐", label = "Destacado", tint = "butter" },
 	{ id = "figuras", icon = "🧸", label = "Personajes", tint = "lilac" },
 	{ id = "lineas", icon = "〰️", label = "Líneas", tint = "sky" },
-	{ id = "estelas", icon = "✨", label = "Estelas", tint = "mint" },
 	{ id = "cabezas", icon = "🎩", label = "Adornos", tint = "peach" },
 	{ id = "especiales", icon = "💎", label = "Especiales", tint = "pink" },
 	{ id = "mio", icon = "🎒", label = "Lo mío", tint = "cloud" },
@@ -654,7 +654,13 @@ function SkinShop.build(gui, ctx)
 		stripes[i] = part(ped, Vector3.new(FIG + 1.4, 0.06, 0.45), CFrame.new(0, floorY + 0.03, -10 + i * 3.4), C.accent, Enum.Material.Neon)
 		stripes[i].Transparency = 0.6
 	end
-	local pedLine = part(ped, Vector3.new(FIG, FIG, 11), CFrame.new(0, 0, 6), C.white)
+	-- La línea de cerca (líneas y adornos, 03/11/2026: "se ve desde lejos,
+	-- muy mal"): la punta en el centro y cuatro tramos detrás, para que se
+	-- vean las rayas y los degradados.
+	local pedLine = {}
+	for i = 0, 4 do
+		pedLine[i] = part(ped, Vector3.new(FIG, FIG, i == 0 and FIG or 2.6), CFrame.new(0, 0, 6), C.white)
+	end
 
 	local view = {
 		scene = nil, look = nil, figure = nil, steady = false,
@@ -674,7 +680,7 @@ function SkinShop.build(gui, ctx)
 			view.turnSign = -view.turnSign
 		end
 	end)
-	local _, crashLabel = control("💥 Choque", 3, 114, function()
+	local crashTile, crashLabel = control("💥 Choque", 3, 114, function()
 		if view.figure and not view.crashing then
 			view.crashing = true
 			pcall(view.figure.die, view.figure)
@@ -767,13 +773,35 @@ function SkinShop.build(gui, ctx)
 		view.steady = Skins.FIGURE_STEADY ~= nil and Skins.FIGURE_STEADY[skin.figure or ""] == true
 		controls.Visible = true
 		turnTile.Visible = not view.steady
+		crashTile.Visible = skin.figure ~= nil
 		hintLabel.Text = "Arrastra para girar · rueda o ＋ − para acercar"
 		if not skin.figure then
-			pedLine.Color = Skins.lineColor(worn("line"), ctx.theme(), 1)
-			pedLine.Transparency = 0
+			-- Una línea o un adorno: la línea de cerca con el adorno puesto.
+			local kind = Skins.kindOf(skin)
+			local line = kind == "line" and skin or worn("line")
+			local head = kind == "head" and skin or worn("head")
+			for i = 0, 4 do
+				Skins.apply(pedLine[i], line, ctx.theme(), i + 1)
+			end
+			view.dist = kind == "head" and 14 or 17
+			view.pitch = math.rad(kind == "head" and 22 or 28)
+			local ok, look = pcall(function()
+				return LineLook.new(world, {
+					line = line, head = head, theme = ctx.theme(), viewport = true,
+					scale = FIG / 2.8, lineHeight = FIG,
+					runnerTemplate = line.avatar and LineLook.runnerTemplate(player.UserId) or nil,
+				})
+			end)
+			if ok then
+				view.look = look
+			else
+				warn("[SkinShop] vista de la línea: " .. tostring(look))
+			end
 			return
 		end
-		pedLine.Transparency = 1
+		for i = 0, 4 do
+			pedLine[i].Transparency = 1
+		end
 		local ok, inst = pcall(function()
 			return lineSkins().create(skin.figure, { parent = ped, scale = FIG, decor = false, estela = false })
 		end)
@@ -823,7 +851,12 @@ function SkinShop.build(gui, ctx)
 		end
 		local dir = Vector3.new(-math.sin(view.facing), 0, -math.cos(view.facing))
 		local head = CFrame.lookAt(Vector3.zero, dir)
-		pedLine.CFrame = head * CFrame.new(0, 0, FIG / 2 + 5.5)
+		for i = 0, 4 do
+			pedLine[i].CFrame = head * CFrame.new(0, 0, i == 0 and 0 or (FIG / 2 + 2.6 * (i - 0.5)))
+		end
+		if view.look then
+			view.look:update(Vector3.zero, dir, false)
+		end
 		view.stripeShift = (view.stripeShift + dt * (view.running and 10 or 0)) % 3.4
 		for i, s in ipairs(stripes) do
 			local z = ((i * 3.4 + view.stripeShift) % 20.4) - 10.2
@@ -833,7 +866,7 @@ function SkinShop.build(gui, ctx)
 		if view.figure then
 			pcall(view.figure.update, view.figure, dt, head, { direction = dir, speed = view.running and 8 * FIG or 0 })
 		end
-		local target = Vector3.new(0, FIG * 0.45, 0)
+		local target = Vector3.new(0, view.look and FIG * 0.7 or FIG * 0.45, 0)
 		local offset = Vector3.new(math.sin(view.yaw) * math.cos(view.pitch), math.sin(view.pitch), math.cos(view.yaw) * math.cos(view.pitch)) * view.dist
 		vcam.CFrame = CFrame.lookAt(target + offset, target)
 		runLabel.Text = view.running and "🧍 Quieto" or "🏃 Correr"
@@ -961,7 +994,7 @@ function SkinShop.build(gui, ctx)
 		local q = plain(self.query)
 		if #q >= 2 then
 			for _, s in ipairs(Skins.LIST) do
-				if string.find(plain(s.name .. " " .. (s.desc or "") .. " " .. (s.theme or "")), q, 1, true) then
+				if Skins.visible(s) and string.find(plain(s.name .. " " .. (s.desc or "") .. " " .. (s.theme or "")), q, 1, true) then
 					table.insert(list, s)
 				end
 			end
@@ -969,7 +1002,9 @@ function SkinShop.build(gui, ctx)
 		end
 		for _, s in ipairs(Skins.LIST) do
 			local ok
-			if cat == "figuras" then
+			if not Skins.visible(s) then
+				ok = false -- retirados (03/11/2026): ni en "Lo mío"
+			elseif cat == "figuras" then
 				ok = Skins.kindOf(s) == "figure" and (self.theme == nil or s.theme == self.theme or s.id == "sinfigura")
 			elseif cat == "mio" then
 				ok = owns(s)
@@ -992,6 +1027,10 @@ function SkinShop.build(gui, ctx)
 			local fa, fb = (a.price or a.robux or a.unlock) == nil, (b.price or b.robux or b.unlock) == nil
 			if fa ~= fb then
 				return fa
+			end
+			-- Las líneas, por familia (Skins.LINE_FAMILIES) y luego precio.
+			if self.sort == "rareza" and a.family and b.family and a.family ~= b.family then
+				return (table.find(Skins.LINE_FAMILIES, a.family) or 99) < (table.find(Skins.LINE_FAMILIES, b.family) or 99)
 			end
 			if self.sort == "nombre" then
 				return plain(a.name) < plain(b.name)
@@ -1200,11 +1239,8 @@ function SkinShop.build(gui, ctx)
 		local previous = self.selected
 		self.selected = skin
 		local kind = Skins.kindOf(skin)
-		if kind == "figure" then
-			showFigure(skin)
-		else
-			showZig(skin)
-		end
+		-- Todo se ve de cerca en el pedestal (el zigzag de lejos se quitó).
+		showFigure(skin)
 		local rarity = rarityOf(skin)
 		rarityChip.BackgroundColor3 = rarity.color
 		rarityLabel.Text = string.upper(rarity.label)
@@ -1523,7 +1559,7 @@ function SkinShop.build(gui, ctx)
 		right.Position = UDim2.new(0, 596, 0, 88)
 		right.Size = UDim2.new(0, 666, 0, 626)
 		title.Text = mode == "shop" and "TIENDA" or "ELIGE TU LOOK"
-		subtitle.Text = opts.subtitle or (mode == "shop" and "Personajes 3D, líneas, estelas y adornos · se compran con notas que ganas jugando" or "")
+		subtitle.Text = opts.subtitle or (mode == "shop" and "Personajes, líneas y adornos · se compran con notas que ganas jugando" or "")
 		self.query = ""
 		searchBox.Text = ""
 		local figure = worn("figure")

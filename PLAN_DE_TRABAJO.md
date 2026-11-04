@@ -16,15 +16,15 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
 - [x] Quitar la etiqueta "3D" de las fichas de personajes en la tienda.
 
 ## Fase 2. El catálogo de líneas, adornos y efectos
-- [ ] Líneas: rehacer el catálogo. Menos y mejores, ordenadas por familias
+- [x] Líneas: rehacer el catálogo. Menos y mejores, ordenadas por familias
       (Clásicas, Neón, Metales, Degradados, Patrones), MÁS BARATAS (son
       recolores). Quien ya tenga una que desaparece, conserva una
       equivalente.
-- [ ] Adornos de cabeza: rehacerlos todos, del tamaño justo para la línea,
+- [x] Adornos de cabeza: rehacerlos todos, del tamaño justo para la línea,
       bien hechos, y comprobarlos con capturas sobre la línea.
-- [ ] Efectos (estelas): se QUITAN de la tienda y del juego (no se veían).
+- [x] Efectos (estelas): se QUITAN de la tienda y del juego (no se veían).
       Lo guardado no se rompe.
-- [ ] Vista previa de líneas y adornos como la de los personajes: de cerca,
+- [x] Vista previa de líneas y adornos como la de los personajes: de cerca,
       grande y girando, no desde lejos.
 
 ## Fase 3. Seis personajes a estilo voxel

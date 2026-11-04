@@ -15,7 +15,22 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000000000000000. Iconos propios y fotos de personajes (03/11/2026) — EMPEZAR POR AQUÍ
+## 000000000000000000. El gran rediseño, fases 1 y 2 (03/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Con un personaje 3D, al girar NO hace ninguna animación (ni se
+      inclina, ni escupe fuego): solo corre, cae y salta.
+- [ ] En la tienda las fichas de personajes ya no dicen "3D".
+- [ ] No hay sección de Estelas. Las líneas salen por familias (Clásicas,
+      Neón, Metales y piedra, Cristal, Rayas, Degradados) y cuestan poco.
+- [ ] Al elegir una línea o un adorno, la vitrina lo enseña DE CERCA y
+      grande (se puede girar y acercar). Las rayas y degradados se notan.
+- [ ] Los adornos se ven bien en el juego, del tamaño justo: sombreros,
+      auriculares, gafas, orejas, flor, antena, alas, corona; y los que
+      flotan: corchea, estrella, diamante, vinilo, halo, pez.
+- [ ] Si tenías un diseño que se quitó (Eléctrica, Tóxica, Cubo, Órbita,
+      Gorro, estelas de logro), tienes su reemplazo.
+
+## 00000000000000000. Iconos propios y fotos de personajes (03/11/2026)
 
 - [ ] Las pastillas de la plaza (Tienda, Perfil, Editor...) muestran los
       dibujos nuevos (pegatinas pastel con contorno), no emojis.

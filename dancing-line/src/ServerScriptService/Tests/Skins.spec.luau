@@ -19,17 +19,43 @@ return function(t)
 
 	t.test("buy: cobra, no deja comprar dos veces ni sin notas", function()
 		local stats = { crowns = 0, worlds = {} }
-		local w = Skins.wallet({ notas = 1000 })
+		local w = Skins.wallet({ notas = 400 })
 		local after, why = Skins.buy(w, "neon", stats)
 		t.ok(after, why)
-		t.eq(after.notas, 0)
+		t.eq(after.notas, 400 - Skins.byId("neon").price)
 		t.ok(after.skins.neon)
-		t.eq(w.notas, 1000, "no toca la cartera que recibe")
+		t.eq(w.notas, 400, "no toca la cartera que recibe")
 		t.eq(select(2, Skins.buy(after, "neon", stats)), "ya es tuya")
 		t.eq(select(2, Skins.buy(after, "arcoiris", stats)), "te faltan notas")
 		t.eq(select(2, Skins.buy(after, "avatar", stats)), "es de Robux", "el avatar no se compra con notas")
 		t.eq(select(2, Skins.buy(after, "clasica", stats)), "ya es tuya")
 		t.eq(Skins.buy(after, "no-existe", stats), nil)
+	end)
+
+	t.test("catálogo 03/11: líneas baratas, por familia; lo retirado se cambia", function()
+		for _, skin in ipairs(Skins.LIST) do
+			if Skins.kindOf(skin) == "line" and skin.tab == "lineas" and not skin.retired then
+				t.ok(table.find(Skins.LINE_FAMILIES, skin.family), skin.id .. ": tiene familia")
+				t.ok(skin.price == nil or skin.price <= 700, skin.id .. ": es barata")
+				t.ok(skin.material ~= "ForceField", skin.id .. ": sin campo de fuerza (no se veía)")
+			end
+			if Skins.kindOf(skin) == "head" and not skin.retired and skin.deco then
+				t.ok(skin.price == nil or skin.price <= 700, skin.id .. ": adorno barato")
+			end
+		end
+		-- Degradado: pasa de un color a otro poco a poco y vuelve.
+		local sunset = Skins.byId("atardecer")
+		t.eq(Skins.lineColor(sunset, nil, 1), sunset.gradient[1])
+		t.eq(Skins.lineColor(sunset, nil, 1 + sunset.period), sunset.gradient[#sunset.gradient])
+		t.eq(Skins.lineColor(sunset, nil, 1 + 2 * sunset.period), sunset.gradient[1])
+		-- Quien tenía lo retirado recibe su reemplazo, y si lo llevaba puesto
+		-- lleva el reemplazo.
+		local w = Skins.wallet({ skins = { toxica = true, gorro = true, confeti = true }, equipped = "toxica", head = "gorro", trail = "confeti" })
+		t.ok(w.skins.pixel and w.skins.copa and w.skins.vinilo)
+		t.eq(w.equipped, "pixel")
+		t.eq(w.head, "copa")
+		t.eq(w.trail, "sinestela")
+		t.eq(select(2, Skins.buy(Skins.wallet({ notas = 9999 }), "humo", {})), "ya no se vende")
 	end)
 
 	t.test("logros: la Lava se reclama con su logro, gratis", function()
@@ -111,7 +137,7 @@ return function(t)
 	t.test("partes: linea, estela y cabeza se llevan a la vez; las gratis son de todos", function()
 		local w = Skins.wallet({ equipped = "neon", trail = "fuego", head = "neon" })
 		t.eq(w.equipped, "neon")
-		t.eq(w.trail, "fuego")
+		t.eq(w.trail, "sinestela", "las estelas se quitaron: lo puesto vuelve a nada")
 		t.eq(w.head, Skins.SLOTS.head.default, "una linea no va en la cabeza")
 		-- Tu avatar es un diseño de LINEA: la reemplaza, no va encima.
 		t.eq(Skins.kindOf(Skins.byId("avatar")), "line")
@@ -131,8 +157,12 @@ return function(t)
 				t.ok(Skins.FX[skin.fx], skin.id .. " tiene estela")
 				t.ok(Skins.TEXTURES[Skins.FX[skin.fx].texture], skin.id .. " tiene textura")
 			end
-			if Skins.kindOf(skin) == "trail" and skin.id ~= Skins.SLOTS.trail.default then
-				t.ok(skin.fx or skin.ribbon, skin.id .. ": una estela deja algo")
+			if Skins.kindOf(skin) == "trail" then
+				t.ok(skin.retired, skin.id .. ": las estelas están retiradas")
+			end
+			if skin.replacedBy then
+				local new = Skins.byId(skin.replacedBy)
+				t.ok(new and not new.retired, skin.id .. ": su reemplazo existe y se ve")
 			end
 			if skin.material then
 				t.ok(Enum.Material[skin.material], skin.id .. ": material")

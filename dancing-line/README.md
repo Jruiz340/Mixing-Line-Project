@@ -2431,6 +2431,39 @@ El dueño pidió un trabajo largo para que el juego deje de verse infantil
   `notifyTurn` no hace nada sin eso. Quedan correr, caer y aterrizar.
 - Sin la etiqueta "3D" en las fichas de personajes (ni en el letrero).
 
+Fase 2, el catálogo de líneas, adornos y efectos:
+- **Líneas** (`Skins.LIST`): rehechas en 7 familias
+  (`Skins.LINE_FAMILIES`: Clásicas, Neón, Metales y piedra, Cristal,
+  Rayas, Degradados, De logro), cada línea con `family`, todas baratas
+  (150 a 700 notas) y sin el material de campo de fuerza (casi no se
+  veía). Nuevas: Carbón, Marfil, Rubí, Zafiro, Jade, Ámbar, Lavanda,
+  Neón Cian/Violeta/Sol, Plata, Cobre, Nogal, Pizarra, Obsidiana, Teclas,
+  Abeja, Atardecer, Océano, Bosque y Aurora (logro Maratonista). Los
+  DEGRADADOS (`gradient` + `period`): `Skins.lineColor` va de un color a
+  otro poco a poco, tramo a tramo, y vuelve.
+- **Retirados** (`retired = true`): no se venden (`buy` dice "ya no se
+  vende"), no salen en la tienda ni en la pasarela (`Skins.visible`), y
+  quien los tenía recibe `replacedBy` (`Skins.wallet`); si lo llevaba
+  puesto y el reemplazo es de la misma parte, lo lleva puesto. Eléctrica →
+  Neón Cian, Tóxica → Neón Lima, Cubo → Diamante, Órbita → Estrella, Gorro
+  → Sombrero de copa.
+- **Efectos (estelas) QUITADOS**: todas retiradas; `LineLook` no arma
+  ninguna. Los logros que daban una ahora dan Vinilo (Perfecto) y Aurora
+  (Maratonista); el Pack Premium da Alas de oro en lugar de Cometa.
+- **Adornos** rehechos de CUBITOS y del tamaño de la punta (cubo de 2.8):
+  puestos (sombrero de copa, vaquero, auriculares, gafas de píxel, orejas
+  de gato, flor, antena que parpadea, alas que aletean levantadas, corona,
+  corona de diamante) y que flotan 1.9 por encima (corchea, estrella,
+  diamante, vinilo que gira, halo, pez). `pixels()` arma una figura plana
+  a partir de un dibujo de texto. Revisados con capturas en Studio, de
+  frente y desde detrás, sobre líneas de varios colores.
+- **Vista previa de cerca**: en la tienda, líneas y adornos se ven en el
+  pedestal como los personajes (la punta y cuatro tramos, para ver rayas y
+  degradados, con el adorno puesto), girando, con arrastrar y zoom. El
+  zigzag visto de lejos ya no se usa. "Choque" solo sale con personajes.
+- Pruebas: `Skins.spec` (catálogo barato con familias, degradado,
+  reemplazos, no se vende lo retirado).
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis

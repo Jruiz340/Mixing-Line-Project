@@ -78,124 +78,274 @@ end
 ]]
 local DECOS = {}
 
-DECOS.cubo = { spin = 2.2, float = true, build = function(m, color)
-	piece(m, Vector3.new(0.9, 0.9, 0.9), CFrame.Angles(math.rad(45), 0, math.rad(35)), color, Enum.Material.SmoothPlastic)
-	piece(m, Vector3.new(1.05, 1.05, 1.05), CFrame.Angles(math.rad(45), 0, math.rad(35)), color, Enum.Material.ForceField)
-end }
+--[[
+	Rehechos el 03/11/2026 (el dueño: "unos muy pequeños, otros no se ven").
+	Todos de CUBITOS (voxel, como los personajes) y medidos contra la punta
+	de la línea, que es un cubo de 2.8: su centro es el origen, la cara de
+	arriba está en y = 1.4 y la de delante (hacia donde va) en z = -1.4.
+	  - Los PUESTOS (float = false) se arman alrededor del cubo: un sombrero
+	    se apoya en y = 1.4.
+	  - Los que FLOTAN se arman alrededor de su centro, que va 1.4 por
+	    encima de la cara de arriba (LineLook:update): miden ~2.
+	`blink`: la pieza "Blink" parpadea (la antena).
+]]
+local INK = rgb(34, 32, 40)
+local BRASS = rgb(222, 170, 64)
+local CREAM = rgb(244, 236, 220)
 
-DECOS.gema = { spin = 2.2, float = true, build = function(m)
-	piece(m, Vector3.new(0.8, 0.8, 0.8), CFrame.Angles(math.rad(45), 0, math.rad(45)), GOLD, Enum.Material.Neon)
-	piece(m, Vector3.new(0.5, 1.3, 0.5), CFrame.Angles(0, math.rad(45), 0), rgb(255, 236, 160), Enum.Material.Neon).Transparency = 0.5
-end }
+-- Un cubito: centro (x, y, z) y medidas (sx, sy, sz).
+local function vox(m, x, y, z, sx, sy, sz, color, material)
+	return piece(m, Vector3.new(sx, sy, sz), CFrame.new(x, y, z), color, material)
+end
 
-DECOS.halo = { spin = 1.2, float = true, build = function(m)
-	-- Un aro: doce cuentas de luz en circulo, plano.
-	for k = 0, 11 do
-		local a = k * math.pi / 6
-		piece(m, Vector3.new(0.3, 0.18, 0.5), CFrame.new(math.cos(a) * 0.85, 0, math.sin(a) * 0.85) * CFrame.Angles(0, -a, 0),
-			rgb(255, 245, 190), Enum.Material.Neon)
+-- Una figura plana de cubitos a partir de un dibujo: cada fila es un texto,
+-- "#" pone un cubito de `size` (las filas de arriba a abajo). El centro del
+-- dibujo queda en el origen; `depth` es el grosor.
+local function pixels(m, rows, size, depth, colors, material, z)
+	local h, w = #rows, #rows[1]
+	for r, row in ipairs(rows) do
+		for c = 1, w do
+			local ch = string.sub(row, c, c)
+			local color = colors[ch]
+			if color then
+				vox(m, (c - (w + 1) / 2) * size, ((h + 1) / 2 - r) * size, z or 0, size, size, depth, color, material)
+			end
+		end
 	end
-end }
-
-DECOS.corona = { spin = 0.8, float = true, build = function(m)
-	piece(m, Vector3.new(1.2, 0.35, 1.2), CFrame.new(0, -0.2, 0), GOLD, Enum.Material.Foil)
-	for k = 0, 4 do
-		local a = k * math.pi * 2 / 5
-		piece(m, Vector3.new(0.28, 0.5, 0.28), CFrame.new(math.cos(a) * 0.45, 0.17, math.sin(a) * 0.45) * CFrame.Angles(math.rad(45), a, 0), GOLD, Enum.Material.Foil)
-		piece(m, Vector3.new(0.16, 0.16, 0.16), CFrame.new(math.cos(a) * 0.45, 0.48, math.sin(a) * 0.45), rgb(255, 80, 120), Enum.Material.Neon, Enum.PartType.Ball)
-	end
-end }
+end
 
 DECOS.nota = { spin = 0, sway = true, float = true, build = function(m)
-	local pink = rgb(255, 90, 170)
-	-- Una corchea: la cabeza ovalada, el palo y la banderita.
-	piece(m, Vector3.new(0.7, 0.5, 0.45), CFrame.new(-0.2, -0.45, 0) * CFrame.Angles(0, 0, math.rad(-20)), pink, Enum.Material.Neon)
-	piece(m, Vector3.new(0.14, 1.2, 0.14), CFrame.new(0.1, 0.15, 0), pink, Enum.Material.Neon)
-	piece(m, Vector3.new(0.5, 0.14, 0.14), CFrame.new(0.32, 0.62, 0) * CFrame.Angles(0, 0, math.rad(-30)), pink, Enum.Material.Neon)
+	pixels(m, {
+		"....##..",
+		"....###.",
+		"....#.##",
+		"....#..#",
+		"....#...",
+		"....#...",
+		".####...",
+		"#####...",
+		"####....",
+	}, 0.32, 0.4, { ["#"] = BRASS }, Enum.Material.SmoothPlastic)
 end }
 
-DECOS.orbita = { spin = 4, float = true, build = function(m)
-	piece(m, Vector3.new(0.35, 0.35, 0.35), CFrame.new(), rgb(255, 255, 255), Enum.Material.Neon, Enum.PartType.Ball)
-	local colors = { rgb(90, 200, 255), rgb(255, 110, 180), rgb(255, 220, 90) }
-	for k = 0, 2 do
-		local a = k * math.pi * 2 / 3
-		piece(m, Vector3.new(0.3, 0.3, 0.3), CFrame.new(math.cos(a) * 1.1, math.sin(a * 2) * 0.25, math.sin(a) * 1.1),
-			colors[k + 1], Enum.Material.Neon, Enum.PartType.Ball)
+DECOS.estrella = { spin = 1.4, float = true, build = function(m)
+	pixels(m, {
+		"...o...",
+		"..ooo..",
+		"ooooooo",
+		".ooooo.",
+		"..ooo..",
+		".oo.oo.",
+		"oo...oo",
+	}, 0.36, 0.42, { o = rgb(255, 196, 60) }, Enum.Material.SmoothPlastic)
+	vox(m, 0, 0.15, -0.2, 0.3, 0.3, 0.06, rgb(255, 240, 180), Enum.Material.Neon)
+end }
+
+DECOS.gema = { spin = 1.8, float = true, build = function(m)
+	-- Un diamante de pisos: cuadrados girados 45° que crecen y menguan.
+	local sizes = { 0.5, 1.25, 1.9, 2.15, 1.5, 0.85, 0.35 }
+	local colors = { rgb(200, 245, 255), rgb(150, 225, 255), rgb(110, 205, 250), rgb(90, 190, 245), rgb(70, 160, 230), rgb(55, 135, 210), rgb(45, 110, 190) }
+	for i, s in ipairs(sizes) do
+		local p = piece(m, Vector3.new(s, 0.36, s), CFrame.new(0, 1.3 - i * 0.36, 0) * CFrame.Angles(0, math.rad(45), 0), colors[i], Enum.Material.Glass)
+		p.Transparency = 0.1
+	end
+	vox(m, 0, 0.15, 0, 0.7, 0.7, 0.7, rgb(220, 250, 255), Enum.Material.Neon)
+end }
+
+DECOS.vinilo = { spin = 3, float = true, build = function(m)
+	local tilt = CFrame.Angles(math.rad(70), 0, 0)
+	local disc = piece(m, Vector3.new(0.18, 2.3, 2.3), tilt * CFrame.Angles(0, 0, math.rad(90)), rgb(20, 20, 24), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	disc.Reflectance = 0.15
+	piece(m, Vector3.new(0.2, 0.9, 0.9), tilt * CFrame.Angles(0, 0, math.rad(90)), rgb(150, 30, 50), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	piece(m, Vector3.new(0.22, 0.16, 0.16), tilt * CFrame.Angles(0, 0, math.rad(90)), CREAM, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+	-- Un surco brillante.
+	piece(m, Vector3.new(0.19, 1.7, 1.7), tilt * CFrame.Angles(0, 0, math.rad(90)), rgb(60, 60, 70), Enum.Material.SmoothPlastic, Enum.PartType.Cylinder).Transparency = 0.6
+end }
+
+DECOS.halo = { spin = 1, float = true, build = function(m)
+	for k = 0, 15 do
+		local a = k * math.pi / 8
+		piece(m, Vector3.new(0.42, 0.26, 0.42), CFrame.new(math.cos(a) * 1.35, -0.3, math.sin(a) * 1.35) * CFrame.Angles(0, -a, 0),
+			rgb(255, 232, 150), Enum.Material.Neon)
 	end
 end }
 
-DECOS.estrella = { spin = 1.6, float = true, build = function(m)
-	-- Dos cuadrados planos, uno girado 45 grados: una estrella de ocho
-	-- puntas que se ve de canto y de frente al girar.
-	piece(m, Vector3.new(0.9, 0.9, 0.18), CFrame.new(), GOLD, Enum.Material.Neon)
-	piece(m, Vector3.new(0.9, 0.9, 0.18), CFrame.Angles(0, 0, math.rad(45)), GOLD, Enum.Material.Neon)
-	piece(m, Vector3.new(0.4, 0.4, 0.22), CFrame.Angles(0, 0, math.rad(45)), rgb(255, 250, 220), Enum.Material.Neon)
+DECOS.pez = { spin = 0, sway = true, float = true, build = function(m)
+	local o, w, k = rgb(255, 128, 40), CREAM, INK
+	pixels(m, {
+		"..ooo....",
+		".ooooo.o.",
+		"okwooowoo",
+		"ooowoowoo",
+		".ooooo.o.",
+		"..ooo....",
+	}, 0.36, 0.6, { o = o, w = w, k = k }, Enum.Material.SmoothPlastic)
 end }
 
-DECOS.auriculares = { spin = 0, float = false, offset = 0, build = function(m)
-	-- Puestos sobre la punta (que mide 2.8): diadema por arriba y dos
-	-- cascos a los lados, mirando hacia donde va la linea.
-	local band = rgb(40, 42, 56)
-	local cup = rgb(255, 90, 140)
-	for k = -3, 3 do
-		local a = k * math.pi / 8
-		piece(m, Vector3.new(0.35, 0.28, 0.5), CFrame.new(math.sin(a) * 1.65, 1.45 + math.cos(a) * 0.35, 0) * CFrame.Angles(0, 0, -a), band)
+-- PUESTOS ------------------------------------------------------------
+
+DECOS.copa = { float = false, build = function(m)
+	vox(m, 0, 1.5, 0, 2.7, 0.2, 2.7, INK)
+	vox(m, 0, 2.55, 0, 1.9, 1.9, 1.9, INK)
+	vox(m, 0, 1.82, 0, 1.96, 0.42, 1.96, rgb(160, 30, 44))
+	vox(m, 0, 3.52, 0, 1.94, 0.06, 1.94, rgb(60, 58, 70))
+end }
+
+DECOS.vaquero = { float = false, build = function(m)
+	local leather, dark = rgb(140, 92, 54), rgb(90, 56, 32)
+	vox(m, 0, 1.52, 0, 3.4, 0.2, 3.0, leather)
+	vox(m, -1.6, 1.72, 0, 0.3, 0.3, 3.0, leather)
+	vox(m, 1.6, 1.72, 0, 0.3, 0.3, 3.0, leather)
+	vox(m, 0, 2.2, 0, 1.9, 1.15, 2.1, leather)
+	vox(m, 0, 2.82, 0, 1.9, 0.1, 0.5, dark) -- la hendidura de arriba
+	vox(m, 0, 1.78, 0, 1.96, 0.3, 2.16, dark)
+	vox(m, 0.5, 1.78, -1.09, 0.3, 0.3, 0.06, BRASS)
+end }
+
+DECOS.auriculares = { float = false, build = function(m)
+	local band, cup = rgb(44, 42, 52), rgb(232, 87, 74)
+	-- La diadema de cubitos, de lado a lado por encima.
+	local arc = { { -1.65, 0.9 }, { -1.55, 1.45 }, { -1.25, 1.85 }, { -0.75, 2.05 }, { -0.25, 2.12 }, { 0.25, 2.12 }, { 0.75, 2.05 }, { 1.25, 1.85 }, { 1.55, 1.45 }, { 1.65, 0.9 } }
+	for _, p in ipairs(arc) do
+		vox(m, p[1], p[2], 0, 0.42, 0.42, 0.5, band)
 	end
 	for _, side in ipairs({ -1, 1 }) do
-		piece(m, Vector3.new(0.45, 1.1, 1.1), CFrame.new(side * 1.6, 0.4, 0) * CFrame.Angles(0, 0, math.rad(90)), cup, Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
-		piece(m, Vector3.new(0.12, 0.7, 0.7), CFrame.new(side * 1.85, 0.4, 0) * CFrame.Angles(0, 0, math.rad(90)), rgb(255, 255, 255), Enum.Material.Neon, Enum.PartType.Cylinder)
+		vox(m, side * 1.62, 0.15, 0, 0.5, 1.3, 1.3, cup)
+		vox(m, side * 1.9, 0.15, 0, 0.12, 0.8, 0.8, band)
+		vox(m, side * 1.48, 0.15, 0, 0.26, 1.1, 1.1, rgb(60, 58, 70))
 	end
 end }
 
-DECOS.gorro = { spin = 0.6, float = false, offset = 1.4, build = function(m)
-	-- Un cono de fiesta a pisos (rayas) con una borla arriba.
-	local colors = { rgb(255, 90, 140), rgb(255, 230, 90), rgb(90, 200, 255), rgb(255, 90, 140) }
-	for k = 0, 3 do
-		local d = 1.3 - k * 0.3
-		piece(m, Vector3.new(0.38, d, d), CFrame.new(0, 0.19 + k * 0.38, 0) * CFrame.Angles(0, 0, math.rad(90)), colors[k + 1], Enum.Material.SmoothPlastic, Enum.PartType.Cylinder)
+DECOS.gafas = { float = false, build = function(m)
+	local z = -1.48
+	pixels(m, {
+		"###########",
+		"#####.#####",
+		".###...###.",
+	}, 0.24, 0.16, { ["#"] = INK }, Enum.Material.SmoothPlastic, z)
+	for _, p in ipairs(m:GetChildren()) do
+		p.CFrame = p.CFrame + Vector3.new(0, 0.42, 0)
 	end
-	piece(m, Vector3.new(0.4, 0.4, 0.4), CFrame.new(0, 1.7, 0), rgb(255, 255, 255), Enum.Material.Neon, Enum.PartType.Ball)
+	-- Brillo de píxel en cada cristal y las patillas.
+	vox(m, -0.84, 0.54, z - 0.1, 0.18, 0.18, 0.05, rgb(255, 255, 255), Enum.Material.Neon)
+	vox(m, 0.6, 0.54, z - 0.1, 0.18, 0.18, 0.05, rgb(255, 255, 255), Enum.Material.Neon)
+	for _, side in ipairs({ -1, 1 }) do
+		vox(m, side * 1.44, 0.66, -0.7, 0.1, 0.18, 1.5, INK)
+	end
 end }
 
-DECOS.alas = { spin = 0, float = false, offset = 0.4, flap = true, build = function(m)
-	local white = rgb(250, 250, 255)
+DECOS.orejas = { float = false, build = function(m)
+	-- Oscuras con el interior rosa: se ven sobre cualquier color de línea.
+	local color, inner = INK, rgb(255, 150, 170)
+	for _, side in ipairs({ -1, 1 }) do
+		local x = side * 0.85
+		vox(m, x, 1.7, 0.2, 1.2, 0.6, 0.6, color)
+		vox(m, x, 2.25, 0.2, 0.9, 0.55, 0.6, color)
+		vox(m, x, 2.75, 0.2, 0.56, 0.5, 0.6, color)
+		vox(m, x, 3.15, 0.2, 0.26, 0.34, 0.6, color)
+		vox(m, x, 2.0, -0.13, 0.64, 0.6, 0.06, inner)
+		vox(m, x, 2.45, -0.13, 0.36, 0.4, 0.06, inner)
+	end
+end }
+
+DECOS.flor = { float = false, build = function(m)
+	local petal, center = rgb(245, 244, 240), rgb(255, 196, 50)
+	vox(m, 0.5, 1.75, 0, 0.26, 0.7, 0.26, rgb(70, 140, 60))
+	vox(m, 0.85, 1.7, 0, 0.5, 0.18, 0.36, rgb(90, 170, 70))
+	local y = 2.35
+	vox(m, 0.5, y, 0, 0.62, 0.5, 0.62, center)
+	for _, d in ipairs({ { 0.66, 0 }, { -0.66, 0 }, { 0, 0.66 }, { 0, -0.66 } }) do
+		vox(m, 0.5 + d[1], y, d[2], 0.66, 0.34, 0.66, petal)
+	end
+	for _, d in ipairs({ { 0.48, 0.48 }, { -0.48, 0.48 }, { 0.48, -0.48 }, { -0.48, -0.48 } }) do
+		vox(m, 0.5 + d[1], y - 0.06, d[2], 0.46, 0.28, 0.46, rgb(250, 196, 208))
+	end
+end }
+
+DECOS.antena = { float = false, blink = true, build = function(m)
+	vox(m, 0, 1.55, 0, 1.0, 0.3, 1.0, rgb(110, 116, 128), Enum.Material.Metal)
+	vox(m, 0, 2.5, 0, 0.24, 1.7, 0.24, rgb(150, 156, 168), Enum.Material.Metal)
+	vox(m, 0, 2.2, 0, 0.5, 0.12, 0.5, rgb(110, 116, 128), Enum.Material.Metal)
+	local bulb = vox(m, 0, 3.55, 0, 0.62, 0.62, 0.62, rgb(255, 70, 70), Enum.Material.Neon)
+	bulb.Name = "Blink"
+end }
+
+-- Las alas: cada una un Model ("LeftWing"/"RightWing") que aletea sobre su
+-- bisagra, al lado del cubo (x = ±1.4).
+local function buildWings(m, feather, tip, material)
 	for _, side in ipairs({ -1, 1 }) do
 		local wing = Instance.new("Model")
 		wing.Name = side < 0 and "LeftWing" or "RightWing"
-		for k = 0, 2 do
-			piece(wing, Vector3.new(1.6 - k * 0.35, 0.12, 0.55), CFrame.new(side * (1.5 + (1.6 - k * 0.35) / 2), -k * 0.32, 0.3 + k * 0.1), white, Enum.Material.SmoothPlastic)
+		-- Plumas en escalera (largas arriba, cortas abajo), levantadas 25°
+		-- desde la bisagra y en un plano de canto hacia atrás, para que se
+		-- vean desde la cámara de detrás.
+		local hinge = CFrame.new(side * 1.45, 0.9, 0.5) * CFrame.Angles(0, 0, side * math.rad(25))
+		local rows = { { 3.0, 0.75 }, { 2.6, 0.3 }, { 2.1, -0.15 }, { 1.5, -0.6 } }
+		for i, r in ipairs(rows) do
+			local len, y = r[1], r[2]
+			piece(wing, Vector3.new(len, 0.42, 0.36), hinge * CFrame.new(side * len / 2, y, 0), feather, material)
+			piece(wing, Vector3.new(0.42, 0.42, 0.4), hinge * CFrame.new(side * (len - 0.21), y, 0), i <= 2 and tip or feather, material)
 		end
+		piece(wing, Vector3.new(0.4, 0.42, 0.38), hinge * CFrame.new(side * 3.25, 1.15, 0), tip, material)
 		wing.Parent = m
 	end
+end
+
+DECOS.alas = { float = false, flap = true, build = function(m)
+	buildWings(m, rgb(248, 248, 252), rgb(214, 218, 230), Enum.Material.SmoothPlastic)
 end }
 
--- PREMIUM: una corona de oro con un aro de cristal y un diamante celeste
--- que gira encima.
-DECOS.coronadiamante = { spin = 1, float = true, build = function(m)
-	piece(m, Vector3.new(0.35, 1.3, 1.3), CFrame.new(0, -0.25, 0) * CFrame.Angles(0, 0, math.rad(90)), GOLD, Enum.Material.Foil, Enum.PartType.Cylinder)
-	for k = 0, 5 do
-		local a = k * math.pi * 2 / 6
-		piece(m, Vector3.new(0.26, 0.55, 0.26), CFrame.new(math.cos(a) * 0.5, 0.15, math.sin(a) * 0.5) * CFrame.Angles(math.rad(45), a, 0), GOLD, Enum.Material.Foil)
-		piece(m, Vector3.new(0.17, 0.17, 0.17), CFrame.new(math.cos(a) * 0.5, 0.48, math.sin(a) * 0.5), k % 2 == 0 and rgb(255, 120, 190) or rgb(120, 220, 255), Enum.Material.Neon, Enum.PartType.Ball)
+DECOS.alasoro = { float = false, flap = true, build = function(m)
+	buildWings(m, rgb(236, 180, 60), rgb(255, 236, 150), Enum.Material.Foil)
+	for _, wing in ipairs(m:GetChildren()) do
+		for _, p in ipairs(wing:GetChildren()) do
+			p.Reflectance = 0.2
+		end
 	end
-	piece(m, Vector3.new(0.6, 0.6, 0.6), CFrame.new(0, 0.85, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), rgb(150, 230, 255), Enum.Material.Neon)
-	piece(m, Vector3.new(0.75, 0.75, 0.75), CFrame.new(0, 0.85, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45)), rgb(220, 245, 255), Enum.Material.ForceField)
 end }
 
--- DEL LAGO: un pececito naranja que nada en el aire, meneando la cola.
-DECOS.pez = { spin = 0, sway = true, float = true, build = function(m)
-	local orange = rgb(255, 150, 70)
-	piece(m, Vector3.new(1.1, 0.7, 0.45), CFrame.new(), orange, Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-	piece(m, Vector3.new(0.12, 0.6, 0.6), CFrame.new(-0.62, 0, 0) * CFrame.Angles(math.rad(45), 0, 0), rgb(255, 196, 90))
-	piece(m, Vector3.new(0.4, 0.12, 0.3), CFrame.new(0.05, 0.38, 0) * CFrame.Angles(0, 0, math.rad(-15)), rgb(255, 196, 90))
-	for _, side in ipairs({ -1, 1 }) do
-		piece(m, Vector3.new(0.16, 0.16, 0.08), CFrame.new(0.32, 0.1, side * 0.22), rgb(255, 255, 255), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
-		piece(m, Vector3.new(0.08, 0.08, 0.06), CFrame.new(0.36, 0.1, side * 0.26), rgb(30, 30, 40), Enum.Material.SmoothPlastic, Enum.PartType.Ball)
+local function crown(m, gemColors)
+	-- Un aro cuadrado de cubitos con puntas en las esquinas y en medio,
+	-- casi del ancho de la punta.
+	local y, r = 1.75, 1.2
+	for _, s in ipairs({ { 0, -r, 2.7, 0.3 }, { 0, r, 2.7, 0.3 }, { -r, 0, 0.3, 2.7 }, { r, 0, 0.3, 2.7 } }) do
+		vox(m, s[1], y, s[2], s[3], 0.7, s[4], BRASS, Enum.Material.Foil)
 	end
-	-- Dos burbujitas.
-	piece(m, Vector3.new(0.18, 0.18, 0.18), CFrame.new(0.7, 0.45, 0), rgb(200, 240, 255), Enum.Material.ForceField, Enum.PartType.Ball)
-	piece(m, Vector3.new(0.12, 0.12, 0.12), CFrame.new(0.85, 0.75, 0), rgb(200, 240, 255), Enum.Material.ForceField, Enum.PartType.Ball)
+	local k = 0
+	for _, x in ipairs({ -1, 0, 1 }) do
+		for _, z in ipairs({ -1, 0, 1 }) do
+			if x ~= 0 or z ~= 0 then
+				k += 1
+				local corner = x ~= 0 and z ~= 0
+				vox(m, x * r, y + 0.62, z * r, 0.46, corner and 0.66 or 0.5, 0.46, BRASS, Enum.Material.Foil)
+				if corner then
+					vox(m, x * r, y + 1.1, z * r, 0.28, 0.3, 0.28, BRASS, Enum.Material.Foil)
+				else
+					vox(m, x * (r + 0.1), y, z * (r + 0.1), 0.34, 0.34, 0.34, gemColors[k % #gemColors + 1], Enum.Material.Neon)
+				end
+			end
+		end
+	end
+end
+
+DECOS.corona = { float = false, build = function(m)
+	crown(m, { rgb(220, 40, 70), rgb(60, 140, 255) })
 end }
+
+-- PREMIUM: la corona con un diamante celeste que gira encima.
+DECOS.coronadiamante = { float = false, build = function(m)
+	crown(m, { rgb(120, 220, 255), rgb(255, 120, 190) })
+	local gem = { 0.4, 0.95, 1.2, 0.8, 0.35 }
+	for i, s in ipairs(gem) do
+		piece(m, Vector3.new(s, 0.28, s), CFrame.new(0, 3.75 - i * 0.26, 0) * CFrame.Angles(0, math.rad(45), 0), rgb(150, 230, 255), Enum.Material.Neon)
+	end
+end }
+
+-- Retirados (03/11/2026): se dibujan como su reemplazo, por si alguien
+-- los tuviera puestos antes de cargar la cartera nueva.
+DECOS.cubo = DECOS.gema
+DECOS.orbita = DECOS.estrella
+DECOS.gorro = DECOS.copa
 
 -- Arma el adorno; devuelve el Model y su definicion (o nil).
 local function buildDeco(parent, skin, color, scale)
@@ -414,8 +564,12 @@ function LineLook.new(parent, opts)
 		warn("[LineLook] no se pudo armar el personaje " .. tostring(figure.figure) .. ": " .. tostring(inst))
 	end
 
-	-- La estela.
+	-- La estela: QUITADAS del juego el 03/11/2026 (no se veían); todas
+	-- están retiradas, así que no se arma ninguna.
 	local trail = opts.trail
+	if trail and trail.retired then
+		trail = nil
+	end
 	self.fx = trail and trail.fx and Skins.FX[trail.fx] or nil
 	self.ribbon = trail and trail.ribbon or nil
 	if not self.viewport then
@@ -482,6 +636,9 @@ function LineLook.new(parent, opts)
 	self.deco, self.decoDef = buildDeco(self.folder, opts.head, lineColor, scale)
 	-- Las alas: cada pieza con su sitio de reposo respecto al adorno, para
 	-- girarla sobre su bisagra cada frame.
+	if self.deco and self.decoDef.blink then
+		self.blink = self.deco:FindFirstChild("Blink", true)
+	end
 	if self.deco and self.decoDef.flap then
 		self.wings = {}
 		for _, wing in ipairs(self.deco:GetChildren()) do
@@ -686,7 +843,7 @@ function LineLook:update(pos, dir, air)
 		local cf
 		if def.float or runner then
 			local bob = math.sin(t * 3) * 0.15 * scale
-			cf = CFrame.new(top + Vector3.new(0, above + 1.4 * scale + bob, 0))
+			cf = CFrame.new(top + Vector3.new(0, above + 1.9 * scale + bob, 0))
 			if def.sway then
 				cf *= CFrame.Angles(0, 0, math.sin(t * 4) * 0.35)
 			end
@@ -699,10 +856,13 @@ function LineLook:update(pos, dir, air)
 			end
 		end
 		deco:PivotTo(cf)
+		if self.blink then
+			self.blink.Transparency = (t % 1.2 < 0.7) and 0 or 0.75
+		end
 		if self.wings then
 			local flap = math.sin(t * 8) * 0.5
 			for _, w in ipairs(self.wings) do
-				local hinge = CFrame.new(w.side * 1.4 * scale, 0, 0)
+				local hinge = CFrame.new(w.side * 1.45 * scale, 0.9 * scale, 0.5 * scale)
 				w.part.CFrame = cf * hinge * CFrame.Angles(0, 0, w.side * flap) * hinge:Inverse() * w.rest
 			end
 		end

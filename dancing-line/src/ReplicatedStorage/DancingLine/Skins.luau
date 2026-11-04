@@ -54,81 +54,149 @@ Skins.DEFAULT = "clasica"
 ]]
 Skins.LIST = {
 	-- LINEAS -------------------------------------------------------
-	{ id = "clasica", name = "Clásica", desc = "El color de cada mundo", tab = "lineas" },
-	{ id = "menta", name = "Menta", desc = "Fresca y suave, con borde de nata", tab = "lineas",
-		palette = { rgb(124, 207, 188), rgb(160, 228, 210) }, burst = rgb(230, 255, 248), price = 300 },
-	{ id = "chicle", name = "Chicle", desc = "Rosa y celeste, como un helado", tab = "lineas",
-		palette = { rgb(255, 150, 196), rgb(150, 210, 255) }, burst = rgb(255, 230, 245), price = 400 },
-	{ id = "hielo", name = "Hielo", desc = "Hielo de verdad: deja escarcha al girar", tab = "lineas",
+	--[[
+		El catálogo rehecho el 03/11/2026 (el dueño: "mal hechas, mala
+		organización, deberían ser más baratas: son recolores"). Ordenadas
+		por FAMILIA (Skins.LINE_FAMILIES; en la tienda salen en ese orden y
+		la familia se ve en la ficha), todas baratas, y cada una distinta de
+		verdad: sin la textura de campo de fuerza, que casi no se veía.
+		  palette  colores que se turnan tramo a tramo (rayas)
+		  gradient colores por los que pasa poco a poco (degradado), en
+		           `period` tramos
+	]]
+	{ id = "clasica", name = "Clásica", desc = "El color de cada mundo", tab = "lineas", family = "Clásicas" },
+	{ id = "carbon", name = "Carbón", desc = "Negro mate, sobria y elegante", tab = "lineas", family = "Clásicas",
+		color = rgb(40, 40, 48), burst = rgb(200, 200, 210), price = 150 },
+	{ id = "marfil", name = "Marfil", desc = "Blanco cálido, como una tecla de piano", tab = "lineas", family = "Clásicas",
+		color = rgb(242, 234, 216), burst = rgb(255, 250, 235), price = 150 },
+	{ id = "rubi", name = "Rubí", desc = "Rojo profundo", tab = "lineas", family = "Clásicas",
+		color = rgb(178, 28, 52), burst = rgb(255, 150, 160), price = 150 },
+	{ id = "zafiro", name = "Zafiro", desc = "Azul profundo", tab = "lineas", family = "Clásicas",
+		color = rgb(32, 72, 170), burst = rgb(150, 190, 255), price = 150 },
+	{ id = "jade", name = "Jade", desc = "Verde piedra", tab = "lineas", family = "Clásicas",
+		color = rgb(28, 140, 104), burst = rgb(160, 240, 205), price = 150 },
+	{ id = "ambar", name = "Ámbar", desc = "Naranja miel", tab = "lineas", family = "Clásicas",
+		color = rgb(232, 140, 32), burst = rgb(255, 220, 150), price = 150 },
+	{ id = "menta", name = "Menta", desc = "Verde agua suave", tab = "lineas", family = "Clásicas",
+		color = rgb(110, 200, 178), burst = rgb(230, 255, 248), price = 150 },
+	{ id = "lavanda", name = "Lavanda", desc = "Violeta suave", tab = "lineas", family = "Clásicas",
+		color = rgb(150, 124, 214), burst = rgb(225, 210, 255), price = 150 },
+
+	{ id = "neon", name = "Neón Rosa", desc = "Luz pura, rosa fosforito", tab = "lineas", family = "Neón",
+		color = rgb(255, 74, 200), neon = true, glow = rgb(255, 90, 210), price = 300 },
+	{ id = "neoncian", name = "Neón Cian", desc = "Luz pura, azul eléctrico", tab = "lineas", family = "Neón",
+		color = rgb(40, 220, 255), neon = true, glow = rgb(80, 220, 255), price = 300 },
+	{ id = "pixel", name = "Neón Lima", desc = "Luz pura, verde de los juegos de antes", tab = "lineas", family = "Neón",
+		color = rgb(120, 255, 80), neon = true, glow = rgb(140, 255, 100), price = 300 },
+	{ id = "neonvioleta", name = "Neón Violeta", desc = "Luz pura, violeta", tab = "lineas", family = "Neón",
+		color = rgb(150, 80, 255), neon = true, glow = rgb(160, 110, 255), price = 300 },
+	{ id = "neonsol", name = "Neón Sol", desc = "Luz pura, amarillo dorado", tab = "lineas", family = "Neón",
+		color = rgb(255, 196, 40), neon = true, glow = rgb(255, 200, 80), price = 300 },
+
+	{ id = "oro", name = "Oro", desc = "Lámina de oro que brilla", tab = "lineas", family = "Metales y piedra",
+		color = rgb(240, 180, 50), material = "Foil", reflectance = 0.2, glow = rgb(255, 210, 110), burst = rgb(255, 240, 170), price = 450 },
+	{ id = "plata", name = "Plata", desc = "Metal pulido", tab = "lineas", family = "Metales y piedra",
+		color = rgb(200, 205, 214), material = "Metal", reflectance = 0.25, burst = rgb(240, 245, 255), price = 400 },
+	{ id = "cobre", name = "Cobre", desc = "Metal rojizo, como un tubo de órgano", tab = "lineas", family = "Metales y piedra",
+		color = rgb(190, 104, 60), material = "Metal", reflectance = 0.15, burst = rgb(255, 190, 150), price = 400 },
+	{ id = "placa", name = "Acero", desc = "Placa de metal, para los duros", tab = "lineas", family = "Metales y piedra",
+		color = rgb(150, 156, 168), material = "DiamondPlate", reflectance = 0.1, burst = rgb(230, 235, 245), price = 400 },
+	{ id = "marmol", name = "Mármol", desc = "Piedra blanca de museo", tab = "lineas", family = "Metales y piedra",
+		color = rgb(240, 238, 232), material = "Marble", burst = rgb(255, 255, 255), price = 400 },
+	{ id = "nogal", name = "Nogal", desc = "Madera oscura, como un violín", tab = "lineas", family = "Metales y piedra",
+		color = rgb(120, 74, 44), material = "WoodPlanks", burst = rgb(230, 190, 140), price = 400 },
+	{ id = "pizarra", name = "Pizarra", desc = "Piedra gris oscura", tab = "lineas", family = "Metales y piedra",
+		color = rgb(70, 74, 82), material = "Slate", burst = rgb(210, 215, 225), price = 400 },
+
+	{ id = "hielo", name = "Hielo", desc = "Hielo de verdad", tab = "lineas", family = "Cristal",
 		color = rgb(150, 215, 255), material = "Ice", reflectance = 0.15, glow = rgb(170, 225, 255), burst = rgb(225, 248, 255), price = 500 },
-	{ id = "noche", name = "Noche", desc = "Azul de medianoche con rayas violetas", tab = "lineas",
-		palette = { rgb(46, 44, 110), rgb(98, 80, 200) }, glow = rgb(120, 100, 255), burst = rgb(190, 175, 255), price = 600 },
-	{ id = "oro", name = "Oro", desc = "Lámina de oro que brilla", tab = "lineas",
-		color = rgb(255, 196, 64), material = "Foil", reflectance = 0.25, glow = rgb(255, 210, 110), burst = rgb(255, 240, 170), price = 800 },
-	{ id = "caramelo", name = "Caramelo", desc = "Rayas rojas y blancas, tramo a tramo", tab = "lineas",
-		palette = { rgb(235, 60, 70), rgb(255, 255, 255) }, burst = rgb(255, 200, 205), price = 700 },
-	{ id = "placa", name = "Acero", desc = "Placa de metal, para los duros", tab = "lineas",
-		color = rgb(170, 178, 190), material = "DiamondPlate", reflectance = 0.1, burst = rgb(230, 235, 245), price = 900 },
-	{ id = "neon", name = "Neón", desc = "Luz pura, rosa fosforito", tab = "lineas",
-		color = rgb(255, 74, 216), neon = true, glow = rgb(255, 90, 220), price = 1000 },
-	{ id = "fantasma", name = "Fantasma", desc = "Casi invisible: ¿te atreves?", tab = "lineas",
-		color = rgb(235, 240, 255), material = "ForceField", transparency = 0.2, glow = rgb(220, 230, 255), price = 1100 },
-	{ id = "marmol", name = "Mármol", desc = "Piedra blanca de museo", tab = "lineas",
-		color = rgb(244, 242, 236), material = "Marble", burst = rgb(255, 255, 255), price = 1200 },
-	{ id = "electrica", name = "Eléctrica", desc = "Energía que chisporrotea", tab = "lineas",
-		palette = { rgb(80, 220, 255), rgb(200, 245, 255) }, material = "ForceField", glow = rgb(120, 230, 255), burst = rgb(200, 245, 255), price = 1300 },
-	{ id = "pixel", name = "Píxel", desc = "Verde de los juegos de antes", tab = "lineas",
-		palette = { rgb(46, 204, 113), rgb(30, 160, 86) }, neon = true, burst = rgb(200, 255, 200), price = 1400 },
-	{ id = "toxica", name = "Tóxica", desc = "Verde radiactivo que palpita", tab = "lineas",
-		color = rgb(140, 255, 60), material = "ForceField", glow = rgb(150, 255, 80), burst = rgb(220, 255, 160), price = 1600 },
-	{ id = "cristal", name = "Cristal", desc = "Se ve el suelo a través", tab = "lineas",
-		color = rgb(191, 243, 255), material = "Glass", transparency = 0.3, reflectance = 0.35, glow = rgb(200, 245, 255), price = 1800 },
-	{ id = "galaxia", name = "Galaxia", desc = "Violeta, azul y rosa, como el espacio", tab = "lineas",
-		palette = { rgb(90, 50, 170), rgb(50, 100, 220), rgb(220, 80, 200) }, material = "ForceField", glow = rgb(170, 110, 255), burst = rgb(255, 255, 255), price = 2200 },
-	{ id = "arcoiris", name = "Arcoíris", desc = "Un color en cada tramo", tab = "lineas", rainbow = true, neon = true, glow = rgb(255, 255, 255), price = 2800 },
-	{ id = "lava", name = "Lava", desc = "Logro: Ritmo puro", tab = "especiales",
+	{ id = "cristal", name = "Cristal", desc = "Se ve el suelo a través", tab = "lineas", family = "Cristal",
+		color = rgb(191, 243, 255), material = "Glass", transparency = 0.3, reflectance = 0.35, glow = rgb(200, 245, 255), price = 500 },
+	{ id = "obsidiana", name = "Obsidiana", desc = "Cristal negro que refleja", tab = "lineas", family = "Cristal",
+		color = rgb(30, 26, 40), material = "Glass", transparency = 0.1, reflectance = 0.4, burst = rgb(190, 170, 255), price = 500 },
+	{ id = "fantasma", name = "Fantasma", desc = "Casi invisible: ¿te atreves?", tab = "lineas", family = "Cristal",
+		color = rgb(235, 240, 255), material = "Glass", transparency = 0.6, glow = rgb(220, 230, 255), price = 600 },
+
+	{ id = "caramelo", name = "Caramelo", desc = "Rojo y blanco, tramo a tramo", tab = "lineas", family = "Rayas",
+		palette = { rgb(220, 50, 64), rgb(250, 248, 244) }, burst = rgb(255, 200, 205), price = 250 },
+	{ id = "teclas", name = "Teclas", desc = "Blanco y negro, como un piano", tab = "lineas", family = "Rayas",
+		palette = { rgb(245, 242, 234), rgb(30, 30, 36) }, burst = rgb(255, 255, 255), price = 250 },
+	{ id = "abeja", name = "Abeja", desc = "Amarillo y negro", tab = "lineas", family = "Rayas",
+		palette = { rgb(255, 200, 40), rgb(36, 32, 30) }, burst = rgb(255, 230, 140), price = 250 },
+	{ id = "noche", name = "Medianoche", desc = "Azul noche y violeta", tab = "lineas", family = "Rayas",
+		palette = { rgb(40, 40, 100), rgb(100, 80, 200) }, burst = rgb(190, 175, 255), price = 250 },
+	{ id = "chicle", name = "Chicle", desc = "Rosa y celeste", tab = "lineas", family = "Rayas",
+		palette = { rgb(255, 140, 190), rgb(130, 200, 255) }, burst = rgb(255, 230, 245), price = 250 },
+
+	{ id = "atardecer", name = "Atardecer", desc = "De naranja a rosa y a violeta", tab = "lineas", family = "Degradados",
+		gradient = { rgb(255, 160, 50), rgb(250, 80, 120), rgb(140, 70, 200) }, period = 12, burst = rgb(255, 210, 180), price = 450 },
+	{ id = "oceano", name = "Océano", desc = "Del turquesa al azul hondo", tab = "lineas", family = "Degradados",
+		gradient = { rgb(60, 220, 200), rgb(40, 130, 220), rgb(30, 50, 140) }, period = 12, burst = rgb(190, 240, 255), price = 450 },
+	{ id = "bosque", name = "Bosque", desc = "Del verde musgo al dorado", tab = "lineas", family = "Degradados",
+		gradient = { rgb(40, 110, 60), rgb(120, 170, 60), rgb(230, 190, 70) }, period = 12, burst = rgb(230, 255, 190), price = 450 },
+	{ id = "galaxia", name = "Galaxia", desc = "Violeta, azul y rosa, como el espacio", tab = "lineas", family = "Degradados",
+		gradient = { rgb(90, 50, 170), rgb(50, 100, 220), rgb(220, 80, 200) }, period = 12, neon = true, glow = rgb(170, 110, 255), burst = rgb(255, 255, 255), price = 600 },
+	{ id = "arcoiris", name = "Arcoíris", desc = "Todos los colores, poco a poco", tab = "lineas", family = "Degradados",
+		rainbow = true, neon = true, glow = rgb(255, 255, 255), price = 700 },
+
+	{ id = "lava", name = "Lava", desc = "Logro: Ritmo puro", tab = "especiales", family = "De logro",
 		color = rgb(255, 110, 20), material = "CrackedLava", glow = rgb(255, 120, 30), burst = rgb(255, 200, 80),
 		unlock = { kind = "achievement", id = "ritmo-puro" } },
-	{ id = "estrellas", name = "Estrellas", desc = "Logro: Ahorrador", tab = "especiales",
-		color = rgb(139, 123, 255), material = "ForceField", glow = rgb(170, 160, 255), burst = rgb(255, 255, 255),
+	{ id = "estrellas", name = "Estrellas", desc = "Logro: Ahorrador", tab = "especiales", family = "De logro",
+		gradient = { rgb(60, 50, 160), rgb(139, 123, 255), rgb(255, 230, 160) }, period = 10, neon = true, glow = rgb(170, 160, 255), burst = rgb(255, 255, 255),
 		unlock = { kind = "achievement", id = "ahorrador" } },
-
-	-- ESTELAS ------------------------------------------------------
-	{ id = "sinestela", kind = "trail", name = "Sin estela", desc = "Solo la línea", tab = "estelas" },
-	{ id = "cinta", kind = "trail", name = "Cinta", desc = "Una cinta blanca que se desvanece", tab = "estelas",
-		ribbon = { colors = { rgb(255, 255, 255), rgb(255, 255, 255) }, width = 1.4, life = 0.45, light = 0.3 }, price = 300 },
-	{ id = "humo", kind = "trail", name = "Humo", desc = "Una nube gris a tu paso", tab = "estelas", fx = "humo", price = 400 },
-	{ id = "chispas", kind = "trail", name = "Chispas", desc = "Chispas doradas y un rastro de luz", tab = "estelas", fx = "chispas",
-		ribbon = { colors = { rgb(255, 220, 110), rgb(255, 160, 60) }, width = 0.8, life = 0.35, light = 0.7 }, price = 500 },
-	{ id = "nieve", kind = "trail", name = "Nieve", desc = "Copos que caen a tu paso", tab = "estelas", fx = "nieve",
-		ribbon = { colors = { rgb(230, 245, 255), rgb(180, 220, 255) }, width = 1, life = 0.5, light = 0.4 }, price = 600 },
-	{ id = "burbujas", kind = "trail", name = "Burbujas", desc = "Pompas que suben flotando", tab = "estelas", fx = "burbujas", price = 700 },
-	{ id = "rayos", kind = "trail", name = "Rayos", desc = "Electricidad azul que chisporrotea", tab = "estelas", fx = "rayos",
-		ribbon = { colors = { rgb(140, 230, 255), rgb(60, 120, 255) }, width = 0.6, life = 0.25, light = 1 }, price = 1100 },
-	{ id = "fuego", kind = "trail", name = "Fuego", desc = "Llamas con luz propia", tab = "estelas", fx = "fuego",
-		ribbon = { colors = { rgb(255, 210, 80), rgb(255, 60, 20) }, width = 1.2, life = 0.35, light = 1 }, price = 1300 },
-	{ id = "estelaarcoiris", kind = "trail", name = "Arcoíris", desc = "Una cinta con todos los colores", tab = "estelas",
-		ribbon = { rainbow = true, width = 1.6, life = 0.6, light = 0.8 }, price = 1800 },
-	{ id = "confeti", kind = "trail", name = "Confeti", desc = "Logro: Perfecto", tab = "estelas", fx = "confeti",
-		unlock = { kind = "achievement", id = "perfecto" } },
-	{ id = "polvo", kind = "trail", name = "Polvo de estrellas", desc = "Logro: Maratonista", tab = "estelas", fx = "polvo",
-		ribbon = { colors = { rgb(200, 180, 255), rgb(120, 90, 255) }, width = 0.9, life = 0.5, light = 0.9 },
+	{ id = "aurora", name = "Aurora", desc = "Logro: Maratonista", tab = "especiales", family = "De logro",
+		gradient = { rgb(60, 255, 170), rgb(60, 180, 255), rgb(170, 90, 255) }, period = 14, neon = true, glow = rgb(120, 255, 210), burst = rgb(220, 255, 240),
 		unlock = { kind = "achievement", id = "maratonista" } },
 
-	-- CABEZAS ------------------------------------------------------
+	-- RETIRADAS (03/11/2026): ya no se venden ni se ven en la tienda. Quien
+	-- las tenía recibe `replacedBy` (Skins.wallet).
+	{ id = "electrica", name = "Eléctrica", retired = true, replacedBy = "neoncian", tab = "lineas", color = rgb(80, 220, 255), neon = true, price = 300 },
+	{ id = "toxica", name = "Tóxica", retired = true, replacedBy = "pixel", tab = "lineas", color = rgb(140, 255, 60), neon = true, price = 300 },
+
+	-- ESTELAS: QUITADAS (03/11/2026, "no se ven, quitemos los efectos").
+	-- Quedan las fichas para no romper lo guardado, pero no se venden, no
+	-- salen en la tienda y LineLook no las arma.
+	{ id = "sinestela", kind = "trail", name = "Sin estela", desc = "Solo la línea", tab = "estelas", retired = true },
+	{ id = "cinta", kind = "trail", name = "Cinta", tab = "estelas", retired = true, price = 300 },
+	{ id = "humo", kind = "trail", name = "Humo", tab = "estelas", retired = true, price = 400 },
+	{ id = "chispas", kind = "trail", name = "Chispas", tab = "estelas", retired = true, price = 500 },
+	{ id = "nieve", kind = "trail", name = "Nieve", tab = "estelas", retired = true, price = 600 },
+	{ id = "burbujas", kind = "trail", name = "Burbujas", tab = "estelas", retired = true, price = 700 },
+	{ id = "rayos", kind = "trail", name = "Rayos", tab = "estelas", retired = true, price = 1100 },
+	{ id = "fuego", kind = "trail", name = "Fuego", tab = "estelas", retired = true, price = 1300 },
+	{ id = "estelaarcoiris", kind = "trail", name = "Arcoíris", tab = "estelas", retired = true, price = 1800 },
+	{ id = "confeti", kind = "trail", name = "Confeti", tab = "estelas", retired = true, replacedBy = "vinilo", unlock = { kind = "achievement", id = "perfecto" } },
+	{ id = "polvo", kind = "trail", name = "Polvo de estrellas", tab = "estelas", retired = true, replacedBy = "aurora", unlock = { kind = "achievement", id = "maratonista" } },
+
+	-- ADORNOS -------------------------------------------------------
+	--[[
+		Rehechos el 03/11/2026 ("unos muy pequeños, otros no se ven"): de
+		cubitos (voxel, como los personajes), del tamaño de la línea, puestos
+		SOBRE la punta o flotando justo encima. Ver LineLook, DECOS.
+	]]
 	{ id = "sincabeza", kind = "head", name = "Sin adorno", desc = "Solo la línea", tab = "cabezas" },
-	{ id = "cubo", kind = "head", name = "Cubo", desc = "Un cubito de tu color que gira", tab = "cabezas", deco = "cubo", price = 400 },
-	{ id = "nota", kind = "head", name = "Nota musical", desc = "Una corchea rosa que baila", tab = "cabezas", deco = "nota", price = 600 },
-	{ id = "orbita", kind = "head", name = "Órbita", desc = "Tres lunas que giran a tu alrededor", tab = "cabezas", deco = "orbita", price = 800 },
-	{ id = "gema", kind = "head", name = "Diamante", desc = "Un diamante dorado girando", tab = "cabezas", deco = "gema", price = 900 },
-	{ id = "estrella", kind = "head", name = "Estrella", desc = "Una estrella de ocho puntas", tab = "cabezas", deco = "estrella", price = 1000 },
-	{ id = "auriculares", kind = "head", name = "Auriculares", desc = "Para escuchar la canción mejor", tab = "cabezas", deco = "auriculares", price = 1200 },
-	{ id = "gorro", kind = "head", name = "Gorro de fiesta", desc = "¡Que empiece la fiesta!", tab = "cabezas", deco = "gorro", price = 1400 },
-	{ id = "alas", kind = "head", name = "Alas", desc = "Dos alas blancas que aletean", tab = "cabezas", deco = "alas", price = 2000 },
+	{ id = "nota", kind = "head", name = "Corchea", desc = "Una nota musical que flota y se mece", tab = "cabezas", deco = "nota", price = 250 },
+	{ id = "estrella", kind = "head", name = "Estrella", desc = "Una estrella dorada que gira", tab = "cabezas", deco = "estrella", price = 250 },
+	{ id = "gema", kind = "head", name = "Diamante", desc = "Un diamante como los del nivel", tab = "cabezas", deco = "gema", price = 300 },
+	{ id = "gafas", kind = "head", name = "Gafas de sol", desc = "Gafas de píxel, para los que van sobrados", tab = "cabezas", deco = "gafas", price = 300 },
+	{ id = "orejas", kind = "head", name = "Orejas de gato", desc = "Dos orejitas puntiagudas", tab = "cabezas", deco = "orejas", price = 300 },
+	{ id = "flor", kind = "head", name = "Flor", desc = "Una flor de cinco pétalos", tab = "cabezas", deco = "flor", price = 300 },
+	{ id = "antena", kind = "head", name = "Antena", desc = "Con luz que parpadea", tab = "cabezas", deco = "antena", price = 350 },
+	{ id = "auriculares", kind = "head", name = "Auriculares", desc = "Para escuchar la canción mejor", tab = "cabezas", deco = "auriculares", price = 400 },
+	{ id = "copa", kind = "head", name = "Sombrero de copa", desc = "Elegante, con cinta roja", tab = "cabezas", deco = "copa", price = 450 },
+	{ id = "vaquero", kind = "head", name = "Sombrero vaquero", desc = "Cuero y cinta, para el lejano oeste", tab = "cabezas", deco = "vaquero", price = 450 },
+	{ id = "alas", kind = "head", name = "Alas", desc = "Dos alas blancas que aletean", tab = "cabezas", deco = "alas", price = 700 },
 	{ id = "halo", kind = "head", name = "Halo", desc = "Logro: Con estilo", tab = "cabezas", deco = "halo",
 		unlock = { kind = "achievement", id = "estiloso" } },
 	{ id = "corona", kind = "head", name = "Corona", desc = "Logro: Realeza", tab = "cabezas", deco = "corona",
 		unlock = { kind = "achievement", id = "rey" } },
+	{ id = "vinilo", kind = "head", name = "Vinilo", desc = "Logro: Perfecto", tab = "cabezas", deco = "vinilo",
+		unlock = { kind = "achievement", id = "perfecto" } },
+	-- Retirados: los cambia por uno parecido.
+	{ id = "cubo", kind = "head", name = "Cubo", retired = true, replacedBy = "gema", tab = "cabezas", price = 400 },
+	{ id = "orbita", kind = "head", name = "Órbita", retired = true, replacedBy = "estrella", tab = "cabezas", price = 800 },
+	{ id = "gorro", kind = "head", name = "Gorro de fiesta", retired = true, replacedBy = "copa", tab = "cabezas", price = 1400 },
 
 	-- TU AVATAR: un diseño de linea que la REEMPLAZA. Los tramos de la
 	-- linea se vuelven invisibles (Skins.apply) y corre tu personaje
@@ -141,9 +209,10 @@ Skins.LIST = {
 	{ id = "nebulosa", name = "Nebulosa", desc = "Premium: luz de cuatro colores que brilla en la noche", tab = "especiales",
 		palette = { rgb(255, 130, 210), rgb(150, 120, 255), rgb(90, 220, 255), rgb(255, 214, 120) }, neon = true,
 		glow = rgb(220, 170, 255), burst = rgb(255, 255, 255), robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
-	{ id = "cometa", kind = "trail", name = "Cometa", desc = "Premium: una cola de luz con polvo de estrellas de colores", tab = "especiales",
-		fx = "estelar", ribbon = { colors = { rgb(255, 240, 180), rgb(255, 140, 220), rgb(140, 170, 255) }, width = 1.8, life = 0.8, light = 1 },
+	{ id = "cometa", kind = "trail", name = "Cometa", tab = "especiales", retired = true, replacedBy = "alasoro",
 		robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
+	{ id = "alasoro", kind = "head", name = "Alas de oro", desc = "Premium: alas de oro que aletean y brillan", tab = "especiales",
+		deco = "alasoro", robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
 	{ id = "coronadiamante", kind = "head", name = "Corona de diamante", desc = "Premium: oro, cristal y un diamante que gira", tab = "especiales",
 		deco = "coronadiamante", robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
 
@@ -275,6 +344,14 @@ function Skins.showcaseFigures(day)
 	return out
 end
 
+-- Las familias de líneas, en el orden en que salen en la tienda.
+Skins.LINE_FAMILIES = { "Clásicas", "Neón", "Metales y piedra", "Cristal", "Rayas", "Degradados", "De logro" }
+
+-- Si un diseño se ve en la tienda (los retirados no).
+function Skins.visible(skin)
+	return skin ~= nil and not skin.retired
+end
+
 Skins.TABS = {
 	{ id = "todo", label = "Todo" }, { id = "figuras", label = "Personajes 3D" }, { id = "lineas", label = "Líneas" },
 	{ id = "estelas", label = "Estelas" }, { id = "cabezas", label = "Cabezas" }, { id = "especiales", label = "Especiales" },
@@ -333,11 +410,11 @@ function Skins.rarity(skin)
 		return "especial"
 	elseif not skin.price then
 		return "gratis"
-	elseif skin.price <= 500 then
+	elseif skin.price <= 200 then
 		return "comun"
-	elseif skin.price <= 1100 then
+	elseif skin.price <= 350 then
 		return "rara"
-	elseif skin.price <= 1800 then
+	elseif skin.price <= 500 then
 		return "epica"
 	end
 	return "legendaria"
@@ -368,6 +445,11 @@ function Skins.wallet(raw)
 		for id, owned in pairs(raw.skins) do
 			if owned == true and byId[id] then
 				w.skins[id] = true
+				-- Retirado: se cambia por su reemplazo (03/11/2026).
+				local new = byId[id].replacedBy
+				if new and byId[new] then
+					w.skins[new] = true
+				end
 			end
 		end
 	end
@@ -375,6 +457,20 @@ function Skins.wallet(raw)
 		local id = raw[slot.field]
 		if typeof(id) == "string" and byId[id] and Skins.kindOf(byId[id]) == kind then
 			w[slot.field] = id
+		end
+	end
+	-- Lo puesto retirado: su reemplazo si es de la misma parte (y lo tiene);
+	-- si no, lo de por defecto.
+	for kind, slot in pairs(Skins.SLOTS) do
+		local skin = byId[w[slot.field]]
+		if skin and skin.retired and skin.id ~= slot.default then
+			local new = skin.replacedBy and byId[skin.replacedBy]
+			w[slot.field] = slot.default
+			-- Solo si el reemplazo es de la misma parte (una estela retirada
+			-- no se pone un adorno sola).
+			if new and not new.retired and Skins.kindOf(new) == kind and w.skins[new.id] then
+				w[slot.field] = new.id
+			end
 		end
 	end
 	return w
@@ -454,6 +550,9 @@ function Skins.buy(wallet, id, stats)
 	if not skin then
 		return nil, "no existe"
 	end
+	if skin.retired then
+		return nil, "ya no se vende"
+	end
 	if skin.robux then
 		return nil, "es de Robux"
 	end
@@ -504,6 +603,18 @@ function Skins.lineColor(skin, theme, index)
 	end
 	if skin and skin.palette then
 		return skin.palette[((index or 1) - 1) % #skin.palette + 1]
+	end
+	if skin and skin.gradient then
+		-- Ida y vuelta por los colores, poco a poco, en `period` tramos.
+		local colors = skin.gradient
+		local period = skin.period or 12
+		local t = (((index or 1) - 1) % (period * 2)) / period
+		if t > 1 then
+			t = 2 - t
+		end
+		local x = t * (#colors - 1)
+		local i = math.clamp(math.floor(x) + 1, 1, #colors - 1)
+		return colors[i]:Lerp(colors[i + 1], x - (i - 1))
 	end
 	return (skin and skin.color) or (theme and theme.trail) or rgb(240, 82, 66)
 end

@@ -198,7 +198,7 @@ function ShopShowcase.start(opts)
 	local RUNWAY_ITEMS = {}
 	for _, s in ipairs(Skins.LIST) do
 		local kind = Skins.kindOf(s)
-		if not s.avatar and kind ~= "figure" and (s.price or s.unlock or s.robux) then
+		if Skins.visible(s) and not s.avatar and kind ~= "figure" and (s.price or s.unlock or s.robux) then
 			table.insert(RUNWAY_ITEMS, s)
 		end
 	end

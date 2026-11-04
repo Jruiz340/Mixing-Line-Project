@@ -36,8 +36,8 @@ Premium.PASSES = {
 	{ key = "vip", name = "VIP", icon = "✦", tint = "butter", price = ids.vipPrice or 299, id = ids.vipPass or 0,
 		desc = "+50 % de notas para siempre, el título VIP ✦ y tu nombre dorado en la plaza", title = "vip" },
 	{ key = "pack", name = "Pack Premium", icon = "💎", tint = "lilac", price = ids.packPrice or 249, id = ids.packPass or 0,
-		desc = "Línea Nebulosa, estela Cometa, Corona de diamante y el título ★ Superestrella ★",
-		skins = { "nebulosa", "cometa", "coronadiamante" }, title = "superestrella" },
+		desc = "Línea Nebulosa, Alas de oro, Corona de diamante y el título ★ Superestrella ★",
+		skins = { "nebulosa", "alasoro", "coronadiamante" }, title = "superestrella" },
 	{ key = "avatar", name = "Tu avatar corriendo", icon = "🏃", tint = "pink", price = Config.avatarPrice or 199, id = Config.avatarPassId or 0,
 		desc = "Tu personaje de Roblox ES la línea: corre en su lugar", skins = { "avatar" } },
 }
