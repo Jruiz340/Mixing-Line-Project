@@ -29,6 +29,18 @@ local Icons = require(Modules:WaitForChild("Icons"))
 
 local LobbyFauna = {}
 
+--[[
+	VOXEL (03/11/2026, el gran rediseño): el dueño quiere TODOS los animales
+	en el estilo de cubitos de Morita ("el ovalado es horrible, deforme").
+	Con VOXEL, las piezas que eran óvalos y cilindros (EGG, TUBE, BALL,
+	CYL) se hacen cajas del mismo tamaño, los ojos son tres cuadritos
+	(blanco, pupila y brillo) pegados a la cara plana y lo que iba sobre la
+	superficie del óvalo (ojos, narices, manchas) va sobre la cara de la
+	caja (onEgg). Así cambian las 52 especies a la vez; los detalles de
+	cada una siguen siendo los suyos.
+]]
+LobbyFauna.VOXEL = true
+
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
@@ -72,6 +84,10 @@ local function newBody(name)
 		p.Material = material or SMOOTH
 		p.TopSurface = Enum.SurfaceType.Smooth
 		p.BottomSurface = Enum.SurfaceType.Smooth
+		if LobbyFauna.VOXEL and (shape == EGG or shape == TUBE or shape == BALL or shape == CYL) then
+			-- una caja del mismo tamaño (TUBE: `size` ya viene de pie en Y)
+			shape = nil
+		end
 		if shape == EGG or shape == TUBE then
 			local mesh = Instance.new("SpecialMesh")
 			mesh.MeshType = shape == EGG and Enum.MeshType.Sphere or Enum.MeshType.Cylinder
@@ -112,6 +128,10 @@ end
 -- altura y y al lado x dados (para poner ojos, narices y manchas encima).
 local function onEgg(size, x, y, back)
 	local a, bb, c = size.X / 2, size.Y / 2, size.Z / 2
+	if LobbyFauna.VOXEL then
+		-- la cara plana de la caja
+		return back and c or -c
+	end
 	local k = 1 - (x / a) ^ 2 - (y / bb) ^ 2
 	local z = c * math.sqrt(math.max(k, 0.02))
 	return back and z or -z
@@ -122,7 +142,9 @@ local function eyes(b, headCf, headSize, x, y, s, iris)
 	s = s or 1
 	for _, side in ipairs({ -1, 1 }) do
 		local z = onEgg(headSize, side * x, y)
-		local at = headCf * CFrame.new(side * x, y, z + 0.03 * s) * CFrame.Angles(0, -side * 0.35, 0)
+		-- en cubitos los ojos miran de frente (la cara es plana)
+		local turn = LobbyFauna.VOXEL and 0 or -side * 0.35
+		local at = headCf * CFrame.new(side * x, y, z + 0.03 * s) * CFrame.Angles(0, turn, 0)
 		b.add(Vector3.new(0.3, 0.34, 0.16) * s, at, WHITE, "eye", EGG)
 		b.add(Vector3.new(0.2, 0.25, 0.12) * s, at * CFrame.new(0, -0.02 * s, -0.05 * s), iris or EYE, "eye", EGG)
 		b.add(Vector3.new(0.07, 0.07, 0.05) * s, at * CFrame.new(0.04 * s, 0.06 * s, -0.11 * s), WHITE, "eye", EGG)

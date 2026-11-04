@@ -2585,6 +2585,14 @@ Fase 6 (segunda parte), la plaza y lo principal del lobby:
   verdad (antes menta claro y blanco). Letreros sin emojis ni estrellas.
 - Falta: repasar sillas/bancas y decorados sueltos del resto del parque.
 
+Fase 7 (primera vuelta), los animales a cubitos: `LobbyFauna.VOXEL =
+true`. Las piezas que eran óvalos y cilindros (EGG, TUBE, BALL, CYL) se
+hacen cajas del mismo tamaño, `onEgg` devuelve la cara plana y los ojos
+son tres cuadritos de frente. Cambian las 52 especies a la vez con sus
+detalles de siempre (manchas, crines, cuernos...). Revisado con una fila
+de todas las especies en Studio. Pendiente: una segunda vuelta especie
+por especie con texturas de pelo como las de Morita.
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis
