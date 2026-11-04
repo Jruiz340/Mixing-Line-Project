@@ -2649,7 +2649,23 @@ iluminación de Studio devuelta tal cual desde una copia).
   conos de latón y baldosas coral/latón/verde azulado/ciruela (el cliente,
   `PAD_COLORS`, las mismas). Baldosas Locas: tablero de pizarra con marco
   de latón, baldosas crema y farolas. Lluvia de Notas: borde de piedra con
-  farolitos y notas de latón de cubitos sobre pedestales. los brazos se iban hacia atrás al hacer tareas o
+  farolitos y notas de latón de cubitos sobre pedestales.
+
+**Fase 6b, cuarta tanda: la zona de los mundos, el club y el agua.**
+- Zona de los mundos: plaza de adoquines con borde de piedra, pilones con
+  farolito cálido (no bolitas de neón), obelisco de pizarra con bandas y
+  diamante de latón y letrero de nogal; portales de piedra según su mundo
+  (musgosa, arenisca, de hielo) con remates de latón, letrero de nogal y
+  luz más suave; colores de portal menos chillones (`Lobby.PORTALS`).
+- Club de juegos de mesa: postes y vigas de nogal, TECHO octogonal de
+  pizarra en tres pisos con filetes de latón, arco de entrada como los de
+  los minijuegos, placas de nogal sin símbolos, tres en raya de latón,
+  marcos de cuatro en raya de nogal y sillas de nogal con cojín burdeos o
+  azul (antes postes blancos, arco morado y sillas pastel).
+- El agua del terreno (lago y lagunas): `Lobby.build` le pone color verde
+  azulado profundo, reflejo y olas suaves.
+
+**Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).
 

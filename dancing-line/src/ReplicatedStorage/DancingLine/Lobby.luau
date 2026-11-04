@@ -71,9 +71,10 @@ Lobby.WORLDS = {
 ]]
 Lobby.WORLD_ZONE = { at = { 20, -17 }, pathFrom = { 20, 0.6 }, radius = 32 }
 Lobby.PORTALS = {
-	{ id = "primavera", label = "MONTAÑAS Y PRIMAVERA", angle = -48, color = Color3.fromRGB(255, 150, 196) },
-	{ id = "desierto", label = "DESIERTO", angle = 0, color = Color3.fromRGB(255, 176, 80) },
-	{ id = "nieve", label = "NIEVE", angle = 48, color = Color3.fromRGB(120, 190, 255) },
+	-- (04/11/2026: colores de portal menos chillones)
+	{ id = "primavera", label = "MONTAÑAS Y PRIMAVERA", angle = -48, color = Color3.fromRGB(150, 196, 128) },
+	{ id = "desierto", label = "DESIERTO", angle = 0, color = Color3.fromRGB(222, 160, 90) },
+	{ id = "nieve", label = "NIEVE", angle = 48, color = Color3.fromRGB(132, 178, 216) },
 }
 
 --[[
@@ -3822,24 +3823,40 @@ local function worldZone(model)
 	-- z hacia la plaza del pueblo (antes iba al reves y el sendero llegaba
 	-- por detras, cruzando la plaza de los portales).
 	local k = kit(group, f.Position, -f.LookVector)
-	local stone, white = rgb(234, 230, 222), rgb(252, 252, 255)
+	--[[
+		(04/11/2026, el lobby a fondo) Plaza de adoquines con borde de
+		piedra y pilones con farolito cálido (antes bolitas de neón de
+		colores); obelisco de pizarra con bandas y diamante de latón;
+		portales de piedra (musgosa, arenisca, de hielo) con remates de
+		latón, letrero de nogal y una luz de portal más suave.
+	]]
+	local stone, white = rgb(132, 126, 118), rgb(242, 234, 216)
+	local brass, walnutD, slate = rgb(217, 164, 65), rgb(74, 46, 28), rgb(58, 54, 62)
 	local R = Lobby.WORLD_ZONE.radius
-	k.cyl("ZonePlaza", 0.6, R * 2, 0, 0.3, 0, stone, Enum.Material.SmoothPlastic, true)
-	k.cyl("ZoneRim", 0.4, R * 2 + 2, 0, 0.2, 0, rgb(204, 186, 255), Enum.Material.SmoothPlastic, true)
+	k.cyl("ZonePlaza", 0.6, R * 2, 0, 0.3, 0, stone, Enum.Material.Cobblestone, true)
+	k.cyl("ZoneRim", 0.4, R * 2 + 2, 0, 0.2, 0, rgb(96, 90, 84), Enum.Material.Slate, true)
 	for i = 0, 23 do
 		local a = i / 24 * math.pi * 2
-		k.ball("ZoneLight", 0.9, math.cos(a) * (R - 1), 0.8, math.sin(a) * (R - 1), Lobby.PORTALS[i % 3 + 1].color, Enum.Material.Neon)
+		local x, z = math.cos(a) * (R - 1), math.sin(a) * (R - 1)
+		k.box("ZoneBollard", Vector3.new(1, 1.4, 1), x, 1.3, z, rgb(110, 104, 98), Enum.Material.Cobblestone, true)
+		if i % 2 == 0 then
+			local lamp = k.box("ZoneLight", Vector3.new(0.6, 0.6, 0.6), x, 2.3, z, rgb(255, 196, 120), Enum.Material.Neon)
+			lamp.CastShadow = false
+			k.box("ZoneLightCap", Vector3.new(0.9, 0.2, 0.9), x, 2.7, z, brass, Enum.Material.Metal)
+		end
 	end
 	-- El obelisco del centro.
-	k.box("Obelisk", Vector3.new(3, 9, 3), 0, 4.8, 0, white, Enum.Material.SmoothPlastic, true)
-	k.box("ObeliskBase", Vector3.new(5, 1, 5), 0, 0.9, 0, stone, Enum.Material.SmoothPlastic, true)
-	local cap = k.box("ObeliskTop", Vector3.new(2, 2, 2), 0, 10.3, 0, rgb(255, 214, 90), Enum.Material.Neon)
-	cap.CFrame = k.at(0, 10.3, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45))
-	local sign = k.box("ZoneSign", Vector3.new(3.2, 1.6, 3.2), 0, 7.4, 0, white)
-	headerSign(sign, "MUNDOS", rgb(144, 118, 224), Enum.NormalId.Back)
-	headerSign(sign, "MUNDOS", rgb(144, 118, 224), Enum.NormalId.Front)
-	for i, p in ipairs(Lobby.PORTALS) do
-		k.box("ObeliskStripe", Vector3.new(3.1, 0.6, 3.1), 0, 2 + i * 1.2, 0, p.color, Enum.Material.Neon)
+	k.box("ObeliskBase", Vector3.new(5, 1, 5), 0, 0.9, 0, rgb(96, 90, 84), Enum.Material.Slate, true)
+	k.box("ObeliskStep", Vector3.new(4, 0.6, 4), 0, 1.7, 0, stone, Enum.Material.Slate, true)
+	k.box("Obelisk", Vector3.new(2.6, 9, 2.6), 0, 6.5, 0, slate, Enum.Material.Slate, true)
+	k.box("ObeliskTip", Vector3.new(1.8, 1, 1.8), 0, 11.5, 0, slate, Enum.Material.Slate)
+	local cap = k.box("ObeliskTop", Vector3.new(1.4, 1.4, 1.4), 0, 12.7, 0, brass, Enum.Material.Metal)
+	cap.CFrame = k.at(0, 12.7, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45))
+	local sign = k.box("ZoneSign", Vector3.new(3.4, 1.6, 3.4), 0, 8, 0, walnutD, Enum.Material.WoodPlanks)
+	headerSign(sign, "MUNDOS", white, Enum.NormalId.Back)
+	headerSign(sign, "MUNDOS", white, Enum.NormalId.Front)
+	for i, _ in ipairs(Lobby.PORTALS) do
+		k.box("ObeliskStripe", Vector3.new(2.8, 0.3, 2.8), 0, 2.6 + i * 1.3, 0, brass, Enum.Material.Metal)
 	end
 
 	for _, portal in ipairs(Lobby.PORTALS) do
@@ -3849,24 +3866,27 @@ local function worldZone(model)
 		pg.Parent = group
 		local pk = kit(pg, pf.Position, pf.LookVector)
 		local c = portal.color
-		local pillar, trim
+		local pillar, pmat
 		if portal.id == "primavera" then
-			pillar, trim = rgb(150, 210, 130), rgb(255, 184, 208)
+			pillar, pmat = rgb(112, 126, 98), Enum.Material.Cobblestone
 		elseif portal.id == "desierto" then
-			pillar, trim = rgb(232, 196, 130), rgb(214, 150, 70)
+			pillar, pmat = rgb(196, 160, 108), Enum.Material.Sandstone
 		else
-			pillar, trim = rgb(196, 228, 250), rgb(250, 252, 255)
+			pillar, pmat = rgb(176, 194, 206), Enum.Material.Slate
 		end
-		pk.cyl("PortalBase", 0.6, 15, 0, 0.5, 0, trim, Enum.Material.SmoothPlastic, true)
+		pk.cyl("PortalBase", 0.6, 15, 0, 0.5, 0, rgb(110, 104, 98), Enum.Material.Slate, true)
 		for _, side in ipairs({ -1, 1 }) do
-			local post = pk.box("PortalPillar", Vector3.new(2, 12, 2), side * 5.5, 6.6, 0, pillar, portal.id == "nieve" and Enum.Material.Ice or Enum.Material.SmoothPlastic, true)
+			pk.box("PillarFoot", Vector3.new(2.8, 0.8, 2.8), side * 5.5, 1.2, 0, brass, Enum.Material.Metal)
+			local post = pk.box("PortalPillar", Vector3.new(2, 12, 2), side * 5.5, 7.2, 0, pillar, pmat, true)
 			post.Name = "PortalPillar"
-			pk.box("PillarCap", Vector3.new(2.6, 0.8, 2.6), side * 5.5, 12.9, 0, trim)
+			pk.box("PillarCap", Vector3.new(2.6, 0.6, 2.6), side * 5.5, 13.4, 0, brass, Enum.Material.Metal)
 		end
-		local beam = pk.box("PortalHeader", Vector3.new(14, 2.4, 1.4), 0, 14.2, 0, white, Enum.Material.SmoothPlastic, true)
-		headerSign(beam, portal.label, c:Lerp(rgb(40, 30, 70), 0.35), Enum.NormalId.Back)
-		local door = pk.box("PortalDoor", Vector3.new(9, 11, 0.4), 0, 6.6, 0, c, Enum.Material.Neon)
-		door.Transparency = 0.35
+		local beam = pk.box("PortalHeader", Vector3.new(14, 2.4, 1.4), 0, 14.8, 0, walnutD, Enum.Material.WoodPlanks, true)
+		headerSign(beam, portal.label, white, Enum.NormalId.Back)
+		pk.box("PortalHeaderTrim", Vector3.new(14.3, 0.25, 1.5), 0, 16.1, 0, brass, Enum.Material.Metal)
+		pk.box("PortalHeaderTrim", Vector3.new(14.3, 0.25, 1.5), 0, 13.5, 0, brass, Enum.Material.Metal)
+		local door = pk.box("PortalDoor", Vector3.new(9, 11, 0.4), 0, 7.2, 0, c, Enum.Material.Neon)
+		door.Transparency = 0.5
 		door.CastShadow = false
 		local sparkles = Instance.new("ParticleEmitter")
 		sparkles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
@@ -3887,7 +3907,7 @@ local function worldZone(model)
 		-- El circulo para entrar, delante de la puerta.
 		local padAt = pk.at(0, 0.85, 4.5).Position
 		local pad = disc(pg, "PortalPad", padAt, 5, 0.2, white, Enum.Material.SmoothPlastic, false)
-		disc(pg, "PortalPadRing", padAt - Vector3.new(0, 0.02, 0), 5.8, 0.18, c, Enum.Material.Neon, false)
+		disc(pg, "PortalPadRing", padAt - Vector3.new(0, 0.02, 0), 5.8, 0.18, brass, Enum.Material.Metal, false)
 		trigger(pad, "portal", "portal:" .. portal.id, 3.4, { World = portal.id })
 		-- El paisaje de cada mundo.
 		local rng = Random.new(portal.angle + 500)
@@ -5365,7 +5385,10 @@ local function boardClub(model)
 	local f = Lobby.clubFrame()
 	local k = kit(group, f.Position, -f.LookVector)
 	local R = Lobby.CLUB.radius
-	local wood, darkWood, white = rgb(214, 170, 120), rgb(150, 104, 70), rgb(252, 252, 255)
+	-- 04/11/2026, el lobby a fondo: nogal, pizarra y latón (antes postes
+	-- blancos, arco morado y sillas pastel), con techo en el centro.
+	local wood, darkWood, white = rgb(176, 122, 69), rgb(107, 68, 41), rgb(74, 46, 28)
+	local brass, cream, slate = rgb(217, 164, 65), rgb(242, 234, 216), rgb(58, 54, 62)
 	k.cyl("ClubDeck", 0.8, R * 2, 0, 0.4, 0, wood, Enum.Material.WoodPlanks, true)
 	k.cyl("ClubDeckRim", 0.6, R * 2 + 1.6, 0, 0.3, 0, darkWood, Enum.Material.WoodPlanks, true)
 	-- La pergola: postes, vigas entre ellos y luces colgando.
@@ -5386,16 +5409,32 @@ local function boardClub(model)
 		stringLights(group, k.at(x, 10.6, z).Position, k.at(0, 9.2, 0).Position, 1.2)
 	end
 	k.cyl("PergolaHub", 1, 3, 0, 9.4, 0, white, Enum.Material.WoodPlanks)
-	-- El arco de la entrada, del lado del pueblo.
-	for _, side in ipairs({ -1, 1 }) do
-		k.box("ClubArchPost", Vector3.new(1.4, 10, 1.4), side * 7, 5.4, R + 2, rgb(144, 118, 224), Enum.Material.SmoothPlastic, true)
-		k.ball("ClubArchBall", 2, side * 7, 10.8, R + 2, rgb(255, 214, 90), Enum.Material.Neon)
+	-- El techo del centro: octógonos de pizarra escalonados (dos cuadrados
+	-- girados 45° hacen cada piso), con filetes de latón y un remate.
+	for i, t in ipairs({ { R * 1.05, 12.6 }, { R * 0.72, 13.8 }, { R * 0.4, 15 } }) do
+		for _, rot in ipairs({ 0, 45 }) do
+			local tier = k.box("ClubRoof", Vector3.new(t[1], 1.2, t[1]), 0, t[2], 0, i % 2 == 1 and slate or rgb(70, 64, 72), Enum.Material.Slate)
+			tier.CFrame = k.at(0, t[2], 0) * CFrame.Angles(0, math.rad(rot + 22.5), 0)
+			local trim = k.box("ClubRoofTrim", Vector3.new(t[1] + 0.3, 0.2, t[1] + 0.3), 0, t[2] - 0.6, 0, brass, Enum.Material.Metal)
+			trim.CFrame = k.at(0, t[2] - 0.6, 0) * CFrame.Angles(0, math.rad(rot + 22.5), 0)
+		end
 	end
-	local header = k.box("ClubHeader", Vector3.new(16, 2.6, 0.7), 0, 9.6, R + 2, white, Enum.Material.SmoothPlastic, true)
-	headerSign(header, "CLUB DE JUEGOS", rgb(144, 118, 224), Enum.NormalId.Back)
-	headerSign(header, "CLUB DE JUEGOS", rgb(144, 118, 224), Enum.NormalId.Front)
+	k.box("ClubRoofTop", Vector3.new(1.4, 2, 1.4), 0, 16.6, 0, brass, Enum.Material.Metal)
+	-- El arco de la entrada, del lado del pueblo (como los de los minijuegos).
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("ClubArchBase", Vector3.new(2.4, 1.2, 2.4), side * 7, 0.6, R + 2, rgb(118, 112, 104), Enum.Material.Cobblestone, true)
+		k.box("ClubArchPost", Vector3.new(1.3, 10, 1.3), side * 7, 6.2, R + 2, darkWood, Enum.Material.WoodPlanks, true)
+		k.box("ClubArchCap", Vector3.new(1.7, 0.5, 1.7), side * 7, 11.45, R + 2, brass, Enum.Material.Metal)
+		local lamp = k.box("ClubArchLantern", Vector3.new(0.8, 1.2, 0.8), side * 7, 8.4, R + 3, rgb(255, 196, 120), Enum.Material.Neon)
+		lamp.CastShadow = false
+	end
+	k.box("ClubArchBeam", Vector3.new(16.5, 0.9, 1.3), 0, 11, R + 2, white, Enum.Material.WoodPlanks, true)
+	local header = k.box("ClubHeader", Vector3.new(14, 2.4, 0.6), 0, 9.2, R + 2, white, Enum.Material.WoodPlanks, true)
+	headerSign(header, "CLUB DE JUEGOS", cream, Enum.NormalId.Back)
+	headerSign(header, "CLUB DE JUEGOS", cream, Enum.NormalId.Front)
+	k.box("ClubHeaderTrim", Vector3.new(14.3, 0.25, 0.7), 0, 7.9, R + 2, brass, Enum.Material.Metal)
 	for _, p in ipairs({ { -R + 6, 0 }, { R - 6, 0 }, { -12, -R + 6 }, { 12, -R + 6 } }) do
-		decor("topiario", group, k.at(p[1], 0.8, p[2]), { palette = "pastel", scale = 1.2 })
+		decor("topiario", group, k.at(p[1], 0.8, p[2]), { palette = "bosque", scale = 1.2 })
 	end
 
 	local LIGHT, DARK = rgb(246, 232, 204), rgb(120, 84, 60)
@@ -5420,14 +5459,14 @@ local function boardClub(model)
 				end
 			end
 		elseif game == "tres" then
-			tk.box("BoardEdge", Vector3.new(3 * cell + 0.4, 0.12, 3 * cell + 0.4), 0, top, 0, white, Enum.Material.SmoothPlastic)
+			tk.box("BoardEdge", Vector3.new(3 * cell + 0.4, 0.12, 3 * cell + 0.4), 0, top, 0, darkWood, Enum.Material.WoodPlanks)
 			for _, d in ipairs({ -0.5, 0.5 }) do
-				tk.box("Line", Vector3.new(0.18, 0.06, 3 * cell), d * cell, top + 0.08, 0, rgb(144, 118, 224), Enum.Material.Neon)
-				tk.box("Line", Vector3.new(3 * cell, 0.06, 0.18), 0, top + 0.08, d * cell, rgb(144, 118, 224), Enum.Material.Neon)
+				tk.box("Line", Vector3.new(0.18, 0.06, 3 * cell), d * cell, top + 0.08, 0, brass, Enum.Material.Metal)
+				tk.box("Line", Vector3.new(3 * cell, 0.06, 0.18), 0, top + 0.08, d * cell, brass, Enum.Material.Metal)
 			end
 		else
 			-- 4 en linea: un marco azul de pie, de 7 x 6 huecos.
-			local blue = rgb(70, 120, 220)
+			local blue = darkWood
 			local w, h = 7 * cell, 6 * cell
 			for _, side in ipairs({ -1, 1 }) do
 				tk.box("FrameSide", Vector3.new(0.4, h + 1, 0.8), side * (w / 2 + 0.2), top + 0.55 + h / 2, 0, blue, Enum.Material.SmoothPlastic, true)
@@ -5443,10 +5482,10 @@ local function boardClub(model)
 		end
 		-- El nombre del juego, grabado en una placa blanca en la punta de
 		-- la mesa (nada de carteles de madera: decision del dueño).
-		local def = { ajedrez = "♞ AJEDREZ", damas = "⛀ DAMAS", cuatro = "● 4 EN LÍNEA", tres = "✕ TRES EN RAYA" }
-		local plaque = tk.box("TablePlaque", Vector3.new(0.25, 1.1, 3.6), 4.7, top + 0.55, 0, white, Enum.Material.SmoothPlastic)
-		headerSign(plaque, def[game], rgb(90, 70, 150), Enum.NormalId.Right)
-		headerSign(plaque, def[game], rgb(90, 70, 150), Enum.NormalId.Left)
+		local def = { ajedrez = "AJEDREZ", damas = "DAMAS", cuatro = "4 EN LÍNEA", tres = "TRES EN RAYA" }
+		local plaque = tk.box("TablePlaque", Vector3.new(0.25, 1.1, 3.6), 4.7, top + 0.55, 0, white, Enum.Material.WoodPlanks)
+		headerSign(plaque, def[game], cream, Enum.NormalId.Right)
+		headerSign(plaque, def[game], cream, Enum.NormalId.Left)
 		-- Las dos sillas, mirando a la mesa.
 		for side = 1, 2 do
 			local z = side == 1 and -5.6 or 5.6
@@ -5456,8 +5495,9 @@ local function boardClub(model)
 			seat.Name = "BoardSeat"
 			seat.Anchored = true
 			seat.Size = Vector3.new(3.2, 0.6, 2.6)
-			seat.Color = side == 1 and rgb(255, 184, 208) or rgb(160, 212, 255)
-			seat.Material = Enum.Material.SmoothPlastic
+			-- cojín burdeos o azul hondo (cada lado su color)
+			seat.Color = side == 1 and rgb(140, 46, 62) or rgb(48, 80, 132)
+			seat.Material = Enum.Material.Fabric
 			seat.TopSurface = Enum.SurfaceType.Smooth
 			seat.CFrame = CFrame.lookAt(seatPos, tableAt)
 			seat:SetAttribute("Table", t.id)
@@ -5467,8 +5507,8 @@ local function boardClub(model)
 			back.Name = "SeatBack"
 			back.Anchored = true
 			back.Size = Vector3.new(3.2, 3, 0.4)
-			back.Color = seat.Color
-			back.Material = Enum.Material.SmoothPlastic
+			back.Color = darkWood
+			back.Material = Enum.Material.WoodPlanks
 			back.CFrame = seat.CFrame * CFrame.new(0, 1.5, 1.3)
 			back.Parent = tg
 			local legs = Instance.new("Part")
@@ -5489,6 +5529,17 @@ end
 function Lobby.build(parent)
 	local model = Instance.new("Model")
 	model.Name = "Lobby"
+
+	-- El agua del terreno (lago y lagunas): verde azulado profundo y algo
+	-- de reflejo (04/11/2026; el celeste de Roblox por defecto era chillón).
+	pcall(function()
+		local terrain = workspace.Terrain
+		terrain.WaterColor = rgb(62, 108, 112)
+		terrain.WaterTransparency = 0.55
+		terrain.WaterReflectance = 0.35
+		terrain.WaterWaveSize = 0.08
+		terrain.WaterWaveSpeed = 6
+	end)
 
 	plaza(model)
 	for _, room in ipairs(Lobby.ROOMS) do
