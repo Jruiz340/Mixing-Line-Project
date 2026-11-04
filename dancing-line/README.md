@@ -2595,6 +2595,18 @@ tonos naturales. Arreglado de paso en `LobbyFauna`: las direcciones sin
 largo (dos puntos iguales) daban NaN y el animal se perdía (`unit()` y
 destino roto = llegado); la prueba de la fauna fallaba a veces por eso.
 
+**La tarde dorada del lobby** (03/11/2026, "el cielo no va, el césped es
+muy chillón"): `Theme.apply` admite en el tema `clockTime`, `sun`, `haze`,
+`glare` y `post` (retoque de color propio; crea el ColorCorrection si
+falta). `Lobby.theme` pide sol a las 16.2 a la vista, bruma tostada y un
+retoque cálido algo menos saturado; la noche del lobby vuelve a su luz.
+Los niveles siguen con la suya (`Theme.POST`). Revisado en Studio (y la
+iluminación de Studio devuelta tal cual desde una copia).
+
+**Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
+saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
+del giro estaba al revés para una persona (`S.noob.biped`).
+
 Fase 7 (primera vuelta), los animales a cubitos: `LobbyFauna.VOXEL =
 true`. Las piezas que eran óvalos y cilindros (EGG, TUBE, BALL, CYL) se
 hacen cajas del mismo tamaño, `onEgg` devuelve la cara plana y los ojos

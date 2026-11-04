@@ -50,7 +50,8 @@ function Theme.apply(theme)
 	Lighting.FogEnd = theme.fogEnd or 360
 
 	-- Sol alto y suave: sombras cortas y definidas, sin caras quemadas.
-	Lighting.ClockTime = 13.5
+	-- Un tema puede pedir otra hora (el lobby: tarde dorada, 03/11/2026).
+	Lighting.ClockTime = theme.clockTime or 13.5
 	Lighting.Brightness = theme.brightness or 1.7
 	Lighting.GlobalShadows = true
 	Lighting.ShadowSoftness = 0.35
@@ -66,9 +67,10 @@ function Theme.apply(theme)
 		sky = Instance.new("Sky")
 		sky.Parent = Lighting
 	end
-	sky.CelestialBodiesShown = false
+	-- theme.sun: se ve el sol (el lobby, al atardecer); si no, cielo liso.
+	sky.CelestialBodiesShown = theme.sun == true
 	sky.StarCount = 0
-	sky.SunAngularSize = 0
+	sky.SunAngularSize = theme.sun and 14 or 0
 	sky.MoonAngularSize = 0
 
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
@@ -82,21 +84,28 @@ function Theme.apply(theme)
 	atmosphere.Decay = theme.skyDecay or theme.fog
 	-- Suficiente para tapar el cielo, no tanto como para lavar lo cercano.
 	atmosphere.Density = theme.atmosphere or 0.48
-	atmosphere.Haze = 2.4
-	atmosphere.Glare = 0
+	atmosphere.Haze = theme.haze or 2.4
+	atmosphere.Glare = theme.glare or 0
 	atmosphere.Offset = 0.75
 
+	-- El retoque de color: el de base o el que pida el tema (el lobby lo
+	-- quiere más cálido y menos saturado, 03/11/2026).
+	local post = theme.post or Theme.POST
 	local correction = Lighting:FindFirstChildOfClass("ColorCorrectionEffect")
+	if not correction and theme.post then
+		correction = Instance.new("ColorCorrectionEffect")
+		correction.Parent = Lighting
+	end
 	if correction then
-		correction.TintColor = Theme.POST.tint
-		correction.Contrast = Theme.POST.contrast
-		correction.Saturation = Theme.POST.saturation
-		correction.Brightness = Theme.POST.brightness
+		correction.TintColor = post.tint or Theme.POST.tint
+		correction.Contrast = post.contrast or Theme.POST.contrast
+		correction.Saturation = post.saturation or Theme.POST.saturation
+		correction.Brightness = post.brightness or Theme.POST.brightness
 	end
 	-- Lo que las claves de cielo pudieron cambiar vuelve a la base.
 	local bloom = Lighting:FindFirstChildOfClass("BloomEffect")
 	if bloom then
-		bloom.Intensity = Theme.POST.bloom
+		bloom.Intensity = post.bloom or Theme.POST.bloom
 	end
 	local blur = Lighting:FindFirstChild("DL_Blur")
 	if blur then

@@ -684,6 +684,25 @@ Lobby.theme = {
 	fogStart = 220,
 	fogEnd = 980,
 	atmosphere = 0.3,
+	--[[
+		LA TARDE DORADA (03/11/2026, "el césped es muy chillón, el cielo no
+		va"): sol bajo y cálido con sombras largas, el sol a la vista,
+		bruma tostada hacia el horizonte y un retoque de color más cálido y
+		menos saturado que apaga lo chillón de todo el mapa a la vez. Solo
+		el lobby: los niveles tienen su propia luz.
+	]]
+	clockTime = 16.2,
+	sun = true,
+	haze = 1,
+	glare = 0.5,
+	brightness = 2.4,
+	post = {
+		tint = rgb(255, 236, 208),
+		contrast = 0.14,
+		saturation = -0.05,
+		brightness = 0.03,
+		bloom = 0.35,
+	},
 }
 
 -- El lobby de noche (modo oscuro): cielo violeta oscuro, luz baja y fria;
@@ -694,6 +713,11 @@ Lobby.nightTheme.fog = rgb(24, 22, 46)
 Lobby.nightTheme.skyDecay = rgb(62, 40, 90)
 Lobby.nightTheme.ambient = rgb(92, 98, 138)
 Lobby.nightTheme.brightness = 0.9
+-- De noche, sin el sol de la tarde dorada (la hora y el retoque de antes).
+Lobby.nightTheme.clockTime = nil
+Lobby.nightTheme.sun = nil
+Lobby.nightTheme.glare = nil
+Lobby.nightTheme.post = { tint = rgb(236, 236, 255), contrast = 0.12, saturation = -0.08, brightness = 0, bloom = 0.5 }
 
 function Lobby.themeFor(dark)
 	return dark and Lobby.nightTheme or Lobby.theme

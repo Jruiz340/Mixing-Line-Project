@@ -936,7 +936,10 @@ end }
 	cadera.
 ]==]
 local NOOB_YELLOW, NOOB_BLUE, NOOB_GREEN = Color3.new(0.960784, 0.803922, 0.188235), Color3.new(0.0509804, 0.411765, 0.67451), Color3.new(0.643137, 0.741176, 0.278431)
-S.noob = { speed = 6, noPet = true, build = function(b)
+-- biped: brazos y piernas que giran hacia DELANTE (03/11/2026: el dueño vio
+-- que los brazos se le iban atrás y al sentarse/montar doblaba las piernas
+-- hacia atrás: el signo de los ángulos estaba al revés para una persona).
+S.noob = { speed = 6, noPet = true, biped = true, build = function(b)
 	b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), NOOB_BLUE)
 	local head = b.add(Vector3.new(2, 1, 1), CFrame.new(0, 4.5, 0), NOOB_YELLOW, "head")
 	local mesh = Instance.new("SpecialMesh")
@@ -1376,15 +1379,18 @@ function LobbyFauna.create(folder)
 			local role = b.role[p]
 			if role == "leg" and a.sitting and b.pivotOf[p] then
 				local pv = b.pivotOf[p]
-				l = pv * CFrame.Angles(-1.45, 0, 0) * pv:Inverse() * rest
+				-- una persona sentada dobla las piernas hacia delante (-Z)
+				l = pv * CFrame.Angles(def.biped and 1.45 or -1.45, 0, 0) * pv:Inverse() * rest
 			elseif role == "arm" then
 				local pv = b.pivotOf[p]
 				local side = b.side[p] or 1
 				local ang = 0
+				-- Con este giro (en X), un ángulo POSITIVO lleva el brazo
+				-- hacia delante (-Z), que es hacia donde mira.
 				if a.armUp and side == 1 then
-					ang = -1.9 + math.sin(t * 7) * 0.35
+					ang = 1.9 + math.sin(t * 7) * 0.35
 				elseif a.wave and side == 1 then
-					ang = -2.6
+					ang = 2.6
 				elseif moving then
 					ang = -math.sin(t * 9 * stride + a.phase + (side == 1 and 0 or math.pi)) * 0.6
 				end
