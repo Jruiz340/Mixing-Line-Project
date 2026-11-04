@@ -3445,43 +3445,80 @@ local function academy(model)
 	local center = Lobby.at(a.at[1], a.at[2], GRASS_TOP)
 	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
 	local k = kit(group, center, toward)
-	local cream = rgb(250, 244, 232)
-	local white = rgb(252, 252, 255)
-	local lilac = rgb(196, 176, 250)
-	local wood = rgb(198, 150, 104)
+	--[[
+		(04/11/2026, el lobby a fondo) Una ESCUELA DE PUEBLO: suelo de
+		tablones, escalón y basas de piedra, pared de ladrillo con zócalo de
+		nogal, columnas de piedra con latón, tejado a dos aguas de pizarra con
+		su campanario y la campana de latón, letrero de nogal, pupitres y
+		taburetes de madera (antes crema, lila y franjas pastel).
+	]]
+	local cream = rgb(242, 236, 224)
+	local white = rgb(242, 236, 224)
+	local lilac = rgb(118, 112, 104)
+	local wood = rgb(176, 122, 69)
+	local walnut, walnutD = rgb(107, 68, 41), rgb(74, 46, 28)
+	local brass, slate, brick = rgb(217, 164, 65), rgb(58, 54, 62), rgb(150, 82, 64)
 	local rng = Random.new(404)
 
 	-- Suelo, cenefa y escalon.
-	k.box("AcademyFloor", Vector3.new(30, 1, 24), 0, 0.5, 0, cream, Enum.Material.SmoothPlastic, true)
-	k.box("AcademyTrim", Vector3.new(31, 0.8, 25), 0, 0.4, 0, lilac, Enum.Material.SmoothPlastic, true)
-	k.box("AcademyStep", Vector3.new(12, 0.5, 2.4), 0, 0.25, 13.6, cream, Enum.Material.SmoothPlastic, true)
+	k.box("AcademyFloor", Vector3.new(30, 1, 24), 0, 0.5, 0, walnut, Enum.Material.WoodPlanks, true)
+	k.box("AcademyTrim", Vector3.new(31, 0.8, 25), 0, 0.4, 0, lilac, Enum.Material.Cobblestone, true)
+	k.box("AcademyStep", Vector3.new(12, 0.5, 2.4), 0, 0.25, 13.6, lilac, Enum.Material.Cobblestone, true)
 
-	-- La pared del fondo con franjas pastel.
-	k.box("AcademyWall", Vector3.new(30, 12, 1), 0, 7, -11.5, white, Enum.Material.SmoothPlastic, true)
-	for i, c in ipairs({ rgb(255, 184, 208), rgb(255, 228, 140), rgb(158, 232, 196), rgb(160, 212, 255) }) do
-		k.box("WallStripe", Vector3.new(30.2, 0.6, 1.1), 0, 1.6 + i * 0.6, -11.5, c)
-	end
-	-- La pizarra: marco oscuro y la cara blanca (el cliente pinta en ella).
-	k.box("BoardFrame", Vector3.new(17, 9.4, 0.5), -4, 7.4, -10.8, rgb(70, 64, 100), Enum.Material.SmoothPlastic, true)
+	-- La pared del fondo, de ladrillo con zócalo de nogal.
+	k.box("AcademyWall", Vector3.new(30, 12, 1), 0, 7, -11.5, brick, Enum.Material.Brick, true)
+	k.box("WallWainscot", Vector3.new(30.2, 2.4, 1.2), 0, 2.2, -11.4, walnut, Enum.Material.WoodPlanks)
+	k.box("WallWainscotTrim", Vector3.new(30.3, 0.3, 1.3), 0, 3.45, -11.4, brass, Enum.Material.Metal)
+	-- La pizarra: marco de nogal y la cara clara (el cliente pinta en ella).
+	k.box("BoardFrame", Vector3.new(17, 9.4, 0.5), -4, 7.4, -10.8, walnutD, Enum.Material.WoodPlanks, true)
 	local board = k.box("AcademyBoard", Vector3.new(16, 8.4, 0.3), -4, 7.4, -10.5, white, Enum.Material.SmoothPlastic, true)
 	board:SetAttribute("Board", true)
-	k.box("BoardLedge", Vector3.new(16, 0.3, 0.8), -4, 3.05, -10.3, rgb(70, 64, 100))
+	k.box("BoardLedge", Vector3.new(16, 0.3, 0.8), -4, 3.05, -10.3, walnutD, Enum.Material.WoodPlanks)
 	for i, c in ipairs({ rgb(255, 120, 150), rgb(120, 190, 255), rgb(130, 220, 160) }) do
 		k.box("Chalk", Vector3.new(0.8, 0.2, 0.2), -9 + i * 1.2, 3.3, -10.2, c)
 	end
 
-	-- Columnas de colores y el techo con su frontis.
-	local tints = { rgb(255, 184, 208), rgb(160, 212, 255), rgb(158, 232, 196), rgb(255, 228, 140) }
-	for i, at in ipairs({ { -14, -10.5 }, { 14, -10.5 }, { -14, 11 }, { 14, 11 } }) do
-		k.cyl("Column", 12, 1.4, at[1], 7, at[2], tints[i], Enum.Material.SmoothPlastic, true)
-		k.cyl("ColumnBase", 0.6, 2, at[1], 1.3, at[2], white, Enum.Material.SmoothPlastic, true)
+	-- Columnas de piedra con latón y el tejado de pizarra con su frontis.
+	local tints = { wood, rgb(150, 100, 56), wood, rgb(150, 100, 56) }
+	for _, at in ipairs({ { -14, -10.5 }, { 14, -10.5 }, { -14, 11 }, { 14, 11 } }) do
+		k.box("ColumnBase", Vector3.new(2.6, 1, 2.6), at[1], 1.5, at[2], lilac, Enum.Material.Cobblestone, true)
+		k.box("Column", Vector3.new(1.8, 11, 1.8), at[1], 7.5, at[2], rgb(136, 128, 120), Enum.Material.Slate, true)
+		k.box("ColumnCap", Vector3.new(2.4, 0.5, 2.4), at[1], 13.2, at[2], brass, Enum.Material.Metal)
 	end
-	k.box("AcademyRoof", Vector3.new(32, 1, 26), 0, 13.5, 0, rgb(170, 216, 255), Enum.Material.SmoothPlastic, true)
-	k.box("RoofEdge", Vector3.new(32.4, 0.6, 26.4), 0, 12.9, 0, rgb(255, 184, 208))
-	local front = k.box("AcademyHeader", Vector3.new(22, 3.2, 1), 0, 15.6, 12.2, white, Enum.Material.SmoothPlastic, true)
-	headerSign(front, "ACADEMIA DEL EDITOR", rgb(144, 118, 224), Enum.NormalId.Back)
-	k.box("HeaderTrim", Vector3.new(22.6, 0.5, 1.1), 0, 14.1, 12.2, lilac)
-	k.ball("HeaderStar", 1.6, 0, 18, 12.2, rgb(255, 214, 90), Enum.Material.Neon)
+	k.box("AcademyCeiling", Vector3.new(32, 0.8, 26), 0, 13.6, 0, walnutD, Enum.Material.WoodPlanks, true)
+	-- tejado a dos aguas (la cumbrera a lo ancho)
+	local RUN, RISE = 14, 6
+	local ang = math.atan(RISE / RUN)
+	for _, side in ipairs({ -1, 1 }) do
+		local len = (RUN + 1.5) / math.cos(ang)
+		local roof = k.box("AcademyRoof", Vector3.new(33, 1, len), 0, 0, 0, slate, Enum.Material.Slate, true)
+		roof.CFrame = k.at(0, 14 + RISE - (RUN + 1.5) / 2 * math.tan(ang) + 0.5, side * (RUN + 1.5) / 2) * CFrame.Angles(side * ang, 0, 0)
+	end
+	k.box("RoofRidge", Vector3.new(33.4, 1, 1.4), 0, 14 + RISE + 0.6, 0, walnutD, Enum.Material.WoodPlanks)
+	-- los hastiales de los lados, en escalones
+	for _, x in ipairs({ -15.6, 15.6 }) do
+		for s = 0, 5 do
+			local w = 26 * (1 - (s + 0.5) / 6)
+			k.box("AcademyGable", Vector3.new(0.8, 1, w), x, 14.5 + s, 0, s % 2 == 0 and wood or rgb(150, 100, 56), Enum.Material.WoodPlanks)
+		end
+	end
+	-- el campanario sobre la cumbrera, con su campana de latón
+	k.box("BellTowerBase", Vector3.new(4, 1, 4), 0, 21.1, 0, walnutD, Enum.Material.WoodPlanks)
+	for _, cx in ipairs({ -1.6, 1.6 }) do
+		for _, cz in ipairs({ -1.6, 1.6 }) do
+			k.box("BellTowerPost", Vector3.new(0.5, 4, 0.5), cx, 23.6, cz, walnut, Enum.Material.WoodPlanks)
+		end
+	end
+	k.box("BellTowerRoof", Vector3.new(4.8, 0.8, 4.8), 0, 26, 0, slate, Enum.Material.Slate)
+	k.box("BellTowerRoof", Vector3.new(3.2, 0.8, 3.2), 0, 26.8, 0, slate, Enum.Material.Slate)
+	k.box("BellTowerTip", Vector3.new(0.6, 1.4, 0.6), 0, 27.9, 0, brass, Enum.Material.Metal)
+	k.box("Bell", Vector3.new(1.4, 0.6, 1.4), 0, 24.6, 0, brass, Enum.Material.Metal)
+	k.box("Bell", Vector3.new(2, 1.2, 2), 0, 23.7, 0, brass, Enum.Material.Metal)
+	k.box("BellLip", Vector3.new(2.4, 0.3, 2.4), 0, 23, 0, brass, Enum.Material.Metal)
+	local front = k.box("AcademyHeader", Vector3.new(22, 2.6, 1), 0, 11.5, 12.4, walnutD, Enum.Material.WoodPlanks, true)
+	headerSign(front, "ACADEMIA DEL EDITOR", cream, Enum.NormalId.Back)
+	k.box("HeaderTrim", Vector3.new(22.6, 0.3, 1.1), 0, 10.05, 12.4, brass, Enum.Material.Metal)
+	k.box("HeaderTrim", Vector3.new(22.6, 0.3, 1.1), 0, 12.95, 12.4, brass, Enum.Material.Metal)
 
 	-- La mesa del profe con su portatil, junto a la pizarra.
 	k.box("TeacherDesk", Vector3.new(5, 2.4, 2.4), 9.5, 2.2, -7, wood, Enum.Material.WoodPlanks, true)
@@ -3496,9 +3533,9 @@ local function academy(model)
 	for row = 0, 2 do
 		for col = -2, 1 do
 			local x, z = -4 + col * 4 + 2, -3 + row * 4.5
-			k.box("Desk", Vector3.new(3, 0.3, 1.6), x, 2.4, z, white, Enum.Material.SmoothPlastic, true)
-			k.box("DeskLeg", Vector3.new(2.6, 1.3, 1.2), x, 1.65, z, tints[(row + col + 4) % 4 + 1])
-			k.cyl("Stool", 1.4, 1.6, x, 1.7, z + 1.8, tints[(row + col + 5) % 4 + 1], Enum.Material.SmoothPlastic, true)
+			k.box("Desk", Vector3.new(3, 0.3, 1.6), x, 2.4, z, wood, Enum.Material.WoodPlanks, true)
+			k.box("DeskLeg", Vector3.new(2.6, 1.3, 1.2), x, 1.65, z, tints[(row + col + 4) % 4 + 1], Enum.Material.WoodPlanks)
+			k.box("Stool", Vector3.new(1.4, 1.4, 1.4), x, 1.7, z + 1.8, walnutD, Enum.Material.WoodPlanks, true)
 		end
 	end
 

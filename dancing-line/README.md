@@ -2665,6 +2665,13 @@ iluminación de Studio devuelta tal cual desde una copia).
 - El agua del terreno (lago y lagunas): `Lobby.build` le pone color verde
   azulado profundo, reflejo y olas suaves.
 
+- La Academia del Editor, una ESCUELA DE PUEBLO: suelo de tablones,
+  escalón y basas de piedra, pared de ladrillo con zócalo de nogal,
+  columnas de piedra con latón, tejado a dos aguas de pizarra con
+  hastiales en escalones y CAMPANARIO con campana de latón, letrero de
+  nogal colgado entre las columnas, pupitres y taburetes de madera. La
+  pizarra (AcademyBoard) y el sitio del profe no se movieron.
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).
