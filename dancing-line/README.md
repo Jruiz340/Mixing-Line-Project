@@ -2636,7 +2636,20 @@ iluminación de Studio devuelta tal cual desde una copia).
   galería (`Lobby.SHOWCASE` nueva); fuera, andamio, barriles y farolas.
 - Revisado en Studio (fuera y dentro).
 
-**Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
+**Fase 6b, tercera tanda: minijuegos y árboles.**
+- Las copas grandes de los decorados del lobby (`Decor`, `Ctx:part` con
+  `voxel`) salen como un RACIMO de cubos (uno grande y tres alrededor, de
+  tonos un poco distintos) en vez de un solo cubo liso. Tope de partes de
+  la prueba a 31000.
+- Minijuegos al estilo nuevo: el ARCO de cada uno (`gameArch`) es de
+  nogal sobre basas de piedra, con remates de latón, faroles y tabla con
+  el nombre en crema; los círculos de salida crema con aro de latón; las
+  pantallas con marco de nogal. Eco del Ritmo: escenario cuadrado de
+  tablones con borde de piedra, postes con faroles, altavoces de nogal con
+  conos de latón y baldosas coral/latón/verde azulado/ciruela (el cliente,
+  `PAD_COLORS`, las mismas). Baldosas Locas: tablero de pizarra con marco
+  de latón, baldosas crema y farolas. Lluvia de Notas: borde de piedra con
+  farolitos y notas de latón de cubitos sobre pedestales. los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).
 

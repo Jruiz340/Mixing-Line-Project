@@ -37,8 +37,10 @@ local UI = require(script.Parent:WaitForChild("UI"))
 
 local LobbyMinigames = {}
 
-local PAD_COLORS = { Color3.fromRGB(255, 184, 208), Color3.fromRGB(158, 232, 196), Color3.fromRGB(160, 212, 255), Color3.fromRGB(255, 228, 140) }
-local PAD_LIT = { Color3.fromRGB(255, 90, 160), Color3.fromRGB(60, 220, 140), Color3.fromRGB(70, 160, 255), Color3.fromRGB(255, 200, 40) }
+-- (04/11/2026) coral, latón, verde azulado y ciruela, como en Lobby.luau;
+-- encendidas, el mismo tono más vivo.
+local PAD_COLORS = { Color3.fromRGB(184, 84, 70), Color3.fromRGB(196, 150, 70), Color3.fromRGB(52, 128, 110), Color3.fromRGB(110, 80, 150) }
+local PAD_LIT = { Color3.fromRGB(255, 130, 100), Color3.fromRGB(255, 210, 110), Color3.fromRGB(90, 220, 180), Color3.fromRGB(180, 130, 255) }
 local PAD_PITCH = { 1, 1.26, 1.5, 1.78 }
 
 -- Lo que dice la tarjeta de cada juego.
@@ -318,7 +320,7 @@ function LobbyMinigames.start(ctx)
 	local function lightTile(i, color)
 		local tile = partNamed("Tile" .. i)
 		if tile then
-			tile.Color = color or Color3.fromRGB(252, 252, 255)
+			tile.Color = color or Color3.fromRGB(236, 226, 206)
 			tile.Material = color and Enum.Material.Neon or Enum.Material.SmoothPlastic
 		end
 	end

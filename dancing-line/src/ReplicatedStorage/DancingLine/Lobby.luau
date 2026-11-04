@@ -3523,22 +3523,38 @@ end
 	LOS MINIJUEGOS, construidos. Cada uno: su sitio, un arco con letrero, un
 	circulo de salida (disparador) y su sendero desde el pueblo.
 ]]
-local PASTELS = { rgb(255, 184, 208), rgb(158, 232, 196), rgb(160, 212, 255), rgb(255, 228, 140) }
-local function gameArch(group, k, z, title, color)
-	local white = rgb(252, 252, 255)
+--[[
+	Los minijuegos con el estilo nuevo (04/11/2026): las cuatro baldosas de
+	Eco del Ritmo en coral, latón, verde azulado y ciruela (distintas entre
+	sí, nada pastel; el cliente usa las mismas, LobbyMinigames.PAD_COLORS),
+	y el ARCO de cada juego: postes de nogal sobre basas de piedra con
+	remate de latón y farol, viga y tabla de nogal con el nombre en crema y
+	la línea en zigzag de latón.
+]]
+local PASTELS = { rgb(184, 84, 70), rgb(196, 150, 70), rgb(52, 128, 110), rgb(110, 80, 150) }
+local WOOD_MAT, METAL_MAT = Enum.Material.WoodPlanks, Enum.Material.Metal
+local G_WALNUT, G_WALNUT_D, G_BRASS, G_CREAM, G_STONE = rgb(107, 68, 41), rgb(74, 46, 28), rgb(217, 164, 65), rgb(242, 234, 216), rgb(118, 112, 104)
+local function gameArch(group, k, z, title, _color)
 	for _, side in ipairs({ -1, 1 }) do
-		k.box("ArchPost", Vector3.new(1.4, 9, 1.4), side * 7.5, 4.5, z, color, Enum.Material.SmoothPlastic, true)
-		k.ball("ArchBall", 2, side * 7.5, 9.5, z, white)
+		k.box("ArchBase", Vector3.new(2.4, 1.2, 2.4), side * 7.5, 0.6, z, G_STONE, Enum.Material.Cobblestone, true)
+		k.box("ArchPost", Vector3.new(1.3, 9, 1.3), side * 7.5, 5.6, z, G_WALNUT, WOOD_MAT, true)
+		k.box("ArchCap", Vector3.new(1.7, 0.5, 1.7), side * 7.5, 10.35, z, G_BRASS, METAL_MAT)
+		local core = k.box("ArchLantern", Vector3.new(0.8, 1.2, 0.8), side * 7.5, 7.4, z + 1, rgb(255, 196, 120), Enum.Material.Neon)
+		core.CastShadow = false
+		k.box("ArchLanternCap", Vector3.new(1.1, 0.3, 1.1), side * 7.5, 8.15, z + 1, G_BRASS, METAL_MAT)
 	end
-	local beam = k.box("GameHeader", Vector3.new(16.5, 2.6, 0.7), 0, 8.4, z, white, Enum.Material.SmoothPlastic, true)
-	headerSign(beam, title, color, Enum.NormalId.Back)
-	headerSign(beam, title, color, Enum.NormalId.Front)
+	k.box("ArchBeam", Vector3.new(17.5, 0.9, 1.3), 0, 10, z, G_WALNUT_D, WOOD_MAT, true)
+	local beam = k.box("GameHeader", Vector3.new(15, 2.4, 0.6), 0, 8.2, z, G_WALNUT_D, WOOD_MAT, true)
+	headerSign(beam, title, G_CREAM, Enum.NormalId.Back)
+	headerSign(beam, title, G_CREAM, Enum.NormalId.Front)
+	k.box("GameHeaderTrim", Vector3.new(15.3, 0.25, 0.7), 0, 6.9, z, G_BRASS, METAL_MAT)
 end
 -- El circulo de salida: pisarlo abre la tarjeta "Como se juega".
 local function startPad(group, k, x, z, kind, color)
 	local at = k.at(x, 0.12, z).Position
-	local pad = disc(group, "StartPad", at, 6, 0.2, rgb(252, 252, 255), Enum.Material.SmoothPlastic, false)
-	disc(group, "StartRing", at - Vector3.new(0, 0.02, 0), 7, 0.18, color, Enum.Material.Neon, false)
+	local pad = disc(group, "StartPad", at, 6, 0.2, G_CREAM, Enum.Material.SmoothPlastic, false)
+	disc(group, "StartRing", at - Vector3.new(0, 0.02, 0), 7, 0.18, G_BRASS, METAL_MAT, false)
+	local _ = color
 	trigger(pad, kind, kind, 3.5)
 	return pad
 end
@@ -3564,12 +3580,15 @@ local function padSymbol(part, text)
 end
 -- Una pantalla grande (SurfaceGui con un texto que el cliente cambia).
 local function bigScreen(group, k, x, z, w, name, text, color)
-	local back = k.box(name .. "Frame", Vector3.new(w + 1, 6.6, 1), x, 8, z, rgb(46, 50, 62), Enum.Material.SmoothPlastic, true)
+	-- marco y patas de nogal, con filete de latón (04/11/2026)
+	local back = k.box(name .. "Frame", Vector3.new(w + 1.2, 6.8, 1), x, 8, z, G_WALNUT_D, WOOD_MAT, true)
+	k.box(name .. "Trim", Vector3.new(w + 1.4, 0.3, 1.1), x, 11.5, z, G_BRASS, METAL_MAT)
 	for _, side in ipairs({ -1, 1 }) do
-		k.box("ScreenLeg", Vector3.new(0.8, 5, 0.8), x + side * (w / 2 - 1), 2.5, z, rgb(46, 50, 62))
+		k.box("ScreenLeg", Vector3.new(0.9, 5, 0.9), x + side * (w / 2 - 1), 2.5, z, G_WALNUT, WOOD_MAT)
 	end
-	local face = k.box(name, Vector3.new(w, 5.6, 0.2), x, 8, z + 0.6, rgb(20, 22, 34), Enum.Material.Neon)
-	local gui = headerSign(face, text, color, Enum.NormalId.Back)
+	local face = k.box(name, Vector3.new(w, 5.6, 0.2), x, 8, z + 0.6, rgb(22, 20, 26), Enum.Material.Neon)
+	local _ = color
+	local gui = headerSign(face, text, G_CREAM, Enum.NormalId.Back)
 	gui.Name = "Screen"
 	gui.PixelsPerStud = 30
 	return back
@@ -3590,8 +3609,19 @@ local function minigames(model)
 		group.Parent = model
 		local g = Lobby.GAME_SIZE.simon
 		local k, f = gameKit(group, "simon")
-		k.cyl("Stage", 1, g.stage, 0, 0.5, 0, white, Enum.Material.SmoothPlastic, true)
-		k.cyl("StageRim", 0.8, g.stage + 1.6, 0, 0.4, 0, rgb(204, 186, 255), Enum.Material.Neon)
+		-- (04/11/2026) un escenario cuadrado de tablones con borde de piedra,
+		-- postes en las esquinas con faroles
+		k.box("StageRim", Vector3.new(g.stage + 2, 0.8, g.stage + 2), 0, 0.4, 0, G_STONE, Enum.Material.Cobblestone, true)
+		k.box("Stage", Vector3.new(g.stage, 1, g.stage), 0, 0.5, 0, G_WALNUT, WOOD_MAT, true)
+		for _, cx in ipairs({ -1, 1 }) do
+			for _, cz in ipairs({ -1, 1 }) do
+				local px, pz = cx * (g.stage / 2 - 0.8), cz * (g.stage / 2 - 0.8)
+				k.box("StagePost", Vector3.new(1, 7, 1), px, 4.5, pz, G_WALNUT_D, WOOD_MAT, true)
+				k.box("StagePostCap", Vector3.new(1.4, 0.4, 1.4), px, 8.2, pz, G_BRASS, METAL_MAT)
+				local lamp = k.box("StageLamp", Vector3.new(0.8, 1.1, 0.8), px, 7.2, pz, rgb(255, 196, 120), Enum.Material.Neon)
+				lamp.CastShadow = false
+			end
+		end
 		local symbols = { "♪", "★", "♥", "◆" }
 		for i, p in ipairs(Lobby.simonPads()) do
 			local pad = Scenery.block(group, p, Vector3.new(g.pad, 0.3, g.pad), PASTELS[i], 0, Enum.Material.SmoothPlastic)
@@ -3603,12 +3633,15 @@ local function minigames(model)
 		end
 		-- Altavoces a los lados y la pantalla al fondo.
 		for _, side in ipairs({ -1, 1 }) do
-			k.box("Speaker", Vector3.new(3.4, 7, 3.4), side * 21, 4.5, -6, rgb(46, 50, 62), Enum.Material.SmoothPlastic, true)
-			k.cyl("Cone", 0.3, 2.6, side * 21, 5.2, -4.2, rgb(90, 94, 110))
+			k.box("Speaker", Vector3.new(3.4, 7, 3.4), side * 23, 4.5, -6, G_WALNUT, WOOD_MAT, true)
+			for _, cy in ipairs({ 3.2, 6.2 }) do
+				k.box("Cone", Vector3.new(2.2, 2.2, 0.3), side * 23, cy, -4.25, rgb(40, 36, 40), METAL_MAT)
+				k.box("ConeRing", Vector3.new(2.6, 2.6, 0.2), side * 23, cy, -4.3, G_BRASS, METAL_MAT)
+			end
 		end
-		bigScreen(group, k, 0, -22, 16, "SimonScreen", "ECO DEL RITMO", rgb(204, 186, 255))
-		gameArch(group, k, g.arch, "ECO DEL RITMO", rgb(144, 118, 224))
-		startPad(group, k, 0, g.arch, "simon", rgb(204, 186, 255))
+		bigScreen(group, k, 0, -23, 16, "SimonScreen", "ECO DEL RITMO", G_CREAM)
+		gameArch(group, k, g.arch, "ECO DEL RITMO", G_BRASS)
+		startPad(group, k, 0, g.arch, "simon", G_BRASS)
 	end
 	-- BALDOSAS LOCAS: un tablero 5x5 con marco de luz.
 	do
@@ -3618,18 +3651,25 @@ local function minigames(model)
 		local g = Lobby.GAME_SIZE.tiles
 		local k, f = gameKit(group, "tiles")
 		local side = g.n * g.step + 1.6
-		k.box("Board", Vector3.new(side, 0.5, side), 0, 0.25, 0, rgb(70, 74, 96), Enum.Material.SmoothPlastic, true)
-		k.box("BoardRim", Vector3.new(side + 1, 0.4, side + 1), 0, 0.2, 0, rgb(255, 214, 90), Enum.Material.Neon)
+		k.box("Board", Vector3.new(side, 0.5, side), 0, 0.25, 0, rgb(52, 48, 54), Enum.Material.Slate, true)
+		k.box("BoardRim", Vector3.new(side + 1.2, 0.4, side + 1.2), 0, 0.2, 0, G_BRASS, METAL_MAT)
+		k.box("BoardBase", Vector3.new(side + 3, 0.3, side + 3), 0, 0.12, 0, G_STONE, Enum.Material.Cobblestone, true)
 		for idx, p in ipairs(Lobby.tilePads()) do
-			local tile = Scenery.block(group, p, Vector3.new(g.tile, 0.2, g.tile), white, 0, Enum.Material.SmoothPlastic)
+			local tile = Scenery.block(group, p, Vector3.new(g.tile, 0.2, g.tile), rgb(236, 226, 206), 0, Enum.Material.SmoothPlastic)
 			tile.Name = "Tile" .. idx
 			tile.CFrame = CFrame.new(p) * f.Rotation
 			tile.CanCollide = true
 			tile:SetAttribute("Tile", idx)
 		end
-		bigScreen(group, k, 0, -(side / 2 + 5), 14, "TilesScreen", "BALDOSAS LOCAS", rgb(255, 214, 90))
-		gameArch(group, k, g.arch, "BALDOSAS LOCAS", rgb(226, 150, 30))
-		startPad(group, k, 0, g.arch, "tiles", rgb(255, 214, 90))
+		bigScreen(group, k, 0, -(side / 2 + 5), 14, "TilesScreen", "BALDOSAS LOCAS", G_CREAM)
+		gameArch(group, k, g.arch, "BALDOSAS LOCAS", G_BRASS)
+		startPad(group, k, 0, g.arch, "tiles", G_BRASS)
+		-- faroles en las cuatro esquinas del tablero
+		for _, cx in ipairs({ -1, 1 }) do
+			for _, cz in ipairs({ -1, 1 }) do
+				streetLamp(group, k.at(cx * (side / 2 + 3), 0, cz * (side / 2 + 3)).Position)
+			end
+		end
 	end
 	-- EL LABERINTO DE SETOS: 11x11, setos altos, entrada del lado del
 	-- sendero y un haz de luz sobre el cofre para saber hacia donde ir.
@@ -3731,21 +3771,30 @@ local function minigames(model)
 		local g = Lobby.GAME_SIZE.notes
 		local k = gameKit(group, "notes")
 		local R = g.meadow / 2
-		k.cyl("Meadow", 0.2, g.meadow, 0, 0.05, 0, rgb(168, 222, 140), Enum.Material.Grass, false).CastShadow = false
+		k.cyl("Meadow", 0.2, g.meadow, 0, 0.05, 0, rgb(120, 156, 94), Enum.Material.Grass, false).CastShadow = false
+		-- el borde: bloques de piedra, con un farolito cálido cada tres
 		for i = 0, 35 do
 			local a = i / 36 * math.pi * 2
-			k.ball("Edge", 1.3, math.cos(a) * (R - 0.5), 0.45, math.sin(a) * (R - 0.5), PASTELS[i % 4 + 1], Enum.Material.Neon)
+			local x, z = math.cos(a) * (R - 0.5), math.sin(a) * (R - 0.5)
+			local stoneB = k.box("Edge", Vector3.new(1.4, 0.8, 2.4), x, 0.4, z, G_STONE, Enum.Material.Cobblestone)
+			stoneB.CFrame = k.at(x, 0.4, z) * CFrame.Angles(0, -a, 0)
+			if i % 3 == 0 then
+				local lamp = k.box("EdgeLamp", Vector3.new(0.6, 0.6, 0.6), x, 1.1, z, rgb(255, 196, 120), Enum.Material.Neon)
+				lamp.CastShadow = false
+			end
 		end
+		-- notas musicales de latón (de cubitos) sobre pedestales de piedra
 		for _, a in ipairs({ 0.8, 2.4, 4, 5.5 }) do
 			local x, z = math.cos(a) * (R + 3), math.sin(a) * (R + 3)
-			local gold = rgb(255, 206, 84)
-			k.ball("NoteHead", 2.8, x - 1, 2.2, z, gold, Enum.Material.Neon)
-			k.box("NoteStem", Vector3.new(0.5, 6.5, 0.5), x + 0.25, 5.3, z, gold, Enum.Material.Neon)
-			k.box("NoteFlag", Vector3.new(2.3, 0.8, 0.5), x + 1.3, 8.2, z, gold, Enum.Material.Neon)
+			k.box("NotePlinth", Vector3.new(4, 1.2, 3), x, 0.6, z, G_STONE, Enum.Material.Cobblestone, true)
+			k.box("NoteHead", Vector3.new(2.6, 2, 1.2), x - 0.9, 2.4, z, G_BRASS, METAL_MAT)
+			k.box("NoteStem", Vector3.new(0.6, 6, 0.6), x + 0.2, 5.2, z, G_BRASS, METAL_MAT)
+			k.box("NoteFlag", Vector3.new(2, 0.8, 0.6), x + 1.1, 7.9, z, G_BRASS, METAL_MAT)
+			k.box("NoteFlag", Vector3.new(1.4, 0.8, 0.6), x + 1.5, 7.1, z, G_BRASS, METAL_MAT)
 		end
-		bigScreen(group, k, 0, -(R + 4), 14, "NotesScreen", "LLUVIA DE NOTAS", rgb(255, 214, 90))
-		gameArch(group, k, g.arch, "LLUVIA DE NOTAS", rgb(226, 150, 30))
-		startPad(group, k, 0, g.arch, "notes", rgb(255, 214, 90))
+		bigScreen(group, k, 0, -(R + 4), 14, "NotesScreen", "LLUVIA DE NOTAS", G_CREAM)
+		gameArch(group, k, g.arch, "LLUVIA DE NOTAS", G_BRASS)
+		startPad(group, k, 0, g.arch, "notes", G_BRASS)
 	end
 	-- Los senderos desde el pueblo, hasta el circulo de salida de cada uno.
 	for id, g in pairs(Lobby.MINIGAMES) do

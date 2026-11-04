@@ -530,8 +530,28 @@ function Ctx:part(class, cf, size, color, material, shape)
 	-- opts.voxel (el lobby, 03/11/2026): bolas y cilindros salen cajas,
 	-- como los personajes y los animales de cubitos. El editor de niveles
 	-- no lo pasa: sus decorados siguen igual.
+	local cluster = false
 	if shape and self.opts.voxel and (shape == Enum.PartType.Ball or shape == Enum.PartType.Cylinder) then
+		-- Una bola grande (copas, arbustos) sale como un RACIMO de cubos
+		-- de varios tamaños y tonos (04/11/2026: un solo cubo enorme y liso
+		-- se veía tonto); las pequeñas, un cubo.
+		cluster = shape == Enum.PartType.Ball and size.X * self.s >= 3
 		shape = nil
+	end
+	if cluster then
+		local d = size.X
+		self:part(class, cf, Vector3.new(d, d, d) * 0.74, color, material)
+		-- (tres cubos alrededor: más se pasaba de piezas)
+		local offsets = {
+			Vector3.new(0.3, 0.06, 0.14), Vector3.new(-0.26, -0.04, -0.16), Vector3.new(0.04, 0.3, -0.04),
+		}
+		local first
+		for i, o in ipairs(offsets) do
+			local k = (i % 3) * 0.05
+			local sub = self:part(class, cf * CFrame.new(o * d) * CFrame.Angles(0, (i * 0.7) % 1.2, 0), Vector3.new(d, d, d) * (0.46 + k), shade(color, (i % 2 == 0) and 0.06 or -0.05), material)
+			first = first or sub
+		end
+		return first
 	end
 	if shape then
 		p.Shape = shape
