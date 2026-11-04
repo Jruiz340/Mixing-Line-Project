@@ -383,11 +383,16 @@ function Runtime:update(dt, headCF, input)
 	if self.targetYaw then
 		local d = wrap(targetYaw - self.targetYaw)
 		if abs(d) > 0.35 then
-			s.turn = 1
-			s.turnDir = d > 0 and 1 or -1
 			s.turns += 1
-			if self.def.onTurn and not s.dead then
-				self.def.onTurn(self.fx, s)
+			-- La reacción de giro (inclinarse, escupir fuego...) va APAGADA:
+			-- con giros rápidos saturaba (el dueño, 03/11/2026). Solo correr,
+			-- caer y el impulso. Se enciende con opts.turnReact = true.
+			if self.opts.turnReact then
+				s.turn = 1
+				s.turnDir = d > 0 and 1 or -1
+				if self.def.onTurn and not s.dead then
+					self.def.onTurn(self.fx, s)
+				end
 			end
 		end
 	end
@@ -461,6 +466,9 @@ end
 
 -- Forzar una reacción de giro (opcional; los giros se detectan solos).
 function Runtime:notifyTurn(dirSign)
+	if not self.opts.turnReact then
+		return -- apagada (ver update)
+	end
 	local s = self.state
 	s.turn = 1
 	s.turnDir = dirSign or s.turnDir

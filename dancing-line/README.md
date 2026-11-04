@@ -2420,6 +2420,17 @@ se saltaban los setos). Lo que había de verdad:
 - **La pesca**: el panel ya no va abajo en el centro tapando el lago: va a
   la derecha, a media altura.
 
+### El gran rediseño (03/11/2026): plan y fase 1
+
+El dueño pidió un trabajo largo para que el juego deje de verse infantil
+(elegante, rústico, voxel). El plan, con casillas, está en
+`PLAN_DE_TRABAJO.md` (raíz). Fase 1:
+- Los personajes 3D ya NO reaccionan a cada giro (inclinarse, escupir
+  fuego...): con giros rápidos saturaba. `Runtime` cuenta los giros pero
+  solo hace la reacción con `opts.turnReact = true` (nadie lo pasa);
+  `notifyTurn` no hace nada sin eso. Quedan correr, caer y aterrizar.
+- Sin la etiqueta "3D" en las fichas de personajes (ni en el letrero).
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis

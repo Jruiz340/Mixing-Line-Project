@@ -120,7 +120,7 @@ local KIND = {
 	line = { icon = "〰️", label = "Línea" },
 	trail = { icon = "✨", label = "Estela" },
 	head = { icon = "🎩", label = "Adorno" },
-	figure = { icon = "🧸", label = "Personaje 3D" },
+	figure = { icon = "🧸", label = "Personaje" },
 }
 
 local RARITY_ORDER = { legendaria = 1, premium = 2, epica = 3, especial = 4, lago = 5, rara = 6, comun = 7, gratis = 8 }
@@ -899,10 +899,6 @@ function SkinShop.build(gui, ctx)
 		gradient(photo, lighten(rarity.color, 0.78), lighten(rarity.color, 0.35), 90)
 		photo.ClipsDescendants = true
 		picture(photo, skin, big)
-		if skin.figure then
-			local chip = frame(f, { name = "Chip3D", size = UDim2.new(0, 36, 0, 22), pos = UDim2.new(0, 13, 0, 13), color = C.accent, radius = 11 })
-			label(chip, "3D", { font = FONT.display, textSize = 14, color = C.white, size = UDim2.new(1, 0, 1, 0) })
-		end
 		local badge = frame(f, { name = "Equipped", size = UDim2.new(0, 30, 0, 30), pos = big and UDim2.new(0, 166, 0, 12) or UDim2.new(1, -12, 0, 12), anchor = big and Vector2.zero or Vector2.new(1, 0), color = C.mint, radius = 15 })
 		stroke(badge, C.white, 2, 0)
 		label(badge, "✓", { font = FONT.display, textSize = 17, color = C.white, size = UDim2.new(1, 0, 1, 0) })
@@ -1048,7 +1044,7 @@ function SkinShop.build(gui, ctx)
 					setCat("figuras")
 				end,
 			})
-			label(bannerFace, "🧸 36 PERSONAJES 3D", { font = FONT.display, textSize = 24, color = C.white, align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, 20, 0, 14) })
+			label(bannerFace, "🧸 36 PERSONAJES", { font = FONT.display, textSize = 24, color = C.white, align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, 20, 0, 14) })
 			label(bannerFace, "Animales, astronautas, dragones… ¡corren EN LUGAR de tu línea!", { font = FONT.bold, textSize = 13, color = rgb(250, 246, 255), align = "Left", wrap = true, size = UDim2.new(1, -150, 0, 34), pos = UDim2.new(0, 20, 0, 46) })
 			label(bannerFace, "Ver todos →", { font = FONT.display, textSize = 18, color = C.white, size = UDim2.new(0, 130, 1, 0), pos = UDim2.new(1, -140, 0, 0) })
 			local avatar = Skins.byId("avatar")

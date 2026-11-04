@@ -1,0 +1,76 @@
+# Plan de trabajo: el gran rediseño (03/11/2026)
+
+Lo que pidió el dueño, ordenado en fases. Cada fase se cierra con
+pruebas (`lune run tools/test`), compilación, capturas en Studio (modo
+edición, sin Probar) cuando hay algo que ver, README y commit. Si se acaba
+el uso a mitad, se retoma por la primera casilla sin marcar.
+
+**La dirección de todo**: menos infantil. Elegante, rústico y acogedor
+(madera, cabaña, luz cálida), minimalista como el juego pero no aburrido.
+Modelos en estilo VOXEL (cubitos, como Morita, el Chigüiro, el T-Rex y la
+Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
+
+## Fase 1. Lo rápido que molesta al jugar
+- [x] Los personajes 3D NO reaccionan a cada giro: solo correr, caer y el
+      impulso hacia arriba (se apaga la reacción de giro en el paquete).
+- [x] Quitar la etiqueta "3D" de las fichas de personajes en la tienda.
+
+## Fase 2. El catálogo de líneas, adornos y efectos
+- [ ] Líneas: rehacer el catálogo. Menos y mejores, ordenadas por familias
+      (Clásicas, Neón, Metales, Degradados, Patrones), MÁS BARATAS (son
+      recolores). Quien ya tenga una que desaparece, conserva una
+      equivalente.
+- [ ] Adornos de cabeza: rehacerlos todos, del tamaño justo para la línea,
+      bien hechos, y comprobarlos con capturas sobre la línea.
+- [ ] Efectos (estelas): se QUITAN de la tienda y del juego (no se veían).
+      Lo guardado no se rompe.
+- [ ] Vista previa de líneas y adornos como la de los personajes: de cerca,
+      grande y girando, no desde lejos.
+
+## Fase 3. Seis personajes a estilo voxel
+- [ ] Zorro Ártico, Pingüino, Colibrí, Oso Polar (con gafas), Fantasmita y
+      Rey Slime rehechos a cubitos, con el nivel de detalle de Morita.
+      Mismas animaciones (correr, caer, impulso). Nueva foto en la hoja de
+      la tienda.
+
+## Fase 4. Entrar al juego: carga, aviso, bienvenida, sonidos
+- [ ] Aviso de luces fuertes (fotosensibilidad): aparece un momento, se
+      desvanece, y luego la pantalla de carga.
+- [ ] Pantalla de carga rehecha, más trabajada (no "de IA"), y que NO se
+      salte sola: botón para entrar.
+- [ ] Bienvenida nueva en lugar del avatar saludando: algo más "cool" y del
+      juego, con un sonido acorde.
+- [ ] Sonidos: cambiar los infantiles (botones, menú, etc.), dejar los de
+      ganar. Música del lobby nueva, elegante.
+
+## Fase 5. La interfaz, de pastel a elegante
+- [ ] Nueva paleta: fondos oscuros cálidos, madera, crema y un acento
+      dorado; botones con relieve pero sobrios. HUD del juego, pausa,
+      resultados, plaza, menús.
+- [ ] La tienda (pantalla) con aire de cabaña: madera, luz cálida, sin
+      blanco saturado.
+
+## Fase 6. El lobby principal
+- [ ] Zona donde apareces: rehecha a fondo, con identidad del juego, más
+      ordenada y entendible (se queda el césped y la naturaleza).
+- [ ] La tienda del lobby: cabaña de madera GRANDE y acogedora; el
+      destacado del día en un pedestal que no ocupe media tienda; la
+      pasarela de líneas más pequeña y fuera de la entrada.
+- [ ] El podio del top 3 y los edificios principales, rehechos.
+- [ ] Revisar uno por uno los modelos (faroles, bancas, sillas...) hasta
+      que estén bien diseñados.
+
+## Fase 7. Los animales del mapa a voxel
+- [ ] Las ~52 especies de `LobbyFauna` rehechas a cubitos, cada una bien
+      trabajada (ojos, orejas, patas, colas), manteniendo sus animaciones,
+      tareas y montar.
+
+## Fase 8. Ordenar el mapa de las zonas
+- [ ] Buscar y arreglar piezas superpuestas, cosas metidas en el terreno o
+      en el agua, desorden visual; reorganizar donde haga falta.
+
+## Fase 9. Juegos de mesa con identidad
+- [ ] Ajedrez: piezas 3D propias con estética musical, e imágenes 2D de
+      las piezas (no iniciales).
+- [ ] Damas, tres en raya, cuatro en raya: mismo juego, arte nuevo del
+      juego, nada infantil.

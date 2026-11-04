@@ -37,6 +37,22 @@ return function(t)
 		t.eq(Skins.wallet({ figure = "oro" }).figure, "sinfigura", "un diseño que no es personaje no vale")
 	end)
 
+	t.test("skins 3D: girar no hace animación (solo correr, caer, impulso)", function()
+		local folder = Instance.new("Folder")
+		local skin = LineSkins.create("dragon_bebe", { parent = folder, scale = 1 })
+		local cf = CFrame.new(0, 1, 0)
+		for k = 1, 12 do
+			local dir = k % 2 == 0 and Vector3.new(1, 0, 0) or Vector3.new(0, 0, -1)
+			cf = CFrame.lookAt(cf.Position + dir * 0.4, cf.Position + dir * 1.4)
+			skin:update(1 / 30, cf, { direction = dir })
+		end
+		skin:notifyTurn(1)
+		t.eq(skin.state.turn, 0, "sin reacción de giro")
+		t.ok(skin.state.turns >= 10, "los giros se cuentan igual")
+		skin:destroy()
+		folder:Destroy()
+	end)
+
 	t.test("skins 3D: cada una corre, gira, cae, muere y revive", function()
 		for _, entry in ipairs(LineSkins.list()) do
 			local folder = Instance.new("Folder")
