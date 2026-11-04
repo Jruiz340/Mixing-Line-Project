@@ -34,13 +34,13 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       la tienda.
 
 ## Fase 4. Entrar al juego: carga, aviso, bienvenida, sonidos
-- [ ] Aviso de luces fuertes (fotosensibilidad): aparece un momento, se
+- [x] Aviso de luces fuertes (fotosensibilidad): aparece un momento, se
       desvanece, y luego la pantalla de carga.
-- [ ] Pantalla de carga rehecha, más trabajada (no "de IA"), y que NO se
+- [x] Pantalla de carga rehecha, más trabajada (no "de IA"), y que NO se
       salte sola: botón para entrar.
-- [ ] Bienvenida nueva en lugar del avatar saludando: algo más "cool" y del
+- [x] Bienvenida nueva en lugar del avatar saludando: algo más "cool" y del
       juego, con un sonido acorde.
-- [ ] Sonidos: cambiar los infantiles (botones, menú, etc.), dejar los de
+- [x] Sonidos: cambiar los infantiles (botones, menú, etc.), dejar los de
       ganar. Música del lobby nueva, elegante.
 
 ## Fase 5. La interfaz, de pastel a elegante

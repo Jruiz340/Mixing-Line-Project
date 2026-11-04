@@ -118,10 +118,14 @@ return {
 		-- deja de sonar, se cambia aqui por otro id.
 		uiHover = "rbxassetid://139719503904449",
 		uiClick = "rbxassetid://82845990304289",
-		uiOpen = "rbxassetid://72264591133889",
+		-- 03/11/2026: el "pop" de abrir y la bienvenida de mascota eran
+		-- infantiles; ahora un tono de menú sobrio y un remate acústico de
+		-- APM (guitarras cálidas y violín). El clic, el paso por encima y
+		-- los premios se quedan (los de ganar le gustan al dueño).
+		uiOpen = "rbxassetid://81030920237412",
 		reward = "rbxassetid://93529351909119",
 		fanfare = "rbxassetid://1840076509",
-		welcome = "rbxassetid://9045119921",
+		welcome = "rbxassetid://9040482556",
 		splash = "rbxassetid://9120853699",
 		reel = "rbxassetid://9118711394",
 	},
@@ -134,12 +138,15 @@ return {
 		ademas pelea con la musica de los niveles. Para cambiar una, pon
 		otro id aqui; lista vacia = plaza en silencio.
 	]]
+	-- 03/11/2026: la de antes era muy infantil. Ahora rústica y elegante:
+	-- guitarra acústica y jazz tranquilo, todo instrumental.
 	lobbyMusic = {
-		"rbxassetid://9043508814", -- Playful Times (a): orquestal juguetona
-		"rbxassetid://1839128813", -- Sunny Journey
-		"rbxassetid://9042128414", -- Palm Springs (d): jazz soleado
-		"rbxassetid://1836405813", -- Happy Snaps
-		"rbxassetid://1844631734", -- World Voyage
+		"rbxassetid://139568344220252", -- Slow Mornings (guitarra folk)
+		"rbxassetid://90139276217402", -- Coffee and Strings (folk acústico)
+		"rbxassetid://108941007756808", -- September Jazz (jazz tranquilo)
+		"rbxassetid://97402087391351", -- Wooden Strings (guitarra)
+		"rbxassetid://81391601751942", -- Quiet Jazz Affair
+		"rbxassetid://129233339440750", -- Late Afternoon (folk indie)
 	},
 
 	-- Volumen base de la musica de los niveles; el ajuste del jugador

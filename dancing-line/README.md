@@ -2478,6 +2478,32 @@ negro que `assets/iconos/fuente/personajes.html` recorta, pinta del azul
 del catálogo y mete en `personajes.png` (subida de nuevo,
 `Config.figureSheet`).
 
+Fase 4, entrar al juego:
+- **Pantalla de carga rehecha** (`ReplicatedFirst/Loading.client.luau`):
+  primero el AVISO DE FOTOSENSIBILIDAD (negro, rombo de latón con "!",
+  título espaciado y el texto; ~3,4 s, se desvanece, tocar lo salta);
+  detrás, la carga de noche: cielo con estrellas que titilan, brillo
+  cálido en el horizonte, tres capas de montañas de cubitos en pirámide
+  que derivan (cada una dos pantallas de ancho, se repite sin corte),
+  niebla, la línea coral que traza su zigzag recogiendo diamantes de
+  latón, el logo MIXING LINE (Montserrat Heavy crema con contorno de
+  latón y la línea en zigzag debajo), barra fina dorada, estado y
+  consejos. NO SE SALTA SOLA: al terminar aparece ENTRAR (late); se entra
+  tocando, con clic, tecla o A/Start del mando. `BACKGROUND` = el fondo
+  pintado cuando llegue la imagen A1 del encargo a Grok.
+- **Bienvenida nueva** (`Welcome.luau`): entrada de cine. Franjas negras,
+  "B I E N V E N I D O" en latón, tu nombre en grande que se descubre
+  desde el centro, la línea coral que traza su zigzag con tres pulsos en
+  la punta, ~4,5 s o tocar. LineClient espera la carga sin límite de 40 s
+  (ahora hay que pulsar ENTRAR).
+- **Sonidos**: fuera el "pop" de abrir ventanas (tono de menú sobrio) y la
+  bienvenida de mascota (ahora "Easy As Pie - Tag3" de APM, acústico con
+  violín). Clic, paso por encima y premios se quedan.
+- **Música del lobby**: rústica y elegante, instrumental: guitarra folk
+  acústica y jazz tranquilo (6 temas, `Config.lobbyMusic`). Se eligieron
+  por su ficha (no se pueden escuchar desde aquí): que el dueño los
+  escuche y cambie los que no le gusten.
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis

@@ -29,6 +29,13 @@ Studio Access to API Services" (sin eso no se guarda nada).
       flotan: corchea, estrella, diamante, vinilo, halo, pez.
 - [ ] Si tenías un diseño que se quitó (Eléctrica, Tóxica, Cubo, Órbita,
       Gorro, estelas de logro), tienes su reemplazo.
+- [ ] Al entrar sale primero el aviso de luces fuertes (se puede saltar
+      tocando), luego la carga de noche con montañas y la línea; al
+      terminar NO entra sola: hay que pulsar ENTRAR (o tocar/tecla/mando).
+- [ ] La bienvenida es la de cine (franjas, BIENVENIDO, tu nombre, la
+      línea con pulsos) con un sonido acústico, no el avatar saludando.
+- [ ] La música del lobby es guitarra/jazz tranquilo. ¿Te gustan los 6
+      temas? Dime cuáles cambiar. Abrir ventanas ya no hace "pop".
 - [ ] Zorro, Pingüino, Colibrí, Oso Polar, Fantasmita y Rey Slime son de
       cubitos (como Morita) y se mueven bien; su foto en la tienda es la
       nueva.

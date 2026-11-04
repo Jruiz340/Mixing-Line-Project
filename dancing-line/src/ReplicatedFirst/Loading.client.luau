@@ -1,29 +1,27 @@
 --[[
-	Loading
-	La primera pantalla que ve quien entra (la de la maqueta aprobada, ver
-	README, Fase V). Vive en ReplicatedFirst porque es lo unico que Roblox
-	manda al cliente ANTES de que llegue el resto del juego: por eso no
-	puede depender de UI.luau ni de Config, y trae sus colores aqui.
+	Loading (rehecha el 03/11/2026, el gran rediseño)
+	La primera pantalla que ve quien entra. Vive en ReplicatedFirst porque es
+	lo único que Roblox manda al cliente ANTES del resto del juego: no puede
+	depender de UI.luau ni de Config, y trae sus colores aquí.
 
-	Que hay, de arriba abajo, sobre un lienzo de 1280 x 720 que se escala a
-	cualquier pantalla (telefono, tableta, PC, consola):
-	  - el logo de Mixing Line (letras gordas con contorno y relieve, la
-	    linea en zigzag que llega a "LINE" y el diamante), latiendo;
-	  - el camino del juego en isometrico, con la linea avanzando por el,
-	    recogiendo diamantes que estallan, hasta la corona del final; luego
-	    se desprende y cae, como al morir, y vuelve a empezar;
-	  - el porcentaje con lo que se esta cargando ("Afinando la musica...")
-	    y los cuatro pasos reales: Mundo, Musica, Escenario, Jugadores;
-	  - abajo, un consejo que rota.
-	Detras, el cielo en degradado con discos que derivan y cubos de colores
-	flotando. Si el jugador tiene el modo oscuro (el servidor pone el
-	atributo DarkMode al cargar sus ajustes), todo pasa a la paleta de
-	noche al momento.
+	1. EL AVISO DE LUCES FUERTES (fotosensibilidad): sobre negro, se ve unos
+	   segundos, se desvanece (o se salta tocando) y deja ver la carga.
+	2. LA CARGA, de noche y elegante: un valle de montañas de cubitos en tres
+	   capas que derivan despacio, niebla, estrellas que titilan; la línea
+	   coral traza su zigzag recogiendo diamantes dorados; el logo MIXING LINE
+	   en letras crema con contorno de latón; abajo una barra fina dorada, lo
+	   que se está cargando y un consejo que rota.
+	3. NO SE SALTA SOLA: cuando todo está listo, la barra se cambia por el
+	   botón ENTRAR (que late). Se entra tocando la pantalla, con clic, con
+	   una tecla o con el mando. Entonces se desvanece y avisa a la
+	   bienvenida (atributo LoadingDone).
 
-	Espera a que el juego este listo (LineClient marca DancingLineReady al
-	armar el lobby) y se retira en un barrido hacia arriba. Se muestra al
-	menos MIN_SECONDS: una pantalla que parpadea medio segundo se siente
-	como un fallo.
+	Espera a que el juego esté listo (LineClient pone DancingLineReady al
+	armar el lobby), al menos MIN_SECONDS. Si pasa MAX_SECONDS, se puede
+	entrar igual.
+
+	BACKGROUND: el fondo pintado (la imagen A1 del encargo a Grok) cuando se
+	suba; con "" se usa el valle dibujado aquí.
 ]]
 
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
@@ -31,708 +29,568 @@ local Players = game:GetService("Players")
 local TweenService = game:GetService("TweenService")
 local ContentProvider = game:GetService("ContentProvider")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 ReplicatedFirst:RemoveDefaultLoadingScreen()
 
 local player = Players.LocalPlayer
 local playerGui = player:WaitForChild("PlayerGui")
 
-local MIN_SECONDS = 3.2
+local MIN_SECONDS = 3.5
 local MAX_SECONDS = 30
+local WARNING_SECONDS = 3.4
+local BACKGROUND = ""
 local W, H = 1280, 720
 
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 
--- Colores fijos (iguales de dia y de noche) y las dos paletas.
-local LINE = rgb(240, 82, 66)
-local LINE_DARK = rgb(150, 42, 32)
-local GOLD = rgb(255, 200, 70)
-local OUTLINE = rgb(42, 40, 56)
-local PALETTES = {
-	light = {
-		top = rgb(214, 240, 232), bottom = rgb(255, 224, 206), disc = 0.68,
-		panel = rgb(255, 255, 255), ink = rgb(42, 40, 56), inkSoft = rgb(85, 82, 107),
-		edge = rgb(42, 40, 56), tile = rgb(255, 255, 255), side = rgb(79, 168, 147),
-		tipBg = rgb(42, 40, 56),
-	},
-	dark = {
-		top = rgb(23, 22, 43), bottom = rgb(53, 38, 76), disc = 0.95,
-		panel = rgb(42, 40, 66), ink = rgb(244, 241, 250), inkSoft = rgb(189, 183, 211),
-		edge = rgb(11, 10, 20), tile = rgb(74, 70, 112), side = rgb(30, 138, 126),
-		tipBg = rgb(15, 14, 28),
-	},
-}
+-- La paleta del rediseño (ver PLAN_DE_TRABAJO.md).
+local NIGHT = rgb(27, 30, 43)
+local NIGHT_DEEP = rgb(13, 15, 23)
+local CREAM = rgb(242, 234, 216)
+local CREAM_SOFT = rgb(176, 170, 160)
+local BRASS = rgb(217, 164, 65)
+local LINE = rgb(232, 87, 74)
+local MOUNTAINS = { rgb(38, 42, 66), rgb(29, 32, 52), rgb(20, 22, 36) }
 
-local TIPS = {
-	"Gira con el golpe de la música, no con la vista.",
-	"Los diamantes están sobre la ruta: síguela y los recoges todos.",
-	"Girar nunca mata. Lo que mata es caerse o chocar.",
-	"Las cajas con corazón son checkpoints: al morir puedes seguir desde ahí.",
-	"Al continuar desde un checkpoint pierdes lo que habías recogido.",
-	"Hay tres coronas en cada nivel. ¿Las encuentras todas?",
-	"La mejor corrida de cada nivel corre a tu lado como fantasma.",
-	"Cada partida te da notas para la tienda de líneas.",
-}
+local TITLE_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
+local BODY_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Medium)
+local BOLD_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Bold)
 
-local rng = Random.new(os.clock() * 1000)
-
-local function tween(object, seconds, props, style, direction)
-	local t = TweenService:Create(object, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out), props)
+local function tween(object, seconds, goal, style, direction)
+	local t = TweenService:Create(object, TweenInfo.new(seconds, style or Enum.EasingStyle.Quad, direction or Enum.EasingDirection.Out), goal)
 	t:Play()
 	return t
-end
-
-local function corner(parent, radius)
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, radius)
-	c.Parent = parent
-	return c
-end
-
-local function stroke(parent, thickness, color)
-	local s = Instance.new("UIStroke")
-	s.Thickness = thickness
-	s.Color = color or OUTLINE
-	s.LineJoinMode = Enum.LineJoinMode.Round
-	s.Parent = parent
-	return s
 end
 
 local function frame(parent, props)
 	local f = Instance.new("Frame")
 	f.BorderSizePixel = 0
-	for k, v in pairs(props or {}) do
-		f[k] = v
+	f.BackgroundColor3 = props.color or NIGHT
+	f.BackgroundTransparency = props.alpha or 0
+	f.Size = props.size or UDim2.new(1, 0, 1, 0)
+	f.Position = props.pos or UDim2.new(0, 0, 0, 0)
+	f.AnchorPoint = props.anchor or Vector2.zero
+	f.Rotation = props.rotation or 0
+	f.ZIndex = props.z or 1
+	f.Name = props.name or "Frame"
+	if props.radius then
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, props.radius)
+		c.Parent = f
 	end
 	f.Parent = parent
 	return f
 end
 
-local function label(parent, props)
+local function text(parent, value, props)
 	local l = Instance.new("TextLabel")
 	l.BackgroundTransparency = 1
-	l.Font = Enum.Font.FredokaOne
-	for k, v in pairs(props or {}) do
-		l[k] = v
-	end
+	l.Text = value
+	l.FontFace = props.font or BODY_FONT
+	l.TextSize = props.size or 18
+	l.TextColor3 = props.color or CREAM
+	l.TextTransparency = props.alpha or 0
+	l.TextWrapped = props.wrap == true
+	l.TextXAlignment = props.align or Enum.TextXAlignment.Center
+	l.Size = props.box or UDim2.new(1, 0, 0, (props.size or 18) + 8)
+	l.Position = props.pos or UDim2.new(0, 0, 0, 0)
+	l.AnchorPoint = props.anchor or Vector2.zero
+	l.ZIndex = props.z or 5
 	l.Parent = parent
 	return l
 end
 
-----------------------------------------------------------------------
--- Paleta: cada elemento que cambia de dia a noche se registra aqui.
-
-local themed = {}
-local palette = PALETTES.light
-local function paint(object, role, property)
-	table.insert(themed, { object = object, role = role, property = property })
-	object[property] = palette[role]
+local function stroke(parent, color, thickness, alpha)
+	local s = Instance.new("UIStroke")
+	s.Color = color
+	s.Thickness = thickness
+	s.Transparency = alpha or 0
+	s.Parent = parent
+	return s
 end
-local function applyPalette(dark, animate)
-	palette = dark and PALETTES.dark or PALETTES.light
-	for _, entry in ipairs(themed) do
-		if entry.object.Parent then
-			if animate then
-				tween(entry.object, 0.5, { [entry.property] = palette[entry.role] })
-			else
-				entry.object[entry.property] = palette[entry.role]
-			end
-		end
+
+-- Separa las letras con espacios finos (Roblox no tiene interletrado).
+local function spaced(s)
+	local out = {}
+	for _, cp in utf8.codes(s) do
+		table.insert(out, utf8.char(cp))
 	end
+	return table.concat(out, " ")
 end
-
-----------------------------------------------------------------------
--- Escenario
 
 local gui = Instance.new("ScreenGui")
-gui.Name = "MixingLineLoading"
+gui.Name = "LoadingScreen"
 gui.IgnoreGuiInset = true
 gui.ResetOnSpawn = false
 gui.DisplayOrder = 100
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
-local root = frame(gui, { Name = "Root", BackgroundColor3 = Color3.new(1, 1, 1), Size = UDim2.new(1, 0, 1, 0) })
+----------------------------------------------------------------------
+-- El fondo: noche, estrellas, montañas de cubitos, niebla
+----------------------------------------------------------------------
+
+local root = frame(gui, { name = "Root", color = NIGHT })
 local sky = Instance.new("UIGradient")
 sky.Rotation = 90
-sky.Parent = root
-local function paintSky()
-	sky.Color = ColorSequence.new(palette.top, palette.bottom)
-end
-paintSky()
-
--- Discos blancos muy translucidos que derivan, y estrellas de noche.
-local backdrop = frame(root, { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), ClipsDescendants = true })
-local discs = {}
-for _ = 1, 6 do
-	local size = rng:NextInteger(260, 560)
-	local disc = frame(backdrop, {
-		Size = UDim2.new(0, size, 0, size), AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.new(rng:NextNumber(0, 1), 0, rng:NextNumber(0, 1), 0),
-		BackgroundColor3 = Color3.new(1, 1, 1), BackgroundTransparency = palette.disc,
-	})
-	corner(disc, size / 2)
-	table.insert(discs, disc)
-	task.spawn(function()
-		while disc.Parent do
-			local goal = UDim2.new(rng:NextNumber(-0.1, 1.1), 0, rng:NextNumber(-0.1, 1.1), 0)
-			tween(disc, rng:NextNumber(10, 18), { Position = goal }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-		end
-	end)
-end
-local stars = frame(backdrop, { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0.65, 0), Visible = false })
-for i = 1, 40 do
-	local star = frame(stars, {
-		Size = UDim2.new(0, 3, 0, 3), BackgroundColor3 = Color3.new(1, 1, 1),
-		Position = UDim2.new(((i * 137) % 1000) / 1000, 0, ((i * 89) % 1000) / 1000, 0),
-	})
-	corner(star, 2)
-	task.spawn(function()
-		task.wait(i * 0.07)
-		while star.Parent do
-			tween(star, 0.7, { BackgroundTransparency = 0.7 }, Enum.EasingStyle.Sine).Completed:Wait()
-			tween(star, 0.7, { BackgroundTransparency = 0 }, Enum.EasingStyle.Sine).Completed:Wait()
-		end
-	end)
-end
-
--- El lienzo de 1280 x 720, escalado para caber entero en la pantalla.
-local canvas = frame(root, {
-	Name = "Canvas", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
-	Position = UDim2.new(0.5, 0, 0.5, 0), Size = UDim2.new(0, W, 0, H),
+sky.Color = ColorSequence.new({
+	ColorSequenceKeypoint.new(0, rgb(22, 25, 40)),
+	ColorSequenceKeypoint.new(0.55, rgb(38, 34, 54)),
+	ColorSequenceKeypoint.new(1, NIGHT_DEEP),
 })
+sky.Parent = root
+
+if BACKGROUND ~= "" then
+	local art = Instance.new("ImageLabel")
+	art.Name = "Art"
+	art.BackgroundTransparency = 1
+	art.Image = BACKGROUND
+	art.ScaleType = Enum.ScaleType.Crop
+	art.Size = UDim2.new(1, 0, 1, 0)
+	art.ZIndex = 1
+	art.Parent = root
+	ContentProvider:PreloadAsync({ art })
+end
+
+-- Un brillo cálido en el horizonte, detrás de las montañas.
+local glow = frame(root, { name = "Horizon", color = rgb(232, 120, 90), size = UDim2.new(1.2, 0, 0.5, 0), pos = UDim2.new(0.5, 0, 0.62, 0), anchor = Vector2.new(0.5, 0.5), z = 1 })
+local glowFade = Instance.new("UIGradient")
+glowFade.Rotation = 90
+glowFade.Transparency = NumberSequence.new({
+	NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 1),
+})
+glowFade.Parent = glow
+
+local stars = {}
+do
+	local rng = Random.new(7)
+	for i = 1, 70 do
+		local s = rng:NextInteger(1, 3)
+		local star = frame(root, { name = "Star", color = CREAM, size = UDim2.new(0, s, 0, s), pos = UDim2.new(rng:NextNumber(), 0, rng:NextNumber() * 0.55, 0), z = 1 })
+		stars[i] = { f = star, phase = rng:NextNumber() * 6.28, speed = rng:NextNumber(0.6, 2.2), base = rng:NextNumber(0.2, 0.6) }
+	end
+end
+
+-- Tres capas de montañas de cubitos. Cada una mide DOS pantallas (el
+-- dibujo se repite) y deriva hacia la izquierda; al llegar a la mitad
+-- vuelve al principio sin que se note.
+local layers = {}
+do
+	local COLS = 56
+	local specs = {
+		{ color = MOUNTAINS[1], base = 0.6, peak = 0.22, speed = 0.006, seed = 1 },
+		{ color = MOUNTAINS[2], base = 0.68, peak = 0.2, speed = 0.011, seed = 2 },
+		{ color = MOUNTAINS[3], base = 0.78, peak = 0.16, speed = 0.018, seed = 3 },
+	}
+	for li, spec in ipairs(specs) do
+		local layer = frame(root, { name = "Mountains" .. li, alpha = 1, size = UDim2.new(2, 0, 1, 0), z = 1 + li })
+		-- Picos en pirámide: cada uno con su sitio, ancho y altura; la
+		-- montaña en cada columna es el pico más alto que la cubre. El
+		-- dibujo se repite cada COLS columnas (para la deriva sin cortes).
+		local rng = Random.new(spec.seed * 31)
+		local peaks = {}
+		for _ = 1, 6 do
+			table.insert(peaks, { x = rng:NextNumber() * COLS, w = rng:NextNumber(5, 11), h = rng:NextNumber(0.45, 1) })
+		end
+		local function heightAt(c)
+			local x = c % COLS
+			local h = 0.08
+			for _, p in ipairs(peaks) do
+				for _, shift in ipairs({ -COLS, 0, COLS }) do
+					h = math.max(h, p.h * (1 - math.abs(x - p.x - shift) / p.w))
+				end
+			end
+			-- en escalones, como vóxeles
+			return math.floor(math.clamp(h, 0, 1) * 12 + 0.5) / 12
+		end
+		for c = 0, COLS * 2 - 1 do
+			local h = spec.peak * heightAt(c)
+			local top = spec.base - h
+			local col = frame(layer, { name = "Col", color = spec.color, size = UDim2.new(1 / (COLS * 2) + 0.0008, 0, 1 - top, 0), pos = UDim2.new(c / (COLS * 2), 0, top, 0), z = 1 + li })
+			-- un borde de nieve en las cumbres altas de la capa lejana
+			if li <= 2 and h > spec.peak * 0.8 then
+				frame(col, { name = "Snow", color = rgb(150, 156, 190), size = UDim2.new(1, 0, 0, 3), z = 1 + li })
+			end
+		end
+		layers[li] = { f = layer, speed = spec.speed, x = 0 }
+	end
+end
+
+-- Niebla entre capas.
+for i, y in ipairs({ 0.66, 0.76 }) do
+	local fog = frame(root, { name = "Fog" .. i, color = rgb(120, 116, 150), size = UDim2.new(1, 0, 0.14, 0), pos = UDim2.new(0, 0, y, 0), z = 2 + i })
+	local fade = Instance.new("UIGradient")
+	fade.Rotation = 90
+	fade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1) })
+	fade.Parent = fog
+end
+
+-- El suelo de delante y su borde.
+frame(root, { name = "Ground", color = NIGHT_DEEP, size = UDim2.new(1, 0, 0.18, 0), pos = UDim2.new(0, 0, 0.82, 0), z = 5 })
+
+----------------------------------------------------------------------
+-- El lienzo de 1280 x 720 (se escala a cualquier pantalla)
+----------------------------------------------------------------------
+
+local canvas = frame(root, { name = "Canvas", alpha = 1, size = UDim2.new(0, W, 0, H), pos = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), z = 6 })
 local scale = Instance.new("UIScale")
 scale.Parent = canvas
 local function fit()
 	local size = root.AbsoluteSize
-	scale.Scale = math.clamp(math.min(size.X / W, size.Y / H), 0.35, 1.6)
+	if size.X > 0 then
+		scale.Scale = math.min(size.X / W, size.Y / H)
+	end
 end
 root:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
 fit()
 
--- Cubos de colores que flotan y giran despacio (dos tonos, como caras).
-local CUBES = {
-	{ 70, 90, 54, rgb(255, 154, 176) }, { 1130, 70, 64, rgb(159, 216, 255) }, { 1180, 520, 48, rgb(199, 166, 255) },
-	{ 60, 470, 60, rgb(255, 212, 122) }, { 300, 40, 34, rgb(124, 207, 188) }, { 1040, 600, 40, rgb(255, 179, 138) },
-	{ 1010, 230, 30, rgb(184, 233, 134) }, { 200, 300, 28, rgb(159, 216, 255) },
-}
-for i, c in ipairs(CUBES) do
-	local cube = frame(canvas, {
-		Position = UDim2.new(0, c[1], 0, c[2]), Size = UDim2.new(0, c[3] * 0.8, 0, c[3] * 0.8),
-		BackgroundColor3 = c[4], Rotation = 45,
-	})
-	corner(cube, 6)
-	local shade = Instance.new("UIGradient")
-	shade.Rotation = 45
-	shade.Color = ColorSequence.new(c[4]:Lerp(Color3.new(1, 1, 1), 0.35), c[4]:Lerp(Color3.new(0, 0, 0), 0.15))
-	shade.Parent = cube
-	task.spawn(function()
-		task.wait(i * 0.3)
-		while cube.Parent do
-			tween(cube, 2.5, { Position = UDim2.new(0, c[1], 0, c[2] - 14), Rotation = 53 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-			tween(cube, 2.5, { Position = UDim2.new(0, c[1], 0, c[2]), Rotation = 45 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-		end
-	end)
-end
-
-----------------------------------------------------------------------
--- Barras giradas: el zigzag isometrico del camino y de la linea.
-
--- Una barra de a hacia b, de grosor thick, alargada lo justo en los dos
--- extremos para que dos barras seguidas formen un inglete limpio.
-local MITER = math.tan(math.rad(30))
-local function bar(parent, a, b, thick, color, z)
-	local d = b - a
-	local length = d.Magnitude + thick * MITER
-	local mid = (a + b) / 2
-	return frame(parent, {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, mid.X, 0, mid.Y),
-		Size = UDim2.new(0, length, 0, thick), Rotation = math.deg(math.atan2(d.Y, d.X)),
-		BackgroundColor3 = color, ZIndex = z or 1,
-	})
-end
-
--- Una barra que crece de a hacia b (k de 0 a 1).
-local function growBar(piece, a, b, thick, k)
-	local p = a:Lerp(b, k)
-	local d = p - a
-	local length = d.Magnitude + thick * MITER
-	local mid = (a + p) / 2
-	piece.Position = UDim2.new(0, mid.X, 0, mid.Y)
-	piece.Size = UDim2.new(0, length, 0, thick)
-end
-
-----------------------------------------------------------------------
--- El logo
-
-local logo = frame(canvas, {
-	Name = "Logo", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, 26), Size = UDim2.new(0, 640, 0, 250),
-})
-local logoScale = Instance.new("UIScale")
-logoScale.Scale = 0.84
-logoScale.Parent = logo
-
+-- El logo.
+local logo = frame(canvas, { name = "Logo", alpha = 1, size = UDim2.new(0, 900, 0, 200), pos = UDim2.new(0.5, 0, 0, 120), anchor = Vector2.new(0.5, 0), z = 7 })
+local title = text(logo, "MIXING LINE", { font = TITLE_FONT, size = 104, color = CREAM, box = UDim2.new(1, 0, 0, 120), z = 9 })
+stroke(title, BRASS, 3)
+local shadow = text(logo, "MIXING LINE", { font = TITLE_FONT, size = 104, color = rgb(10, 10, 16), alpha = 0.35, box = UDim2.new(1, 0, 0, 120), pos = UDim2.new(0, 4, 0, 6), z = 8 })
+shadow.Name = "Shadow"
+-- la línea en zigzag bajo las letras
 do
-	local zig = { Vector2.new(30, 176), Vector2.new(84, 207), Vector2.new(138, 176), Vector2.new(184, 202), Vector2.new(232, 175) }
-	for i = 1, #zig - 1 do
-		bar(logo, zig[i] + Vector2.new(0, 9), zig[i + 1] + Vector2.new(0, 9), 22, LINE_DARK, 1)
+	local pts = { { 170, 132 }, { 330, 132 }, { 360, 150 }, { 560, 150 }, { 590, 132 }, { 730, 132 } }
+	for i = 1, #pts - 1 do
+		local a, b = pts[i], pts[i + 1]
+		local dx, dy = b[1] - a[1], b[2] - a[2]
+		local len = math.sqrt(dx * dx + dy * dy)
+		frame(logo, { name = "Zig", color = LINE, size = UDim2.new(0, len + 6, 0, 6), pos = UDim2.new(0, (a[1] + b[1]) / 2, 0, (a[2] + b[2]) / 2), anchor = Vector2.new(0.5, 0.5), rotation = math.deg(math.atan2(dy, dx)), z = 8, radius = 3 })
 	end
-	for i = 1, #zig - 1 do
-		bar(logo, zig[i], zig[i + 1], 22, LINE, 2)
-	end
-	local head = frame(logo, {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, zig[#zig].X, 0, zig[#zig].Y),
-		Size = UDim2.new(0, 24, 0, 24), BackgroundColor3 = LINE, ZIndex = 3,
-	})
-	stroke(head, 3, LINE_DARK)
-
-	-- Letras: relieve (copia oscura un poco mas abajo) + letra con contorno.
-	local function word(text, x, y, size, color, depth)
-		for pass = 1, 2 do
-			local l = label(logo, {
-				Text = text, TextSize = size, TextXAlignment = Enum.TextXAlignment.Left,
-				Position = UDim2.new(0, x, 0, y + (pass == 1 and depth or 0)), Size = UDim2.new(0, 600, 0, size),
-				TextColor3 = pass == 1 and OUTLINE or color, ZIndex = pass == 1 and 4 or 5,
-			})
-			stroke(l, 6, OUTLINE)
-		end
-	end
-	word("MIXING", 30, 22, 104, Color3.new(1, 1, 1), 9)
-	word("LINE", 262, 146, 86, LINE, 8)
-
-	-- El diamante: un rombo dorado con contorno y una cara mas clara.
-	local gem = frame(logo, {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 578, 0, 150),
-		Size = UDim2.new(0, 56, 0, 56), Rotation = 45, BackgroundColor3 = GOLD, ZIndex = 6,
-	})
-	corner(gem, 6)
-	stroke(gem, 5, OUTLINE)
-	local face = Instance.new("UIGradient")
-	face.Rotation = 90
-	face.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, rgb(255, 226, 154)), ColorSequenceKeypoint.new(0.5, rgb(255, 226, 154)),
-		ColorSequenceKeypoint.new(0.51, GOLD), ColorSequenceKeypoint.new(1, GOLD),
-	})
-	face.Parent = gem
+	local head = frame(logo, { name = "Head", color = LINE, size = UDim2.new(0, 14, 0, 14), pos = UDim2.new(0, 736, 0, 132), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 2 })
+	stroke(head, rgb(255, 170, 150), 2, 0.3)
 end
-
--- El logo late suave mientras carga.
-task.spawn(function()
-	while logo.Parent do
-		tween(logoScale, 1.2, { Scale = 0.86 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-		tween(logoScale, 1.2, { Scale = 0.82 }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-	end
-end)
+local tagline = text(logo, spaced("UN JUEGO DE RITMO"), { font = BOLD_FONT, size = 15, color = BRASS, pos = UDim2.new(0, 0, 0, 168), z = 9 })
+tagline.Name = "Tagline"
 
 ----------------------------------------------------------------------
--- El camino y la linea que lo recorre
+-- La línea que traza su zigzag sobre el valle
+----------------------------------------------------------------------
 
-local SEGS = { 90, 60, 110, 70, 80, 120, 60, 90, 70 }
 local PATH = {}
 do
-	local x, y, up = 0, 0, false
+	local x, y = -60, 560
 	PATH[1] = Vector2.new(x, y)
-	for i, length in ipairs(SEGS) do
-		x += length * 0.866
-		y += length * 0.5 * (up and -1 or 1)
-		PATH[i + 1] = Vector2.new(x, y)
+	local up = true
+	while x < W + 80 do
+		local run = 90 + (#PATH % 3) * 30
+		x += run
+		y += up and -run * 0.45 or run * 0.45
+		y = math.clamp(y, 500, 640)
+		table.insert(PATH, Vector2.new(x, y))
 		up = not up
 	end
-	-- Encuadre: el punto mas alto deja sitio a los diamantes de encima.
-	local top = math.huge
-	for _, p in ipairs(PATH) do
-		top = math.min(top, p.Y)
-	end
-	for i, p in ipairs(PATH) do
-		PATH[i] = Vector2.new(p.X + 30, p.Y - top + 80)
-	end
 end
-local pathWidth = PATH[#PATH].X + 40
-
-local track = frame(canvas, {
-	Name = "Track", BackgroundTransparency = 1,
-	Position = UDim2.new(0, (W - pathWidth) / 2, 0, 248), Size = UDim2.new(0, pathWidth, 0, 220),
-})
+local pathLen = {}
+local totalLen = 0
 for i = 1, #PATH - 1 do
-	paint(bar(track, PATH[i] + Vector2.new(0, 12), PATH[i + 1] + Vector2.new(0, 12), 34, palette.side, 1), "side", "BackgroundColor3")
+	pathLen[i] = (PATH[i + 1] - PATH[i]).Magnitude
+	totalLen += pathLen[i]
 end
+local lineLayer = frame(canvas, { name = "Line", alpha = 1, z = 6 })
+local segments = {}
 for i = 1, #PATH - 1 do
-	paint(bar(track, PATH[i], PATH[i + 1], 34, palette.tile, 2), "tile", "BackgroundColor3")
+	segments[i] = frame(lineLayer, { name = "Seg" .. i, color = LINE, size = UDim2.new(0, 0, 0, 12), anchor = Vector2.new(0.5, 0.5), z = 7, radius = 2 })
+	segments[i].Visible = false
 end
--- Corona al final del camino.
-do
-	-- Hecha de piezas (no de un simbolo de fuente): banda y tres puntas.
-	local last = PATH[#PATH]
-	local crown = frame(track, {
-		BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 1),
-		Position = UDim2.new(0, last.X, 0, last.Y - 26), Size = UDim2.new(0, 40, 0, 34), ZIndex = 6,
-	})
-	for k = 0, 2 do
-		local spike = frame(crown, {
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 6 + k * 14, 0, 12 - (k == 1 and 4 or 0)),
-			Size = UDim2.new(0, 12, 0, 12), Rotation = 45, BackgroundColor3 = GOLD, ZIndex = 6,
-		})
-		stroke(spike, 2.5, OUTLINE)
-	end
-	local band = frame(crown, { Position = UDim2.new(0, 0, 0, 14), Size = UDim2.new(1, 0, 0, 18), BackgroundColor3 = GOLD, ZIndex = 7 })
-	corner(band, 3)
-	stroke(band, 2.5, OUTLINE)
+local headGlow = frame(lineLayer, { name = "HeadGlow", color = LINE, alpha = 0.75, size = UDim2.new(0, 44, 0, 44), anchor = Vector2.new(0.5, 0.5), z = 7, radius = 10 })
+local headBox = frame(lineLayer, { name = "Head", color = LINE, size = UDim2.new(0, 20, 0, 20), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 3 })
+stroke(headBox, rgb(255, 190, 170), 2, 0.2)
+
+-- Diamantes dorados sobre algunos tramos.
+local diamonds = {}
+for i = 2, #PATH - 2, 2 do
+	local at = (PATH[i] + PATH[i + 1]) / 2 - Vector2.new(0, 34)
+	local d = frame(lineLayer, { name = "Diamond", color = BRASS, size = UDim2.new(0, 16, 0, 16), pos = UDim2.new(0, at.X, 0, at.Y), anchor = Vector2.new(0.5, 0.5), rotation = 45, z = 8, radius = 2 })
+	local edge = stroke(d, rgb(255, 230, 160), 1.5, 0.2)
+	table.insert(diamonds, { f = d, edge = edge, at = at, x = at.X, taken = false })
 end
 
--- Diamantes: en que tramo y a que fraccion estan (encima del camino).
-local GEMS = { { 2, 1 }, { 4, 1 }, { 6, 1 }, { 8, 1 } }
-local pieces = {}
-
-local function burst(at, color)
-	for i = 1, 7 do
-		local spark = frame(track, {
-			AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 6, 0, 6),
-			Position = UDim2.new(0, at.X, 0, at.Y), BackgroundColor3 = color, ZIndex = 7,
-		})
-		corner(spark, 3)
-		local a = (i / 7) * math.pi * 2 + rng:NextNumber(-0.3, 0.3)
-		local d = rng:NextNumber(18, 34)
-		tween(spark, 0.45, {
-			Position = UDim2.new(0, at.X + math.cos(a) * d, 0, at.Y + math.sin(a) * d),
-			BackgroundTransparency = 1, Size = UDim2.new(0, 1, 0, 1),
-		})
-		task.delay(0.5, function()
-			spark:Destroy()
-		end)
-	end
-end
-
-local function gemAt(at)
-	local g = frame(track, {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, at.X, 0, at.Y),
-		Size = UDim2.new(0, 20, 0, 20), Rotation = 45, BackgroundColor3 = GOLD, ZIndex = 6,
-	})
-	corner(g, 3)
-	stroke(g, 2.5, OUTLINE)
-	table.insert(pieces, g)
-	task.spawn(function()
-		while g.Parent do
-			tween(g, 0.7, { Position = UDim2.new(0, at.X, 0, at.Y - 5) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-			if not g.Parent then return end
-			tween(g, 0.7, { Position = UDim2.new(0, at.X, 0, at.Y + 3) }, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut).Completed:Wait()
-		end
-	end)
-	return g
-end
-
--- Una pasada: la linea crece tramo a tramo con su cabeza delante, recoge
--- los diamantes y al final se desprende y cae.
-local function run()
-	for _, p in ipairs(pieces) do
-		p:Destroy()
-	end
-	pieces = {}
-	local gems = {}
-	for _, spec in ipairs(GEMS) do
-		local at = PATH[spec[1] + 1] - Vector2.new(0, 46)
-		table.insert(gems, { piece = gemAt(at), at = at, point = PATH[spec[1] + 1], taken = false })
-	end
-	local head = frame(track, {
-		AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.new(0, 20, 0, 20), BackgroundColor3 = LINE, ZIndex = 5,
-		Position = UDim2.new(0, PATH[1].X, 0, PATH[1].Y),
-	})
-	stroke(head, 3, LINE_DARK)
-	table.insert(pieces, head)
-
-	local segments = {}
+local function pointAt(dist)
+	local acc = 0
 	for i = 1, #PATH - 1 do
+		if dist <= acc + pathLen[i] then
+			local t = (dist - acc) / pathLen[i]
+			return PATH[i]:Lerp(PATH[i + 1], t), i, t
+		end
+		acc += pathLen[i]
+	end
+	return PATH[#PATH], #PATH - 1, 1
+end
+
+local function drawLine(dist, alpha)
+	local head, index, t = pointAt(dist)
+	for i, seg in ipairs(segments) do
 		local a, b = PATH[i], PATH[i + 1]
-		local under = bar(track, a + Vector2.new(0, 4), a + Vector2.new(0, 4), 14, LINE_DARK, 3)
-		local seg = bar(track, a, a, 14, LINE, 4)
-		under.Rotation = math.deg(math.atan2((b - a).Y, (b - a).X))
-		seg.Rotation = under.Rotation
-		table.insert(pieces, under)
-		table.insert(pieces, seg)
-		table.insert(segments, under)
-		table.insert(segments, seg)
-		local duration = (b - a).Magnitude / 210
-		local t0 = os.clock()
-		while true do
-			if not gui.Parent then return end
-			local k = math.clamp((os.clock() - t0) / duration, 0, 1)
-			growBar(seg, a, b, 14, k)
-			growBar(under, a + Vector2.new(0, 4), b + Vector2.new(0, 4), 14, k)
-			local p = a:Lerp(b, k)
-			head.Position = UDim2.new(0, p.X, 0, p.Y)
-			for _, g in ipairs(gems) do
-				if not g.taken and (p - g.point).Magnitude < 8 then
-					g.taken = true
-					burst(g.at, GOLD)
-					g.piece:Destroy()
-				end
-			end
-			if k >= 1 then
-				break
-			end
-			RunService.RenderStepped:Wait()
+		if i < index then
+			seg.Visible = true
+		elseif i == index then
+			seg.Visible = t > 0
+			b = a:Lerp(b, t)
+		else
+			seg.Visible = false
+		end
+		if seg.Visible then
+			local mid = (a + b) / 2
+			local d = b - a
+			seg.Size = UDim2.new(0, d.Magnitude + 10, 0, 12)
+			seg.Position = UDim2.new(0, mid.X, 0, mid.Y)
+			seg.Rotation = math.deg(math.atan2(d.Y, d.X))
+			seg.BackgroundTransparency = alpha
 		end
 	end
-	burst(PATH[#PATH] - Vector2.new(0, 40), GOLD)
-	task.wait(0.7)
-	-- Se desprende y cae, de la cabeza hacia atras, como al morir.
-	tween(head, 0.5, { Position = head.Position + UDim2.new(0, 10, 0, 90), Rotation = 40, BackgroundTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-	for i = #segments, 1, -1 do
-		local seg = segments[i]
-		tween(seg, 0.55, { Position = seg.Position + UDim2.new(0, 0, 0, 80), Rotation = seg.Rotation + rng:NextNumber(-25, 25), BackgroundTransparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-		if i % 2 == 1 then
-			task.wait(0.05)
-		end
-	end
-	task.wait(0.8)
+	headBox.Position = UDim2.new(0, head.X, 0, head.Y)
+	headGlow.Position = headBox.Position
+	headBox.BackgroundTransparency = alpha
+	return head
 end
 
-task.spawn(function()
-	while gui.Parent do
-		run()
+----------------------------------------------------------------------
+-- Abajo: la barra, lo que se carga, el consejo, y el botón ENTRAR
+----------------------------------------------------------------------
+
+local bottom = frame(canvas, { name = "Bottom", alpha = 1, size = UDim2.new(0, 560, 0, 120), pos = UDim2.new(0.5, 0, 0, 640), anchor = Vector2.new(0.5, 0.5), z = 9 })
+local track = frame(bottom, { name = "Track", color = rgb(255, 255, 255), alpha = 0.88, size = UDim2.new(1, 0, 0, 4), pos = UDim2.new(0, 0, 0, 30), z = 9, radius = 2 })
+local fill = frame(track, { name = "Fill", color = BRASS, size = UDim2.new(0, 0, 1, 0), z = 10, radius = 2 })
+local doing = text(bottom, "Preparando el escenario", { font = BOLD_FONT, size = 15, color = CREAM, align = Enum.TextXAlignment.Left, box = UDim2.new(0.7, 0, 0, 22), z = 10 })
+local percent = text(bottom, "0%", { font = BOLD_FONT, size = 15, color = BRASS, align = Enum.TextXAlignment.Right, box = UDim2.new(0.3, 0, 0, 22), pos = UDim2.new(0.7, 0, 0, 0), z = 10 })
+local TIPS = {
+	"Toca al ritmo: cada toque gira la línea noventa grados.",
+	"En el aire no se gira. Espera a tocar suelo.",
+	"Los diamantes y las coronas suben tu nota del nivel.",
+	"Si mueres, puedes continuar desde la última caja con corazón.",
+	"Calibra el ritmo de tu dispositivo en Perfil si notas retraso.",
+	"Con el editor puedes crear tus propios niveles y compartirlos.",
+	"Las notas que ganas jugando compran líneas, adornos y personajes.",
+}
+local tip = text(bottom, TIPS[math.random(1, #TIPS)], { font = BODY_FONT, size = 15, color = CREAM_SOFT, box = UDim2.new(1.4, 0, 0, 22), pos = UDim2.new(0.5, 0, 0, 52), anchor = Vector2.new(0.5, 0), z = 10 })
+
+-- El botón ENTRAR (aparece cuando todo está listo).
+local enter = Instance.new("TextButton")
+enter.Name = "Enter"
+enter.AutoButtonColor = false
+enter.Text = spaced("ENTRAR")
+enter.FontFace = TITLE_FONT
+enter.TextSize = 26
+enter.TextColor3 = CREAM
+enter.BackgroundColor3 = LINE
+enter.BackgroundTransparency = 1
+enter.TextTransparency = 1
+enter.Size = UDim2.new(0, 260, 0, 58)
+enter.Position = UDim2.new(0.5, 0, 0, 14)
+enter.AnchorPoint = Vector2.new(0.5, 0)
+enter.ZIndex = 11
+enter.Visible = false
+enter.Parent = bottom
+local enterCorner = Instance.new("UICorner")
+enterCorner.CornerRadius = UDim.new(0, 6)
+enterCorner.Parent = enter
+local enterStroke = stroke(enter, BRASS, 2, 1)
+local enterHint = text(bottom, "Toca la pantalla, haz clic o pulsa cualquier botón", { font = BODY_FONT, size = 14, color = CREAM_SOFT, alpha = 1, pos = UDim2.new(0, 0, 0, 82), z = 10 })
+
+----------------------------------------------------------------------
+-- El aviso de luces fuertes, encima de todo
+----------------------------------------------------------------------
+
+local warning = frame(gui, { name = "Warning", color = rgb(6, 6, 10), z = 50 })
+local warnBox = frame(warning, { name = "Box", alpha = 1, size = UDim2.new(0, 760, 0, 330), pos = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), z = 51 })
+local warnScale = Instance.new("UIScale")
+warnScale.Parent = warnBox
+local function fitWarning()
+	local size = warning.AbsoluteSize
+	if size.X > 0 then
+		warnScale.Scale = math.clamp(math.min(size.X / 860, size.Y / 420), 0.45, 1.4)
 	end
+end
+warning:GetPropertyChangedSignal("AbsoluteSize"):Connect(fitWarning)
+fitWarning()
+-- el símbolo: un rombo de latón con una exclamación
+local mark = frame(warnBox, { name = "Mark", alpha = 1, size = UDim2.new(0, 64, 0, 64), pos = UDim2.new(0.5, 0, 0, 22), anchor = Vector2.new(0.5, 0), rotation = 45, z = 52, radius = 8 })
+local markStroke = stroke(mark, BRASS, 3, 0)
+local markText = text(warnBox, "!", { font = TITLE_FONT, size = 40, color = BRASS, box = UDim2.new(0, 64, 0, 64), pos = UDim2.new(0.5, 0, 0, 22), anchor = Vector2.new(0.5, 0), z = 53 })
+local warnTitle = text(warnBox, spaced("AVISO DE FOTOSENSIBILIDAD"), { font = BOLD_FONT, size = 20, color = CREAM, pos = UDim2.new(0, 0, 0, 122), z = 52 })
+local warnBody = text(warnBox, "Algunos niveles tienen luces intermitentes, destellos y movimientos rápidos. Si tú o alguien de tu familia tiene epilepsia o es sensible a la luz, consulta con un médico antes de jugar. Si notas mareo, molestias en la vista o cualquier malestar, deja de jugar.", {
+	font = BODY_FONT, size = 17, color = CREAM_SOFT, wrap = true, box = UDim2.new(0.86, 0, 0, 100), pos = UDim2.new(0.5, 0, 0, 160), anchor = Vector2.new(0.5, 0), z = 52,
+})
+local warnParts = { warnTitle, warnBody, markText }
+for _, l in ipairs(warnParts) do
+	l.TextTransparency = 1
+end
+markStroke.Transparency = 1
+
+-- Aparece, se queda y se va (o se salta tocando).
+local skipped = false
+local skipConn = UserInputService.InputBegan:Connect(function(input)
+	if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch
+		or input.UserInputType == Enum.UserInputType.Keyboard or input.UserInputType == Enum.UserInputType.Gamepad1 then
+		skipped = true
+	end
+end)
+task.spawn(function()
+	for _, l in ipairs(warnParts) do
+		tween(l, 0.6, { TextTransparency = 0 })
+	end
+	tween(markStroke, 0.6, { Transparency = 0 })
+	local t = os.clock()
+	while os.clock() - t < WARNING_SECONDS and not skipped do
+		task.wait(0.05)
+	end
+	skipConn:Disconnect()
+	for _, l in ipairs(warnParts) do
+		tween(l, 0.5, { TextTransparency = 1 })
+	end
+	tween(markStroke, 0.5, { Transparency = 1 })
+	task.wait(0.35)
+	tween(warning, 0.7, { BackgroundTransparency = 1 }).Completed:Wait()
+	warning:Destroy()
 end)
 
 ----------------------------------------------------------------------
--- Porcentaje, pasos y consejo
-
-local infoTop = 248 + 220 + 4
-local percentRow = frame(canvas, {
-	BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0),
-	Position = UDim2.new(0.5, 0, 0, infoTop), Size = UDim2.new(0, 700, 0, 60),
-})
-local percentList = Instance.new("UIListLayout")
-percentList.FillDirection = Enum.FillDirection.Horizontal
-percentList.HorizontalAlignment = Enum.HorizontalAlignment.Center
-percentList.VerticalAlignment = Enum.VerticalAlignment.Bottom
-percentList.Padding = UDim.new(0, 14)
-percentList.SortOrder = Enum.SortOrder.LayoutOrder
-percentList.Parent = percentRow
-local percent = label(percentRow, { Text = "0%", TextSize = 54, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 0, 60), LayoutOrder = 1 })
-paint(percent, "ink", "TextColor3")
-local doing = label(percentRow, {
-	Text = "Preparando el mundo…", TextSize = 22, AutomaticSize = Enum.AutomaticSize.X,
-	Size = UDim2.new(0, 0, 0, 44), LayoutOrder = 2, TextYAlignment = Enum.TextYAlignment.Bottom,
-})
-paint(doing, "inkSoft", "TextColor3")
-task.spawn(function()
-	while doing.Parent do
-		tween(doing, 0.7, { TextTransparency = 0.5 }, Enum.EasingStyle.Sine).Completed:Wait()
-		tween(doing, 0.7, { TextTransparency = 0 }, Enum.EasingStyle.Sine).Completed:Wait()
-	end
-end)
-
--- La pastilla con los cuatro pasos.
-local pill = frame(canvas, {
-	AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, infoTop + 72),
-	Size = UDim2.new(0, 0, 0, 46), AutomaticSize = Enum.AutomaticSize.X,
-})
-paint(pill, "panel", "BackgroundColor3")
-corner(pill, 23)
-paint(stroke(pill, 3, palette.edge), "edge", "Color")
-local pillPad = Instance.new("UIPadding")
-pillPad.PaddingLeft = UDim.new(0, 22)
-pillPad.PaddingRight = UDim.new(0, 22)
-pillPad.Parent = pill
-local pillList = Instance.new("UIListLayout")
-pillList.FillDirection = Enum.FillDirection.Horizontal
-pillList.VerticalAlignment = Enum.VerticalAlignment.Center
-pillList.Padding = UDim.new(0, 24)
-pillList.SortOrder = Enum.SortOrder.LayoutOrder
-pillList.Parent = pill
-
-local STEP_NAMES = { "Mundo", "Música", "Escenario", "Jugadores" }
-local DOING = { "Preparando el mundo…", "Afinando la música…", "Montando el escenario…", "Buscando jugadores…" }
-local steps = {}
-for i, name in ipairs(STEP_NAMES) do
-	local row = frame(pill, { BackgroundTransparency = 1, Size = UDim2.new(0, 0, 1, 0), AutomaticSize = Enum.AutomaticSize.X, LayoutOrder = i })
-	local list = Instance.new("UIListLayout")
-	list.FillDirection = Enum.FillDirection.Horizontal
-	list.VerticalAlignment = Enum.VerticalAlignment.Center
-	list.Padding = UDim.new(0, 8)
-	list.SortOrder = Enum.SortOrder.LayoutOrder
-	list.Parent = row
-	local mark = frame(row, { Size = UDim2.new(0, 20, 0, 20), BackgroundTransparency = 1, LayoutOrder = 1 })
-	corner(mark, 10)
-	local ring = stroke(mark, 3, palette.inkSoft)
-	-- La palomita, con dos barras blancas.
-	local check = frame(mark, { BackgroundTransparency = 1, Size = UDim2.new(1, 0, 1, 0), Visible = false })
-	frame(check, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 7, 0, 11), Size = UDim2.new(0, 7, 0, 3), Rotation = 45, BackgroundColor3 = Color3.new(1, 1, 1) })
-	frame(check, { AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0, 12, 0, 9), Size = UDim2.new(0, 11, 0, 3), Rotation = -50, BackgroundColor3 = Color3.new(1, 1, 1) })
-	local text = label(row, { Text = name, TextSize = 17, AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 2 })
-	paint(text, "inkSoft", "TextColor3")
-	steps[i] = { mark = mark, ring = ring, check = check, text = text, state = "wait" }
-end
-
-local spinners = {}
-local function setStep(i, state)
-	local s = steps[i]
-	if s.state == state then
-		return
-	end
-	s.state = state
-	if state == "ok" then
-		s.mark.BackgroundTransparency = 0
-		s.mark.BackgroundColor3 = rgb(46, 156, 130)
-		s.ring.Color = rgb(46, 156, 130)
-		s.check.Visible = true
-		if spinners[i] then
-			spinners[i]:Destroy()
-			spinners[i] = nil
-		end
-		s.text.TextColor3 = palette.ink
-		local pop = Instance.new("UIScale")
-		pop.Scale = 1.5
-		pop.Parent = s.mark
-		tween(pop, 0.3, { Scale = 1 }, Enum.EasingStyle.Back)
-	elseif state == "now" then
-		s.ring.Color = LINE
-		s.text.TextColor3 = palette.ink
-		local gradient = Instance.new("UIGradient")
-		gradient.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.7, 0), NumberSequenceKeypoint.new(0.75, 1), NumberSequenceKeypoint.new(1, 1) })
-		gradient.Parent = s.ring
-		spinners[i] = gradient
-		doing.Text = DOING[i]
-	end
-end
-
--- Los consejos: una pastilla oscura con la etiqueta CONSEJO.
-local tipBox = frame(canvas, {
-	AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -22),
-	Size = UDim2.new(0, 0, 0, 44), AutomaticSize = Enum.AutomaticSize.X,
-})
-paint(tipBox, "tipBg", "BackgroundColor3")
-corner(tipBox, 16)
-local tipPad = Instance.new("UIPadding")
-tipPad.PaddingLeft = UDim.new(0, 16)
-tipPad.PaddingRight = UDim.new(0, 18)
-tipPad.Parent = tipBox
-local tipList = Instance.new("UIListLayout")
-tipList.FillDirection = Enum.FillDirection.Horizontal
-tipList.VerticalAlignment = Enum.VerticalAlignment.Center
-tipList.Padding = UDim.new(0, 12)
-tipList.SortOrder = Enum.SortOrder.LayoutOrder
-tipList.Parent = tipBox
-local badge = label(tipBox, {
-	Text = "CONSEJO", TextSize = 14, TextColor3 = OUTLINE, BackgroundTransparency = 0, BackgroundColor3 = GOLD,
-	Size = UDim2.new(0, 84, 0, 26), LayoutOrder = 1,
-})
-corner(badge, 8)
-local tip = label(tipBox, {
-	Text = TIPS[rng:NextInteger(1, #TIPS)], Font = Enum.Font.GothamMedium, TextSize = 16, TextColor3 = Color3.new(1, 1, 1),
-	AutomaticSize = Enum.AutomaticSize.X, Size = UDim2.new(0, 0, 1, 0), LayoutOrder = 2,
-})
-task.spawn(function()
-	local i = rng:NextInteger(1, #TIPS)
-	while gui.Parent do
-		task.wait(4.5)
-		if not gui.Parent then return end
-		i = (i % #TIPS) + 1
-		tween(tip, 0.25, { TextTransparency = 1 }).Completed:Wait()
-		tip.Text = TIPS[i]
-		tween(tip, 0.3, { TextTransparency = 0 })
-	end
-end)
-
+-- El bucle: anima el valle y la línea, y sigue la carga
 ----------------------------------------------------------------------
--- Modo oscuro: lo decide el atributo DarkMode (lo pone el servidor al
--- cargar los ajustes del jugador; puede llegar en mitad de la carga).
-
-local function syncDark(animate)
-	local dark = player:GetAttribute("DarkMode") == true
-	applyPalette(dark, animate)
-	paintSky()
-	stars.Visible = dark
-	for _, disc in ipairs(discs) do
-		disc.BackgroundTransparency = palette.disc
-	end
-	for _, s in ipairs(steps) do
-		s.text.TextColor3 = s.state == "wait" and palette.inkSoft or palette.ink
-		if s.state == "wait" then
-			s.ring.Color = palette.inkSoft
-		end
-	end
-end
-syncDark(false)
-player:GetAttributeChangedSignal("DarkMode"):Connect(function()
-	syncDark(true)
-end)
-
-----------------------------------------------------------------------
--- Espera
 
 local t0 = os.clock()
 local initialQueue = math.max(ContentProvider.RequestQueueSize, 1)
 local shown = 0
+local lineDist = 0
+local lineAlpha = 0
+local tipClock = os.clock()
 
--- El porcentaje mezcla cuanto queda en la cola de assets y cuanto tiempo
--- minimo falta, y solo llega al final cuando el juego avisa que esta
--- listo. Sube suavizado, para que no de saltos.
 local function progress()
 	local queue = ContentProvider.RequestQueueSize
 	local assets = 1 - math.clamp(queue / initialQueue, 0, 1)
 	local time = math.clamp((os.clock() - t0) / MIN_SECONDS, 0, 1)
-	local ready = player:GetAttribute("DancingLineReady") == true and 1 or 0.88
+	local ready = player:GetAttribute("DancingLineReady") == true and 1 or 0.9
 	return math.min(assets * 0.5 + time * 0.5, ready)
 end
 
-local spin = 0
-setStep(1, "now")
+local function statusText(elapsed, ready)
+	if ready then
+		return "Llamando a los demás"
+	elseif ContentProvider.RequestQueueSize == 0 and elapsed > 1.4 then
+		return "Montando el escenario"
+	elseif game:IsLoaded() then
+		return "Afinando la música"
+	end
+	return "Preparando el mundo"
+end
+
+local loaded = false
+local entered = false
+local conn
+conn = RunService.RenderStepped:Connect(function(dt)
+	local now = os.clock()
+	-- estrellas
+	for _, s in ipairs(stars) do
+		s.f.BackgroundTransparency = s.base + (1 - s.base) * (0.5 + 0.5 * math.sin(now * s.speed + s.phase)) * 0.8
+	end
+	-- montañas que derivan
+	for _, l in ipairs(layers) do
+		l.x = (l.x + l.speed * dt) % 1
+		l.f.Position = UDim2.new(-l.x, 0, 0, 0)
+	end
+	-- la línea: avanza, recoge diamantes, se desvanece al final y vuelve
+	lineDist += dt * 260
+	if lineDist > totalLen + 140 then
+		lineAlpha = math.min(1, lineAlpha + dt * 2.5)
+		if lineAlpha >= 1 then
+			lineDist = 0
+			lineAlpha = 0
+			for _, d in ipairs(diamonds) do
+				d.taken = false
+				d.f.Size = UDim2.new(0, 16, 0, 16)
+				d.f.BackgroundTransparency = 0
+				d.edge.Transparency = 0.2
+			end
+		end
+	end
+	local head = drawLine(math.min(lineDist, totalLen), lineAlpha)
+	headGlow.BackgroundTransparency = 0.7 + 0.15 * math.sin(now * 6) + lineAlpha * 0.3
+	for _, d in ipairs(diamonds) do
+		if not d.taken and head.X >= d.x then
+			d.taken = true
+			tween(d.f, 0.35, { Size = UDim2.new(0, 34, 0, 34), BackgroundTransparency = 1 })
+			tween(d.edge, 0.35, { Transparency = 1 })
+		end
+	end
+	-- el botón ENTRAR late
+	if enter.Visible then
+		local k = 0.5 + 0.5 * math.sin(now * 3.2)
+		enter.BackgroundTransparency = 0.05 + k * 0.1
+		enterStroke.Transparency = k * 0.6
+	end
+	-- consejo que rota
+	if not loaded and now - tipClock > 4.5 then
+		tipClock = now
+		tip.Text = TIPS[math.random(1, #TIPS)]
+	end
+end)
+
+-- La carga.
 while true do
 	local target = progress()
-	shown = shown + (target - shown) * 0.08
+	shown += (target - shown) * 0.08
+	fill.Size = UDim2.new(shown, 0, 1, 0)
 	percent.Text = string.format("%d%%", math.floor(shown * 100))
-
-	-- Los pasos, de verdad: el mundo cargado, la cola de assets vacia, el
-	-- lobby armado; los jugadores, en cuanto hay lobby.
 	local elapsed = os.clock() - t0
 	local ready = player:GetAttribute("DancingLineReady") == true
-	if game:IsLoaded() and elapsed > 0.6 then
-		setStep(1, "ok")
-		setStep(2, "now")
-	end
-	if steps[1].state == "ok" and ContentProvider.RequestQueueSize == 0 and elapsed > 1.4 then
-		setStep(2, "ok")
-		setStep(3, "now")
-	end
-	if steps[2].state == "ok" and ready then
-		setStep(3, "ok")
-		setStep(4, "now")
-	end
-	spin = (spin + 6) % 360
-	for _, g in pairs(spinners) do
-		g.Rotation = spin
-	end
-
+	doing.Text = statusText(elapsed, ready)
 	if (ready and game:IsLoaded() and elapsed >= MIN_SECONDS) or elapsed >= MAX_SECONDS then
 		break
 	end
 	RunService.RenderStepped:Wait()
 end
-
-for i = 1, #steps do
-	setStep(i, "ok")
-end
+fill.Size = UDim2.new(1, 0, 1, 0)
 percent.Text = "100%"
-doing.Text = "¡Listo!"
-task.wait(0.45)
+doing.Text = "Todo listo"
+loaded = true
+task.wait(0.4)
 
--- Salida: el contenido se encoge y se apaga, y despues el cielo entero se
--- va barriendo hacia arriba y descubre el lobby.
-tween(scale, 0.4, { Scale = scale.Scale * 0.92 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
-for _, obj in ipairs(canvas:GetDescendants()) do
-	if obj:IsA("TextLabel") then
-		tween(obj, 0.3, { TextTransparency = 1, BackgroundTransparency = 1 })
-	elseif obj:IsA("Frame") then
-		tween(obj, 0.3, { BackgroundTransparency = 1 })
-	elseif obj:IsA("UIStroke") then
-		tween(obj, 0.3, { Transparency = 1 })
-	end
+-- La barra se va y entra el botón.
+for _, l in ipairs({ doing, percent, tip }) do
+	tween(l, 0.35, { TextTransparency = 1 })
 end
-task.wait(0.35)
-tween(root, 0.75, { Position = UDim2.new(0, 0, -1, 0) }, Enum.EasingStyle.Quart, Enum.EasingDirection.InOut).Completed:Wait()
+tween(track, 0.35, { BackgroundTransparency = 1 })
+tween(fill, 0.35, { BackgroundTransparency = 1 })
+task.wait(0.3)
+enter.Visible = true
+enter.Size = UDim2.new(0, 220, 0, 50)
+tween(enter, 0.5, { TextTransparency = 0, BackgroundTransparency = 0.05, Size = UDim2.new(0, 260, 0, 58) }, Enum.EasingStyle.Back)
+tween(enterHint, 0.5, { TextTransparency = 0.2 })
+if UserInputService.GamepadEnabled then
+	enterHint.Text = "Pulsa A para entrar"
+end
+
+-- Esperar a que el jugador entre (cualquier toque, clic, tecla o botón).
+local function go()
+	entered = true
+end
+enter.Activated:Connect(go)
+local inputConn = UserInputService.InputBegan:Connect(function(input)
+	local kind = input.UserInputType
+	if kind == Enum.UserInputType.MouseButton1 or kind == Enum.UserInputType.Touch or kind == Enum.UserInputType.Keyboard
+		or (kind == Enum.UserInputType.Gamepad1 and (input.KeyCode == Enum.KeyCode.ButtonA or input.KeyCode == Enum.KeyCode.ButtonStart)) then
+		go()
+	end
+end)
+while not entered do
+	task.wait()
+end
+inputConn:Disconnect()
+
+-- Salida: el botón se aprieta y todo se desvanece a negro y descubre el lobby.
+tween(enter, 0.12, { Size = UDim2.new(0, 240, 0, 52) })
+task.wait(0.12)
+local veil = frame(gui, { name = "Veil", color = NIGHT_DEEP, alpha = 1, z = 60 })
+tween(veil, 0.45, { BackgroundTransparency = 0 }).Completed:Wait()
+conn:Disconnect()
+root:Destroy()
+tween(veil, 0.8, { BackgroundTransparency = 1 }).Completed:Wait()
 gui:Destroy()
--- La bienvenida (Welcome, en LineClient) espera esta senal para salir.
+-- La bienvenida (Welcome, en LineClient) espera esta señal para salir.
 player:SetAttribute("LoadingDone", true)

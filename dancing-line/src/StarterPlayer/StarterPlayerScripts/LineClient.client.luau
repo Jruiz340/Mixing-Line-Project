@@ -4564,7 +4564,8 @@ task.spawn(function()
 	-- saluda con un letrero (Welcome). Una vez por sesion.
 	task.spawn(function()
 		local waited = 0
-		while player:GetAttribute("LoadingDone") ~= true and waited < 40 do
+		-- la carga ya no se salta sola (botón ENTRAR): se espera lo que haga falta
+		while player:GetAttribute("LoadingDone") ~= true and waited < 900 do
 			waited += task.wait(0.2)
 		end
 		if state == "lobby" then
