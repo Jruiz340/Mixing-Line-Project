@@ -99,7 +99,10 @@ lo que queda, más grande si hace falta (se puede ampliar el mapa).
       la zona de los mundos, la Academia y el club de juegos de mesa: al
       estilo nuevo, con mejor estructura.
 - [ ] Ampliar el mapa si hace falta espacio.
-- [ ] Bancas, sillas y mesas del parque revisadas una a una.
+- [x] Bancas, sillas y mesas del parque revisadas una a una (04/11/2026:
+      banca de nogal y hierro, mesas de merendero).
+- [x] Jardines rehechos: fuente de piedra, merendero, molino; la roca de
+      los amigos en piedra caliza.
 - [x] El lobby como CAMPAMENTO: atardecer casi de noche, pinos sin nieve,
       fogatas con tiendas, árboles sueltos fuera (04/11/2026).
 - [x] Cielo calmado: fuera el sol de dibujo, el viento con estela, casi

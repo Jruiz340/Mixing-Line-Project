@@ -2792,6 +2792,36 @@ que encierre el lobby (no los biomas), bien trabajada, con madera".
 - Revisado en Studio con capturas (sin Play) y Studio devuelto tal cual
   (también los colores del terreno).
 
+**Fase 6b, octava tanda: jardines, roca de los amigos y bancas
+(04/11/2026).**
+- LA FUENTE DE PIEDRA (`fountainGarden`): patio de adoquines con bordillo
+  de bloques, pilón octogonal de piedra con esquineros, agua verde
+  azulado hondo, columna de bloques con taza cuadrada girada y caño de
+  latón (chorro más suave), jardineras de madera, cuatro faroles, bancas y
+  pinos esbeltos (antes patio blanco, tazas redondas y agua celeste).
+- EL MERENDERO (`picnicGarden`): claro de tierra apisonada, dos mesas de
+  merendero de cubitos (`picnicTable`: tablero, bancos y patas en A), una
+  con mantel burdeos a cuadros, farol y tetera, la otra con cesta y pan;
+  parrilla de piedra con brasas, humo y luz; manta burdeos en la hierba;
+  luces cálidas entre postes; pinos de copa (antes mantas roja y azul,
+  manzanas y luces de colores).
+- EL MOLINO (`windmillGarden`): patio de tierra, molino con tinte de
+  madera, tres hileras de girasoles con cerca alrededor, pacas de heno
+  cuadradas atadas y una carretilla.
+- LA ROCA DE LOS AMIGOS: piedra caliza de tono cálido (`Limestone`; la
+  "roca" de Roblox salía sucia), musgo apagado, puerta de nogal, pomo de
+  latón y farol de hierro.
+- Jardineras (`planter`): cajón de tablas de nogal con esquineros, matas
+  verdes y pocas flores apagadas (antes ladrillo y flores de caramelo).
+  `meadow` hace matas de cubitos con flores que asoman sobre el pasto
+  (antes florecitas a ras del suelo). Luces de feria en ámbar y crema
+  (`BULBS`).
+- LAS BANCAS revisadas: `parkBench` (tablas de nogal, respaldo inclinado,
+  patas de hierro forjado y brazos de nogal) en vez de la banca naranja
+  con patas azuladas de Decor, en las calles, el desafío, la fuente y el
+  lago; las de los amigos (`NPCBench`) en nogal y hierro.
+- Revisado en Studio con capturas (sin Play) y Studio devuelto tal cual.
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).

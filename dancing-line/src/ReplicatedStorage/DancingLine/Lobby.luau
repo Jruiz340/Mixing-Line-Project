@@ -974,6 +974,41 @@ local function pineAt(parent, cf, prng, scale, form)
 end
 
 --[[
+	LA BANCA DEL PARQUE (04/11/2026, revisadas una a una): tres tablas de
+	nogal en el asiento y dos en el respaldo, algo inclinado, sobre patas
+	de hierro forjado oscuro con brazos de nogal. La de Decor era de
+	madera naranja con patas azuladas. Quien se sienta mira a -Z (como
+	CFrame.lookAt hacia donde mira).
+]]
+local function parkBench(parent, cf, length)
+	local m = Instance.new("Model")
+	m.Name = "ParkBench"
+	m.Parent = parent
+	local w = length or 5
+	local walnut, walnutD, iron = rgb(126, 84, 52), rgb(84, 54, 34), rgb(46, 42, 44)
+	local function b(size, at, color, material)
+		local p = Scenery.block(m, cf.Position, size, color, 0, material)
+		p.CFrame = cf * at
+		p.CanCollide = true
+		return p
+	end
+	for i = 0, 2 do
+		b(Vector3.new(w, 0.22, 0.44), CFrame.new(0, 1.6, -0.55 + i * 0.5), i == 1 and walnutD or walnut, Enum.Material.WoodPlanks)
+	end
+	for i = 0, 1 do
+		b(Vector3.new(w, 0.42, 0.16), CFrame.new(0, 2.35 + i * 0.6, 0.66 + i * 0.12) * CFrame.Angles(math.rad(-12), 0, 0), walnut, Enum.Material.WoodPlanks)
+	end
+	for _, side in ipairs({ -1, 1 }) do
+		local x = side * (w / 2 - 0.45)
+		b(Vector3.new(0.24, 1.5, 0.24), CFrame.new(x, 0.75, -0.55), iron, Enum.Material.Metal)
+		b(Vector3.new(0.24, 3.2, 0.24), CFrame.new(x, 1.55, 0.6) * CFrame.Angles(math.rad(-10), 0, 0), iron, Enum.Material.Metal)
+		b(Vector3.new(0.24, 0.18, 1.5), CFrame.new(x, 1.45, 0), iron, Enum.Material.Metal)
+		b(Vector3.new(0.34, 0.2, 1.4), CFrame.new(x, 2.2, -0.2), walnutD, Enum.Material.WoodPlanks)
+	end
+	return m
+end
+
+--[[
 	La FAROLA del parque (nueva, hecha para el lobby): pie, poste, farol de
 	luz calida y sombrerete. Cuatro partes: hay unas veinte, y la de la
 	biblioteca (trece partes) era demasiado para tantas.
@@ -1053,7 +1088,7 @@ local function walkway(model, from, to, width)
 	local benchAt = mid + side * (-(width / 2 + 2.4))
 	if length > 40 and not inPlot(benchAt, 0.3) then
 		local p = Vector3.new(benchAt.X, Lobby.ORIGIN.Y, benchAt.Z)
-		decor("banca", model, CFrame.lookAt(p, p + side), { palette = "bosque", yaw = 0 })
+		parkBench(model, CFrame.lookAt(p, p + side))
 	end
 	return top
 end
@@ -1249,22 +1284,35 @@ local function headerSign(part, text, color, face)
 	return gui
 end
 
--- Una jardinera de ladrillo con flores de colores.
-local PETALS = { rgb(255, 132, 168), rgb(255, 222, 96), rgb(160, 140, 255), rgb(250, 250, 255), rgb(120, 200, 255), rgb(255, 160, 110) }
+--[[
+	Una jardinera (04/11/2026, el campamento): cajón de tablas de nogal con
+	esquineros más oscuros, tierra, matas verdes de cubitos y unas pocas
+	flores de tonos apagados (antes ladrillo con flores de caramelo).
+]]
+local PETALS = { rgb(176, 96, 104), rgb(196, 160, 80), rgb(140, 124, 170), rgb(226, 214, 190), rgb(190, 120, 84) }
 local function planter(k, x, z, w, d, rng)
-	k.box("Planter", Vector3.new(w, 1.2, d), x, 0.6, z, rgb(214, 160, 120), Enum.Material.Brick, true)
-	k.box("Soil", Vector3.new(w - 0.6, 0.2, d - 0.6), x, 1.15, z, rgb(110, 82, 62))
-	local n = math.clamp(math.floor(w * d / 2.5), 2, 14)
-	for _ = 1, n do
+	k.box("Planter", Vector3.new(w, 1.2, d), x, 0.6, z, rgb(118, 78, 48), Enum.Material.WoodPlanks, true)
+	for _, cx in ipairs({ -1, 1 }) do
+		for _, cz in ipairs({ -1, 1 }) do
+			k.box("PlanterCorner", Vector3.new(0.5, 1.4, 0.5), x + cx * (w / 2 - 0.2), 0.7, z + cz * (d / 2 - 0.2), rgb(74, 46, 28), Enum.Material.WoodPlanks)
+		end
+	end
+	k.box("Soil", Vector3.new(w - 0.6, 0.2, d - 0.6), x, 1.15, z, rgb(86, 64, 46), Enum.Material.Ground)
+	local n = math.clamp(math.floor(w * d / 3), 2, 10)
+	for i = 1, n do
 		local fx = x + rng:NextNumber(-w / 2 + 0.7, w / 2 - 0.7)
 		local fz = z + rng:NextNumber(-d / 2 + 0.7, d / 2 - 0.7)
-		k.box("Leaf", Vector3.new(0.8, 0.5, 0.8), fx, 1.45, fz, rgb(92, 168, 96)).CastShadow = false
-		k.ball("Bloom", 0.6, fx, 1.9, fz, PETALS[rng:NextInteger(1, #PETALS)]).CastShadow = false
+		local s = rng:NextNumber(0.8, 1.2)
+		k.box("Leaf", Vector3.new(s, 0.7 * s, s), fx, 1.5, fz, rgb(76, 104, 60):Lerp(rgb(96, 118, 66), rng:NextNumber())).CastShadow = false
+		if i % 3 == 0 then
+			k.box("Bloom", Vector3.new(0.5, 0.4, 0.5), fx, 2.05, fz, PETALS[rng:NextInteger(1, #PETALS)]).CastShadow = false
+		end
 	end
 end
 
--- Luces de feria: bombillas de colores colgando de un cable, de a hasta b.
-local BULBS = { rgb(255, 214, 102), rgb(255, 120, 170), rgb(120, 210, 255), rgb(160, 255, 170) }
+-- Luces de feria: bombillas cálidas colgando de un cable, de a hasta b.
+-- (04/11/2026: ámbar y crema, antes de colores)
+local BULBS = { rgb(255, 206, 140), rgb(255, 180, 110), rgb(255, 222, 170), rgb(244, 170, 100) }
 local function stringLights(group, a, b, sag)
 	local n = math.max(math.floor((b - a).Magnitude / 2.2), 4)
 	local prev = a
@@ -1274,8 +1322,7 @@ local function stringLights(group, a, b, sag)
 		local wire = bar(group, "Wire", (prev + p) / 2, (p - prev).Unit, (p - prev).Magnitude, 0.08, 0.08, rgb(60, 60, 70))
 		wire.CastShadow = false
 		if i < n then
-			local bulb = Scenery.block(group, p - Vector3.new(0, 0.35, 0), Vector3.new(0.55, 0.55, 0.55), BULBS[i % #BULBS + 1], 0, Enum.Material.Neon)
-			bulb.Shape = Enum.PartType.Ball
+			local bulb = Scenery.block(group, p - Vector3.new(0, 0.35, 0), Vector3.new(0.5, 0.55, 0.5), BULBS[i % #BULBS + 1], 0, Enum.Material.Neon)
 			bulb.Name = "Bulb"
 			bulb.CastShadow = false
 		end
@@ -2013,7 +2060,7 @@ local function dailyRoom(model, room)
 	for _, side in ipairs({ -1, 1 }) do
 		local p = k.at(side * 15, 0, cz + 16).Position
 		local look = (k.at(0, 0, cz).Position - p) * Vector3.new(1, 0, 1)
-		decor("banca", group, CFrame.lookAt(p, p + look.Unit), { palette = "bosque", yaw = 0 })
+		parkBench(group, CFrame.lookAt(p, p + look.Unit))
 		for z = cz - 12, cz + 4, 4 do
 			k.box("DailyHedge", Vector3.new(2.4, 1.8 + rng:NextNumber(0, 0.4), 3.8), side * 19.5, 0.9, z, rgb(70, 108, 60), Enum.Material.Grass, true)
 		end
@@ -2901,52 +2948,82 @@ local function gardenKit(model, id, gx, gy)
 end
 
 --[[
-	LA FUENTE: un patio redondo de piedra clara con una fuente de dos tazas
-	que echa agua de verdad (particulas), cuatro parterres de flores,
-	topiarios y bancas mirando al agua.
+	LA FUENTE DE PIEDRA (04/11/2026, el campamento; antes un patio blanco con
+	una fuente de tazas redondas y agua celeste). Un patio de adoquines con
+	bordillo de bloques, un pilón OCTOGONAL de piedra (ocho muros y sus
+	esquineros), agua de verde azulado hondo, una columna de bloques con su
+	taza cuadrada girada y el caño de latón que echa el chorro (partículas),
+	cuatro jardineras de madera, cuatro faroles, bancas de nogal mirando al
+	agua y un pino esbelto en cada esquina. Se entra desde la plaza (+z).
 ]]
 local function fountainGarden(model, g)
 	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
-	local stone = rgb(226, 222, 214)
+	local stone, stoneD = rgb(142, 134, 124), rgb(112, 106, 98)
+	local water = rgb(58, 96, 100)
+	local brass = rgb(196, 150, 70)
 	local rng = Random.new(31)
-	k.cyl("PatioRing", 0.32, 35.2, 0, 0.07, 0, stone, nil, true)
-	k.cyl("Patio", 0.3, 34, 0, 0.09, 0, rgb(246, 240, 228), nil, true)
-	k.cyl("Basin", 1.6, 12, 0, 1, 0, stone, nil, true)
-	local water = k.cyl("Water", 0.25, 10.8, 0, 1.7, 0, WATER, Enum.Material.Glass)
-	water.Transparency = 0.2
-	k.cyl("FountainColumn", 4, 1.6, 0, 2.2, 0, stone)
-	k.cyl("Bowl", 0.7, 5.4, 0, 4.3, 0, stone)
-	k.cyl("Water", 0.25, 4.6, 0, 4.62, 0, WATER, Enum.Material.Glass).Transparency = 0.2
-	k.cyl("FountainColumn", 1.8, 0.9, 0, 5.5, 0, stone)
-	k.cyl("Bowl", 0.5, 2.6, 0, 6.5, 0, stone)
-	local spout = k.ball("Spout", 0.7, 0, 7, 0, rgb(200, 240, 255), Enum.Material.Neon)
-	spout.CastShadow = false
-	-- El chorro: particulas que suben y caen (las mueve Roblox solo).
+	local R = 17
+	k.cyl("Patio", 0.3, R * 2, 0, 0.09, 0, rgb(126, 120, 112), Enum.Material.Cobblestone, true)
+	-- el bordillo: bloques alrededor, menos en la entrada
+	for i = 0, 27 do
+		local a = i / 28 * math.pi * 2
+		if math.abs(math.sin(a) - 1) > 0.02 then
+			local curb = k.box("PatioCurb", Vector3.new(1.2, 0.6, 2 * math.pi * R / 28 + 0.2), math.cos(a) * R, 0.3, math.sin(a) * R, i % 2 == 0 and stone or stoneD, Enum.Material.Cobblestone, true)
+			curb.CFrame = k.at(math.cos(a) * R, 0.3, math.sin(a) * R) * CFrame.Angles(0, -a, 0)
+		end
+	end
+	-- el pilón octogonal
+	local BR = 6
+	for i = 0, 7 do
+		local a = (i + 0.5) / 8 * math.pi * 2
+		local side = 2 * BR * math.tan(math.pi / 8)
+		local wall = k.box("BasinWall", Vector3.new(1, 1.8, side), math.cos(a) * BR, 0.9, math.sin(a) * BR, stone, Enum.Material.Cobblestone, true)
+		wall.CFrame = k.at(math.cos(a) * BR, 0.9, math.sin(a) * BR) * CFrame.Angles(0, -a, 0)
+		local cap = k.box("BasinCap", Vector3.new(1.4, 0.3, side + 0.2), math.cos(a) * BR, 1.95, math.sin(a) * BR, stoneD, Enum.Material.Slate, true)
+		cap.CFrame = k.at(math.cos(a) * (BR + 0.1), 1.95, math.sin(a) * (BR + 0.1)) * CFrame.Angles(0, -a, 0)
+		local c = (i + 1) / 8 * math.pi * 2
+		local r2 = BR / math.cos(math.pi / 8)
+		k.box("BasinCorner", Vector3.new(1.4, 2.4, 1.4), math.cos(c) * r2, 1.2, math.sin(c) * r2, stoneD, Enum.Material.Cobblestone, true)
+	end
+	local pool = k.cyl("Water", 0.2, BR * 2 - 0.6, 0, 1.5, 0, water, Enum.Material.Glass)
+	pool.Transparency = 0.15
+	pool.Reflectance = 0.15
+	-- la columna de bloques con su taza cuadrada y el caño de latón
+	k.box("FountainBase", Vector3.new(2.8, 1.4, 2.8), 0, 1.9, 0, stoneD, Enum.Material.Cobblestone, true)
+	k.box("FountainColumn", Vector3.new(1.6, 3, 1.6), 0, 4.1, 0, stone, Enum.Material.Cobblestone, true)
+	local bowl = k.box("Bowl", Vector3.new(4.4, 0.6, 4.4), 0, 5.8, 0, stoneD, Enum.Material.Slate, true)
+	bowl.CFrame = k.at(0, 5.8, 0) * CFrame.Angles(0, math.rad(45), 0)
+	local bowlWater = k.box("Water", Vector3.new(3.6, 0.1, 3.6), 0, 6.12, 0, water, Enum.Material.Glass)
+	bowlWater.CFrame = k.at(0, 6.12, 0) * CFrame.Angles(0, math.rad(45), 0)
+	bowlWater.Transparency = 0.15
+	k.box("FountainColumn", Vector3.new(0.9, 1.6, 0.9), 0, 6.9, 0, stone, Enum.Material.Cobblestone)
+	local spout = k.box("Spout", Vector3.new(0.6, 0.6, 0.6), 0, 7.95, 0, brass, Enum.Material.Metal)
+	-- El chorro: partículas que suben y caen (las mueve Roblox solo).
 	local spray = Instance.new("ParticleEmitter")
 	spray.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-	spray.Color = ColorSequence.new(rgb(200, 236, 255))
-	spray.LightEmission = 0.4
-	spray.Size = NumberSequence.new(0.45, 0.15)
-	spray.Transparency = NumberSequence.new(0.1, 1)
+	spray.Color = ColorSequence.new(rgb(196, 220, 226))
+	spray.LightEmission = 0.2
+	spray.Size = NumberSequence.new(0.4, 0.12)
+	spray.Transparency = NumberSequence.new(0.2, 1)
 	spray.Lifetime = NumberRange.new(0.8, 1)
-	spray.Speed = NumberRange.new(9, 11)
+	spray.Speed = NumberRange.new(8, 10)
 	spray.SpreadAngle = Vector2.new(14, 14)
 	spray.Acceleration = Vector3.new(0, -26, 0)
-	spray.Rate = 45
+	spray.Rate = 30
 	spray.Parent = spout
 	for i = 0, 3 do
 		local a = i * math.pi / 2 + math.pi / 4
 		planter(k, math.cos(a) * 11.5, math.sin(a) * 11.5, 4.6, 4.6, rng)
-		decor("topiario", group, k.at(math.cos(a) * 15.5, 0.2, math.sin(a) * 15.5), { yaw = 0, scale = 1.2 })
+		streetLamp(group, k.at(math.cos(a) * 15, 0, math.sin(a) * 15).Position)
 		-- Un pino esbelto en cada esquina del patio (04/11/2026: antes dos
 		-- cipreses).
 		pineAt(group, k.at(math.cos(a) * 21, 0, math.sin(a) * 21), rng, 1.1, "esbelto")
-		-- Bancas entre parterres, mirando al agua; la de la entrada no.
+		-- Bancas entre jardineras, mirando al agua; la de la entrada no.
 		local b = a + math.pi / 4
 		if math.abs(math.sin(b) - 1) > 0.01 then
-			local p = k.at(math.cos(b) * 12.5, 0.2, math.sin(b) * 12.5).Position
-			local look = (k.at(0, 0.2, 0).Position - p) * Vector3.new(1, 0, 1)
-			decor("banca", group, CFrame.lookAt(p, p + look.Unit), { palette = "bosque", yaw = 0 })
+			local p = k.at(math.cos(b) * 12, 0.3, math.sin(b) * 12).Position
+			local look = (k.at(0, 0.3, 0).Position - p) * Vector3.new(1, 0, 1)
+			parkBench(group, CFrame.lookAt(p, p + look.Unit))
 		end
 	end
 end
@@ -3063,9 +3140,9 @@ local function lakeGarden(model, g)
 
 	-- Una banca en la orilla mirando al agua, al otro lado del muelle.
 	do
-		local p = k.at(13, 0.2, R + 6).Position
-		local look = (k.at(0, 0.2, 0).Position - p) * Vector3.new(1, 0, 1)
-		decor("banca", group, CFrame.lookAt(p, p + look.Unit), { palette = "bosque", yaw = 0 })
+		local p = k.at(13, 0, R + 6).Position
+		local look = (k.at(0, 0, 0).Position - p) * Vector3.new(1, 0, 1)
+		parkBench(group, CFrame.lookAt(p, p + look.Unit))
 	end
 	-- Juncos en la orilla, en el agua baja (no delante del muelle ni de la caseta).
 	for i = 0, 8 do
@@ -3167,71 +3244,181 @@ local function lakeWater(park, ground)
 	return ok
 end
 
--- Una manta de picnic a cuadros (vichy): base y franjas blancas.
+-- Una manta de picnic a cuadros: base y franjas cremas (04/11/2026: tonos
+-- apagados, antes rojo y azul vivos con blanco).
 local function blanket(k, x, z, color)
-	k.box("Blanket", Vector3.new(8, 0.1, 6), x, 0.08, z, color)
+	k.box("Blanket", Vector3.new(8, 0.1, 6), x, 0.08, z, color, Enum.Material.Fabric)
 	for _, dz in ipairs({ -2, 0, 2 }) do
-		k.box("BlanketStripe", Vector3.new(8, 0.12, 0.8), x, 0.09, z + dz, Color3.new(1, 1, 1)).Transparency = 0.25
+		k.box("BlanketStripe", Vector3.new(8, 0.12, 0.8), x, 0.09, z + dz, rgb(226, 214, 190), Enum.Material.Fabric)
 	end
 	for _, dx in ipairs({ -3, -1, 1, 3 }) do
-		k.box("BlanketStripe", Vector3.new(0.8, 0.12, 6), x + dx, 0.1, z, Color3.new(1, 1, 1)).Transparency = 0.25
+		k.box("BlanketStripe", Vector3.new(0.8, 0.13, 6), x + dx, 0.1, z, rgb(226, 214, 190), Enum.Material.Fabric)
+	end
+end
+
+-- Una mesa de merendero de cubitos: cinco tablas de tablero, dos bancos
+-- unidos y patas en A con su travesaño. z = el largo de la mesa.
+local function picnicTable(k, x, z, yaw, wood, woodD)
+	local frame = CFrame.new(x, 0, z) * CFrame.Angles(0, yaw, 0)
+	local function b(name, size, at, color, collide)
+		local p = k.box(name, size, 0, 0, 0, color, Enum.Material.WoodPlanks, collide)
+		p.CFrame = k.at(0, 0, 0) * frame * at
+		return p
+	end
+	for i = -2, 2 do
+		b("TableTop", Vector3.new(0.56, 0.3, 7), CFrame.new(i * 0.6, 2.6, 0), i % 2 == 0 and wood or woodD, true)
+	end
+	for _, s in ipairs({ -1, 1 }) do
+		b("TableBench", Vector3.new(1, 0.25, 7), CFrame.new(s * 2.3, 1.5, 0), wood, true)
+		for _, e in ipairs({ -1, 1 }) do
+			-- las patas en A, una a cada lado del tablero, en cada punta
+			local leg = b("TableLeg", Vector3.new(0.3, 3.1, 0.3), CFrame.new(s * 1.2, 1.3, e * 2.6) * CFrame.Angles(0, 0, s * 0.55), woodD)
+			leg.Name = "TableLeg"
+		end
+	end
+	for _, e in ipairs({ -1, 1 }) do
+		b("TableBrace", Vector3.new(5.4, 0.25, 0.3), CFrame.new(0, 1.35, e * 2.6), woodD, true)
 	end
 end
 
 --[[
-	EL PICNIC: un cerezo grande, dos mantas a cuadros con su cesta y fruta,
-	una mesa de madera con bancos y luces de feria colgadas entre postes.
+	EL MERENDERO (04/11/2026, el campamento; antes "el picnic" con mantas
+	rojas y azules, manzanas y luces de colores). Dos mesas de merendero de
+	cubitos (una con mantel a cuadros burdeos, un farol y una tetera; la
+	otra con la cesta y el pan), una parrilla de piedra con brasas y humo,
+	una manta en la hierba, luces cálidas colgadas entre postes y dos pinos
+	de copa que dan sombra.
 ]]
 local function picnicGarden(model, g)
 	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
-	local wood = rgb(196, 150, 104)
+	local wood, woodD = rgb(140, 96, 60), rgb(100, 66, 40)
+	local burgundy, cream = rgb(122, 35, 51), rgb(226, 214, 190)
+	local brass, iron, stone = rgb(196, 150, 70), rgb(46, 42, 44), rgb(126, 120, 112)
 	local rng = Random.new(47)
+	-- el claro de tierra apisonada (el pasto no lo cubre)
+	k.cyl("PicnicClearing", 0.2, 32, 0, 0.02, 0, rgb(112, 90, 66), Enum.Material.Ground, true).CastShadow = false
 	-- (04/11/2026, campamento: pinos de copa que dan sombra, en vez de
 	-- cerezos y luego robles)
 	pineAt(group, k.at(-7, 0, -8), rng, 1.6, "copa")
 	pineAt(group, k.at(12, 0, -12), rng, 1.4, "copa")
-	blanket(k, -2, 2, rgb(232, 78, 88))
-	blanket(k, 9, -3, rgb(90, 160, 255))
-	k.box("Basket", Vector3.new(1.6, 1, 1.2), 0.6, 0.6, 3.4, rgb(196, 150, 90))
-	k.box("BasketHandle", Vector3.new(0.15, 0.8, 1.1), 0.6, 1.4, 3.4, rgb(150, 108, 60))
-	for i = 1, 3 do
-		k.ball("Apple", 0.55, -3.5 + i * 0.7, 0.4, 0.8 + (i % 2) * 0.6, rgb(220, 50, 60))
+	-- las dos mesas
+	picnicTable(k, -4, 4, 0.2, wood, woodD)
+	picnicTable(k, 7, 8, -0.35, wood, woodD)
+	-- la primera, con su mantel, un farol y una tetera
+	local t1 = k.at(-4, 0, 4) * CFrame.Angles(0, 0.2, 0)
+	local cloth = k.box("TableCloth", Vector3.new(3.2, 0.06, 4.6), 0, 0, 0, burgundy, Enum.Material.Fabric)
+	cloth.CFrame = t1 * CFrame.new(0, 2.78, 0)
+	for i = 0, 3 do
+		local sq = k.box("TableClothCheck", Vector3.new(0.8, 0.07, 0.8), 0, 0, 0, cream, Enum.Material.Fabric)
+		sq.CFrame = t1 * CFrame.new((i % 2 - 0.5) * 1.6, 2.79, (math.floor(i / 2) - 0.5) * 2.2)
 	end
-	-- La mesa con sus bancos.
-	k.box("TableTop", Vector3.new(6, 0.4, 3), 3, 2.4, 11, wood, Enum.Material.WoodPlanks, true)
-	for _, side in ipairs({ -1, 1 }) do
-		k.box("TableLeg", Vector3.new(0.4, 2.2, 2.6), 3 + side * 2.4, 1.1, 11, wood)
-		k.box("TableBench", Vector3.new(6, 0.3, 1), 3, 1.4, 11 + side * 2.2, wood, Enum.Material.WoodPlanks, true)
+	local lantern = k.box("TableLantern", Vector3.new(0.6, 0.8, 0.6), 0, 0, 0, rgb(255, 200, 130), Enum.Material.Neon)
+	lantern.CFrame = t1 * CFrame.new(0.3, 3.25, 0.6)
+	lantern.CastShadow = false
+	local glow = Instance.new("PointLight")
+	glow.Color = rgb(255, 200, 140)
+	glow.Range = 12
+	glow.Brightness = 0.8
+	glow.Parent = lantern
+	local lcap = k.box("TableLanternCap", Vector3.new(0.8, 0.2, 0.8), 0, 0, 0, iron, Enum.Material.Metal)
+	lcap.CFrame = t1 * CFrame.new(0.3, 3.75, 0.6)
+	local pot = k.box("Teapot", Vector3.new(0.8, 0.7, 0.8), 0, 0, 0, rgb(70, 92, 84), Enum.Material.Metal)
+	pot.CFrame = t1 * CFrame.new(-0.4, 3.15, -1.2)
+	local spoutP = k.box("TeapotSpout", Vector3.new(0.2, 0.2, 0.5), 0, 0, 0, rgb(70, 92, 84), Enum.Material.Metal)
+	spoutP.CFrame = t1 * CFrame.new(-0.4, 3.25, -1.75)
+	-- la segunda, con la cesta y el pan
+	local t2 = k.at(7, 0, 8) * CFrame.Angles(0, -0.35, 0)
+	local basket = k.box("Basket", Vector3.new(1.4, 0.8, 1.1), 0, 0, 0, rgb(166, 126, 76), Enum.Material.Fabric)
+	basket.CFrame = t2 * CFrame.new(0, 3.15, -1)
+	local handle = k.box("BasketHandle", Vector3.new(0.15, 0.7, 1), 0, 0, 0, rgb(120, 86, 50), Enum.Material.WoodPlanks)
+	handle.CFrame = t2 * CFrame.new(0, 3.9, -1)
+	for i = 0, 1 do
+		local loaf = k.box("Bread", Vector3.new(0.7, 0.45, 1.3), 0, 0, 0, rgb(196, 146, 84), Enum.Material.SmoothPlastic)
+		loaf.CFrame = t2 * CFrame.new(-0.3 + i * 0.8, 2.98, 1.1) * CFrame.Angles(0, 0.3 * i, 0)
 	end
-	-- Luces de feria entre dos postes.
-	local pa, pb = k.at(-12, 0, 8), k.at(14, 0, 6)
+	-- la parrilla de piedra con brasas y humo
+	do
+		local gx, gz = -11, 10
+		k.box("GrillBase", Vector3.new(3.4, 1.8, 2.4), gx, 0.9, gz, stone, Enum.Material.Cobblestone, true)
+		local ember = k.box("GrillEmbers", Vector3.new(2.8, 0.2, 1.8), gx, 1.85, gz, rgb(214, 96, 40), Enum.Material.Neon)
+		ember.CastShadow = false
+		for i = -3, 3 do
+			k.box("GrillBar", Vector3.new(0.12, 0.12, 2.2), gx + i * 0.42, 2.1, gz, iron, Enum.Material.Metal)
+		end
+		k.box("GrillChimney", Vector3.new(1, 2.6, 1), gx - 1.2, 3, gz + 0.7, stone, Enum.Material.Cobblestone)
+		local smoke = Instance.new("Smoke")
+		smoke.Color = rgb(150, 140, 136)
+		smoke.Opacity = 0.06
+		smoke.RiseVelocity = 2
+		smoke.Size = 1.2
+		smoke.Parent = ember
+		local heat = Instance.new("PointLight")
+		heat.Color = rgb(255, 150, 80)
+		heat.Range = 8
+		heat.Brightness = 0.7
+		heat.Parent = ember
+	end
+	-- una manta en la hierba, bajo el pino
+	blanket(k, -5, -8, burgundy)
+	-- luces cálidas entre dos postes
+	local pa, pb = k.at(-14, 0, 2), k.at(15, 0, 2)
 	for _, p in ipairs({ pa, pb }) do
-		local post = Scenery.block(group, p.Position + Vector3.new(0, 4, 0), Vector3.new(0.5, 8, 0.5), rgb(126, 92, 62), 0, Enum.Material.Wood)
+		local post = Scenery.block(group, p.Position + Vector3.new(0, 4, 0), Vector3.new(0.6, 8, 0.6), woodD, 0, Enum.Material.WoodPlanks)
 		post.Name = "LightPole"
 	end
 	stringLights(group, pa.Position + Vector3.new(0, 7.8, 0), pb.Position + Vector3.new(0, 7.8, 0), 2)
 	for i = 1, 3 do
-		decor("arbusto_flores", group, k.at(-14 + i * 7, 0, -16), { palette = "pastel", scale = 1.2 })
+		decor("arbusto", group, k.at(-14 + i * 7, 0, -17), { palette = "bosque", scale = 1.2 })
 	end
-	local _ = rng
 end
 
 --[[
-	EL MOLINO: un molino de viento con un campo de girasoles en filas, una
-	cerca rustica delante y pacas de heno.
+	EL MOLINO (04/11/2026, el campamento): el molino de madera (Decor, con
+	un tinte de madera vieja), un campo de girasoles en tres hileras con su
+	cerca rústica alrededor, pacas de heno cuadradas atadas con cuerda y
+	una carretilla de madera.
 ]]
 local function windmillGarden(model, g)
 	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
-	decor("molino", group, k.facing(-6, 0, -10), { scale = 2, yaw = 0 })
-	for row = 0, 1 do
-		for col = 0, 4 do
-			decor("girasol", group, k.facing(2 + col * 3 + (row % 2) * 1.5, 0, 1 + row * 3.2), { yaw = 0, scale = 1.25 })
+	-- el patio de tierra
+	k.cyl("MillYard", 0.2, 24, -8, 0.02, -2, rgb(112, 90, 66), Enum.Material.Ground, true).CastShadow = false
+	decor("molino", group, k.facing(-6, 0, -10), { scale = 2.2, yaw = 0, tint = rgb(118, 90, 64), tintAmount = 0.62 })
+	for row = 0, 2 do
+		for col = 0, 5 do
+			decor("girasol", group, k.facing(1 + col * 2.8 + (row % 2) * 1.4, 0, 1 + row * 3), { yaw = 0, scale = 1.25, tint = rgb(150, 120, 80), tintAmount = 0.3 })
 		end
 	end
-	decor("valla_rustica", group, k.facing(8, 0, 12), { yaw = 0, length = 16 })
-	for i, at in ipairs({ { -12, 6 }, { -9.4, 7.2 }, { -10.8, 6.6 } }) do
-		local bale = k.box("HayBale", Vector3.new(2.6, 2.2, 2.2), at[1], i == 3 and 3.2 or 1.1, at[2], rgb(232, 206, 120), Enum.Material.Fabric, true)
-		bale.Shape = Enum.PartType.Cylinder
+	-- la cerca alrededor del campo
+	decor("valla_rustica", group, k.facing(8, 0, 10.5), { yaw = 0, length = 18 })
+	decor("valla_rustica", group, k.facing(8, 0, -1.5), { yaw = 0, length = 18 })
+	decor("valla_rustica", group, k.facing(17.5, 0, 4.5) * CFrame.Angles(0, math.pi / 2, 0), { yaw = 0, length = 11 })
+	-- pacas de heno cuadradas, atadas
+	local straw, twine = rgb(196, 170, 104), rgb(120, 96, 60)
+	for i, at in ipairs({ { -13, 6, 0 }, { -10.2, 6.4, 0 }, { -11.6, 6.2, 1.6 } }) do
+		local y = at[3] > 0 and 2.4 or 0.8
+		local bale = k.box("HayBale", Vector3.new(2.6, 1.6, 1.6), at[1], y, at[2], straw, Enum.Material.Fabric, true)
+		bale.CFrame = k.at(at[1], y, at[2]) * CFrame.Angles(0, i * 0.25, 0)
+		for _, dx in ipairs({ -0.7, 0.7 }) do
+			local band = k.box("HayTwine", Vector3.new(0.12, 1.64, 1.64), 0, 0, 0, twine, Enum.Material.Fabric)
+			band.CFrame = bale.CFrame * CFrame.new(dx, 0, 0)
+		end
+	end
+	-- la carretilla
+	do
+		local cf = k.at(-6, 0, 8) * CFrame.Angles(0, 0.6, 0)
+		local wood, iron = rgb(126, 84, 52), rgb(46, 42, 44)
+		local function b(name, size, at, color, material)
+			local p = k.box(name, size, 0, 0, 0, color, material or Enum.Material.WoodPlanks)
+			p.CFrame = cf * at
+			return p
+		end
+		b("BarrowTray", Vector3.new(2.2, 0.9, 2.6), CFrame.new(0, 1.4, 0) * CFrame.Angles(math.rad(-6), 0, 0), wood)
+		b("BarrowStraw", Vector3.new(1.8, 0.3, 2.2), CFrame.new(0, 1.85, 0), straw, Enum.Material.Fabric)
+		b("BarrowWheel", Vector3.new(0.3, 1.2, 1.2), CFrame.new(0, 0.6, -1.6), iron, Enum.Material.Metal)
+		for _, s in ipairs({ -1, 1 }) do
+			b("BarrowHandle", Vector3.new(0.2, 0.2, 2.6), CFrame.new(s * 0.9, 1.2, 2.2) * CFrame.Angles(math.rad(12), 0, 0), wood)
+			b("BarrowLeg", Vector3.new(0.2, 0.9, 0.2), CFrame.new(s * 0.8, 0.45, 0.9), wood)
+		end
 	end
 end
 
@@ -3241,20 +3428,23 @@ local GARDEN_BUILDERS = { fuente = fountainGarden, lago = lakeGarden, picnic = p
 -- El parque
 ----------------------------------------------------------------------
 
-local MEADOW = { rgb(255, 132, 168), rgb(255, 222, 96), rgb(186, 160, 255), rgb(250, 250, 255), rgb(120, 200, 255), rgb(255, 170, 110) }
+-- (04/11/2026: tonos apagados, antes de caramelo)
+local MEADOW = { rgb(176, 96, 104), rgb(196, 160, 80), rgb(140, 124, 170), rgb(226, 214, 190), rgb(190, 120, 84) }
 
 -- Un manojo de flores de un color (o dos) sobre el cesped.
 local function meadow(model, at, rng)
+	-- (04/11/2026) Ya no son florecitas sueltas a ras del suelo (el pasto
+	-- del terreno las tapa): son matas de cubitos con flores encima, que
+	-- asoman sobre el pasto.
 	local a = MEADOW[rng:NextInteger(1, #MEADOW)]
 	local b = MEADOW[rng:NextInteger(1, #MEADOW)]
-	for _ = 1, rng:NextInteger(7, 12) do
-		local off = Vector3.new(rng:NextNumber(-4, 4), 0, rng:NextNumber(-4, 4))
-		local p = at + off
-		local stem = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.35, p.Z), Vector3.new(0.12, 0.7, 0.12), rgb(84, 156, 88))
-		stem.Name = "Stem"
-		stem.CastShadow = false
-		local bloom = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.78, p.Z), Vector3.new(0.6, 0.6, 0.6), rng:NextNumber() < 0.7 and a or b)
-		bloom.Shape = Enum.PartType.Ball
+	for _ = 1, rng:NextInteger(4, 6) do
+		local p = at + Vector3.new(rng:NextNumber(-2.5, 2.5), 0, rng:NextNumber(-2.5, 2.5))
+		local s = rng:NextNumber(1, 1.5)
+		local shrub = Scenery.block(model, Vector3.new(p.X, GRASS_TOP + 0.6 * s, p.Z), Vector3.new(1.4 * s, 1.2 * s, 1.4 * s), rgb(76, 104, 60):Lerp(rgb(96, 118, 66), rng:NextNumber()))
+		shrub.Name = "Shrub"
+		shrub.CastShadow = false
+		local bloom = Scenery.block(model, Vector3.new(p.X + rng:NextNumber(-0.3, 0.3), GRASS_TOP + 1.2 * s + 0.2, p.Z + rng:NextNumber(-0.3, 0.3)), Vector3.new(0.6, 0.4, 0.6), rng:NextNumber() < 0.7 and a or b)
 		bloom.Name = "Bloom"
 		bloom.CastShadow = false
 	end
@@ -3377,12 +3567,14 @@ local function friendDoor(model)
 	local front = Lobby.at(d.front[1], d.front[2], GRASS_TOP)
 	local toward = ((front - center) * Vector3.new(1, 0, 1)).Unit
 	local k = kit(group, center, toward)
-	-- Gris calido y liso (la "pizarra" de Roblox la volvia azulada y oscura).
-	local rock = rgb(178, 174, 166)
-	local rockDark = rgb(152, 148, 142)
-	local STONE = Enum.Material.SmoothPlastic
-	local moss = rgb(118, 178, 104)
-	local wood = rgb(160, 104, 62)
+	-- (04/11/2026, el campamento) Piedra caliza de tono cálido (antes casi
+	-- blanca y lisa; la "roca" de Roblox salía sucia y oscura), musgo
+	-- apagado y puerta de nogal.
+	local rock = rgb(150, 142, 130)
+	local rockDark = rgb(128, 120, 110)
+	local STONE = Enum.Material.Limestone
+	local moss = rgb(88, 116, 66)
+	local wood = rgb(118, 78, 48)
 	local rng = Random.new(91)
 
 	-- La roca: un bloque grande y otros girados alrededor y encima.
@@ -3433,8 +3625,7 @@ local function friendDoor(model)
 		plank.Name = "DoorPlank"
 		plank.CFrame = k.at(x, 2.95, 4.76)
 	end
-	local knob = Scenery.block(door, center, Vector3.new(0.45, 0.45, 0.45), rgb(255, 200, 70), 0, Enum.Material.Foil)
-	knob.Shape = Enum.PartType.Ball
+	local knob = Scenery.block(door, center, Vector3.new(0.45, 0.45, 0.45), rgb(196, 150, 70), 0, Enum.Material.Metal)
 	knob.Name = "DoorKnob"
 	knob.CFrame = k.at(1.7, 2.95, 4.9)
 	local hinge = Scenery.block(door, center, Vector3.new(0.3, 0.3, 0.3), rockDark)
@@ -3444,7 +3635,7 @@ local function friendDoor(model)
 
 	-- El escalon, el farolito y lo que crece al pie.
 	k.box("DoorStep", Vector3.new(5, 0.4, 2), 0, 0.2, 5.6, rockDark, STONE, true)
-	k.box("LanternPost", Vector3.new(0.3, 3.4, 0.3), 3.9, 1.7, 5.4, rgb(60, 64, 80))
+	k.box("LanternPost", Vector3.new(0.3, 3.4, 0.3), 3.9, 1.7, 5.4, rgb(46, 42, 44), Enum.Material.Metal)
 	local lamp = k.box("Lantern", Vector3.new(0.8, 0.9, 0.8), 3.9, 3.8, 5.4, rgb(255, 226, 170), Enum.Material.Neon)
 	lamp.CastShadow = false
 	local light = Instance.new("PointLight")
@@ -3452,10 +3643,10 @@ local function friendDoor(model)
 	light.Range = 10
 	light.Brightness = 0.9
 	light.Parent = lamp
-	k.box("LanternCap", Vector3.new(1.1, 0.25, 1.1), 3.9, 4.37, 5.4, rgb(60, 64, 80))
+	k.box("LanternCap", Vector3.new(1.1, 0.25, 1.1), 3.9, 4.37, 5.4, rgb(46, 42, 44), Enum.Material.Metal)
 	meadow(group, k.at(-4.6, 0, 6).Position, rng)
 	meadow(group, k.at(6.2, 0, 5).Position, rng)
-	decor("hongos", group, k.at(-6.4, 0, 3.4), { palette = "bosque", scale = 1.3 })
+	decor("hongos", group, k.at(-6.4, 0, 3.4), { palette = "bosque", scale = 1.6, tint = rgb(140, 110, 84), tintAmount = 0.45 })
 
 	-- El caminito de grava hasta el sendero de la fuente.
 	local a = Lobby.at(d.path[1], d.path[2])
@@ -5910,7 +6101,8 @@ function Lobby.build(parent)
 		bench.Name = "NPCBench"
 		bench.Parent = model
 		local bk = kit(bench, cf.Position, cf.LookVector)
-		local wood, metal = rgb(186, 132, 86), rgb(70, 76, 96)
+		-- (04/11/2026: nogal y hierro forjado, como las bancas del parque)
+		local wood, metal = rgb(126, 84, 52), rgb(46, 42, 44)
 		bk.box("Seat", Vector3.new(4.4, 0.35, 1.6), 0, 1.2, 0, wood, Enum.Material.WoodPlanks, true)
 		bk.box("Back", Vector3.new(4.4, 1.3, 0.3), 0, 2.15, -0.75, wood, Enum.Material.WoodPlanks, true)
 		for _, x in ipairs({ -1.8, 1.8 }) do

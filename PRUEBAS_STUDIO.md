@@ -15,6 +15,18 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 000000000000000000000. Jardines, roca de los amigos y bancas (04/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] La fuente: patio de adoquines, pilón octogonal de piedra, agua
+      oscura, chorro suave, jardineras de madera, faroles y bancas.
+- [ ] El merendero: claro de tierra, dos mesas de picnic (se puede subir
+      y sentar en los bancos), parrilla con brasas y humo, luces cálidas.
+- [ ] El molino: patio de tierra, girasoles con cerca, pacas y carretilla.
+- [ ] La roca de los amigos: piedra clara cálida con la puertecita; los
+      amigos siguen saliendo y entrando por ella.
+- [ ] Todas las bancas del parque son de nogal con patas de hierro y los
+      amigos se sientan bien en las suyas.
+
 ## 00000000000000000000. El lobby campamento: cielo, lago, pasto y caminos (04/11/2026)
 
 > **Revisado por el dueño el 04/11/2026: "va bien".**
