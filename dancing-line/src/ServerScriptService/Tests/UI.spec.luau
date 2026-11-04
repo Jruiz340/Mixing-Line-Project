@@ -11,15 +11,18 @@ local function luminance(c)
 end
 
 return function(t)
-	t.test("modo oscuro: paneles oscuros y tinta clara sobre un tema claro", function()
+	-- Desde el gran rediseño (03/11/2026) los menús son SIEMPRE oscuros y
+	-- cálidos (nada de vidrio blanco); de noche, aún más.
+	t.test("menús oscuros con tinta clara, de día y (más) de noche", function()
 		local was = UI.dark
 		UI.dark = false
 		local day = UI.paletteFor(Lobby.theme)
 		UI.dark = true
 		local night = UI.paletteFor(Lobby.theme)
 		UI.dark = was
-		t.ok(luminance(day.panel) > 0.6, "de dia el panel es claro")
-		t.ok(luminance(night.panel) < 0.3, "de noche el panel es oscuro")
+		t.ok(luminance(day.panel) < 0.35, "de día el panel también es oscuro")
+		t.ok(luminance(day.ink) > 0.75, "con tinta clara")
+		t.ok(luminance(night.panel) <= luminance(day.panel) + 1e-6, "de noche, igual o más oscuro")
 		t.ok(luminance(night.ink) > 0.8, "y la tinta, clara")
 		t.eq(night.accent, day.accent)
 	end)

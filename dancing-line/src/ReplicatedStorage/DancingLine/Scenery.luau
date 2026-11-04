@@ -345,7 +345,7 @@ local function noob(parent)
 	label.Size = UDim2.fromScale(1, 1)
 	label.Text = "• ‿ •"
 	label.TextScaled = true
-	label.Font = Enum.Font.FredokaOne
+	label.Font = Enum.Font.GothamBlack
 	label.TextColor3 = Color3.fromRGB(30, 30, 30)
 	label.Parent = face
 	model.WorldPivot = CFrame.new()

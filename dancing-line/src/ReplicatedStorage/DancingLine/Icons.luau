@@ -23,7 +23,8 @@
 
 local Icons = {}
 
-Icons.SHEET = "rbxassetid://137120699432739"
+-- 03/11/2026 (fase 5): colores más profundos y 4 iconos nuevos.
+Icons.SHEET = "rbxassetid://121819129972123"
 Icons.CELL = 100
 Icons.COLUMNS = 10
 
@@ -37,7 +38,7 @@ Icons.LIST = {
 	"rainbow", "confetti", "stardust", "comet", "cube", "orbit", "headphones", "partyhat", "wings", "halo",
 	"fish", "none", "search", "timer", "coin", "warning", "paw", "person", "flower", "dragon",
 	"rocket", "swirl", "cowboy", "wheat", "apple", "honey", "leaf", "bamboo", "boot", "penguin",
-	"pig", "chick", "calendar",
+	"pig", "chick", "glasses", "catears", "vinyl", "antenna", "calendar",
 }
 
 Icons.INDEX = {}
@@ -138,6 +139,10 @@ Icons.EMOJI = {
 	["🐧"] = "penguin",
 	["🐷"] = "pig",
 	["🐥"] = "chick", ["🐔"] = "chick",
+	["😎"] = "glasses",
+	["🐱"] = "catears",
+	["💿"] = "vinyl", ["📀"] = "vinyl",
+	["📡"] = "antenna",
 }
 
 -- El nombre del icono para un nombre ("star") o un emoji suelto ("⭐️").

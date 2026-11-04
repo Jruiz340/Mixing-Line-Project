@@ -1266,7 +1266,7 @@ function LobbyFauna.create(folder)
 				label.BackgroundTransparency = 1
 				label.Size = UDim2.fromScale(1, 1)
 				label.TextScaled = true
-				label.Font = Enum.Font.FredokaOne
+				label.Font = Enum.Font.GothamBlack
 				label.TextColor3 = Color3.new(1, 1, 1)
 				label.TextStrokeTransparency = 0.4
 				label.Parent = gui

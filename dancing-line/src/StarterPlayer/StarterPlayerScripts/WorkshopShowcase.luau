@@ -35,7 +35,7 @@ local function label(parent, title, sub)
 	local t = Instance.new("TextLabel")
 	t.BackgroundTransparency = 1
 	t.Size = UDim2.new(1, 0, 0.6, 0)
-	t.Font = Enum.Font.FredokaOne
+	t.Font = Enum.Font.GothamBlack
 	t.TextScaled = true
 	t.TextColor3 = Color3.new(1, 1, 1)
 	t.TextStrokeTransparency = 0.4

@@ -44,7 +44,7 @@ local function refresh(player)
 		label.BackgroundTransparency = 1
 		label.Size = UDim2.new(1, 0, 0, height)
 		label.Position = UDim2.new(0, 0, 0, y)
-		label.Font = Enum.Font.FredokaOne
+		label.Font = Enum.Font.GothamBlack
 		label.TextSize = size
 		label.Text = text
 		label.TextColor3 = gradient and Color3.new(1, 1, 1) or color

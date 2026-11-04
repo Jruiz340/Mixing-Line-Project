@@ -36,6 +36,15 @@ Studio Access to API Services" (sin eso no se guarda nada).
       línea con pulsos) con un sonido acústico, no el avatar saludando.
 - [ ] La música del lobby es guitarra/jazz tranquilo. ¿Te gustan los 6
       temas? Dime cuáles cambiar. Abrir ventanas ya no hace "pop".
+- [ ] La interfaz ya no es pastel: botones burdeos, terracota, latón,
+      verde azulado, azul, ciruela, coral y carbón, con letra Gotham; los
+      menús oscuros y cálidos. ¿Se lee todo bien? ¿Algún texto no cabe?
+- [ ] La tienda parece una cabaña (madera y pergamino), sin blanco.
+- [ ] En el lobby, la TIENDA es una cabaña de madera grande con porche,
+      chimenea con humo, faroles y letrero; dentro, hogar encendido,
+      estanterías, mostrador con el tendero, el destacado en una vitrina
+      redonda pequeña y 8 vitrinas. La pasarela de líneas está a la
+      izquierda del camino y las líneas son pequeñas. ¿Se entra bien?
 - [ ] Zorro, Pingüino, Colibrí, Oso Polar, Fantasmita y Rey Slime son de
       cubitos (como Morita) y se mueven bien; su foto en la tienda es la
       nueva.

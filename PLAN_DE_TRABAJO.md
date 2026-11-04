@@ -44,16 +44,16 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       ganar. Música del lobby nueva, elegante.
 
 ## Fase 5. La interfaz, de pastel a elegante
-- [ ] Nueva paleta: fondos oscuros cálidos, madera, crema y un acento
+- [x] Nueva paleta: fondos oscuros cálidos, madera, crema y un acento
       dorado; botones con relieve pero sobrios. HUD del juego, pausa,
       resultados, plaza, menús.
-- [ ] La tienda (pantalla) con aire de cabaña: madera, luz cálida, sin
+- [x] La tienda (pantalla) con aire de cabaña: madera, luz cálida, sin
       blanco saturado.
 
 ## Fase 6. El lobby principal
 - [ ] Zona donde apareces: rehecha a fondo, con identidad del juego, más
       ordenada y entendible (se queda el césped y la naturaleza).
-- [ ] La tienda del lobby: cabaña de madera GRANDE y acogedora; el
+- [x] La tienda del lobby: cabaña de madera GRANDE y acogedora; el
       destacado del día en un pedestal que no ocupe media tienda; la
       pasarela de líneas más pequeña y fuera de la entrada.
 - [ ] El podio del top 3 y los edificios principales, rehechos.

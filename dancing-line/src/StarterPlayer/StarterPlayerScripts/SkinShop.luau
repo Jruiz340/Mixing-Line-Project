@@ -55,33 +55,36 @@ local function rgb(r, g, b)
 end
 
 -- La piel: la pastel del juego. Tinta oscura sobre blanco y colores vivos.
+-- La paleta de la tienda, de CABAÑA (03/11/2026: "súper blanca, quiero algo
+-- de madera, semi rústico, acogedor"): pergamino crema sobre madera de
+-- nogal, latón y el coral de la línea. Nada de blanco puro.
 local C = {
-	ink = rgb(50, 44, 84),
-	inkSoft = rgb(104, 98, 140),
-	inkDim = rgb(150, 146, 180),
-	white = rgb(255, 255, 255),
-	face = rgb(255, 255, 255),
-	lip = rgb(206, 200, 232),
-	soft = rgb(242, 240, 252),
-	accent = rgb(122, 92, 236),
-	accentLip = rgb(84, 58, 186),
-	mint = rgb(108, 214, 160),
-	mintLip = rgb(62, 160, 112),
-	sky = rgb(108, 178, 255),
-	skyLip = rgb(64, 126, 210),
-	butter = rgb(255, 214, 90),
-	butterLip = rgb(220, 164, 40),
-	coral = rgb(255, 120, 128),
-	coralLip = rgb(210, 70, 84),
-	grey = rgb(206, 204, 222),
-	greyLip = rgb(160, 156, 186),
-	gold = rgb(236, 160, 20),
-	red = rgb(232, 64, 84),
-	good = rgb(52, 176, 108),
-	robux = rgb(255, 190, 40),
+	ink = rgb(58, 38, 26),
+	inkSoft = rgb(110, 82, 60),
+	inkDim = rgb(150, 124, 100),
+	white = rgb(250, 242, 226),
+	face = rgb(240, 228, 204),
+	lip = rgb(150, 112, 76),
+	soft = rgb(226, 210, 182),
+	accent = rgb(196, 78, 60),
+	accentLip = rgb(124, 42, 30),
+	mint = rgb(60, 140, 104),
+	mintLip = rgb(32, 92, 66),
+	sky = rgb(62, 108, 156),
+	skyLip = rgb(34, 68, 108),
+	butter = rgb(222, 170, 70),
+	butterLip = rgb(150, 104, 30),
+	coral = rgb(206, 88, 74),
+	coralLip = rgb(136, 46, 38),
+	grey = rgb(198, 184, 164),
+	greyLip = rgb(146, 128, 106),
+	gold = rgb(176, 120, 20),
+	red = rgb(196, 48, 48),
+	good = rgb(44, 140, 88),
+	robux = rgb(230, 170, 40),
 }
 
-local FONT = { display = Enum.Font.FredokaOne, bold = Enum.Font.GothamBold, body = Enum.Font.GothamMedium }
+local FONT = { display = Enum.Font.GothamBlack, bold = Enum.Font.GothamBold, body = Enum.Font.GothamMedium }
 local LIP = 6
 
 local ICONS = {
@@ -293,21 +296,28 @@ function SkinShop.build(gui, ctx)
 	}
 	local sheet = Config.figureSheet
 
-	local overlay = frame(gui, { name = "SkinShop", color = rgb(196, 214, 255), visible = false, z = 20 })
+	local overlay = frame(gui, { name = "SkinShop", color = rgb(92, 60, 38), visible = false, z = 20 })
 	local bg = Instance.new("UIGradient")
 	bg.Rotation = 35
+	-- luz cálida arriba a la izquierda, madera más oscura abajo
 	bg.Color = ColorSequence.new({
-		ColorSequenceKeypoint.new(0, rgb(214, 196, 255)),
-		ColorSequenceKeypoint.new(0.5, rgb(196, 222, 255)),
-		ColorSequenceKeypoint.new(1, rgb(200, 244, 226)),
+		ColorSequenceKeypoint.new(0, rgb(255, 236, 210)),
+		ColorSequenceKeypoint.new(0.6, rgb(210, 190, 170)),
+		ColorSequenceKeypoint.new(1, rgb(150, 130, 116)),
 	})
 	bg.Parent = overlay
-	-- Lunares suaves de fondo (fijos: no cuestan nada).
+	-- Tablones de madera de fondo (fijos: no cuestan nada): juntas oscuras
+	-- cada 64 px y alguna veta clara.
 	do
 		local rng = Random.new(5)
-		for _ = 1, 14 do
-			local s = rng:NextInteger(40, 160)
-			frame(overlay, { size = UDim2.new(0, s, 0, s), pos = UDim2.new(rng:NextNumber(), 0, rng:NextNumber(), 0), anchor = Vector2.new(0.5, 0.5), color = C.white, alpha = 0.82, radius = s // 2 })
+		for i = 0, 24 do
+			frame(overlay, { size = UDim2.new(1, 0, 0, 3), pos = UDim2.new(0, 0, 0, i * 64), color = rgb(40, 24, 14), alpha = 0.55 })
+			for _ = 1, 2 do
+				local x = rng:NextNumber()
+				frame(overlay, { size = UDim2.new(0, rng:NextInteger(80, 260), 0, 2), pos = UDim2.new(x, 0, 0, i * 64 + rng:NextInteger(14, 48)), color = rgb(150, 104, 66), alpha = 0.6 })
+			end
+			-- la junta vertical entre dos tablas
+			frame(overlay, { size = UDim2.new(0, 3, 0, 64), pos = UDim2.new(rng:NextNumber(), 0, 0, i * 64), color = rgb(40, 24, 14), alpha = 0.6 })
 		end
 	end
 

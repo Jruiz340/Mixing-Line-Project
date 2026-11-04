@@ -85,8 +85,11 @@ local function rgb(r, g, b)
 end
 Lobby.ROOMS = {
 	{ id = "plaza", kind = "plaza", rect = { 14, 14, 26, 26 } },
-	{ id = "tienda", kind = "shop", label = "Tienda", rect = { 15, 1, 25, 9 },
-		colors = { rgb(255, 214, 226), rgb(255, 194, 212), rgb(242, 138, 178) } },
+	-- La tienda creció (03/11/2026): una cabaña de madera en 84 x 63 studs.
+	-- Hacia la derecha no cabe (el lago); crece hacia la izquierda y hacia
+	-- la plaza, y su calle se movió con la puerta.
+	{ id = "tienda", kind = "shop", label = "Tienda", rect = { 11.5, 0.5, 25.5, 11 },
+		colors = { rgb(150, 120, 90), rgb(107, 68, 41), rgb(122, 35, 51) } },
 	{ id = "baile", kind = "music", label = "Escenario", rect = { 31, 15, 39, 25 },
 		colors = { rgb(233, 226, 255), rgb(220, 210, 255), rgb(156, 123, 234) } },
 	{ id = "desafio", kind = "daily", label = "Desafío diario", rect = { 14, 31, 21, 39 },
@@ -99,7 +102,7 @@ Lobby.ROOMS = {
 
 -- Las calles: rectangulos en la rejilla, de la plaza a cada sala.
 Lobby.WALKS = {
-	{ 19, 9, 21, 14 }, { 26, 19, 31, 21 }, { 16.5, 26, 18.5, 31 }, { 24.5, 26, 26, 31 }, { 9, 19, 14, 21 },
+	{ 17.5, 11, 19.5, 14 }, { 26, 19, 31, 21 }, { 16.5, 26, 18.5, 31 }, { 24.5, 26, 26, 31 }, { 9, 19, 14, 21 },
 }
 
 --[[
@@ -1134,7 +1137,7 @@ local function headerSign(part, text, color, face)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.FredokaOne
+	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
 	label.TextColor3 = color
 	label.Text = text
@@ -1188,62 +1191,68 @@ local function plainRoom(model, room)
 end
 
 --[[
-	LA TIENDA (rehecha el 03/11/2026: "mucho mejor, más detallada, más
-	grande, dinámica, interactiva; que se vean en el lobby las líneas que
-	puedes elegir; por ejemplo Morita en una vitrina para verla y comprarla").
+	LA TIENDA, UNA CABAÑA DE MADERA (rehecha otra vez el 03/11/2026, el gran
+	rediseño). El dueño: "súper blanca, un blanco súper saturado que no me
+	deja ver nada; quiero algo como una cabañita, madera, semi rústico,
+	acogedor, más lindo"; "muy pequeña: la skin del día ocupa casi la mitad";
+	"la línea de muestra está muy gigante y pasa sobre la entrada".
 
-	Una BOUTIQUE de cristal que ocupa toda la parcela:
+	  - La parcela creció (rect {13, 0.5, 27, 11}: 84 x 63 studs).
+	  - Una CABAÑA de troncos (vigas en dos tonos de miel y nogal), tejado a
+	    dos aguas de tejas oscuras con los hastiales en escalones (vóxel),
+	    chimenea de piedra con humo, porche con baranda y faroles, ventanas
+	    con marco de madera y luz cálida dentro.
+	  - Dentro: suelo de tablones, alfombra burdeos con borde de latón,
+	    chimenea encendida al fondo a la izquierda, faroles colgados, el
+	    mostrador de madera con el tendero y estanterías con muestras de las
+	    líneas. El DESTACADO DEL DÍA en un pedestal pequeño con vitrina
+	    redonda (ya no ocupa media tienda) y OCHO VITRINAS de madera y
+	    cristal a lo largo de las paredes.
+	  - Fuera, a la IZQUIERDA del camino de entrada (nunca encima): la
+	    pasarela de líneas, una tarima baja con un zigzag pequeño (las líneas
+	    van a media escala) y su cartel detrás.
 
-	  - Fachada de cristal hacia la plaza, con columnas blancas, el letrero
-	    TIENDA en grande, un toldo de rayas sobre la puerta y una línea en
-	    zigzag de neón por el borde del tejado (el logo del juego).
-	  - Dentro: en el centro, la PLATAFORMA del destacado del día (un
-	    personaje legendario girando bajo una cúpula de cristal y un foco);
-	    a los lados, OCHO VITRINAS de cristal con un personaje 3D en cada
-	    una (Morita y la Pareja de Gala siempre, y seis que cambian cada
-	    día; ver Skins.showcaseFigures). Acercarse a una vitrina deja "Ver
-	    en la tienda": abre la tienda con ese personaje elegido.
-	  - Al fondo, el mostrador con el tendero (el avatar del dueño) y las
-	    estanterías con muestras de línea; acercarse al mostrador abre la
-	    tienda (ShopSpot), como siempre.
-	  - Fuera, LA PASARELA DE LÍNEAS: una tarima con un zigzag por el que
-	    corren, de una en una, las líneas y estelas de la tienda, con su
-	    nombre en el arco de encima ("Ver en la tienda" también).
-
-	Lo que se mueve lo pone el CLIENTE (ShopShowcase): los personajes 3D
-	son cosméticos y pesan, y cada jugador ve su precio o si ya es suyo.
-	Aquí solo van el edificio y los SITIOS (anclas):
-	  ShopFeatured        la plataforma del destacado (mirando a la plaza)
-	  ShopCase_1..8       las vitrinas (mirando al centro de la tienda)
-	  ShopRunway_1..5     los puntos del zigzag de la pasarela
-	  ShopRunwaySign      el arco de la pasarela
-	Se conservan ShopHeader (+ShopTitle), ShopCounter, ShopKeeperSpot y
+	Lo que se mueve lo pone el cliente (ShopShowcase). Aquí van el edificio
+	y los SITIOS: ShopFeatured, ShopCase_1..8, ShopRunway_1..6,
+	ShopRunwaySign; y ShopHeader (+ShopTitle), ShopCounter, ShopKeeperSpot y
 	ShopSpot (las pruebas y LobbyService los buscan).
 
-	Todo se mide en el marco de la parcela (60 x 48): x a lo ancho, y hacia
-	arriba y z hacia la plaza.
+	Todo se mide en el marco de la parcela (84 x 63): x a lo ancho, y hacia
+	arriba y z hacia la plaza (de -31.5 a 31.5).
 ]]
 local SHELF_COLORS = {
-	rgb(124, 207, 188), rgb(255, 150, 196), rgb(150, 215, 255), rgb(98, 80, 200), rgb(255, 196, 64),
-	rgb(235, 60, 70), rgb(255, 74, 216), rgb(140, 255, 60), rgb(170, 110, 255), rgb(255, 110, 20),
+	rgb(40, 40, 48), rgb(242, 234, 216), rgb(178, 28, 52), rgb(32, 72, 170), rgb(28, 140, 104),
+	rgb(255, 74, 200), rgb(40, 220, 255), rgb(240, 180, 50), rgb(120, 74, 44), rgb(150, 124, 214),
 }
 Lobby.SHOP_CASES = {
-	{ -21, -19 }, { -21, -12.5 }, { -21, -6 }, { -21, 0.5 },
-	{ 21, -19 }, { 21, -12.5 }, { 21, -6 }, { 21, 0.5 },
+	{ -29, -21 }, { -29, -13 }, { -29, -5 }, { -29, 3 },
+	{ 29, -21 }, { 29, -13 }, { 29, -5 }, { 29, 3 },
 }
-Lobby.SHOP_RUNWAY = { { -22, 21 }, { -11, 21 }, { -11, 16.5 }, { 0, 16.5 }, { 0, 12 }, { 11, 12 } }
-Lobby.SHOP_RUNWAY_TOP = 1.1 -- la altura de la cara de arriba del zigzag
+-- La pasarela: en el patio de delante, a la izquierda del camino.
+Lobby.SHOP_RUNWAY = { { -39, 28 }, { -32, 28 }, { -32, 24 }, { -25, 24 }, { -25, 20 }, { -17, 20 } }
+Lobby.SHOP_RUNWAY_TOP = 0.9 -- la altura de la cara de arriba del zigzag
 
 local function shopRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
+	-- La parcela ya no está centrada con la plaza: la cabaña va recta.
+	toward = axisToward(toward)
 	local right = Vector3.yAxis:Cross(toward)
 	local frame = CFrame.fromMatrix(center, right, Vector3.yAxis, toward)
-	local cream = rgb(255, 248, 240)
-	local wall = room.colors[2]
-	local accent = room.colors[3]
-	local white = rgb(255, 255, 255)
-	local hot = rgb(255, 110, 150)
-	local glassColor = rgb(200, 236, 255)
+	local HONEY = rgb(176, 122, 69)
+	local HONEY_D = rgb(150, 100, 56)
+	local WALNUT = rgb(107, 68, 41)
+	local WALNUT_D = rgb(74, 46, 28)
+	local SHINGLE = rgb(58, 46, 44)
+	local SHINGLE_D = rgb(44, 34, 32)
+	local STONE = rgb(128, 122, 116)
+	local STONE_D = rgb(98, 94, 90)
+	local CREAM = rgb(242, 234, 216)
+	local BRASS = rgb(217, 164, 65)
+	local BURGUNDY = rgb(122, 35, 51)
+	local CORAL = rgb(232, 87, 74)
+	local GLASS = rgb(255, 226, 170)
+	local WOOD = Enum.Material.WoodPlanks
+	local H = 16 -- alto de las paredes
 
 	local function box(name, size, x, y, z, color, material, collide)
 		local part = Scenery.block(group, center, size, color, 0, material)
@@ -1252,9 +1261,9 @@ local function shopRoom(model, room)
 		part.CanCollide = collide == true
 		return part
 	end
-	local function glass(name, size, x, y, z, collide)
-		local g = box(name, size, x, y, z, glassColor, Enum.Material.Glass, collide)
-		g.Transparency = 0.72
+	local function glass(name, size, x, y, z, collide, tint, alpha)
+		local g = box(name, size, x, y, z, tint or GLASS, Enum.Material.Glass, collide)
+		g.Transparency = alpha or 0.55
 		g.CastShadow = false
 		return g
 	end
@@ -1264,19 +1273,27 @@ local function shopRoom(model, room)
 		return n
 	end
 	local function upright(name, diameter, height, x, y, z, color, material, collide)
-		local d = disc(group, name, (frame * CFrame.new(x, y, z)).Position, diameter, height, color, material, collide)
-		return d
+		return disc(group, name, (frame * CFrame.new(x, y, z)).Position, diameter, height, color, material, collide)
 	end
-	local function lamp(x, y, z, color, range)
-		local ball = box("ShopBulb", Vector3.new(1.1, 1.1, 1.1), x, y, z, color or rgb(255, 236, 200), Enum.Material.Neon)
-		ball.Shape = Enum.PartType.Ball
-		ball.CastShadow = false
+	local function glow(part, color, range, brightness)
 		local light = Instance.new("PointLight")
-		light.Color = color or rgb(255, 226, 180)
-		light.Range = range or 18
-		light.Brightness = 1.1
-		light.Parent = ball
-		return ball
+		light.Color = color
+		light.Range = range
+		light.Brightness = brightness or 1
+		light.Shadows = false
+		light.Parent = part
+		return light
+	end
+	-- Un farol de latón con cristal ámbar y luz cálida.
+	local function lantern(name, x, y, z, range)
+		box(name .. "Cap", Vector3.new(1.4, 0.4, 1.4), x, y + 1.1, z, BRASS, Enum.Material.Metal)
+		box(name .. "Base", Vector3.new(1.4, 0.3, 1.4), x, y - 0.95, z, BRASS, Enum.Material.Metal)
+		local core = neon(name, Vector3.new(0.9, 1.5, 0.9), x, y, z, rgb(255, 196, 110))
+		for _, c in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+			box(name .. "Bar", Vector3.new(0.18, 1.8, 0.18), x + c[1] * 0.6, y, z + c[2] * 0.6, BRASS, Enum.Material.Metal)
+		end
+		glow(core, rgb(255, 200, 130), range or 16, 1.2)
+		return core
 	end
 	local function sign(part, face, text, color, ppStud)
 		local gui = Instance.new("SurfaceGui")
@@ -1290,218 +1307,363 @@ local function shopRoom(model, room)
 		local t = Instance.new("TextLabel")
 		t.BackgroundTransparency = 1
 		t.Size = UDim2.fromScale(1, 1)
-		t.Font = Enum.Font.FredokaOne
+		t.Font = Enum.Font.GothamBlack
 		t.TextScaled = true
 		t.TextColor3 = color
 		t.Text = text
 		t.Parent = gui
 		return gui
 	end
-
-	------------------------------------------------------------------
-	-- El edificio
-	------------------------------------------------------------------
-
-	box("ShopDeck", Vector3.new(54, 0.4, 31), 0, 0.2, -8, cream, nil, true)
-	-- Baldosas en damero suave, del rosa de la sala.
-	for gx = -6, 6 do
-		for gz = -7, 0 do
-			if (gx + gz) % 2 == 0 then
-				box("ShopTile", Vector3.new(3.9, 0.06, 3.6), gx * 4, 0.43, -21 + (gz + 7) * 3.65 - 0.6, rgb(255, 232, 240)).CastShadow = false
+	-- Una pared de vigas horizontales de x0 a x1 (o de z0 a z1 si `alongZ`),
+	-- dejando huecos ({desde, hasta, yAbajo, yArriba}) para puertas y ventanas.
+	local function logWall(alongZ, fixed, from, to, holes)
+		local row = 0
+		local y = 0.4
+		while y < H - 0.01 do
+			row += 1
+			local hgt = math.min(1.6, H - y)
+			local cy = y + hgt / 2
+			local cuts = {}
+			for _, hole in ipairs(holes or {}) do
+				if cy > hole[3] and cy < hole[4] then
+					table.insert(cuts, hole)
+				end
 			end
+			table.sort(cuts, function(a, b)
+				return a[1] < b[1]
+			end)
+			local segments = {}
+			local start = from
+			for _, c in ipairs(cuts) do
+				table.insert(segments, { start, c[1] })
+				start = c[2]
+			end
+			table.insert(segments, { start, to })
+			local color = row % 2 == 0 and HONEY or HONEY_D
+			for _, s in ipairs(segments) do
+				local len = s[2] - s[1]
+				if len > 0.05 then
+					local mid = (s[1] + s[2]) / 2
+					if alongZ then
+						box("ShopLog", Vector3.new(1.4, hgt, len), fixed, cy, mid, color, WOOD, true)
+					else
+						box("ShopLog", Vector3.new(len, hgt, 1.4), mid, cy, fixed, color, WOOD, true)
+					end
+				end
+			end
+			y += hgt
 		end
 	end
-	-- La alfombra del pasillo: de la puerta al mostrador.
-	box("ShopRug", Vector3.new(7, 0.12, 22), 0, 0.5, -4, accent).CastShadow = false
-	box("ShopRugEdge", Vector3.new(7.6, 0.1, 22.6), 0, 0.46, -4, white).CastShadow = false
+	-- Una ventana con marco de nogal, cruz y alféizar, en una pared.
+	local function window(alongZ, fixed, a, b, y0, y1, out)
+		local mid, w, hgt, cy = (a + b) / 2, b - a, y1 - y0, (y0 + y1) / 2
+		local function at(size, along, y, offset)
+			if alongZ then
+				return box("ShopWindowFrame", Vector3.new(size.Z, size.Y, size.X), fixed + offset * out, y, along, WALNUT, WOOD)
+			end
+			return box("ShopWindowFrame", size, along, y, fixed + offset * out, WALNUT, WOOD)
+		end
+		if alongZ then
+			glass("ShopWindow", Vector3.new(0.3, hgt, w), fixed, cy, mid, true)
+		else
+			glass("ShopWindow", Vector3.new(w, hgt, 0.3), mid, cy, fixed, true)
+		end
+		at(Vector3.new(w + 1, 0.5, 0.6), mid, y1 + 0.25, 0.5)
+		at(Vector3.new(w + 1.4, 0.5, 1.2), mid, y0 - 0.25, 0.6)
+		at(Vector3.new(0.4, hgt, 0.5), mid, cy, 0.45)
+		at(Vector3.new(w, 0.35, 0.5), mid, cy, 0.45)
+		at(Vector3.new(0.5, hgt + 1, 0.6), a - 0.25, cy, 0.5)
+		at(Vector3.new(0.5, hgt + 1, 0.6), b + 0.25, cy, 0.5)
+	end
 
-	-- Paredes: fondo y laterales, con zócalo de color.
-	box("ShopWall", Vector3.new(54, 16, 1), 0, 8.2, -23.5, wall, nil, true)
-	box("ShopWainscot", Vector3.new(54.2, 2.6, 1.3), 0, 1.7, -23.5, accent)
+	------------------------------------------------------------------
+	-- La cabaña
+	------------------------------------------------------------------
+
+	local X0, X1, Z0, Z1 = -34, 34, -28, 8
+	-- Cimientos de piedra y el suelo de tablones.
+	box("ShopFoundation", Vector3.new(70, 0.8, 38), 0, 0, -10, STONE_D, Enum.Material.Cobblestone, true)
+	box("ShopFloor", Vector3.new(67, 0.3, 35), 0, 0.5, -10, WALNUT, WOOD, true)
+	-- La alfombra: de la puerta al mostrador, burdeos con borde de latón.
+	box("ShopRugEdge", Vector3.new(11, 0.1, 26), 0, 0.68, -6, BRASS, Enum.Material.Fabric).CastShadow = false
+	box("ShopRug", Vector3.new(10, 0.12, 25), 0, 0.7, -6, BURGUNDY, Enum.Material.Fabric).CastShadow = false
+	for k = -1, 1, 2 do
+		box("ShopRugStripe", Vector3.new(0.4, 0.13, 25), k * 3.6, 0.71, -6, rgb(170, 70, 60), Enum.Material.Fabric).CastShadow = false
+	end
+
+	-- Las paredes de troncos: atrás entera; a los lados con ventanas
+	-- altas (sobre las vitrinas); delante la puerta y dos ventanales.
+	logWall(false, Z0, X0, X1, { { -27, -21, 9, 13 } })
 	for _, side in ipairs({ -1, 1 }) do
-		box("ShopWall", Vector3.new(1, 16, 30), side * 26.5, 8.2, -8.5, wall, nil, true)
-		box("ShopWainscot", Vector3.new(1.3, 2.6, 30.2), side * 26.5, 1.7, -8.5, accent)
-		-- Ventanales altos en los laterales (por encima de las vitrinas).
-		for _, z in ipairs({ -15.5, -3 }) do
-			glass("ShopWindow", Vector3.new(1.2, 3.4, 9), side * 26.5, 12.6, z)
-			box("ShopWindowFrame", Vector3.new(1.3, 0.3, 9.6), side * 26.5, 14.4, z, white)
-			box("ShopWindowFrame", Vector3.new(1.3, 0.3, 9.6), side * 26.5, 10.8, z, white)
+		logWall(true, side * X1, Z0, Z1, { { -20, -12, 9.6, 14 }, { -4, 4, 9.6, 14 } })
+		window(true, side * X1, -20, -12, 9.6, 14, side)
+		window(true, side * X1, -4, 4, 9.6, 14, side)
+	end
+	logWall(false, Z1, X0, X1, { { -7, 7, 0, 12 }, { -27, -13, 3.5, 11 }, { 13, 27, 3.5, 11 } })
+	window(false, Z1, -27, -13, 3.5, 11, 1)
+	window(false, Z1, 13, 27, 3.5, 11, 1)
+	-- Esquinas: postes gruesos de nogal que asoman.
+	for _, x in ipairs({ X0, X1 }) do
+		for _, z in ipairs({ Z0, Z1 }) do
+			box("ShopCorner", Vector3.new(2.4, H + 0.6, 2.4), x, H / 2 + 0.3, z, WALNUT, WOOD, true)
+		end
+	end
+	-- La puerta: marco de nogal con dintel y una lámpara encima.
+	box("ShopDoorFrame", Vector3.new(1.2, 12.6, 1.8), -7.6, 6.7, Z1, WALNUT, WOOD, true)
+	box("ShopDoorFrame", Vector3.new(1.2, 12.6, 1.8), 7.6, 6.7, Z1, WALNUT, WOOD, true)
+	box("ShopDoorLintel", Vector3.new(16.4, 1.2, 1.8), 0, 12.6, Z1, WALNUT, WOOD, true)
+	-- Viga superior que corona las paredes.
+	box("ShopBeam", Vector3.new(70, 1, 1.8), 0, H + 0.5, Z1, WALNUT, WOOD)
+	box("ShopBeam", Vector3.new(70, 1, 1.8), 0, H + 0.5, Z0, WALNUT, WOOD)
+
+	-- El tejado a dos aguas: dos faldones de tejas y la cumbrera; los
+	-- hastiales (los triángulos de delante y detrás) en escalones.
+	local RISE, RUN = 12, 36
+	local angle = math.atan(RISE / RUN)
+	local depth = (Z1 - Z0) + 6
+	local zMid = (Z0 + Z1) / 2
+	for _, side in ipairs({ -1, 1 }) do
+		local len = (RUN + 3) / math.cos(angle)
+		local roof = box("ShopRoof", Vector3.new(len, 1.3, depth), 0, 0, zMid, SHINGLE, Enum.Material.Slate, true)
+		roof.CFrame = frame * CFrame.new(side * (RUN + 3) / 2, H + RISE - (RUN + 3) / 2 * math.tan(angle) + 0.6, zMid) * CFrame.Angles(0, 0, -side * angle)
+		-- hileras de tejas (franjas más oscuras)
+		for k = 1, 5 do
+			local d = k * len / 6 - len / 2
+			local strip = box("ShopShingleRow", Vector3.new(0.6, 0.25, depth), 0, 0, zMid, SHINGLE_D, Enum.Material.Slate)
+			strip.CFrame = roof.CFrame * CFrame.new(d, 0.7, 0)
+			strip.CastShadow = false
+		end
+	end
+	box("ShopRidge", Vector3.new(2, 1.4, depth + 0.4), 0, H + RISE + 0.9, zMid, WALNUT_D, WOOD)
+	for _, z in ipairs({ Z0, Z1 }) do
+		local steps = 12
+		for k = 0, steps - 1 do
+			local w = (X1 - X0) * (1 - (k + 0.5) / steps)
+			box("ShopGable", Vector3.new(w, RISE / steps, 1.3), 0, H + 1 + (k + 0.5) * RISE / steps, z, k % 2 == 0 and HONEY or HONEY_D, WOOD, true)
 		end
 	end
 
-	-- La fachada: columnas blancas y cristal; la puerta (x -6..6) abierta.
-	for _, x in ipairs({ -26.5, -16, -6, 6, 16, 26.5 }) do
-		box("ShopColumn", Vector3.new(1.8, 12, 1.8), x, 6.2, 6.6, white, nil, true)
-		box("ShopColumnBase", Vector3.new(2.4, 0.8, 2.4), x, 0.8, 6.6, accent)
-	end
-	for _, span in ipairs({ { -26.5, -16 }, { -16, -6 }, { 6, 16 }, { 16, 26.5 } }) do
-		local mid, w = (span[1] + span[2]) / 2, math.abs(span[2] - span[1]) - 1.8
-		glass("ShopGlass", Vector3.new(w, 10.6, 0.4), mid, 5.7, 6.6, true)
-		box("ShopGlassSill", Vector3.new(w, 0.5, 1), mid, 0.65, 6.6, white, nil, true)
-	end
-
-	-- El letrero de la fachada: TIENDA en grande.
-	-- Fondo de color y letras blancas: se lee desde toda la plaza.
-	local header = box("ShopHeader", Vector3.new(54, 4.4, 1.4), 0, 14.4, 6.8, accent)
-	sign(header, Enum.NormalId.Back, "♪  TIENDA  ♪", white, 30)
-	box("ShopHeaderTrim", Vector3.new(54.4, 0.5, 1.6), 0, 12.2, 6.8, white)
-	-- El tejado: plano, con borde, y la línea en zigzag de neón (el logo).
-	box("ShopRoof", Vector3.new(56, 1, 32), 0, 17.1, -8.4, accent)
-	box("ShopRoofTrim", Vector3.new(56.6, 0.6, 1.2), 0, 16.6, 7.6, white)
-	local zig = { { -24, 0 }, { -18, 1 }, { -12, 0 }, { -6, 1 }, { 0, 0 }, { 6, 1 }, { 12, 0 }, { 18, 1 }, { 24, 0 } }
+	-- El letrero: una tabla de nogal en el hastial de delante, con borde de
+	-- latón, TIENDA en crema y la línea en zigzag debajo (el logo).
+	local header = box("ShopHeader", Vector3.new(24, 5, 0.8), 0, H + 4.6, Z1 + 1.2, WALNUT_D, WOOD)
+	sign(header, Enum.NormalId.Back, "TIENDA", CREAM, 30)
+	box("ShopHeaderTrim", Vector3.new(25, 0.4, 0.9), 0, H + 7.2, Z1 + 1.2, BRASS, Enum.Material.Metal)
+	box("ShopHeaderTrim", Vector3.new(25, 0.4, 0.9), 0, H + 2, Z1 + 1.2, BRASS, Enum.Material.Metal)
+	local zig = { { -9, 0 }, { -5, 0 }, { -3, -1 }, { 3, -1 }, { 5, 0 }, { 9, 0 } }
 	for i = 1, #zig - 1 do
-		local a = (frame * CFrame.new(zig[i][1], 18.2 + zig[i][2] * 1.6, 7.4)).Position
-		local b = (frame * CFrame.new(zig[i + 1][1], 18.2 + zig[i + 1][2] * 1.6, 7.4)).Position
-		local seg = bar(group, "ShopZigzag", (a + b) / 2, (b - a).Unit, (b - a).Magnitude + 0.6, 0.6, 0.6, rgb(255, 82, 90), Enum.Material.Neon)
-		seg.CastShadow = false
+		local a = (frame * CFrame.new(zig[i][1], H + 1.3 + zig[i][2] * 0.6, Z1 + 1.8)).Position
+		local b = (frame * CFrame.new(zig[i + 1][1], H + 1.3 + zig[i + 1][2] * 0.6, Z1 + 1.8)).Position
+		bar(group, "ShopZigzag", (a + b) / 2, (b - a).Unit, (b - a).Magnitude + 0.4, 0.4, 0.4, CORAL, Enum.Material.Neon).CastShadow = false
+	end
+	-- Cadenas de latón de las que cuelga.
+	for _, x in ipairs({ -10, 10 }) do
+		box("ShopHeaderChain", Vector3.new(0.25, 1.6, 0.25), x, H + 8, Z1 + 1.2, BRASS, Enum.Material.Metal)
 	end
 
-	-- El toldo de rayas sobre la puerta, con bolitas en el borde.
-	local tilt = math.rad(22)
-	for i = 0, 5 do
-		local x = -5 + i * 2
-		local color = i % 2 == 0 and white or hot
-		local stripe = box("ShopAwning", Vector3.new(2, 0.25, 4.2), x, 11.4, 8.4, color)
-		stripe.CFrame = frame * CFrame.new(x, 11.4, 8.4) * CFrame.Angles(tilt, 0, 0)
-		local ball = box("ShopAwningBall", Vector3.new(0.9, 0.9, 0.9), x, 11.4 - 2.1 * math.sin(tilt) - 0.35, 8.4 + 2.1 * math.cos(tilt), color)
-		ball.Shape = Enum.PartType.Ball
+	-- La chimenea: de piedra, atraviesa el tejado; humo que sube.
+	local fx, fz = -22, Z0 + 1.6
+	box("ShopChimney", Vector3.new(6, H + RISE + 2, 3.4), fx, (H + RISE + 2) / 2, fz - 0.4, STONE, Enum.Material.Cobblestone, true)
+	box("ShopChimneyCap", Vector3.new(6.8, 0.8, 4.2), fx, H + RISE + 2.4, fz - 0.4, STONE_D, Enum.Material.Cobblestone)
+	do
+		local puff = box("ShopSmoke", Vector3.new(1, 1, 1), fx, H + RISE + 3, fz - 0.4, STONE)
+		puff.Transparency = 1
+		local smoke = Instance.new("ParticleEmitter")
+		smoke.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		smoke.Rate = 3
+		smoke.Lifetime = NumberRange.new(4, 6)
+		smoke.Speed = NumberRange.new(2, 3)
+		smoke.SpreadAngle = Vector2.new(10, 10)
+		smoke.Size = NumberSequence.new(2, 6)
+		smoke.Transparency = NumberSequence.new(0.6, 1)
+		smoke.Color = ColorSequence.new(rgb(200, 196, 190))
+		smoke.Acceleration = Vector3.new(1, 0.5, 0)
+		smoke.Parent = puff
+	end
+	-- El hogar dentro: boca negra, fuego y la repisa con dos velas.
+	box("ShopHearth", Vector3.new(6.4, 7, 2), fx, 4, fz + 1.4, STONE, Enum.Material.Cobblestone, true)
+	box("ShopHearthMouth", Vector3.new(3.6, 3, 0.4), fx, 2.3, fz + 2.3, rgb(20, 16, 14))
+	local fire = neon("ShopFire", Vector3.new(2.2, 1, 0.6), fx, 1.4, fz + 2.1, rgb(255, 140, 40))
+	glow(fire, rgb(255, 150, 70), 22, 1.6)
+	do
+		local flames = Instance.new("Fire")
+		flames.Size = 3
+		flames.Heat = 4
+		flames.Color = rgb(255, 140, 50)
+		flames.SecondaryColor = rgb(255, 210, 90)
+		flames.Parent = fire
+	end
+	box("ShopMantel", Vector3.new(7.6, 0.6, 2.6), fx, 7.8, fz + 1.6, WALNUT, WOOD)
+	for _, dx in ipairs({ -2.4, 2.4 }) do
+		box("ShopCandle", Vector3.new(0.5, 1.2, 0.5), fx + dx, 8.7, fz + 1.8, CREAM)
+		neon("ShopFlame", Vector3.new(0.25, 0.4, 0.25), fx + dx, 9.5, fz + 1.8, rgb(255, 210, 120))
 	end
 
-	-- Lámparas que cuelgan del techo, a lo largo del pasillo.
-	for _, z in ipairs({ -18, -10, -2, 4 }) do
-		box("ShopLampCord", Vector3.new(0.15, 3, 0.15), 0, 15.1, z, rgb(80, 70, 90))
-		lamp(0, 13.4, z, rgb(255, 236, 205), 22)
+	-- Faroles colgados de las vigas, a lo largo del pasillo.
+	for _, z in ipairs({ -20, -10, 0 }) do
+		box("ShopLampChain", Vector3.new(0.2, 4, 0.2), 0, H + 1.5, z, BRASS, Enum.Material.Metal)
+		lantern("ShopLantern", 0, H - 1.6, z, 24)
+	end
+	-- Vigas del techo (se ven desde dentro).
+	for _, z in ipairs({ -22, -12, -2 }) do
+		box("ShopCeilingBeam", Vector3.new(68, 1, 1.2), 0, H - 0.2, z, WALNUT_D, WOOD)
 	end
 
 	------------------------------------------------------------------
 	-- Al fondo: el mostrador y las estanterías
 	------------------------------------------------------------------
 
-	box("ShopCounter", Vector3.new(16, 3.4, 2.6), 0, 2.1, -16.5, rgb(255, 232, 240), nil, true)
-	box("ShopCounterTop", Vector3.new(17, 0.4, 3.2), 0, 3.95, -16.5, accent)
+	box("ShopCounter", Vector3.new(16, 3.6, 3), 0, 2.4, -21, WALNUT, WOOD, true)
+	box("ShopCounterTop", Vector3.new(17, 0.4, 3.6), 0, 4.4, -21, HONEY, WOOD)
+	box("ShopCounterTrim", Vector3.new(16.2, 0.3, 3.2), 0, 1, -21, BRASS, Enum.Material.Metal)
 	for k = -3, 3 do
-		box("ShopCounterStripe", Vector3.new(0.5, 3.4, 0.1), k * 2.2, 2.1, -15.15, white)
+		box("ShopCounterPanel", Vector3.new(1.8, 2.2, 0.1), k * 2.2, 2.6, -19.45, HONEY_D, WOOD)
 	end
-	box("ShopRegister", Vector3.new(1.8, 1.2, 1.4), 5.5, 4.75, -16.8, rgb(52, 56, 74))
-	neon("ShopRegisterScreen", Vector3.new(1.4, 0.6, 0.1), 5.5, 5.6, -16.45, rgb(110, 232, 255))
-	-- Una cesta de "notas" (monedas) sobre el mostrador.
+	box("ShopRegister", Vector3.new(2, 1.3, 1.5), 5.5, 5.25, -21.3, BRASS, Enum.Material.Metal)
+	box("ShopRegisterKeys", Vector3.new(1.6, 0.2, 0.8), 5.5, 5.95, -20.8, CREAM)
+	-- Un cuenco de notas (monedas) de latón sobre el mostrador.
 	for k = 0, 5 do
-		local coin = box("ShopCoin", Vector3.new(0.2, 0.9, 0.9), -5 + (k % 3) * 0.9, 4.6 + math.floor(k / 3) * 0.25, -16.5 + (k % 2) * 0.4, rgb(255, 204, 64), Enum.Material.Neon)
+		local coin = box("ShopCoin", Vector3.new(0.2, 0.9, 0.9), -5 + (k % 3) * 0.9, 5 + math.floor(k / 3) * 0.25, -21 + (k % 2) * 0.4, BRASS, Enum.Material.Metal)
 		coin.Shape = Enum.PartType.Cylinder
-		coin.CastShadow = false
 	end
-	-- Estanterías en la pared del fondo, con muestras de línea en L.
+	-- Estanterías de madera en la pared del fondo, con muestras de línea.
 	local n = 0
-	for row, y in ipairs({ 7.2, 10.2 }) do
-		box("ShopShelf", Vector3.new(44, 0.35, 1.8), 0, y, -22.6, white)
-		for k = -5, 5 do
+	for row, y in ipairs({ 6.2, 9.4, 12.6 }) do
+		box("ShopShelf", Vector3.new(30, 0.4, 2), 8, y, Z0 + 1.6, WALNUT, WOOD)
+		for k = -3, 3 do
 			n += 1
 			local color = SHELF_COLORS[(n - 1) % #SHELF_COLORS + 1]
-			local x = k * 4 + (row % 2 == 0 and 1.6 or 0)
-			neon("ShelfSample", Vector3.new(2, 0.6, 0.6), x - 0.4, y + 0.5, -22.6, color)
-			neon("ShelfSample", Vector3.new(0.6, 0.6, 1.3), x + 0.7, y + 0.5, -22.25, color)
+			local x = 8 + k * 4 + (row % 2 == 0 and 1.6 or 0)
+			box("ShelfSample", Vector3.new(2, 0.7, 0.7), x - 0.4, y + 0.55, Z0 + 1.6, color)
+			box("ShelfSample", Vector3.new(0.7, 0.7, 1.4), x + 0.65, y + 0.55, Z0 + 2, color)
 		end
 	end
-	-- El cartel del fondo, sobre las estanterías.
-	local banner = box("ShopBackSign", Vector3.new(30, 2.6, 0.4), 0, 13.6, -22.9, white)
-	sign(banner, Enum.NormalId.Back, "¡PERSONAJES NUEVOS CADA DÍA!", hot, 30)
+	for _, x in ipairs({ -7, 23 }) do
+		box("ShopShelfSide", Vector3.new(0.6, 9, 2.2), x, 8.4, Z0 + 1.6, WALNUT_D, WOOD)
+	end
 
 	-- El tendero, detrás del mostrador, mirando a la plaza.
-	local keeperAt = (frame * CFrame.new(0, 0.4, -19.5)).Position
+	local keeperAt = (frame * CFrame.new(0, 0.65, -24)).Position
 	local keeper = anchor(group, "ShopKeeperSpot", keeperAt)
 	keeper.CFrame = CFrame.lookAt(keeperAt, keeperAt + toward)
-
 	-- Acercarse al mostrador abre la tienda (por delante del tendero).
-	local spot = anchor(group, "ShopSpot", (frame * CFrame.new(0, 0, -13)).Position)
+	local spot = anchor(group, "ShopSpot", (frame * CFrame.new(0, 0, -17)).Position)
 	trigger(spot, "shop", "shop", 4)
 
 	------------------------------------------------------------------
-	-- En el centro: la plataforma del destacado del día
+	-- El destacado del día: un pedestal pequeño con vitrina redonda
 	------------------------------------------------------------------
 
-	local fz = -5
-	upright("ShopFeaturedBase", 12, 1, 0, 0.9, fz, white, nil, true)
-	upright("ShopFeaturedRing", 12.8, 0.6, 0, 0.7, fz, rgb(255, 196, 64), Enum.Material.Neon, false).CastShadow = false
-	upright("ShopFeaturedTop", 9.5, 0.4, 0, 1.55, fz, rgb(255, 236, 244), nil, false)
-	-- La cúpula: un cilindro de cristal, sin techo que tape.
-	local dome = upright("ShopFeaturedDome", 10, 9, 0, 6.2, fz, glassColor, Enum.Material.Glass, true)
-	dome.Transparency = 0.88
+	local fzz = -7
+	upright("ShopFeaturedBase", 6, 1.2, 0, 1.2, fzz, WALNUT, WOOD, true)
+	upright("ShopFeaturedRing", 6.4, 0.3, 0, 1.85, fzz, BRASS, Enum.Material.Metal, false)
+	upright("ShopFeaturedTop", 5, 0.3, 0, 2, fzz, BURGUNDY, Enum.Material.Fabric, false)
+	local dome = upright("ShopFeaturedDome", 5.4, 5.6, 0, 4.9, fzz, rgb(220, 236, 255), Enum.Material.Glass, true)
+	dome.Transparency = 0.86
 	dome.CastShadow = false
-	upright("ShopFeaturedCap", 10.6, 0.5, 0, 10.9, fz, rgb(255, 196, 64), Enum.Material.Neon, false).CastShadow = false
-	-- El foco que la ilumina desde el techo.
-	local spotPart = box("ShopFeaturedSpot", Vector3.new(1.4, 0.8, 1.4), 0, 16.2, fz, rgb(60, 60, 80))
+	upright("ShopFeaturedCap", 5.8, 0.4, 0, 7.8, fzz, BRASS, Enum.Material.Metal, false)
+	local spotPart = box("ShopFeaturedSpot", Vector3.new(1.2, 0.8, 1.2), 0, H - 1, fzz, BRASS, Enum.Material.Metal)
 	local spotLight = Instance.new("SpotLight")
 	spotLight.Face = Enum.NormalId.Bottom
-	spotLight.Angle = 40
-	spotLight.Range = 22
-	spotLight.Brightness = 3
-	spotLight.Color = rgb(255, 240, 220)
+	spotLight.Angle = 30
+	spotLight.Range = 20
+	spotLight.Brightness = 2.5
+	spotLight.Color = rgb(255, 230, 190)
 	spotLight.Parent = spotPart
-	local featuredAt = (frame * CFrame.new(0, 1.75, fz)).Position
+	local featuredAt = (frame * CFrame.new(0, 2.15, fzz)).Position
 	local featured = anchor(group, "ShopFeatured", featuredAt)
 	featured.CFrame = CFrame.lookAt(featuredAt, featuredAt + toward)
-	-- Su placa, mirando a la puerta.
-	local plaque = box("ShopFeaturedPlaque", Vector3.new(6, 1.4, 0.3), 0, 1.6, fz + 6.3, white)
-	plaque.CFrame = frame * CFrame.new(0, 1.6, fz + 6.3) * CFrame.Angles(math.rad(-20), 0, 0)
-	sign(plaque, Enum.NormalId.Back, "⭐ DESTACADO DEL DÍA", accent, 40)
+	local plaque = box("ShopFeaturedPlaque", Vector3.new(5, 1.2, 0.3), 0, 1.4, fzz + 3.4, WALNUT_D, WOOD)
+	plaque.CFrame = frame * CFrame.new(0, 1.4, fzz + 3.4) * CFrame.Angles(math.rad(-20), 0, 0)
+	sign(plaque, Enum.NormalId.Back, "DESTACADO DEL DÍA", BRASS, 40)
 
 	------------------------------------------------------------------
-	-- A los lados: las ocho vitrinas
+	-- A los lados: las ocho vitrinas de madera y cristal
 	------------------------------------------------------------------
 
 	for i, spec in ipairs(Lobby.SHOP_CASES) do
 		local x, z = spec[1], spec[2]
-		box("ShopCaseBase", Vector3.new(6, 2.4, 6), x, 1.6, z, white, nil, true)
-		neon("ShopCaseGlow", Vector3.new(6.2, 0.25, 6.2), x, 2.85, z, accent)
-		glass("ShopCaseGlass", Vector3.new(5.6, 7, 5.6), x, 6.5, z, true)
-		box("ShopCaseCap", Vector3.new(6.2, 0.6, 6.2), x, 10.3, z, white)
-		local bulb = lamp(x, 9.6, z, rgb(255, 245, 230), 12)
-		bulb.Size = Vector3.new(0.7, 0.7, 0.7)
-		local at = (frame * CFrame.new(x, 2.98, z)).Position
-		local inward = (frame * CFrame.new(0, 2.98, z)).Position - at
+		box("ShopCaseBase", Vector3.new(5.6, 2.6, 5.6), x, 1.8, z, WALNUT, WOOD, true)
+		box("ShopCaseTrim", Vector3.new(5.8, 0.3, 5.8), x, 3.15, z, BRASS, Enum.Material.Metal)
+		glass("ShopCaseGlass", Vector3.new(5.2, 6.4, 5.2), x, 6.5, z, true, rgb(220, 236, 255), 0.82)
+		for _, c in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 } }) do
+			box("ShopCasePost", Vector3.new(0.4, 6.4, 0.4), x + c[1] * 2.6, 6.5, z + c[2] * 2.6, WALNUT_D, WOOD)
+		end
+		box("ShopCaseCap", Vector3.new(5.8, 0.6, 5.8), x, 10, z, WALNUT, WOOD)
+		local bulb = neon("ShopCaseBulb", Vector3.new(0.8, 0.3, 0.8), x, 9.55, z, rgb(255, 230, 190))
+		glow(bulb, rgb(255, 225, 180), 10, 0.9)
+		local at = (frame * CFrame.new(x, 3.3, z)).Position
+		local inward = (frame * CFrame.new(0, 3.3, z)).Position - at
 		local case = anchor(group, "ShopCase_" .. i, at)
 		case.CFrame = CFrame.lookAt(at, at + inward.Unit)
 	end
 
+	-- Una planta en maceta de madera a cada lado de la puerta, por dentro.
+	for _, side in ipairs({ -1, 1 }) do
+		box("ShopPlanter", Vector3.new(2.6, 2.4, 2.6), side * 11, 1.85, 5, WALNUT, WOOD, true)
+		for k, h in ipairs({ 2.2, 1.6, 1 }) do
+			box("ShopPlant", Vector3.new(h, h, h), side * 11 + (k - 2) * 0.4, 3.3 + k * 0.9, 5 + (k % 2) * 0.3, k == 2 and rgb(70, 130, 60) or rgb(56, 110, 50))
+		end
+	end
+
 	------------------------------------------------------------------
-	-- Fuera: la pasarela de líneas
+	-- Fuera: el porche y la pasarela de líneas
 	------------------------------------------------------------------
 
-	box("ShopRunwayDeck", Vector3.new(52, 0.8, 15), 0, 0.4, 16, rgb(186, 166, 244), nil, true)
-	neon("ShopRunwayEdge", Vector3.new(52.4, 0.2, 0.4), 0, 0.85, 23.6, accent)
-	neon("ShopRunwayEdge", Vector3.new(52.4, 0.2, 0.4), 0, 0.85, 8.4, accent)
+	box("ShopPorch", Vector3.new(70, 0.6, 7), 0, 0.5, Z1 + 4.4, WALNUT, WOOD, true)
+	box("ShopStep", Vector3.new(16, 0.35, 2), 0, 0.2, Z1 + 8.6, WALNUT_D, WOOD, true)
+	for _, x in ipairs({ -34, -27, -20, -13, -8, 8, 13, 20, 27, 34 }) do
+		box("ShopRailPost", Vector3.new(0.7, 3.2, 0.7), x, 2.2, Z1 + 7.6, WALNUT_D, WOOD, true)
+	end
+	for _, span in ipairs({ { -34, -8 }, { 8, 34 } }) do
+		local mid, w = (span[1] + span[2]) / 2, span[2] - span[1]
+		box("ShopRail", Vector3.new(w + 0.7, 0.4, 0.5), mid, 3.6, Z1 + 7.6, HONEY, WOOD, true)
+		box("ShopRail", Vector3.new(w + 0.7, 0.3, 0.4), mid, 2.2, Z1 + 7.6, HONEY_D, WOOD)
+	end
+	-- Postes del porche que sostienen el alero, con un farol en los de la puerta.
+	for _, x in ipairs({ -20, -8, 8, 20 }) do
+		box("ShopPorchPost", Vector3.new(1, 13, 1), x, 7, Z1 + 6.6, WALNUT_D, WOOD, true)
+	end
+	box("ShopEave", Vector3.new(44, 0.8, 8), 0, 13.6, Z1 + 3.8, SHINGLE, Enum.Material.Slate)
+	lantern("ShopPorchLantern", -8, 10.6, Z1 + 5.8, 18)
+	lantern("ShopPorchLantern", 8, 10.6, Z1 + 5.8, 18)
+	-- Un banco de madera en el porche.
+	box("ShopBench", Vector3.new(6, 0.5, 1.8), 24, 1.9, Z1 + 3.2, HONEY, WOOD, true)
+	box("ShopBenchBack", Vector3.new(6, 1.8, 0.4), 24, 3, Z1 + 2.4, HONEY, WOOD)
+	for _, dx in ipairs({ -2.6, 2.6 }) do
+		box("ShopBenchLeg", Vector3.new(0.4, 1.4, 1.6), 24 + dx, 1.1, Z1 + 3.2, WALNUT_D, WOOD)
+	end
+
+	-- La pasarela: tarima baja de tablones a la izquierda del camino, con
+	-- un zigzag de baldosas crema; las líneas que corren son pequeñas
+	-- (ShopShowcase.RUNWAY_SCALE) y no pasan por la entrada.
+	box("ShopRunwayDeck", Vector3.new(28, 0.6, 15), -28, 0.3, 24, WALNUT, WOOD, true)
+	box("ShopRunwayEdge", Vector3.new(28.6, 0.2, 15.6), -28, 0.05, 24, BRASS, Enum.Material.Metal)
 	local top = Lobby.SHOP_RUNWAY_TOP
 	for i = 1, #Lobby.SHOP_RUNWAY - 1 do
 		local a, b = Lobby.SHOP_RUNWAY[i], Lobby.SHOP_RUNWAY[i + 1]
 		local mx, mz = (a[1] + b[1]) / 2, (a[2] + b[2]) / 2
-		local lx, lz = math.abs(b[1] - a[1]) + 4, math.abs(b[2] - a[2]) + 4
-		box("ShopRunwayTile", Vector3.new(lx, 0.3, lz), mx, top - 0.15, mz, rgb(255, 255, 255), nil, false).CastShadow = false
+		local lx, lz = math.abs(b[1] - a[1]) + 2.4, math.abs(b[2] - a[2]) + 2.4
+		box("ShopRunwayTile", Vector3.new(lx, 0.2, lz), mx, top - 0.1, mz, CREAM, nil, false).CastShadow = false
 	end
 	for i, p in ipairs(Lobby.SHOP_RUNWAY) do
 		anchor(group, "ShopRunway_" .. i, (frame * CFrame.new(p[1], top, p[2])).Position)
 	end
-	--[[
-		El cartel de la pasarela: a un lado (a la derecha, donde no pasa el
-		zigzag), no un arco a lo ancho: el arco tapaba la fachada desde la
-		plaza (visto en Studio el 03/11/2026).
-	]]
-	for _, x in ipairs({ 15, 25 }) do
-		box("ShopRunwayPost", Vector3.new(0.9, 7, 0.9), x, 4.3, 20.5, white, nil, true)
+	-- Su cartel, detrás de la tarima (hacia el porche), mirando a la plaza.
+	for _, x in ipairs({ -36, -20 }) do
+		box("ShopRunwayPost", Vector3.new(0.8, 6, 0.8), x, 3.3, 16.8, WALNUT_D, WOOD, true)
 	end
-	local board = box("ShopRunwayArch", Vector3.new(11.6, 3, 0.6), 20, 6.6, 20.5, accent)
-	sign(board, Enum.NormalId.Back, "〰 PRUEBA LAS LÍNEAS 〰", white, 30)
-	lamp(15, 8.2, 20.5, rgb(255, 214, 160), 18)
-	lamp(25, 8.2, 20.5, rgb(255, 214, 160), 18)
-	local signAt = (frame * CFrame.new(20, 6.6, 20.5)).Position
+	local board = box("ShopRunwayArch", Vector3.new(17, 2.6, 0.5), -28, 5.2, 16.8, WALNUT_D, WOOD)
+	sign(board, Enum.NormalId.Back, "PRUEBA LAS LÍNEAS", CREAM, 30)
+	box("ShopRunwayTrim", Vector3.new(17.4, 0.3, 0.6), -28, 6.6, 16.8, BRASS, Enum.Material.Metal)
+	local signAt = (frame * CFrame.new(-28, 5.2, 16.8)).Position
 	anchor(group, "ShopRunwaySign", signAt)
 
-	-- Macetas a los lados de la puerta.
-	for _, side in ipairs({ -1, 1 }) do
-		upright("ShopPot", 2.6, 2.2, side * 9, 1.5, 9, rgb(240, 150, 180), nil, true)
-		local bush = box("ShopBush", Vector3.new(3, 3, 3), side * 9, 3.6, 9, rgb(120, 200, 120))
-		bush.Shape = Enum.PartType.Ball
-		local flower = box("ShopFlower", Vector3.new(0.8, 0.8, 0.8), side * 9 + 0.6, 4.8, 9.4, rgb(255, 120, 170))
-		flower.Shape = Enum.PartType.Ball
+	-- Faroles en postes a lo largo del camino de entrada.
+	for _, z in ipairs({ 20, 28 }) do
+		for _, side in ipairs({ -1, 1 }) do
+			box("ShopPathPost", Vector3.new(0.6, 5, 0.6), side * 8, 2.5, z, WALNUT_D, WOOD, true)
+			lantern("ShopPathLantern", side * 8, 5.9, z, 14)
+		end
 	end
 end
 
@@ -2826,7 +2988,7 @@ local function padSymbol(part, text)
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.FredokaOne
+	label.Font = Enum.Font.GothamBlack
 	label.TextScaled = true
 	label.TextColor3 = Color3.new(1, 1, 1)
 	label.TextTransparency = 0.25
@@ -5051,7 +5213,7 @@ Lobby.WALKERS = {
 		pN = { 20, 14.8 }, pNE = { 23.9, 16.1 }, pE = { 25.2, 20 }, pSE = { 23.9, 23.9 },
 		pS = { 20, 25.2, stop = true }, pSW = { 16.1, 23.9 }, pW = { 14.8, 20 }, pNW = { 16.1, 16.1 },
 		-- Calles y salas.
-		sN = { 20, 11.5 }, shop = { 20, 7.3, stop = true },
+		sN = { 19, 12.5 }, shop = { 18.5, 6.4, stop = true },
 		sE = { 28.5, 20 }, music = { 32.6, 20, stop = true, act = "dance" },
 		sSW = { 17.5, 28.5 }, daily = { 17.5, 32.4, stop = true },
 		sSE = { 25.25, 28.5 }, taller = { 25.5, 32.5, stop = true },

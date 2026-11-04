@@ -26,11 +26,13 @@ const $log = document.getElementById('log');
 const log = (s) => { $log.textContent += s + '\n'; };
 window.onerror = (m, s, l) => log('ERROR ' + m + ' (linea ' + l + ')');
 
-const INK = '#2f2a4a', LW = 6;
+// 03/11/2026, el gran rediseño: colores más profundos y cálidos (nada de
+// pastel chillón), a juego con la interfaz nueva. Mismo dibujo.
+const INK = '#241f2c', LW = 6;
 const P = {
-  pink: '#ff8fb6', butter: '#ffd45a', mint: '#6fd6a0', sky: '#6cb2ff', lilac: '#b89bff', coral: '#ff7880',
-  peach: '#ffb27a', white: '#ffffff', grey: '#cfcbe2', red: '#f05242', gold: '#ffc846', brown: '#c98b5a',
-  dark: '#4a4466', green: '#7cc95a', orange: '#ff9d3c', purple: '#9b6bff', skin: '#ffd2b0', cream: '#fff3dc',
+  pink: '#c9566f', butter: '#e3ad4c', mint: '#3f9f88', sky: '#4d82c2', lilac: '#8667c2', coral: '#e05a4a',
+  peach: '#d98a5a', white: '#f6eedc', grey: '#b7ad9e', red: '#d8402f', gold: '#dfa53c', brown: '#9c6a42',
+  dark: '#3a3444', green: '#5d9e48', orange: '#e0802e', purple: '#7b52d0', skin: '#e9bf9c', cream: '#f4e6c8',
 };
 let g;
 function shape(path, fill, lw) {
@@ -155,6 +157,10 @@ const ICONS = [
   ['penguin', () => { shape(E(50, 56, 30, 36), P.dark); shape(E(50, 62, 19, 26), P.white, 4); dot(42, 40, 4, P.white); dot(58, 40, 4, P.white); dot(42, 40, 2); dot(58, 40, 2); shape(POLY([[44, 48], [56, 48], [50, 56]]), P.orange, 3); shape(E(38, 92, 9, 4), P.orange, 3); shape(E(62, 92, 9, 4), P.orange, 3); }],
   ['pig', () => { shape(POLY([[24, 26], [20, 8], [40, 20]]), P.pink, 4); shape(POLY([[76, 26], [80, 8], [60, 20]]), P.pink, 4); shape(C(50, 52, 34), P.pink); shape(E(50, 62, 15, 11), '#ff6f9e', 4); dot(44, 62, 3.5); dot(56, 62, 3.5); dot(38, 42, 4); dot(62, 42, 4); }],
   ['chick', () => { shape(C(50, 56, 32), P.butter); shape(POLY([[46, 52], [58, 56], [46, 60]]), P.orange, 3); dot(40, 46, 4); g.save(); g.translate(30, 66); g.rotate(-0.3); shape(E(0, 0, 12, 7), '#ffe48c', 4); g.restore(); oline([[50, 24], [46, 14]], P.butter, 3); }],
+  ['glasses', () => { for (const x of [16, 56]) shape(R(x, 38, 30, 22, 6), P.dark); stroke([[46, 44], [56, 44]], 6, INK); stroke([[10, 42], [16, 42]], 6, INK); stroke([[86, 42], [92, 42]], 6, INK); for (const x of [22, 62]) { g.fillStyle = '#ffffff'; g.fillRect(x, 42, 6, 6); } }],
+  ['catears', () => { shape(POLY([[14, 80], [24, 18], [46, 64]]), P.dark); shape(POLY([[86, 80], [76, 18], [54, 64]]), P.dark); shape(POLY([[24, 66], [28, 34], [38, 60]]), P.pink, 3); shape(POLY([[76, 66], [72, 34], [62, 60]]), P.pink, 3); }],
+  ['vinyl', () => { shape(C(50, 50, 40), '#1c1a22'); g.beginPath(); g.arc(50, 50, 30, 0, Math.PI * 2); g.lineWidth = 2; g.strokeStyle = '#4a4656'; g.stroke(); g.beginPath(); g.arc(50, 50, 23, 0, Math.PI * 2); g.stroke(); shape(C(50, 50, 13), P.coral, 4); dot(50, 50, 3.5, P.white); shine(32, 30, 6); }],
+  ['antenna', () => { oline([[50, 86], [50, 34]], P.grey, 6); shape(R(32, 78, 36, 12, 4), P.grey); shape(C(50, 26, 12), P.red); shine(46, 22, 4); for (const r of [20, 30]) { g.beginPath(); g.arc(50, 26, r, -0.9, -0.3); g.lineWidth = 4; g.strokeStyle = INK; g.stroke(); g.beginPath(); g.arc(50, 26, r, Math.PI + 0.3, Math.PI + 0.9); g.stroke(); } }],
   ['calendar', () => { shape(R(14, 20, 72, 66, 9), P.white); shape(R(14, 20, 72, 18, 6), P.coral); for (const x of [32, 68]) oline([[x, 14], [x, 26]], P.grey, 4); g.fillStyle = INK; for (let r = 0; r < 3; r++) for (let k = 0; k < 4; k++) g.fillRect(24 + k * 15, 46 + r * 12, 7, 6); shape(R(14, 20, 72, 66, 9), null); }],
 ];
 
@@ -181,7 +187,10 @@ async function save(name, canvas) {
   log('iconos: ' + ICONS.length + ' -> ' + ICONS.map((x) => x[0]).join(','));
   await save('iconos.png', sheet);
 
-  // El catálogo de personajes, reempaquetado a 6x6 (cabe en 1024).
+  // El catálogo de personajes, reempaquetado a 6x6 (cabe en 1024). YA NO:
+  // desde la fase 3 la hoja lleva fotos nuevas (personajes.html), así que
+  // solo se rehace si se pide con ?personajes en la dirección.
+  if (!location.search.includes('personajes')) { log('LISTO'); window.listo = true; return; }
   const cat = new Image();
   cat.src = '/catalogo.png';
   await cat.decode();

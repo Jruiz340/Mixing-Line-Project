@@ -24,9 +24,10 @@ function UI.icons()
 	return iconsModule
 end
 
--- Redondeada y gorda para titulos, como la del original; Gotham para leer.
+-- Titulos en Gotham Black (03/11/2026: la Fredoka redondeada se veia
+-- infantil); Gotham para leer.
 UI.font = {
-	display = Enum.Font.FredokaOne,
+	display = Enum.Font.GothamBlack,
 	bold = Enum.Font.GothamBold,
 	body = Enum.Font.GothamMedium,
 }
@@ -83,14 +84,17 @@ UI.dark = false
 UI.NIGHT = Color3.fromRGB(23, 22, 43)
 
 function UI.paletteFor(theme)
-	local bg = theme.fog
-	if UI.dark then
-		bg = bg:Lerp(UI.NIGHT, 0.86)
-	end
-	local light = luminance(bg) > 0.55
+	--[[
+		El gran rediseño (03/11/2026): los menus ya no son vidrio blanco
+		sobre los niveles claros ("blanco saturado que no deja ver nada",
+		"muy infantil"). Siempre oscuros y calidos, con el tono del mundo, y
+		el acento es la linea tal cual (sin aclarar a pastel).
+	]]
+	local bg = theme.fog:Lerp(UI.NIGHT, UI.dark and 0.9 or 0.8)
+	local light = false
 	local white = Color3.new(1, 1, 1)
-	local ink, inkSoft = UI.inkFor(bg)
-	local pastelAccent = theme.trail:Lerp(white, 0.22)
+	local ink, inkSoft = Color3.fromRGB(242, 234, 216), Color3.fromRGB(200, 190, 172)
+	local pastelAccent = theme.trail:Lerp(Color3.fromRGB(232, 87, 74), 0.25)
 	local accentInk = UI.inkFor(pastelAccent)
 
 	return {
@@ -490,15 +494,24 @@ end
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
+--[[
+	LOS COLORES DE LAS PASTILLAS. Se llaman "pastel" por historia, pero el
+	03/11/2026 (el gran rediseño: "muy infantil") pasaron a tonos sobrios y
+	calidos, con los mismos nombres para no tocar a nadie: pink = burdeos,
+	peach = terracota, butter = laton, mint = verde azulado, sky = azul
+	hondo, lilac = ciruela, coral = el coral de la linea, cloud = carbon.
+	Tinta crema (salvo el laton, que lleva tinta oscura).
+]]
+local CREAM = rgb(246, 238, 222)
 UI.pastel = {
-	pink = { fill = rgb(255, 184, 208), top = rgb(255, 218, 231), lip = rgb(224, 128, 166), ink = rgb(122, 34, 76) },
-	peach = { fill = rgb(255, 203, 164), top = rgb(255, 228, 204), lip = rgb(230, 146, 98), ink = rgb(120, 56, 18) },
-	butter = { fill = rgb(255, 228, 140), top = rgb(255, 243, 198), lip = rgb(226, 180, 66), ink = rgb(106, 72, 6) },
-	mint = { fill = rgb(158, 232, 196), top = rgb(206, 247, 226), lip = rgb(90, 188, 142), ink = rgb(18, 90, 60) },
-	sky = { fill = rgb(160, 212, 255), top = rgb(210, 235, 255), lip = rgb(96, 158, 226), ink = rgb(20, 64, 122) },
-	lilac = { fill = rgb(204, 186, 255), top = rgb(231, 222, 255), lip = rgb(144, 118, 224), ink = rgb(60, 34, 128) },
-	coral = { fill = rgb(255, 164, 164), top = rgb(255, 208, 208), lip = rgb(224, 100, 110), ink = rgb(118, 26, 34) },
-	cloud = { fill = rgb(242, 243, 252), top = rgb(255, 255, 255), lip = rgb(192, 196, 222), ink = rgb(50, 54, 88) },
+	pink = { fill = rgb(150, 50, 70), top = rgb(178, 74, 92), lip = rgb(96, 26, 42), ink = CREAM },
+	peach = { fill = rgb(184, 100, 58), top = rgb(206, 128, 84), lip = rgb(120, 58, 28), ink = CREAM },
+	butter = { fill = rgb(214, 160, 62), top = rgb(234, 190, 102), lip = rgb(146, 100, 28), ink = rgb(44, 30, 10) },
+	mint = { fill = rgb(40, 128, 112), top = rgb(62, 154, 136), lip = rgb(20, 82, 72), ink = CREAM },
+	sky = { fill = rgb(48, 86, 142), top = rgb(72, 112, 170), lip = rgb(26, 50, 94), ink = CREAM },
+	lilac = { fill = rgb(96, 72, 140), top = rgb(120, 96, 166), lip = rgb(58, 40, 94), ink = CREAM },
+	coral = { fill = rgb(214, 80, 66), top = rgb(232, 108, 92), lip = rgb(140, 40, 32), ink = CREAM },
+	cloud = { fill = rgb(56, 52, 64), top = rgb(74, 70, 84), lip = rgb(30, 28, 36), ink = CREAM },
 }
 
 -- Solo con raton (o mando) se "pasa por encima": en una pantalla tactil el
@@ -631,13 +644,13 @@ function UI.tile(parent, props)
 	gradient.Rotation = 90
 	gradient.Color = ColorSequence.new(tint.top, tint.fill)
 	gradient.Parent = face
-	UI.stroke(face, Color3.new(1, 1, 1), 2, 0.45)
+	UI.stroke(face, Color3.new(1, 1, 1), 1.5, 0.82)
 
 	-- El brillo fijo: una media luna blanca arriba que se desvanece.
 	local gloss = Instance.new("Frame")
 	gloss.Name = "Gloss"
 	gloss.BackgroundColor3 = Color3.new(1, 1, 1)
-	gloss.BackgroundTransparency = 0.6
+	gloss.BackgroundTransparency = 0.88
 	gloss.BorderSizePixel = 0
 	gloss.Position = UDim2.new(0, 5, 0, 3)
 	gloss.Size = UDim2.new(1, -10, 0.36, 0)

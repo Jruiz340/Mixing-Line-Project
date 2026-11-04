@@ -43,8 +43,13 @@ local ShopShowcase = {}
 
 ShopShowcase.NEAR = 120 -- a menos de esto se anima
 ShopShowcase.FAR = 420 -- a más de esto se deshace
-ShopShowcase.CASE_SCALE = 3.4
-ShopShowcase.FEATURED_SCALE = 4.4
+-- 03/11/2026: la tienda es una cabaña; vitrinas de 5.2 y el destacado en
+-- una vitrina redonda de 5.4 (antes ocupaba media tienda).
+ShopShowcase.CASE_SCALE = 3.2
+ShopShowcase.FEATURED_SCALE = 3.4
+-- Las líneas de la pasarela, a media escala (antes pasaban gigantes
+-- sobre la entrada).
+ShopShowcase.RUNWAY_SCALE = 0.5
 ShopShowcase.ANIMATED_CASES = 3 -- cuántas vitrinas se mueven a la vez (las más cercanas)
 ShopShowcase.RUNWAY_SECONDS = 7
 ShopShowcase.RUNWAY_SPEED = 14
@@ -99,7 +104,7 @@ local function tagGui(part, height)
 	name.BackgroundTransparency = 1
 	name.Size = UDim2.new(1, -10, 0, 30)
 	name.Position = UDim2.new(0, 5, 0, 4)
-	name.Font = Enum.Font.FredokaOne
+	name.Font = Enum.Font.GothamBlack
 	name.TextScaled = true
 	name.TextColor3 = rgb(50, 44, 84)
 	name.Parent = card
@@ -108,7 +113,7 @@ local function tagGui(part, height)
 	line.BackgroundTransparency = 1
 	line.Size = UDim2.new(1, -10, 0, 30)
 	line.Position = UDim2.new(0, 5, 0, 38)
-	line.Font = Enum.Font.FredokaOne
+	line.Font = Enum.Font.GothamBlack
 	line.TextScaled = true
 	line.Parent = card
 	return { gui = gui, stroke = stroke, name = name, line = line }
@@ -222,7 +227,7 @@ function ShopShowcase.start(opts)
 			line = line,
 			trail = kind == "trail" and skin or Skins.byId("sinestela"),
 			head = kind == "head" and skin or Skins.byId("sincabeza"),
-			theme = Lobby.theme, scale = Config.lineWidth / 2.8, lineHeight = Config.lineHeight,
+			theme = Lobby.theme, scale = Config.lineWidth / 2.8 * ShopShowcase.RUNWAY_SCALE, lineHeight = Config.lineHeight * ShopShowcase.RUNWAY_SCALE,
 		})
 		paintTag(runway.tag, skin, kind == "line" and "〰️" or (kind == "trail" and "✨" or "🎩"))
 	end
@@ -237,7 +242,7 @@ function ShopShowcase.start(opts)
 			elapsed = 0
 		end
 		local d = elapsed * ShopShowcase.RUNWAY_SPEED
-		local w, h = Config.lineWidth, Config.lineHeight
+		local w, h = Config.lineWidth * ShopShowcase.RUNWAY_SCALE, Config.lineHeight * ShopShowcase.RUNWAY_SCALE
 		local acc = 0
 		local pts = runway.points
 		local headAt, headDir = pts[#pts], (pts[#pts] - pts[#pts - 1]).Unit

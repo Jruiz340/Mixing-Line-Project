@@ -13,7 +13,7 @@ return function(t)
 			t.ok(offset.X + size.X <= 1000 and offset.Y + size.Y <= 1024, name .. " se sale de la hoja")
 			t.eq(Icons.INDEX[name], i - 1)
 		end
-		t.eq(#Icons.LIST, 93)
+		t.eq(#Icons.LIST, 97)
 		t.ok(string.find(Icons.SHEET, "^rbxassetid://%d+$"), "la hoja está subida")
 	end)
 

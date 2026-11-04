@@ -2504,6 +2504,50 @@ Fase 4, entrar al juego:
   por su ficha (no se pueden escuchar desde aquí): que el dueño los
   escuche y cambie los que no le gusten.
 
+Fase 5, la interfaz de pastel a elegante (todo desde el centro):
+- `UI.pastel`: los 8 tintes de las pastillas con los MISMOS nombres pero
+  en tonos sobrios y cálidos (pink = burdeos, peach = terracota, butter =
+  latón, mint = verde azulado, sky = azul hondo, lilac = ciruela, coral =
+  coral de la línea, cloud = carbón), tinta crema. Menos brillo de
+  plástico (borde blanco 0.82, reflejo 0.88).
+- `UI.paletteFor`: los menús siempre oscuros y cálidos con el tono del
+  mundo (fog hacia la noche al 80 %), tinta crema, acento = la línea (ya
+  no pastel). Se acabó el vidrio blanco sobre niveles claros.
+- Letra: Fredoka One (redonda, infantil) → Gotham Black en todo el juego
+  (`UI.font.display` y los 14 sitios que la ponían a mano).
+- La tienda, de cabaña: paleta `C` de pergamino crema, nogal, latón y
+  coral; fondo de tablones de madera con juntas y vetas, luz cálida
+  arriba (antes lavanda con lunares blancos).
+- Iconos: la hoja repintada con colores más profundos (`iconos.html`,
+  paleta `P`) y 4 nuevos para los adornos (gafas, orejas, vinilo, antena);
+  `Icons.SHEET` nuevo. La página ya NO rehace `personajes.png` salvo con
+  `?personajes`.
+- Revisado con capturas en Studio (una fila de pastillas con iconos).
+
+Fase 6 (primera parte), la tienda del lobby como CABAÑA de madera
+(`Lobby.luau`, `shopRoom`; ver su comentario):
+- La parcela creció a 84 x 63 studs (rect `{11.5, 0.5, 25.5, 11}`):
+  hacia la derecha no cabe (el lago), así que crece hacia la izquierda y
+  hacia la plaza; su calle es ahora `{17.5, 11, 19.5, 14}` y los puntos
+  de paseo de los amigos `sN`/`shop` se movieron con la puerta. La cabaña
+  va recta (`axisToward`) aunque la parcela no esté centrada.
+- Cabaña de troncos (vigas en dos tonos de miel), esquinas de nogal,
+  tejado a dos aguas de tejas de pizarra con hileras, hastiales en
+  escalones (vóxel), chimenea de piedra con humo, ventanas con marco y
+  cruz, porche con baranda, alero, faroles de latón y un banco; letrero
+  TIENDA en tabla de nogal con borde de latón y la línea en zigzag.
+- Dentro: tablones, alfombra burdeos con borde de latón, hogar encendido
+  con repisa y velas, faroles colgados, vigas del techo, mostrador de
+  madera con caja de latón, estanterías con muestras de las líneas
+  nuevas, plantas. El DESTACADO en un pedestal pequeño con vitrina
+  redonda (5,4 de ancho; `ShopShowcase.FEATURED_SCALE` 3,4) y las 8
+  vitrinas de madera y cristal a lo largo de las paredes (`CASE_SCALE`
+  3,2).
+- La pasarela de líneas va a la IZQUIERDA del camino, en una tarima baja,
+  con las líneas a media escala (`ShopShowcase.RUNWAY_SCALE` 0,5): ya no
+  pasa gigante por la entrada.
+- Revisado con capturas en Studio (de lejos, la fachada y el interior).
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis

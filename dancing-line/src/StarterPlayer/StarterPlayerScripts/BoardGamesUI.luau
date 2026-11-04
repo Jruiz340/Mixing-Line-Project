@@ -251,7 +251,7 @@ function BoardGamesUI.start(ctx)
 				glyph.AnchorPoint = Vector2.new(0.5, 0.5)
 				glyph.Position = UDim2.new(0.5, 0, 0.5, 0)
 				glyph.Size = UDim2.new(0.6, 0, 0.6, 0)
-				glyph.Font = Enum.Font.FredokaOne
+				glyph.Font = Enum.Font.GothamBlack
 				glyph.TextScaled = true
 				glyph.Text = ""
 				glyph.ZIndex = 2
