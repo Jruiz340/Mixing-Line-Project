@@ -3281,9 +3281,11 @@ end
 	una nube "Bajar" (disparador "parkourDown") que te deja abajo. Abajo,
 	el arco de la salida con su letrero y un cartel con el premio.
 ]]
+-- (04/11/2026) madera, piedra y latón que se turnan (antes caramelo pastel):
+-- siguen siendo distintos entre sí para leer los saltos.
 local PARKOUR_TINTS = {
-	rgb(255, 184, 208), rgb(255, 203, 164), rgb(255, 228, 140),
-	rgb(158, 232, 196), rgb(160, 212, 255), rgb(204, 186, 255),
+	rgb(176, 122, 69), rgb(128, 122, 116), rgb(122, 35, 51),
+	rgb(107, 68, 41), rgb(196, 150, 70), rgb(80, 76, 86),
 }
 local function parkourTower(model)
 	local p = Lobby.PARKOUR
@@ -3293,15 +3295,16 @@ local function parkourTower(model)
 	local center = Lobby.at(p.at[1], p.at[2], GRASS_TOP)
 	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
 	local k = kit(group, center, toward)
-	local white = rgb(250, 250, 255)
-	local gold = rgb(255, 206, 84)
+	-- la torre: piedra con anillos de latón, remates de nogal (04/11/2026)
+	local white = rgb(74, 46, 28)
+	local gold = rgb(217, 164, 65)
 
 	-- La base y la columna con sus anillos.
-	k.cyl("Plinth", 1.2, 40, 0, 0.6, 0, rgb(236, 232, 250), Enum.Material.SmoothPlastic, true)
-	k.cyl("PlinthRim", 1, 41.5, 0, 0.5, 0, PARKOUR_TINTS[6], Enum.Material.SmoothPlastic, false)
-	k.cyl("Pillar", p.top, 9, 0, p.top / 2, 0, white, Enum.Material.SmoothPlastic, true)
+	k.cyl("Plinth", 1.2, 40, 0, 0.6, 0, rgb(140, 132, 122), Enum.Material.Cobblestone, true)
+	k.cyl("PlinthRim", 1, 41.5, 0, 0.5, 0, rgb(96, 90, 84), Enum.Material.Slate, false)
+	k.cyl("Pillar", p.top, 9, 0, p.top / 2, 0, rgb(136, 128, 120), Enum.Material.Slate, true)
 	for i = 1, math.floor(p.top / 9) do
-		k.cyl("PillarRing", 1.4, 9.6, 0, i * 9, 0, PARKOUR_TINTS[(i - 1) % #PARKOUR_TINTS + 1], Enum.Material.SmoothPlastic, false)
+		k.cyl("PillarRing", 1.4, 9.6, 0, i * 9, 0, gold, Enum.Material.Metal, false)
 	end
 
 	-- El recorrido.
@@ -3325,8 +3328,8 @@ local function parkourTower(model)
 				local sign = k.box("HalfSign", Vector3.new(4.5, 1.6, 0.3), x, y + 2.6, z, white)
 				local out = Vector3.new(x, 0, z).Unit
 				sign.CFrame = k.at(x, y + 2.6, z) * CFrame.lookAt(Vector3.zero, -Vector3.new(out.X, 0, out.Z))
-				headerSign(sign, "¡Mitad!", rgb(144, 118, 224), Enum.NormalId.Back)
-				headerSign(sign, "¡Mitad!", rgb(144, 118, 224), Enum.NormalId.Front)
+				headerSign(sign, "¡Mitad!", rgb(242, 234, 216), Enum.NormalId.Back)
+				headerSign(sign, "¡Mitad!", rgb(242, 234, 216), Enum.NormalId.Front)
 				k.box("HalfPost", Vector3.new(0.3, 2.2, 0.3), x, y + 1.1, z, rgb(150, 150, 170))
 			end
 		elseif kind == "post" then
@@ -3357,8 +3360,8 @@ local function parkourTower(model)
 	end
 
 	-- La meta: disco dorado con barandilla, la nota gigante y su disparador.
-	k.cyl("GoalDisc", 1.2, 18, 0, p.top + 0.6, 0, gold, Enum.Material.SmoothPlastic, true)
-	k.cyl("GoalRim", 0.8, 19.5, 0, p.top + 0.2, 0, white, Enum.Material.SmoothPlastic, false)
+	k.cyl("GoalDisc", 1.2, 18, 0, p.top + 0.6, 0, rgb(176, 122, 69), Enum.Material.WoodPlanks, true)
+	k.cyl("GoalRim", 0.8, 19.5, 0, p.top + 0.2, 0, gold, Enum.Material.Metal, false)
 	-- Dos huecos en la barandilla: por donde se llega (el angulo del
 	-- ultimo escalon) y, enfrente, por donde se baja.
 	local arrive = Lobby.PARKOUR_STEPS[#Lobby.PARKOUR_STEPS][2] % 360
@@ -3377,12 +3380,12 @@ local function parkourTower(model)
 	local note = Instance.new("Model")
 	note.Name = "GoalNote"
 	note.Parent = group
-	local head = Scenery.block(note, center, Vector3.new(3.6, 3.6, 3.6), gold, 0, Enum.Material.Neon)
-	head.Shape = Enum.PartType.Ball
+	-- la nota de la meta, de latón y de cubitos
+	local head = Scenery.block(note, center, Vector3.new(3.6, 3, 2), gold, 0, Enum.Material.Metal)
 	head.CFrame = k.at(-1.4, p.top + 4, 0)
-	local stem = Scenery.block(note, center, Vector3.new(0.7, 8, 0.7), gold, 0, Enum.Material.Neon)
+	local stem = Scenery.block(note, center, Vector3.new(0.7, 8, 0.7), gold, 0, Enum.Material.Metal)
 	stem.CFrame = k.at(0.2, p.top + 8, 0)
-	local flag = Scenery.block(note, center, Vector3.new(3, 1.2, 0.7), gold, 0, Enum.Material.Neon)
+	local flag = Scenery.block(note, center, Vector3.new(3, 1.2, 0.7), gold, 0, Enum.Material.Metal)
 	flag.CFrame = k.at(1.6, p.top + 11.2, 0) * CFrame.Angles(0, 0, math.rad(-25))
 	local light = Instance.new("PointLight")
 	light.Color = gold
@@ -5307,7 +5310,8 @@ local function parkFence(model)
 	group.Name = "ParkFence"
 	group.Parent = model
 	local R = Lobby.FENCE_R
-	local hedgeC, stone = rgb(66, 132, 70), rgb(214, 210, 200)
+	-- (04/11/2026) seto de un verde menos vivo y piedra cálida, no blanca
+	local hedgeC, stone = rgb(60, 104, 56), rgb(158, 150, 138)
 	local gaps = {}
 	for _, b in ipairs(Lobby.BIOMES) do
 		table.insert(gaps, b.angle)

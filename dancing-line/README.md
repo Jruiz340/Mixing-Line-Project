@@ -2672,6 +2672,12 @@ iluminación de Studio devuelta tal cual desde una copia).
   nogal colgado entre las columnas, pupitres y taburetes de madera. La
   pizarra (AcademyBoard) y el sitio del profe no se movieron.
 
+- La Torre del Ritmo: columna de piedra con anillos de latón, peldaños en
+  madera, piedra, burdeos y latón (`PARKOUR_TINTS`, distintos entre sí),
+  remates y cartel "¡Mitad!" de nogal, meta de tablones con aro de latón
+  y la nota de la meta de latón de cubitos. El seto con puertas (`parkFence`)
+  en un verde menos vivo y piedra cálida (antes casi blanca).
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).
