@@ -15,7 +15,9 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000000000000000000. El lobby campamento: cielo, lago, pasto y caminos (04/11/2026) — EMPEZAR POR AQUÍ
+## 00000000000000000000. El lobby campamento: cielo, lago, pasto y caminos (04/11/2026)
+
+> **Revisado por el dueño el 04/11/2026: "va bien".**
 
 - [ ] Es de tarde casi noche (sol bajo, cielo anaranjado arriba azul), sin
       sol de dibujo con rayos.
