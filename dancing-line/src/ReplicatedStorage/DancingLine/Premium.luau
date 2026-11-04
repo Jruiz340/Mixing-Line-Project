@@ -8,8 +8,10 @@
 	      vip     +50 % de notas en todo lo que se gana jugando, el titulo
 	              "VIP ✦" y tu nombre dorado en la plaza.
 	      pack    el Pack Premium: tres accesorios exclusivos (linea
-	              Nebulosa, estela Cometa, adorno Corona de diamante) y el
-	              titulo "★ Superestrella ★".
+	              Nebulosa, Alas de oro, adorno Corona de diamante; la
+	              estela Cometa se retiró el 03/11/2026) y el titulo
+	              "★ Superestrella ★".
+	Guía para crearlos en el Creator Hub: GUIA_PASES_ROBLOX.md (raíz).
 	      avatar  "Tu avatar corriendo" (el de siempre, Config.avatarPassId).
 	  - PRODUCTOS (Developer Product, se compran las veces que quieras):
 	      notas2  potenciador: notas x2 durante 30 minutos.
