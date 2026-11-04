@@ -2615,6 +2615,27 @@ iluminación de Studio devuelta tal cual desde una copia).
   cofre) y, mientras se juega, la cámara no se aleja (`maze.lockCamera`,
   `CameraMaxZoomDistance` 7) para no ver por encima; vuelve al salir.
 
+**Fase 6b, segunda tanda: el Taller y el Pabellón del desafío REHECHOS**
+(no solo de color) y más grandes:
+- Desafío (`dailyRoom`, parcela `{14, 31, 21, 41}`): plataforma de piedra
+  de dos escalones con filete de latón y rombo en el suelo, ocho columnas
+  de mármol de cubitos con basa y capitel de latón, techo escalonado de
+  pizarra en cuatro pisos y el trofeo de cubitos arriba, farol colgado
+  sobre el pedestal (GemAnchor), pórtico de nogal con el letrero
+  (DailyHeader), camino ceremonial de losas con cuatro pebeteros con
+  fuego, cuatro estandartes burdeos con la línea en zigzag bordada,
+  bancos, setos bajos y farolas.
+- Taller (`workshopRoom`, parcela `{23, 31, 31, 40}`, el granero 6 studs
+  hacia la plaza: `Lobby.WORKSHOP_SHIFT`): granero de tablones en dos
+  tonos con esquinas de nogal, tejado de pizarra con hastiales en
+  escalones, chimenea de ladrillo con humo, PORTÓN corredizo abierto
+  alineado con su calle (proyectado sobre el eje del marco) y el letrero
+  TALLER (CabinHeader); dentro, tablero de dibujo con un nivel trazado,
+  pared de herramientas, banco con botes, MAQUETA de nivel con la línea en
+  zigzag, tablones, caballete, cajas, altillo con escalera, faroles y la
+  galería (`Lobby.SHOWCASE` nueva); fuera, andamio, barriles y farolas.
+- Revisado en Studio (fuera y dentro).
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).

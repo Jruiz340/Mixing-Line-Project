@@ -93,7 +93,7 @@ lo que queda, más grande si hace falta (se puede ampliar el mapa).
 - [x] El aro alrededor del tocadiscos de la plaza: sin contrastes fuertes.
 - [x] El laberinto: un laberinto de verdad, sin poder ver el camino desde
       lejos ni subir la cámara para hacer trampa.
-- [ ] Taller y Pabellón del desafío: rehechos (no solo color), más grandes
+- [x] Taller y Pabellón del desafío: rehechos (no solo color), más grandes
       y detallados.
 - [ ] Los minijuegos (Simón, baldosas, lluvia de notas, pesca, torre),
       la zona de los mundos, la Academia y el club de juegos de mesa: al
