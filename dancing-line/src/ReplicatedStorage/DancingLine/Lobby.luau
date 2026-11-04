@@ -1712,10 +1712,12 @@ local function musicRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
 	toward = axisToward(toward)
 	local k = kit(group, center, toward)
-	local white = rgb(250, 248, 255)
+	-- 03/11/2026: la tarima, los postes y el letrero, de nogal (antes
+	-- blancos); la concha y la marquesina, ciruela (los colores de la sala).
+	local white = rgb(107, 68, 41)
 	local wall = room.colors[2]
 	local accent = room.colors[3]
-	local dark = rgb(46, 50, 62)
+	local dark = rgb(40, 36, 42)
 	local r = room.rect
 
 	-- La pista: baldosas que el cliente enciende al ritmo.
@@ -1751,8 +1753,10 @@ local function musicRoom(model, room)
 	for _, side in ipairs({ -1, 1 }) do
 		k.box("CanopyPost", Vector3.new(1.2, 17.6, 1.2), side * 20.8, 8.8, -5.8, white, nil, true)
 	end
-	local header = k.box("StageHeader", Vector3.new(26, 3, 0.6), 0, 20.2, -5.4, white)
-	headerSign(header, "♪  ESCENARIO  ♪", accent)
+	local header = k.box("StageHeader", Vector3.new(26, 3, 0.6), 0, 20.2, -5.4, rgb(74, 46, 28), Enum.Material.WoodPlanks)
+	headerSign(header, "ESCENARIO", rgb(242, 234, 216))
+	k.box("StageHeaderTrim", Vector3.new(26.4, 0.3, 0.7), 0, 21.85, -5.4, rgb(217, 164, 65), Enum.Material.Metal)
+	k.box("StageHeaderTrim", Vector3.new(26.4, 0.3, 0.7), 0, 18.55, -5.4, rgb(217, 164, 65), Enum.Material.Metal)
 
 	-- La cabina del DJ arriba de la tarima, y dos torres de altavoces.
 	djBooth(group, k.at(0, 1.4, -15).Position, toward)
@@ -1799,9 +1803,10 @@ local function dailyRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
 	toward = axisToward(toward)
 	local k = kit(group, center, toward)
-	local white = rgb(252, 250, 246)
-	local gold = rgb(255, 200, 70)
-	local cream = rgb(255, 240, 200)
+	-- 03/11/2026: mármol crema en vez de blanco, latón en vez de oro chillón.
+	local white = rgb(236, 228, 212)
+	local gold = rgb(217, 164, 65)
+	local cream = rgb(242, 228, 196)
 	local cz = -2
 	local rng = Random.new(53)
 
@@ -1830,8 +1835,8 @@ local function dailyRoom(model, room)
 	k.ball("TrophyStar", 0.8, 0, 22.2, cz, rgb(255, 250, 220), Enum.Material.Neon).CastShadow = false
 
 	-- El letrero, colgado bajo el borde de la cupula, de cara a la plaza.
-	local header = k.box("DailyHeader", Vector3.new(12, 2.2, 0.5), 0, 10.4, cz + 8.3, white)
-	headerSign(header, "★  DESAFÍO DIARIO  ★", rgb(227, 154, 18))
+	local header = k.box("DailyHeader", Vector3.new(12, 2.2, 0.5), 0, 10.4, cz + 8.3, rgb(74, 46, 28), Enum.Material.WoodPlanks)
+	headerSign(header, "DESAFÍO DIARIO", rgb(242, 234, 216))
 
 	-- Dentro: el pedestal del reto, con una gema que gira (cliente).
 	k.box("DailyStand", Vector3.new(2.6, 3, 2.6), 0, 2.7, cz, cream, nil, true)
@@ -1883,11 +1888,13 @@ local function workshopRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
 	toward = axisToward(toward)
 	local k = kit(group, center, toward)
-	local wood = rgb(196, 150, 104)
-	local wall = rgb(236, 248, 244)
+	-- 03/11/2026: cabaña de taller de madera de verdad (antes paredes menta
+	-- claro y vigas blancas).
+	local wood = rgb(176, 122, 69)
+	local wall = rgb(150, 104, 62)
 	local accent = room.colors[3]
-	local white = rgb(255, 255, 255)
-	local dark = rgb(60, 64, 80)
+	local white = rgb(107, 68, 41)
+	local dark = rgb(48, 42, 40)
 	local rng = Random.new(17)
 
 	k.box("CabinFloor", Vector3.new(20, 0.4, 14), 0, 0.2, -5, wood, Enum.Material.WoodPlanks, true)
@@ -1902,8 +1909,8 @@ local function workshopRoom(model, room)
 		k.box("CabinPost", Vector3.new(1, 9.4, 1), side * 9.6, 4.7, 1.4, white, nil, true)
 	end
 	k.box("CabinBeam", Vector3.new(20.4, 0.9, 13.8), 0, 9.85, -5.2, white)
-	local header = k.box("CabinHeader", Vector3.new(20.4, 2, 0.8), 0, 9.3, 1.6, white)
-	headerSign(header, "TALLER", accent)
+	local header = k.box("CabinHeader", Vector3.new(20.4, 2, 0.8), 0, 9.3, 1.6, rgb(74, 46, 28), Enum.Material.WoodPlanks)
+	headerSign(header, "TALLER", rgb(242, 234, 216))
 	prism(group, accent, k.at(0, 10.3, -5.1) * CFrame.Angles(0, math.pi / 2, 0), 16, 5.5, 23)
 	-- Una ventanita redonda en el triangulo de la fachada.
 	local round = k.cyl("CabinRoundWindow", 0.3, 2, 0, 12.4, 3, rgb(190, 235, 255), Enum.Material.Glass)

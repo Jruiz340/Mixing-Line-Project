@@ -2579,8 +2579,11 @@ Fase 6 (segunda parte), la plaza y lo principal del lobby:
   (`Lobby.ROOMS`); los suelos de sala ya no se aclaran casi a blanco
   (`plainRoom`, 20 %).
 - El tope de partes del parque sube a 27000 (la prueba).
-- Falta: el Escenario (sigue blanco y lila) y repasar sillas/bancas del
-  resto del parque.
+- **Escenario, Desafío y Taller**: tarima, postes y letrero del Escenario
+  de nogal (concha y marquesina ciruela); el pabellón del Desafío en
+  mármol crema y latón con letrero de nogal; el Taller de madera de
+  verdad (antes menta claro y blanco). Letreros sin emojis ni estrellas.
+- Falta: repasar sillas/bancas y decorados sueltos del resto del parque.
 
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
