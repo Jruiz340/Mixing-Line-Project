@@ -504,7 +504,7 @@ return function(t)
 		t.eq(count, n * n, "y a todas las celdas")
 	end)
 
-	t.test("la vida del cliente se arma: nubes, montanas, globos, pajaros y patos", function()
+	t.test("la vida del cliente se arma: nubes, montanas, pocos pajaros y patos", function()
 		local life = Lobby.buildLife(Instance.new("Folder"), model)
 		local names = {}
 		for _, d in ipairs(life:GetChildren()) do
@@ -512,9 +512,11 @@ return function(t)
 		end
 		t.ok((names.SkyCloud or 0) >= 20, "nubes")
 		t.ok((names["Montaña"] or 0) >= 16, "montanas")
-		t.ok((names.Bird or 0) >= 10, "pajaros")
+		-- (04/11/2026: el cielo iba saturado; quedan dos bandadas, sin el
+		-- sol de dibujo ni las lineas lejanas)
+		t.ok((names.Bird or 0) >= 6 and (names.Bird or 0) <= 12, "pocos pajaros")
 		t.ok((names.Duck or 0) == 5, "patos")
-		t.ok((names.Bird or 0) >= 30, "pajaros de varias especies")
+		t.no(names.Sun, "sin el sol de dibujo")
 		life:Destroy()
 	end)
 

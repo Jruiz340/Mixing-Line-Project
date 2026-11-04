@@ -15,6 +15,25 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 00000000000000000000. El lobby campamento: cielo, lago, pasto y caminos (04/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Es de tarde casi noche (sol bajo, cielo anaranjado arriba azul), sin
+      sol de dibujo con rayos.
+- [ ] En el cielo solo hay nubes de cubos rosadas/malva, lejos, y dos
+      bandadas de pájaros oscuros. Nada de mariposas, líneas de neón ni
+      pájaros de colores. Ya no aparecen remolinos blancos de viento.
+- [ ] Al caminar por el parque todo el suelo tiene pasto semialto que se
+      mece, y no hay pasto encima de los caminos de piedra ni de las
+      fogatas. ¿Se nota dónde termina el pasto a lo lejos? ¿Va fluido?
+- [ ] Los caminos son de losas de piedra y llegan enteros hasta cada
+      puerta de las zonas; ningún pino tapa una puerta.
+- [ ] EL LAGO está pasada la avenida (noreste, entre la sabana y el
+      invierno): agua de verdad, honda, se puede nadar; muelle con
+      faroles, caseta del pescador, barca y patos. Pescar en la punta del
+      muelle funciona (el corcho cae al agua).
+- [ ] La Lluvia de notas está donde estaba el lago viejo y funciona.
+- [ ] Los rincones de acampada (fogata, tiendas, troncos) se ven bien.
+
 ## 0000000000000000000. Robux: pases y productos ya a la venta (03/11/2026)
 
 - [ ] En la tienda Premium ya no pone "Pronto": VIP (299), Pack Premium
@@ -23,7 +42,7 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] Una compra de prueba en Studio (no cobra) da lo que dice: el pase
       se nota (título, notas x1,5, avatar corriendo...) y las notas llegan.
 
-## 000000000000000000. El gran rediseño, fases 1 y 2 (03/11/2026) — EMPEZAR POR AQUÍ
+## 000000000000000000. El gran rediseño, fases 1 y 2 (03/11/2026)
 
 - [ ] Con un personaje 3D, al girar NO hace ninguna animación (ni se
       inclina, ni escupe fuego): solo corre, cae y salta.

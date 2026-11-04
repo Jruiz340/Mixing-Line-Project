@@ -100,3 +100,13 @@ lo que queda, más grande si hace falta (se puede ampliar el mapa).
       estilo nuevo, con mejor estructura.
 - [ ] Ampliar el mapa si hace falta espacio.
 - [ ] Bancas, sillas y mesas del parque revisadas una a una.
+- [x] El lobby como CAMPAMENTO: atardecer casi de noche, pinos sin nieve,
+      fogatas con tiendas, árboles sueltos fuera (04/11/2026).
+- [x] Cielo calmado: fuera el sol de dibujo, el viento con estela, casi
+      todos los pájaros y las líneas lejanas; nubes de cubos de atardecer.
+- [x] Lago en su propia zona con agua de verdad de Roblox, hondo, con
+      muelle, caseta de pesca y barca; lejos de la tienda.
+- [x] Pasto semialto en todo el suelo (alrededor del jugador) y caminos de
+      losas de piedra; fuera piedrecitas, flores sueltas y lomas.
+- [ ] Que el dueño lo vea y diga qué falta (después: jardines, roca de los
+      amigos, bancas).

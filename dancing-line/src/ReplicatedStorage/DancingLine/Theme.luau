@@ -70,7 +70,7 @@ function Theme.apply(theme)
 	-- theme.sun: se ve el sol (el lobby, al atardecer); si no, cielo liso.
 	sky.CelestialBodiesShown = theme.sun == true
 	sky.StarCount = 0
-	sky.SunAngularSize = theme.sun and 14 or 0
+	sky.SunAngularSize = theme.sun and 7 or 0
 	sky.MoonAngularSize = 0
 
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")

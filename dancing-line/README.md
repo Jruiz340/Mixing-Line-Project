@@ -2678,6 +2678,78 @@ iluminación de Studio devuelta tal cual desde una copia).
   y la nota de la meta de latón de cubitos. El seto con puertas (`parkFence`)
   en un verde menos vivo y piedra cálida (antes casi blanca).
 
+**Fase 6b, quinta tanda: EL CAMPAMENTO (04/11/2026).** El dueño: "la
+idea es que el lobby sea tipo un campamento; zonas libres muy verdes o
+coloridas rompen la idea; los árboles mal distribuidos se retiran; el sol
+y el cielo más apagados, no noche pero casi".
+- Atardecer: `Lobby.theme` con `clockTime = 17.35`, sol del cielo de
+  Roblox pequeño (`SunAngularSize` 7), bruma y niebla tostadas y retoque
+  (`post`) menos saturado. La noche del lobby no cambia.
+- Suelo oliva apagado (`ParkGround`), setos de la plaza tintados.
+- Fuera las arboledas sueltas, la avenida de robles y cerezos y los
+  árboles al azar; cerezos → robles y sauces → pinos. Pinos SIN nieve
+  (`snow = false`). Una avenida de 30 pinos y un anillo de pinos junto al
+  seto (`clearOfGates`: ninguno delante de las puertas de las zonas).
+- RINCONES DE ACAMPADA (`Lobby.campSites()`, seis, con su propia semilla
+  para que el cliente sepa dónde están): fogata, tres troncos oscuros para
+  sentarse, dos tiendas de lona de cubitos (faldones, trasera en
+  escalones, solapas, mástil, vientos y piquetas), leña apilada y farol.
+
+**Fase 6b, sexta tanda: cielo, lago, pasto y caminos (04/11/2026).** El
+dueño: "muy saturado el cielo con muchas aves y cosas volando; la estela
+de aire, elimínala; las nubes con más sentido y mejor tonalidad, igual el
+sol, muy animado; pinos que tapan las puertas; el río donde se pesca es
+horrible, usa el agua real de Roblox, aléjalo de la tienda, su propia
+zona, profundo; pasto semialto en todo el suelo y caminos de piedra; quita
+las piedras y cosas pequeñas del suelo".
+- Cielo (`Lobby.buildLife`): fuera el SOL de dibujo (rayos que giraban y
+  halos que latían; queda el sol del cielo), las mariposas, las líneas de
+  neón lejanas con gemas, los pajaritos de colores, gaviotas, golondrinas
+  y el águila. Quedan DOS bandadas en V oscuras, altas y lentas, que
+  aletean y planean. NUBES nuevas de cubos: cúmulos de cubos casi
+  cuadrados que se solapan sobre una base plana, y bancos largos y bajos;
+  tonos de atardecer (base malva, cuerpo rosado, cimas melocotón) con luz
+  propia (Neon), lejos, en un anillo alrededor del parque. Patos de cubitos
+  con colores de pato de verdad.
+- `LobbyLife`: fuera los remolinos de viento con estela, las flores
+  sueltas, los tréboles y las piedrecitas; los pinos no sueltan hojas y
+  las de los robles van en tonos apagados. EL CAMPO DE PASTO SEMIALTO
+  (`Field`): todo el suelo lleva pasto (tres briznas finas en abanico por
+  casilla de 2 studs, de 1,2 a 2,2 de alto, algunas secas), pero solo
+  existe alrededor del jugador (40 studs) y se recicla al caminar; cada
+  casilla sale siempre igual (`hash`). Nada encima de caminos (PathBed),
+  salas, calles, el lago ni las fogatas. Unas 3500 piezas fijas, movidas
+  con `BulkMoveTo`. (Roblox no deja activar su pasto animado desde el
+  código: `Terrain.Decoration` no es accesible.)
+- En el servidor: fuera las matas de pasto y las rocas sueltas, los
+  parches de césped (discos de otro verde cuyos bordes dibujaban líneas
+  curvas) y las lomas (tapaban los caminos).
+- CAMINOS DE PIEDRA: `gravelPath` hace ahora losas de pizarra de tonos
+  grises cálidos, un poco giradas, sobre una cama de tierra (`PathBed`),
+  sin guijarros. Todos los senderos del parque cambian a la vez.
+- `freeSpot` no deja nada encima de los caminos de las puertas de las
+  zonas (de `AVENUE_RADIUS - 24` al seto).
+- EL LAGO DE LOS PINOS, en su propia zona: pasada la avenida, entre las
+  puertas de la sabana y del invierno (`GARDENS.lago.at = {47.5, -7.5}`,
+  donde estaba la Lluvia de notas; la Lluvia pasa a `{36, 4}`, lejos de la
+  tienda, con sendero desde la esquina de la plaza). `Lobby.LAKE = {radius
+  = 40, depth = 16, surface = -4}`. Muelle sobre pilotes con barandilla y
+  faroles, puesto de pesca con estera de tablas, arco "PESCA" de nogal y
+  cubo de madera, CASETA DEL PESCADOR (tablas, pizarra, ventana con luz,
+  red y remos, letrero "CEBOS"), barca, juncos, nenúfares, rocas grandes y
+  pinos. `fishWater` queda a ras del agua.
+- EL AGUA DE VERDAD: la CSG del agujero fallaba SIEMPRE ("CSG API requires
+  at least one object to be linked to a DataModel": el parque aún no está
+  en el juego cuando se arma) y salía el disco de cristal de reserva ("esa
+  textura"). Ahora el molde se pone un momento en el workspace. Además el
+  agua de Terrain solo llena lo vacío: se llena el hoyo de arena, se vacía
+  por capas y se llena de agua en escalones (cada vez más hondo y
+  estrecho, 16 en el centro), con orilla de arena.
+- Los amigos ya no pescan junto a la plaza (nodo `lago` del paseo fuera).
+- Tope de partes de la prueba: sigue en 31000 (un solo anillo de pinos,
+  menos juncos y rocas en el lago).
+- Revisado en Studio con capturas (sin Play), y Studio devuelto tal cual.
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).
