@@ -74,3 +74,12 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       las piezas (no iniciales).
 - [ ] Damas, tres en raya, cuatro en raya: mismo juego, arte nuevo del
       juego, nada infantil.
+
+## Dónde quedó (03/11/2026, se acabó el uso)
+- Hecho: fases 1 a 5, la tienda-cabaña (fase 6) y la plaza a medias:
+  suelo de piedra, adoquines con aro de latón, vinilo con etiqueta
+  burdeos, arco del tutorial de nogal, luces del ritmo cálidas y una
+  pérgola de madera con bombillas y bancos (último commit; la pérgola y
+  las luces del ritmo NO se han visto aún en Studio).
+- Siguiente: ver la plaza en Studio y ajustar la pérgola; luego el podio
+  del top 3, los modelos (faroles, bancas), fases 7, 8 y 9.

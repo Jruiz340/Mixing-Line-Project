@@ -705,7 +705,8 @@ local FLOATER_COLORS = {
 	rgb(70, 205, 190), rgb(255, 120, 150), rgb(255, 150, 80),
 	rgb(255, 210, 90), rgb(160, 120, 240), rgb(90, 160, 255),
 }
-local BEAT_COLORS = { rgb(240, 82, 66), rgb(255, 200, 70), rgb(124, 207, 188), rgb(90, 230, 255) }
+-- Las luces del ritmo de la plaza: cálidas (03/11/2026, ya no pastel).
+local BEAT_COLORS = { rgb(232, 87, 74), rgb(217, 164, 65), rgb(242, 220, 180), rgb(200, 110, 60) }
 
 --[[
 	Donde los setos de la plaza tienen hueco: en cada calle y en las cuatro
@@ -2041,8 +2042,13 @@ Lobby.DISC_RADIUS = 26
 Lobby.BEAT_RADIUS = 4.75 * Lobby.U
 local function plaza(model)
 	local white = Color3.new(1, 1, 1)
-	local group, center = island(model, "Plaza", Lobby.room("plaza").rect, rgb(251, 248, 242), rgb(241, 236, 227), Lobby.theme.edge)
-	local vinyl = disc(group, "Vinyl", center + Vector3.new(0, 0.25, 0), Lobby.DISC_RADIUS * 2, 0.5, rgb(42, 40, 56))
+	-- 03/11/2026, el gran rediseño: piedra cálida en vez de suelo blanco,
+	-- un anillo de adoquines alrededor del vinilo y la pérgola (abajo).
+	local group, center = island(model, "Plaza", Lobby.room("plaza").rect, rgb(176, 166, 152), rgb(160, 150, 136), rgb(107, 68, 41))
+	local paving = disc(group, "Paving", center + Vector3.new(0, 0.08, 0), Lobby.DISC_RADIUS * 2 + 14, 0.16, rgb(140, 132, 122), Enum.Material.Cobblestone, false)
+	paving.CastShadow = false
+	disc(group, "PavingInlay", center + Vector3.new(0, 0.12, 0), Lobby.DISC_RADIUS * 2 + 3, 0.18, rgb(217, 164, 65), Enum.Material.Metal, false).CastShadow = false
+	local vinyl = disc(group, "Vinyl", center + Vector3.new(0, 0.25, 0), Lobby.DISC_RADIUS * 2, 0.5, rgb(30, 28, 34))
 	vinyl.CanCollide = true
 	for _, k in ipairs({ 0.9, 0.76, 0.62, 0.48 }) do
 		local groove = disc(group, "Groove", center + Vector3.new(0, 0.51, 0), Lobby.DISC_RADIUS * 2 * k, 0.02, rgb(74, 70, 100), nil, false)
@@ -2050,8 +2056,9 @@ local function plaza(model)
 		local inner = disc(group, "Groove", center + Vector3.new(0, 0.52, 0), Lobby.DISC_RADIUS * 2 * k - 0.5, 0.02, rgb(42, 40, 56), nil, false)
 		inner.CastShadow = false
 	end
-	local label = disc(group, "Label", center + Vector3.new(0, 0.54, 0), 16, 0.04, rgb(240, 82, 66), nil, false)
+	local label = disc(group, "Label", center + Vector3.new(0, 0.54, 0), 16, 0.04, rgb(122, 35, 51), nil, false)
 	label.CastShadow = false
+	disc(group, "LabelRing", center + Vector3.new(0, 0.53, 0), 17.2, 0.04, rgb(217, 164, 65), Enum.Material.Metal, false).CastShadow = false
 	--[[
 		"Empieza aqui": el tutorial, en el centro del disco, delante de
 		donde aparece todo el que entra. Pedestal con su maqueta y el
@@ -2062,10 +2069,12 @@ local function plaza(model)
 	if tutorial then
 		group:SetAttribute("World", "tutorial")
 		local base = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
-		local body = Scenery.block(group, center, Vector3.new(7, 2.8, 7), rgb(240, 82, 66))
+		local body = Scenery.block(group, center, Vector3.new(7, 2.8, 7), rgb(107, 68, 41), 0, Enum.Material.WoodPlanks)
 		body.CFrame = base + Vector3.new(0, 0.5 + 1.4, 0)
 		body.CanCollide = true
-		local top = Scenery.block(group, center, Vector3.new(6, 0.5, 6), white)
+		local trim = Scenery.block(group, center, Vector3.new(7.3, 0.3, 7.3), rgb(217, 164, 65), 0, Enum.Material.Metal)
+		trim.CFrame = base + Vector3.new(0, 0.5 + 2.65, 0)
+		local top = Scenery.block(group, center, Vector3.new(6, 0.5, 6), rgb(242, 234, 216))
 		top.Name = "PedestalTop"
 		top.CFrame = base + Vector3.new(0, 0.5 + 3.05, 0)
 		top.CanCollide = true
@@ -2076,34 +2085,38 @@ local function plaza(model)
 			local a = (base * CFrame.new(pts[k])).Position + Vector3.new(0, 3.95, 0)
 			local b = (base * CFrame.new(pts[k + 1])).Position + Vector3.new(0, 3.95, 0)
 			local dir = (b - a).Unit
-			bar(group, "Road", (a + b) / 2, dir, (b - a).Magnitude + 1.3, 1.3, 0.25, rgb(226, 230, 246)).CastShadow = false
+			bar(group, "Road", (a + b) / 2, dir, (b - a).Magnitude + 1.3, 1.3, 0.25, rgb(58, 54, 64)).CastShadow = false
 			bar(group, "Line", (a + b) / 2 + Vector3.new(0, 0.2, 0), dir, (b - a).Magnitude + 0.5, 0.5, 0.2, rgb(240, 82, 66)).CastShadow = false
 		end
 		local padAt = center + Vector3.new(0, 0.5, 1.6 * U)
-		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, white, Enum.Material.SmoothPlastic, false)
-		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(255, 200, 70), Enum.Material.Neon, false)
+		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, rgb(242, 234, 216), Enum.Material.SmoothPlastic, false)
+		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(217, 164, 65), Enum.Material.Neon, false)
 		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = "tutorial", LevelId = tutorial })
 		-- Un arco blanco sobre el circulo, con el letrero grabado (los de
 		-- madera se quitaron), de cara a quien aparece en la plaza (al sur).
 		local tk = kit(group, padAt, Vector3.new(0, 0, 1))
+		-- El arco, de nogal con remates de latón (03/11/2026).
 		for _, side in ipairs({ -1, 1 }) do
-			tk.box("TutorialPost", Vector3.new(0.7, 6.2, 0.7), side * 4.4, 3.1, 0, white, nil, true)
+			tk.box("TutorialPost", Vector3.new(0.9, 6.2, 0.9), side * 4.4, 3.1, 0, rgb(107, 68, 41), Enum.Material.WoodPlanks, true)
+			tk.box("TutorialPostCap", Vector3.new(1.2, 0.4, 1.2), side * 4.4, 7.7, 0, rgb(217, 164, 65), Enum.Material.Metal)
 		end
-		local beam = tk.box("TutorialHeader", Vector3.new(10, 1.8, 0.6), 0, 6.6, 0, white)
-		headerSign(beam, "▶  EMPIEZA AQUÍ", rgb(240, 82, 66))
+		local beam = tk.box("TutorialHeader", Vector3.new(10, 1.8, 0.6), 0, 6.6, 0, rgb(74, 46, 28), Enum.Material.WoodPlanks)
+		headerSign(beam, "EMPIEZA AQUÍ", rgb(242, 234, 216))
+		tk.box("TutorialHeaderTrim", Vector3.new(10.2, 0.25, 0.7), 0, 7.6, 0, rgb(217, 164, 65), Enum.Material.Metal)
 	else
 		disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
 	end
 	-- Dos franjas de brillo sobre la etiqueta: son las que giran (cliente).
 	for k = 0, 1 do
-		local shine = Scenery.block(group, center + Vector3.new(0, 0.58, 0), Vector3.new(14, 0.02, 1.2), rgb(255, 150, 140))
+		local shine = Scenery.block(group, center + Vector3.new(0, 0.58, 0), Vector3.new(14, 0.02, 1.2), rgb(160, 64, 78))
 		shine.Name = "Spin"
 		shine.CastShadow = false
 		shine.CFrame = CFrame.new(center + Vector3.new(0, 0.58, 0)) * CFrame.Angles(0, k * math.pi / 2, 0)
 	end
 	for i = 1, 20 do
 		local a = (i - 1) / 20 * math.pi * 2
-		local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * Lobby.BEAT_RADIUS + Vector3.new(0, 0.05, 0)
+		-- por encima de los adoquines (que llegan a 0.16)
+		local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * Lobby.BEAT_RADIUS + Vector3.new(0, 0.2, 0)
 		local tile = disc(group, "BeatTile", at, 3.2, 0.1, BEAT_COLORS[(i - 1) % 4 + 1], Enum.Material.Neon, false)
 		tile.CastShadow = false
 		tile:SetAttribute("Index", i)
@@ -2121,8 +2134,8 @@ local function plaza(model)
 		local ck = kit(group, chestAt, Vector3.new(0, 0, 1))
 		local woodC, woodDark = rgb(160, 104, 62), rgb(118, 74, 44)
 		local gold = rgb(255, 200, 70)
-		ck.cyl("ChestPedestal", 0.8, 7, 0, 0.4, 0, rgb(226, 222, 214), Enum.Material.SmoothPlastic, true)
-		ck.cyl("ChestRing", 0.3, 7.6, 0, 0.25, 0, rgb(255, 214, 90), Enum.Material.Neon)
+		ck.cyl("ChestPedestal", 0.8, 7, 0, 0.4, 0, rgb(128, 122, 116), Enum.Material.Cobblestone, true)
+		ck.cyl("ChestRing", 0.3, 7.6, 0, 0.25, 0, rgb(217, 164, 65), Enum.Material.Metal)
 		ck.box("ChestBody", Vector3.new(4.4, 2.2, 3), 0, 1.9, 0, woodC, Enum.Material.WoodPlanks, true)
 		for _, x in ipairs({ -1.4, 1.4 }) do
 			ck.box("ChestBand", Vector3.new(0.4, 2.3, 3.1), x, 1.9, 0, gold, Enum.Material.Foil)
@@ -2228,6 +2241,126 @@ local function plaza(model)
 			local ax, ay = point(runStart)
 			local bx, by = point(t1)
 			hedgeRun(ax, ay, bx, by)
+		end
+	end
+
+	--[[
+		LA PÉRGOLA (03/11/2026, "que no sea tan a la intemperie, más
+		organizado"): un paseo cubierto de madera alrededor de la plaza,
+		entre el seto y el disco: postes de nogal sobre basas de piedra,
+		vigas, listones de techo y guirnaldas de bombillas cálidas; con un
+		banco de madera en cada otro tramo, mirando al centro. Deja libres
+		las calles, las esquinas (senderos a los jardines), el sitio donde
+		aparece la gente y el cofre.
+	]]
+	do
+		local WOOD = Enum.Material.WoodPlanks
+		local BEAM, SLAT = rgb(86, 54, 32), rgb(150, 100, 56)
+		local POST = rgb(107, 68, 41)
+		local STONE = rgb(128, 122, 116)
+		local BULB = rgb(255, 214, 150)
+		local pg = Instance.new("Model")
+		pg.Name = "Pergola"
+		pg.Parent = group
+		local function block(name, at, size, color, material, collide)
+			local p = Scenery.block(pg, at, size, color, 0, material)
+			p.Name = name
+			p.CanCollide = collide == true
+			return p
+		end
+		local function clear(gx, gy)
+			-- las calles (no la regla de las diagonales de los setos, que
+			-- aquí tapaba casi todo)
+			for _, w in ipairs(Lobby.WALKS) do
+				if gx > w[1] - 0.8 and gx < w[3] + 0.8 and gy > w[2] - 0.8 and gy < w[4] + 0.8 then
+					return false
+				end
+			end
+			if math.abs(gx - 20) > 4.5 and math.abs(gy - 20) > 4.5 then
+				return false -- las esquinas (senderos a los jardines)
+			end
+			if math.abs(gx - 20) < 3 and gy > 23 then
+				return false -- donde aparece la gente
+			end
+			if (Vector2.new(gx, gy) - Vector2.new(24.3, 15.6)).Magnitude < 2.6 then
+				return false -- el cofre
+			end
+			return true
+		end
+		local OUT, IN = -0.6, 0.9 -- celdas fuera / dentro del borde
+		local sides = {
+			{ x = true, fixed = r[2], inward = 1 },
+			{ x = true, fixed = r[4], inward = -1 },
+			{ x = false, fixed = r[1], inward = 1 },
+			{ x = false, fixed = r[3], inward = -1 },
+		}
+		local bay = 0
+		for _, s in ipairs(sides) do
+			local prev = nil
+			for t = r[1] + 2, r[3] - 2, 2 do
+				local function cellAt(off)
+					if s.x then
+						return t, s.fixed + off * s.inward
+					end
+					return s.fixed + off * s.inward, t
+				end
+				local ex, ey = cellAt(0)
+				local ix, iy = cellAt(IN)
+				if clear(ex, ey) and clear(ix, iy) then
+					local pts = { Lobby.at(cellAt(OUT)), Lobby.at(ix, iy) }
+					for _, p in ipairs(pts) do
+						block("PergolaBase", p + Vector3.new(0, 0.3, 0), Vector3.new(1.8, 0.6, 1.8), STONE, Enum.Material.Cobblestone, true)
+						block("PergolaPost", p + Vector3.new(0, 4.8, 0), Vector3.new(1.1, 9, 1.1), POST, WOOD, true)
+					end
+					local a, b = pts[1], pts[2]
+					bar(pg, "PergolaBeam", (a + b) / 2 + Vector3.new(0, 9.6, 0), (b - a).Unit, (b - a).Magnitude + 2, 0.9, 1.2, BEAM, WOOD)
+					if prev then
+						bay += 1
+						for k = 1, 2 do
+							local p0, p1 = prev[k], pts[k]
+							bar(pg, "PergolaRail", (p0 + p1) / 2 + Vector3.new(0, 10.4, 0), (p1 - p0).Unit, (p1 - p0).Magnitude + 1.2, 0.8, 0.7, BEAM, WOOD)
+						end
+						-- listones de techo, de lado a lado del paseo
+						for f = 0.25, 0.75, 0.25 do
+							local q0 = prev[1]:Lerp(pts[1], f)
+							local q1 = prev[2]:Lerp(pts[2], f)
+							bar(pg, "PergolaSlat", (q0 + q1) / 2 + Vector3.new(0, 11, 0), (q1 - q0).Unit, (q1 - q0).Magnitude + 1.6, 0.4, 0.5, SLAT, WOOD).CastShadow = false
+						end
+						-- guirnalda de bombillas bajo la viga de dentro
+						local g0, g1 = prev[2] + Vector3.new(0, 9.3, 0), pts[2] + Vector3.new(0, 9.3, 0)
+						for f = 0.125, 0.875, 0.25 do
+							local sag = math.sin(f * math.pi) * 0.9
+							local bulb = block("PergolaBulb", g0:Lerp(g1, f) - Vector3.new(0, sag, 0), Vector3.new(0.45, 0.55, 0.45), BULB, Enum.Material.Neon)
+							bulb.CastShadow = false
+							if f == 0.375 then
+								local light = Instance.new("PointLight")
+								light.Color = BULB
+								light.Range = 14
+								light.Brightness = 0.7
+								light.Shadows = false
+								light.Parent = bulb
+							end
+						end
+						-- un banco cada otro tramo, mirando al centro
+						if bay % 2 == 0 then
+							local mid = (prev[1] + prev[2] + pts[1] + pts[2]) / 4
+							local inward = (center - mid) * Vector3.new(1, 0, 1)
+							local cf = CFrame.lookAt(mid, mid + inward.Unit)
+							local seat = block("PergolaBench", Vector3.zero, Vector3.new(6, 0.5, 1.8), SLAT, WOOD, true)
+							seat.CFrame = cf * CFrame.new(0, 1.6, 0)
+							local back = block("PergolaBenchBack", Vector3.zero, Vector3.new(6, 1.6, 0.4), SLAT, WOOD, true)
+							back.CFrame = cf * CFrame.new(0, 2.7, 0.8)
+							for _, dx in ipairs({ -2.5, 2.5 }) do
+								local leg = block("PergolaBenchLeg", Vector3.zero, Vector3.new(0.4, 1.4, 1.6), BEAM, WOOD)
+								leg.CFrame = cf * CFrame.new(dx, 0.7, 0)
+							end
+						end
+					end
+					prev = pts
+				else
+					prev = nil
+				end
+			end
 		end
 	end
 	return center
