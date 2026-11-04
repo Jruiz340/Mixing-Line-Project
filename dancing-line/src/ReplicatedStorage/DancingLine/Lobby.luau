@@ -211,7 +211,9 @@ Lobby.FISHING = { spot = 12, water = 1 }
 	debajo del césped, con su orilla de arena: el agua de Terrain va en
 	capas de 4) y baja en escalones hasta `depth` de hondo.
 ]]
-Lobby.LAKE = { radius = 40, depth = 16, surface = -4 }
+-- (`surface` es donde se VE el agua: el terreno pinta la superficie 2 studs
+-- por encima de la última celda llena, que acaba en surface - 2 = -4.)
+Lobby.LAKE = { radius = 40, depth = 16, surface = -2 }
 
 local function lakeFrame()
 	local g
@@ -951,6 +953,24 @@ local function decor(id, parent, cf, opts)
 		opts.tintAmount = opts.tintAmount or 0.18
 	end
 	return Decor.spawn(id, parent, cf, opts)
+end
+
+--[[
+	UN PINO DEL LOBBY (04/11/2026, el dueño: "borra en el lobby todos los
+	árboles que no sean pinos y crea variantes de pinos para que no todo se
+	vea igual"). Elige una forma (clásico, esbelto, ancho, joven o de
+	copa, ver Decor) y un verde de entre varios (más azulado, más
+	amarillento, más oscuro), siempre sin nieve. `form` la fija.
+]]
+local PINE_GREENS = { rgb(58, 88, 56), rgb(66, 98, 60), rgb(52, 82, 66), rgb(78, 100, 58), rgb(60, 84, 50) }
+local PINE_FORMS = { "clasico", "clasico", "esbelto", "esbelto", "ancho", "joven", "copa" }
+local function pineAt(parent, cf, prng, scale, form)
+	form = form or PINE_FORMS[prng:NextInteger(1, #PINE_FORMS)]
+	return decor("pino", parent, cf, {
+		palette = "bosque", detail = 1, scale = scale, snow = false,
+		form = form ~= "clasico" and form or nil,
+		leaf = PINE_GREENS[prng:NextInteger(1, #PINE_GREENS)],
+	})
 end
 
 --[[
@@ -2918,11 +2938,9 @@ local function fountainGarden(model, g)
 		local a = i * math.pi / 2 + math.pi / 4
 		planter(k, math.cos(a) * 11.5, math.sin(a) * 11.5, 4.6, 4.6, rng)
 		decor("topiario", group, k.at(math.cos(a) * 15.5, 0.2, math.sin(a) * 15.5), { yaw = 0, scale = 1.2 })
-		-- Cipreses alrededor del patio, dejando libre la entrada.
-		for _, extra in ipairs({ -0.33, 0.33 }) do
-			local c = a + extra
-			decor("cipres", group, k.at(math.cos(c) * 21, 0, math.sin(c) * 21), { palette = "bosque", detail = 1, scale = 1.3 })
-		end
+		-- Un pino esbelto en cada esquina del patio (04/11/2026: antes dos
+		-- cipreses).
+		pineAt(group, k.at(math.cos(a) * 21, 0, math.sin(a) * 21), rng, 1.1, "esbelto")
 		-- Bancas entre parterres, mirando al agua; la de la entrada no.
 		local b = a + math.pi / 4
 		if math.abs(math.sin(b) - 1) > 0.01 then
@@ -3066,8 +3084,9 @@ local function lakeGarden(model, g)
 		decor("roca_musgo", group, k.at(math.cos(a) * (R + 6), 0, math.sin(a) * (R + 6)), { palette = "bosque", detail = 1, scale = 2 + (i % 3) * 0.5 })
 	end
 	-- Pinos alrededor, dejando libre el lado del muelle.
+	local prng = Random.new(3031)
 	for i, a in ipairs({ 3, 3.9, 4.7, 5.5, 0.2 }) do
-		decor("pino", group, k.at(math.cos(a) * (R + 13), 0, math.sin(a) * (R + 13)), { palette = "bosque", detail = 1, scale = 1.9 + (i % 2) * 0.3, snow = false })
+		pineAt(group, k.at(math.cos(a) * (R + 13), 0, math.sin(a) * (R + 13)), prng, 1.9 + (i % 2) * 0.3)
 	end
 	anchor(group, "PondCenter", k.at(0, wy, 0).Position):SetAttribute("Radius", R - 10)
 end
@@ -3087,10 +3106,24 @@ local function lakeWater(park, ground)
 	local center = lakeFrame()
 	local R = Lobby.LAKE.radius
 	local H = R + 4
-	local surface = Lobby.LAKE.surface
+	local surface = Lobby.LAKE.surface - 2 -- el techo de las celdas de agua (múltiplo de 4)
 	local ok = pcall(function()
 		local terrain = workspace:FindFirstChildOfClass("Terrain")
 		assert(terrain, "sin Terrain")
+		local function fill(y0, y1, r, material)
+			terrain:FillCylinder(CFrame.new(center.X, (y0 + y1) / 2, center.Z), y1 - y0, r, material)
+		end
+		if Lobby.parkIsTerrain then
+			-- el parque ya es terreno: basta con cavar (sin CSG)
+			-- (la capa de arriba, orilla de arena incluida, la pone el suelo)
+			fill(surface - Lobby.LAKE.depth - 8, surface, H, Enum.Material.Sand)
+			fill(surface, surface + 8, R, Enum.Material.Air)
+			for s = 1, Lobby.LAKE.depth / 4 do
+				fill(surface - s * 4, surface - (s - 1) * 4, R - (s - 1) * 6, Enum.Material.Air)
+				fill(surface - s * 4, surface - (s - 1) * 4, R - (s - 1) * 6, Enum.Material.Water)
+			end
+			return
+		end
 		local hole = Instance.new("Part")
 		hole.Shape = Enum.PartType.Cylinder
 		hole.Anchored = true
@@ -3113,9 +3146,6 @@ local function lakeWater(park, ground)
 		carved.CollisionFidelity = Enum.CollisionFidelity.PreciseConvexDecomposition
 		carved.Parent = park
 		ground:Destroy()
-		local function fill(y0, y1, r, material)
-			terrain:FillCylinder(CFrame.new(center.X, (y0 + y1) / 2, center.Z), y1 - y0, r, material)
-		end
 		-- el hoyo lleno de arena hasta el césped...
 		fill(surface - Lobby.LAKE.depth - 8, GRASS_TOP, H, Enum.Material.Sand)
 		-- ...se vacía por encima del agua (queda la orilla)...
@@ -3156,9 +3186,10 @@ local function picnicGarden(model, g)
 	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
 	local wood = rgb(196, 150, 104)
 	local rng = Random.new(47)
-	-- (04/11/2026, campamento: robles en vez de cerezos rosa)
-	decor("roble", group, k.at(-7, 0, -8), { palette = "bosque", scale = 2.1, yaw = 30 })
-	decor("roble", group, k.at(12, 0, -12), { palette = "bosque", scale = 1.7 })
+	-- (04/11/2026, campamento: pinos de copa que dan sombra, en vez de
+	-- cerezos y luego robles)
+	pineAt(group, k.at(-7, 0, -8), rng, 1.6, "copa")
+	pineAt(group, k.at(12, 0, -12), rng, 1.4, "copa")
 	blanket(k, -2, 2, rgb(232, 78, 88))
 	blanket(k, 9, -3, rgb(90, 160, 255))
 	k.box("Basket", Vector3.new(1.6, 1, 1.2), 0.6, 0.6, 3.4, rgb(196, 150, 90))
@@ -4118,8 +4149,8 @@ local function worldZone(model)
 		local rng = Random.new(portal.angle + 500)
 		if portal.id == "primavera" then
 			decor("montana", pg, pk.at(0, 0, -16), { palette = "bosque", scale = 0.55, green = true, snow = true })
-			decor("roble", pg, pk.at(-9.5, 0, -3), { palette = "bosque", scale = 1.5 })
-			decor("roble", pg, pk.at(9.5, 0, -4), { palette = "bosque", scale = 1.3 })
+			pineAt(pg, pk.at(-9.5, 0, -3), rng, 1.3, "ancho")
+			pineAt(pg, pk.at(9.5, 0, -4), rng, 1.1, "joven")
 			decor("tulipanes", pg, pk.at(-6, 0, 3), { palette = "primavera", scale = 1.3 })
 			decor("margaritas", pg, pk.at(6, 0, 3), { palette = "primavera", scale = 1.3 })
 			meadow(pg, pk.at(0, 0, -6).Position, rng)
@@ -4130,13 +4161,13 @@ local function worldZone(model)
 			decor("duna", pg, pk.at(-11, 0, -8), { palette = "desierto", scale = 1.2 })
 			decor("saguaro", pg, pk.at(-9, 0, -1), { palette = "desierto", scale = 1.5 })
 			decor("saguaro", pg, pk.at(9, 0, -2), { palette = "desierto", scale = 1.2 })
-			decor("palmera", pg, pk.at(11, 0, -8), { palette = "tropical", scale = 1.3 })
+
 			decor("cactus_bola", pg, pk.at(6, 0, 3), { palette = "desierto", scale = 1.3 })
 		else
 			disc(pg, "Snow", pk.at(0, 0.62, -4).Position, 20, 0.12, rgb(246, 249, 255), Enum.Material.Snow, false)
 			decor("montana_nevada", pg, pk.at(0, 0, -16), { palette = "nieve", scale = 0.55 })
-			decor("abeto", pg, pk.at(-9.5, 0, -3), { palette = "nieve", scale = 1.5 })
-			decor("abeto", pg, pk.at(9.5, 0, -4), { palette = "nieve", scale = 1.3 })
+			pineAt(pg, pk.at(-9.5, 0, -3), rng, 1.4, "esbelto")
+			pineAt(pg, pk.at(9.5, 0, -4), rng, 1.2, "esbelto")
 			decor("muneco_nieve", pg, pk.at(7, 0, 3), { palette = "nieve", scale = 1.3 })
 			decor("cristales", pg, pk.at(-7, 0, 3), { palette = "nieve", scale = 1.2, glow = true })
 		end
@@ -4225,7 +4256,8 @@ local PATCH_MAT = {
 	oeste = Enum.Material.Ground, desierto = Enum.Material.Sandstone, sabana = Enum.Material.Ground, invierno = Enum.Material.Glacier,
 }
 local TERRAIN_COLORS = {
-	{ Enum.Material.Grass, rgb(122, 188, 86) }, { Enum.Material.LeafyGrass, rgb(214, 144, 66) },
+	-- (04/11/2026: el pasto, más apagado; ahora también es el del parque)
+	{ Enum.Material.Grass, rgb(104, 132, 72) }, { Enum.Material.LeafyGrass, rgb(214, 144, 66) },
 	{ Enum.Material.Ground, rgb(150, 112, 76) }, { Enum.Material.Pavement, rgb(204, 200, 190) },
 	{ Enum.Material.Sandstone, rgb(204, 122, 78) }, { Enum.Material.Sand, rgb(238, 208, 148) },
 	{ Enum.Material.Mud, rgb(212, 188, 112) }, { Enum.Material.Snow, rgb(246, 249, 255) },
@@ -5732,6 +5764,91 @@ local function boardClub(model)
 	gravelPath(group, from, k.at(0, 0, R + 4).Position, 4.5)
 end
 
+--[[
+	TIERRA DEBAJO DE LO QUE SE PISA (04/11/2026). El pasto animado de
+	Roblox atraviesa las piezas finas que hay encima del terreno; así que,
+	si el parque es terreno, debajo de cada pieza que toca el suelo (losas,
+	plazas, suelos de salas, tiendas de campaña...) el terreno pasa a ser
+	de tierra (Ground), con la misma altura. Las zonas temáticas y el lago
+	no se tocan.
+]]
+local function groundUnderParts(model)
+	if not Lobby.parkIsTerrain then
+		return
+	end
+	local t = workspace:FindFirstChildOfClass("Terrain")
+	local biomes = model:FindFirstChild("Biomes")
+	local O = Lobby.ORIGIN
+	local lake = lakeFrame()
+	local lakeR = Lobby.LAKE.radius + 5
+	local fence2 = (Lobby.FENCE_R - 1) ^ 2
+	-- Las casillas (de 4) que pisa cada pieza, marcadas punto a punto por
+	-- su huella de verdad (girada, o redonda si es un disco).
+	local cells = {}
+	local function mark(x, z)
+		cells[math.floor(x / 4) * 100000 + math.floor(z / 4)] = true
+	end
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and p.Transparency < 1 and not (biomes and p:IsDescendantOf(biomes)) then
+			local cf, size = p.CFrame, p.Size
+			local pos = cf.Position
+			local dx, dz = pos.X - O.X, pos.Z - O.Z
+			local lx, lz = pos.X - lake.X, pos.Z - lake.Z
+			if dx * dx + dz * dz < fence2 and lx * lx + lz * lz > lakeR * lakeR then
+				local extY = math.abs(cf.RightVector.Y) * size.X + math.abs(cf.UpVector.Y) * size.Y + math.abs(cf.LookVector.Y) * size.Z
+				extY /= 2
+				if pos.Y - extY < GRASS_TOP + 0.6 and pos.Y + extY > GRASS_TOP - 0.5 then
+					if p:IsA("Part") and p.Shape == Enum.PartType.Cylinder and math.abs(cf.RightVector.Y) > 0.95 then
+						-- un disco: su círculo
+						local r = size.Y / 2
+						for u = -r, r, 2 do
+							for v = -r, r, 2 do
+								if u * u + v * v <= r * r then
+									mark(pos.X + u, pos.Z + v)
+								end
+							end
+						end
+					else
+						-- su huella: los dos ejes más horizontales de la pieza
+						local axes = { { cf.RightVector, size.X }, { cf.UpVector, size.Y }, { cf.LookVector, size.Z } }
+						table.sort(axes, function(a, b)
+							return math.abs(a[1].Y) < math.abs(b[1].Y)
+						end)
+						local a1, a2 = axes[1], axes[2]
+						for u = -a1[2] / 2, a1[2] / 2 + 0.01, math.min(2, math.max(a1[2], 0.1)) do
+							for v = -a2[2] / 2, a2[2] / 2 + 0.01, math.min(2, math.max(a2[2], 0.1)) do
+								local w = pos + a1[1] * u + a2[1] * v
+								mark(w.X, w.Z)
+							end
+						end
+					end
+				end
+			end
+		end
+	end
+	-- Una sola lectura y escritura del terreno del parque (las dos capas de
+	-- arriba): donde hay pasto en una casilla marcada, pasa a tierra. No
+	-- cambia la altura.
+	local RR = Lobby.FENCE_R + 1
+	local region = Region3.new(Vector3.new(O.X - RR - 4, -8, O.Z - RR - 4), Vector3.new(O.X + RR + 4, 0, O.Z + RR + 4)):ExpandToGrid(4)
+	local mats, occs = t:ReadVoxels(region, 4)
+	local size = mats.Size
+	local corner = region.CFrame.Position - region.Size / 2
+	local cx0, cz0 = math.floor(corner.X / 4 + 0.5), math.floor(corner.Z / 4 + 0.5)
+	for x = 1, size.X do
+		for z = 1, size.Z do
+			if cells[(cx0 + x - 1) * 100000 + (cz0 + z - 1)] then
+				for y = 1, size.Y do
+					if mats[x][y][z] == Enum.Material.Grass then
+						mats[x][y][z] = Enum.Material.Ground
+					end
+				end
+			end
+		end
+	end
+	t:WriteVoxels(region, 4, mats, occs)
+end
+
 function Lobby.build(parent)
 	local model = Instance.new("Model")
 	model.Name = "Lobby"
@@ -5823,7 +5940,58 @@ function Lobby.build(parent)
 	-- verdes claros y se leían como círculos pegados).
 	local ground = disc(park, "ParkGround", suelo, (Lobby.FENCE_R + 4) * 2, thickness, rgb(100, 118, 74), Enum.Material.Grass, true)
 	ground.CastShadow = false
-	-- El agujero del lago y su agua (Terrain).
+	--[[
+		EL SUELO DE TERRENO (04/11/2026, el dueño: "el pasto de Roblox, el
+		normal, hace que el césped se vea poblado; lo necesito en todo,
+		medio llenito"). El parque es ahora terreno de pasto de Roblox (el
+		mismo de las zonas: su pasto animado crece solo si el sitio tiene
+		activada la casilla Decoration del Terrain), con la superficie justo
+		en GRASS_TOP. El disco de antes queda invisible y muy abajo, de red
+		de seguridad. Debajo de lo que se pisa (caminos, salas, plazas) el
+		terreno es de tierra, para que el pasto no atraviese los suelos (ver
+		groundUnderParts, al final). En Lune no hay terreno: queda el disco.
+	]]
+	local parkTerrain = pcall(function()
+		local t = workspace:FindFirstChildOfClass("Terrain")
+		assert(t, "sin Terrain")
+		local O = Lobby.ORIGIN
+		local RR = Lobby.FENCE_R + 1
+		-- Medido en Studio: con celdas llenas hasta y = -4 la superficie se
+		-- ve en -2, y cada cuarto de la celda de encima ([-4, 0]) la sube 1
+		-- stud. Así que: lleno hasta -4 y la capa de arriba a medias.
+		t:FillCylinder(CFrame.new(O.X, -10, O.Z), 12, RR, Enum.Material.Grass)
+		local occ = (GRASS_TOP + 2) / 4
+		local lake = lakeFrame()
+		local lakeIn, lakeOut = Lobby.LAKE.radius, Lobby.LAKE.radius + 4
+		local region = Region3.new(Vector3.new(O.X - RR - 4, -4, O.Z - RR - 4), Vector3.new(O.X + RR + 4, 0, O.Z + RR + 4)):ExpandToGrid(4)
+		local mats, occs = t:ReadVoxels(region, 4)
+		local size = mats.Size
+		local corner = region.CFrame.Position - region.Size / 2
+		for x = 1, size.X do
+			for z = 1, size.Z do
+				local cx, cz = corner.X + (x - 0.5) * 4, corner.Z + (z - 0.5) * 4
+				local dx, dz = cx - O.X, cz - O.Z
+				if dx * dx + dz * dz < RR * RR then
+					local ld = math.sqrt((cx - lake.X) ^ 2 + (cz - lake.Z) ^ 2)
+					for y = 1, size.Y do
+						if ld < lakeIn then
+							mats[x][y][z], occs[x][y][z] = Enum.Material.Air, 0
+						else
+							mats[x][y][z] = ld < lakeOut and Enum.Material.Sand or Enum.Material.Grass
+							occs[x][y][z] = occ
+						end
+					end
+				end
+			end
+		end
+		t:WriteVoxels(region, 4, mats, occs)
+	end)
+	Lobby.parkIsTerrain = parkTerrain
+	if parkTerrain then
+		ground.Transparency = 1
+		ground.CFrame = ground.CFrame - Vector3.new(0, 40, 0)
+	end
+	-- El hoyo del lago y su agua (Terrain).
 	lakeWater(park, ground)
 	-- (Las franjas de corte rectangulares se quitaron el 06/10/2026: el
 	-- dueño las veia como "rectangulos mal colocados".)
@@ -5978,7 +6146,8 @@ function Lobby.build(parent)
 		local a = (i / count) * math.pi * 2
 		local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * Lobby.AVENUE_RADIUS, GRASS_TOP, math.sin(a) * Lobby.AVENUE_RADIUS)
 		if freeSpot(at) and roomForTree(at) then
-			decor("pino", park, CFrame.new(at), { palette = "bosque", detail = 1, scale = rng:NextNumber(1.4, 1.7), snow = false })
+			-- la avenida, ordenada: clásicos y esbeltos alternos
+			pineAt(park, CFrame.new(at), rng, rng:NextNumber(1.4, 1.7), i % 2 == 0 and "esbelto" or "clasico")
 		end
 	end
 	-- El bosque del borde: un anillo de pinos junto al seto (04/11/2026:
@@ -6003,7 +6172,7 @@ function Lobby.build(parent)
 			local rr = r + rng:NextNumber(-3, 3)
 			local at = Lobby.ORIGIN + Vector3.new(math.cos(a) * rr, GRASS_TOP, math.sin(a) * rr)
 			if freeSpot(at) and clearOfGates(at) and roomForTree(at) then
-				decor("pino", park, CFrame.new(at), { palette = "bosque", detail = 1, scale = rng:NextNumber(1.6, 2.3), snow = false })
+				pineAt(park, CFrame.new(at), rng, rng:NextNumber(1.6, 2.2))
 			end
 		end
 	end
@@ -6107,6 +6276,8 @@ function Lobby.build(parent)
 			end
 		end
 	end
+
+	groundUnderParts(model)
 
 	-- Donde aparece quien entra: en la plaza, al sur del disco.
 	local spawn = Instance.new("SpawnLocation")
@@ -6264,6 +6435,159 @@ function Lobby.livePath()
 	table.insert(points, points[1])
 	-- Los giros se redondean: la linea gira como gira una linea de verdad.
 	return roundCorners(points, 2.2, 5)
+end
+
+--[[
+	LA CÚPULA (04/11/2026, el dueño: "una cúpula de vidrio que encierre la
+	zona del lobby, no la de los biomas, bien trabajadita, con madera").
+	Un invernadero enorme sobre el parque, justo por fuera del seto:
+	  - la PARED: un zócalo de piedra, postes de nogal en cada costilla,
+	    vidrio entre ellos con un travesaño de latón y una viga de nogal
+	    arriba; en cada puerta de zona, un PORTAL abierto con su marco;
+	  - la CÚPULA: un casquete de esfera de paneles de vidrio entre
+	    costillas de nogal (meridianos) y aros de latón;
+	  - la LINTERNA de arriba: un octógono de vidrio con postes de nogal,
+	    tejado escalonado de pizarra y remate de latón.
+	Las costillas caen entre las puertas: cada puerta queda en el centro
+	de un vano. Solo adorna: no choca, no se pisa y no echa sombra (la
+	arma el cliente, buildLife, no viaja por la red). Bajo ella cabe la
+	torre del ritmo; los pájaros vuelan dentro.
+]]
+Lobby.DOME = { radius = 297, wall = 12, top = 190, ribs = 40, rings = 9, oculus = 14 }
+
+function Lobby.buildDome(parent)
+	local D = Lobby.DOME
+	local model = Instance.new("Model")
+	model.Name = "Dome"
+	model.Parent = parent
+	local O = Lobby.ORIGIN
+	local y0 = GRASS_TOP
+	local walnut, walnutD = rgb(107, 68, 41), rgb(74, 46, 28)
+	local brass, stone, slate = rgb(196, 150, 70), rgb(132, 126, 118), rgb(58, 54, 62)
+	local GLASS = rgb(206, 226, 230)
+	local function part(name, size, cf, color, material, transparency)
+		local p = Instance.new("Part")
+		p.Name = name
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Size = size
+		p.CFrame = cf
+		p.Color = color
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.Transparency = transparency or 0
+		p.TopSurface = Enum.SurfaceType.Smooth
+		p.BottomSurface = Enum.SurfaceType.Smooth
+		p.Parent = model
+		return p
+	end
+	local function glass(name, size, cf)
+		return part(name, size, cf, GLASS, Enum.Material.Glass, 0.86)
+	end
+	local function beam(name, a, b, thick, color, material)
+		local len = (b - a).Magnitude
+		return part(name, Vector3.new(thick, thick, len + thick * 0.5), CFrame.lookAt((a + b) / 2, b), color, material)
+	end
+	local N = D.ribs
+	local step = math.pi * 2 / N
+	local R = D.radius
+	local function isGate(j)
+		local mid = math.deg((j + 0.5) * step) % 360
+		for _, b in ipairs(Lobby.BIOMES) do
+			if math.abs((mid - b.angle + 540) % 360 - 180) < 1 then
+				return true
+			end
+		end
+		return false
+	end
+	local function onRing(a, r, y)
+		return Vector3.new(O.X + math.cos(a) * r, y, O.Z + math.sin(a) * r)
+	end
+
+	-- LA PARED
+	local wallTop = y0 + D.wall
+	for j = 0, N - 1 do
+		local a0, a1 = j * step, (j + 1) * step
+		local p0, p1 = onRing(a0, R, y0), onRing(a1, R, y0)
+		local mid = (p0 + p1) / 2
+		local along = (p1 - p0).Unit
+		local chord = (p1 - p0).Magnitude
+		local frame = CFrame.fromMatrix(mid, along, Vector3.yAxis) -- x a lo largo, z de dentro a fuera
+		part("DomeFooting", Vector3.new(chord + 1, 2, 3), frame * CFrame.new(0, 1, 0), stone, Enum.Material.Cobblestone)
+		part("DomePost", Vector3.new(1.6, D.wall, 1.6), CFrame.new(p0 + Vector3.new(0, D.wall / 2 + 1, 0)), walnut, Enum.Material.WoodPlanks)
+		part("DomePostCap", Vector3.new(2, 0.5, 2), CFrame.new(p0 + Vector3.new(0, D.wall + 1.25, 0)), brass, Enum.Material.Metal)
+		part("DomeWallBeam", Vector3.new(chord + 1.6, 1.2, 1.8), frame * CFrame.new(0, D.wall + 0.6, 0), walnutD, Enum.Material.WoodPlanks)
+		local paneW = chord - 1.6
+		local paneH = D.wall - 2
+		if isGate(j) then
+			-- el portal: hueco de 16, dos postes con su dintel y vidrio a los lados
+			local side = (paneW - 16) / 2
+			for _, s in ipairs({ -1, 1 }) do
+				local cx = s * (8 + side / 2)
+				glass("DomePane", Vector3.new(side, paneH, 0.3), frame * CFrame.new(cx, 2 + paneH / 2, 0))
+				part("DomeRail", Vector3.new(side, 0.3, 0.5), frame * CFrame.new(cx, 2 + paneH / 2, 0), brass, Enum.Material.Metal)
+				part("DomeDoorPost", Vector3.new(1.4, D.wall, 1.8), frame * CFrame.new(s * 8, D.wall / 2 + 1, 0), walnut, Enum.Material.WoodPlanks)
+				part("DomeDoorBrace", Vector3.new(0.6, 4, 0.6), frame * CFrame.new(s * 6.6, D.wall - 1.6, 0) * CFrame.Angles(0, 0, s * 0.7), walnutD, Enum.Material.WoodPlanks)
+			end
+			part("DomeDoorHeader", Vector3.new(17.4, 1.2, 2), frame * CFrame.new(0, D.wall - 0.4, 0), walnutD, Enum.Material.WoodPlanks)
+			part("DomeDoorTrim", Vector3.new(17.6, 0.25, 2.1), frame * CFrame.new(0, D.wall - 1.1, 0), brass, Enum.Material.Metal)
+		else
+			glass("DomePane", Vector3.new(paneW, paneH, 0.3), frame * CFrame.new(0, 2 + paneH / 2, 0))
+			part("DomeRail", Vector3.new(paneW, 0.3, 0.5), frame * CFrame.new(0, 2 + paneH / 2, 0), brass, Enum.Material.Metal)
+		end
+	end
+
+	-- LA CÚPULA: un casquete de esfera que nace en la pared y sube hasta
+	-- `top`; se divide en `rings` aros y `ribs` costillas hasta la linterna.
+	local H = D.top - D.wall
+	local S = (R * R + H * H) / (2 * H)
+	local cy = wallTop + H - S
+	local phi0 = math.asin(R / S)
+	local phiTop = math.asin(D.oculus / S)
+	local function P(i, j)
+		local phi = phi0 + (phiTop - phi0) * (i / D.rings)
+		local a = j * step
+		return Vector3.new(O.X + S * math.sin(phi) * math.cos(a), cy + S * math.cos(phi), O.Z + S * math.sin(phi) * math.sin(a))
+	end
+	for i = 0, D.rings - 1 do
+		for j = 0, N - 1 do
+			local A, B, C, Dd = P(i, j), P(i, j + 1), P(i + 1, j), P(i + 1, j + 1)
+			local center = (A + B + C + Dd) / 4
+			local right = ((B - A) + (Dd - C)) / 2
+			local up = (C + Dd) / 2 - (A + B) / 2
+			local normal = right:Cross(up).Unit
+			local upO = normal:Cross(right).Unit
+			local w = ((B - A).Magnitude + (Dd - C).Magnitude) / 2
+			glass("DomePanel", Vector3.new(w, up.Magnitude, 0.25), CFrame.fromMatrix(center, right.Unit, upO))
+			-- la costilla (nogal) y el aro (latón)
+			beam("DomeRib", A, C, 1.3, walnut, Enum.Material.WoodPlanks)
+			if i > 0 then
+				beam("DomeHoop", A, B, 0.7, brass, Enum.Material.Metal)
+			end
+		end
+	end
+
+	-- LA LINTERNA de arriba
+	local ringY = P(D.rings, 0).Y
+	local lr = D.oculus
+	for j = 0, 7 do
+		local a0, a1 = j / 8 * math.pi * 2, (j + 1) / 8 * math.pi * 2
+		local p0, p1 = onRing(a0, lr, ringY), onRing(a1, lr, ringY)
+		beam("LanternBase", p0, p1, 1.6, walnutD, Enum.Material.WoodPlanks)
+		part("LanternPost", Vector3.new(1, 7, 1), CFrame.new(p0 + Vector3.new(0, 3.5, 0)), walnut, Enum.Material.WoodPlanks)
+		local mid = (p0 + p1) / 2 + Vector3.new(0, 3.5, 0)
+		glass("LanternPane", Vector3.new((p1 - p0).Magnitude - 1, 6, 0.25), CFrame.lookAt(mid, Vector3.new(O.X, mid.Y, O.Z)))
+		beam("LanternTop", p0 + Vector3.new(0, 7, 0), p1 + Vector3.new(0, 7, 0), 1.2, walnutD, Enum.Material.WoodPlanks)
+	end
+	for k, w in ipairs({ 32, 26, 19, 12, 6 }) do
+		local roof = part("LanternRoof", Vector3.new(w, 1.2, w), CFrame.new(O.X, ringY + 7.4 + k * 1.1, O.Z) * CFrame.Angles(0, (k % 2) * math.pi / 4, 0), slate, Enum.Material.Slate)
+		roof.Name = "LanternRoof"
+	end
+	part("LanternFinial", Vector3.new(1.4, 4, 1.4), CFrame.new(O.X, ringY + 15.5, O.Z), brass, Enum.Material.Metal)
+	part("LanternFinialBall", Vector3.new(2.2, 2.2, 2.2), CFrame.new(O.X, ringY + 18, O.Z) * CFrame.Angles(math.rad(45), 0, math.rad(45)), brass, Enum.Material.Metal)
+	return model
 end
 
 function Lobby.buildLife(parent, lobbyModel)
@@ -6425,10 +6749,11 @@ function Lobby.buildLife(parent, lobbyModel)
 		atardecer. Sin pajaritos de colores, gaviotas ni golondrinas. Cada
 		pájaro: cuerpo, cabeza y dos alas.
 	]]
+	-- (dentro de la cúpula: vuelan más cerca y más bajo que ella)
 	for f = 1, 2 do
 		local flock = {}
-		local center = top + Vector3.new(0, 70 + f * 14, 0)
-		local radius = 150 + f * 60
+		local center = top + Vector3.new(0, 52 + f * 10, 0)
+		local radius = 80 + f * 40
 		local speed = 0.035 * (f == 1 and 1 or -1)
 		local s = 1
 		for b = 1, 5 do
@@ -6517,6 +6842,9 @@ function Lobby.buildLife(parent, lobbyModel)
 		})
 		return gem
 	end
+
+	-- La cúpula de vidrio y madera sobre el parque.
+	Lobby.buildDome(model)
 
 	-- (04/11/2026: se quitaron las LÍNEAS LEJANAS de neón que daban vueltas
 	-- por el cielo recogiendo gemas: eran más "cosas volando".)

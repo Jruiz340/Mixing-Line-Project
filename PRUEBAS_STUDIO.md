@@ -22,9 +22,16 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] En el cielo solo hay nubes de cubos rosadas/malva, lejos, y dos
       bandadas de pájaros oscuros. Nada de mariposas, líneas de neón ni
       pájaros de colores. Ya no aparecen remolinos blancos de viento.
-- [ ] Al caminar por el parque todo el suelo tiene pasto semialto que se
-      mece, y no hay pasto encima de los caminos de piedra ni de las
-      fogatas. ¿Se nota dónde termina el pasto a lo lejos? ¿Va fluido?
+- [ ] Todo el suelo del parque tiene el pasto de Roblox (como en las
+      zonas), y no atraviesa caminos, plazas ni suelos de las salas. Si se
+      ve demasiado alto: en Studio, Terrain → la casilla Decoration (y el
+      largo del pasto, si tu Studio lo enseña).
+- [ ] El pasto queda al ras de los caminos (ni hundidos ni flotando).
+- [ ] Solo hay pinos, de varias formas y verdes (altos, anchos, jóvenes,
+      de copa plana).
+- [ ] LA CÚPULA: de vidrio, con costillas de madera, aros de latón y una
+      linterna arriba; por fuera del seto; en cada puerta de zona un portal
+      abierto por el que se pasa. ¿Va fluido dentro?
 - [ ] Los caminos son de losas de piedra y llegan enteros hasta cada
       puerta de las zonas; ningún pino tapa una puerta.
 - [ ] EL LAGO está pasada la avenida (noreste, entre la sabana y el

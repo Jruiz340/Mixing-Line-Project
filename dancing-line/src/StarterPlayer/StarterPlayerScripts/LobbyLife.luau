@@ -2,10 +2,8 @@
 	LA VIDA DEL PARQUE, en el cliente (06/10/2026). Todo esto solo adorna y
 	cada uno lo ve en su maquina: no gasta nada del servidor ni de la red.
 
-	  - UN CAMPO DE PASTO SEMIALTO por todo el suelo (04/11/2026), que solo
-	    existe alrededor del jugador y lo sigue (ver Field). Lo cercano se
-	    mece con el viento, en rafagas. (Se quitaron las flores sueltas,
-	    los treboles y las piedrecitas.)
+	  - (El pasto lo pone ahora el terreno de Roblox, 04/11/2026. Se
+	    quitaron las flores sueltas, los treboles y las piedrecitas.)
 	  - HOJAS QUE CAEN de los robles cercanos, balanceandose y girando, y
 	    se apagan al llegar al suelo.
 	  - (Se quitaron los remolinos de viento con estela, 04/11/2026.)
@@ -54,7 +52,7 @@ end
 ----------------------------------------------------------------------
 
 -- 03/11/2026: hierba y flores en tonos más naturales (antes chillones).
-local BLADES = { rgb(98, 118, 72), rgb(110, 126, 80), rgb(92, 110, 68), rgb(120, 130, 84) }
+
 local PETALS = { rgb(214, 120, 140), rgb(232, 196, 96), rgb(170, 150, 210), rgb(240, 232, 214), rgb(120, 160, 200), rgb(222, 150, 100) }
 
 -- Un sitio libre del parque al azar, entre dos radios desde el centro.
@@ -71,192 +69,11 @@ local function spot(rng, r0, r1)
 end
 
 --[[
-	EL CAMPO DE PASTO SEMIALTO (04/11/2026, el dueño: "un césped semialto
-	completo, no solo en pequeñas porciones"). Todo el suelo del parque
-	lleva pasto: un mechón (tres briznas finas en abanico, de 1,2 a 2,2 de
-	alto, algunos secos) en cada casilla de una rejilla de FIELD_STEP,
-	movido un poco al azar. Serían decenas de miles de piezas, así que el
-	campo SOLO EXISTE ALREDEDOR DEL JUGADOR (FIELD_R): al caminar, los
-	mechones que quedan atrás se reciclan delante. Cada casilla sale
-	siempre igual (se calcula de su posición), así que no se nota. Nada
-	encima de caminos de piedra (PathBed), salas, calles, el lago ni las
-	fogatas (Lobby.freeSpot y Lobby.campSites). Los cercanos se mecen.
-	(Antes: matas sueltas; y antes, flores, tréboles y piedrecitas.)
+	(04/11/2026) El pasto del parque ya no lo pone el cliente: el suelo es
+	terreno de pasto de Roblox, con su pasto animado (ver Lobby.build, "EL
+	SUELO DE TERRENO"). Antes hubo aquí matas sueltas y luego un campo de
+	briznas alrededor del jugador.
 ]]
-local DRY = rgb(150, 138, 92)
-local FIELD_R = 40
-local FIELD_STEP = 2
--- (verdes más hondos que BLADES: a contraluz del atardecer, el pasto
--- fino se veía pajizo)
-local FIELD_GREENS = { rgb(78, 100, 58), rgb(88, 108, 62), rgb(70, 92, 54), rgb(96, 112, 66) }
-local SWAY_R = 26
-local HIDDEN = CFrame.new(0, -500, 0)
-
--- Un número de 0 a 1 que sale siempre igual para la misma casilla.
-local function hash(ix, iz, k)
-	local n = math.sin(ix * 127.1 + iz * 311.7 + k * 74.7) * 43758.5453
-	return n - math.floor(n)
-end
-
--- Mueve un mechón (sus briznas van a `parts`/`frames`, para moverlas
--- todas de golpe con BulkMoveTo).
-local function placeTuft(tuft, t, strength, parts, frames)
-	local wave = math.sin(t * 2.2 + tuft.phase + (tuft.base.X + tuft.base.Z) * 0.05)
-	local bend = (0.08 + 0.14 * strength) * wave
-	for _, b in ipairs(tuft.blades) do
-		local cf = CFrame.new(tuft.base) * CFrame.Angles(0, b.yaw, 0) * CFrame.new(b.off or 0, 0, 0) * CFrame.Angles(0, 0, b.lean + bend)
-		table.insert(parts, b.part)
-		table.insert(frames, cf * CFrame.new(0, b.h / 2, 0))
-	end
-end
-
-local Field = {}
-Field.__index = Field
-
-function Field.new(folder, lobbyModel)
-	local self = setmetatable({ active = {}, free = {}, allowed = {}, beds = {}, camps = Lobby.campSites() }, Field)
-	local count = math.ceil(math.pi * (FIELD_R / FIELD_STEP) ^ 2 * 1.12)
-	for _ = 1, count do
-		local tuft = { blades = {}, phase = 0, base = Vector3.zero }
-		for b = 1, 3 do
-			local blade = piece(folder, Vector3.new(0.14, 2, 0.32), BLADES[1], Enum.Material.Grass)
-			blade.Name = "Brizna"
-			blade.CFrame = HIDDEN
-			tuft.blades[b] = { part = blade, h = 2, yaw = 0, lean = 0 }
-		end
-		table.insert(self.free, tuft)
-	end
-	-- Los caminos de piedra (con streaming llegan poco a poco).
-	local function addBed(d)
-		if d:IsA("BasePart") and d.Name == "PathBed" then
-			table.insert(self.beds, d)
-			self.allowed = {}
-			self.dirty = true
-		end
-	end
-	if lobbyModel then
-		for _, d in ipairs(lobbyModel:GetDescendants()) do
-			addBed(d)
-		end
-		lobbyModel.DescendantAdded:Connect(function(d)
-			task.defer(addBed, d)
-		end)
-	end
-	return self
-end
-
-function Field:cellPos(ix, iz)
-	local jx, jz = (hash(ix, iz, 1) - 0.5) * 1.3, (hash(ix, iz, 2) - 0.5) * 1.3
-	return Lobby.ORIGIN + Vector3.new((ix + jx) * FIELD_STEP, Lobby.GRASS_TOP, (iz + jz) * FIELD_STEP)
-end
-
--- ¿Puede ir pasto en esta casilla? (se calcula una vez y se guarda)
-function Field:ok(key, p)
-	local v = self.allowed[key]
-	if v ~= nil then
-		return v
-	end
-	local dx, dz = p.X - Lobby.ORIGIN.X, p.Z - Lobby.ORIGIN.Z
-	v = dx * dx + dz * dz < (Lobby.FENCE_R - 3) ^ 2 and Lobby.freeSpot(p)
-	if v then
-		for _, c in ipairs(self.camps) do
-			local cx, cz = p.X - c.X, p.Z - c.Z
-			if cx * cx + cz * cz < 20 * 20 then
-				v = false
-				break
-			end
-		end
-	end
-	if v then
-		for _, bed in ipairs(self.beds) do
-			if bed.Parent then
-				local l = bed.CFrame:PointToObjectSpace(p)
-				if math.abs(l.X) < bed.Size.X / 2 + 0.9 and math.abs(l.Z) < bed.Size.Z / 2 + 0.9 then
-					v = false
-					break
-				end
-			end
-		end
-	end
-	self.allowed[key] = v
-	return v
-end
-
--- Recoloca el campo alrededor de `eye`: suelta lo que quedó lejos y
--- llena lo nuevo.
-function Field:refresh(eye)
-	local cx = math.floor((eye.X - Lobby.ORIGIN.X) / FIELD_STEP + 0.5)
-	local cz = math.floor((eye.Z - Lobby.ORIGIN.Z) / FIELD_STEP + 0.5)
-	if cx == self.cx and cz == self.cz and not self.dirty then
-		return
-	end
-	self.cx, self.cz, self.dirty = cx, cz, false
-	local cells = FIELD_R / FIELD_STEP
-	local r2 = cells * cells
-	local parts, frames = {}, {}
-	local released = {}
-	for key, tuft in pairs(self.active) do
-		local ddx, ddz = tuft.ix - cx, tuft.iz - cz
-		if ddx * ddx + ddz * ddz > r2 or not self:ok(key, tuft.base) then
-			self.active[key] = nil
-			table.insert(self.free, tuft)
-			released[tuft] = true
-		end
-	end
-	local span = math.ceil(cells)
-	for ix = cx - span, cx + span do
-		for iz = cz - span, cz + span do
-			local ddx, ddz = ix - cx, iz - cz
-			local key = ix * 1000 + iz
-			if ddx * ddx + ddz * ddz <= r2 and not self.active[key] and #self.free > 0 then
-				local p = self:cellPos(ix, iz)
-				if self:ok(key, p) then
-					local tuft = table.remove(self.free)
-					released[tuft] = nil
-					tuft.ix, tuft.iz, tuft.base = ix, iz, p
-					tuft.phase = hash(ix, iz, 3) * math.pi * 2
-					local dry = hash(ix, iz, 4) < 0.07
-					local yaw0 = hash(ix, iz, 5) * math.pi
-					-- tres briznas finas en abanico, cada una de su alto y tono
-					for b, blade in ipairs(tuft.blades) do
-						blade.h = 1.2 + hash(ix, iz, 5 + b) * 1
-						blade.yaw = yaw0 + (b - 2) * 1.05
-						blade.off = (b - 2) * 0.25
-						blade.lean = (b - 2) * 0.24 + (hash(ix, iz, 9 + b) - 0.5) * 0.4
-						blade.part.Size = Vector3.new(0.14, blade.h, 0.32)
-						blade.part.Color = dry and DRY or FIELD_GREENS[math.floor(hash(ix, iz, 12 + b) * #FIELD_GREENS) + 1]
-					end
-					self.active[key] = tuft
-					placeTuft(tuft, 0, 0, parts, frames)
-				end
-			end
-		end
-	end
-	-- lo que se soltó y no se volvió a usar, se esconde
-	for tuft in pairs(released) do
-		for _, blade in ipairs(tuft.blades) do
-			table.insert(parts, blade.part)
-			table.insert(frames, HIDDEN)
-		end
-	end
-	if #parts > 0 then
-		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-	end
-end
-
--- Mece los mechones cercanos.
-function Field:sway(now, strength, eye)
-	local parts, frames = {}, {}
-	for _, tuft in pairs(self.active) do
-		local d = tuft.base - eye
-		if d.X * d.X + d.Z * d.Z < SWAY_R * SWAY_R then
-			placeTuft(tuft, now, strength, parts, frames)
-		end
-	end
-	if #parts > 0 then
-		workspace:BulkMoveTo(parts, frames, Enum.BulkMoveMode.FireCFrameChanged)
-	end
-end
 
 ----------------------------------------------------------------------
 -- Hojas
@@ -442,10 +259,7 @@ function LobbyLife.start(lobbyModel)
 	local rng = Random.new(606)
 	local camera = workspace.CurrentCamera
 
-	-- El campo de pasto, alrededor de lo que mira la cámara (el jugador).
-	local field = Field.new(folder, lobbyModel)
-	self.field = field
-	field:refresh(camera.Focus.Position)
+
 
 	-- Los arboles (de la plaza construida; con streaming, los que lleguen).
 	local trees = {}
@@ -518,7 +332,7 @@ function LobbyLife.start(lobbyModel)
 		end
 	end
 
-	local lastGrass = 0
+
 	self.connection = RunService.Heartbeat:Connect(function(dt)
 		if self.paused then
 			return
@@ -527,14 +341,7 @@ function LobbyLife.start(lobbyModel)
 		local eye = camera.CFrame.Position
 		local strength = gust(now)
 
-		-- El pasto: se recoloca al moverse y los cercanos se mecen, 20
-		-- veces por segundo, todo de golpe.
-		if now - lastGrass > 0.05 then
-			lastGrass = now
-			local focus = camera.Focus.Position
-			field:refresh(focus)
-			field:sway(now, strength, focus)
-		end
+
 
 		-- Hojas.
 		for _, leaf in ipairs(leaves) do

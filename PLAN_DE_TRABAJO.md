@@ -108,5 +108,7 @@ lo que queda, más grande si hace falta (se puede ampliar el mapa).
       muelle, caseta de pesca y barca; lejos de la tienda.
 - [x] Pasto semialto en todo el suelo (alrededor del jugador) y caminos de
       losas de piedra; fuera piedrecitas, flores sueltas y lomas.
+- [x] Pasto de Roblox (terreno) en todo el parque; solo pinos, con
+      variantes; la cúpula de vidrio y madera sobre el parque.
 - [ ] Que el dueño lo vea y diga qué falta (después: jardines, roca de los
       amigos, bancas).

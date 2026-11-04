@@ -862,16 +862,48 @@ local function roble(c, o)
 	end
 end
 
--- Pino: conos facetados en pisos, del ancho al angosto. Con nieve: cada
--- piso lleva su gorro blanco. opts: tiers, snow, height
-local function pino(c, o)
-	local tiers = o.tiers or c:i(3, 4)
-	local trunkH = c:n(1.4, 2.2)
-	c:cyl(CFrame.new(0, (trunkH + 1) / 2, 0), trunkH + 1, c:n(0.8, 1.1), c:col("trunk"))
-	local radius = c:n(3.4, 4.3)
-	local tierH = (o.height or c:n(9, 12)) / (tiers * 0.62 + 0.5)
+--[[
+	Las FORMAS del pino (04/11/2026, el lobby campamento: "crea variantes
+	de pinos para que no todo se vea igual"). Sin `form` sale el de
+	siempre. esbelto = abeto alto y angosto de muchos pisos; ancho = bajo y
+	tupido; joven = pequeño; copa = pino piñonero (aparte, pinoCopa).
+	`leaf` cambia el verde de las ramas.
+]]
+local PINE_FORMS = {
+	esbelto = { tiers = { 4, 5 }, radius = { 2.2, 2.8 }, height = { 13, 16 } },
+	ancho = { tiers = { 3, 3 }, radius = { 4.6, 5.4 }, height = { 8, 10 } },
+	joven = { tiers = { 2, 3 }, radius = { 2.2, 2.8 }, height = { 5, 6.5 }, trunk = { 0.8, 1.2 } },
+}
+
+-- Pino piñonero: tronco alto y algo torcido, copa plana y ancha en dos
+-- pisos, como una sombrilla.
+local function pinoCopa(c, o)
+	local trunkH = c:n(6, 8)
+	local bark = c:col("trunk")
+	local lean = Vector3.new(c:n(-0.8, 0.8), trunkH, c:n(-0.8, 0.8))
+	c:rod(Vector3.zero, lean * 0.55, c:n(0.9, 1.1), bark)
+	c:rod(lean * 0.55, lean, 0.8, bark)
+	local leaf = o.leaf or c:col("leafDark", 0.03)
 	local sides = c.detail >= 2 and 7 or 5
-	local leaf = c:col("leafDark", 0.03)
+	local r = c:n(4.6, 5.6)
+	c:cone(lean - Vector3.new(0, 0.8, 0), UP, r, 2.4, sides, shade(leaf, -0.06), { yaw = c:n(0, TAU) })
+	c:cone(lean + Vector3.new(c:n(-0.6, 0.6), 0.9, c:n(-0.6, 0.6)), UP, r * 0.7, 2, sides, leaf, { yaw = c:n(0, TAU) })
+end
+
+-- Pino: conos facetados en pisos, del ancho al angosto. Con nieve: cada
+-- piso lleva su gorro blanco. opts: tiers, snow, height, form, leaf
+local function pino(c, o)
+	if o.form == "copa" then
+		return pinoCopa(c, o)
+	end
+	local f = PINE_FORMS[o.form or ""]
+	local tiers = o.tiers or (f and c:i(f.tiers[1], f.tiers[2])) or c:i(3, 4)
+	local trunkH = f and f.trunk and c:n(f.trunk[1], f.trunk[2]) or c:n(1.4, 2.2)
+	c:cyl(CFrame.new(0, (trunkH + 1) / 2, 0), trunkH + 1, c:n(0.8, 1.1), c:col("trunk"))
+	local radius = f and c:n(f.radius[1], f.radius[2]) or c:n(3.4, 4.3)
+	local tierH = (o.height or (f and c:n(f.height[1], f.height[2])) or c:n(9, 12)) / (tiers * 0.62 + 0.5)
+	local sides = c.detail >= 2 and 7 or 5
+	local leaf = o.leaf or c:col("leafDark", 0.03)
 	local snow = o.snow
 	if snow == nil then
 		snow = c.pal.snowy == true
@@ -3082,7 +3114,7 @@ Decor.CATEGORIES = {
 		entry("roble", "Roble", roble, nil, V(9, 14, 9), 9, "height, fruit, leaves"),
 		entry("roble_frutal", "Árbol frutal", roble, { fruit = true }, V(9, 14, 9), 18, "height, fruit (Color3)"),
 		entry("arbol_otono", "Árbol de otoño", roble, { palette = "otono" }, V(9, 14, 9), 9, "height"),
-		entry("pino", "Pino", pino, nil, V(9, 12, 9), 52, "tiers, height, snow"),
+		entry("pino", "Pino", pino, nil, V(9, 12, 9), 52, "tiers, height, snow, form, leaf"),
 		entry("abeto", "Abeto nevado", abeto, nil, V(9, 11, 9), 132, "tiers, height"),
 		entry("cipres", "Ciprés", cipres, nil, V(5, 11, 5), 29, "height"),
 		entry("abedul", "Abedul", abedul, nil, V(5, 14, 4), 17, "height"),

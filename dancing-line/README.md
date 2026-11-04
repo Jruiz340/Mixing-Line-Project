@@ -2750,6 +2750,48 @@ las piedras y cosas pequeñas del suelo".
   menos juncos y rocas en el lago).
 - Revisado en Studio con capturas (sin Play), y Studio devuelto tal cual.
 
+**Fase 6b, séptima tanda: pasto de Roblox, solo pinos y LA CÚPULA
+(04/11/2026).** El dueño: "el pasto de Roblox, el normal, hace que el
+césped se vea poblado: lo necesito en todo, medio llenito; borra los
+árboles que no sean pinos y crea variantes de pinos; y una cúpula de vidrio
+que encierre el lobby (no los biomas), bien trabajada, con madera".
+- EL SUELO DE TERRENO: el parque es terreno de pasto de Roblox (su pasto
+  animado sale solo, con la casilla Decoration del Terrain, la misma que
+  ya usan las zonas). Medido en Studio: con celdas llenas hasta y = -4 la
+  superficie se ve en -2 y cada cuarto de la celda de encima la sube 1
+  stud; así que se llena hasta -4 y la capa [-4, 0] va a 0,4375
+  (`WriteVoxels`): la superficie queda justo en `GRASS_TOP`. El disco
+  `ParkGround` queda invisible 40 más abajo, de red. En Lune no hay
+  terreno y queda el disco como antes (`Lobby.parkIsTerrain`).
+- `groundUnderParts`: el pasto animado atraviesa las piezas finas, así que
+  bajo todo lo que toca el suelo (losas, plazas, salas, tiendas...) el
+  terreno pasa a tierra (Ground), sin cambiar la altura: se marcan las
+  casillas de la huella real de cada pieza y se escribe todo de una vez.
+  Los caminos quedan con un borde de tierra.
+- El lago: la orilla de arena va en la misma capa; el agua se ve en
+  `LAKE.surface = -2` (sin CSG cuando el parque es terreno).
+- El verde del pasto del terreno, más apagado (`TERRAIN_COLORS`): también
+  cambia el de las zonas que lo usan.
+- Fuera el pasto de piezas del cliente (`LobbyLife`).
+- SOLO PINOS en el lobby, con variantes: `Decor` pino con `form`
+  (esbelto, ancho, joven, "copa" = pino piñonero de tronco alto y copa
+  plana) y `leaf` (su verde). En el lobby, `pineAt` elige forma y uno de
+  cinco verdes. Los cipreses de la fuente, los robles del picnic, los
+  robles, la palmera y los abetos nevados de los portales pasan a pinos
+  (o se quitan). La avenida alterna clásicos y esbeltos.
+- LA CÚPULA (`Lobby.buildDome`, la arma el cliente desde `buildLife`;
+  `Lobby.DOME`): pared baja por fuera del seto (r 297) con zócalo de
+  piedra, postes de nogal con remate de latón, vidrio con travesaño de
+  latón y viga de nogal; en cada puerta de zona un PORTAL abierto con
+  postes, tornapuntas, dintel y filete de latón (las 40 costillas caen
+  entre puertas). Encima, un casquete de esfera hasta y 190: paneles de
+  vidrio entre costillas de nogal y aros de latón (9 aros). Arriba, una
+  LINTERNA octogonal de vidrio con postes de nogal, tejado escalonado de
+  pizarra y remate de latón. No choca ni echa sombra. Cabe la torre del
+  ritmo; los pájaros vuelan dentro (más cerca y más bajo).
+- Revisado en Studio con capturas (sin Play) y Studio devuelto tal cual
+  (también los colores del terreno).
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).

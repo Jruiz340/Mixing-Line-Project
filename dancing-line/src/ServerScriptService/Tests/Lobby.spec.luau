@@ -517,6 +517,16 @@ return function(t)
 		t.ok((names.Bird or 0) >= 6 and (names.Bird or 0) <= 12, "pocos pajaros")
 		t.ok((names.Duck or 0) == 5, "patos")
 		t.no(names.Sun, "sin el sol de dibujo")
+		-- la cúpula de vidrio: un portal en cada puerta de zona
+		t.eq(names.Dome, 1, "la cupula")
+		local dome = life:FindFirstChild("Dome")
+		local doors = 0
+		for _, p in ipairs(dome:GetChildren()) do
+			if p.Name == "DomeDoorHeader" then
+				doors += 1
+			end
+		end
+		t.eq(doors, #Lobby.BIOMES, "un portal por zona")
 		life:Destroy()
 	end)
 
