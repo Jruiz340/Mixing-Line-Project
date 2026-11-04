@@ -48,6 +48,10 @@ Studio Access to API Services" (sin eso no se guarda nada).
       verde azulado, azul, ciruela, coral y carbón, con letra Gotham; los
       menús oscuros y cálidos. ¿Se lee todo bien? ¿Algún texto no cabe?
 - [ ] La tienda parece una cabaña (madera y pergamino), sin blanco.
+- [ ] La plaza: piedra, adoquines, vinilo burdeos, arcos de madera en cada
+      calle con su letrero (TIENDA, ESCENARIO...), guirnaldas de bombillas
+      y bancos. El Salón de la fama oscuro con mármol y latón, el podio de
+      oro, plata y bronce. Farolas nuevas de hierro con farol ámbar.
 - [ ] En el lobby, la TIENDA es una cabaña de madera grande con porche,
       chimenea con humo, faroles y letrero; dentro, hogar encendido,
       estanterías, mostrador con el tendero, el destacado en una vitrina

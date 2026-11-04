@@ -552,6 +552,9 @@ return function(t)
 		-- (09/10/2026: a 26000 con las zonas rehechas como escenas, el seto
 		-- con sus puertas y mucha mas vegetacion agrupada; lo repartido usa
 		-- detail 1 y los arboles grandes de bloques.)
-		t.ok(parts < 26000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (03/11/2026: a 27000 con la cabaña de la tienda, los arcos y
+		-- guirnaldas de la plaza y las farolas nuevas; el dueño prefiere
+		-- detalle.)
+		t.ok(parts < 27000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

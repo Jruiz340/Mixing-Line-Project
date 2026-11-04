@@ -51,12 +51,12 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       blanco saturado.
 
 ## Fase 6. El lobby principal
-- [ ] Zona donde apareces: rehecha a fondo, con identidad del juego, más
+- [x] Zona donde apareces: rehecha a fondo, con identidad del juego, más
       ordenada y entendible (se queda el césped y la naturaleza).
 - [x] La tienda del lobby: cabaña de madera GRANDE y acogedora; el
       destacado del día en un pedestal que no ocupe media tienda; la
       pasarela de líneas más pequeña y fuera de la entrada.
-- [ ] El podio del top 3 y los edificios principales, rehechos.
+- [x] El podio del top 3 y los edificios principales, rehechos (falta el Escenario).
 - [ ] Revisar uno por uno los modelos (faroles, bancas, sillas...) hasta
       que estén bien diseñados.
 

@@ -2556,6 +2556,32 @@ Fase 6 (primera parte), la tienda del lobby como CABAÑA de madera
   pasa gigante por la entrada.
 - Revisado con capturas en Studio (de lejos, la fachada y el interior).
 
+Fase 6 (segunda parte), la plaza y lo principal del lobby:
+- **La plaza** (`plaza`): suelo de piedra cálida, anillo de adoquines con
+  filete de latón, vinilo oscuro con etiqueta burdeos y aro de latón,
+  luces del ritmo cálidas (`BEAT_COLORS`, subidas por encima de los
+  adoquines), pedestal y arco del tutorial de nogal con latón ("EMPIEZA
+  AQUÍ" en crema), pedestal del cofre de piedra.
+- **Las puertas de la plaza** (modelo `PlazaGates`): un arco de nogal en
+  cada calle con letrero hacia dentro (TIENDA, ESCENARIO, DESAFÍO DIARIO,
+  TALLER, SALÓN DE LA FAMA) y PLAZA hacia fuera, faroles; guirnaldas de
+  bombillas cálidas de arco en arco y a postes en las esquinas; bancos en
+  tres esquinas. (Se probó antes una pérgola: las calles la cortaban en
+  trozos sueltos y chocaba con los setos.)
+- **El Salón de la fama**: piedra oscura, columnas de mármol crema con
+  latón, friso de nogal, paneles de madera, podio de oro/plata/bronce de
+  metal sobre piedra, alfombra burdeos y el tablero de récords de madera
+  con marco de latón (antes neón celeste).
+- **Farolas del parque** (`streetLamp`) rehechas: basa de piedra, poste de
+  hierro oscuro con aros de latón y farol de jaula ámbar con luz.
+- **Colores**: `Lobby.theme` de menta/durazno a tarde cálida (calles de
+  piedra clara, bordes de nogal, coral, latón); las salas en tonos sobrios
+  (`Lobby.ROOMS`); los suelos de sala ya no se aclaran casi a blanco
+  (`plainRoom`, 20 %).
+- El tope de partes del parque sube a 27000 (la prueba).
+- Falta: el Escenario (sigue blanco y lila) y repasar sillas/bancas del
+  resto del parque.
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis
