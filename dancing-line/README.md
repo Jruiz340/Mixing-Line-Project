@@ -2603,6 +2603,18 @@ retoque cálido algo menos saturado; la noche del lobby vuelve a su luz.
 Los niveles siguen con la suya (`Theme.POST`). Revisado en Studio (y la
 iluminación de Studio devuelta tal cual desde una copia).
 
+**Fase 6b, el lobby a fondo (04/11/2026), primera tanda:**
+- Cielo: fuera los tres globos de colores; en su lugar POLVO DE LUZ (un
+  emisor que ocupa el parque: motas doradas que flotan despacio).
+- El aro del tocadiscos: el filete de latón pasa a bronce oscuro y más
+  fino, el círculo del tutorial deja de ser neón amarillo y las luces del
+  ritmo van en tonos apagados. Retoque del lobby algo menos saturado
+  (`post.saturation` -0.12).
+- EL LABERINTO de verdad: 13 x 13 celdas de 6.5 con setos de 16, verde
+  natural, sin el haz de luz que delataba el centro (un farolito sobre el
+  cofre) y, mientras se juega, la cámara no se aleja (`maze.lockCamera`,
+  `CameraMaxZoomDistance` 7) para no ver por encima; vuelve al salir.
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).

@@ -280,12 +280,21 @@ end
 Lobby.MINIGAMES = {
 	simon = { at = { 55, 20 }, pathFrom = { 39.4, 20 }, radius = 6 },
 	tiles = { at = { 45.5, 45.5 }, pathFrom = { 37.5, 37.5 }, radius = 5.5 },
-	maze = { at = { -7.5, 47.5 }, pathFrom = { 3.5, 38.5 }, radius = 8.5 },
+	-- 04/11/2026: más grande (13 x 13) y un poco más cerca del parque
+	-- para no tocar el seto con las puertas.
+	maze = { at = { -6.5, 46.5 }, pathFrom = { 3.5, 38.5 }, radius = 9.5 },
 	notes = { at = { 47.5, -7.5 }, pathFrom = { 41, 1 }, radius = 7 },
 }
 -- 11 x 11 celdas de 8 studs (88 de lado) y setos de 12 de alto: no se
 -- saltan (un salto llega a ~7).
-Lobby.MAZE = { cells = 11, size = 8, seed = 1234, height = 12 }
+--[[
+	El laberinto (04/11/2026, "un laberinto de verdad, que no se pueda ver
+	el camino desde lejos ni subir la cámara"): 13 x 13 celdas de 6.5,
+	setos de 16 (más altos que lo que sube la cámara dentro: el cliente la
+	acerca mientras se juega, ver LobbyMinigames) y sin el haz de luz que
+	delataba el centro.
+]]
+Lobby.MAZE = { cells = 13, size = 6.5, seed = 2027, height = 16 }
 -- Lo que mide cada juego (studs), para el constructor y el cliente.
 Lobby.GAME_SIZE = {
 	simon = { pad = 10, gap = 12, stage = 40, arch = 25, leave = 34 },
@@ -699,7 +708,7 @@ Lobby.theme = {
 	post = {
 		tint = rgb(255, 236, 208),
 		contrast = 0.14,
-		saturation = -0.05,
+		saturation = -0.12,
 		brightness = 0.03,
 		bloom = 0.35,
 	},
@@ -733,7 +742,7 @@ local FLOATER_COLORS = {
 	rgb(255, 210, 90), rgb(160, 120, 240), rgb(90, 160, 255),
 }
 -- Las luces del ritmo de la plaza: cálidas (03/11/2026, ya no pastel).
-local BEAT_COLORS = { rgb(232, 87, 74), rgb(217, 164, 65), rgb(242, 220, 180), rgb(200, 110, 60) }
+local BEAT_COLORS = { rgb(176, 96, 76), rgb(176, 140, 92), rgb(196, 180, 152), rgb(150, 100, 70) }
 
 --[[
 	Donde los setos de la plaza tienen hueco: en cada calle y en las cuatro
@@ -2131,7 +2140,9 @@ local function plaza(model)
 	local group, center = island(model, "Plaza", Lobby.room("plaza").rect, rgb(176, 166, 152), rgb(160, 150, 136), rgb(107, 68, 41))
 	local paving = disc(group, "Paving", center + Vector3.new(0, 0.08, 0), Lobby.DISC_RADIUS * 2 + 14, 0.16, rgb(140, 132, 122), Enum.Material.Cobblestone, false)
 	paving.CastShadow = false
-	disc(group, "PavingInlay", center + Vector3.new(0, 0.12, 0), Lobby.DISC_RADIUS * 2 + 3, 0.18, rgb(217, 164, 65), Enum.Material.Metal, false).CastShadow = false
+	-- (04/11/2026: bronce oscuro y fino; el latón brillante contrastaba
+	-- demasiado alrededor del tocadiscos)
+	disc(group, "PavingInlay", center + Vector3.new(0, 0.12, 0), Lobby.DISC_RADIUS * 2 + 1.6, 0.18, rgb(96, 74, 50), Enum.Material.Metal, false).CastShadow = false
 	local vinyl = disc(group, "Vinyl", center + Vector3.new(0, 0.25, 0), Lobby.DISC_RADIUS * 2, 0.5, rgb(30, 28, 34))
 	vinyl.CanCollide = true
 	for _, k in ipairs({ 0.9, 0.76, 0.62, 0.48 }) do
@@ -2174,7 +2185,7 @@ local function plaza(model)
 		end
 		local padAt = center + Vector3.new(0, 0.5, 1.6 * U)
 		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, rgb(242, 234, 216), Enum.Material.SmoothPlastic, false)
-		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(217, 164, 65), Enum.Material.Neon, false)
+		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(150, 116, 72), Enum.Material.Metal, false)
 		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = "tutorial", LevelId = tutorial })
 		-- Un arco blanco sobre el circulo, con el letrero grabado (los de
 		-- madera se quitaron), de cara a quien aparece en la plaza (al sur).
@@ -3320,7 +3331,7 @@ local function minigames(model)
 		local k = gameKit(group, "maze")
 		local n, s = Lobby.MAZE.cells, Lobby.MAZE.size
 		local half = n * s / 2
-		local hedge = rgb(96, 168, 86)
+		local hedge = rgb(66, 108, 58)
 		local H = Lobby.MAZE.height
 		local east, south = Lobby.mazeWalls()
 		-- Celda (i, j): x = (i - 0.5) * s - half, z = (j - 0.5) * s - half.
@@ -3381,10 +3392,14 @@ local function minigames(model)
 		trigger(goal, "maze", "maze", 3.5)
 		k.box("MazeChest", Vector3.new(2.6, 1.7, 1.7), 0, 1.2, -1.6, rgb(186, 132, 86), Enum.Material.WoodPlanks, true)
 		k.box("MazeChestLid", Vector3.new(2.8, 0.55, 1.9), 0, 2.3, -1.6, rgb(255, 200, 70), Enum.Material.Foil)
-		local beam = k.cyl("MazeBeam", H + 26, 2.4, 0, (H + 26) / 2, 0, rgb(255, 230, 140), Enum.Material.Neon)
-		beam.CFrame = k.at(0, (H + 26) / 2, 0) * CFrame.Angles(0, 0, math.rad(90))
-		beam.Transparency = 0.55
-		beam.CanCollide = false
+		-- (sin haz de luz: delataba el centro desde lejos) Un farolito sobre
+		-- el cofre, que solo se ve al llegar.
+		local glowPart = k.box("MazeChestLight", Vector3.new(0.6, 0.6, 0.6), 0, 3.2, -1.6, rgb(255, 210, 140), Enum.Material.Neon)
+		local light = Instance.new("PointLight")
+		light.Range = 10
+		light.Brightness = 1
+		light.Color = rgb(255, 210, 140)
+		light.Parent = glowPart
 		gameArch(group, k, half + 5, "LABERINTO", rgb(70, 140, 70))
 		local entry = k.box("MazeEntry", Vector3.new(6, 0.2, 4), 0, 0.15, half + 3, rgb(252, 252, 255))
 		trigger(entry, "mazeStart", "mazeStart", 3.5)
@@ -5679,19 +5694,39 @@ function Lobby.buildLife(parent, lobbyModel)
 		})
 	end
 
-	-- Globos que dan vueltas despacio alrededor del parque, subiendo y bajando.
-	for k = 1, 3 do
-		local balloon = decor("globo", model, CFrame.new(top), { palette = k == 2 and "pastel" or "bosque", scale = 2.4, float = 0 })
-		local radius = 150 + k * 40
-		local height = 45 + k * 14
-		local phase = k * 2.1
-		local speed = 0.012 + k * 0.004
-		table.insert(items, {
-			update = function(now)
-				local a = phase + now * speed
-				balloon:PivotTo(CFrame.new(top + Vector3.new(math.cos(a) * radius, height + math.sin(now * 0.4 + k) * 4, math.sin(a) * radius)))
-			end,
-		})
+	--[[
+		POLVO DE LUZ (04/11/2026): en lugar de los globos de colores que
+		daban vueltas por el cielo ("decoraciones en el cielo muy
+		saturadas, mejor algo suave como chispas"): motas doradas que
+		flotan despacio sobre todo el parque, como luciérnagas de tarde.
+		Un solo emisor que ocupa el parque (ShapeStyle Volume).
+	]]
+	do
+		local holder = Instance.new("Part")
+		holder.Name = "LightMotes"
+		holder.Anchored = true
+		holder.CanCollide = false
+		holder.CanQuery = false
+		holder.CanTouch = false
+		holder.Transparency = 1
+		holder.Size = Vector3.new(Lobby.FENCE_R * 1.8, 26, Lobby.FENCE_R * 1.8)
+		holder.CFrame = CFrame.new(top + Vector3.new(0, 15, 0))
+		holder.Parent = model
+		local motes = Instance.new("ParticleEmitter")
+		motes.Name = "Motes"
+		motes.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+		motes.Shape = Enum.ParticleEmitterShape.Box
+		motes.ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume
+		motes.Rate = 45
+		motes.Lifetime = NumberRange.new(6, 10)
+		motes.Speed = NumberRange.new(0.2, 0.8)
+		motes.SpreadAngle = Vector2.new(180, 180)
+		motes.Acceleration = Vector3.new(0, 0.15, 0)
+		motes.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(1, 0) })
+		motes.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.3, 0.35), NumberSequenceKeypoint.new(1, 1) })
+		motes.Color = ColorSequence.new(rgb(255, 214, 150), rgb(255, 236, 200))
+		motes.LightEmission = 0.8
+		motes.Parent = holder
 	end
 
 	--[[

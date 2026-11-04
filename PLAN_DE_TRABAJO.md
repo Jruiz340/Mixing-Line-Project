@@ -83,3 +83,20 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
   las luces del ritmo NO se han visto aún en Studio).
 - Siguiente: ver la plaza en Studio y ajustar la pérgola; luego el podio
   del top 3, los modelos (faroles, bancas), fases 7, 8 y 9.
+
+## Fase 6b. El lobby a fondo (pedido del 04/11/2026)
+"No es solo un recolor": mejorar de verdad la forma y el detalle de todo
+lo que queda, más grande si hace falta (se puede ampliar el mapa).
+- [ ] Menos saturado en general, una misma estética (ni chillón ni gris).
+- [x] Quitar los adornos de colores que flotan en el cielo; en su lugar
+      algo suave (chispas, luciérnagas, polvo de luz).
+- [x] El aro alrededor del tocadiscos de la plaza: sin contrastes fuertes.
+- [x] El laberinto: un laberinto de verdad, sin poder ver el camino desde
+      lejos ni subir la cámara para hacer trampa.
+- [ ] Taller y Pabellón del desafío: rehechos (no solo color), más grandes
+      y detallados.
+- [ ] Los minijuegos (Simón, baldosas, lluvia de notas, pesca, torre),
+      la zona de los mundos, la Academia y el club de juegos de mesa: al
+      estilo nuevo, con mejor estructura.
+- [ ] Ampliar el mapa si hace falta espacio.
+- [ ] Bancas, sillas y mesas del parque revisadas una a una.

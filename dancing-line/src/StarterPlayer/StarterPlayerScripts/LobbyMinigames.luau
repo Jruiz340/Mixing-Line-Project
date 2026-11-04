@@ -405,10 +405,25 @@ function LobbyMinigames.start(ctx)
 	local function clockOf(s)
 		return string.format("%d:%04.1f", s // 60, s % 60)
 	end
+	--[[
+		Dentro del laberinto la cámara va cerca (04/11/2026): así no se
+		puede subir por encima de los setos para ver el camino. Al salir o
+		llegar al cofre vuelve a como estaba.
+	]]
+	function maze.lockCamera(on)
+		if on and not maze.savedZoom then
+			maze.savedZoom = player.CameraMaxZoomDistance
+			player.CameraMaxZoomDistance = 7
+		elseif not on and maze.savedZoom then
+			player.CameraMaxZoomDistance = maze.savedZoom
+			maze.savedZoom = nil
+		end
+	end
 	function maze.start()
 		maze.t0 = os.clock()
 		self.current = "maze"
-		show("🌿 LABERINTO", "¡Llega al cofre del centro! Sigue el haz de luz")
+		maze.lockCamera(true)
+		show("🌿 LABERINTO", "¡Llega al cofre del centro! Sin pistas: solo tu memoria")
 		if claimRemote then
 			task.spawn(pcall, function()
 				claimRemote:InvokeServer("mazeStart")
@@ -419,14 +434,16 @@ function LobbyMinigames.start(ctx)
 		local half = Lobby.MAZE.cells * Lobby.MAZE.size / 2
 		if (flat(pos) - flat(Lobby.minigameAt("maze"))).Magnitude > half * 1.5 + 12 then
 			self.current = nil
+			maze.lockCamera(false)
 			hide()
 			return
 		end
-		info.Text = "⏱ " .. clockOf(os.clock() - maze.t0) .. "   ·   sigue el haz de luz"
+		info.Text = "⏱ " .. clockOf(os.clock() - maze.t0) .. "   ·   busca el cofre del centro"
 	end
 	function maze.goal()
 		local time = maze.t0 and (os.clock() - maze.t0) or nil
 		self.current = nil
+		maze.lockCamera(false)
 		hide()
 		if time then
 			local best = player:GetAttribute("MazeBest")
@@ -715,6 +732,7 @@ function LobbyMinigames.start(ctx)
 			notes.finish()
 		elseif self.current == "maze" then
 			self.current = nil
+			maze.lockCamera(false)
 			hide()
 		end
 	end
