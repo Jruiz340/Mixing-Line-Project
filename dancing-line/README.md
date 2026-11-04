@@ -2431,6 +2431,14 @@ El dueño pidió un trabajo largo para que el juego deje de verse infantil
   `notifyTurn` no hace nada sin eso. Quedan correr, caer y aterrizar.
 - Sin la etiqueta "3D" en las fichas de personajes (ni en el letrero).
 
+**Robux (03/11/2026)**: los 3 pases (VIP 2067025924, Pack Premium
+2071428262, Tu avatar corriendo 2070858317) y los 5 productos (Notas x2
+3728101073, Suerte x3 3728101109, 500/1500/5000 notas 3728101169 /
+3728101220 / 3728101254) se crearon en el Creator Hub con la guía
+`GUIA_PASES_ROBLOX.md` y se comprobaron con
+`MarketplaceService:GetProductInfo` (nombre, precio, a la venta). Sus
+números están en `Config.avatarPassId` y `Config.premium`.
+
 Fase 2, el catálogo de líneas, adornos y efectos:
 - **Líneas** (`Skins.LIST`): rehechas en 7 familias
   (`Skins.LINE_FAMILIES`: Clásicas, Neón, Metales y piedra, Cristal,

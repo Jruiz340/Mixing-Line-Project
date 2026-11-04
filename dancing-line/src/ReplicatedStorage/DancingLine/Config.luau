@@ -172,7 +172,7 @@ return {
 		no se vende todavia. shopkeeper: el UserId cuyo avatar atiende la
 		tienda de la plaza (el dueño); sin el, un noob de bloques.
 	]]
-	avatarPassId = 0,
+	avatarPassId = 2070858317, -- creado el 03/11/2026 (comprobado: 199 R$, a la venta)
 	avatarPrice = 199,
 	shopkeeper = 996849004,
 	-- El profe de la Academia del Editor: el avatar de esta cuenta (el
@@ -188,16 +188,18 @@ return {
 		de verdad es el que pongas en el Creator Hub (que coincidan).
 	]]
 	premium = {
-		vipPass = 0,
+		-- Creados el 03/11/2026 (GUIA_PASES_ROBLOX.md) y comprobados con
+		-- MarketplaceService: nombres y precios coinciden.
+		vipPass = 2067025924,
 		vipPrice = 299,
-		packPass = 0,
+		packPass = 2071428262,
 		packPrice = 249,
 		products = {
-			notas2 = 0, -- Notas x2, 30 min (49 R$)
-			luck = 0, -- Suerte de pesca x3, 30 min (39 R$)
-			notas500 = 0, -- 59 R$
-			notas1500 = 0, -- 149 R$
-			notas5000 = 0, -- 399 R$
+			notas2 = 3728101073, -- Notas x2, 30 min (49 R$)
+			luck = 3728101109, -- Suerte de pesca x3, 30 min (39 R$)
+			notas500 = 3728101169, -- 59 R$
+			notas1500 = 3728101220, -- 149 R$
+			notas5000 = 3728101254, -- 399 R$
 		},
 	},
 

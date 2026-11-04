@@ -299,9 +299,10 @@ que la recorra y empieza por lo que falle.
 1. **Que el dueño (o su tester) pruebe el modelo nuevo** y arreglar lo que
    salga: sobre todo cómo se siente la caída y la gravedad (`Run.GRAVITY`),
    los marcadores en el editor y "Probar aquí".
-2. Crear en el Creator Hub los pases (Tu avatar corriendo, VIP, Pack
-   Premium) y los productos (Notas x2, Suerte x3, 500/1500/5000 notas) y
-   poner sus números en `Config.avatarPassId` y `Config.premium`.
+2. HECHO (03/11/2026): los 3 pases y 5 productos están creados (guía en
+   `GUIA_PASES_ROBLOX.md`), comprobados con MarketplaceService y con sus
+   números en `Config.avatarPassId` y `Config.premium`. Falta probar una
+   compra en Studio (las compras de prueba no cobran).
 3. Mando de consola en el editor (en la plaza ya hay X/Y; la tienda
    cierra con B, pero no se navega con el mando).
 4. E6: portada del nivel, importar/exportar, teletransporte; publicar en la

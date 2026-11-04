@@ -15,6 +15,14 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 0000000000000000000. Robux: pases y productos ya a la venta (03/11/2026)
+
+- [ ] En la tienda Premium ya no pone "Pronto": VIP (299), Pack Premium
+      (249), Tu avatar corriendo (199), Notas x2 (49), Suerte x3 (39) y
+      500/1500/5000 notas (59/149/399).
+- [ ] Una compra de prueba en Studio (no cobra) da lo que dice: el pase
+      se nota (título, notas x1,5, avatar corriendo...) y las notas llegan.
+
 ## 000000000000000000. El gran rediseño, fases 1 y 2 (03/11/2026) — EMPEZAR POR AQUÍ
 
 - [ ] Con un personaje 3D, al girar NO hace ninguna animación (ni se
