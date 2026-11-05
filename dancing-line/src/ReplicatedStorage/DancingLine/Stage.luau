@@ -72,7 +72,7 @@
 	    Entre clave y clave la camara pasa de una a otra durante Blend.
 
 	  Claves de cielo: cualquier parte con SkyKey = true
-	    At, Fog (Color3), Ambient (Color3), Blend
+	    At, Fog (Color3), Ambient (Color3), Blend, Clock (la hora: ClockTime)
 	    y post-proceso (E4): Bloom, Blur, Saturation, Contrast, Brightness
 	    (numeros) y Tint (Color3), desde la base del tema (Theme.POST)
 	    Cambia el color del fondo y la luz: el "cambio de color en el drop".
@@ -301,6 +301,13 @@ Stage.PARTICLES = {
 	petals = { texture = SPARKLE, rate = 18, life = { 4, 6 }, speed = { 1, 2 }, size = seq(0.35), color = Color3.fromRGB(255, 160, 190), accel = Vector3.new(0.6, -1.5, 0), spread = 180, spin = { -120, 120 } },
 	snow = { texture = SPARKLE, rate = 40, life = { 4, 6 }, speed = { 0, 0.5 }, size = seq(0.25), color = Color3.fromRGB(255, 255, 255), accel = Vector3.new(0, -2, 0), spread = 180 },
 	confetti = { texture = SPARKLE, rate = 60, life = { 1.5, 2.5 }, speed = { 10, 18 }, size = seq(0.4), color = Color3.fromRGB(255, 120, 200), accel = Vector3.new(0, -18, 0), spread = 60, spin = { -360, 360 }, rainbow = true },
+	-- (04/11/2026, Primera Luz) luciérnagas de noche, brasas de una fogata,
+	-- polen dorado de mañana y una celebración en tonos cálidos (oro, crema
+	-- y coral: el confeti de colores se veía de fiesta infantil).
+	fireflies = { texture = SPARKLE, rate = 10, life = { 3, 5 }, speed = { 0.3, 1 }, size = seq(0.35, 0), color = Color3.fromRGB(255, 214, 120), light = 1, spread = 180, accel = Vector3.new(0, 0.3, 0) },
+	embers = { texture = SPARKLE, rate = 16, life = { 1, 2 }, speed = { 2, 4 }, size = seq(0.25, 0), color = Color3.fromRGB(255, 150, 70), light = 1, spread = 25, accel = Vector3.new(0, 3, 0) },
+	pollen = { texture = SPARKLE, rate = 10, life = { 4, 6 }, speed = { 0.4, 1.2 }, size = seq(0.22, 0), color = Color3.fromRGB(255, 226, 160), light = 0.6, spread = 180, accel = Vector3.new(0.4, -0.2, 0.4) },
+	celebration = { texture = SPARKLE, rate = 70, life = { 1.6, 2.6 }, speed = { 10, 18 }, size = seq(0.45), color = Color3.fromRGB(236, 190, 96), accel = Vector3.new(0, -18, 0), spread = 60, spin = { -360, 360 }, warm = true },
 }
 
 -- El emisor de una parte marcador (lo crea la primera vez).
@@ -329,7 +336,13 @@ local function emitterFor(part, presetName)
 	if preset.spin then
 		emitter.RotSpeed = NumberRange.new(preset.spin[1], preset.spin[2])
 	end
-	if preset.rainbow then
+	if preset.warm then
+		emitter.Color = ColorSequence.new({
+			ColorSequenceKeypoint.new(0, Color3.fromRGB(236, 190, 96)),
+			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(246, 236, 214)),
+			ColorSequenceKeypoint.new(1, Color3.fromRGB(232, 110, 88)),
+		})
+	elseif preset.rainbow then
 		emitter.Color = ColorSequence.new({
 			ColorSequenceKeypoint.new(0, Color3.fromRGB(255, 96, 140)),
 			ColorSequenceKeypoint.new(0.5, Color3.fromRGB(120, 210, 255)),
@@ -957,6 +970,9 @@ function Stage.attach(model)
 						contrast = tonumber(child:GetAttribute("Contrast")),
 						brightness = tonumber(child:GetAttribute("Brightness")),
 						tint = typeof(tint) == "Color3" and tint or nil,
+						-- (04/11/2026) la hora del día (Lighting.ClockTime):
+						-- con ella un nivel pasa de la noche al amanecer.
+						clock = tonumber(child:GetAttribute("Clock")),
 						blend = math.max(tonumber(child:GetAttribute("Blend")) or 1.5, 0.05),
 					})
 				elseif child:GetAttribute("Target") ~= nil then
@@ -1207,6 +1223,17 @@ function Stage.sky(stage, t, baseFog, baseAmbient)
 	end
 	local fog = blendKeys(stage.skyKeys, t, "fog", baseFog)
 	local ambient = blendKeys(stage.skyKeys, t, "ambient", baseAmbient)
+	if stage.hasClock == nil then
+		stage.hasClock = false
+		for _, key in ipairs(stage.skyKeys) do
+			if key.clock then
+				stage.hasClock = true
+			end
+		end
+	end
+	if stage.hasClock then
+		Lighting.ClockTime = blendKeys(stage.skyKeys, t, "clock", 13.5)
+	end
 	Lighting.FogColor = fog
 	Lighting.Ambient = ambient
 	Lighting.OutdoorAmbient = ambient

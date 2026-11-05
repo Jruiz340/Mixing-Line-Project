@@ -323,7 +323,7 @@ end
 
 -- La velocidad de salida de la línea, en studs por segundo.
 function Rhythm.speedOf(meta)
-	return (meta.studsPerBeat or 7) * (meta.bpm or 120) / 60
+	return (meta.studsPerBeat or 12) * (meta.bpm or 120) / 60
 end
 
 --[[

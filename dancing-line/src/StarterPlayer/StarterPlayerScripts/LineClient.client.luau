@@ -489,7 +489,7 @@ local function shown()
 	local list = {}
 	for _, id in ipairs(levelOrder) do
 		local lvl = Chart.getLevel(id)
-		if (lvl.theme or Config.defaultTheme) == worldFilter then
+		if (lvl.world or lvl.theme or Config.defaultTheme) == worldFilter then
 			table.insert(list, id)
 		end
 	end
@@ -600,13 +600,10 @@ for i = 1, 6 do
 	disc.BackgroundTransparency = 0.8
 	disc.Parent = home.backdrop
 	UI.corner(disc, size / 2)
-	-- Manchas PASTEL (rosa, menta, cielo, lila...), muy transparentes: el
-	-- fondo se ve de caramelo sin ensuciar el tema. De noche, mas tenues.
-	local tint = ({ "pink", "mint", "sky", "lilac", "butter", "peach" })[i]
-	UI.bind(disc, function(p)
-		disc.BackgroundColor3 = UI.pastel[tint].fill
-		disc.BackgroundTransparency = UI.dark and 0.9 or 0.72
-	end)
+	-- (05/11/2026) Luces muy tenues, no manchas pastel: la pantalla de
+	-- niveles es de cabana de noche (nada infantil).
+	disc.BackgroundColor3 = Color3.fromRGB(255, 236, 200)
+	disc.BackgroundTransparency = 0.955
 
 	task.spawn(function()
 		while disc.Parent do
@@ -614,41 +611,6 @@ for i = 1, 6 do
 			local tween = TweenService:Create(disc, TweenInfo.new(home.driftRng:NextNumber(14, 24), Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Position = goal })
 			tween:Play()
 			tween.Completed:Wait()
-		end
-	end)
-end
-
--- Notas musicales que suben despacio por el fondo, balanceandose, y se
--- desvanecen arriba. Pocas y lentas: dan vida sin distraer.
-home.notes = { "♪", "♫", "♩", "♬" }
-for i = 1, 10 do
-	local note = Instance.new("TextLabel")
-	note.Name = "Note" .. i
-	note.BackgroundTransparency = 1
-	note.Font = UI.font.display
-	note.Text = home.notes[(i - 1) % #home.notes + 1]
-	note:SetAttribute("KeepEmoji", true) -- de colores: se quedan como texto
-	note.TextSize = home.driftRng:NextInteger(22, 46)
-	note.Size = UDim2.new(0, 50, 0, 50)
-	note.AnchorPoint = Vector2.new(0.5, 0.5)
-	note.Parent = home.backdrop
-	local tint = ({ "pink", "mint", "sky", "lilac", "butter" })[(i - 1) % 5 + 1]
-	note.TextColor3 = UI.pastel[tint].lip
-	task.spawn(function()
-		task.wait(i * 1.3)
-		while note.Parent do
-			local x = home.driftRng:NextNumber(0.03, 0.97)
-			local seconds = home.driftRng:NextNumber(11, 18)
-			note.Position = UDim2.new(x, 0, 1.08, 0)
-			note.Rotation = home.driftRng:NextNumber(-20, 20)
-			note.TextTransparency = 0.35
-			local info = TweenInfo.new(seconds, Enum.EasingStyle.Linear)
-			TweenService:Create(note, info, {
-				Position = UDim2.new(x + home.driftRng:NextNumber(-0.08, 0.08), 0, -0.08, 0),
-				Rotation = home.driftRng:NextNumber(-25, 25),
-				TextTransparency = 0.85,
-			}):Play()
-			task.wait(seconds + home.driftRng:NextNumber(0, 3))
 		end
 	end)
 end
@@ -726,147 +688,12 @@ function home.tabPanel(name)
 end
 
 ----------------------------------------------------------------------
--- Pestana Niveles: la maqueta y el boton de jugar
+-- Pestana Niveles: la pantalla de niveles (LevelSelect.luau, 05/11/2026:
+-- maqueta del nivel sobre su isla, ficha con nombre, frase, dificultad,
+-- duracion, ritmo, tu marca, diamantes, coronas, record y creditos).
+-- Aqui solo se le pasa lo que necesita saber del juego.
 
 home.levelsTab = home.tabPanel("niveles")
-
--- Todo el contenido de la pestana vive en un lienzo de tamano fijo que se
--- escala entero segun el alto de la pantalla. Asi el boton de jugar nunca
--- queda debajo de la barra de pestanas en una ventana baja.
-home.levelsCanvas = Instance.new("Frame")
-home.levelsCanvas.Name = "Canvas"
-home.levelsCanvas.BackgroundTransparency = 1
-home.levelsCanvas.Size = UDim2.new(0, 900, 0, 500)
-home.levelsCanvas.AnchorPoint = Vector2.new(0.5, 0)
-home.levelsCanvas.Position = UDim2.new(0.5, 0, 0, 0)
-home.levelsCanvas.Parent = home.levelsTab
-
-home.levelsScale = Instance.new("UIScale")
-home.levelsScale.Parent = home.levelsCanvas
-
-function home.fitLevelsCanvas()
-	local room = home.stage.AbsoluteSize.Y
-	home.levelsScale.Scale = math.clamp(room / 500, 0.55, 1)
-end
-home.stage:GetPropertyChangedSignal("AbsoluteSize"):Connect(home.fitLevelsCanvas)
-
--- La maqueta: el arranque del nivel construido de verdad, con su escenario,
--- girando despacio. No es una imagen: es el mismo generador del juego.
-home.diorama = Instance.new("ViewportFrame")
-home.diorama.Name = "Diorama"
-home.diorama.BackgroundTransparency = 1
-home.diorama.Size = UDim2.new(0, 640, 0, 300)
-home.diorama.Position = UDim2.new(0.5, 0, 0, 0)
-home.diorama.AnchorPoint = Vector2.new(0.5, 0)
-home.diorama.Ambient = Color3.fromRGB(150, 150, 160)
-home.diorama.LightColor = Color3.fromRGB(255, 250, 240)
-home.diorama.LightDirection = Vector3.new(-1, -2, -0.6)
-home.diorama.Parent = home.levelsCanvas
-
-home.dioramaCamera = Instance.new("Camera")
-home.dioramaCamera.FieldOfView = 40
-home.dioramaCamera.Parent = home.diorama
-home.diorama.CurrentCamera = home.dioramaCamera
-
-home.dioramaCenter, home.dioramaRadius = Vector3.new(), 60
-
--- Sombra elipsoidal bajo la maqueta, para que se lea apoyada y no pegada.
-home.dioramaShadow = Instance.new("Frame")
-home.dioramaShadow.Name = "Shadow"
-home.dioramaShadow.BorderSizePixel = 0
-home.dioramaShadow.Size = UDim2.new(0, 420, 0, 36)
-home.dioramaShadow.AnchorPoint = Vector2.new(0.5, 0.5)
-home.dioramaShadow.Position = UDim2.new(0.5, 0, 0, 286)
-home.dioramaShadow.BackgroundColor3 = Color3.new(0, 0, 0)
-home.dioramaShadow.BackgroundTransparency = 0.88
-home.dioramaShadow.ZIndex = 0
-home.dioramaShadow.Parent = home.levelsCanvas
-UI.corner(home.dioramaShadow, 18)
-home.diorama.ZIndex = 2
-
---[[
-	Fila de fichas: datos del nivel que se leen de un vistazo antes de
-	entrar. Salen de los datos del nivel, no se escriben a mano: cuantos
-	giros por minuto tiene (dificultad), cuanto dura, en que lugar pasa.
-]]
-home.chipRow = Instance.new("Frame")
-home.chipRow.Name = "Chips"
-home.chipRow.BackgroundTransparency = 1
-home.chipRow.Size = UDim2.new(1, 0, 0, 26)
-home.chipRow.Position = UDim2.new(0, 0, 0, 304)
-home.chipRow.Parent = home.levelsCanvas
-UI.list(home.chipRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-
--- Cada ficha es una pastilla de su color pastel (con su canto), para que
--- la fila se lea de un vistazo y alegre: numero lila, lugar cielo, etc.
-function home.chip(order, tint)
-	local t = UI.pastel[tint]
-	local f = Instance.new("Frame")
-	f.Name = "Chip"
-	f.BackgroundColor3 = t.fill
-	f.BorderSizePixel = 0
-	f.Size = UDim2.new(0, 0, 1, 0)
-	f.AutomaticSize = Enum.AutomaticSize.X
-	f.LayoutOrder = order
-	f.Parent = home.chipRow
-	UI.corner(f, 13)
-	UI.stroke(f, t.lip, 2, 0)
-	UI.pad(f, 0, 12)
-	local label = UI.text(f, {
-		size = 13, font = UI.font.display, color = t.ink,
-		width = UDim2.new(0, 0, 1, 0),
-	})
-	label.AutomaticSize = Enum.AutomaticSize.X
-	return f, label
-end
-
-home.chips = {}
-home.chips.numberChip, home.chips.numberLabel = home.chip(1, "lilac")
-home.chips.placeChip, home.chips.placeLabel = home.chip(2, "sky")
-home.chips.lengthChip, home.chips.lengthLabel = home.chip(3, "peach")
-home.chips.difficultyChip, home.chips.difficultyLabel = home.chip(4, "coral")
-home.chips.bestChip, home.chips.bestLabel = home.chip(5, "butter")
-home.chips.doneChip, home.chips.doneLabel = home.chip(6, "mint")
-
-home.levelTitle = UI.text(home.levelsCanvas, {
-	size = 40, font = UI.font.display, height = 44, tone = "accent",
-	width = UDim2.new(1, 0, 0, 44), position = UDim2.new(0, 0, 0, 334),
-})
--- Un filo oscuro suave: el pastel se lee sobre cualquier fondo.
-do
-	local edge = Instance.new("UIStroke")
-	edge.Color = Color3.fromRGB(40, 30, 70)
-	edge.Thickness = 2
-	edge.Transparency = 0.55
-	edge.Parent = home.levelTitle
-end
-
--- Quien dejo la mejor corrida: su cara y su nombre, no solo un numero.
-home.bestRow = Instance.new("Frame")
-home.bestRow.Name = "BestRun"
-home.bestRow.BackgroundTransparency = 1
-home.bestRow.Size = UDim2.new(1, 0, 0, 26)
-home.bestRow.Position = UDim2.new(0, 0, 0, 380)
-home.bestRow.Parent = home.levelsCanvas
-UI.list(home.bestRow, 8, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-
-home.bestAvatar = Instance.new("ImageLabel")
-home.bestAvatar.Name = "Avatar"
-home.bestAvatar.BackgroundTransparency = 1
-home.bestAvatar.Size = UDim2.new(0, 26, 0, 26)
-home.bestAvatar.LayoutOrder = 1
-home.bestAvatar.Visible = false
-home.bestAvatar.Parent = home.bestRow
-UI.corner(home.bestAvatar, 13)
-UI.bind(home.bestAvatar, function(p)
-	home.bestAvatar.BackgroundColor3 = p.panelSoft
-end)
-
-home.bestRunLabel = UI.text(home.bestRow, {
-	size = 14, font = UI.font.bold, tone = "inkSoft", order = 2,
-	width = UDim2.new(0, 0, 1, 0),
-})
-home.bestRunLabel.AutomaticSize = Enum.AutomaticSize.X
 
 -- Caras de quienes tienen records, por userId. Se piden una vez.
 home.faces = {}
@@ -893,285 +720,80 @@ function home.faceFor(userId, image)
 	end)
 end
 
-home.playButton = UI.tile(home.levelsCanvas, {
-	name = "Play", icon = "▶", text = "JUGAR", tint = "mint", layout = "row",
-	width = UDim2.new(0, 230, 0, 64), radius = 24, textSize = 28, iconSize = 26, pulse = true, hoverScale = 1.05,
-})
-home.playButton.AnchorPoint = Vector2.new(0.5, 0)
-home.playButton.Position = UDim2.new(0.5, 0, 0, 410)
--- Al lado, elegir la linea con la que jugar (se conecta al final).
-home.lineButton = UI.tile(home.levelsCanvas, {
-	name = "Line", icon = "🎨", text = "Línea", tint = "pink", layout = "row",
-	width = UDim2.new(0, 140, 0, 64), radius = 24, textSize = 20, iconSize = 22,
-})
-home.lineButton.Position = UDim2.new(0.5, 132, 0, 410)
--- A la izquierda, la guia de giros: se decide ANTES de empezar, aqui
--- mismo (y en Perfil). Menta encendida, nube apagada (se conecta al final).
-home.guideButton = UI.tile(home.levelsCanvas, {
-	name = "Guide", icon = "🧭", text = "Guía: no", tint = "cloud", layout = "row",
-	width = UDim2.new(0, 140, 0, 64), radius = 24, textSize = 18, iconSize = 22,
-})
-home.guideButton.AnchorPoint = Vector2.new(1, 0)
-home.guideButton.Position = UDim2.new(0.5, -132, 0, 410)
-
-function home.arrow(text, x, name)
-	local b = UI.tile(home.levelsCanvas, {
-		name = name, icon = text, iconSize = 34, tint = "cloud", shine = false,
-		width = UDim2.new(0, 60, 0, 62), radius = 30, hoverScale = 1.12,
-	})
-	b.AnchorPoint = Vector2.new(0.5, 0.5)
-	b.Position = UDim2.new(0.5, x, 0, 150)
-	return b
-end
-home.prevButton = home.arrow("‹", -370, "Prev")
-home.nextButton = home.arrow("›", 370, "Next")
-
-home.dots = Instance.new("Frame")
-home.dots.BackgroundTransparency = 1
-home.dots.Size = UDim2.new(1, 0, 0, 10)
-home.dots.Position = UDim2.new(0, 0, 0, 476)
-home.dots.Parent = home.levelsCanvas
-UI.list(home.dots, 6, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-
-function home.refreshDots()
-	for _, child in ipairs(home.dots:GetChildren()) do
-		if child:IsA("Frame") then
-			child:Destroy()
-		end
-	end
-	for i = 1, #shown() do
-		local dot = Instance.new("Frame")
-		dot.BorderSizePixel = 0
-		dot.Size = UDim2.new(0, i == selectedIndex and 22 or 8, 0, 8)
-		dot.BackgroundColor3 = UI.color.ink
-		dot.BackgroundTransparency = i == selectedIndex and 0 or 0.55
-		dot.LayoutOrder = i
-		dot.Parent = home.dots
-		UI.corner(dot, 4)
-	end
-end
-
---[[
-	LA MAQUETA del nivel en el menú: lo que hay alrededor de la SALIDA, tal
-	como lo construyó su autor, con los diamantes y coronas de esa zona y un
-	trozo de línea en la salida para ver de qué color es. Solo lo cercano
-	(DIORAMA_RADIUS) y con tope de piezas: es una ventana al principio del
-	nivel, no el nivel entero (que sería un hilo diminuto, o miles de piezas
-	en un menú).
-]]
-home.DIORAMA_RADIUS = 70
-home.DIORAMA_PARTS = 600
-
--- Dónde está una pieza de los datos de un nivel (las de un modelo, por su
--- primera parte).
-local function dataPosition(obj)
-	if typeof(obj) ~= "table" then
-		return nil
-	end
-	if typeof(obj.p) == "table" then
-		return Vector3.new(obj.p[1] or 0, obj.p[2] or 0, obj.p[3] or 0)
-	end
-	local first = typeof(obj.parts) == "table" and obj.parts[1]
-	if typeof(first) == "table" and typeof(first.p) == "table" then
-		return Vector3.new(first.p[1] or 0, first.p[2] or 0, first.p[3] or 0)
-	end
-	return nil
-end
-
--- La salida de unos datos de nivel: dónde y hacia dónde (la cara frontal de
--- la pieza, que sin girar mira a -Z).
-local function startOf(scene)
-	for _, obj in ipairs((scene and scene.objects) or {}) do
-		if typeof(obj) == "table" and typeof(obj.a) == "table" and obj.a.Start == true then
-			local at = dataPosition(obj)
-			local yaw = math.rad(typeof(obj.r) == "table" and obj.r[2] or 0)
-			local look = Vector3.new(-math.sin(yaw), 0, -math.cos(yaw))
-			local dir = math.abs(look.X) > math.abs(look.Z)
-				and Vector3.new(look.X > 0 and 1 or -1, 0, 0)
-				or Vector3.new(0, 0, look.Z > 0 and 1 or -1)
-			local half = (typeof(obj.s) == "table" and tonumber(obj.s[2]) or 2) / 2
-			return at, dir, half
-		end
-	end
-	return nil
-end
-
-function home.buildDiorama(levelId)
-	for _, child in ipairs(home.diorama:GetChildren()) do
-		if not child:IsA("Camera") then
-			child:Destroy()
-		end
-	end
-
-	local lvl = Chart.getLevel(levelId)
-	local previewTheme = Theme.get(lvl)
-	local scene = typeof(lvl.scene) == "table" and lvl.scene or nil
-	local at, dir, half = startOf(scene)
-	at = at or Vector3.zero
-	dir = dir or Vector3.new(1, 0, 0)
-	local center = Vector3.new(at.X, 0, at.Z)
-
-	local function near(p)
-		return p and (Vector3.new(p.X, 0, p.Z) - center).Magnitude <= home.DIORAMA_RADIUS
-	end
-
-	local diamonds, crowns = {}, {}
-	local count = 0
-	for _, obj in ipairs((scene and scene.objects) or {}) do
-		if count >= home.DIORAMA_PARTS then
-			break
-		end
-		local p = dataPosition(obj)
-		if near(p) then
-			local attrs = typeof(obj.a) == "table" and obj.a or nil
-			if attrs and attrs.Diamond == true then
-				table.insert(diamonds, { x = p.X, y = p.Y, z = p.Z })
-			elseif attrs and attrs.Crown == true then
-				table.insert(crowns, { x = p.X, y = p.Y, z = p.Z })
-			elseif not Stage.isMarkerData(attrs) then
-				LevelData.buildObject(obj, home.diorama)
-				count += typeof(obj.parts) == "table" and #obj.parts or 1
-			end
-		end
-	end
-	PathBuilder.buildDiamonds(home.diorama, diamonds, previewTheme, 0)
-	PathBuilder.buildCrowns(home.diorama, crowns, 0)
-
-	-- Un trozo de línea en la salida, hacia donde sale, del color del nivel.
-	local sample = Instance.new("Part")
-	sample.Anchored = true
-	sample.CanCollide = false
-	sample.Material = Enum.Material.SmoothPlastic
-	sample.Color = previewTheme.trail
-	local length = 12
-	local alongX = math.abs(dir.X) > 0.5
-	sample.Size = alongX and Vector3.new(length, Config.lineHeight, Config.lineWidth)
-		or Vector3.new(Config.lineWidth, Config.lineHeight, length)
-	-- La marca de salida está apoyada en el suelo: su base es el suelo.
-	local floorTop = at.Y - (half or 0)
-	local mid = center + dir * (length / 2)
-	sample.Position = Vector3.new(mid.X, floorTop + Config.lineHeight / 2, mid.Z)
-	sample.Parent = home.diorama
-
-	home.dioramaCenter = center + Vector3.new(0, floorTop, 0) + dir * 20
-	home.dioramaRadius = home.DIORAMA_RADIUS + 10
-end
-
--- Aparte porque los niveles de la comunidad llegan despues del inicio y
--- cambian el total sin que haga falta rearmar la maqueta.
-function home.refreshNumberChip()
-	local levelId = shown()[selectedIndex]
-	if not levelId then
-		return
-	end
-	home.chips.numberLabel.Text = levelAuthors[levelId] and ("de " .. levelAuthors[levelId])
-		or string.format("NIVEL %d / %d", selectedIndex, #shown())
-end
-
-function home.refreshStage()
-	local levelId = shown()[selectedIndex]
-	if not levelId then
-		return
-	end
-
-	local lvl = Chart.getLevel(levelId)
-	local levelTheme = Theme.get(lvl)
-
-	-- Toda la pantalla se tine con el nivel: fondo, paneles, botones y
-	-- tinta salen del mismo tema (ver UI.paletteFor).
-	home.homeFrame.BackgroundColor3 = levelTheme.fog
-	UI.setTheme(levelTheme)
-
-	home.levelTitle.Text = lvl.name
-
-	--[[
-		Lo que dura: hasta tocar la meta en la corrida con la que se verificó
-		(ver World.lengthOf); sin verificar, no se sabe y no se inventa. La
-		dificultad sale de cuántos toques pide su solución por minuto.
-	]]
-	local seconds = World.lengthOf(lvl)
-	local taps = lvl.solution and #lvl.solution or nil
-	local perMinute = (seconds and taps) and taps / math.max(seconds / 60, 0.1) or nil
-	-- Cuántos diamantes tiene (los que puso su autor).
-	local total = 0
-	for _, obj in ipairs((typeof(lvl.scene) == "table" and lvl.scene.objects) or {}) do
-		if typeof(obj) == "table" and typeof(obj.a) == "table" and obj.a.Diamond == true then
-			total += 1
-		end
-	end
-
-	local themeName = select(2, Theme.get(lvl))
-	home.refreshNumberChip()
-	home.chips.placeLabel.Text = themeName:sub(1, 1):upper() .. themeName:sub(2)
-	home.chips.lengthLabel.Text = seconds and string.format("%d:%02d", math.floor(seconds / 60), math.floor(seconds % 60)) or "—"
-	home.chips.difficultyLabel.Text = not perMinute and "—"
-		or (perMinute < 40 and "Fácil" or perMinute < 80 and "Media" or "Difícil")
-	-- La ficha de progreso: completado con sus diamantes, o hasta donde se
-	-- llego. Sin intentos no hay ficha.
-	local entry = progressOf(levelId)
-	local gemsText = total > 0 and string.format("  ·  %d / %d", entry.diamonds, total) or ""
-	if entry.done then
-		home.chips.doneChip.Visible = true
-		home.chips.doneLabel.Text = (total > 0 and entry.diamonds >= total) and "★ perfecto"
-			or ("✓ completado" .. gemsText)
-		home.chips.bestChip.Visible = false
-	elseif entry.best > 0 then
-		home.chips.doneChip.Visible = false
-		home.chips.bestChip.Visible = true
-		home.chips.bestLabel.Text = string.format("mejor %d%%", math.floor(entry.best * 100)) .. gemsText
-	else
-		home.chips.doneChip.Visible = false
-		home.chips.bestChip.Visible = false
-	end
-
-	home.buildDiorama(levelId)
-	home.refreshDots()
-
-	-- La mejor corrida es la parte social: quien dejo el fantasma que vas a
-	-- correr al lado. Se pide una vez por nivel.
-	local cached = bestRuns[levelId]
-	if cached == nil then
-		home.bestRunLabel.Text = ""
-		home.faceFor(nil, home.bestAvatar)
-		task.spawn(function()
-			local ok, run = pcall(function()
-				return getGhost:InvokeServer(levelId)
+-- La mejor corrida de cada nivel se pide una vez (bestRuns: nil = sin
+-- pedir, false = nadie). ghostAsked evita pedirla dos veces a la vez.
+home.ghostAsked = {}
+home.levelSelect = require(script.Parent:WaitForChild("LevelSelect")).build(home.levelsTab, {
+	UI = UI,
+	levels = function()
+		return shown()
+	end,
+	index = function()
+		return selectedIndex
+	end,
+	setIndex = function(i)
+		selectedIndex = i
+	end,
+	progressOf = progressOf,
+	bestRun = function(id)
+		local cached = bestRuns[id]
+		if cached == nil and not home.ghostAsked[id] then
+			home.ghostAsked[id] = true
+			task.spawn(function()
+				local ok, run = pcall(function()
+					return getGhost:InvokeServer(id)
+				end)
+				home.ghostAsked[id] = nil
+				bestRuns[id] = (ok and run) or false
+				if shown()[selectedIndex] == id and home.homeFrame.Visible then
+					home.levelSelect.refresh()
+				end
 			end)
-			bestRuns[levelId] = (ok and run) or false
-			if shown()[selectedIndex] == levelId then
-				home.refreshStage()
+		end
+		return cached
+	end,
+	authorOf = function(id)
+		return levelAuthors[id]
+	end,
+	worldLabel = function(worldId)
+		for _, w in ipairs(Lobby.WORLDS) do
+			if w.id == worldId then
+				return w.label
 			end
-		end)
-	elseif cached then
-		home.bestRunLabel.Text = string.format("Mejor corrida: %s  ·  %.0f ms", cached.name, cached.accuracy * 1000)
-		home.faceFor(cached.userId, home.bestAvatar)
-	else
-		home.bestRunLabel.Text = "Nadie la ha completado todavía. ¿Serás el primero?"
-		home.faceFor(nil, home.bestAvatar)
-	end
+		end
+		return nil
+	end,
+	onTheme = function(levelTheme)
+		-- El fondo se tine con el nivel elegido (oscurecido: la ficha es de
+		-- cabana de noche y tiene que leerse).
+		home.homeFrame.BackgroundColor3 = levelTheme.fog:Lerp(Color3.fromRGB(16, 14, 16), 0.55)
+		UI.setTheme(levelTheme)
+	end,
+	isActive = function()
+		return home.inMenu ~= nil and home.inMenu() and home.homeFrame.Visible and home.levelsTab.Visible
+	end,
+	onPlay = function()
+		if home.onPlay then
+			home.onPlay()
+		end
+	end,
+	faceFor = function(userId, image)
+		home.faceFor(userId, image)
+	end,
+})
+home.playButton = home.levelSelect.playButton
+home.lineButton = home.levelSelect.lineButton
+home.guideButton = home.levelSelect.guideButton
+home.diorama = home.levelSelect.diorama
+function home.refreshStage()
+	home.levelSelect.refresh()
 end
-
-function home.selectLevel(delta)
-	if #shown() == 0 then
-		return
-	end
-	selectedIndex = ((selectedIndex - 1 + delta) % #shown()) + 1
-	home.refreshStage()
-	UI.pop(home.diorama, 1.06)
+function home.fitLevelsCanvas()
+	home.levelSelect.fit()
 end
-
-home.prevButton.MouseButton1Click:Connect(function() home.selectLevel(-1) end)
-home.nextButton.MouseButton1Click:Connect(function() home.selectLevel(1) end)
-
--- La maqueta gira despacio mientras el inicio esta visible.
-RunService.RenderStepped:Connect(function()
-	if not home.homeFrame.Visible or not home.levelsTab.Visible then
-		return
-	end
-	local angle = os.clock() * 0.25
-	local eye = home.dioramaCenter + Vector3.new(math.cos(angle) * home.dioramaRadius, home.dioramaRadius * 0.75, math.sin(angle) * home.dioramaRadius)
-	home.dioramaCamera.CFrame = CFrame.lookAt(eye, home.dioramaCenter)
-end)
+function home.buildDiorama(levelId)
+	home.levelSelect.buildDiorama(levelId)
+end
 
 ----------------------------------------------------------------------
 -- Pestana Comunidad: agregar por codigo, crear, y la lista de los tuyos
@@ -4146,12 +3768,18 @@ local function onMusicChanged(value)
 end
 pauseUI.music = UI.slider(pauseUI.card, { name = "Music", order = 4, value = settings.music, onChange = onMusicChanged })
 home.profileMusic = UI.slider(home.profileCard, { name = "Music", order = 6, value = settings.music, onChange = onMusicChanged })
-home.playButton.MouseButton1Click:Connect(function()
+-- (05/11/2026) Jugar el elegido: el boton, y Enter / A en la pantalla de
+-- niveles (LevelSelect llama a home.onPlay y pregunta home.inMenu).
+function home.inMenu()
+	return state == "menu"
+end
+function home.onPlay()
 	local id = shown()[selectedIndex]
 	if state == "menu" and id then
 		loadLevel(id)
 	end
-end)
+end
+home.playButton.MouseButton1Click:Connect(home.onPlay)
 
 -- La pantalla de lineas: elegir antes de jugar, y la tienda.
 home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {

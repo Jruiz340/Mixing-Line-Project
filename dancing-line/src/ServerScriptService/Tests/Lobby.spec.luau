@@ -130,7 +130,7 @@ return function(t)
 				t.ok(trig.levelId and trig.world, "el circulo sabe su nivel y su mundo")
 			end
 		end
-		t.eq(kinds.level or 0, math.min(Lobby.levelCount("tutorial"), 1))
+		t.eq(kinds.level or 0, 1, "el circulo del primer nivel")
 		for _, kind in ipairs({ "shop", "music", "daily", "community", "chest" }) do
 			t.eq(kinds[kind], 1, kind)
 		end

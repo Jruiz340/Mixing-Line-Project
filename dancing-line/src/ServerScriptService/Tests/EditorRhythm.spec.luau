@@ -62,7 +62,8 @@ return function(t)
 
 	t.test("speedOf: la velocidad de salida sale del tempo", function()
 		t.near(Rhythm.speedOf({ bpm = 120, studsPerBeat = 7 }), 14)
-		t.near(Rhythm.speedOf({}), 14, 1e-6, "sin tempo, el de siempre")
+		-- (05/11/2026: por defecto 12 studs por golpe a 120 BPM = 24 studs/s)
+		t.near(Rhythm.speedOf({}), 24, 1e-6, "sin tempo, el de siempre")
 	end)
 
 	t.test("songId: solo los digitos del audio, pegues lo que pegues", function()

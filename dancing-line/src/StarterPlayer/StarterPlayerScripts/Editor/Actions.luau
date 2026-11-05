@@ -93,7 +93,7 @@ end
 -- La velocidad de salida del nivel (studs/s), de su tempo. Un trigger de
 -- velocidad nace un 50 % más rápido: se nota y es fácil de ajustar.
 local function speedOf(meta)
-	return (meta.studsPerBeat or 7) * (meta.bpm or 120) / 60
+	return (meta.studsPerBeat or 12) * (meta.bpm or 120) / 60
 end
 
 local function placePiece(at, keepStep)

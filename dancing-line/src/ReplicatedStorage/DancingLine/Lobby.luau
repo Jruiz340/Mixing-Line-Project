@@ -800,7 +800,7 @@ function Lobby.levelsOf(worldId)
 	local list = {}
 	for _, id in ipairs(Chart.listLevels()) do
 		local level = Chart.getLevel(id)
-		if (level.theme or Config.defaultTheme) == worldId then
+		if (level.world or level.theme or Config.defaultTheme) == worldId then
 			table.insert(list, id)
 		end
 	end
@@ -2679,9 +2679,11 @@ local function plaza(model)
 		circulo para jugarlo, como en las salas de mundo. Sin tutorial,
 		el eje del disco.
 	]]
-	local tutorial = Lobby.levelsOf("tutorial")[1]
+	-- (04/11/2026: el tutorial se borró; aquí va el PRIMER nivel del juego.)
+	local tutorial = Chart.listLevels()[1]
+	local firstWorld = tutorial and (Chart.getLevel(tutorial).world or Chart.getLevel(tutorial).theme) or nil
 	if tutorial then
-		group:SetAttribute("World", "tutorial")
+		group:SetAttribute("World", firstWorld)
 		local base = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
 		local body = Scenery.block(group, center, Vector3.new(7, 2.8, 7), rgb(107, 68, 41), 0, Enum.Material.WoodPlanks)
 		body.CFrame = base + Vector3.new(0, 0.5 + 1.4, 0)
@@ -2705,7 +2707,7 @@ local function plaza(model)
 		local padAt = center + Vector3.new(0, 0.5, 1.6 * U)
 		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, rgb(242, 234, 216), Enum.Material.SmoothPlastic, false)
 		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(150, 116, 72), Enum.Material.Metal, false)
-		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = "tutorial", LevelId = tutorial })
+		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = firstWorld, LevelId = tutorial })
 		-- Un arco blanco sobre el circulo, con el letrero grabado (los de
 		-- madera se quitaron), de cara a quien aparece en la plaza (al sur).
 		local tk = kit(group, padAt, Vector3.new(0, 0, 1))

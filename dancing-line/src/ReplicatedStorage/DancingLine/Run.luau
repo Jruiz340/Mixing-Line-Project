@@ -55,11 +55,12 @@ Run.STEP = 1 / 120
 --[[
 	El peso. Es el mismo para todos los niveles a propósito: lo que hace que un
 	juego así se pueda aprender es que la caída se sienta SIEMPRE igual, y que
-	mirando un hueco sepas sin pensarlo si lo vas a cruzar. Con la línea a
-	14-30 studs/s deja un arco que cruza entre 14 y 30 studs por segundo de
-	caída: un salto que se lee.
+	mirando un hueco sepas sin pensarlo si lo vas a cruzar.
+	(05/11/2026: de 120 a 60. El dueño: "la gravedad al planear o caer es
+	demasiado fuerte, se ve mal". Con la línea a 24 studs/s, caer 10 studs
+	es un arco suave de algo más de medio segundo, no un desplome.)
 ]]
-Run.GRAVITY = 120
+Run.GRAVITY = 60
 
 -- Cuánto perdona apoyarse. La línea tiene grosor y las piezas se colocan a
 -- ojo: exigir que coincidan al milímetro sería una tortura para quien

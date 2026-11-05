@@ -1649,8 +1649,9 @@ niveles de archivo ahora pueden dar coronas y cajas por segundo
 Funciona (al 04/10/2026, con EL MODELO NUEVO; ver arriba): la simulación
 (`Run`) en el juego, en el editor y en el juez del servidor; la línea libre
 con caída, triggers de giro, velocidad e impulso; el editor 3D con marcadores
-de INICIO y META; un nivel jugable (el **Tutorial**, ya hecho de piezas; los
-niveles viejos se borraron); cámara isométrica, precisión al ritmo en
+de INICIO y META; un nivel jugable (desde el 05/11/2026, **Primera Luz**;
+el Tutorial y Ciudad de Neón se borraron, ver "El primer nivel y la
+pantalla de niveles"); cámara isométrica, precisión al ritmo en
 milisegundos, cuenta atrás, partículas, caída; menú y plaza; progreso,
 notas, logros, cofre y desafío diario validados en servidor; fantasma;
 niveles del editor que se comparten por código; guía de giros activable;
@@ -4212,3 +4213,71 @@ ganadas, logros, racha del cofre y puntos de fama. Salen de
 En la plaza, **X** del mando abre Jugar y **Y** (o la tecla **B**) hace
 bailar (`lobbyUI.dance.next`). Start no se usa: Roblox lo reserva para su
 menú.
+
+## El primer nivel y la pantalla de niveles (04-05/11/2026)
+
+El dueño pidió (04/11) rehacer **toda la pantalla de niveles** y **borrar los
+niveles que había** (Tutorial y Ciudad de Neón) para hacer **el primer nivel
+del juego**, "profesional, completo, no un prototipo", con lo aprendido del
+informe de Grok (`Informes de GROK/` en la raíz: cómo se hacen los niveles
+del género, no copiar nombres, música ni niveles).
+
+### Primera Luz
+
+`Levels/PrimeraLuz.luau` son DATOS (piezas); lo arma el cuaderno
+`tools/levels/PrimeraLuz.luau` (`lune run tools/levels/PrimeraLuz`, unos 5
+minutos), que explica cada número. Canción "Early Morning Uplift" (KPM,
+cortesía de APM Music, gratis en Roblox; 105 BPM medidos en Studio sin
+Probar). Cinco secciones que cambian con la música: noche en el bosque de
+faroles → el lago al alba (muelle de tablas, farolillos que despegan) → la
+cascada (dos caídas) → los campos dorados → el huerto, y la puerta de la
+meta. 86 toques en 1:55, 10 diamantes, 3 coronas, un corazón, textos que
+enseñan a jugar, % pintados en el camino.
+
+**Segunda vuelta (05/11)**, tras jugarla el dueño ("entorno ultra simple y
+repetitivo, parece un sector de prueba; la gravedad demasiado fuerte; la
+velocidad hiper lenta") y con un **video del original** que mandó (se vio
+cuadro a cuadro con un servidor local y el navegador del panel). Lo que se
+aprendió del video y se aplicó:
+
+- El camino es una **franja estrecha y elevada** (8 studs, antes 12) **sin
+  paredes**: se ven sus cantos, y caerse es salirse.
+- El suelo **no es un plano**: el cuaderno esculpe **terrazas** en celdas de
+  8 studs alrededor del camino (colinas de bosque y cañones con agua de
+  noche, lecho y agua del lago al alba, rocas en la caída, bancales en los
+  campos, prado con **mesetas** de piedra caliza en el huerto); más allá, el
+  valle 24 studs más abajo. Pegado al camino siempre es llano; lo que
+  taparía la cámara no sube.
+- El camino **se forma** delante de ti de un modo distinto en cada sección
+  (sube del suelo, cae del cielo, cae desde muy alto, llega de los lados).
+- **Cámara más alta y empinada** (claves de cámara del nivel).
+- **Velocidad**: 14 studs por golpe en este nivel (24,5 studs/s; antes 8 =
+  14 studs/s); por defecto en niveles nuevos, 12 (`LevelData.new` y
+  `sanitize`, editor). **Gravedad**: `Run.GRAVITY` 60 (antes 120).
+- El cuaderno lo comprueba con el juez: se completa con la solución,
+  tocando ±0,05 y ±0,1 s, y con 8 "jugadores" que tocan en cada esquina con
+  ±0,1 s de error.
+
+### La pantalla de niveles (`LevelSelect.luau`)
+
+Módulo aparte (LineClient está en el tope de locales) que no sabe nada del
+juego: LineClient le pasa lo que necesita (`ctx`: lista, elegido, progreso,
+récord, autor, mundo, tema, jugar). Lienzo de 1200×600 que se escala (móvil
+y PC). A la izquierda, la **maqueta 3D** del nivel girando sobre una isla
+con peana de nogal y latón, flechas y la tira de niveles (con
+"Próximamente"); a la derecha, la ficha: "NIVEL 1 · mundo", nombre en
+Merriweather, frase del nivel, dificultad en estrellas, duración, BPM, tu
+mejor marca con barra, diamantes y coronas, récord con la cara de quien lo
+tiene, créditos de la música, JUGAR (latón), Guía y Línea. ← → cambian de
+nivel, Enter / A juega. En LineClient, `home.levelSelect` sustituye a la
+pestaña vieja (`home.playButton`, `guideButton`, `lineButton`, `diorama`,
+`refreshStage`, `fitLevelsCanvas`, `buildDiorama` apuntan al módulo;
+`home.onPlay` y `home.inMenu` los usa la pantalla). El fondo del menú ya no
+lleva manchas pastel ni notas: luces muy tenues sobre el color del nivel
+oscurecido.
+
+Datos nuevos del nivel que usa la pantalla: `order`, `subtitle`, `credits`,
+`difficulty`, `world`, `cover` (centro y radio de la maqueta). Atributos
+nuevos de pieza: `Label` (texto pintado encima, para los %) y en las claves
+de cielo `Clock` (hora del día). Partículas nuevas: `fireflies`, `embers`,
+`pollen`, `celebration`.

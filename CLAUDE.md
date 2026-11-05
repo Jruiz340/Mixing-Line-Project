@@ -56,15 +56,21 @@ pruebas), `Random` no da los mismos números que Roblox.
   el README, "EL MODELO NUEVO".
 - **Nada se genera solo**: inicio, meta, diamantes, coronas y checkpoints
   los coloca el dueño a mano. Nunca añadir nada aleatorio ni automático.
-- Niveles: el Tutorial y **Ciudad de Neón** (`Levels/CiudadDeNeon.luau`,
-  05/10/2026: el dueño pidió que Claude hiciera uno; lo arma
-  `tools/levels/CiudadDeNeon.luau`). Los demás los hará él con el editor.
-  Pidió "camino grande y amplio, no lineal con vacío".
+- Niveles (05/11/2026): el Tutorial y Ciudad de Neón se BORRARON (lo pidió
+  el dueño). El único nivel es **Primera Luz** (`Levels/PrimeraLuz.luau`,
+  datos; lo arma `tools/levels/PrimeraLuz.luau`, ~5 min, y comprueba que se
+  completa con margen). Lo que quiere el dueño, tras jugarlo y mandar un
+  video del original: entornos variados y vivos (nada repetido ni quieto),
+  camino que se forma, camino estrecho y elevado sobre terrazas, nada de
+  "sector de prueba", gravedad suave (`Run.GRAVITY` 60), velocidad ligera
+  (14 studs por golpe en este nivel; 12 por defecto). Ver README, "El
+  primer nivel y la pantalla de niveles". La pantalla de niveles es
+  `LevelSelect.luau` (cliente).
 - La guía de giros y la línea se eligen ANTES de la canción (botones
   🧭 Guía y 🎨 Línea junto a JUGAR).
 - Medir el tempo de una canción sin Probar: AudioPlayer + AudioAnalyzer en
-  modo edición (ver README, "Ciudad de Neón"). El Tutorial mide ~128 BPM,
-  no 100: preguntarle al dueño antes de tocarlo.
+  modo edición (ver README, "Ciudad de Neón" y el cuaderno de Primera Luz).
+  La música: APM Music en la Creator Store es gratis para Roblox.
 - Checkpoints: al morir puedes **Continuar** desde el último (caja con
   corazón o corona) pero empiezas con 0 diamantes y 0 coronas; llegar al
   final cuenta como completado.

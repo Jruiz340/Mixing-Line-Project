@@ -17,7 +17,7 @@
 local Achievements = {}
 
 Achievements.LIST = {
-	{ id = "primer-paso", name = "Primer paso", desc = "Completa el Tutorial", stat = "tutorial", goal = 1, reward = 50 },
+	{ id = "primer-paso", name = "Primer paso", desc = "Completa el primer nivel", stat = "tutorial", goal = 1, reward = 50 },
 	{ id = "primera-victoria", name = "¡Lo lograste!", desc = "Completa un nivel", stat = "finishes", goal = 1, reward = 50 },
 	{ id = "segunda-oportunidad", name = "Segunda oportunidad", desc = "Completa un nivel continuando desde un checkpoint", stat = "continues", goal = 1, reward = 75 },
 	{ id = "coleccionista", name = "Coleccionista", desc = "Junta 25 diamantes (tus mejores marcas)", stat = "diamonds", goal = 25, reward = 100 },

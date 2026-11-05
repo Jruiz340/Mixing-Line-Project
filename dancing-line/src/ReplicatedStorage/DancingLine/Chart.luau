@@ -63,11 +63,20 @@ function Chart.listLevels()
 	local levels = script.Parent:FindFirstChild("Levels")
 	assert(levels, "No existe la carpeta Levels en DancingLine")
 
-	local names = {}
+	-- (04/11/2026) En el orden del juego (`order` de cada nivel: el 1 es el
+	-- primero) y, a igualdad, por nombre.
+	local names, order = {}, {}
 	for _, module in ipairs(levels:GetChildren()) do
 		table.insert(names, module.Name)
+		local ok, level = pcall(require, module)
+		order[module.Name] = (ok and typeof(level) == "table" and tonumber(level.order)) or math.huge
 	end
-	table.sort(names)
+	table.sort(names, function(a, b)
+		if order[a] ~= order[b] then
+			return order[a] < order[b]
+		end
+		return a < b
+	end)
 	return names
 end
 

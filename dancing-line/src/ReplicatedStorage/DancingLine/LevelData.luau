@@ -60,7 +60,7 @@ local ATTRIBUTES = {
 	From = "vector", Speed = "number", Amplitude = "number",
 	Solid = "boolean", Floor = "boolean",
 	CameraKey = "boolean", Offset = "vector", LookAhead = "number", Fov = "number", Blend = "number",
-	SkyKey = "boolean", Fog = "color", Ambient = "color",
+	SkyKey = "boolean", Fog = "color", Ambient = "color", Clock = "number",
 	Target = "number",
 	Channel = "number",
 	-- E3: transformaciones y animaciones por cercania (ver Stage).
@@ -72,6 +72,9 @@ local ATTRIBUTES = {
 	-- E4: particulas y sonidos (marcadores).
 	Emit = "string", Rate = "number", Sfx = "string", Volume = "number",
 	Text = "string",
+	-- (04/11/2026) Label: un texto pintado en la cara de arriba de la pieza
+	-- (los marcadores de % del suelo, letreros). No es un marcador: se ve.
+	Label = "string",
 	-- E5: marcadores de juego.
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
 	-- Impulso: `Rise` es cuanto sube (ver Run); de ahi cae con la gravedad.
@@ -162,7 +165,9 @@ function LevelData.new(template, author)
 			audioId = template.audioId or "",
 			bpm = template.bpm or 120,
 			firstBeatOffset = template.firstBeatOffset or 0,
-			studsPerBeat = template.studsPerBeat or 7,
+			-- (05/11/2026: de 7 a 12; el dueño: "la velocidad es hiper lenta,
+			-- debe ser como la del original, más ligera": 24 studs/s a 120 BPM)
+			studsPerBeat = template.studsPerBeat or 12,
 			difficulty = template.difficulty or "media",
 			author = author,
 			updated = os.time(),
@@ -479,7 +484,7 @@ function LevelData.sanitize(raw)
 			audioId = audio,
 			bpm = number(meta.bpm, 20, 400, 120),
 			firstBeatOffset = number(meta.firstBeatOffset, -10, 60, 0),
-			studsPerBeat = number(meta.studsPerBeat, 1, 40, 7),
+			studsPerBeat = number(meta.studsPerBeat, 1, 40, 12),
 			difficulty = (typeof(meta.difficulty) == "string" and #meta.difficulty <= 12) and meta.difficulty or "media",
 			author = typeof(meta.author) == "table" and {
 				userId = number(meta.author.userId, 0, 1e12, 0),
@@ -693,8 +698,37 @@ local function buildPart(obj, parent)
 		part:SetAttribute("Groups", Groups.format(obj.gs))
 	end
 	applyAttributes(part, obj.a)
+	if obj.a and typeof(obj.a.Label) == "string" and obj.a.Label ~= "" then
+		LevelData.paintLabel(part, obj.a.Label)
+	end
 	part.Parent = parent
 	return part
+end
+
+--[[
+	EL TEXTO PINTADO (Label): letras grandes sobre la cara de arriba, como
+	pintura sobre la piedra (un poco transparentes, sin fondo). Para los
+	marcadores de % del suelo, que el informe pide dentro del decorado y no
+	flotando.
+]]
+function LevelData.paintLabel(part, text)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "DL_Label"
+	gui.Face = Enum.NormalId.Top
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 40
+	gui.LightInfluence = 0.6
+	gui.Parent = part
+	local label = Instance.new("TextLabel")
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.fromScale(1, 1)
+	label.Font = Enum.Font.GothamBlack
+	label.TextScaled = true
+	label.TextColor3 = Color3.fromRGB(58, 44, 34)
+	label.TextTransparency = 0.25
+	label.Text = text
+	label.Parent = gui
+	return gui
 end
 
 -- Un objeto de los datos, construido dentro de parent. Devuelve la

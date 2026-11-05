@@ -7,7 +7,7 @@ local Chart = require(Modules:WaitForChild("Chart"))
 
 return function(t)
 	t.test("la maqueta de un nivel: sin marcadores invisibles, pequeña", function()
-		local level = Chart.getLevel("Tutorial")
+		local level = Chart.getLevel("PrimeraLuz")
 		local mini = WorkshopShowcase.miniature(level.scene)
 		t.ok(mini, "se arma")
 		local parts = 0

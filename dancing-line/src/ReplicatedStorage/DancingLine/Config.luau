@@ -11,7 +11,7 @@ return {
 	-- Que nivel abre el EDITOR de niveles (editorMode = true). Debe coincidir
 	-- con un archivo de la carpeta Levels. En el juego normal el nivel se
 	-- elige desde el menu, esto no lo afecta.
-	currentLevel = "Tutorial",
+	currentLevel = "PrimeraLuz",
 
 	-- Cuando esta en true, en vez del juego arranca el EDITOR DE NIVELES.
 	-- Sirve para marcar los giros escuchando la cancion.
@@ -70,7 +70,8 @@ return {
 
 	-- Cuantos studs por delante de la cabeza apunta la camara.
 	-- Sube esto para ver mas camino por venir, a costa de perder de vista la linea.
-	cameraLookAhead = 17,
+	-- (05/11/2026: de 17 a 21, con la línea más rápida: se ve antes lo que viene)
+	cameraLookAhead = 21,
 	cameraFov = 65,
 	cameraSmoothing = 0.12,
 
@@ -342,6 +343,25 @@ return {
 			trail = Color3.fromRGB(70, 150, 255),
 			corner = Color3.fromRGB(255, 255, 255),
 			props = "nieve",
+		},
+
+		-- PRIMERA LUZ (04/11/2026): de la noche azul al amanecer dorado (las
+		-- claves de cielo del nivel hacen el viaje); la linea en coral. Se ve
+		-- lejos (el sol sale sobre la meta, a cientos de studs).
+		alba = {
+			ground = Color3.fromRGB(46, 62, 54),
+			fog = Color3.fromRGB(22, 26, 48),
+			ambient = Color3.fromRGB(108, 116, 156),
+			path = Color3.fromRGB(226, 204, 164),
+			pathAlt = Color3.fromRGB(212, 188, 148),
+			edge = Color3.fromRGB(126, 98, 70),
+			trail = Color3.fromRGB(232, 87, 74),
+			corner = Color3.fromRGB(217, 164, 65),
+			props = "bosque",
+			fogStart = 160,
+			fogEnd = 1000,
+			atmosphere = 0.3,
+			haze = 1.4,
 		},
 
 		desierto = {

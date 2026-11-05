@@ -15,6 +15,22 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 000000000000000000000000. Primera Luz y la pantalla de niveles (05/11/2026)
+
+- [ ] Al darle a Jugar sale la pantalla nueva: maqueta del nivel girando
+      sobre su isla a la izquierda, ficha a la derecha (nombre, frase,
+      estrellas, duración, BPM, tu marca, diamantes, coronas, récord,
+      créditos). JUGAR, Guía y Línea funcionan; ← → y Enter también.
+- [ ] En el móvil se ve entera (se escala) y los botones se pueden tocar.
+- [ ] La línea va más rápida y ligera (¿como el original?), y al caer en
+      la cascada la caída es suave, no un desplome.
+- [ ] El camino es estrecho y va elevado sobre terrazas, colinas, cañones
+      con agua y mesetas; se forma delante de ti distinto en cada parte
+      (sube, cae del cielo, llega de los lados).
+- [ ] La noche se lee (azul, no negra); el lago acaba en la cascada y no
+      tapa la caída; amanece en los campos y es de día en el huerto.
+- [ ] Se puede completar; los textos explican a girar al ritmo.
+
 ## 00000000000000000000000. Las zonas de animales, ordenadas (fase 8, 04/11/2026)
 
 > **Revisado por el dueño el 04/11/2026: "se ve bien".**
