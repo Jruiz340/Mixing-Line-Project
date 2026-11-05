@@ -102,6 +102,13 @@ Kit.FORMS = {
 	            route y sculpt)
 	  seed      la semilla del azar (el nivel sale siempre igual)
 	  tail      lo que sigue el camino tras la meta (20)
+	  speeds    { { b, spb } } cambios de velocidad
+	  jumps     { { b, rise } } impulsos (con hueco de verdad debajo)
+	  bridges   { { b0, b1, crumble? } } puentes de tablas
+	  uturns    { golpes } CAMBIOS DE RUMBO: ese toque repite el lado del
+	            anterior (el zigzag gira 90°; dos iguales, una herradura).
+	            Sin caídas. El decorado "de lado" usa L.sideAt(t) /
+	            L.sideNear(p) en vez de L.DN.
 ]]
 function Kit.begin(spec)
 	local Run = Kit.Run
@@ -186,6 +193,59 @@ function Kit.begin(spec)
 	end
 	L.baseWorld = baseWorld
 	local world = baseWorld()
+	--[[
+		CAMBIOS DE RUMBO (05/11/2026). spec.uturns = { golpes }: en ese toque
+		(tiene que estar en spec.taps) la línea gira AL MISMO LADO que en el
+		toque anterior, en vez de alternar. Dos giros iguales seguidos: la
+		diagonal por la que va el zigzag gira 90° (y la cámara con ella, ver
+		GameCamera.diagonal); dos cambios de rumbo iguales, una HERRADURA (la
+		línea vuelve por un carril paralelo). En el nivel es un marcador
+		TurnHere: una CAJA en la esquina (ver Run.sideFor); quien toca dentro
+		gira al lado bueno. Primero fue una ventana de TIEMPO (TurnWhen), pero
+		el jugador simulado lo tumbó: quien sigue bien el camino pero se va
+		adelantando o atrasando poco a poco (sin salirse) acaba fuera de la
+		ventana. La caja va por SITIO, como mira el jugador.
+		El lado de cada uno sale de cómo va el zigzag en ese momento (el kit
+		dice hacia dónde gira el rumbo: si es al revés, mover el cambio un
+		toque). Con cambios de rumbo NO puede haber caídas (spec.falls): las
+		terrazas de las caídas van a lo largo de un eje fijo.
+	]]
+	L.uturns = {}
+	for _, ub in ipairs(spec.uturns or {}) do
+		local k = table.find(spec.taps, ub)
+		assert(k, "el cambio de rumbo va en un toque: " .. ub)
+		local t = tapTimes[k]
+		local s = Run.new(world)
+		Run.advance(s, t - Run.STEP * 2, tapTimes)
+		local side = -s.side -- el del toque anterior
+		-- la caja: desde `back` studs antes de la esquina (sin llegar a la
+		-- anterior) hasta HALF + 2 después, y HALF + 2 a cada lado
+		local corner, d = s.pos, s.dir
+		local segIn = (t - (tapTimes[k - 1] or 0)) * s.speed
+		local back = math.min(8, segIn - 4)
+		assert(back >= 3, "el cambio de rumbo necesita tramo antes: " .. ub)
+		local a = corner - d * back
+		local b2 = corner + d * (HALF + 2)
+		local side2 = HALF + 2
+		local box = {
+			x0 = math.min(a.X, b2.X) - (d.X == 0 and side2 or 0), x1 = math.max(a.X, b2.X) + (d.X == 0 and side2 or 0),
+			z0 = math.min(a.Z, b2.Z) - (d.Z == 0 and side2 or 0), z1 = math.max(a.Z, b2.Z) + (d.Z == 0 and side2 or 0),
+			side = side,
+		}
+		table.insert(world.turns, box)
+		local w = 0
+		-- hacia dónde gira el rumbo: la diagonal antes y después
+		local function diagonal(dir, sd)
+			return (dir + Run.rotate(dir, sd)).Unit
+		end
+		local before = diagonal(s.dir, s.side)
+		local after = diagonal(Run.rotate(s.dir, side), -side)
+		local cross = before.X * after.Z - before.Z * after.X
+		table.insert(L.uturns, { b = ub, t = t, w = w, side = side, before = before, after = after, box = box })
+		print(string.format("  cambio de rumbo en el golpe %s: el zigzag gira a la %s (de %s a %s)", tostring(ub),
+			cross > 0 and "derecha" or "izquierda", tostring(before), tostring(after)))
+	end
+	assert(#L.uturns == 0 or #FALLS == 0, "con cambios de rumbo no puede haber caídas")
 	--[[
 		spec.jumps = { { b, rise } }: un IMPULSO donde va la línea en ese golpe
 		(lanza `rise` studs; ver Run). Debajo del vuelo, el camino tiene un
@@ -277,6 +337,46 @@ function Kit.begin(spec)
 	local diag = V(1, 0, 1).Unit
 	local DN = V(1, 0, -1).Unit -- de lado a la diagonal
 	L.diag, L.DN = diag, DN
+	--[[
+		EL RUMBO: hacia dónde va el zigzag en cada segundo (la diagonal de
+		GameCamera.diagonal) y su lado (lo que era DN). Sin cambios de rumbo
+		es siempre diag y DN. El decorado que va "a los lados" o "delante"
+		usa L.sideAt / L.headAt (o L.sideNear con solo un punto).
+	]]
+	local heads, HSTEP = {}, 0.25
+	if #L.uturns > 0 then
+		local s = Run.new(world)
+		local t = 0
+		while t <= trace.t + HSTEP do
+			Run.advance(s, t, tapTimes)
+			table.insert(heads, (s.dir + Run.rotate(s.dir, s.side)).Unit)
+			t += HSTEP
+		end
+	end
+	L.heads = heads
+	function L.headAt(t)
+		if #heads == 0 then
+			return diag
+		end
+		-- la media de ±1,5 s: en las curvas el rumbo gira suave
+		local i0 = math.clamp(math.floor((t - 1.5) / HSTEP) + 1, 1, #heads)
+		local i1 = math.clamp(math.floor((t + 1.5) / HSTEP) + 1, 1, #heads)
+		local sum = V(0, 0, 0)
+		for i = i0, i1 do
+			sum += heads[i]
+		end
+		if sum.Magnitude < 1e-3 then
+			return heads[math.clamp(math.floor(t / HSTEP) + 1, 1, #heads)]
+		end
+		return sum.Unit
+	end
+	function L.sideAt(t)
+		if #heads == 0 then
+			return DN
+		end
+		local h = L.headAt(t)
+		return V(h.Z, 0, -h.X)
+	end
 
 	-- Las caídas: en qué eje va el tramo y dónde está cada borde.
 	local fallDir = V(1, 0, 0)
@@ -356,7 +456,7 @@ function Kit.begin(spec)
 			x1 = math.max(a.X, b.X) + (pc.dir.X == 0 and HALF or 0),
 			z0 = math.min(a.Z, b.Z) - (pc.dir.Z == 0 and HALF or 0),
 			z1 = math.max(a.Z, b.Z) + (pc.dir.Z == 0 and HALF or 0),
-			level = pc.level, sec = pc.sec,
+			level = pc.level, sec = pc.sec, t = (pc.t0 + pc.t1) / 2,
 		}
 		pc.rect = r
 		table.insert(rects, r)
@@ -394,10 +494,11 @@ function Kit.begin(spec)
 	-- El borde real del camino junto a un punto, saliendo de lado (sgn ±1),
 	-- y `extra` studs más allá.
 	function L.besideRoad(pos, sgn, extra, margin)
+		local side = L.sideNear(pos)
 		for d = 4, 60, 0.5 do
-			local p = pos + DN * (sgn * d)
+			local p = pos + side * (sgn * d)
 			if L.clearOfRoad(p.X, p.Z, margin or 1.2) then
-				return pos + DN * (sgn * (d + (extra or 0))), d
+				return pos + side * (sgn * (d + (extra or 0))), d
 			end
 		end
 		return nil
@@ -422,6 +523,58 @@ function Kit.begin(spec)
 			end
 		end
 		return math.sqrt(best), bestR
+	end
+	-- El lado del rumbo junto a un punto (el del tramo más cercano).
+	function L.sideNear(p)
+		if #heads == 0 then
+			return DN
+		end
+		local _, r = L.nearestRoad(p.X, p.Z)
+		return L.sideAt(r and r.t or 0)
+	end
+	function L.headNear(p)
+		if #heads == 0 then
+			return diag
+		end
+		local _, r = L.nearestRoad(p.X, p.Z)
+		return L.headAt(r and r.t or 0)
+	end
+	--[[
+		¿Lejos de TODO el camino? (para lo grande: picos, mesetas lejanas;
+		con cambios de rumbo, lo que va al lado de un tramo puede caer
+		encima de otro). Mira a `d` studs a la redonda.
+	]]
+	function L.farFromRoad(p, d)
+		local reach = math.ceil(d / BUCKET) + 1
+		local bi, bj = math.floor(p.X / BUCKET), math.floor(p.Z / BUCKET)
+		for i = bi - reach, bi + reach do
+			for j = bj - reach, bj + reach do
+				for _, r in ipairs(buckets[bkey(i, j)] or {}) do
+					local dx = math.max(r.x0 - p.X, 0, p.X - r.x1)
+					local dz = math.max(r.z0 - p.Z, 0, p.Z - r.z1)
+					if dx * dx + dz * dz < d * d then
+						return false
+					end
+				end
+			end
+		end
+		return true
+	end
+	-- El camino no se cruza consigo mismo (con cambios de rumbo podría):
+	-- dos tramos a más de 4 segundos el uno del otro quedan a más de 24 studs.
+	if #heads > 0 then
+		for i = 1, #rects do
+			local a = rects[i]
+			for j = i + 1, #rects do
+				local b = rects[j]
+				if b.t - a.t < 4 then
+					continue
+				end
+				local dx = math.max(a.x0 - b.x1, 0, b.x0 - a.x1)
+				local dz = math.max(a.z0 - b.z1, 0, b.z0 - a.z1)
+				assert(dx * dx + dz * dz > 24 * 24, string.format("el camino pasa cerca de sí mismo (segundos %.1f y %.1f)", a.t, b.t))
+			end
+		end
 	end
 
 	------------------------------------------------------------------
@@ -515,7 +668,15 @@ function Kit.begin(spec)
 		local t = 0
 		while t < beat(END_BEAT) do
 			Run.advance(s, t, tapTimes)
-			local cam = s.pos + L.camOffsetAt(t)
+			local off = L.camOffsetAt(t)
+			if #heads > 0 then
+				-- la cámara gira con el rumbo (lo mismo que GameCamera.turnLike)
+				local look = (s.dir + Run.rotate(s.dir, s.side)).Unit
+				local a = math.atan2(look.X, look.Z) - math.atan2(diag.X, diag.Z)
+				local c, sn = math.cos(a), math.sin(a)
+				off = V(off.X * c + off.Z * sn, off.Y, off.Z * c - off.X * sn)
+			end
+			local cam = s.pos + off
 			table.insert(sight, { cam.X, cam.Z, s.pos.X - cam.X, s.pos.Z - cam.Z })
 			t += 0.4
 		end
@@ -541,9 +702,10 @@ function Kit.begin(spec)
 	------------------------------------------------------------------
 	-- EL CAMINO: tramos que se forman delante de la línea
 	------------------------------------------------------------------
-	function L.formOf(sec, sideSign)
+	-- t (opcional): el segundo de esa pieza, para el lado del rumbo.
+	function L.formOf(sec, sideSign, t)
 		local f = Kit.FORMS[sec.form or "rise"] or Kit.FORMS.rise
-		return f(DN, sideSign)
+		return f(t and L.sideAt(t) or DN, sideSign)
 	end
 	--[[
 		Cada sección dice cómo es su camino (sec.route):
@@ -586,7 +748,7 @@ function Kit.begin(spec)
 						local tt = pc.t0 + (pc.t1 - pc.t0) * along
 						return { Anim = "drop", At = r3(tt + 0.45), Duration = 1.4, Easing = "in" }
 					end
-					return L.formOf(s, sideSign)
+					return L.formOf(s, sideSign, pc.t0)
 				end
 				if rs.style == "path" then
 					-- (arte v2) el camino CREMA sobre la meseta: lo que se pisa.
@@ -604,10 +766,10 @@ function Kit.begin(spec)
 					-- más grueso que Run.REACH (1,5): la tierra sólida no puede quedar
 					-- a menos de eso bajo los pies, o el juez lo cuenta como choque
 					local capT = 1.8
-					local a = L.formOf(s, sideSign)
+					local a = L.formOf(s, sideSign, pc.t0)
 					a.Floor = true
 					L.part({ n = "Suelo", p = V(c.X, pc.level - capT / 2, c.Z), s = size(capT), c = rs.cap or { 96, 128, 84 }, m = rs.capMat or "SmoothPlastic", a = a })
-					local b = L.formOf(s, sideSign)
+					local b = L.formOf(s, sideSign, pc.t0)
 					b.Solid = true
 					local h = DEPTH - capT
 					L.part({ n = "Ladera", p = V(c.X, pc.level - capT - h / 2, c.Z), s = size(h), c = rs.body or { 120, 104, 84 }, m = rs.bodyMat or "Slate", a = b })
@@ -646,7 +808,7 @@ function Kit.begin(spec)
 				for d = 0, len, 6 do
 					for _, sgn in ipairs({ -1, 1 }) do
 						local q = pc.ra + pc.dir * d + normal * (sgn * (HALF + 0.3))
-						L.part({ n = "Poste", p = V(q.X, pc.level + 0.6, q.Z), s = V(0.5, 2.6, 0.5), c = { 176, 120, 82 }, a = L.formOf(pc.sec, sgn) })
+						L.part({ n = "Poste", p = V(q.X, pc.level + 0.6, q.Z), s = V(0.5, 2.6, 0.5), c = { 176, 120, 82 }, a = L.formOf(pc.sec, sgn, pc.t0) })
 					end
 				end
 			end
@@ -927,6 +1089,12 @@ function Kit.begin(spec)
 		for _, tm in ipairs(TIMES) do
 			L.part({ n = "Velocidad", shape = "Ball", p = V(0, 8, 0), s = V(2, 2, 2), c = { 255, 255, 255 }, m = "Neon", tr = 0.35, a = { SpeedWhen = r3(tm.speed), At = r3(tm.t) } })
 		end
+		-- y los cambios de rumbo (cajas TurnHere, ver spec.uturns)
+		for _, u in ipairs(L.uturns) do
+			local b = u.box
+			L.part({ n = "Giro", p = V((b.x0 + b.x1) / 2, levelAt(u.t) + 1, (b.z0 + b.z1) / 2), s = V(b.x1 - b.x0, 2, b.z1 - b.z0), c = { 255, 255, 255 }, m = "Neon", tr = 0.35,
+				a = { TurnHere = u.side } })
+		end
 	end
 	L.DIAMOND_COLOR = { 236, 186, 92 }
 	function L.diamonds(beats)
@@ -999,6 +1167,14 @@ function Kit.begin(spec)
 				if obj.a.Crown then
 					table.insert(real.crowns, { x = obj.p[1], z = obj.p[3], y = obj.p[2] })
 				end
+				if obj.a.TurnWhen then
+					table.insert(real.turnTimes, { t = obj.a.At, t1 = obj.a.At + obj.a.Duration, side = obj.a.TurnWhen })
+				end
+				if obj.a.TurnHere then
+					local tb = table.clone(box)
+					tb.side = obj.a.TurnHere
+					table.insert(real.turns, tb)
+				end
 				if obj.a.Jump then
 					local j = table.clone(box)
 					j.rise = obj.a.Rise or 14
@@ -1006,6 +1182,9 @@ function Kit.begin(spec)
 				end
 			end
 		end
+		table.sort(real.turnTimes, function(x, y)
+			return x.t < y.t
+		end)
 		real.deathY = lowest - Run.FALL_OUT
 		L.deathY = real.deathY
 		for _, ta in ipairs(opts.airDiamonds or {}) do
@@ -1369,18 +1548,55 @@ function Kit.begin(spec)
 			bruma de Roblox tira al azul del cielo; a esta distancia manda el
 			color de la pared, que Stage pinta del color de cada momento.
 		]]
-		local d = 0
-		while d < TOTAL + 1400 do
-			local pos = L.routeAt(math.min(d, TOTAL))
-			for _, sgn in ipairs({ -1, 1 }) do
-				local c = pos + diag * 500 + DN * (sgn * 420)
-				L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, -45, 0 }, s = V(2048, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+		if #heads == 0 then
+			local d = 0
+			while d < TOTAL + 1400 do
+				local pos = L.routeAt(math.min(d, TOTAL))
+				for _, sgn in ipairs({ -1, 1 }) do
+					local c = pos + diag * 500 + DN * (sgn * 420)
+					L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, -45, 0 }, s = V(2048, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+				end
+				d += 1300
 			end
-			d += 1300
+		else
+			--[[
+				Con cambios de rumbo: paredes más cortas (700) a los lados del
+				rumbo de cada tramo, y solo donde no tapan ni cortan el camino
+				(ninguna parte del recorrido a menos de 300 de la pared).
+			]]
+			local samples = {}
+			L.walk(40, 0, TOTAL, function(pos)
+				table.insert(samples, pos)
+			end)
+			local function clear(c, along, half)
+				for _, q in ipairs(samples) do
+					local rel = q - c
+					local u = math.clamp(rel:Dot(along), -half, half)
+					if (rel - along * u).Magnitude < 300 then
+						return false
+					end
+				end
+				return true
+			end
+			local d = 0
+			while d < TOTAL + 700 do
+				local pos, _, t = L.routeAt(math.min(d, TOTAL))
+				local head, side = L.headAt(t), L.sideAt(t)
+				local yaw = math.deg(math.atan2(-head.Z, head.X))
+				for _, sgn in ipairs({ -1, 1 }) do
+					local c = pos + side * (sgn * 420)
+					if clear(c, head, 350) then
+						L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, yaw, 0 }, s = V(700, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+					end
+				end
+				d += 600
+			end
 		end
-		for _, e in ipairs({ { V(0, 0, 0), -1 }, { finishPos, 1 } }) do
-			local c = e[1] + diag * (e[2] * 420)
-			L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, 45, 0 }, s = V(1000, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+		for _, e in ipairs({ { V(0, 0, 0), -1, 0 }, { finishPos, 1, trace.t } }) do
+			local head = L.headAt(e[3])
+			local c = e[1] + head * (e[2] * 420)
+			local yaw = math.deg(math.atan2(-head.Z, head.X)) + 90
+			L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, yaw, 0 }, s = V(1000, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
 		end
 		-- el plano de abajo, en baldosas de 2048 (lo más grande que admite Roblox)
 		local n = math.ceil(2 * R / 2048)

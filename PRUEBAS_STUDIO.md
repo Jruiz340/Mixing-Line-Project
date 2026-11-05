@@ -15,6 +15,22 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 0000000000000000000000000. Senda de Escarcha, el tercer nivel (06/11/2026)
+
+- [ ] En el menú de niveles sale tercero, mundo Nieve, con su canción
+      ("Glitter Pulse Parade") que va AL GOLPE de los giros.
+- [ ] El camino es una senda de color (menta, lila, rosa) sobre mesetas de
+      nieve, y se ve bien en todas las partes.
+- [ ] Los CAMBIOS DE RUMBO: a veces el camino gira dos veces al mismo lado;
+      tocando donde gira el camino, la línea lo sigue. La cámara gira con
+      él, suave (no de golpe, no marea).
+- [ ] La herradura (hacia el 50 %) se entiende y se puede pasar.
+- [ ] El lago con losas de hielo, témpanos y cabañas; la ventisca con nieve
+      cayendo y saltos; la cumbre rosa con cristales que laten y el hielo
+      que se cae detrás; la aurora de noche con cintas de luz y faroles.
+- [ ] En el editor, la categoría nueva **Nieve** (abetos, cristales,
+      cabaña con ventana encendida, farol, ciervo...).
+
 ## 000000000000000000000000. Primera Luz y la pantalla de niveles (05/11/2026)
 
 - [ ] Al darle a Jugar sale la pantalla nueva: maqueta del nivel girando

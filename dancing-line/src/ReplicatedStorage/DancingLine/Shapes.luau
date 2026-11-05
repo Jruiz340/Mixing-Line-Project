@@ -288,10 +288,142 @@ Shapes.EDITOR_DESERT = {
 	{ id = "dunaCamel", label = "Camello", size = V(6, 6, 2), shape = function() return Shapes.camel() end },
 }
 
+----------------------------------------------------------------------
+-- LA NIEVE (05/11/2026, para el tercer nivel, "Senda de Escarcha")
+----------------------------------------------------------------------
+
+--[[
+	Un "gorro" de nieve sobre una pirámide (de base w a la altura y0, alto
+	h): la parte de arriba, un poco MÁS GRANDE y más alta que la pirámide
+	(si coincidieran las caras, parpadearían). frac = cuánto de arriba cubre.
+]]
+local function snowCap(name, y0, w, h, frac, white, yaw)
+	local yb = y0 + h * (1 - frac)
+	local half = (w / 2) * frac + 0.15
+	local top = y0 + h * 1.04
+	return Shapes.pyramid(name, V(0, yb, 0), half * 2, top - yb, white, yaw)
+end
+Shapes.snowCap = snowCap
+
+-- ABETO NEVADO: tres conos, cada uno con la punta de nieve.
+function Shapes.snowPine(h, green, snow, rnd)
+	local g = green or { 70, 132, 128 }
+	local white = snow or { 250, 252, 255 }
+	local yaw = math.floor(rnd() * 90)
+	local parts = { { n = "Tronco", p = V(0, h * 0.08, 0), s = V(h * 0.08, h * 0.16, h * 0.08), c = { 120, 92, 96 } } }
+	local tiers = { { 0.12, 0.52, 0.38 }, { 0.36, 0.42, 0.34 }, { 0.58, 0.3, 0.36 } }
+	for k, tr in ipairs(tiers) do
+		local y, w, th = h * tr[1], h * tr[2], h * tr[3]
+		local ry = yaw + k * 12
+		add(parts, Shapes.pyramid("Copa", V(0, y, 0), w, th, mix(g, (k - 1) * 0.07), ry))
+		add(parts, snowCap("Nieve", y, w, th, k == 3 and 0.5 or 0.38, white, ry))
+	end
+	return parts
+end
+
+-- CRISTALES DE HIELO: tres prismas octogonales con la punta en pirámide.
+function Shapes.iceCrystal(h, color, rnd)
+	local c = color or { 170, 222, 240 }
+	local parts = {}
+	local spots = { { 0, 0, 1 }, { 0.32, 0.2, 0.62 }, { -0.28, -0.22, 0.5 } }
+	for k, sp in ipairs(spots) do
+		local hh = h * sp[3] * (0.85 + rnd() * 0.3)
+		local w = h * 0.2 * (0.7 + sp[3] * 0.3)
+		local base = V(sp[1] * h * 0.5, 0, sp[2] * h * 0.5)
+		local col = mix(c, (k - 1) * 0.12)
+		add(parts, octo("Cristal", base, w, hh * 0.78, col))
+		add(parts, Shapes.pyramid("Punta", base + V(0, hh * 0.78, 0), w, hh * 0.22, mix(col, 0.3), 0))
+	end
+	return parts
+end
+
+-- ROCA con nieve encima.
+function Shapes.snowRock(s, rock, snow, rnd)
+	local parts = Shapes.facetRock(s, rock or { 168, 170, 200 }, rnd)
+	table.insert(parts, { n = "Nieve", p = V(0, s * 0.62, 0), s = V(s * 1.1, s * 0.22, s * 0.95), r = { 0, math.floor(rnd() * 90), 0 }, c = snow or { 250, 252, 255 } })
+	return parts
+end
+
+-- MONTÍCULO de nieve (como una duna, blanca).
+function Shapes.drift(w, h, color, rnd)
+	return Shapes.dune(w, h, color or { 244, 248, 255 }, rnd)
+end
+
+-- CABAÑA de madera con tejado en pirámide nevado, chimenea y una ventana
+-- encendida (que mira a +X).
+function Shapes.cabin(w, wall, roof, rnd)
+	local h = w * 0.6
+	local wallC = wall or { 176, 120, 100 }
+	local roofC = roof or { 120, 96, 120 }
+	local parts = {
+		{ n = "Zocalo", p = V(0, 0.4, 0), s = V(w + 0.6, 0.8, w + 0.6), c = { 150, 150, 176 } },
+		{ n = "Pared", p = V(0, h / 2, 0), s = V(w, h, w), c = wallC },
+		{ n = "Ventana", p = V(w / 2 + 0.05, h * 0.55, w * 0.2), s = V(0.2, h * 0.32, w * 0.24), c = { 255, 214, 150 }, m = "Neon" },
+		{ n = "Puerta", p = V(w / 2 + 0.05, h * 0.32, -w * 0.18), s = V(0.2, h * 0.64, w * 0.2), c = mix(wallC, 0.3, { 40, 30, 30 }) },
+		{ n = "Chimenea", p = V(-w * 0.22, h + w * 0.35, w * 0.22), s = V(w * 0.14, w * 0.5, w * 0.14), c = { 150, 140, 160 } },
+	}
+	local rw, rh = w + 1.6, w * 0.5
+	local yaw = 0
+	add(parts, Shapes.pyramid("Tejado", V(0, h, 0), rw, rh, roofC, yaw))
+	add(parts, snowCap("Nieve", h, rw, rh, 0.6, { 250, 252, 255 }, yaw))
+	local _ = rnd
+	return parts
+end
+
+-- FAROL de piedra (de jardín de invierno): luz cálida bajo un tejadito.
+function Shapes.lantern(h, stone, light)
+	local s = stone or { 200, 196, 216 }
+	local parts = {
+		{ n = "Basa", p = V(0, h * 0.06, 0), s = V(h * 0.36, h * 0.12, h * 0.36), c = mix(s, 0.08, { 0, 0, 0 }) },
+		{ n = "Poste", p = V(0, h * 0.35, 0), s = V(h * 0.14, h * 0.5, h * 0.14), c = s },
+		{ n = "Luz", p = V(0, h * 0.7, 0), s = V(h * 0.26, h * 0.2, h * 0.26), c = light or { 255, 214, 150 }, m = "Neon" },
+	}
+	add(parts, Shapes.pyramid("Tejadillo", V(0, h * 0.8, 0), h * 0.5, h * 0.2, mix(s, 0.1, { 0, 0, 0 }), 45))
+	return parts
+end
+
+-- CIERVO de bloques (mira a +X). k = escala.
+function Shapes.deerParts(color)
+	local c = color or { 176, 128, 104 }
+	local d = mix(c, 0.2, { 60, 40, 40 })
+	local horn = { 236, 220, 196 }
+	local parts = {
+		{ n = "Cuerpo", p = V(0, 2.6, 0), s = V(3, 1.3, 1.2), c = c },
+		{ n = "Cuello", p = V(1.6, 3.4, 0), s = V(0.5, 1.6, 0.5), r = { 0, 0, -20 }, c = c },
+		{ n = "Cabeza", p = V(2.1, 4.2, 0), s = V(1.1, 0.55, 0.55), c = c },
+		{ n = "Cola", p = V(-1.6, 2.9, 0), s = V(0.3, 0.5, 0.4), c = { 246, 240, 232 } },
+	}
+	for _, lg in ipairs({ { 1.1, 0.4 }, { 1.1, -0.4 }, { -1.1, 0.4 }, { -1.1, -0.4 } }) do
+		table.insert(parts, { n = "Pata", p = V(lg[1], 1, lg[2]), s = V(0.3, 2, 0.3), c = d })
+	end
+	for _, sgn in ipairs({ -1, 1 }) do
+		table.insert(parts, { n = "Asta", p = V(2.0, 5.0, sgn * 0.35), s = V(0.15, 1.2, 0.15), r = { sgn * 20, 0, 10 }, c = horn })
+		table.insert(parts, { n = "Asta", p = V(2.15, 5.35, sgn * 0.55), s = V(0.6, 0.15, 0.15), r = { 0, sgn * 30, 30 }, c = horn })
+	end
+	return parts
+end
+function Shapes.deer(color, k)
+	return Shapes.scale(Shapes.deerParts(color), k or 1.5)
+end
+
+-- La categoría del editor "Nieve".
+Shapes.EDITOR_SNOW = {
+	{ id = "nieveAbeto", label = "Abeto nevado", size = V(10, 20, 10), shape = function(rnd) return Shapes.snowPine(20, nil, nil, rnd) end },
+	{ id = "nieveAbetoAlto", label = "Abeto alto", size = V(15, 30, 15), shape = function(rnd) return Shapes.snowPine(30, { 64, 120, 124 }, nil, rnd) end },
+	{ id = "nieveCristal", label = "Cristales de hielo", size = V(6, 10, 6), shape = function(rnd) return Shapes.iceCrystal(10, nil, rnd) end },
+	{ id = "nieveRoca", label = "Roca nevada", size = V(5, 4, 5), shape = function(rnd) return Shapes.snowRock(3.5, nil, nil, rnd) end },
+	{ id = "nieveMonticulo", label = "Montículo de nieve", size = V(24, 5, 24), shape = function(rnd) return Shapes.drift(24, 4, nil, rnd) end },
+	{ id = "nieveCabana", label = "Cabaña", size = V(10, 12, 10), shape = function(rnd) return Shapes.cabin(9, nil, nil, rnd) end },
+	{ id = "nieveFarol", label = "Farol de piedra", size = V(2, 5, 2), shape = function() return Shapes.lantern(5) end },
+	{ id = "nieveArco", label = "Arco de hielo", size = V(4, 16, 18), shape = function() return Shapes.arch(8, { 226, 240, 250 }, { 150, 196, 226 }) end },
+	{ id = "nieveCiervo", label = "Ciervo", size = V(5, 8, 2), shape = function() return Shapes.deer() end },
+}
+
 -- Las categorías del editor que salen de aquí (Catalog las añade).
 Shapes.EDITOR_CATEGORIES = {
 	{ id = "valle", label = "Valle", items = Shapes.EDITOR_ITEMS, terrain = true },
 	{ id = "dunas", label = "Dunas", items = Shapes.EDITOR_DESERT },
+	{ id = "nieve", label = "Nieve", items = Shapes.EDITOR_SNOW },
 }
 
 return Shapes

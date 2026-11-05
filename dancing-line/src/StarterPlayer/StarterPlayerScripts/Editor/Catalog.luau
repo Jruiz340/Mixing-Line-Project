@@ -662,7 +662,8 @@ do
 					part.Name = q.n or "Pieza"
 					part.Anchored = true
 					part.CanCollide = false
-					part.Material = Enum.Material.SmoothPlastic
+					-- (q.m: un material propio, p. ej. "Neon" en una ventana)
+					part.Material = (q.m and Enum.Material[q.m]) or Enum.Material.SmoothPlastic
 					part.Color = C(q.c)
 					part.Size = q.s
 					local r = q.r or { 0, 0, 0 }
@@ -710,6 +711,14 @@ do
 				table.insert(dunes, { id = item.id, label = item.label, size = item.size, build = build(item.shape) })
 			end
 			table.insert(CATEGORIES, at + 1, { id = "dunas", label = "Dunas", items = dunes })
+		end
+		-- y "Nieve" (el tercer nivel), detrás
+		if Shapes.EDITOR_SNOW then
+			local snow = {}
+			for _, item in ipairs(Shapes.EDITOR_SNOW) do
+				table.insert(snow, { id = item.id, label = item.label, size = item.size, build = build(item.shape) })
+			end
+			table.insert(CATEGORIES, at + 2, { id = "nieve", label = "Nieve", items = snow })
 		end
 	elseif not ok then
 		warn("[Editor] no se pudieron cargar las formas del valle: " .. tostring(Shapes))

@@ -57,9 +57,13 @@ pruebas), `Random` no da los mismos números que Roblox.
 - **Nada se genera solo**: inicio, meta, diamantes, coronas y checkpoints
   los coloca el dueño a mano. Nunca añadir nada aleatorio ni automático.
 - Niveles (05/11/2026): el Tutorial y Ciudad de Neón se BORRARON (lo pidió
-  el dueño). El único nivel es **Primera Luz** (`Levels/PrimeraLuz.luau`,
-  datos; lo arma `tools/levels/PrimeraLuz.luau`, ~5 min, y comprueba que se
-  completa con margen). Lo que quiere el dueño, tras jugarlo y mandar un
+  el dueño). Los niveles (datos en `Levels/`, cada uno lo arma su cuaderno
+  `tools/levels/<Nivel>.luau`, ~5-12 min, y comprueba que se completa con
+  margen): **Primera Luz** (1, valle), **Ruta de Ámbar** (2, desierto:
+  saltos, velocidad, se desmorona) y **Senda de Escarcha** (3, nieve:
+  CAMBIOS DE RUMBO con cajas TurnHere, la cámara gira despacio; 06/11/2026,
+  sin ver aún en Studio jugando). Medir canciones: `tools/levels/tempo/`;
+  mirar un nivel por capturas: `tools/levels/studio/vista_previa.luau`. Lo que quiere el dueño, tras jugarlo y mandar un
   video del original: entornos variados y vivos (nada repetido ni quieto),
   camino que se forma, camino estrecho y elevado sobre terrazas, nada de
   "sector de prueba", gravedad suave (`Run.GRAVITY` 60), velocidad ligera
@@ -354,7 +358,7 @@ suele decir "Target is not reachable" pero ejecuta igual: comprobar con
 otra llamada.
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por las de arriba del todo (la más nueva,
+raíz), empezando por las de arriba del todo (la más nueva, Senda de Escarcha del 06/11; luego Primera Luz y Ruta de Ámbar; luego
 **00000000000000000000000**, las zonas ordenadas del 04/11), luego **00000000000000000** (iconos propios, 03/11), luego **0000000000000000** (segunda vuelta de personajes y tiendas, 03/11), luego **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.

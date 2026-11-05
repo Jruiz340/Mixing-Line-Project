@@ -106,7 +106,9 @@ debes investigar". Lo que hacen las 75 hojas de capturas, y cómo se hace aquí:
 ## Cómo se hace un nivel (paso a paso)
 
 1. Leer este manual y el cuaderno de Primera Luz.
-2. Elegir canción (Creator Store, APM), medir BPM/primer golpe en Studio.
+2. Elegir canción (Creator Store, APM) y medirla en Studio con los scripts
+   de `tools/levels/tempo/` (LEEME): BPM, primer golpe, si el pulso es
+   FIRME (las de ambiente no sirven) y la energía por compás.
 3. Escribir el guion por secciones (qué se ve, qué se mueve, el momento).
 4. Copiar el esqueleto (abajo) a `tools/levels/<Nivel>.luau`: TAPS,
    SECTIONS (form, route, terrain), CAM, decorado por sección, SKY, textos.
@@ -154,6 +156,8 @@ Para algo nuevo: añadir el perfil o la forma al kit (no al cuaderno).
 
 (La captura de pantalla del MCP muestra el estado ANTERIOR a la última
 llamada: tras cada cambio, esperar un poco y capturar DOS veces.)
+
+El script listo: `tools/levels/studio/vista_previa.luau` (cambiar `id`).
 
 Con el MCP de Studio, en modo edición: guardar copia de Lighting en
 `ServerStorage.ClaudeBackup`; clonar `ReplicatedStorage.DancingLine` a
@@ -244,3 +248,46 @@ pilar).
 - Mecánica nueva del kit: **se desmorona** (`sec.crumble`, `bridge.crumble`):
   lo que pisas se cae detrás de ti. No cambia el juez; da tensión ("no hay
   vuelta atrás"). Va bien en clímax y puentes.
+
+### 3. Senda de Escarcha (05-06/11/2026) — 99,98 BPM, 1:50, 88 toques, 6 cambios de rumbo
+
+Nieve: alba helada → bosque → lago → herradura → ventisca → cumbre →
+aurora. Idea: CAMBIA DE RUMBO (`spec.uturns`): un toque repite el lado del
+anterior y el zigzag gira 90°; dos iguales, una herradura. La cámara gira
+con el rumbo (ya lo hacía `GameCamera.diagonal`); el juego la gira ahora
+despacio (~0,6 s, `play.look` en LineClient).
+
+- Canción: se midieron diez "de invierno"; las lentas de piano no tenían
+  pulso (fuerza < 1,5). "Glitter Pulse Parade" (DistroKid): fuerza 5,3,
+  100 BPM de rejilla. Los scripts de medir quedaron en `tools/levels/tempo`.
+- El kit con rumbo: `L.headAt(t)`/`L.sideAt(t)` (el rumbo y su lado en
+  cada segundo, suavizado), `L.sideNear(p)`, `L.farFromRoad(p, d)` (para
+  lo grande: con rumbos, lo que va al lado de un tramo puede caer sobre
+  otro), paredes del fondo por tramos y solo donde no cortan el camino, y
+  una comprobación de que el camino no pasa cerca de sí mismo. Sin
+  caídas: las terrazas de las caídas van por un eje fijo. Los niveles de
+  antes salen idénticos (sin cambios de rumbo, todo es lo de siempre).
+- Hacia dónde gira cada cambio depende de la paridad de los toques: el
+  kit lo imprime; para que dos giren igual (herradura), mover uno un toque.
+- **Lección grande**: el cambio de rumbo fue primero una ventana de TIEMPO
+  (TurnWhen) y el jugador simulado falló 3 de 8: quien sigue bien el
+  camino pero toca un poco tarde varias veces seguidas va retrasándose sin
+  salirse (en el zigzag el error de sitio no se acumula, el de tiempo sí),
+  y llega fuera de la ventana. Ahora es una CAJA en la esquina (TurnHere):
+  va por sitio, que es como mira el jugador. Regla: lo que dependa del
+  camino, por sitio; lo que dependa de la música, por tiempo.
+- Formas nuevas en `Shapes` (abeto nevado con puntas de nieve un poco más
+  grandes que el cono —si coinciden, parpadean—, cristales, roca nevada,
+  montículo, cabaña con ventana de Neon, farol, ciervo) y categoría
+  **Nieve** del editor; las formas pueden traer material (`m`).
+  `Props.caravans` vale para cualquier animal (los ciervos).
+- 1ª vuelta en Studio (capturas): (1) **en la nieve, el camino blanco no
+  se ve** sobre mesetas blancas: la nieve va en las mesetas y terrazas y
+  el camino es una SENDA de color de la sección (menta, lila, rosa...);
+  regla general: el camino contrasta con lo que lo rodea, nunca del mismo
+  valor; (2) los témpanos blancos del lago parecían losas del camino:
+  pequeños, a ras del agua y azulados (lo que no se pisa no se parece a lo
+  que se pisa); (3) las cintas de aurora, arriba y a los lados, no entran
+  en la cámara (mira hacia abajo, ~30°): lo del cielo va DELANTE y bajo,
+  de cara; (4) entre los dos giros de una herradura la cámara mira al
+  rumbo de en medio, hacia fuera: se ve vacío; ayuda subir la cámara.

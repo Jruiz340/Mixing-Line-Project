@@ -401,6 +401,31 @@ return {
 			envDiffuse = 0.25,
 		},
 
+		-- SENDA DE ESCARCHA (05/11/2026): la nieve con el arte nuevo; cielo
+		-- de hielo lila y la línea de un rojo frambuesa (contraste con el
+		-- blanco).
+		escarcha = {
+			ground = Color3.fromRGB(240, 244, 255),
+			fog = Color3.fromRGB(214, 222, 248),
+			ambient = Color3.fromRGB(176, 180, 214),
+			path = Color3.fromRGB(255, 255, 255),
+			pathAlt = Color3.fromRGB(236, 240, 252),
+			edge = Color3.fromRGB(150, 160, 210),
+			trail = Color3.fromRGB(226, 64, 96),
+			corner = Color3.fromRGB(226, 64, 96),
+			props = "nieve",
+			fogStart = 160,
+			fogEnd = 1000,
+			atmosphere = 0.3,
+			haze = 1.6,
+			plainSky = true,
+			atmosOffset = 0.2,
+			brightness = 2.8,
+			clockTime = 14.6,
+			latitude = 30,
+			envDiffuse = 0.25,
+		},
+
 		desierto = {
 			ground = Color3.fromRGB(238, 206, 110),
 			fog = Color3.fromRGB(246, 226, 158),

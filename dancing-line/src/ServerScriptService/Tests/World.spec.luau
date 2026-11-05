@@ -68,6 +68,23 @@ return function(t)
 		t.eq(world.starts, 1)
 	end)
 
+	t.test("el tercer nivel: la nieve, cambia de rumbo", function()
+		local level = Chart.getLevel("SendaDeEscarcha")
+		t.eq(Chart.listLevels()[3], "SendaDeEscarcha", "es el tercero de la lista")
+		t.eq(level.world, "nieve")
+		local world = World.forRun(level, "SendaDeEscarcha")
+		t.eq(#world.crowns, 3)
+		t.ok(#world.hearts >= 1, "la caja con corazón")
+		t.eq(#world.diamonds, 10)
+		t.ok(#world.jumps >= 5, "los saltos de la ventisca")
+		t.eq(#world.turns, 6, "los seis cambios de rumbo (cajas TurnHere)")
+		-- sin los cambios de rumbo, la misma solución se sale del camino
+		local plain = table.clone(world)
+		plain.turns = {}
+		local verdict = Run.judge(plain, level.solution, (World.lengthOf(level) or 300) + 10)
+		t.ok(verdict and verdict.over ~= "meta", "sin ellos no se llega")
+	end)
+
 	--[[
 		LOS NIVELES DEL JUEGO SE PUEDEN COMPLETAR. Cada uno trae su solución
 		(los segundos en que hay que tocar para completarlo) y con ella la

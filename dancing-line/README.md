@@ -4429,3 +4429,34 @@ comprobación falla dice qué hay alrededor y qué toques hubo.
   CAEN (Anim "drop" a su segundo) justo después de que la línea pase. El
   juez no cambia (la línea ya pasó). En Ruta de Ámbar, los pilares del
   clímax y el puente de las ruinas; en Primera Luz, el puente.
+
+### Senda de Escarcha, el tercer nivel: CAMBIA DE RUMBO (05-06/11/2026)
+
+`Levels/SendaDeEscarcha.luau` (datos; lo arma
+`tools/levels/SendaDeEscarcha.luau`). Mundo `nieve`, orden 3, dificultad
+3, tema `escarcha` (Config: la nieve con el arte nuevo, cielo lila de hielo
+y la línea frambuesa). "Glitter Pulse Parade" (Creator Store
+89782618179034), 99,98 BPM, primer golpe 0,010 s, 116 s: se midieron diez
+canciones de invierno y era la de pulso más firme (las de piano lento no
+tenían golpe para tocar).
+
+- **La mecánica, cambios de rumbo** (kit, `spec.uturns`): en esos toques
+  la línea gira al MISMO lado que en el anterior, así que el zigzag gira
+  90° (y la cámara con él); dos seguidos iguales, una HERRADURA. En el
+  nivel son cajas `TurnHere` en cada esquina (tocar dentro gira al lado
+  bueno), que ya entendían el juez, el juego y el editor. En el nivel: uno
+  en el bosque, otro al revés en el lago, la herradura (dos y la salida) y
+  uno en la cumbre.
+- **La cámara gira despacio** con el rumbo (LineClient, `play.look`,
+  ~0,6 s; antes saltaba de golpe al cambiar la diagonal).
+- El kit con rumbo: `L.headAt`/`L.sideAt`/`L.sideNear` (el decorado de
+  "a los lados" sigue al rumbo), `L.farFromRoad`, el fondo por tramos, la
+  cámara simulada girada, y comprueba que el camino no pase cerca de sí
+  mismo. Sin caídas en niveles con rumbos. Primera Luz y Ruta de Ámbar
+  salen idénticos.
+- Formas de nieve en `Shapes` (abeto nevado, cristales, roca nevada,
+  montículo, cabaña, farol, ciervo) y la categoría **Nieve** del editor;
+  las formas pueden llevar material (`m = "Neon"` en ventanas y faroles).
+- Herramientas: `tools/levels/tempo/` (medir el tempo en Studio sin
+  Probar, paso a paso) y `tools/levels/studio/vista_previa.luau` (mirar un
+  nivel por capturas).

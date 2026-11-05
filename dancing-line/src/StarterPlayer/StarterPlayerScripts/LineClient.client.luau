@@ -3527,6 +3527,23 @@ local function step()
 			escenario mandan sobre los valores base.
 		]]
 		local look = s and GameCamera.diagonal(s.dir, s.side) or nil
+		--[[
+			(05/11/2026) Con un CAMBIO DE RUMBO (dos giros al mismo lado) la
+			diagonal salta 90°: la cámara la sigue despacio (~0,6 s), no de
+			golpe. Fuera de la partida, directa.
+		]]
+		if look then
+			local now = os.clock()
+			local dt = math.min(now - (play.lookClock or now), 0.1)
+			play.lookClock = now
+			if play.look and state == "playing" then
+				local blended = play.look:Lerp(look, 1 - math.exp(-dt * 5))
+				if blended.Magnitude > 1e-3 then
+					look = blended.Unit
+				end
+			end
+			play.look = look
+		end
 		local offset, lookAhead, fov, roll, keyShake = GameCamera.params(level, stageData, musicTime())
 		if stageData and #stageData.cameraKeys > 0 and math.abs(camera.FieldOfView - fov) > 0.05 then
 			camera.FieldOfView = fov

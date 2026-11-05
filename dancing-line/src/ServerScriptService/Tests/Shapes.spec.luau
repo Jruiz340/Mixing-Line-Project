@@ -87,6 +87,21 @@ return function(t)
 			item.build(model, Vector3.zero, Random.new(2), {})
 			t.ok(#model:GetChildren() > 0, item.id .. " se arma")
 		end
+		-- y "Nieve" detrás (el tercer nivel), con su luz de Neon
+		local nieve = Catalog.CATEGORIES[valle + 2]
+		t.eq(nieve and nieve.id, "nieve")
+		local neon = 0
+		for _, item in ipairs(nieve.items) do
+			local model = Instance.new("Model")
+			item.build(model, Vector3.zero, Random.new(3), {})
+			t.ok(#model:GetChildren() > 0, item.id .. " se arma")
+			for _, d in ipairs(model:GetChildren()) do
+				if d:IsA("BasePart") and d.Material == Enum.Material.Neon then
+					neon += 1
+				end
+			end
+		end
+		t.ok(neon >= 2, "la ventana de la cabaña y el farol, de Neon")
 		-- y cada item se arma en piezas de verdad
 		for _, item in ipairs(cat.items) do
 			local model = Instance.new("Model")
