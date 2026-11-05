@@ -1,0 +1,243 @@
+--[[
+	LevelProps — el CATÁLOGO de decorado para los niveles (05/11/2026).
+
+	Piezas que cualquier nivel puede poner, ya probadas en Primera Luz y con
+	el estilo del juego (voxel, colores apagados, liso: nada de texturas
+	ruidosas; nada infantil). Cada nivel nuevo que invente algo bueno lo
+	pasa aquí, para que el siguiente no empiece de cero (ver
+	tools/levels/MANUAL.md).
+
+	Uso:  local Props = require("../lib/LevelProps").bind(L)  (L = Kit.begin)
+	      DESPUÉS de L.sculpt (todo se apoya en L.groundTop).
+
+	Lo que hay:
+	  pine(x, z, h, tint)        pino de 3 copas (no tapa la cámara, no en el agua)
+	  rock(x, z, size, color)    roca de 2 bloques
+	  hayStack(p, yaw)           pacas de heno
+	  cabin(x, z, yaw)           cabaña de troncos con chimenea que humea
+	  windmill(x, z)             molino de yeso con aspas
+	  fruitTree(p, h)            frutal con su fruta
+	  flocks(beats)              rebaños de ovejas que cruzan un llano al pasar
+	  birds(beats)               un ave grande que vuela junto a la línea
+	  mountains(colorOf)         el marco del fondo, a los dos lados de todo
+]]
+
+local Props = {}
+
+function Props.bind(L)
+	local V, mix = L.V, L.mix
+	local P = {}
+
+	P.GREENS = { { 58, 92, 72 }, { 66, 102, 76 }, { 50, 82, 70 }, { 72, 106, 70 } }
+
+	-- UN PINO de cubitos (4 piezas).
+	function P.pine(x, z, h, tint)
+		if not L.viewClear(V(x, 0, z), h * 0.26) then
+			return false
+		end
+		local base = L.groundTop(V(x, 0, z))
+		if base < L.bandBase(V(x, 0, z)) - 4 then
+			return false -- en un cañón con agua o en el fondo del valle, no
+		end
+		local g = L.pick(P.GREENS)
+		if tint then
+			g = mix(g, tint[4] or 0.25, tint)
+		end
+		local yaw = math.floor(L.rnd() * 90)
+		L.model("Pino", nil, {
+			{ n = "Tronco", p = V(x, base + h * 0.14, z), s = V(h * 0.08, h * 0.28, h * 0.08), c = { 74, 54, 40 }, m = "Wood" },
+			{ n = "Copa", p = V(x, base + h * 0.36, z), s = V(h * 0.5, h * 0.22, h * 0.5), r = { 0, yaw, 0 }, c = g, m = "SmoothPlastic" },
+			{ n = "Copa", p = V(x, base + h * 0.58, z), s = V(h * 0.36, h * 0.22, h * 0.36), r = { 0, (yaw + 30) % 90, 0 }, c = mix(g, 0.06), m = "SmoothPlastic" },
+			{ n = "Copa", p = V(x, base + h * 0.8, z), s = V(h * 0.2, h * 0.24, h * 0.2), r = { 0, (yaw + 60) % 90, 0 }, c = mix(g, 0.12), m = "SmoothPlastic" },
+		})
+		L.take(V(x, 0, z), h * 0.25)
+		L.count("pinos")
+		return true
+	end
+
+	function P.rock(x, z, s, color)
+		local base = L.groundTop(V(x, 0, z))
+		color = color or { 108, 106, 100 }
+		L.model("Roca", nil, {
+			{ n = "Roca", p = V(x, base + s * 0.35, z), s = V(s * 1.3, s * 0.9, s * 1.1), r = { 0, math.floor(L.rnd() * 90), 0 }, c = mix(color, L.rnd() * 0.08), m = "Slate" },
+			{ n = "Roca", p = V(x + s * 0.3, base + s * 0.75, z - s * 0.2), s = V(s * 0.8, s * 0.6, s * 0.7), r = { 0, math.floor(L.rnd() * 90), 0 }, c = mix(color, 0.08), m = "Slate" },
+		})
+		L.take(V(x, 0, z), s)
+		L.count("rocas")
+	end
+
+	function P.hayStack(p, yaw)
+		local base = L.groundTop(p)
+		L.model("Paca", nil, {
+			{ n = "Paca", p = V(p.X, base + 1.1, p.Z), s = V(2.8, 2.2, 1.8), r = { 0, yaw, 0 }, c = { 196, 168, 100 }, m = "Fabric" },
+			{ n = "Paca", p = V(p.X + 0.5, base + 3.2, p.Z + 0.3), s = V(2.8, 2, 1.8), r = { 0, yaw + 90, 0 }, c = { 186, 160, 96 }, m = "Fabric" },
+		})
+		L.take(p, 2.2)
+		L.count("pacas")
+	end
+
+	function P.cabin(x, z, yaw)
+		local base = L.groundTop(V(x, 0, z))
+		local ry = math.rad(yaw)
+		local function off(dx, dz)
+			return V(x + dx * math.cos(ry) + dz * math.sin(ry), 0, z - dx * math.sin(ry) + dz * math.cos(ry))
+		end
+		local parts = {
+			{ n = "Zocalo", p = V(x, base + 0.4, z), s = V(11, 0.8, 8), r = { 0, yaw, 0 }, c = { 120, 114, 106 }, m = "Cobblestone" },
+			{ n = "Paredes", p = V(x, base + 3.6, z), s = V(10, 5.6, 7), r = { 0, yaw, 0 }, c = { 150, 112, 78 }, m = "WoodPlanks" },
+		}
+		for _, sgn in ipairs({ -1, 1 }) do
+			local p = off(0, sgn * 2.1)
+			table.insert(parts, { n = "Tejado", p = V(p.X, base + 7.6, p.Z), s = V(11.4, 0.5, 5), r = { sgn * 30, yaw, 0 }, c = { 78, 70, 66 }, m = "Slate" })
+		end
+		local ch = off(3, 1.5)
+		table.insert(parts, { n = "Chimenea", p = V(ch.X, base + 8.4, ch.Z), s = V(1.3, 3.6, 1.3), c = { 120, 114, 106 }, m = "Cobblestone" })
+		for _, dx in ipairs({ -2.4, 2.4 }) do
+			local w = off(dx, -3.55)
+			table.insert(parts, { n = "Ventana", p = V(w.X, base + 3.8, w.Z), s = V(1.6, 1.4, 0.2), r = { 0, yaw, 0 }, c = { 240, 190, 120 }, m = "Neon" })
+		end
+		L.model("Cabana", nil, parts)
+		L.part({ n = "Humo", p = V(ch.X, base + 11, ch.Z), s = V(1.4, 1, 1.4), c = { 200, 196, 190 }, tr = 0.5, a = { Emit = "dust", At = 0, Rate = 4 } })
+		L.take(V(x, 0, z), 9)
+		L.count("cabanas")
+	end
+
+	function P.windmill(x, z)
+		local base = L.groundTop(V(x, 0, z))
+		local parts = {}
+		for k = 0, 3 do
+			local w = 9 - k * 1.4
+			table.insert(parts, { n = "Torre", p = V(x, base + 2.5 + k * 5, z), s = V(w, 5, w), c = mix({ 214, 200, 176 }, k * 0.03, { 0, 0, 0 }), m = "Plaster" })
+		end
+		table.insert(parts, { n = "Tejado", p = V(x, base + 21.5, z), s = V(5.6, 3, 5.6), r = { 0, 45, 0 }, c = { 96, 74, 60 }, m = "Slate" })
+		L.model("Molino", nil, parts)
+		local hub = V(x, base + 18, z) - L.diag * 3.6
+		L.model("Aspas", nil, {
+			{ n = "Eje", p = hub, s = V(1.4, 1.4, 1.4), r = { 0, 45, 0 }, c = { 92, 66, 46 }, m = "Wood" },
+			{ n = "Aspa", p = hub, s = V(1.4, 22, 0.4), r = { 0, 45, 0 }, c = { 196, 178, 150 }, m = "WoodPlanks" },
+			{ n = "Aspa", p = hub, s = V(22, 1.4, 0.4), r = { 0, 45, 0 }, c = { 196, 178, 150 }, m = "WoodPlanks" },
+		})
+		L.take(V(x, 0, z), 10)
+		L.count("molinos")
+	end
+
+	function P.fruitTree(p, h)
+		if not L.viewClear(p, h * 0.3) then
+			return false
+		end
+		local base = L.groundTop(p)
+		local leaf = L.pick({ { 92, 120, 64 }, { 104, 128, 68 }, { 84, 112, 62 } })
+		L.model("Frutal", nil, {
+			{ n = "Tronco", p = V(p.X, base + h * 0.25, p.Z), s = V(h * 0.12, h * 0.5, h * 0.12), c = { 92, 66, 46 }, m = "Wood" },
+			{ n = "Copa", p = V(p.X, base + h * 0.64, p.Z), s = V(h * 0.62, h * 0.42, h * 0.62), r = { 0, 45, 0 }, c = leaf, m = "SmoothPlastic" },
+			{ n = "Fruta", p = V(p.X + h * 0.18, base + h * 0.6, p.Z - h * 0.18), s = V(0.7, 0.7, 0.7), c = { 178, 70, 52 } },
+		})
+		L.take(p, h * 0.3)
+		L.count("frutales")
+		return true
+	end
+
+	-- LA VIDA (del video del original): rebaños y aves.
+	local function rotOff(yaw, dx, dz)
+		local ry = math.rad(yaw)
+		return V(dx * math.cos(ry) + dz * math.sin(ry), 0, -dx * math.sin(ry) + dz * math.cos(ry))
+	end
+	function P.sheep(p, yaw, anim)
+		local base = L.groundTop(p)
+		local wool = mix({ 232, 228, 216 }, L.rnd() * 0.06, { 200, 190, 170 })
+		local dark = { 56, 50, 48 }
+		local parts = {
+			{ n = "Lana", p = V(p.X, base + 1.45, p.Z), s = V(2.3, 1.5, 1.5), r = { 0, yaw, 0 }, c = wool, m = "SmoothPlastic" },
+			{ n = "Lomo", p = V(p.X, base + 2.25, p.Z), s = V(1.8, 0.4, 1.2), r = { 0, yaw, 0 }, c = mix(wool, 0.08), m = "SmoothPlastic" },
+		}
+		local head = p + rotOff(yaw, 1.45, 0)
+		table.insert(parts, { n = "Cabeza", p = V(head.X, base + 1.85, head.Z), s = V(0.9, 0.85, 0.75), r = { 0, yaw, 0 }, c = dark })
+		for _, lg in ipairs({ { 0.75, 0.45 }, { 0.75, -0.45 }, { -0.75, 0.45 }, { -0.75, -0.45 } }) do
+			local q = p + rotOff(yaw, lg[1], lg[2])
+			table.insert(parts, { n = "Pata", p = V(q.X, base + 0.4, q.Z), s = V(0.3, 0.8, 0.3), c = dark })
+		end
+		L.model("Oveja", anim, parts)
+		L.count("ovejas")
+	end
+	-- Un llano donde caminar: mismo suelo en todo el paseo, lejos del
+	-- camino y a la vista.
+	local function flatWalk(p, d)
+		local h = L.groundTop(p)
+		for k = 0, 4 do
+			local q = p - d * (k / 4)
+			if math.abs(L.groundTop(q) - h) > 0.01 or not L.clearOfRoad(q.X, q.Z, 3) then
+				return false
+			end
+		end
+		return L.viewClear(p, 4)
+	end
+	-- Un rebaño de 5 que cruza un llano junto al camino cuando la línea pasa
+	-- por cada golpe de `beats`.
+	function P.flocks(beats)
+		local n = 0
+		for _, fb in ipairs(beats) do
+			local pos, dir = L.at(L.beat(fb))
+			local sgn = (fb % 4 == 0) and 1 or -1
+			for far = 14, 40, 4 do
+				local p = L.besideRoad(pos, sgn, far)
+				local walkDir = dir * 18
+				if p and flatWalk(p, walkDir) and L.farEnough(p, 6) then
+					local yaw = math.deg(math.atan2(-dir.Z, dir.X))
+					local t0 = L.r3(L.beat(fb) - 2.5)
+					for k = 1, 5 do
+						local off = L.DN * ((k % 3 - 1) * 2.6 * sgn) + dir * (-(k - 1) * 1.9 + L.rnd() * 0.6)
+						local q = p + off
+						if L.clearOfRoad(q.X, q.Z, 2) then
+							P.sheep(q, yaw + (L.rnd() - 0.5) * 16, { Anim = "slide", From = { -walkDir.X, 0, -walkDir.Z }, At = t0, Duration = L.r3(9 + L.rnd() * 2), Easing = "inout" })
+						end
+					end
+					L.take(p, 6)
+					n += 1
+					break
+				end
+			end
+		end
+		L.counts.rebanos = n
+	end
+	-- Un ave grande que acompaña a la línea un rato y se adelanta.
+	function P.birds(beats)
+		for _, ab in ipairs(beats) do
+			local pos = L.at(L.beat(ab))
+			local side = L.DN * ((ab % 2 == 0) and 9 or -9)
+			local p = pos + side + L.diag * 26 + V(0, L.levelAt(L.beat(ab)) + 13, 0)
+			local fly = L.diag * 70 + V(0, 4, 0)
+			local wing = { 92, 70, 52 }
+			L.model("Ave", { Anim = "slide", From = { -fly.X, -fly.Y, -fly.Z }, At = L.r3(L.beat(ab) - 1.2), Duration = 5.5, Easing = "inout" }, {
+				{ n = "Cuerpo", p = p, s = V(1.1, 0.8, 2.4), r = { 0, 45, 0 }, c = wing },
+				{ n = "Cabeza", p = p + L.diag * 1.5 + V(0, 0.25, 0), s = V(0.7, 0.7, 0.7), r = { 0, 45, 0 }, c = { 236, 230, 214 } },
+				{ n = "Ala", p = p + L.DN * 2 + V(0, 0.3, 0), s = V(1.3, 0.18, 3.4), r = { 0, 135, 8 }, c = mix(wing, 0.1, { 0, 0, 0 }) },
+				{ n = "Ala", p = p - L.DN * 2 + V(0, 0.3, 0), s = V(1.3, 0.18, 3.4), r = { 0, 135, -8 }, c = mix(wing, 0.1, { 0, 0, 0 }) },
+				{ n = "Cola", p = p - L.diag * 1.6, s = V(1, 0.15, 1.2), r = { 0, 45, 0 }, c = mix(wing, 0.15, { 0, 0, 0 }) },
+			})
+			L.count("aves")
+		end
+	end
+
+	-- LAS MONTAÑAS del fondo, a los dos lados de todo el recorrido: el
+	-- marco del nivel. colorOf(sección) da su color.
+	function P.mountains(colorOf)
+		L.walk(70, 0, L.TOTAL, function(pos, _, _, sec)
+			for _, sgn in ipairs({ -1, 1 }) do
+				local p = pos + L.DN * (sgn * (230 + L.rnd() * 100)) + L.diag * ((L.rnd() - 0.5) * 40)
+				local base = L.bandBase(p) - 30
+				local w, h = 50 + L.rnd() * 60, 70 + L.rnd() * 80
+				local color = colorOf(sec)
+				L.model("Montana", nil, {
+					{ n = "Montana", p = V(p.X, base + h * 0.35, p.Z), s = V(w, h * 0.7, w * 0.8), r = { 0, 45, 0 }, c = color, m = "Slate" },
+					{ n = "Montana", p = V(p.X, base + h * 0.75, p.Z), s = V(w * 0.6, h * 0.5, w * 0.5), r = { 0, 45 + math.floor(L.rnd() * 20), 0 }, c = mix(color, 0.08), m = "Slate" },
+					{ n = "Cumbre", p = V(p.X, base + h * 1.02, p.Z), s = V(w * 0.3, h * 0.12, w * 0.26), r = { 0, 45, 0 }, c = mix(color, 0.45), m = "Snow" },
+				})
+				L.count("montanas")
+			end
+		end)
+	end
+
+	return P
+end
+
+return Props

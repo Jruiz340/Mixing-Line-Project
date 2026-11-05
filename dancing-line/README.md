@@ -4309,3 +4309,41 @@ En Primera Luz, el muelle del lago ya no cae del cielo: **sale del agua**
 (forma "float"), y la caída de las terrazas sube de abajo. Y hay vida
 como en el original: **rebaños de ovejas** que cruzan los llanos mientras
 pasas y un **ave** que vuela junto a la línea.
+
+### El terreno es el suelo, y el constructor de niveles (05/11/2026)
+
+El dueño: "hazlo, es lo mejor" (rehacer el nivel con el terreno como
+suelo, como el original) y "prográmate algo que tenga memoria para futuros
+niveles y lo vayas perfeccionando; así cada nivel no es empezar de 0".
+
+- **El terreno es el suelo.** El camino ya no son losas: cada tramo es una
+  franja más del terreno (césped arriba, `Floor`; tierra a los lados,
+  `Solid`) y lo dibuja la **estela** de la línea. Las celdas del terreno
+  son pisables por arriba y sólidas por los lados: salirse es caer a la
+  terraza de abajo o chocar con la de arriba; el agua (lago, arroyos) es
+  sólida y mata. El valle queda 70 studs más abajo (más hondo que donde el
+  juez da la caída por perdida, para no "atravesarlo"). Run ya tiene un
+  índice espacial: miles de suelos no lo frenan. Solo el muelle del lago
+  es de tablas.
+- **El constructor de niveles**, con memoria:
+  - `tools/lib/LevelKit.luau`, el KIT: lo que repiten todos los niveles
+    (ritmo y toques, trazo con Run, caídas, tramos, cámara y `viewClear`,
+    piezas y azar con semilla, camino que se forma, terreno esculpido por
+    perfiles `hills/rocks/lake/fields/meadow`, marcadores, comprobación
+    con el juez y tolerancia, % pintados, escribir el nivel).
+  - `tools/lib/LevelProps.luau`, el CATÁLOGO de decorado reutilizable.
+  - `tools/levels/MANUAL.md`, el MANUAL: lo que pide el dueño, principios
+    (informe de Grok + video del original), paso a paso, esqueleto, cómo
+    mirar en Studio sin Play y la BITÁCORA de cada nivel con lo que dijo
+    el dueño.
+  - `.claude/skills/hacer-nivel` (raíz), la instrucción que carga Claude
+    cuando se pide un nivel: leer el manual, usar el kit, y al acabar
+    apuntar lo aprendido.
+  - `tools/levels/PrimeraLuz.luau` queda como ejemplo: solo lo propio del
+    nivel (1.770 líneas → 740).
+- Junto al camino el terreno va hundido y **oliva** (el camino, verde
+  claro), o no se ve por dónde sigue. El césped es de 1,8 studs: la tierra
+  sólida debe quedar a más de `Run.REACH` (1,5) bajo los pies.
+- `World.forRun` con miles de suelos tarda ~1 s: LineClient lo guarda por
+  nivel (`play.worldOf`) y ProgressService también (`judgeWorlds`, solo
+  los niveles del juego; los borradores del editor se arman cada vez).

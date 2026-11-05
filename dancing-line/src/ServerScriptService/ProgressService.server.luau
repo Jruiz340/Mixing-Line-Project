@@ -501,6 +501,9 @@ end
 	oficial (draft = true: se juzga igual, pero solo sirve para verificarlo;
 	no da progreso ni fantasma).
 ]]
+-- Los mundos del juez ya armados, por nivel (ver checkRun).
+local judgeWorlds = {}
+
 local function levelFor(levelId)
 	local ok, level = pcall(Chart.getLevel, levelId)
 	if ok and level then
@@ -548,7 +551,19 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		return
 	end
 
-	local ok, world = pcall(World.forRun, level, levelId)
+	-- (05/11/2026) El mundo de un nivel del juego se arma una vez (con el
+	-- terreno como suelo son miles de piezas): se guarda por nivel. Los
+	-- borradores del editor cambian, así que esos se arman cada vez.
+	local ok, world
+	local cached = not draft and judgeWorlds[levelId]
+	if cached and cached.level == level then
+		ok, world = true, cached.world
+	else
+		ok, world = pcall(World.forRun, level, levelId)
+		if ok and world and not draft then
+			judgeWorlds[levelId] = { level = level, world = world }
+		end
+	end
 	if not ok or not world then
 		return
 	end

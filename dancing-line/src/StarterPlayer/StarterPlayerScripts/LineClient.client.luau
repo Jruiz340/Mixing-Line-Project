@@ -1939,7 +1939,13 @@ local function buildScene()
 	theme = Theme.get(level)
 	Theme.apply(theme)
 
-	play.world = World.forRun(level, currentLevelId)
+	-- (05/11/2026) El mundo del juez se arma una vez por nivel: con el
+	-- terreno como suelo son miles de piezas (~1 s) y reintentar no puede
+	-- dar un tirón. Run no lo cambia (solo guarda en él sus índices).
+	if play.worldOf ~= level or play.worldScene ~= level.scene or play.worldId ~= currentLevelId then
+		play.world = World.forRun(level, currentLevelId)
+		play.worldOf, play.worldScene, play.worldId = level, level.scene, currentLevelId
+	end
 	play.length = World.lengthOf(level)
 	stageData = Stage.build(workspace, level, currentLevelId)
 	hud.texts = Stage.texts(level, currentLevelId)

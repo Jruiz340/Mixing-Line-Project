@@ -1,0 +1,1054 @@
+--[[
+	LevelKit — la caja de herramientas para HACER NIVELES (05/11/2026).
+
+	El dueño: "que te programes algo que tenga memoria para futuros niveles y
+	lo vayas perfeccionando; así cada nivel no es empezar de 0". Esto es lo
+	que todos los niveles repiten, sacado del cuaderno de Primera Luz:
+
+	  - el ritmo (BPM, primer golpe, studs por golpe) y los TOQUES en golpes;
+	  - el TRAZO que sale de esos toques con la misma simulación del juego
+	    (Run), con sus caídas, y las preguntas sobre él (dónde va la línea a
+	    tal segundo, a tal distancia, qué hay junto al camino);
+	  - la CÁMARA y lo que no puede taparla (viewClear);
+	  - las PIEZAS (part, model) y el azar con semilla (siempre igual);
+	  - el CAMINO (route) en tramos que se FORMAN delante de la línea;
+	  - el TERRENO ESCULPIDO (sculpt): el suelo del nivel son celdas de
+	    terreno a distintas alturas, pisables por arriba y sólidas por los
+	    lados, con "perfiles" (colinas, lago, rocas, bancales, prado);
+	  - los marcadores (salida, diamantes, coronas, cámara, cielo, textos);
+	  - la COMPROBACIÓN con el juez (se completa, lo recoge todo, perdona
+	    0,1 s de toque, y 8 jugadores con error al azar);
+	  - los % pintados y ESCRIBIR el nivel como datos.
+
+	Lo que es de CADA nivel (su canción, sus toques, sus secciones, su
+	decorado y su historia) queda en su cuaderno, en tools/levels/. El
+	manual de cómo se diseña (lo aprendido de cada nivel) está en
+	tools/levels/MANUAL.md: leerlo antes de hacer uno, y ponerle lo nuevo.
+
+	Uso, en un cuaderno (desde dancing-line, `lune run tools/levels/X`):
+
+		local Kit = require("../lib/LevelKit")
+		local L = Kit.begin({ id = "X", bpm = 105, offset = 0.168, spb = 14,
+			taps = { 8, 16, ... }, endBeat = 202, sections = { ... } })
+		L.camera(CAM); L.route(); L.sculpt({ flats = ... })
+		-- ... el decorado del nivel con L.part / L.model / Props ...
+		local length = L.verify()
+		L.percentLabels(length)
+		L.write({ name = "...", subtitle = "...", ... })
+]]
+
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local roblox = require("@lune/roblox")
+local Vector3 = roblox.Vector3
+
+local Kit = {}
+
+local function loadModule(path)
+	local source = fs.readFile(path)
+	local chunk = luau.load(source, { debugName = path, environment = { Vector3 = Vector3 } })
+	return chunk()
+end
+Kit.Run = loadModule("src/ReplicatedStorage/DancingLine/Run.luau")
+
+local function V(x, y, z)
+	return Vector3.new(x, y, z)
+end
+local function r3(n)
+	return math.floor(n * 1000 + 0.5) / 1000
+end
+local function mix(c, k, to)
+	to = to or { 255, 255, 255 }
+	return { math.floor(c[1] + (to[1] - c[1]) * k + 0.5), math.floor(c[2] + (to[2] - c[2]) * k + 0.5), math.floor(c[3] + (to[3] - c[3]) * k + 0.5) }
+end
+Kit.V, Kit.r3, Kit.mix = V, r3, mix
+
+--[[
+	Las FORMAS en que una pieza del camino llega a su sitio cuando la línea
+	se acerca (animación por cercanía, Area). Lo aprendido: que suba de
+	abajo o salga del agua se ve bien; que caiga del cielo, no (lo dijo el
+	dueño del muelle de Primera Luz). "side" llega de los lados.
+]]
+Kit.FORMS = {
+	rise = function()
+		return { Anim = "rise", Area = 50, Spread = 22, Easing = "back" }
+	end,
+	float = function()
+		return { Anim = "slide", From = { 0, -6, 0 }, Area = 54, Spread = 24, Easing = "out" }
+	end,
+	side = function(DN, sideSign)
+		return { Anim = "slide", From = { DN.X * 12 * sideSign, 2, DN.Z * 12 * sideSign }, Area = 52, Spread = 22, Easing = "back" }
+	end,
+	none = function()
+		return {}
+	end,
+}
+
+--[[
+	spec:
+	  id, bpm, offset (primer golpe, s), spb (studs por golpe)
+	  taps      golpes en los que se toca (cada toque gira 90° alternando)
+	  endBeat   golpe en que acaba el trazo (la meta)
+	  width     ancho del camino (8: 2,9 veces la línea; perdona 0,1 s)
+	  depth     lo que el camino sobresale de su suelo (3)
+	  drop      cuánto baja cada caída (10)
+	  falls     golpes en que el camino se acaba y se cae a la terraza de abajo
+	  sections  { id, b0, b1, form, route = {...}, terrain = {...} } (ver
+	            route y sculpt)
+	  seed      la semilla del azar (el nivel sale siempre igual)
+	  tail      lo que sigue el camino tras la meta (20)
+]]
+function Kit.begin(spec)
+	local Run = Kit.Run
+	local L = { spec = spec, Run = Run, V = V, r3 = r3, mix = mix }
+	local T0 = os.clock()
+	function L.lap(label)
+		print(string.format("[%.1f s] %s", os.clock() - T0, label))
+	end
+
+	------------------------------------------------------------------
+	-- El ritmo
+	------------------------------------------------------------------
+	local BPM, OFFSET, SPB = spec.bpm, spec.offset or 0, spec.spb or 12
+	local P = 60 / BPM
+	local SPEED = SPB * BPM / 60
+	local function beat(b)
+		return OFFSET + b * P
+	end
+	local WIDTH = spec.width or 8
+	local HALF = WIDTH / 2
+	local DEPTH = spec.depth or 3
+	local DROP = spec.drop or 10
+	local FALLS = spec.falls or {}
+	local END_BEAT = spec.endBeat
+	local SECTIONS = spec.sections
+	L.BPM, L.OFFSET, L.SPB, L.P, L.SPEED, L.beat = BPM, OFFSET, SPB, P, SPEED, beat
+	L.WIDTH, L.HALF, L.DEPTH, L.DROP, L.FALLS, L.END_BEAT, L.SECTIONS = WIDTH, HALF, DEPTH, DROP, FALLS, END_BEAT, SECTIONS
+
+	local function sectionAt(t)
+		local b = (t - OFFSET) / P
+		for i, s in ipairs(SECTIONS) do
+			if b < s.b1 then
+				return s, i
+			end
+		end
+		return SECTIONS[#SECTIONS], #SECTIONS
+	end
+	L.sectionAt = sectionAt
+
+	local tapTimes = {}
+	for _, b in ipairs(spec.taps) do
+		table.insert(tapTimes, beat(b))
+	end
+	for i = 2, #tapTimes do
+		assert(tapTimes[i] > tapTimes[i - 1], "los toques van en orden: " .. i)
+	end
+	L.tapTimes = tapTimes
+	local function levelAt(t)
+		local y = 0
+		for _, fb in ipairs(FALLS) do
+			if t >= beat(fb) then
+				y -= DROP
+			end
+		end
+		return y
+	end
+	L.levelAt = levelAt
+
+	------------------------------------------------------------------
+	-- El trazo (en planta; las caídas no cambian la planta)
+	------------------------------------------------------------------
+	local function baseWorld()
+		return {
+			start = { x = 0, z = 0, y = 1, dir = V(1, 0, 0) },
+			finishes = {}, speed = SPEED,
+			floors = { { x0 = -1e5, x1 = 1e5, z0 = -1e5, z1 = 1e5, y = 0, y0 = -1 } },
+			solids = {}, turns = {}, turnTimes = {}, boosts = {}, jumps = {}, times = {},
+			diamonds = {}, crowns = {}, hearts = {}, deathY = -1000,
+		}
+	end
+	L.baseWorld = baseWorld
+	local world = baseWorld()
+	local trace = Run.new(world)
+	Run.advance(trace, beat(END_BEAT), tapTimes)
+	assert(not trace.over, "el trazo no se acaba antes de tiempo")
+	local finishPos, finishDir = trace.pos, trace.dir
+	for _, fb in ipairs(FALLS) do
+		for _, t in ipairs(tapTimes) do
+			assert(not (t > beat(fb) - P * 0.6 and t < beat(fb) + P * 1.6), "toque pegado a una caida " .. fb)
+		end
+	end
+	L.trace, L.finishPos, L.finishDir = trace, finishPos, finishDir
+
+	local pts = {}
+	for _, p in ipairs(trace.path) do
+		table.insert(pts, { pos = p.pos, t = p.t, kind = p.kind })
+	end
+	table.insert(pts, { pos = finishPos, t = trace.t, kind = "end" })
+	local cum = { 0 }
+	for i = 2, #pts do
+		cum[i] = cum[i - 1] + (pts[i].pos - pts[i - 1].pos).Magnitude
+	end
+	local TOTAL = cum[#cum]
+	L.pts, L.TOTAL = pts, TOTAL
+	-- Dónde está la línea a una distancia del inicio: posición, dirección, tiempo.
+	function L.routeAt(d)
+		d = math.clamp(d, 0, TOTAL)
+		for i = 2, #pts do
+			if cum[i] >= d then
+				local seg = cum[i] - cum[i - 1]
+				local k = seg > 0 and (d - cum[i - 1]) / seg or 0
+				local a, b = pts[i - 1], pts[i]
+				local dir = seg > 0 and (b.pos - a.pos).Unit or finishDir
+				return a.pos:Lerp(b.pos, k), dir, a.t + (b.t - a.t) * k
+			end
+		end
+		return finishPos, finishDir, trace.t
+	end
+	-- Dónde está la línea (en planta) al segundo t, y hacia dónde va.
+	function L.at(t)
+		local s = Run.new(world)
+		Run.advance(s, t, tapTimes)
+		return s.pos, s.dir
+	end
+	-- Cuánto camino lleva la línea al segundo t.
+	function L.distAtTime(t)
+		for i = 2, #pts do
+			if pts[i].t >= t then
+				local k = (t - pts[i - 1].t) / math.max(pts[i].t - pts[i - 1].t, 1e-6)
+				return cum[i - 1] + (cum[i] - cum[i - 1]) * k
+			end
+		end
+		return TOTAL
+	end
+	-- Recorre el camino cada `step` studs: fn(pos, dir, t, sección, índice, d).
+	function L.walk(step, from, to, fn)
+		local idx = 0
+		local d = from
+		while d < to do
+			local pos, dir, t = L.routeAt(d)
+			idx += 1
+			fn(pos, dir, t, sectionAt(t), idx, d)
+			d += step
+		end
+	end
+	local diag = V(1, 0, 1).Unit
+	local DN = V(1, 0, -1).Unit -- de lado a la diagonal
+	L.diag, L.DN = diag, DN
+
+	-- Las caídas: en qué eje va el tramo y dónde está cada borde.
+	local fallDir = V(1, 0, 0)
+	if #FALLS > 0 then
+		local _, d = L.at(beat(FALLS[1]))
+		fallDir = d
+	end
+	local fallEdges = {}
+	for i, fb in ipairs(FALLS) do
+		fallEdges[i] = (L.at(beat(fb)))
+	end
+	local function along(p)
+		return fallDir.X ~= 0 and p.X or p.Z
+	end
+	local FALL_SIGN = fallDir.X ~= 0 and fallDir.X or fallDir.Z
+	L.fallDir, L.fallEdges, L.along, L.FALL_SIGN = fallDir, fallEdges, along, FALL_SIGN
+
+	------------------------------------------------------------------
+	-- Los tramos y sus rectángulos (sin solaparse en las esquinas)
+	------------------------------------------------------------------
+	local pieces = {}
+	for i = 1, #pts - 1 do
+		local p, q = pts[i], pts[i + 1]
+		local cuts = { { t = p.t, pos = p.pos, kind = p.kind } }
+		for _, fb in ipairs(FALLS) do
+			local tf = beat(fb)
+			if tf > p.t and tf < q.t then
+				table.insert(cuts, { t = tf, pos = p.pos:Lerp(q.pos, (tf - p.t) / (q.t - p.t)), kind = "edge" })
+			end
+		end
+		table.insert(cuts, { t = q.t, pos = q.pos, kind = q.kind })
+		for c = 1, #cuts - 1 do
+			local a, b = cuts[c], cuts[c + 1]
+			if (b.pos - a.pos).Magnitude > 1e-3 then
+				table.insert(pieces, {
+					a = a.pos, b = b.pos, dir = (b.pos - a.pos).Unit, t0 = a.t, t1 = b.t,
+					level = levelAt((a.t + b.t) / 2), startKind = a.kind, endKind = b.kind,
+				})
+			end
+		end
+	end
+	for i, pc in ipairs(pieces) do
+		pc.next = pieces[i + 1]
+		pc.sec = sectionAt((pc.t0 + pc.t1) / 2)
+	end
+	local rects = {}
+	for _, pc in ipairs(pieces) do
+		local back = pc.startKind == "start" and HALF or (pc.startKind == "edge" and 6 or -HALF)
+		local front = pc.endKind == "turn" and HALF or (pc.endKind == "edge" and 0 or (spec.tail or 20))
+		pc.back, pc.front = back, front
+		local a = pc.a - pc.dir * back
+		local b = pc.b + pc.dir * front
+		pc.ra, pc.rb = a, b
+		local r = {
+			x0 = math.min(a.X, b.X) - (pc.dir.X == 0 and HALF or 0),
+			x1 = math.max(a.X, b.X) + (pc.dir.X == 0 and HALF or 0),
+			z0 = math.min(a.Z, b.Z) - (pc.dir.Z == 0 and HALF or 0),
+			z1 = math.max(a.Z, b.Z) + (pc.dir.Z == 0 and HALF or 0),
+			level = pc.level, sec = pc.sec,
+		}
+		pc.rect = r
+		table.insert(rects, r)
+	end
+	L.pieces, L.rects = pieces, rects
+
+	-- ¿Hay camino aquí? (cubos de 48 studs)
+	local BUCKET = 48
+	local buckets = {}
+	local function bkey(i, j)
+		return i * 100000 + j
+	end
+	L.bkey = bkey
+	for _, r in ipairs(rects) do
+		for i = math.floor((r.x0 - 12) / BUCKET), math.floor((r.x1 + 12) / BUCKET) do
+			for j = math.floor((r.z0 - 12) / BUCKET), math.floor((r.z1 + 12) / BUCKET) do
+				local k = bkey(i, j)
+				buckets[k] = buckets[k] or {}
+				table.insert(buckets[k], r)
+			end
+		end
+	end
+	function L.clearOfRoad(x, z, margin)
+		local list = buckets[bkey(math.floor(x / BUCKET), math.floor(z / BUCKET))]
+		if not list then
+			return true
+		end
+		for _, r in ipairs(list) do
+			if x > r.x0 - margin and x < r.x1 + margin and z > r.z0 - margin and z < r.z1 + margin then
+				return false
+			end
+		end
+		return true
+	end
+	-- El borde real del camino junto a un punto, saliendo de lado (sgn ±1),
+	-- y `extra` studs más allá.
+	function L.besideRoad(pos, sgn, extra, margin)
+		for d = 4, 60, 0.5 do
+			local p = pos + DN * (sgn * d)
+			if L.clearOfRoad(p.X, p.Z, margin or 1.2) then
+				return pos + DN * (sgn * (d + (extra or 0))), d
+			end
+		end
+		return nil
+	end
+	-- La losa más cercana a un punto: a qué distancia de su borde y cuál.
+	function L.nearestRoad(x, z)
+		local bi, bj = math.floor(x / BUCKET), math.floor(z / BUCKET)
+		local best, bestR = math.huge, nil
+		for i = bi - 2, bi + 2 do
+			for j = bj - 2, bj + 2 do
+				local list = buckets[bkey(i, j)]
+				if list then
+					for _, r in ipairs(list) do
+						local dx = math.max(r.x0 - x, 0, x - r.x1)
+						local dz = math.max(r.z0 - z, 0, z - r.z1)
+						local d = dx * dx + dz * dz
+						if d < best then
+							best, bestR = d, r
+						end
+					end
+				end
+			end
+		end
+		return math.sqrt(best), bestR
+	end
+
+	------------------------------------------------------------------
+	-- Las piezas, el azar y lo que ya ocupa sitio
+	------------------------------------------------------------------
+	local objects = {}
+	L.objects = objects
+	local function pack(t)
+		return {
+			t = "part", shape = t.shape or "Block",
+			p = { r3(t.p.X), r3(t.p.Y), r3(t.p.Z) }, r = t.r or { 0, 0, 0 },
+			s = { r3(t.s.X), r3(t.s.Y), r3(t.s.Z) },
+			c = t.c, m = t.m or "SmoothPlastic", tr = t.tr or 0, n = t.n, a = t.a,
+		}
+	end
+	function L.part(t)
+		local obj = pack(t)
+		table.insert(objects, obj)
+		return obj
+	end
+	function L.model(name, a, parts)
+		local list = {}
+		for _, t in ipairs(parts) do
+			local obj = pack(t)
+			obj.a = nil
+			table.insert(list, obj)
+		end
+		table.insert(objects, { t = "model", n = name, a = a, parts = list })
+	end
+	local seed = spec.seed or 1
+	function L.rnd()
+		seed = (seed * 1103515245 + 12345) % 2147483648
+		return seed / 2147483648
+	end
+	function L.pick(list)
+		return list[1 + math.floor(L.rnd() * #list)]
+	end
+	L.counts = {}
+	function L.count(name, n)
+		L.counts[name] = (L.counts[name] or 0) + (n or 1)
+	end
+	local placed = {}
+	local PB = 16
+	function L.farEnough(p, gap)
+		local bi, bj = math.floor(p.X / PB), math.floor(p.Z / PB)
+		for i = bi - 2, bi + 2 do
+			for j = bj - 2, bj + 2 do
+				for _, q in ipairs(placed[bkey(i, j)] or {}) do
+					local dx, dz = p.X - q[1], p.Z - q[2]
+					local need = gap + q[3]
+					if dx * dx + dz * dz < need * need then
+						return false
+					end
+				end
+			end
+		end
+		return true
+	end
+	function L.take(p, r)
+		local k = bkey(math.floor(p.X / PB), math.floor(p.Z / PB))
+		placed[k] = placed[k] or {}
+		table.insert(placed[k], { p.X, p.Z, r })
+	end
+
+	------------------------------------------------------------------
+	-- La cámara (se decide ANTES del decorado: nada se pone delante)
+	------------------------------------------------------------------
+	--[[
+		CAM: { { b, fov, offset = {x,y,z}, blend, shake?, roll? }, ... }.
+		Lo aprendido: alta y empinada (offset ~ -20, 27, -20; fov ~60), como
+		el original: se ven las terrazas de abajo y lo que viene.
+	]]
+	local sight = {}
+	L.CAM = {}
+	function L.camOffsetAt(t)
+		local first = L.CAM[1]
+		local value = first and V(first.offset[1], first.offset[2], first.offset[3]) or V(-20, 27, -20)
+		for _, k in ipairs(L.CAM) do
+			local at0, target = beat(k.b), V(k.offset[1], k.offset[2], k.offset[3])
+			if t >= at0 + k.blend then
+				value = target
+			elseif t >= at0 then
+				value = value:Lerp(target, (t - at0) / k.blend)
+			end
+		end
+		return value
+	end
+	function L.camera(CAM)
+		L.CAM = CAM
+		local s = Run.new(world)
+		local t = 0
+		while t < beat(END_BEAT) do
+			Run.advance(s, t, tapTimes)
+			local cam = s.pos + L.camOffsetAt(t)
+			table.insert(sight, { cam.X, cam.Z, s.pos.X - cam.X, s.pos.Z - cam.Z })
+			t += 0.4
+		end
+	end
+	-- ¿Se puede poner algo de radio r en p sin tapar la vista de la cámara?
+	function L.viewClear(p, r)
+		local px, pz = p.X, p.Z
+		local lim = (r + 4) * (r + 4)
+		for _, s in ipairs(sight) do
+			local ax, az = s[1], s[2]
+			if math.abs(px - ax) < 80 and math.abs(pz - az) < 80 then
+				local dx, dz = s[3], s[4]
+				local k = math.clamp(((px - ax) * dx + (pz - az) * dz) / math.max(dx * dx + dz * dz, 1e-6), -0.15, 1)
+				local qx, qz = ax + dx * k - px, az + dz * k - pz
+				if qx * qx + qz * qz < lim then
+					return false
+				end
+			end
+		end
+		return true
+	end
+
+	------------------------------------------------------------------
+	-- EL CAMINO: tramos que se forman delante de la línea
+	------------------------------------------------------------------
+	function L.formOf(sec, sideSign)
+		local f = Kit.FORMS[sec.form or "rise"] or Kit.FORMS.rise
+		return f(DN, sideSign)
+	end
+	--[[
+		Cada sección dice cómo es su camino (sec.route):
+		  { style = "terrain", cap, body, bodyMat }  una franja más del
+		      terreno: césped arriba (se pisa) y tierra a los lados (sólida).
+		      Lo que dibuja el camino es la ESTELA de la línea, como en el
+		      original. Es lo de por defecto.
+		  { style = "planks", tile = {c1, c2}, mat, thick }  tablas finas
+		      (un muelle, un puente): solo se pisan.
+	]]
+	L.tileCount = 0
+	function L.route()
+		local TILE = 8
+		for pi, pc in ipairs(pieces) do
+			local s = pc.sec
+			local rs = s.route or {}
+			local len = (pc.rb - pc.ra).Magnitude
+			local n = math.max(1, math.floor(len / TILE + 0.5))
+			local step = len / n
+			for k = 0, n - 1 do
+				local c = pc.ra + pc.dir * ((k + 0.5) * step)
+				local function size(h)
+					return pc.dir.X ~= 0 and V(step, h, WIDTH) or V(WIDTH, h, step)
+				end
+				local sideSign = (k % 2 == 0) and 1 or -1
+				if rs.style == "planks" then
+					local thick = rs.thick or 0.8
+					local a = L.formOf(s, sideSign)
+					a.Floor = true
+					local light = ((pi + k) % 2 == 0)
+					L.part({ n = "Tabla", p = V(c.X, pc.level - thick / 2, c.Z), s = size(thick), c = light and rs.tile[1] or rs.tile[2], m = rs.mat or "WoodPlanks", a = a })
+				else
+					-- más grueso que Run.REACH (1,5): la tierra sólida no puede quedar
+					-- a menos de eso bajo los pies, o el juez lo cuenta como choque
+					local capT = 1.8
+					local a = L.formOf(s, sideSign)
+					a.Floor = true
+					L.part({ n = "Suelo", p = V(c.X, pc.level - capT / 2, c.Z), s = size(capT), c = rs.cap or { 96, 128, 84 }, m = rs.capMat or "SmoothPlastic", a = a })
+					local b = L.formOf(s, sideSign)
+					b.Solid = true
+					local h = DEPTH - capT
+					L.part({ n = "Ladera", p = V(c.X, pc.level - capT - h / 2, c.Z), s = size(h), c = rs.body or { 120, 104, 84 }, m = rs.bodyMat or "Slate", a = b })
+				end
+				L.tileCount += 1
+			end
+		end
+		L.lap("camino")
+	end
+
+	------------------------------------------------------------------
+	-- EL TERRENO ESCULPIDO
+	------------------------------------------------------------------
+	--[[
+		Celdas de CELL studs alrededor del camino (hasta ZONE de su borde, con
+		el filo irregular); más allá, el valle SINK más abajo (más hondo que
+		donde el juez da la caída por perdida, para que la línea no lo
+		atraviese al caer). Cada celda: césped arriba (SE PISA) y tierra
+		hasta el valle (SÓLIDA): el suelo del nivel es el terreno, como en el
+		original; salirse del camino es caer a la terraza de abajo o chocar
+		con la de arriba. El agua mata (lago, arroyos).
+
+		Pegado al camino (near) siempre llano y DEPTH más abajo: el camino se
+		ve como una franja que sobresale. Lo que taparía la cámara no sube.
+
+		sec.terrain = { profile, cap | caps, body, bodyMat, near }
+		  profile: "hills"  colinas que suben al alejarse y cañones con agua
+		           "rocks"  escalones de roca
+		           "lake"   el lecho bajo el agua, con islotes
+		           "fields" bancales arriba y abajo
+		           "meadow" prado casi llano con mesetas de piedra
+		opts.flats = { { x, z, r } }  sitios que deben quedar llanos
+	]]
+	local CELL = 8
+	local WATER = { 84, 142, 150 }
+	L.WATER = WATER
+	function L.sculpt(opts)
+		opts = opts or {}
+		local SINK = opts.sink or 70
+		local ZONE = opts.zone or 60
+		local FLATS = opts.flats or {}
+		L.SINK = SINK
+		local minX, maxX, minZ, maxZ = math.huge, -math.huge, math.huge, -math.huge
+		for _, r in ipairs(rects) do
+			minX, maxX = math.min(minX, r.x0), math.max(maxX, r.x1)
+			minZ, maxZ = math.min(minZ, r.z0), math.max(maxZ, r.z1)
+		end
+		L.bounds = { minX = minX, maxX = maxX, minZ = minZ, maxZ = maxZ }
+		local uIsX = fallDir.X ~= 0
+		local function bandBase(u)
+			local y = -DEPTH
+			for _, e in ipairs(fallEdges) do
+				if (u - along(e)) * FALL_SIGN > 0 then
+					y -= DROP
+				end
+			end
+			return y
+		end
+		L.bandBase = function(p)
+			return bandBase(along(p))
+		end
+		local function hash(i, j, s)
+			local h = math.sin(i * 127.1 + j * 311.7 + s * 74.7) * 43758.5453
+			return h - math.floor(h)
+		end
+		local function noise(x, z, scale, s)
+			local fx, fz = x / scale, z / scale
+			local i, j = math.floor(fx), math.floor(fz)
+			local a, b = fx - i, fz - j
+			a = a * a * (3 - 2 * a)
+			b = b * b * (3 - 2 * b)
+			local h00, h10, h01, h11 = hash(i, j, s), hash(i + 1, j, s), hash(i, j + 1, s), hash(i + 1, j + 1, s)
+			return (h00 * (1 - a) + h10 * a) * (1 - b) + (h01 * (1 - a) + h11 * a) * b
+		end
+		L.noise = noise
+		local function q2(x)
+			return math.floor(x / 2 + 0.5) * 2
+		end
+		local function look(top, cap, capMat, body, bodyMat, water)
+			return {
+				top = top, cap = cap, capMat = capMat, body = body, bodyMat = bodyMat, water = water,
+				key = string.format("%.2f|%s|%s|%s", top, cap and table.concat(cap, ",") or "-", table.concat(body, ","), tostring(water)),
+			}
+		end
+		local function cellLook(cx, cz, base)
+			local flat = false
+			for _, f in ipairs(FLATS) do
+				if (cx - f.x) ^ 2 + (cz - f.z) ^ 2 < f.r * f.r then
+					flat = true
+					break
+				end
+			end
+			local d, r = L.nearestRoad(cx, cz)
+			if not r and not flat then
+				return nil
+			end
+			if not flat and d > ZONE + noise(cx, cz, 30, 7) * 22 then
+				return nil
+			end
+			local sec = r and r.sec or SECTIONS[#SECTIONS]
+			local T = sec.terrain or { profile = "meadow" }
+			local profile = T.profile or "meadow"
+			local n = noise(cx, cz, 36, 1)
+			local m = noise(cx, cz, 20, 2)
+			local body, bodyMat = T.body or { 120, 104, 84 }, T.bodyMat or "Slate"
+			if profile == "lake" then
+				if m > 0.8 and d > 14 and not flat then
+					return look(base + 1.6, T.islet or { 100, 132, 82 }, "SmoothPlastic", T.isletBody or { 120, 112, 90 }, "Sand")
+				end
+				return look(base - 2.5, nil, nil, T.bed or { 104, 98, 80 }, "Sand", base + 0.7)
+			end
+			local near = T.near or 7
+			local ramp = math.clamp((d - near) / 16, 0, 1)
+			local cap = T.cap or (T.caps and T.caps[1 + math.floor(m * (#T.caps - 0.001))]) or { 110, 140, 84 }
+			local off = 0
+			if flat or d < near then
+				-- Pegado al camino: hundido y OLIVA, como en el original. Si fuera
+				-- del mismo verde que el camino no se vería por dónde sigue.
+				off = 0
+				cap = T.nearCap or mix(cap, 0.45, { 84, 74, 48 })
+			elseif profile == "hills" then
+				if m < 0.2 and d > near + 6 then
+					return look(base - 10, WATER, "SmoothPlastic", body, bodyMat)
+				end
+				off = q2(ramp * (2 + n * 16))
+			elseif profile == "rocks" then
+				off = q2(ramp * (4 + n * 12))
+			elseif profile == "fields" then
+				off = q2((n * 9 - 3) * ramp)
+			else -- meadow
+				if m > 0.84 and d > near + 4 then
+					off = q2(8 + hash(math.floor(cx), math.floor(cz), 9) * 12)
+				else
+					off = q2(ramp * n * 4)
+				end
+			end
+			if off > 3 and not L.viewClear(V(cx, 0, cz), CELL * 0.7) then
+				off = math.min(off, 2)
+			end
+			return look(base + off, mix(cap, math.clamp(off / 40, 0, 0.22)), "SmoothPlastic", body, bodyMat)
+		end
+
+		local cellTops = {}
+		local terrainParts = 0
+		local edgesU = {}
+		for _, e in ipairs(fallEdges) do
+			table.insert(edgesU, along(e))
+		end
+		local reach = ZONE + 30
+		local uMin, uMax = uIsX and minX or minZ, uIsX and maxX or maxZ
+		local wMin, wMax = uIsX and minZ or minX, uIsX and maxZ or maxX
+		for _, f in ipairs(FLATS) do
+			local fu, fw = uIsX and f.x or f.z, uIsX and f.z or f.x
+			uMin, uMax = math.min(uMin, fu - f.r), math.max(uMax, fu + f.r)
+			wMin, wMax = math.min(wMin, fw - f.r), math.max(wMax, fw + f.r)
+		end
+		local function emit(sa, sb, wa, wb, lk, base)
+			local uc, wc, su, sw = (sa + sb) / 2, (wa + wb) / 2, sb - sa, wb - wa
+			local capT = lk.cap and 1.8 or 0 -- (más que Run.REACH, ver route)
+			local function put(name, y0, y1, color, mat, tr, a)
+				local p = uIsX and V(uc, (y0 + y1) / 2, wc) or V(wc, (y0 + y1) / 2, uc)
+				local s = uIsX and V(su, y1 - y0, sw) or V(sw, y1 - y0, su)
+				L.part({ n = name, p = p, s = s, c = color, m = mat, tr = tr, a = a })
+				terrainParts += 1
+			end
+			-- La tierra: sólida (chocar con una terraza más alta es perder; y
+			-- el lecho bajo el agua también: caer al lago es perder).
+			put("Terraza", base - SINK, lk.top - capT, lk.body, lk.bodyMat, nil, { Solid = true })
+			if lk.cap then
+				if lk.cap == WATER then
+					put("Arroyo", lk.top - capT, lk.top, lk.cap, lk.capMat, nil, { Solid = true })
+				else
+					-- El césped se pisa: salirse del camino es caer aquí.
+					put("Cesped", lk.top - capT, lk.top, lk.cap, lk.capMat, nil, { Floor = true })
+				end
+			end
+			if lk.water then
+				put("Lago", lk.top, lk.water, { 72, 96, 126 }, "Glass", 0.25)
+			end
+		end
+		for iu = math.floor((uMin - reach) / CELL), math.ceil((uMax + reach) / CELL) do
+			local ua, ub = iu * CELL, (iu + 1) * CELL
+			local cuts = { ua }
+			for _, eu in ipairs(edgesU) do
+				if eu > ua + 0.01 and eu < ub - 0.01 then
+					table.insert(cuts, eu)
+				end
+			end
+			table.sort(cuts)
+			table.insert(cuts, ub)
+			for k = 1, #cuts - 1 do
+				local sa, sb = cuts[k], cuts[k + 1]
+				local base = bandBase((sa + sb) / 2)
+				local run = nil
+				for iw = math.floor((wMin - reach) / CELL), math.ceil((wMax + reach) / CELL) do
+					local wa = iw * CELL
+					local cu, cw = (ua + ub) / 2, wa + CELL / 2
+					local lk = cellLook(uIsX and cu or cw, uIsX and cw or cu, base)
+					if lk then
+						local key = bkey(iu, iw)
+						cellTops[key] = cellTops[key] or {}
+						table.insert(cellTops[key], { sa, sb, lk.top, lk.water })
+					end
+					if run and lk and run.lk.key == lk.key then
+						run.w1 = wa + CELL
+					else
+						if run then
+							emit(sa, sb, run.w0, run.w1, run.lk, base)
+						end
+						run = lk and { lk = lk, w0 = wa, w1 = wa + CELL } or nil
+					end
+				end
+				if run then
+					emit(sa, sb, run.w0, run.w1, run.lk, base)
+				end
+			end
+		end
+		-- La altura del suelo en un punto (lo que pisa el decorado).
+		function L.groundTop(p)
+			local u = along(p)
+			local w = uIsX and p.Z or p.X
+			local list = cellTops[bkey(math.floor(u / CELL), math.floor(w / CELL))]
+			if list then
+				for _, c in ipairs(list) do
+					if u >= c[1] and u <= c[2] then
+						return c[3]
+					end
+				end
+			end
+			return bandBase(u) - SINK
+		end
+		L.count("terreno", terrainParts)
+
+		-- El fondo del valle: una banda por terraza, SINK más abajo.
+		local M = 340
+		local gx0, gx1 = math.floor(minX - M), math.ceil(maxX + M)
+		local gz0, gz1 = math.floor(minZ - M), math.ceil(maxZ + M)
+		local colors = opts.valley or { { 30, 42, 44 }, { 58, 62, 60 }, { 74, 90, 64 } }
+		local lo = uIsX and gx0 or gz0
+		local hi = uIsX and gx1 or gz1
+		local cutsU = {}
+		for _, e in ipairs(fallEdges) do
+			table.insert(cutsU, along(e))
+		end
+		table.sort(cutsU)
+		local bounds = { lo }
+		for _, c in ipairs(cutsU) do
+			table.insert(bounds, c)
+		end
+		table.insert(bounds, hi)
+		for i = 1, #bounds - 1 do
+			local a, b = bounds[i], bounds[i + 1]
+			local top = bandBase((a + b) / 2) - SINK
+			local idx = math.clamp(math.floor((-DEPTH - (top + SINK)) / DROP + 0.5) + 1, 1, #colors)
+			local depth = 60
+			local o0 = uIsX and gz0 or gx0
+			local o1 = uIsX and gz1 or gx1
+			local o = o0
+			while o < o1 do
+				local olen = math.min(2048, o1 - o)
+				local cx = uIsX and (a + b) / 2 or (o + olen / 2)
+				local cz = uIsX and (o + olen / 2) or (a + b) / 2
+				local size = uIsX and V(b - a, depth, olen) or V(olen, depth, b - a)
+				L.part({ n = "Terreno", p = V(cx, top - depth / 2, cz), s = size, c = colors[idx], m = "Grass" })
+				o += olen
+			end
+		end
+		L.lap("terreno")
+	end
+
+	------------------------------------------------------------------
+	-- Marcadores: salida, diamantes, coronas, checkpoint, cámara, cielo, textos
+	------------------------------------------------------------------
+	function L.marker(name, b, color, a)
+		local pos = L.at(beat(b))
+		L.part({ n = name, shape = "Ball", p = V(pos.X, levelAt(beat(b)) + 6, pos.Z), s = V(3, 3, 3), c = color or { 255, 255, 255 }, m = "Neon", tr = 0.35, a = a })
+	end
+	function L.startMarker()
+		L.part({ n = "Inicio", p = V(0, 1, 0), r = { 0, -90, 0 }, s = V(4, 2, 4), c = { 120, 230, 160 }, m = "Neon", tr = 0.4, a = { Start = true } })
+	end
+	L.DIAMOND_COLOR = { 236, 186, 92 }
+	function L.diamonds(beats)
+		for _, b in ipairs(beats) do
+			local pos = L.at(beat(b))
+			L.part({ n = "Diamante", p = V(pos.X, levelAt(beat(b)) + 3.7, pos.Z), s = V(1.6, 1.6, 1.6), c = L.DIAMOND_COLOR, m = "Neon", tr = 0.35, a = { Diamond = true } })
+		end
+	end
+	function L.crowns(beats)
+		for _, b in ipairs(beats) do
+			local pos = L.at(beat(b))
+			L.part({ n = "Corona", shape = "Cylinder", p = V(pos.X, levelAt(beat(b)) + 1.5, pos.Z), s = V(0.6, 2.2, 2.2), c = { 255, 205, 70 }, m = "Neon", tr = 0.35, a = { Crown = true } })
+		end
+	end
+	function L.checkpoint(b)
+		local pos = L.at(beat(b))
+		L.part({ n = "Checkpoint", p = V(pos.X, levelAt(beat(b)) + 1.5, pos.Z), s = V(3, 3, 3), c = { 255, 90, 110 }, m = "Glass", tr = 0.35, a = { Checkpoint = true } })
+	end
+	function L.cameraKeys(lookAhead)
+		for _, k in ipairs(L.CAM) do
+			L.marker("Camara", k.b, { 255, 200, 70 }, {
+				CameraKey = true, At = r3(beat(k.b)), Fov = k.fov, Offset = k.offset, LookAhead = lookAhead or 21,
+				Blend = k.blend, Shake = k.shake, Roll = k.roll,
+			})
+		end
+	end
+	function L.skyKeys(SKY)
+		for _, s in ipairs(SKY) do
+			L.marker("Cielo", s.b, s.fog, { SkyKey = true, At = r3(beat(s.b)), Fog = s.fog, Ambient = s.ambient, Blend = r3(s.blend), Bloom = s.bloom, Saturation = s.sat, Clock = s.clock })
+		end
+	end
+	function L.texts(TEXTS)
+		for _, tx in ipairs(TEXTS) do
+			L.marker("Texto", tx.b, { 255, 200, 70 }, { Text = tx.text, At = r3(beat(tx.b)), Duration = tx.dur })
+		end
+	end
+
+	------------------------------------------------------------------
+	-- Comprobar con el suelo de verdad (lo mismo que hará el juez)
+	------------------------------------------------------------------
+	--[[
+		opts.airDiamonds = { segundos }: un diamante en el aire donde de verdad
+		pasa la línea cayendo a ese segundo (tiene que ir cayendo).
+		opts.shifts (por defecto ±0,05 y ±0,1 s) y opts.players (8) con
+		opts.error (±0,1 s): el nivel tiene que perdonarlos.
+		Devuelve lo que dura (hasta tocar la meta).
+	]]
+	function L.verify(opts)
+		opts = opts or {}
+		local real = baseWorld()
+		real.floors, real.solids = {}, {}
+		local lowest = 0
+		for _, obj in ipairs(objects) do
+			if obj.t == "part" and obj.a then
+				local hx, hz = obj.s[1] / 2, obj.s[3] / 2
+				local box = { x0 = obj.p[1] - hx, x1 = obj.p[1] + hx, z0 = obj.p[3] - hz, z1 = obj.p[3] + hz, y = obj.p[2] + obj.s[2] / 2, y0 = obj.p[2] - obj.s[2] / 2 }
+				if obj.a.Floor then
+					table.insert(real.floors, box)
+					lowest = math.min(lowest, box.y)
+				end
+				if obj.a.Solid then
+					table.insert(real.solids, box)
+				end
+				if obj.a.Finish then
+					table.insert(real.finishes, box)
+				end
+				if obj.a.Diamond then
+					table.insert(real.diamonds, { x = obj.p[1], z = obj.p[3], y = obj.p[2] })
+				end
+				if obj.a.Crown then
+					table.insert(real.crowns, { x = obj.p[1], z = obj.p[3], y = obj.p[2] })
+				end
+			end
+		end
+		real.deathY = lowest - Run.FALL_OUT
+		L.deathY = real.deathY
+		for _, ta in ipairs(opts.airDiamonds or {}) do
+			local s = Run.new(real)
+			Run.advance(s, ta, tapTimes)
+			assert(s.air, "a ese segundo la linea va cayendo")
+			L.part({ n = "Diamante", p = V(s.pos.X, s.y + 1, s.pos.Z), s = V(1.6, 1.6, 1.6), c = L.DIAMOND_COLOR, m = "Neon", tr = 0.35, a = { Diamond = true } })
+			table.insert(real.diamonds, { x = r3(s.pos.X), z = r3(s.pos.Z), y = r3(s.y + 1) })
+		end
+		local limit = beat(END_BEAT) + 6
+		local check = Run.play(real, tapTimes, limit)
+		local gotD, gotC = 0, 0
+		for _ in pairs(check.got.diamonds) do
+			gotD += 1
+		end
+		for _ in pairs(check.got.crowns) do
+			gotC += 1
+		end
+		print(string.format("resultado=%s t=%.2f (meta en %.2f) diamantes %d/%d coronas %d/%d  (suelos %d, solidos %d)",
+			tostring(check.over), check.t, trace.t, gotD, #real.diamonds, gotC, #real.crowns, #real.floors, #real.solids))
+		if check.over ~= "meta" then
+			print("  la linea acabo en", check.pos, "y=", check.y)
+		end
+		assert(check.over == "meta", "el nivel se completa con su solucion")
+		assert(gotD == #real.diamonds and gotC == #real.crowns, "y lo recoge todo")
+		local function report(name, moved)
+			local s = Run.play(real, moved, limit)
+			local where = ""
+			if s.over ~= "meta" then
+				where = string.format(" en t=%.2f (golpe %.1f) pos=(%.1f, %.1f) y=%.1f", s.t, (s.t - OFFSET) / P, s.pos.X, s.pos.Z, s.y)
+			end
+			print(string.format("  %s: %s%s", name, tostring(s.over), where))
+			return s.over == "meta"
+		end
+		local allOk = true
+		for _, shift in ipairs(opts.shifts or { -0.1, -0.05, 0.05, 0.1 }) do
+			local moved = {}
+			for _, t in ipairs(tapTimes) do
+				table.insert(moved, t + shift)
+			end
+			allOk = report(string.format("tocando %+.2f s", shift), moved) and allOk
+		end
+		-- Un jugador de verdad: mira el camino y toca en cada esquina con un
+		-- error al azar en cada toque.
+		local err = opts.error or 0.1
+		local corners = {}
+		for k, t in ipairs(tapTimes) do
+			corners[k] = L.at(t)
+		end
+		for trial = 1, opts.players or 8 do
+			local s = Run.new(real)
+			local taps = {}
+			for k = 1, #tapTimes do
+				local ahead = (corners[k] - s.pos):Dot(s.dir)
+				local tk = s.t + math.max(ahead, 0) / SPEED + (L.rnd() - 0.5) * 2 * err
+				tk = math.max(tk, (taps[#taps] or 0) + 0.06, s.t + 0.01)
+				table.insert(taps, tk)
+				Run.advance(s, tk + Run.STEP * 1.5, taps)
+				if s.over then
+					break
+				end
+			end
+			allOk = report(string.format("jugador %d (+-%.2f s por toque)", trial, err), taps) and allOk
+		end
+		assert(allOk, "el nivel perdona el margen de toque")
+		L.lap("comprobaciones")
+		return r3(check.t)
+	end
+
+	-- Los % pintados en el camino, junto a la línea (10..90 %).
+	function L.percentLabels(length)
+		for k = 1, 9 do
+			local t = length * k / 10
+			local pos, dir = L.at(t)
+			local normal = V(-dir.Z, 0, dir.X)
+			local p = pos + normal * (HALF - 2.6)
+			if L.clearOfRoad(p.X, p.Z, -0.5) then
+				p = pos - normal * (HALF - 2.6)
+			end
+			L.part({ n = "Porcentaje", p = V(p.X, levelAt(t) + 0.03, p.Z), r = { 0, 225, 0 }, s = V(4.4, 0.06, 2.4), c = { 200, 190, 170 }, tr = 1, a = { Label = string.format("%d%%", k * 10) } })
+		end
+	end
+
+	------------------------------------------------------------------
+	-- Escribir el nivel (DATOS: se juega como cualquier nivel)
+	------------------------------------------------------------------
+	local function encode(v)
+		local tv = type(v)
+		if tv == "number" then
+			if v == math.floor(v) then
+				return tostring(math.floor(v))
+			end
+			return (string.format("%.3f", v):gsub("0+$", ""):gsub("%.$", ""))
+		elseif tv == "string" then
+			return string.format("%q", v)
+		elseif tv == "boolean" then
+			return tostring(v)
+		elseif tv == "table" then
+			if #v > 0 or next(v) == nil then
+				local parts = {}
+				for _, x in ipairs(v) do
+					table.insert(parts, encode(x))
+				end
+				return "{ " .. table.concat(parts, ", ") .. " }"
+			end
+			local keys = {}
+			for k in pairs(v) do
+				table.insert(keys, k)
+			end
+			table.sort(keys)
+			local parts = {}
+			for _, k in ipairs(keys) do
+				table.insert(parts, k .. " = " .. encode(v[k]))
+			end
+			return "{ " .. table.concat(parts, ", ") .. " }"
+		end
+		error("tipo " .. tv)
+	end
+	L.encode = encode
+	--[[
+		info: name, length, audio, theme, world, order, difficulty, subtitle,
+		credits, cover = { x, z, radius }, header = { líneas del comentario }.
+	]]
+	function L.write(info)
+		local solution = {}
+		for _, t in ipairs(tapTimes) do
+			table.insert(solution, r3(t))
+		end
+		local meta = { audioId = info.audio, bpm = BPM, firstBeatOffset = OFFSET, length = info.length, name = info.name, studsPerBeat = SPB, theme = info.theme, updated = 0 }
+		local lines = { "--[[" }
+		for _, h in ipairs(info.header or {}) do
+			table.insert(lines, "\t" .. h)
+		end
+		table.insert(lines, "]]")
+		table.insert(lines, "")
+		table.insert(lines, "return {")
+		local fields = {
+			{ "audioId", info.audio }, { "bpm", BPM }, { "cover", info.cover }, { "credits", info.credits },
+			{ "difficulty", info.difficulty or 1 }, { "firstBeatOffset", OFFSET }, { "length", info.length },
+			{ "name", info.name }, { "order", info.order }, { "solution", solution }, { "studsPerBeat", SPB },
+			{ "subtitle", info.subtitle }, { "theme", info.theme }, { "turns", {} }, { "world", info.world },
+		}
+		for _, f in ipairs(fields) do
+			if f[2] ~= nil then
+				table.insert(lines, "\t" .. f[1] .. " = " .. encode(f[2]) .. ",")
+			end
+		end
+		table.insert(lines, "\tscene = {")
+		table.insert(lines, "\t\tversion = 1,")
+		table.insert(lines, "\t\tmeta = " .. encode(meta) .. ",")
+		table.insert(lines, "\t\tturns = {},")
+		table.insert(lines, "\t\tobjects = {")
+		for _, obj in ipairs(objects) do
+			table.insert(lines, "\t\t\t" .. encode(obj) .. ",")
+		end
+		table.insert(lines, "\t\t},")
+		table.insert(lines, "\t},")
+		table.insert(lines, "}")
+		local path = "src/ReplicatedStorage/DancingLine/Levels/" .. spec.id .. ".luau"
+		fs.writeFile(path, table.concat(lines, "\n") .. "\n")
+		local total = 0
+		for _, obj in ipairs(objects) do
+			total += obj.t == "model" and #obj.parts or 1
+		end
+		local summary = {}
+		for k, v in pairs(L.counts) do
+			table.insert(summary, k .. "=" .. v)
+		end
+		table.sort(summary)
+		print(string.format("%s: piezas=%d (objetos %d) tramos=%d toques=%d duracion=%.1f s recorrido=%.0f studs  %s",
+			path, total, #objects, L.tileCount, #tapTimes, info.length, TOTAL, table.concat(summary, " ")))
+		L.lap("fin")
+	end
+
+	L.lap("trazo y tramos")
+	return L
+end
+
+return Kit

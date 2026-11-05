@@ -1,0 +1,164 @@
+# Manual para hacer niveles de Mixing Line
+
+Este manual es la **memoria del constructor de niveles**. Cada nivel nuevo
+parte de aquí, no de cero. Al terminar un nivel, se **añade al final**
+(bitácora) lo que se aprendió y lo que el dueño dijo al probarlo, y lo que
+sirva para otros niveles se pasa al kit o al catálogo.
+
+- **Kit** (`tools/lib/LevelKit.luau`): lo que repiten todos los niveles
+  (ritmo, trazo, cámara, camino, terreno, marcadores, comprobación con el
+  juez, escribir el nivel). Su cabecera explica la API.
+- **Catálogo** (`tools/lib/LevelProps.luau`): decorado reutilizable
+  (pinos, rocas, cabañas, molino, frutales, rebaños, aves, montañas...).
+- **Cuadernos** (`tools/levels/<Nivel>.luau`): lo propio de cada nivel (su
+  canción, sus toques, sus secciones, su decorado). Se ejecutan con
+  `lune run tools/levels/<Nivel>` desde `dancing-line/` (unos 5-6 min) y
+  escriben `src/ReplicatedStorage/DancingLine/Levels/<Nivel>.luau` (DATOS).
+- **Ejemplo completo**: `tools/levels/PrimeraLuz.luau` (el primer nivel).
+
+## Lo que pide el dueño (no negociable)
+
+- **Profesional y completo**, no prototipos. **Variado y vivo**: cada
+  sección de la canción trae algo nuevo que se ve; nada repetido ni quieto.
+- **Que parezca un nivel, no un "sector de prueba"**: un mundo controlado,
+  organizado, con capas (cerca, medio, fondo).
+- El **camino se forma** delante de la línea; **sube de abajo o sale del
+  agua**. Que caiga del cielo se ve mal (lo dijo del muelle).
+- **Poca información en pantalla**: el original no pone nada mientras
+  juegas. Pocos textos (2-3 en un nivel que enseña; ninguno en los demás).
+- **Gravedad suave** (`Run.GRAVITY` 60) y **velocidad ligera** (en Primera
+  Luz 14 studs por golpe a 105 BPM = 24,5 studs/s; por defecto 12).
+- **Cámara alta y empinada** (offset ~ -20, 27, -20; fov ~60): "el ángulo
+  de cámara es bueno" (del original).
+- Estilo (memoria `estilo-visual-mixing-line`): nada infantil, voxel,
+  colores apagados, **liso** (SmoothPlastic en copas y césped: la textura
+  de Grass en todo se ve sucia), iconos propios, nada de neón chillón.
+- **Nunca copiar** niveles, nombres, música ni arte del juego original:
+  solo principios. La música: APM Music en la Creator Store (gratis en
+  Roblox); medir el BPM en Studio sin darle a Probar (README, "Ciudad de
+  Neón").
+- **Nunca darle a Play en Studio** (el PC del dueño se cuelga). Mirar con
+  capturas en modo edición (abajo).
+
+## Principios de diseño (del informe de Grok y del video del original)
+
+1. **La canción manda.** Se mide BPM y primer golpe; se marcan las
+   secciones por compases (entrada, crece, respiración, drop, final). Cada
+   cambio de la canción = un cambio que se ve (paleta, decorado, cámara,
+   cielo, forma del camino).
+2. **Toques en el golpe.** Densidad según la sección: uno por compás al
+   empezar, cada dos golpes cuando crece, frases (0, 2, 4, 6) en el drop.
+   Ráfagas cortas (máx. 4 en el primer nivel) y **anunciadas** por la
+   música. Nada pegado a una caída (el kit lo comprueba).
+3. **El terreno es el suelo** (Primera Luz, 4ª vuelta). El camino es una
+   franja más del terreno y lo dibuja la **estela** de la línea. Alrededor,
+   terrazas a distintas alturas: salirse es caer a la de abajo o chocar con
+   la de arriba; el agua mata. Puentes y muelles de tablas sobre el agua.
+4. **Capas**: cerca del camino (faroles, trigo, jardineras: llano), medio
+   (árboles, rocas, rebaños), fondo (montañas a 230-330 studs, sol, luna).
+   Lo que taparía la cámara no se pone (`viewClear`).
+5. **Vida**: cosas que surgen al ritmo (piedras que suben en cada golpe,
+   faroles que laten, estandartes que brotan por frase), animales que se
+   mueven (rebaños, aves), partículas suaves (luciérnagas, polen, pétalos).
+6. **Momentos**: un set piece por sección (el arco de salida, farolillos que
+   despegan, la cascada, el molino, la puerta de la meta).
+7. **Coleccionables**: 10 diamantes (alguno en el aire, en una caída), 3
+   coronas (~25/55/90 %), un corazón/checkpoint hacia el 75 %. % del 10 al
+   90 pintados en el camino.
+8. **Cielo y cámara** cambian con la música (claves `SkyKey` con `Clock`,
+   `CameraKey` con fov/offset/roll/shake). La noche, azul y legible, nunca
+   negra.
+9. **Margen**: el kit exige que se complete tocando ±0,1 s y con 8
+   jugadores con ±0,1 s de error. Camino de 8 (2,9 veces la línea).
+
+## Cómo se hace un nivel (paso a paso)
+
+1. Leer este manual y el cuaderno de Primera Luz.
+2. Elegir canción (Creator Store, APM), medir BPM/primer golpe en Studio.
+3. Escribir el guion por secciones (qué se ve, qué se mueve, el momento).
+4. Copiar el esqueleto (abajo) a `tools/levels/<Nivel>.luau`: TAPS,
+   SECTIONS (form, route, terrain), CAM, decorado por sección, SKY, textos.
+5. `lune run tools/levels/<Nivel>`; si una comprobación falla, el mensaje
+   dice dónde (golpe y posición). Ajustar y repetir.
+6. Mirarlo en Studio por capturas (abajo) en varios segundos de cada
+   sección; arreglar lo que se vea mal (lo que tapa, lo repetido, lo
+   oscuro).
+7. Añadir el nivel a `Tests/World.spec.luau` si hace falta, `lune run
+   tools/test`, README, esta bitácora, y commit.
+
+### Esqueleto
+
+```lua
+local Kit = require("../lib/LevelKit")
+local LevelProps = require("../lib/LevelProps")
+local TAPS = { 8, 16, 20, ... }
+local SECTIONS = {
+	{ id = "a", b0 = -10, b1 = 48, form = "rise",
+		route = { cap = {...}, body = {...}, bodyMat = "Slate" },
+		terrain = { profile = "hills", cap = {...}, body = {...} } },
+	...
+}
+local L = Kit.begin({ id = "MiNivel", bpm = 120, offset = 0.1, spb = 12,
+	falls = {}, taps = TAPS, endBeat = 200, sections = SECTIONS, seed = 1 })
+L.camera(CAM); L.route(); L.sculpt({ flats = {} })
+local Props = LevelProps.bind(L)
+-- decorado por sección con L.walk / L.besideRoad / Props.pine ...
+L.startMarker(); L.diamonds({...}); L.crowns({...}); L.checkpoint(b)
+L.cameraKeys(21); L.skyKeys(SKY); L.texts(TEXTS)
+local length = L.verify({ airDiamonds = {...} })
+L.percentLabels(length)
+L.write({ name = "...", length = length, audio = "...", theme = "...",
+	world = "...", order = 2, difficulty = 2, subtitle = "...", credits = "...",
+	cover = { x = 30, z = 14, radius = 62 }, header = { "..." } })
+```
+
+Perfiles de terreno (`terrain.profile`): `hills` (colinas y cañones con
+agua), `rocks` (escalones de roca), `lake` (lecho bajo el agua con
+islotes; va con camino `planks`), `fields` (bancales), `meadow` (prado con
+mesetas). Formas (`form`): `rise`, `float` (del agua), `side`, `none`.
+Para algo nuevo: añadir el perfil o la forma al kit (no al cuaderno).
+
+## Mirar un nivel en Studio sin darle a Play
+
+Con el MCP de Studio, en modo edición: guardar copia de Lighting en
+`ServerStorage.ClaudeBackup`; clonar `ReplicatedStorage.DancingLine` a
+ServerStorage (en modo edición `require` guarda versiones viejas);
+`Stage.find(level, id):Clone()`, anclar, ocultar marcadores, `PivotTo` +
+(6000, 0, 6000) (en el origen está lo del dueño), `Stage.attach`; para un
+segundo `t`: `Run.advance` con la solución, `Stage.update(stage, t, beat,
+cabeza)`, `Stage.sky`, `GameCamera.at` → cámara; `screen_capture`. Al
+acabar: borrar la vista previa y el clon, devolver Lighting y borrar la
+copia. (El MCP a veces dice "Target is not reachable" pero ejecuta igual:
+comprobar con otra llamada.)
+
+## Bitácora
+
+### 1. Primera Luz (04-05/11/2026) — 105 BPM, 1:55, 86 toques
+
+Noche en el bosque → lago al alba → cascada → campos → huerto → puerta.
+
+- 1ª vuelta: losas sobre un plano con paredes. **Dueño**: "ultra simple y
+  repetitivo, parece un sector de prueba; camino predecible que no se
+  forma; gravedad fuerte; velocidad hiper lenta".
+- 2ª: camino que se forma, escenas por capas, 24,5 studs/s, gravedad 60;
+  tras ver el **video del original** cuadro a cuadro: camino estrecho (8)
+  sin paredes, terreno en terrazas, cámara alta, liso en vez de Grass,
+  noche azul. **Dueño**: "todo funciona mejor, es un avance".
+- 3ª: entrada al nivel y resultados como el original (`PlayScreens`), sin
+  nada en pantalla jugando, 3 textos; el muelle **sale del agua** (caía del
+  cielo y "se ve mal"); ovejas y un ave.
+- 4ª: **el terreno es el suelo** (césped pisable, tierra sólida, agua que
+  mata); el camino es terreno y lo dibuja la estela; kit y catálogo
+  sacados de este cuaderno.
+  Lecciones de esta vuelta:
+  - Si el terreno junto al camino es del mismo verde, **no se ve por dónde
+    sigue**: pegado al camino va hundido y **oliva** (como el original), el
+    camino en verde claro.
+  - La tierra sólida tiene que quedar **más de 1,5 studs** (`Run.REACH`)
+    bajo la cara que se pisa, o el juez lo cuenta como choque: el césped
+    (camino y terreno) es de 1,8.
+  - Con miles de suelos, `World.forRun` tarda ~1 s: el cliente y el
+    servidor lo guardan por nivel (no se rearma al reintentar).
+- Pendiente de mejorar: el trigo son bloques; las montañas son cajas
+  toscas; más animales por sección; los frutales grandes junto a la
+  cámara.
