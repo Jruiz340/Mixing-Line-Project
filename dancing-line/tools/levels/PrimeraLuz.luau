@@ -83,7 +83,7 @@ add({ 192, 194, 196 })
 
 -- Las PALETAS (una familia por sección; el cielo = la niebla = el fondo).
 local PAL = {
-	lavanda = { sky = { 206, 198, 240 }, cap = { 150, 206, 176 }, body = { 168, 150, 214 }, far = { 186, 172, 226 }, tree = { { 92, 176, 150 }, { 108, 190, 160 }, { 80, 160, 140 } }, rock = { 190, 176, 226 } },
+	lavanda = { sky = { 206, 198, 240 }, cap = { 150, 206, 176 }, body = { 184, 168, 226 }, far = { 190, 178, 230 }, tree = { { 92, 176, 150 }, { 108, 190, 160 }, { 80, 160, 140 } }, rock = { 190, 176, 226 } },
 	rosa = { sky = { 252, 204, 206 }, water = { 150, 222, 218 }, bed = { 120, 176, 180 }, islet = { 168, 214, 150 }, isletBody = { 236, 170, 160 }, tree = { { 248, 166, 176 }, { 252, 198, 198 }, { 242, 148, 164 } } },
 	melocoton = { sky = { 252, 212, 176 }, cap = { 164, 208, 126 }, body = { 232, 154, 120 }, rock = { 236, 186, 160 } },
 	dorado = { sky = { 253, 226, 166 }, cap = { 196, 216, 108 }, body = { 236, 168, 108 }, far = { 240, 196, 140 }, wheat = { { 246, 206, 108 }, { 236, 190, 92 } }, tree = { { 172, 206, 96 }, { 188, 214, 104 }, { 160, 196, 90 } } },
@@ -431,16 +431,41 @@ for _, b in ipairs({ 156, 172, 188 }) do
 	part({ n = "Petalos", p = V(pos.X, -2 * DROP + 6, pos.Z), s = V(40, 4, 40), c = { 255, 210, 210 }, m = "Neon", tr = 0.35, a = { Emit = "petals", At = r3(beat(152)), Rate = 8 } })
 end
 Props.birds({ 60, 116, 164 })
+
+-- LA CODA, de fiesta (v3: estaba vacía): arriates de flores en hilera a los
+-- dos lados del camino y faroles que LATEN con el golpe, hasta la puerta.
+do
+	local d0 = distAtTime(beat(189))
+	walk(6, d0, TOTAL - 6, function(pos, _, t, _, i)
+		local y = levelAt(t) - 0.3
+		for _, sgn in ipairs({ -1, 1 }) do
+			local p = besideRoad(pos, sgn, 2.2, 0.2)
+			if p and farEnough(p, 1.2) then
+				local petal = ({ { 250, 214, 222 }, { 255, 244, 236 }, { 150, 176, 236 }, { 252, 196, 170 } })[1 + ((i + (sgn > 0 and 1 or 0)) % 4)]
+				Props.flower(p, petal)
+				take(p, 1)
+			end
+		end
+		if i % 3 == 0 then
+			local sgn = (i % 6 == 0) and 1 or -1
+			local p = besideRoad(pos, sgn, 4.6, 0.2)
+			if p and farEnough(p, 1) then
+				model("Farol", nil, {
+					{ n = "Poste", p = V(p.X, y + 2.6, p.Z), s = V(0.4, 5.2, 0.4), c = { 196, 150, 120 } },
+				})
+				part({ n = "Luz", p = V(p.X, y + 5.4, p.Z), s = V(1, 1, 1), r = { 0, 45, 0 }, c = { 255, 222, 160 }, m = "Neon", a = { Anim = "pulse", At = r3(beat(189)) } })
+				take(p, 1)
+				L.count("faroles")
+			end
+		end
+	end)
+end
 lap("momentos")
 
 -- LAS MESETAS LEJANAS, del color de cada sección, que se funden en el cielo.
-Props.farMesas(150, function(sec)
-	local pal = sec.pal
-	local body = pal.far or pal.body or pal.isletBody
-	return { body = mix(body, 0.15, pal.sky), cap = mix(pal.cap or pal.islet, 0.2, pal.sky) }
-end)
--- y PICOS de pirámide más allá, con la cumbre clara (v3)
-Props.peaks(120, function(sec)
+-- (v3: sin mesetas lejanas de caja, que se veían como cajones; solo PICOS de
+-- pirámide con la cumbre clara, más seguidos)
+Props.peaks(80, function(sec)
 	local pal = sec.pal
 	local body = pal.far or pal.body or pal.isletBody
 	return { body = mix(body, 0.3, pal.sky), cap = mix({ 255, 252, 248 }, 0.25, pal.sky) }
@@ -530,7 +555,7 @@ local function sky(b, pal, blend, extra)
 	return key
 end
 L.skyKeys({
-	sky(0, PAL.lavanda, 0.1),
+	sky(-0.5, PAL.lavanda, 0.1), -- (antes del 0: la entrada ya se ve lavanda)
 	sky(48, PAL.rosa, 5),
 	sky(94, PAL.melocoton, 3),
 	sky(104, PAL.dorado, 1.2, { bloom = 0.6 }),

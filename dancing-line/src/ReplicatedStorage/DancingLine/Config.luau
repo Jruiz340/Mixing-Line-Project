@@ -354,8 +354,9 @@ return {
 		-- familia de color por escena, fondo liso del color del cielo,
 		-- cielo claro, sol de lado para que las facetas se lean)
 		alba = {
-			ground = Color3.fromRGB(152, 210, 118),
-			fog = Color3.fromRGB(252, 208, 174),
+			ground = Color3.fromRGB(150, 206, 176),
+			-- (lavanda: el color con que empieza Primera Luz)
+			fog = Color3.fromRGB(206, 198, 240),
 			ambient = Color3.fromRGB(190, 152, 142),
 			path = Color3.fromRGB(253, 242, 224),
 			pathAlt = Color3.fromRGB(244, 230, 208),

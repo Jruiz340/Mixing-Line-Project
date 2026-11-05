@@ -678,11 +678,11 @@ do
 		-- La meseta: 14 x 14, césped que se pisa (1,8) y tierra sólida debajo.
 		table.insert(items, { id = "valleMesa", label = "Meseta (se pisa)", size = Vector3.new(14, 20, 14), build = function(model, at)
 			local cap = newPart("Block")
-			cap.Name = "Meseta"; cap.Anchored = true; cap.Material = Enum.Material.SmoothPlastic
+			cap.Name = "Meseta"; cap.Anchored = true; cap.CanCollide = false; cap.Material = Enum.Material.SmoothPlastic
 			cap.Color = Color3.fromRGB(150, 212, 120); cap.Size = Vector3.new(14, 1.8, 14)
 			cap.CFrame = CFrame.new(at + Vector3.new(0, 19.1, 0)); cap:SetAttribute("Floor", true); cap.Parent = model
 			local body = newPart("Block")
-			body.Name = "MesetaLadera"; body.Anchored = true; body.Material = Enum.Material.SmoothPlastic
+			body.Name = "MesetaLadera"; body.Anchored = true; body.CanCollide = false; body.Material = Enum.Material.SmoothPlastic
 			body.Color = Color3.fromRGB(240, 176, 144); body.Size = Vector3.new(14, 18.2, 14)
 			body.CFrame = CFrame.new(at + Vector3.new(0, 9.1, 0)); body:SetAttribute("Solid", true); body.Parent = model
 		end })

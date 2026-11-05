@@ -604,7 +604,16 @@ function Kit.begin(spec)
 		for _, j in ipairs(L.jumps) do
 			local b = j.box
 			local y = levelAt(j.t0) + 0.05
-			L.part({ n = "Impulso", p = V((b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2), s = V(b.x1 - b.x0, 0.3, b.z1 - b.z0), c = { 255, 196, 110 }, m = "Neon", tr = 0.1, a = { Jump = true, Rise = j.rise } })
+			-- (blanco con una flecha coral: en un suelo claro, el amarillo no se veía)
+			local cx, cz = (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2
+			L.part({ n = "Impulso", p = V(cx, y, cz), s = V(b.x1 - b.x0, 0.3, b.z1 - b.z0), c = { 255, 255, 255 }, m = "Neon", tr = 0.05, a = { Jump = true, Rise = j.rise } })
+			-- la flecha: dos cuñas planas que apuntan hacia donde se salta
+			local normal = V(-j.dir.Z, 0, j.dir.X)
+			local yaw = math.deg(math.atan2(-j.dir.Z, j.dir.X))
+			for _, sgn in ipairs({ -1, 1 }) do
+				local q = V(cx, y + 0.25, cz) + normal * (sgn * 1.6) - j.dir * 0.2
+				L.part({ n = "Flecha", p = q, s = V(1.4, 0.2, 3.2), r = { 0, yaw + sgn * 45, 0 }, c = { 236, 84, 72 }, m = "Neon" })
+			end
 			L.count("impulsos")
 		end
 		-- Postes con cuerda a los lados de los puentes.

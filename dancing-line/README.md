@@ -4398,3 +4398,11 @@ mecánicas al editor lo haces, o nuevos bloques; innova".
   cielo azul la bruma salía verdosa). Densidad 0,3.
 - Ojo en Studio: la captura de pantalla del MCP muestra el estado ANTERIOR;
   capturar dos veces tras cada cambio.
+- Retoques de la 2ª ronda en Studio: impulso blanco con flecha coral (el
+  amarillo no se veía), sin mesetas lejanas de caja (solo picos), lila más
+  suave, coda de fiesta (arriates de flores y faroles que laten), la
+  primera clave de cielo antes del 0 (la entrada ya se ve lavanda) y el
+  tema `alba` con fondo lavanda. La meseta del editor, sin colisión (como
+  todas las piezas del catálogo).
+- Nota: `LobbyFauna` a veces falla en la tanda completa ("leona persiguió a
+  alguien": depende del azar) y pasa sola; no viene de estos cambios.
