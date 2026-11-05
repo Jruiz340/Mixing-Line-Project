@@ -2822,6 +2822,56 @@ que encierre el lobby (no los biomas), bien trabajada, con madera".
   lago; las de los amigos (`NPCBench`) en nogal y hierro.
 - Revisado en Studio con capturas (sin Play) y Studio devuelto tal cual.
 
+**Fase 6b, novena tanda: escenario, cúpula, túneles, tienda y top 3
+(04/11/2026).**
+- EL ESCENARIO DEL CAMPAMENTO (`musicRoom`, rehecho: "desentona con el
+  mundo"): tarima de tablones sobre zócalo de piedra con candilejas,
+  pared de tablas con alas, tejado a dos aguas de pizarra (cumbrera de
+  delante atrás) sobre postes con tornapuntas, frontón de tablas con el
+  letrero (StageHeader) y faroles colgados; piano de pared con banqueta,
+  batería (bombo burdeos, platillos de latón), contrabajo y altavoces de
+  madera; pista de tablones (DanceTile) que se enciende en un ámbar suave
+  (no de discoteca); bancas a los lados. Fuera la cabina de DJ
+  (`djBooth`), el ecualizador, las notas y la bola de disco. Colores de la
+  sala en madera y latón.
+- LA CÚPULA, segunda vuelta ("más realista, como una cúpula real"): 12
+  aros (los de cada tres, vigas de nogal; los demás de latón), parteluz
+  en cada panel, ventilas abiertas en el tercer aro, vidrio con ligeras
+  variaciones de tono; abajo, zócalo de piedra con albardilla,
+  CONTRAFUERTES de piedra en cada costilla, viga de anillo con pernos y
+  canalón de cobre; en cada puerta un PORTAL con jambas de piedra, arco
+  de dovelas de nogal con clave de latón y faroles; arriba, linterna de
+  columnas con cornisa, CUPULITA de pizarra en octógonos y veleta; y una
+  LÁMPARA DE ARAÑA de latón con velas colgada sobre la plaza.
+- Fuera la LÍNEA VIVA que daba vueltas a la plaza (con sus diamantes y
+  cajas).
+- LOS TÚNELES DE LAS LÍNEAS (`Lobby.TUNNELS`, `Lobby.tunnelPaths`): tres
+  parejas de bocas en huecos libres del bosque (oeste, noreste y
+  suroeste). El recorrido es un zigzag con giros de 90° entre A y B (dos
+  direcciones: la de A a B girada ±45°, tramos de largos distintos con
+  semilla); se comprueba que no pisa nada (`freeSpot`) y queda reservado
+  (`freeSpot` no deja nada encima). Bocas de piedra caliza con musgo,
+  hueco con marco de mina y farolito; rastro de tierra por donde corre
+  (`groundUnderParts`). En el cliente, `TunnelRunners` (lo arranca
+  LobbyLife): cada túnel echa una carrera cada rato con un diseño de la
+  tienda al azar: una línea con su estela y adorno (LineLook) que dibuja
+  sus tramos y se apaga, o un personaje 3D; a media escala y solo con el
+  jugador cerca.
+- LA TIENDA sin carteles flotantes: placas de nogal con filete de latón
+  integradas en cada vitrina (`ShopCaseTag_i`, en la cara que da al
+  pasillo), un atril delante del destacado (`ShopFeaturedTag`) y una
+  placa colgada bajo el cartel de la pasarela (`ShopRunwayTag`); el
+  cliente (ShopShowcase, `plateGui`) escribe en ellas: franja del color de
+  la rareza, nombre y rareza con precio (sin emojis).
+- EL TOP 3 (Salón de la fama): los podios separados y centrados en los
+  huecos entre columnas (antes se tocaban), el primero un poco más atrás;
+  un ATRIL con placa delante de cada uno (`PodiumPlaque1..3`) donde
+  LobbyService escribe el puesto, el nombre y los puntos ("Este sitio te
+  espera" si no hay nadie), en vez del cartel sobre la cabeza; un foco
+  cálido sobre cada podio; los topiarios de la entrada, apartados.
+- Revisado en Studio con capturas (sin Play; la línea del túnel corriendo
+  incluida) y Studio devuelto tal cual.
+
 **Noobs** (arreglo): los brazos se iban hacia atrás al hacer tareas o
 saludar y al sentarse/montar doblaban las piernas hacia atrás; el signo
 del giro estaba al revés para una persona (`S.noob.biped`).

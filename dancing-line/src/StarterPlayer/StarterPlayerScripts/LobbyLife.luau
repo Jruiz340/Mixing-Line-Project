@@ -418,12 +418,25 @@ function LobbyLife.start(lobbyModel)
 		warn("LobbyFauna: " .. tostring(fauna))
 	end
 
+	-- Las líneas que salen de los túneles del bosque (04/11/2026).
+	local okRun, runners = pcall(function()
+		return require(script.Parent:WaitForChild("TunnelRunners")).start()
+	end)
+	if okRun then
+		self.runners = runners
+	else
+		warn("TunnelRunners: " .. tostring(runners))
+	end
+
 	-- Mientras se juega un nivel, todo esto se quita y se para.
 	function self.setActive(on)
 		self.paused = not on
 		folder.Parent = on and workspace or nil
 		if self.fauna then
 			self.fauna.setActive(on)
+		end
+		if self.runners then
+			self.runners.setActive(on)
 		end
 	end
 

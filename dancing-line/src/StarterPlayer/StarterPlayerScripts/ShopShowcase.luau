@@ -8,7 +8,8 @@
 	    de la portada de la tienda) girando en su plataforma; a ratos corre.
 	  - ShopCase_1..8: un personaje 3D en cada vitrina (Skins.showcaseFigures:
 	    Morita y la Pareja de Gala siempre, y seis que cambian cada día),
-	    con su cartel: nombre, rareza y precio, o "Tuyo" / "✓ Puesto".
+	    con su placa en el mueble (04/11/2026; antes un cartel flotante):
+	    nombre, rareza y precio, o "Tuyo" / "✓ Puesto".
 	    Acercarse deja "Ver en la tienda": abre la tienda con ese elegido.
 	  - ShopRunway_1..6: la PASARELA: por el zigzag corren, de una en una,
 	    las líneas, estelas y adornos de la tienda (LineLook, como al
@@ -64,60 +65,66 @@ local function thousands(n)
 	return (string.gsub(out, "^%.", ""))
 end
 
--- Una parte invisible del cliente donde colgar carteles y avisos.
-local function holder(folder, name, position)
-	local p = Instance.new("Part")
-	p.Name = name
-	p.Anchored = true
-	p.CanCollide = false
-	p.CanQuery = false
-	p.CanTouch = false
-	p.Transparency = 1
-	p.Size = Vector3.new(1, 1, 1)
-	p.CFrame = CFrame.new(position)
-	p.Parent = folder
-	return p
-end
-
--- El cartel flotante: nombre, rareza y precio (o lo que ya es tuyo).
-local function tagGui(part, height)
-	local gui = Instance.new("BillboardGui")
+--[[
+	La PLACA de cada vitrina (04/11/2026, el dueño: "nada de letreros
+	flotantes, que sea un letrero integrado a la vitrina"). La placa de
+	nogal la pone el servidor en el mueble (ShopCaseTag_i,
+	ShopFeaturedTag, ShopRunwayTag); aquí se escribe en su cara: una
+	franja del color de la rareza, el nombre en crema y debajo la rareza y
+	el precio (o lo que ya es tuyo). `header` es una línea pequeña encima
+	(p. ej. "DESTACADO DEL DÍA").
+]]
+local CREAM = rgb(242, 234, 216)
+local function plateGui(part, face, header)
+	local gui = Instance.new("SurfaceGui")
 	gui.Name = "ShopTag"
-	gui.Size = UDim2.fromOffset(210, 74)
-	gui.StudsOffsetWorldSpace = Vector3.new(0, height, 0)
-	gui.MaxDistance = 55
-	gui.LightInfluence = 0
+	gui.Face = face
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 60
+	gui.MaxDistance = 70
+	gui.LightInfluence = 0.3
 	gui.Parent = part
-	local card = Instance.new("Frame")
-	card.BackgroundColor3 = rgb(255, 255, 255)
-	card.BackgroundTransparency = 0.08
-	card.Size = UDim2.fromScale(1, 1)
-	card.Parent = gui
-	local c = Instance.new("UICorner")
-	c.CornerRadius = UDim.new(0, 14)
-	c.Parent = card
-	local stroke = Instance.new("UIStroke")
-	stroke.Thickness = 3
-	stroke.Parent = card
+	local bar = Instance.new("Frame")
+	bar.Name = "Rarity"
+	bar.BorderSizePixel = 0
+	bar.Size = UDim2.new(1, 0, 0.08, 0)
+	bar.Parent = gui
+	local top = 0.1
+	if header then
+		local h = Instance.new("TextLabel")
+		h.Name = "Header"
+		h.BackgroundTransparency = 1
+		h.Size = UDim2.new(0.9, 0, 0.2, 0)
+		h.Position = UDim2.new(0.05, 0, 0.12, 0)
+		h.Font = Enum.Font.GothamBold
+		h.TextScaled = true
+		h.TextColor3 = rgb(217, 164, 65)
+		h.Text = header
+		h.Parent = gui
+		top = 0.33
+	end
 	local name = Instance.new("TextLabel")
 	name.Name = "Name"
 	name.BackgroundTransparency = 1
-	name.Size = UDim2.new(1, -10, 0, 30)
-	name.Position = UDim2.new(0, 5, 0, 4)
+	name.Size = UDim2.new(0.9, 0, header and 0.32 or 0.44, 0)
+	name.Position = UDim2.new(0.05, 0, top, 0)
 	name.Font = Enum.Font.GothamBlack
 	name.TextScaled = true
-	name.TextColor3 = rgb(50, 44, 84)
-	name.Parent = card
+	name.TextColor3 = CREAM
+	name.Parent = gui
 	local line = Instance.new("TextLabel")
 	line.Name = "Line"
 	line.BackgroundTransparency = 1
-	line.Size = UDim2.new(1, -10, 0, 30)
-	line.Position = UDim2.new(0, 5, 0, 38)
-	line.Font = Enum.Font.GothamBlack
+	line.Size = UDim2.new(0.9, 0, header and 0.26 or 0.34, 0)
+	line.Position = UDim2.new(0.05, 0, header and 0.68 or 0.6, 0)
+	line.Font = Enum.Font.GothamBold
 	line.TextScaled = true
-	line.Parent = card
-	return { gui = gui, stroke = stroke, name = name, line = line }
+	line.Parent = gui
+	return { gui = gui, bar = bar, name = name, line = line }
 end
+
+-- Lo que es cada cosa de la pasarela (sin emojis).
+local KIND_TEXT = { line = "Línea", trail = "Estela", head = "Adorno" }
 
 local function prompt(part, objectText, onTrigger)
 	local p = Instance.new("ProximityPrompt")
@@ -142,6 +149,7 @@ function ShopShowcase.start(opts)
 	local center = Lobby.roomFrame(Lobby.room("tienda"))
 
 	local built = false
+	local attached: { Instance } = {} -- las placas escritas y sus avisos
 	local featured: any = nil -- { inst, anchor, yaw, skin, tag }
 	local cases: { any } = {} -- { inst, cf, skin, tag, at }
 	local runway: any = nil -- { points, segments, look, index, started, tag, skin }
@@ -156,16 +164,16 @@ function ShopShowcase.start(opts)
 		elseif skin.robux then
 			return string.format("R$ %d", skin.robux), rgb(220, 150, 20)
 		elseif skin.unlock then
-			return "🔒 De logro", rgb(150, 146, 180)
+			return "De logro", rgb(186, 176, 200)
 		end
 		local notas = player:GetAttribute("Notas") or 0
-		return "♪ " .. thousands(skin.price or 0), (skin.price or 0) <= notas and rgb(236, 160, 20) or rgb(232, 64, 84)
+		return "♪ " .. thousands(skin.price or 0), (skin.price or 0) <= notas and rgb(236, 180, 80) or rgb(214, 110, 100)
 	end
 
 	local function paintTag(tag, skin, kindText)
 		local rarity = Skins.RARITY[Skins.rarity(skin)] or Skins.RARITY.gratis
-		tag.stroke.Color = rarity.color
-		tag.name.Text = (kindText and (kindText .. " ") or "") .. skin.name
+		tag.bar.BackgroundColor3 = rarity.color
+		tag.name.Text = (kindText and (kindText .. ": ") or "") .. skin.name
 		local text, color = stateText(skin)
 		tag.line.Text = rarity.label .. "  ·  " .. text
 		tag.line.TextColor3 = color
@@ -182,6 +190,11 @@ function ShopShowcase.start(opts)
 			runway.look:destroy()
 		end
 		folder:ClearAllChildren()
+		-- lo que se escribió en las placas del servidor
+		for _, inst in ipairs(attached) do
+			inst:Destroy()
+		end
+		table.clear(attached)
 		featured, cases, runway = nil, {}, nil
 		built = false
 	end
@@ -229,7 +242,7 @@ function ShopShowcase.start(opts)
 			head = kind == "head" and skin or Skins.byId("sincabeza"),
 			theme = Lobby.theme, scale = Config.lineWidth / 2.8 * ShopShowcase.RUNWAY_SCALE, lineHeight = Config.lineHeight * ShopShowcase.RUNWAY_SCALE,
 		})
-		paintTag(runway.tag, skin, kind == "line" and "〰️" or (kind == "trail" and "✨" or "🎩"))
+		paintTag(runway.tag, skin, KIND_TEXT[kind])
 	end
 
 	local function stepRunway()
@@ -270,35 +283,37 @@ function ShopShowcase.start(opts)
 		built = true
 		-- El destacado del día.
 		local fAnchor = room:FindFirstChild("ShopFeatured")
+		local fPlate = room:FindFirstChild("ShopFeaturedTag")
 		local fSkin = Skins.featuredFigure()
-		if fAnchor and fSkin then
+		if fAnchor and fPlate and fSkin then
 			local inst = figureAt(fAnchor, fSkin, ShopShowcase.FEATURED_SCALE)
 			if inst then
-				local tagPart = holder(folder, "FeaturedTag", fAnchor.CFrame.Position)
-				local tag = tagGui(tagPart, ShopShowcase.FEATURED_SCALE * 2.2 + 2)
-				paintTag(tag, fSkin, "⭐")
-				prompt(tagPart, fSkin.name, function()
+				local tag = plateGui(fPlate, Enum.NormalId.Back, "DESTACADO DEL DÍA")
+				table.insert(attached, tag.gui)
+				paintTag(tag, fSkin)
+				table.insert(attached, prompt(fPlate, fSkin.name, function()
 					if opts.openShop then
 						opts.openShop(fSkin.id)
 					end
-				end)
+				end))
 				featured = { inst = inst, anchor = fAnchor, skin = fSkin, yaw = 0, tag = tag }
 			end
 		end
-		-- Las vitrinas.
+		-- Las vitrinas, con su placa en el mueble.
 		for i, skin in ipairs(Skins.showcaseFigures()) do
 			local anchor = room:FindFirstChild("ShopCase_" .. i)
-			if anchor then
+			local plate = room:FindFirstChild("ShopCaseTag_" .. i)
+			if anchor and plate then
 				local inst, cf = figureAt(anchor, skin, ShopShowcase.CASE_SCALE)
 				if inst then
-					local tagPart = holder(folder, "CaseTag_" .. i, anchor.CFrame.Position)
-					local tag = tagGui(tagPart, 8.4)
+					local tag = plateGui(plate, Enum.NormalId.Front)
+					table.insert(attached, tag.gui)
 					paintTag(tag, skin)
-					prompt(tagPart, skin.name, function()
+					table.insert(attached, prompt(plate, skin.name, function()
 						if opts.openShop then
 							opts.openShop(skin.id)
 						end
-					end)
+					end))
 					table.insert(cases, { inst = inst, cf = cf, skin = skin, tag = tag, at = anchor.CFrame.Position })
 				end
 			end
@@ -313,8 +328,8 @@ function ShopShowcase.start(opts)
 			end
 			points[i] = a.CFrame.Position
 		end
-		local signAnchor = room:FindFirstChild("ShopRunwaySign")
-		if points and signAnchor and #RUNWAY_ITEMS > 0 then
+		local runPlate = room:FindFirstChild("ShopRunwayTag")
+		if points and runPlate and #RUNWAY_ITEMS > 0 then
 			local segments = {}
 			for i = 1, #points - 1 do
 				local seg = Instance.new("Part")
@@ -328,29 +343,30 @@ function ShopShowcase.start(opts)
 				seg.Parent = folder
 				segments[i] = seg
 			end
-			local tagPart = holder(folder, "RunwayTag", signAnchor.CFrame.Position)
-			local tag = tagGui(tagPart, 1.5)
-			tag.gui.MaxDistance = 80
+			local tag = plateGui(runPlate, Enum.NormalId.Back, "AHORA EN LA PASARELA")
+			tag.gui.MaxDistance = 90
+			table.insert(attached, tag.gui)
 			runway = { points = points, segments = segments, tag = tag, index = 0 }
-			prompt(tagPart, "Pasarela", function()
+			local p = prompt(runPlate, "Pasarela", function()
 				if opts.openShop and runway and runway.skin then
 					opts.openShop(runway.skin.id)
 				end
-			end).MaxActivationDistance = 16
+			end)
+			p.MaxActivationDistance = 16
+			table.insert(attached, p)
 			runwayShow(1 + (Skins.today() % #RUNWAY_ITEMS))
 		end
 	end
 
 	local function refreshTags()
 		if featured then
-			paintTag(featured.tag, featured.skin, "⭐")
+			paintTag(featured.tag, featured.skin)
 		end
 		for _, entry in ipairs(cases) do
 			paintTag(entry.tag, entry.skin)
 		end
 		if runway and runway.skin then
-			local kind = Skins.kindOf(runway.skin)
-			paintTag(runway.tag, runway.skin, kind == "line" and "〰️" or (kind == "trail" and "✨" or "🎩"))
+			paintTag(runway.tag, runway.skin, KIND_TEXT[Skins.kindOf(runway.skin)])
 		end
 	end
 	player:GetAttributeChangedSignal("Notas"):Connect(refreshTags)

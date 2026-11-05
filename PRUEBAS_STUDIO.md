@@ -15,7 +15,25 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 000000000000000000000. Jardines, roca de los amigos y bancas (04/11/2026) — EMPEZAR POR AQUÍ
+## 0000000000000000000000. Escenario, cúpula, túneles, tienda y top 3 (04/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] El escenario es de madera y pizarra con piano, batería y
+      contrabajo; la pista de tablones brilla suave al ritmo; la prueba
+      de canción delante del escenario sigue abriéndose.
+- [ ] La cúpula: contrafuertes de piedra, portales con arco en cada
+      puerta (se pasa por ellos), ventilas, linterna con cupulita y la
+      lámpara de araña sobre la plaza. ¿Va fluido?
+- [ ] Ya no hay línea dando vueltas a la plaza.
+- [ ] En el bosque hay tres túneles; cada rato sale una línea (o un
+      personaje) de uno, hace su zigzag por el rastro de tierra y entra en
+      el otro. No atraviesa nada.
+- [ ] Tienda: las vitrinas, el destacado y la pasarela tienen su placa en
+      el mueble con nombre, rareza y precio; ya no flota ningún cartel.
+      "Ver en la tienda" sigue apareciendo al acercarse.
+- [ ] Top 3: podios separados, cada uno con su atril (puesto, nombre y
+      puntos) y su foco; sin carteles sobre las estatuas.
+
+## 000000000000000000000. Jardines, roca de los amigos y bancas (04/11/2026)
 
 - [ ] La fuente: patio de adoquines, pilón octogonal de piedra, agua
       oscura, chorro suave, jardineras de madera, faroles y bancas.

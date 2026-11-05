@@ -40,7 +40,7 @@ end)
 ]]
 local fameStore = DataStoreService:GetOrderedDataStore("MixingLine_Fame_v1")
 local FAME_REFRESH = 300
-local MEDALS = { "🥇", "🥈", "🥉" }
+local MEDALS = { "1.º", "2.º", "3.º" }
 
 --[[
 	Un avatar de verdad de pie y quieto en `feet` (el punto del suelo entre
@@ -126,28 +126,56 @@ local function statue(userId, place, points, podium, facing)
 		return nil
 	end
 	model.Name = "Statue" .. place
-	local okName, name = pcall(function()
-		return Players:GetNameFromUserIdAsync(userId)
-	end)
-
-	local head = model:FindFirstChild("Head")
-	if head then
-		local tag = Instance.new("BillboardGui")
-		tag.Size = UDim2.fromOffset(200, 50)
-		tag.StudsOffset = Vector3.new(0, 2.6, 0)
-		tag.MaxDistance = 90
-		tag.Parent = head
-		local label = Instance.new("TextLabel")
-		label.BackgroundTransparency = 1
-		label.Size = UDim2.fromScale(1, 1)
-		label.Font = Enum.Font.GothamBlack
-		label.TextScaled = true
-		label.TextColor3 = Color3.new(1, 1, 1)
-		label.TextStrokeTransparency = 0.4
-		label.Text = string.format("%s %s\n%d puntos", MEDALS[place], okName and name or "?", points)
-		label.Parent = tag
-	end
 	return model
+end
+
+--[[
+	La PLACA del atril de cada podio (04/11/2026: antes un cartel flotando
+	sobre la cabeza de la estatua, que estorbaba). Puesto, nombre y puntos,
+	o "Este sitio te espera" si aún no hay nadie.
+]]
+local function plaque(room, place, userId, points)
+	local part = room:FindFirstChild("PodiumPlaque" .. place, true)
+	if not part then
+		return
+	end
+	local old = part:FindFirstChild("FameName")
+	if old then
+		old:Destroy()
+	end
+	local name = nil
+	if userId then
+		local okName, n = pcall(function()
+			return Players:GetNameFromUserIdAsync(userId)
+		end)
+		name = okName and n or "?"
+	end
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "FameName"
+	gui.Face = Enum.NormalId.Back
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 60
+	gui.MaxDistance = 90
+	gui.LightInfluence = 0.3
+	local function label(text, y, h, color, font)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.Size = UDim2.new(0.9, 0, h, 0)
+		l.Position = UDim2.new(0.05, 0, y, 0)
+		l.Font = font
+		l.TextScaled = true
+		l.TextColor3 = color
+		l.Text = text
+		l.Parent = gui
+	end
+	label(MEDALS[place] .. " PUESTO", 0.06, 0.22, Color3.fromRGB(217, 164, 65), Enum.Font.GothamBold)
+	if name then
+		label(name, 0.32, 0.36, Color3.fromRGB(242, 234, 216), Enum.Font.GothamBlack)
+		label(string.format("%d puntos", points or 0), 0.7, 0.22, Color3.fromRGB(200, 188, 168), Enum.Font.GothamBold)
+	else
+		label("Este sitio te espera", 0.4, 0.3, Color3.fromRGB(200, 188, 168), Enum.Font.GothamBold)
+	end
+	gui.Parent = part
 end
 
 local function refreshFame()
@@ -167,15 +195,17 @@ local function refreshFame()
 	facing = Vector3.new(facing.X, 0, facing.Z).Unit
 	local folder = Instance.new("Folder")
 	folder.Name = "FameStatues"
-	for place, entry in ipairs(page) do
+	for place = 1, 3 do
+		local entry = page[place]
 		local podium = room:FindFirstChild("Podium" .. place, true)
-		local userId = tonumber(entry.key)
+		local userId = entry and tonumber(entry.key)
 		if podium and userId then
 			local model = statue(userId, place, entry.value, podium, facing)
 			if model then
 				model.Parent = folder
 			end
 		end
+		pcall(plaque, room, place, userId, entry and entry.value)
 	end
 	local old = lobby:FindFirstChild("FameStatues")
 	if old then

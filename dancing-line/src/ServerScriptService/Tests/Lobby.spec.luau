@@ -530,6 +530,27 @@ return function(t)
 		life:Destroy()
 	end)
 
+	t.test("los tuneles de las lineas: bocas y recorridos en zigzag que no pisan nada", function()
+		local paths = Lobby.tunnelPaths()
+		t.ok(#paths >= 2, "salen al menos dos tuneles (salen " .. #paths .. ")")
+		local group = model:FindFirstChild("Tunnels")
+		t.ok(group, "las bocas")
+		for i, path in ipairs(paths) do
+			t.ok(group:FindFirstChild("TunnelMouth_" .. i .. "A") and group:FindFirstChild("TunnelMouth_" .. i .. "B"), "las dos bocas del tunel " .. i)
+			local pts = path.points
+			for k = 2, #pts - 1 do
+				-- giros de 90 grados, como en el juego
+				local a = ((pts[k] - pts[k - 1]) * Vector3.new(1, 0, 1)).Unit
+				local b = ((pts[k + 1] - pts[k]) * Vector3.new(1, 0, 1)).Unit
+				t.near(a:Dot(b), 0, 0.01)
+			end
+			for k = 1, #pts - 1 do
+				local mid = (pts[k] + pts[k + 1]) / 2
+				t.no(overSomething(mid), "el tunel " .. i .. " no pisa ninguna sala")
+			end
+		end
+	end)
+
 	t.test("no es una barbaridad de partes", function()
 		local parts = 0
 		for _, d in ipairs(model:GetDescendants()) do
@@ -569,6 +590,9 @@ return function(t)
 		-- detalle.)
 		-- (04/11/2026: a 31000 con las copas de los árboles en racimos de
 		-- cubos, el Taller y el Pabellón rehechos.)
-		t.ok(parts < 31000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (04/11/2026, más tarde: a 31500 con el escenario rehecho, los
+		-- túneles, las placas y los atriles. Lo que más pesa son las zonas
+		-- temáticas, Biomes ~18700: la fase 8 las ordena y lo bajará.)
+		t.ok(parts < 31500, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

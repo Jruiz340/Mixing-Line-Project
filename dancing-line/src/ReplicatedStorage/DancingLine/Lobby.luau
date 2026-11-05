@@ -93,8 +93,9 @@ Lobby.ROOMS = {
 		colors = { rgb(150, 120, 90), rgb(107, 68, 41), rgb(122, 35, 51) } },
 	-- 03/11/2026, el gran rediseño: los colores de las salas pasan de
 	-- pastel a tonos sobrios (ciruela, latón, verde azulado, piedra).
+	-- (04/11/2026: el escenario, de madera y piedra; antes ciruela)
 	{ id = "baile", kind = "music", label = "Escenario", rect = { 31, 15, 39, 25 },
-		colors = { rgb(112, 104, 108), rgb(74, 60, 96), rgb(96, 76, 110) } },
+		colors = { rgb(120, 104, 86), rgb(107, 68, 41), rgb(196, 150, 70) } },
 	-- (04/11/2026: el Desafío y el Taller crecieron; sus edificios se
 	-- rehicieron, no solo de color.)
 	{ id = "desafio", kind = "daily", label = "Desafío diario", rect = { 14, 31, 21, 41 },
@@ -1106,39 +1107,7 @@ local function anchor(model, name, position)
 	return part
 end
 
--- Cabina de DJ: mesa, dos tornamesas, mezcladora y dos parlantes.
-local function djBooth(model, at, facing)
-	local base = CFrame.lookAt(at, at + facing)
-	local dark = Color3.fromRGB(46, 50, 62)
-	local metal = Color3.fromRGB(150, 156, 170)
-
-	local function place(size, color, offset, material)
-		local p = Scenery.block(model, at, size, color, 0, material)
-		p.CFrame = base * CFrame.new(offset)
-		return p
-	end
-
-	place(Vector3.new(9, 3, 3.4), dark, Vector3.new(0, 1.5, 0)).CanCollide = true
-	place(Vector3.new(9.4, 0.3, 3.8), metal, Vector3.new(0, 3.15, 0))
-	for _, k in ipairs({ -1, 1 }) do
-		local deck = disc(model, "Deck", at, 2.6, 0.3, Color3.fromRGB(20, 22, 28), nil, false)
-		deck.CFrame = base * CFrame.new(k * 2.9, 3.45, 0) * CFrame.Angles(0, 0, math.rad(90))
-		local pin = disc(model, "Pin", at, 0.5, 0.4, metal, nil, false)
-		pin.CFrame = base * CFrame.new(k * 2.9, 3.6, 0) * CFrame.Angles(0, 0, math.rad(90))
-	end
-	place(Vector3.new(2.2, 0.35, 2.2), Color3.fromRGB(70, 74, 90), Vector3.new(0, 3.45, 0))
-	for i = -1, 1 do
-		place(Vector3.new(0.3, 0.25, 0.9), Lobby.theme.corner, Vector3.new(i * 0.6, 3.75, 0), Enum.Material.Neon)
-	end
-	-- Parlantes a los lados, con el cono al frente y un anillo que brilla.
-	for _, k in ipairs({ -1, 1 }) do
-		place(Vector3.new(3, 6, 3), dark, Vector3.new(k * 7.2, 3, -0.4)).CanCollide = true
-		local cone = disc(model, "Cone", at, 2.2, 0.3, Color3.fromRGB(90, 94, 110), nil, false)
-		cone.CFrame = base * CFrame.new(k * 7.2, 3.8, 1.2) * CFrame.Angles(0, math.rad(90), 0)
-		local ring = disc(model, "Ring", at, 1.2, 0.35, Lobby.theme.trail, Enum.Material.Neon, false)
-		ring.CFrame = base * CFrame.new(k * 7.2, 1.6, 1.2) * CFrame.Angles(0, math.rad(90), 0)
-	end
-end
+-- (04/11/2026: se quitó la cabina de DJ; el escenario lleva instrumentos.)
 
 ----------------------------------------------------------------------
 -- Islas, pasarelas y lineas
@@ -1298,7 +1267,7 @@ local function planter(k, x, z, w, d, rng)
 		end
 	end
 	k.box("Soil", Vector3.new(w - 0.6, 0.2, d - 0.6), x, 1.15, z, rgb(86, 64, 46), Enum.Material.Ground)
-	local n = math.clamp(math.floor(w * d / 3), 2, 10)
+	local n = math.clamp(math.floor(w * d / 3), 2, 6)
 	for i = 1, n do
 		local fx = x + rng:NextNumber(-w / 2 + 0.7, w / 2 - 0.7)
 		local fz = z + rng:NextNumber(-d / 2 + 0.7, d / 2 - 0.7)
@@ -1725,9 +1694,21 @@ local function shopRoom(model, room)
 	local featuredAt = (frame * CFrame.new(0, 2.15, fzz)).Position
 	local featured = anchor(group, "ShopFeatured", featuredAt)
 	featured.CFrame = CFrame.lookAt(featuredAt, featuredAt + toward)
-	local plaque = box("ShopFeaturedPlaque", Vector3.new(5, 1.2, 0.3), 0, 1.4, fzz + 3.4, WALNUT_D, WOOD)
-	plaque.CFrame = frame * CFrame.new(0, 1.4, fzz + 3.4) * CFrame.Angles(math.rad(-20), 0, 0)
-	sign(plaque, Enum.NormalId.Back, "DESTACADO DEL DÍA", BRASS, 40)
+	--[[
+		(04/11/2026, el dueño: "nada de letreros flotantes; que sea un
+		letrero integrado a la vitrina, como las descripciones de las
+		cajas".) Un ATRIL de nogal delante del destacado con su placa
+		inclinada (ShopFeaturedTag): el cliente (ShopShowcase) escribe en
+		su cara de atrás "DESTACADO DEL DÍA", el nombre, la rareza y el
+		precio. Igual cada vitrina (ShopCaseTag_i) y la pasarela
+		(ShopRunwayTag).
+	]]
+	box("ShopFeaturedLectern", Vector3.new(0.6, 1.8, 0.6), 0, 0.9, fzz + 4.3, WALNUT_D, WOOD, true)
+	box("ShopFeaturedLecternFoot", Vector3.new(1.8, 0.2, 1.2), 0, 0.1, fzz + 4.3, WALNUT_D, WOOD)
+	local plaque = box("ShopFeaturedTag", Vector3.new(4.4, 2.2, 0.25), 0, 2, fzz + 4.3, WALNUT_D, WOOD)
+	plaque.CFrame = frame * CFrame.new(0, 2, fzz + 4.3) * CFrame.Angles(math.rad(-35), 0, 0)
+	local plaqueTrim = box("ShopFeaturedTagTrim", Vector3.new(4.6, 2.4, 0.2), 0, 2, fzz + 4.38, BRASS, Enum.Material.Metal)
+	plaqueTrim.CFrame = plaque.CFrame * CFrame.new(0, 0, -0.08)
 
 	------------------------------------------------------------------
 	-- A los lados: las ocho vitrinas de madera y cristal
@@ -1748,6 +1729,13 @@ local function shopRoom(model, room)
 		local inward = (frame * CFrame.new(0, 3.3, z)).Position - at
 		local case = anchor(group, "ShopCase_" .. i, at)
 		case.CFrame = CFrame.lookAt(at, at + inward.Unit)
+		-- su placa, en la cara del mueble que da al pasillo (el cliente
+		-- escribe en su cara Front)
+		local plateAt = (frame * CFrame.new(x - math.sign(x) * 2.88, 1.85, z)).Position
+		local plate = box("ShopCaseTag_" .. i, Vector3.new(4.2, 1.7, 0.16), 0, 0, 0, WALNUT_D, WOOD)
+		plate.CFrame = CFrame.lookAt(plateAt, plateAt + inward.Unit)
+		local plateTrim = box("ShopCaseTagTrim", Vector3.new(4.4, 1.9, 0.1), 0, 0, 0, BRASS, Enum.Material.Metal)
+		plateTrim.CFrame = plate.CFrame * CFrame.new(0, 0, 0.1)
 	end
 
 	-- Una planta en maceta de madera a cada lado de la puerta, por dentro.
@@ -1810,6 +1798,14 @@ local function shopRoom(model, room)
 	box("ShopRunwayTrim", Vector3.new(17.4, 0.3, 0.6), -28, 6.6, 16.8, BRASS, Enum.Material.Metal)
 	local signAt = (frame * CFrame.new(-28, 5.2, 16.8)).Position
 	anchor(group, "ShopRunwaySign", signAt)
+	-- la placa con lo que corre ahora, colgada bajo el cartel entre los
+	-- postes (el cliente escribe en su cara Back, la de la plaza)
+	local runTag = box("ShopRunwayTag", Vector3.new(9, 1.8, 0.3), -28, 2.6, 16.8, WALNUT_D, WOOD)
+	runTag.Name = "ShopRunwayTag"
+	box("ShopRunwayTagTrim", Vector3.new(9.3, 2.1, 0.2), -28, 2.6, 16.62, BRASS, Enum.Material.Metal)
+	for _, x in ipairs({ -31.5, -24.5 }) do
+		box("ShopRunwayChain", Vector3.new(0.12, 1, 0.12), x, 4, 16.8, rgb(46, 42, 44), Enum.Material.Metal)
+	end
 
 	-- Faroles en postes a lo largo del camino de entrada.
 	for _, z in ipairs({ 20, 28 }) do
@@ -1821,29 +1817,39 @@ local function shopRoom(model, room)
 end
 
 --[[
-	EL ESCENARIO (musica): una tarima con su concha de fondo y su
-	marquesina inclinada, la cabina del DJ arriba, torres de altavoces, un
-	ecualizador que brilla en la pared, notas flotando, luces de feria
-	colgadas hasta la pista y la pista de baile delante, con sus baldosas
-	que se encienden al ritmo (cliente). Delante de la tarima se abren las
-	canciones.
+	EL ESCENARIO DEL CAMPAMENTO (rehecho el 04/11/2026, el dueño: "el
+	escenario se sigue viendo muy desentonado con el mundo"). Antes: concha
+	ciruela, marquesina plana, cabina de DJ, altavoces con aros de neón,
+	ecualizador, notas flotantes y bola de disco. Ahora, un escenario de
+	madera de pueblo:
+	  - la TARIMA de tablones sobre un zócalo de piedra, con dos escalones,
+	    filete de latón y candilejas (farolitos) en el borde;
+	  - la PARED de fondo de tablas verticales con travesaños y dos alas
+	    abiertas;
+	  - el TEJADO a dos aguas de pizarra (la cumbrera de delante atrás) sobre
+	    cuatro postes con tornapuntas, el frontón de tablas en escalones con
+	    el letrero ESCENARIO (StageHeader) y faroles colgados de la viga;
+	  - encima, los INSTRUMENTOS: un piano de pared con su banqueta, una
+	    batería (bombo burdeos, tambores y platillos de latón) y un
+	    contrabajo en su soporte; dos altavoces de madera con rejilla;
+	  - la PISTA de tablones (DanceTile; el cliente enciende algunos en
+	    tonos cálidos al ritmo), luces de feria cálidas y bancas a los lados.
+	Delante de la tarima se abren las canciones (MusicSpot).
 ]]
 local function musicRoom(model, room)
 	local group, center, toward = plainRoom(model, room)
 	toward = axisToward(toward)
 	local k = kit(group, center, toward)
-	-- 03/11/2026: la tarima, los postes y el letrero, de nogal (antes
-	-- blancos); la concha y la marquesina, ciruela (los colores de la sala).
-	local white = rgb(107, 68, 41)
-	local wall = room.colors[2]
-	local accent = room.colors[3]
-	local dark = rgb(40, 36, 42)
+	local walnut, walnutD, honey = rgb(118, 78, 48), rgb(74, 46, 28), rgb(150, 104, 62)
+	local brass, iron, slate = rgb(196, 150, 70), rgb(46, 42, 44), rgb(58, 54, 62)
+	local stone, cream, burgundy = rgb(126, 120, 112), rgb(226, 214, 190), rgb(122, 35, 51)
+	local WOOD, METAL = Enum.Material.WoodPlanks, Enum.Material.Metal
 	local r = room.rect
 
-	-- La pista: baldosas que el cliente enciende al ritmo.
+	-- La pista: tablones que el cliente enciende al ritmo.
 	for gx = r[1] + 1, r[3] - 4 do
 		for gy = r[2] + 1, r[4] - 2 do
-			local tile = Scenery.block(group, Lobby.at(gx + 0.5, gy + 0.5, 0.06), Vector3.new(U - 0.3, 0.12, U - 0.3), Lobby.theme.path)
+			local tile = Scenery.block(group, Lobby.at(gx + 0.5, gy + 0.5, 0.06), Vector3.new(U - 0.3, 0.12, U - 0.3), (gx + gy) % 2 == 0 and honey or rgb(132, 92, 56), 0, WOOD)
 			tile.Name = "DanceTile"
 			tile.CastShadow = false
 			tile:SetAttribute("I", gx)
@@ -1851,63 +1857,163 @@ local function musicRoom(model, room)
 		end
 	end
 
-	-- La tarima, con su escalon y un filo de luz.
-	k.box("Stage", Vector3.new(40, 1.4, 14), 0, 0.7, -15, white, nil, true)
-	k.box("StageTrim", Vector3.new(40.2, 0.35, 0.3), 0, 1.25, -7.95, accent, Enum.Material.Neon).CastShadow = false
-	k.box("StageStep", Vector3.new(12, 0.7, 2), 0, 0.35, -7, white, nil, true)
-
-	-- La concha: pared del fondo con bandas, y dos alas.
-	k.box("Shell", Vector3.new(40, 15, 1), 0, 8.9, -22.5, wall, nil, true)
-	for _, y in ipairs({ 5.5, 9.5, 13.5 }) do
-		k.box("ShellBand", Vector3.new(40.1, 0.6, 1.05), 0, y, -22.5, accent).CastShadow = false
-	end
-	for _, side in ipairs({ -1, 1 }) do
-		k.box("ShellWing", Vector3.new(1, 15, 9), side * 20.5, 8.9, -18, wall, nil, true)
-	end
-
-	-- La marquesina, inclinada hacia la plaza, con su filo de luz y su
-	-- letrero, sobre dos postes.
-	local roof = k.box("Canopy", Vector3.new(44, 0.8, 18), 0, 16.8, -14, accent)
-	roof.CFrame = k.at(0, 16.8, -14) * CFrame.Angles(math.rad(-8), 0, 0)
-	k.box("CanopyLight", Vector3.new(44.4, 0.45, 0.45), 0, 17.8, -5.1, rgb(255, 236, 190), Enum.Material.Neon).CastShadow = false
-	for _, side in ipairs({ -1, 1 }) do
-		k.box("CanopyPost", Vector3.new(1.2, 17.6, 1.2), side * 20.8, 8.8, -5.8, white, nil, true)
-	end
-	local header = k.box("StageHeader", Vector3.new(26, 3, 0.6), 0, 20.2, -5.4, rgb(74, 46, 28), Enum.Material.WoodPlanks)
-	headerSign(header, "ESCENARIO", rgb(242, 234, 216))
-	k.box("StageHeaderTrim", Vector3.new(26.4, 0.3, 0.7), 0, 21.85, -5.4, rgb(217, 164, 65), Enum.Material.Metal)
-	k.box("StageHeaderTrim", Vector3.new(26.4, 0.3, 0.7), 0, 18.55, -5.4, rgb(217, 164, 65), Enum.Material.Metal)
-
-	-- La cabina del DJ arriba de la tarima, y dos torres de altavoces.
-	djBooth(group, k.at(0, 1.4, -15).Position, toward)
-	for _, side in ipairs({ -1, 1 }) do
-		k.box("SpeakerTower", Vector3.new(4.5, 9, 4), side * 16, 5.9, -14, dark, nil, true)
-		for _, cone in ipairs({ { 7.6, 3 }, { 3.9, 2 } }) do
-			local c = k.box("SpeakerCone", Vector3.new(0.4, cone[2], cone[2]), side * 16, cone[1], -11.9, rgb(90, 94, 110))
-			c.Shape = Enum.PartType.Cylinder
-			c.CFrame = k.at(side * 16, cone[1], -11.9) * CFrame.Angles(0, math.rad(90), 0)
-			local ring = k.box("SpeakerRing", Vector3.new(0.3, cone[2] + 0.6, cone[2] + 0.6), side * 16, cone[1], -11.95, accent, Enum.Material.Neon)
-			ring.Shape = Enum.PartType.Cylinder
-			ring.CFrame = k.at(side * 16, cone[1], -11.95) * CFrame.Angles(0, math.rad(90), 0)
-			ring.CastShadow = false
+	-- LA TARIMA
+	k.box("StageSkirt", Vector3.new(40.4, 1, 14.4), 0, 0.5, -15, stone, Enum.Material.Cobblestone, true)
+	k.box("Stage", Vector3.new(40, 0.4, 14), 0, 1.2, -15, walnut, WOOD, true)
+	k.box("StageTrim", Vector3.new(40.6, 0.25, 0.3), 0, 1.3, -7.85, brass, METAL)
+	k.box("StageStep", Vector3.new(12, 0.45, 1.4), 0, 0.23, -6.3, walnutD, WOOD, true)
+	k.box("StageStep", Vector3.new(12, 0.9, 1.4), 0, 0.45, -7.4, walnut, WOOD, true)
+	-- candilejas: farolitos en el borde de la tarima
+	for x = -18, 18, 6 do
+		if math.abs(x) > 6 then
+			k.box("Footlight", Vector3.new(0.9, 0.4, 0.6), x, 1.6, -8.5, iron, METAL)
+			local glowP = k.box("FootlightGlow", Vector3.new(0.7, 0.3, 0.2), x, 1.6, -8.2, rgb(255, 206, 140), Enum.Material.Neon)
+			glowP.CastShadow = false
 		end
 	end
 
-	-- Un ecualizador que brilla en la pared y notas que flotan.
-	decor("ecualizador", group, k.facing(0, 1.4, -21.6), { glow = true, yaw = 0, scale = 1.6 })
+	-- LA PARED de fondo y sus alas
+	k.box("Shell", Vector3.new(40, 14, 0.8), 0, 8.4, -22.4, walnut, WOOD, true)
+	for x = -18, 18, 4 do
+		k.box("ShellBoard", Vector3.new(0.25, 14, 0.9), x, 8.4, -22.3, walnutD, WOOD)
+	end
+	for _, y in ipairs({ 4, 12 }) do
+		k.box("ShellBatten", Vector3.new(40.2, 0.5, 1), 0, y, -22.2, walnutD, WOOD)
+	end
 	for _, side in ipairs({ -1, 1 }) do
-		decor("nota", group, k.facing(side * 13, 4, -21.5), { glow = true, yaw = 0, scale = 1.8, float = 3 + side })
+		local wing = k.box("ShellWing", Vector3.new(0.8, 14, 8), side * 21, 8.4, -18.5, walnut, WOOD, true)
+		wing.CFrame = k.at(side * 21.3, 8.4, -18.5) * CFrame.Angles(0, side * math.rad(14), 0)
 	end
 
-	-- Luces de feria de la marquesina a dos postes al borde de la pista.
+	-- LOS POSTES, la viga de delante y las tornapuntas
 	for _, side in ipairs({ -1, 1 }) do
-		k.box("LightPole", Vector3.new(0.5, 9, 0.5), side * 22, 4.5, 18, rgb(126, 92, 62), Enum.Material.Wood)
-		stringLights(group, k.at(side * 20.8, 17.2, -5.8).Position, k.at(side * 22, 9, 18).Position, 1.5)
+		for _, z in ipairs({ -5.5, -22.5 }) do
+			k.box("CanopyPost", Vector3.new(1.4, 15.4, 1.4), side * 21, 8.7, z, walnutD, WOOD, true)
+			k.box("CanopyPostFoot", Vector3.new(2.2, 1.2, 2.2), side * 21, 1.6, z, stone, Enum.Material.Cobblestone, true)
+		end
+		local brace = k.box("CanopyBrace", Vector3.new(0.6, 6, 0.6), side * 18.8, 13.6, -5.5, walnutD, WOOD)
+		brace.CFrame = k.at(side * 18.9, 13.9, -5.5) * CFrame.Angles(0, 0, side * math.rad(45))
+	end
+	k.box("CanopyBeam", Vector3.new(44, 1.4, 1.4), 0, 16.4, -5.5, walnutD, WOOD, true)
+	k.box("CanopyBeam", Vector3.new(44, 1.4, 1.4), 0, 16.4, -22.5, walnutD, WOOD, true)
+
+	-- EL TEJADO a dos aguas, la cumbrera de delante atrás
+	local RUN, RISE = 22.5, 8
+	local ang = math.atan(RISE / RUN)
+	local slope = math.sqrt(RUN * RUN + RISE * RISE)
+	for _, side in ipairs({ -1, 1 }) do
+		local roof = k.box("Canopy", Vector3.new(slope + 1, 0.8, 20), 0, 0, 0, slate, Enum.Material.Slate, true)
+		roof.CFrame = k.at(side * RUN / 2, 17.1 + RISE / 2, -14) * CFrame.Angles(0, 0, -side * ang)
+		-- tejas en hileras
+		for row = 1, 4 do
+			local band = k.box("CanopyShingle", Vector3.new(0.3, 0.25, 20.2), 0, 0, 0, rgb(70, 64, 72), Enum.Material.Slate)
+			band.CFrame = roof.CFrame * CFrame.new(-side * (slope / 2 - row * slope / 5), 0.45, 0) * CFrame.Angles(0, 0, 0)
+		end
+	end
+	k.box("CanopyRidge", Vector3.new(1.2, 1, 21), 0, 17.4 + RISE, -14, walnutD, WOOD)
+	-- el frontón de delante, de tablas en escalones, con el letrero
+	for s = 0, 6 do
+		local w = 44 * (1 - (s + 0.5) / 7)
+		k.box("CanopyGable", Vector3.new(w, 1.15, 0.6), 0, 17.6 + s * 1.15, -4.9, s % 2 == 0 and walnut or honey, WOOD)
+	end
+	local header = k.box("StageHeader", Vector3.new(18, 2.6, 0.5), 0, 19.6, -4.4, walnutD, WOOD)
+	headerSign(header, "ESCENARIO", cream)
+	k.box("StageHeaderTrim", Vector3.new(18.4, 0.25, 0.6), 0, 21, -4.4, brass, METAL)
+	k.box("StageHeaderTrim", Vector3.new(18.4, 0.25, 0.6), 0, 18.2, -4.4, brass, METAL)
+	-- faroles colgados de la viga
+	for _, x in ipairs({ -13, -4.5, 4.5, 13 }) do
+		k.box("CanopyChain", Vector3.new(0.12, 1.6, 0.12), x, 14.9, -5.5, iron, METAL)
+		k.box("CanopyLanternCap", Vector3.new(1, 0.25, 1), x, 14, -5.5, iron, METAL)
+		local lamp = k.box("CanopyLantern", Vector3.new(0.8, 1.1, 0.8), x, 13.3, -5.5, rgb(255, 206, 140), Enum.Material.Neon)
+		lamp.CastShadow = false
+		if x == -4.5 or x == 4.5 then
+			local light = Instance.new("PointLight")
+			light.Color = rgb(255, 200, 140)
+			light.Range = 18
+			light.Brightness = 1
+			light.Parent = lamp
+		end
+	end
+
+	-- LOS INSTRUMENTOS (sobre la tarima, y = 1.4)
+	local floorY = 1.4
+	do -- el piano de pared, a la izquierda
+		local px, pz = -12, -19
+		k.box("Piano", Vector3.new(6, 4.4, 2), px, floorY + 2.2, pz, walnutD, WOOD, true)
+		k.box("PianoTop", Vector3.new(6.3, 0.3, 2.3), px, floorY + 4.55, pz, walnut, WOOD)
+		k.box("PianoKeybed", Vector3.new(5.6, 0.5, 1.3), px, floorY + 2.6, pz + 1.5, walnutD, WOOD)
+		k.box("PianoKeys", Vector3.new(5.2, 0.15, 0.9), px, floorY + 2.92, pz + 1.6, cream)
+		for i = -7, 7 do
+			if i % 7 ~= 2 and i % 7 ~= 5 then
+				k.box("PianoBlackKey", Vector3.new(0.18, 0.12, 0.5), px + i * 0.33, floorY + 3.04, pz + 1.4, rgb(30, 26, 26))
+			end
+		end
+		k.box("PianoMusic", Vector3.new(2.4, 1.2, 0.1), px, floorY + 3.8, pz + 1.05, cream)
+		k.box("PianoBench", Vector3.new(3.4, 0.4, 1.3), px, floorY + 1.6, pz + 3.6, walnut, WOOD, true)
+		for _, dx in ipairs({ -1.4, 1.4 }) do
+			k.box("PianoBenchLeg", Vector3.new(0.3, 1.4, 1), px + dx, floorY + 0.7, pz + 3.6, walnutD, WOOD)
+		end
+	end
+	do -- la batería, al centro y al fondo
+		local dx, dz = 0, -18.5
+		k.box("DrumRiser", Vector3.new(10, 0.6, 7), dx, floorY + 0.3, dz, walnutD, WOOD, true)
+		local y0 = floorY + 0.6
+		k.box("BassDrum", Vector3.new(2.6, 2.6, 1.8), dx, y0 + 1.3, dz + 1, burgundy, Enum.Material.Fabric, true)
+		k.box("BassDrumHead", Vector3.new(2.2, 2.2, 0.1), dx, y0 + 1.3, dz + 1.95, cream)
+		k.box("BassDrumHoop", Vector3.new(2.7, 0.2, 1.9), dx, y0 + 2.55, dz + 1, brass, METAL)
+		for _, t in ipairs({ { -1.6, 3.3, 0.4, 1.3 }, { 1.6, 3.3, 0.4, 1.3 }, { -2.8, 1.4, 1.8, 1.6 } }) do
+			k.box("Tom", Vector3.new(t[4], 0.9, t[4]), dx + t[1], y0 + t[2], dz + t[3], burgundy, Enum.Material.Fabric)
+			k.box("TomHead", Vector3.new(t[4] - 0.2, 0.08, t[4] - 0.2), dx + t[1], y0 + t[2] + 0.48, dz + t[3], cream)
+			if t[2] < 2 then
+				for _, lx in ipairs({ -0.5, 0.5 }) do
+					k.box("TomLeg", Vector3.new(0.12, t[2], 0.12), dx + t[1] + lx, y0 + t[2] / 2, dz + t[3], iron, METAL)
+				end
+			end
+		end
+		for _, c in ipairs({ { -3.6, 4.6, -0.6 }, { 3.6, 4.2, -0.2 } }) do
+			k.box("CymbalStand", Vector3.new(0.14, c[2], 0.14), dx + c[1], y0 + c[2] / 2, dz + c[3], iron, METAL)
+			local cym = k.box("Cymbal", Vector3.new(2.2, 0.08, 2.2), dx + c[1], y0 + c[2], dz + c[3], brass, METAL)
+			cym.CFrame = k.at(dx + c[1], y0 + c[2], dz + c[3]) * CFrame.Angles(math.rad(8), math.rad(45), 0)
+		end
+		k.box("DrumStool", Vector3.new(1.2, 0.3, 1.2), dx, y0 + 1.7, dz - 1.6, walnut, WOOD, true)
+		k.box("DrumStoolLeg", Vector3.new(0.2, 1.6, 0.2), dx, y0 + 0.8, dz - 1.6, iron, METAL)
+	end
+	do -- el contrabajo en su soporte, a la derecha
+		local bx, bz = 12, -18.5
+		local body = k.box("BassBody", Vector3.new(2.6, 3.6, 1), bx, floorY + 2.4, bz, honey, WOOD)
+		body.CFrame = k.at(bx, floorY + 2.4, bz) * CFrame.Angles(0, 0, math.rad(-8))
+		local waist = k.box("BassWaist", Vector3.new(1.8, 1.2, 1), 0, 0, 0, honey, WOOD)
+		waist.CFrame = body.CFrame * CFrame.new(0, 2.3, 0)
+		local upper = k.box("BassUpper", Vector3.new(2.2, 1.6, 1), 0, 0, 0, honey, WOOD)
+		upper.CFrame = body.CFrame * CFrame.new(0, 3.6, 0)
+		local neck = k.box("BassNeck", Vector3.new(0.35, 4, 0.35), 0, 0, 0, walnutD, WOOD)
+		neck.CFrame = body.CFrame * CFrame.new(0, 6.2, 0.2)
+		local scroll = k.box("BassScroll", Vector3.new(0.5, 0.7, 0.5), 0, 0, 0, walnutD, WOOD)
+		scroll.CFrame = body.CFrame * CFrame.new(0, 8.4, 0.2)
+		local strings = k.box("BassStrings", Vector3.new(0.4, 6, 0.05), 0, 0, 0, cream)
+		strings.CFrame = body.CFrame * CFrame.new(0, 3.6, 0.55)
+		k.box("BassStand", Vector3.new(2, 0.3, 1.6), bx, floorY + 0.15, bz, iron, METAL)
+	end
+	-- dos altavoces de madera con rejilla
+	for _, side in ipairs({ -1, 1 }) do
+		local sx = side * 17
+		k.box("SpeakerTower", Vector3.new(3.6, 6, 2.6), sx, floorY + 3, -12, walnutD, WOOD, true)
+		k.box("SpeakerGrille", Vector3.new(3, 5.2, 0.2), sx, floorY + 3, -10.65, rgb(52, 44, 40), Enum.Material.Fabric)
+		for _, y in ipairs({ 0.2, 5.8 }) do
+			k.box("SpeakerTrim", Vector3.new(3.8, 0.2, 2.8), sx, floorY + y, -12, brass, METAL)
+		end
+	end
+
+	-- Luces de feria cálidas de la viga a dos postes al borde de la pista,
+	-- y bancas a los lados de la pista.
+	for _, side in ipairs({ -1, 1 }) do
+		k.box("LightPole", Vector3.new(0.6, 9, 0.6), side * 22, 4.5, 18, walnutD, WOOD)
+		k.box("LightPoleCap", Vector3.new(0.9, 0.3, 0.9), side * 22, 9.1, 18, brass, METAL)
+		stringLights(group, k.at(side * 21, 16, -5.5).Position, k.at(side * 22, 9, 18).Position, 1.5)
+		local p = k.at(side * 24.5, 0, 6).Position
+		parkBench(group, CFrame.lookAt(p, k.at(0, 0, 6).Position))
 	end
 	stringLights(group, k.at(-22, 9, 18).Position, k.at(22, 9, 18).Position, 2.5)
-
-	-- Una bola de disco sobre la pista.
-	decor("bola_disco", group, k.at(0, 0, 6), { glow = true, float = 7, scale = 1.6 })
 
 	local spot = anchor(group, "MusicSpot", k.at(0, 0, -4).Position)
 	trigger(spot, "music", "music", 6.5)
@@ -2476,14 +2582,42 @@ local function fameRoom(model, room)
 		k.ball("Acroterion", 1.2, side * 18.6, 17.9, 5.6, gold)
 	end
 
-	-- El podio, sobre el suelo del templo, con su numero delante.
-	-- Oro, plata y bronce de metal sobre una base de piedra oscura.
-	local podium = { { 0, 4, rgb(222, 172, 60), "1" }, { -1, 2.8, rgb(196, 200, 210), "2" }, { 1, 2, rgb(178, 112, 62), "3" } }
+	--[[
+		El podio, sobre el suelo del templo, con su número delante. Oro,
+		plata y bronce de metal sobre una base de piedra oscura.
+		(04/11/2026, el dueño: "los mejores tres están muy juntos, el
+		espacio está mal proporcionado, y los letreros que flotan estorban".)
+		Ahora cada podio está separado (11 entre centros, antes 7: se
+		tocaban), el primero un poco más atrás, y delante de cada uno hay un
+		ATRIL de nogal con su placa (PodiumPlaque1..3), donde LobbyService
+		escribe el nombre y los puntos; ya no hay carteles sobre la cabeza.
+	]]
+	local podium = { { 0, 4, rgb(222, 172, 60), "1", -3.5 }, { -1, 2.8, rgb(196, 200, 210), "2", -1.5 }, { 1, 2, rgb(178, 112, 62), "3", -1.5 } }
 	for i, p in ipairs(podium) do
-		local step = k.box("Podium", Vector3.new(6.6, p[2], 6.6), -p[1] * 7, 1.5 + p[2] / 2, -2, stone, SLATE, true)
+		-- (centrados en los huecos de las columnas de delante, que están en
+		-- ±9 y ±15: así ninguna columna tapa un podio)
+		local x, z = -p[1] * 12, p[5]
+		local step = k.box("Podium", Vector3.new(6, p[2], 6), x, 1.5 + p[2] / 2, z, stone, SLATE, true)
 		headerSign(step, p[4], p[3])
-		k.box("PodiumTop", Vector3.new(6.8, 0.4, 6.8), -p[1] * 7, 1.5 + p[2] + 0.2, -2, p[3], Enum.Material.Metal)
-		anchor(group, "Podium" .. i, k.at(-p[1] * 7, 1.5 + p[2] + 0.4, -2).Position)
+		k.box("PodiumTop", Vector3.new(6.2, 0.4, 6.2), x, 1.5 + p[2] + 0.2, z, p[3], Enum.Material.Metal)
+		anchor(group, "Podium" .. i, k.at(x, 1.5 + p[2] + 0.4, z).Position)
+		-- el atril con la placa, delante del podio
+		local lz = z + 4
+		k.box("PodiumLectern", Vector3.new(0.6, 2, 0.6), x, 2.5, lz, rgb(74, 46, 28), Enum.Material.WoodPlanks, true)
+		k.box("PodiumLecternFoot", Vector3.new(2, 0.2, 1.2), x, 1.6, lz, rgb(74, 46, 28), Enum.Material.WoodPlanks)
+		local plaque = k.box("PodiumPlaque" .. i, Vector3.new(4.6, 2, 0.25), x, 3.6, lz, rgb(74, 46, 28), Enum.Material.WoodPlanks)
+		plaque.CFrame = k.at(x, 3.6, lz) * CFrame.Angles(math.rad(-35), 0, 0)
+		local trim = k.box("PodiumPlaqueTrim", Vector3.new(4.8, 2.2, 0.2), x, 3.6, lz, p[3], Enum.Material.Metal)
+		trim.CFrame = plaque.CFrame * CFrame.new(0, 0, -0.08)
+		-- un foco cálido en el techo, sobre cada podio (el templo es oscuro)
+		local lamp = k.box("PodiumSpot", Vector3.new(1.2, 0.6, 1.2), x, 15.9, z, p[3], Enum.Material.Metal)
+		local spot = Instance.new("SpotLight")
+		spot.Face = Enum.NormalId.Bottom
+		spot.Angle = 40
+		spot.Range = 22
+		spot.Brightness = 2.2
+		spot.Color = rgb(255, 222, 180)
+		spot.Parent = lamp
 	end
 
 	-- El tablero de records, al fondo, mirando a la plaza. Hijo directo
@@ -2505,7 +2639,7 @@ local function fameRoom(model, room)
 
 	-- Topiarios a los lados de la escalinata y jardineras delante.
 	for _, side in ipairs({ -1, 1 }) do
-		decor("topiario", group, k.at(side * 6, 0, 12), { yaw = 0, scale = 1.3 })
+		decor("topiario", group, k.at(side * 10, 0, 12), { yaw = 0, scale = 1.3 })
 		planter(k, side * 16, 14, 7, 2.6, rng)
 	end
 end
@@ -3374,7 +3508,7 @@ end
 
 --[[
 	EL MOLINO (04/11/2026, el campamento): el molino de madera (Decor, con
-	un tinte de madera vieja), un campo de girasoles en tres hileras con su
+	un tinte de madera vieja), un campo de girasoles en dos hileras con su
 	cerca rústica alrededor, pacas de heno cuadradas atadas con cuerda y
 	una carretilla de madera.
 ]]
@@ -3383,9 +3517,9 @@ local function windmillGarden(model, g)
 	-- el patio de tierra
 	k.cyl("MillYard", 0.2, 24, -8, 0.02, -2, rgb(112, 90, 66), Enum.Material.Ground, true).CastShadow = false
 	decor("molino", group, k.facing(-6, 0, -10), { scale = 2.2, yaw = 0, tint = rgb(118, 90, 64), tintAmount = 0.62 })
-	for row = 0, 2 do
+	for row = 0, 1 do
 		for col = 0, 5 do
-			decor("girasol", group, k.facing(1 + col * 2.8 + (row % 2) * 1.4, 0, 1 + row * 3), { yaw = 0, scale = 1.25, tint = rgb(150, 120, 80), tintAmount = 0.3 })
+			decor("girasol", group, k.facing(1 + col * 2.8 + (row % 2) * 1.4, 0, 2.5 + row * 3.4), { yaw = 0, scale = 1.25, tint = rgb(150, 120, 80), tintAmount = 0.3 })
 		end
 	end
 	-- la cerca alrededor del campo
@@ -3453,6 +3587,7 @@ end
 -- Un punto del parque (fuera del pueblo, dentro de la avenida o fuera de
 -- ella) que no cae en una parcela, una calle, un jardin ni un sendero.
 local freeSpot
+local TUNNEL_CACHE, tunnelBusy = nil, false -- los recorridos de los túneles (ver Lobby.tunnelPaths)
 -- (Lo usa tambien el cliente: LobbyLife pone ahi su cesped y sus animales.)
 function Lobby.freeSpot(p)
 	return freeSpot(p)
@@ -3510,7 +3645,166 @@ function freeSpot(p)
 			return false
 		end
 	end
+	-- Los recorridos de las líneas de los túneles: nada encima.
+	if TUNNEL_CACHE and not tunnelBusy then
+		local q = Vector3.new(p.X, 0, p.Z)
+		for _, path in ipairs(TUNNEL_CACHE) do
+			for i = 1, #path.points - 1 do
+				local a, b = path.points[i] * Vector3.new(1, 0, 1), path.points[i + 1] * Vector3.new(1, 0, 1)
+				local ab = b - a
+				local t = math.clamp((q - a):Dot(ab) / ab:Dot(ab), 0, 1)
+				if (q - (a + ab * t)).Magnitude < 4 then
+					return false
+				end
+			end
+		end
+	end
 	return true
+end
+
+--[[
+	LOS TÚNELES DE LAS LÍNEAS (04/11/2026, el dueño: "quita la línea que
+	da vueltas a la plaza; que una que otra línea salga de un mini túnel A
+	en el bosque, se invente un recorrido sin atravesar las casas ni las
+	cosas y entre en un túnel B; con los accesorios, o que sea una de las
+	skins; no tantas, que se satura").
+	Tres parejas de bocas, en huecos libres del bosque entre la avenida y
+	el seto (medidos con freeSpot): `from` y `to` en grados y radio. El
+	recorrido es un ZIGZAG con giros de 90° como en el juego: de A a B se
+	avanza alternando dos direcciones perpendiculares (la de A a B girada
+	±45°), con tramos de largos distintos (semilla propia). Si el zigzag
+	pisa algo se prueba otro reparto; si ninguno vale, ese túnel no sale.
+	Lo usan el servidor (las bocas y la tierra del rastro) y el cliente
+	(TunnelRunners, la línea que corre). Devuelve { points, from, to }.
+]]
+Lobby.TUNNELS = {
+	{ from = { 164, 250 }, to = { 196, 222 }, seed = 11 },
+	{ from = { 342, 194 }, to = { 346, 252 }, seed = 41 },
+	{ from = { 238, 194 }, to = { 244, 250 }, seed = 37 },
+}
+local function tunnelZigzag(A, B, rng)
+	local d = (B - A) * Vector3.new(1, 0, 1)
+	local L = d.Magnitude
+	local dir = d.Unit
+	local s = math.sqrt(0.5)
+	local u = Vector3.new(dir.X * s - dir.Z * s, 0, dir.X * s + dir.Z * s)
+	local v = Vector3.new(dir.X * s + dir.Z * s, 0, -dir.X * s + dir.Z * s)
+	local each = L * s
+	local n = math.max(2, math.floor(each / 9))
+	local function split()
+		local parts, sum = {}, 0
+		for i = 1, n do
+			parts[i] = rng:NextNumber(0.55, 1.45)
+			sum += parts[i]
+		end
+		for i = 1, n do
+			parts[i] = parts[i] / sum * each
+		end
+		return parts
+	end
+	local us, vs = split(), split()
+	local pts = { A }
+	local p = A
+	for i = 1, n do
+		p += u * us[i]
+		table.insert(pts, p)
+		p += v * vs[i]
+		table.insert(pts, p)
+	end
+	pts[#pts] = B
+	return pts, u, v
+end
+function Lobby.tunnelPaths()
+	if TUNNEL_CACHE then
+		return TUNNEL_CACHE
+	end
+	tunnelBusy = true
+	local list = {}
+	for _, t in ipairs(Lobby.TUNNELS) do
+		local A = Lobby.polar(t.from[1], t.from[2], GRASS_TOP)
+		local B = Lobby.polar(t.to[1], t.to[2], GRASS_TOP)
+		local rng = Random.new(t.seed)
+		for _ = 1, 40 do
+			local pts, u = tunnelZigzag(A, B, rng)
+			local lastDir = ((pts[#pts] - pts[#pts - 1]) * Vector3.new(1, 0, 1)).Unit
+			-- se mira el recorrido entero y las dos bocas
+			local ok = freeSpot(A - u * 3) and freeSpot(B + lastDir * 3)
+			for i = 1, #pts - 1 do
+				local a, b = pts[i], pts[i + 1]
+				local len = (b - a).Magnitude
+				for k = 0, math.ceil(len / 2) do
+					local q = a:Lerp(b, k / math.max(1, math.ceil(len / 2)))
+					local r = ((q - Lobby.ORIGIN) * Vector3.new(1, 0, 1)).Magnitude
+					if r < Lobby.AVENUE_RADIUS + 10 or r > Lobby.FENCE_R - 22 or not freeSpot(q) then
+						ok = false
+						break
+					end
+				end
+				if not ok then
+					break
+				end
+			end
+			if ok then
+				table.insert(list, { points = pts, out = u, into = lastDir })
+				break
+			end
+		end
+	end
+	tunnelBusy = false
+	TUNNEL_CACHE = list
+	return list
+end
+
+--[[
+	UNA BOCA DE TÚNEL: un montículo de piedra caliza con musgo encima, el
+	hueco oscuro con su marco de madera (dos postes y el dintel, como la
+	entrada de una mina), una viga encima y un farolito. `facing` es hacia
+	donde mira el hueco (por donde sale o entra la línea).
+]]
+local function tunnelMouth(parent, at, facing, seed)
+	local group = Instance.new("Model")
+	group.Name = "TunnelMouth"
+	group.Parent = parent
+	local k = kit(group, at, facing)
+	local rock, rockD = rgb(150, 142, 130), rgb(128, 120, 110)
+	local moss = rgb(88, 116, 66)
+	local walnutD, iron = rgb(74, 46, 28), rgb(46, 42, 44)
+	local STONE = Enum.Material.Limestone
+	local rng = Random.new(seed)
+	k.box("TunnelRock", Vector3.new(9, 5.4, 6), 0, 2.7, -1.5, rock, STONE, true)
+	for _, l in ipairs({ { -4.4, 2, -1, 3.6, 4, 5 }, { 4.4, 1.8, -1.2, 3.4, 3.6, 5 }, { 0, 5.4, -1.8, 7, 2.4, 5 } }) do
+		local lump = k.box("TunnelRock", Vector3.new(l[4], l[5], l[6]), l[1], l[2], l[3], rng:NextNumber() < 0.5 and rock or rockD, STONE, true)
+		lump.CFrame = k.at(l[1], l[2], l[3]) * CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), math.rad(rng:NextNumber(-20, 20)), math.rad(rng:NextNumber(-12, 12)))
+	end
+	local top = k.box("TunnelMoss", Vector3.new(7.6, 0.8, 5), 0, 6.6, -1.8, moss, Enum.Material.Grass)
+	top.CFrame = k.at(0, 6.6, -1.8) * CFrame.Angles(math.rad(5), math.rad(rng:NextNumber(-10, 10)), math.rad(3))
+	-- el hueco y su marco
+	k.box("TunnelHole", Vector3.new(3.6, 3.4, 0.4), 0, 1.7, 1.5, rgb(18, 16, 14), Enum.Material.SmoothPlastic)
+	for _, s in ipairs({ -1, 1 }) do
+		k.box("TunnelPost", Vector3.new(0.6, 3.9, 0.7), s * 2.1, 1.95, 1.7, walnutD, Enum.Material.WoodPlanks, true)
+	end
+	k.box("TunnelLintel", Vector3.new(5, 0.7, 0.8), 0, 4.1, 1.7, walnutD, Enum.Material.WoodPlanks, true)
+	k.box("TunnelSill", Vector3.new(4.4, 0.25, 1.4), 0, 0.12, 2, rgb(104, 88, 68), Enum.Material.Ground)
+	-- el farolito, a un lado
+	k.box("TunnelLampPost", Vector3.new(0.3, 3.6, 0.3), 3.6, 1.8, 2.6, iron, Enum.Material.Metal)
+	local lamp = k.box("TunnelLamp", Vector3.new(0.7, 0.8, 0.7), 3.6, 3.9, 2.6, rgb(255, 206, 140), Enum.Material.Neon)
+	lamp.CastShadow = false
+	k.box("TunnelLampCap", Vector3.new(0.9, 0.2, 0.9), 3.6, 4.4, 2.6, iron, Enum.Material.Metal)
+	return group
+end
+
+-- Las bocas de todos los túneles (A mira hacia donde sale la línea; B,
+-- hacia donde llega).
+local function tunnels(model)
+	local group = Instance.new("Model")
+	group.Name = "Tunnels"
+	group.Parent = model
+	for i, path in ipairs(Lobby.tunnelPaths()) do
+		local pts = path.points
+		local A, B = pts[1], pts[#pts]
+		tunnelMouth(group, A - path.out * 1.8, path.out, 500 + i * 7).Name = "TunnelMouth_" .. i .. "A"
+		tunnelMouth(group, B + path.into * 1.8, -path.into, 600 + i * 7).Name = "TunnelMouth_" .. i .. "B"
+	end
 end
 
 --[[
@@ -6017,6 +6311,17 @@ local function groundUnderParts(model)
 			end
 		end
 	end
+	-- El rastro de tierra por donde corren las líneas de los túneles.
+	for _, path in ipairs(Lobby.tunnelPaths()) do
+		for i = 1, #path.points - 1 do
+			local a, b = path.points[i], path.points[i + 1]
+			local n = math.ceil((b - a).Magnitude / 2)
+			for s = 0, n do
+				local q = a:Lerp(b, s / n)
+				mark(q.X, q.Z)
+			end
+		end
+	end
 	-- Una sola lectura y escritura del terreno del parque (las dos capas de
 	-- arriba): donde hay pasto en una casilla marcada, pasa a tierra. No
 	-- cambia la altura.
@@ -6087,6 +6392,8 @@ function Lobby.build(parent)
 		GARDEN_BUILDERS[g.id](model, g)
 	end
 	friendDoor(model)
+	-- los recorridos de los túneles, antes de repartir nada por el parque
+	tunnels(model)
 	parkourTower(model)
 	academy(model)
 	minigames(model)
@@ -6645,7 +6952,10 @@ end
 	arma el cliente, buildLife, no viaja por la red). Bajo ella cabe la
 	torre del ritmo; los pájaros vuelan dentro.
 ]]
-Lobby.DOME = { radius = 297, wall = 12, top = 190, ribs = 40, rings = 9, oculus = 14 }
+-- (04/11/2026, segunda vuelta, el dueño: "más trabajada, más realista,
+-- como una cúpula real"): 12 aros, parteluces, ventilas, contrafuertes,
+-- arcos en las puertas, canalón, linterna con cupulita y lámpara de araña.
+Lobby.DOME = { radius = 297, wall = 12, top = 190, ribs = 40, rings = 12, oculus = 14 }
 
 function Lobby.buildDome(parent)
 	local D = Lobby.DOME
@@ -6655,8 +6965,11 @@ function Lobby.buildDome(parent)
 	local O = Lobby.ORIGIN
 	local y0 = GRASS_TOP
 	local walnut, walnutD = rgb(107, 68, 41), rgb(74, 46, 28)
-	local brass, stone, slate = rgb(196, 150, 70), rgb(132, 126, 118), rgb(58, 54, 62)
+	local brass, copper = rgb(196, 150, 70), rgb(150, 98, 64)
+	local stone, stoneD, slate = rgb(132, 126, 118), rgb(108, 102, 96), rgb(58, 54, 62)
+	local iron = rgb(46, 42, 44)
 	local GLASS = rgb(206, 226, 230)
+	local vrng = Random.new(2611)
 	local function part(name, size, cf, color, material, transparency)
 		local p = Instance.new("Part")
 		p.Name = name
@@ -6675,12 +6988,21 @@ function Lobby.buildDome(parent)
 		p.Parent = model
 		return p
 	end
+	-- el vidrio, con un pelo de variación (vidrio viejo, soplado a mano)
 	local function glass(name, size, cf)
-		return part(name, size, cf, GLASS, Enum.Material.Glass, 0.86)
+		local c = GLASS:Lerp(rgb(214, 222, 200), vrng:NextNumber(0, 0.5))
+		return part(name, size, cf, c, Enum.Material.Glass, 0.85 + vrng:NextNumber(-0.03, 0.03))
 	end
 	local function beam(name, a, b, thick, color, material)
 		local len = (b - a).Magnitude
 		return part(name, Vector3.new(thick, thick, len + thick * 0.5), CFrame.lookAt((a + b) / 2, b), color, material)
+	end
+	local light = function(p, range, brightness)
+		local l = Instance.new("PointLight")
+		l.Color = rgb(255, 200, 140)
+		l.Range = range
+		l.Brightness = brightness
+		l.Parent = p
 	end
 	local N = D.ribs
 	local step = math.pi * 2 / N
@@ -6698,7 +7020,8 @@ function Lobby.buildDome(parent)
 		return Vector3.new(O.X + math.cos(a) * r, y, O.Z + math.sin(a) * r)
 	end
 
-	-- LA PARED
+	-- LA PARED: zócalo de piedra, contrafuertes, postes, vidrio y portales
+	local PLINTH = 2.6
 	local wallTop = y0 + D.wall
 	for j = 0, N - 1 do
 		local a0, a1 = j * step, (j + 1) * step
@@ -6707,27 +7030,70 @@ function Lobby.buildDome(parent)
 		local along = (p1 - p0).Unit
 		local chord = (p1 - p0).Magnitude
 		local frame = CFrame.fromMatrix(mid, along, Vector3.yAxis) -- x a lo largo, z de dentro a fuera
-		part("DomeFooting", Vector3.new(chord + 1, 2, 3), frame * CFrame.new(0, 1, 0), stone, Enum.Material.Cobblestone)
-		part("DomePost", Vector3.new(1.6, D.wall, 1.6), CFrame.new(p0 + Vector3.new(0, D.wall / 2 + 1, 0)), walnut, Enum.Material.WoodPlanks)
-		part("DomePostCap", Vector3.new(2, 0.5, 2), CFrame.new(p0 + Vector3.new(0, D.wall + 1.25, 0)), brass, Enum.Material.Metal)
-		part("DomeWallBeam", Vector3.new(chord + 1.6, 1.2, 1.8), frame * CFrame.new(0, D.wall + 0.6, 0), walnutD, Enum.Material.WoodPlanks)
-		local paneW = chord - 1.6
-		local paneH = D.wall - 2
-		if isGate(j) then
-			-- el portal: hueco de 16, dos postes con su dintel y vidrio a los lados
-			local side = (paneW - 16) / 2
+		local outward = Vector3.new(mid.X - O.X, 0, mid.Z - O.Z).Unit
+		local gate = isGate(j)
+		-- el zócalo (se abre en las puertas) y su albardilla
+		if gate then
+			for _, s in ipairs({ -1, 1 }) do
+				local w = chord / 2 - 8
+				part("DomePlinth", Vector3.new(w, PLINTH, 3), frame * CFrame.new(s * (8 + w / 2), PLINTH / 2, 0), stone, Enum.Material.Cobblestone)
+				part("DomePlinthCap", Vector3.new(w, 0.4, 3.4), frame * CFrame.new(s * (8 + w / 2), PLINTH + 0.2, 0), stoneD, Enum.Material.Slate)
+			end
+		else
+			part("DomePlinth", Vector3.new(chord + 0.6, PLINTH, 3), frame * CFrame.new(0, PLINTH / 2, 0), stone, Enum.Material.Cobblestone)
+			part("DomePlinthCap", Vector3.new(chord + 0.6, 0.4, 3.4), frame * CFrame.new(0, PLINTH + 0.2, 0), stoneD, Enum.Material.Slate)
+		end
+		-- el contrafuerte de piedra por fuera, en la costilla, en dos cuerpos
+		local pier = onRing(a0, R + 2.2, y0)
+		local pierFrame = CFrame.lookAt(pier, pier + Vector3.new(math.cos(a0), 0, math.sin(a0)))
+		part("DomeButtress", Vector3.new(2.6, 6, 3.6), pierFrame * CFrame.new(0, 3, 0), stone, Enum.Material.Cobblestone)
+		part("DomeButtress", Vector3.new(2.2, 5, 2.4), pierFrame * CFrame.new(0, 8.2, 0.5), stoneD, Enum.Material.Cobblestone)
+		part("DomeButtressCap", Vector3.new(2.6, 0.5, 2.8), pierFrame * CFrame.new(0, 10.9, 0.5) * CFrame.Angles(math.rad(-20), 0, 0), slate, Enum.Material.Slate)
+		-- el poste de nogal con su remate (ojo: en `frame`, +z es hacia dentro)
+		part("DomePost", Vector3.new(1.6, D.wall - PLINTH, 1.6), CFrame.new(p0 + Vector3.new(0, (D.wall + PLINTH) / 2, 0)), walnut, Enum.Material.WoodPlanks)
+		part("DomePostCap", Vector3.new(2, 0.5, 2), CFrame.new(p0 + Vector3.new(0, D.wall + 0.25, 0)), brass, Enum.Material.Metal)
+		-- la viga de anillo (la que recibe la cúpula), con pernos de latón,
+		-- y el canalón de cobre por fuera
+		part("DomeWallBeam", Vector3.new(chord + 1.6, 1.4, 2), frame * CFrame.new(0, D.wall + 0.7, 0), walnutD, Enum.Material.WoodPlanks)
+		for _, bx in ipairs({ -chord / 4, chord / 4 }) do
+			part("DomeBolt", Vector3.new(0.4, 0.4, 0.2), frame * CFrame.new(bx, D.wall + 0.7, 1.05), brass, Enum.Material.Metal)
+		end
+		part("DomeGutter", Vector3.new(chord + 1.4, 0.6, 0.8), frame * CFrame.new(0, D.wall + 1.2, -1.4), copper, Enum.Material.Metal)
+		local paneH = D.wall - PLINTH - 0.4
+		local paneY = PLINTH + 0.4 + paneH / 2
+		if gate then
+			-- EL PORTAL: dos jambas, un arco de dovelas de nogal y faroles
+			local side = (chord - 1.6) / 2 - 8
 			for _, s in ipairs({ -1, 1 }) do
 				local cx = s * (8 + side / 2)
-				glass("DomePane", Vector3.new(side, paneH, 0.3), frame * CFrame.new(cx, 2 + paneH / 2, 0))
-				part("DomeRail", Vector3.new(side, 0.3, 0.5), frame * CFrame.new(cx, 2 + paneH / 2, 0), brass, Enum.Material.Metal)
-				part("DomeDoorPost", Vector3.new(1.4, D.wall, 1.8), frame * CFrame.new(s * 8, D.wall / 2 + 1, 0), walnut, Enum.Material.WoodPlanks)
-				part("DomeDoorBrace", Vector3.new(0.6, 4, 0.6), frame * CFrame.new(s * 6.6, D.wall - 1.6, 0) * CFrame.Angles(0, 0, s * 0.7), walnutD, Enum.Material.WoodPlanks)
+				glass("DomePane", Vector3.new(side, paneH, 0.3), frame * CFrame.new(cx, paneY, 0))
+				part("DomeRail", Vector3.new(side, 0.3, 0.5), frame * CFrame.new(cx, paneY, 0), brass, Enum.Material.Metal)
+				part("DomeDoorPost", Vector3.new(1.6, 5, 2.2), frame * CFrame.new(s * 7.6, 2.5, 0), stoneD, Enum.Material.Cobblestone)
+				local lamp = part("DomeDoorLantern", Vector3.new(0.8, 1.1, 0.8), frame * CFrame.new(s * 9.4, 6, 1.4), rgb(255, 206, 140), Enum.Material.Neon)
+				light(lamp, 12, 0.7)
+				part("DomeDoorLanternCap", Vector3.new(1, 0.25, 1), frame * CFrame.new(s * 9.4, 6.7, 1.4), iron, Enum.Material.Metal)
+				part("DomeDoorLanternArm", Vector3.new(0.15, 0.15, 1.2), frame * CFrame.new(s * 9.4, 6.8, 0.8), iron, Enum.Material.Metal)
 			end
-			part("DomeDoorHeader", Vector3.new(17.4, 1.2, 2), frame * CFrame.new(0, D.wall - 0.4, 0), walnutD, Enum.Material.WoodPlanks)
-			part("DomeDoorTrim", Vector3.new(17.6, 0.25, 2.1), frame * CFrame.new(0, D.wall - 1.1, 0), brass, Enum.Material.Metal)
+			-- el arco: dovelas en semicírculo, de jamba a jamba
+			local ac, ar = 4, 6.8
+			local segs = 9
+			for s = 0, segs - 1 do
+				local t0, t1 = s / segs * math.pi, (s + 1) / segs * math.pi
+				local q0 = frame * CFrame.new(math.cos(t0) * ar, ac + math.sin(t0) * ar, 0)
+				local q1 = frame * CFrame.new(math.cos(t1) * ar, ac + math.sin(t1) * ar, 0)
+				local seg = beam("DomeArch", q0.Position, q1.Position, 1.6, s % 2 == 0 and walnutD or walnut, Enum.Material.WoodPlanks)
+				seg.Size = Vector3.new(2.2, 1.6, seg.Size.Z)
+			end
+			part("DomeKeystone", Vector3.new(1.6, 1.8, 2.4), frame * CFrame.new(0, ac + ar + 0.2, 0), brass, Enum.Material.Metal)
+			part("DomeDoorHeader", Vector3.new(17.4, 0.8, 2), frame * CFrame.new(0, D.wall - 0.4, 0), walnutD, Enum.Material.WoodPlanks)
 		else
-			glass("DomePane", Vector3.new(paneW, paneH, 0.3), frame * CFrame.new(0, 2 + paneH / 2, 0))
-			part("DomeRail", Vector3.new(paneW, 0.3, 0.5), frame * CFrame.new(0, 2 + paneH / 2, 0), brass, Enum.Material.Metal)
+			-- vidrio en dos hojas con su parteluz y travesaño
+			for _, s in ipairs({ -1, 1 }) do
+				local w = (chord - 1.6) / 2
+				glass("DomePane", Vector3.new(w - 0.2, paneH, 0.3), frame * CFrame.new(s * w / 2, paneY, 0))
+			end
+			part("DomeMullion", Vector3.new(0.4, paneH, 0.5), frame * CFrame.new(0, paneY, 0), walnutD, Enum.Material.WoodPlanks)
+			part("DomeRail", Vector3.new(chord - 1.6, 0.3, 0.5), frame * CFrame.new(0, paneY + paneH * 0.15, 0), brass, Enum.Material.Metal)
 		end
 	end
 
@@ -6752,33 +7118,72 @@ function Lobby.buildDome(parent)
 			local normal = right:Cross(up).Unit
 			local upO = normal:Cross(right).Unit
 			local w = ((B - A).Magnitude + (Dd - C).Magnitude) / 2
-			glass("DomePanel", Vector3.new(w, up.Magnitude, 0.25), CFrame.fromMatrix(center, right.Unit, upO))
-			-- la costilla (nogal) y el aro (latón)
+			local cf = CFrame.fromMatrix(center, right.Unit, upO)
+			-- algunas VENTILAS abiertas (en el tercer aro, una de cada cinco)
+			if i == 3 and j % 5 == 2 then
+				local hinge = cf * CFrame.new(0, up.Magnitude / 2, 0)
+				glass("DomeVent", Vector3.new(w * 0.9, up.Magnitude * 0.9, 0.25), hinge * CFrame.Angles(math.rad(-14), 0, 0) * CFrame.new(0, -up.Magnitude * 0.45, 0))
+				part("DomeVentFrame", Vector3.new(w * 0.92, 0.3, 0.4), hinge * CFrame.Angles(math.rad(-14), 0, 0) * CFrame.new(0, -up.Magnitude * 0.9, 0), walnutD, Enum.Material.WoodPlanks)
+			else
+				glass("DomePanel", Vector3.new(w, up.Magnitude, 0.25), cf)
+			end
+			-- el parteluz del panel (glazing bar), la costilla y el aro
+			if i < D.rings - 3 then
+				part("DomeGlazingBar", Vector3.new(0.35, up.Magnitude, 0.35), cf, walnutD, Enum.Material.WoodPlanks)
+			end
 			beam("DomeRib", A, C, 1.3, walnut, Enum.Material.WoodPlanks)
 			if i > 0 then
-				beam("DomeHoop", A, B, 0.7, brass, Enum.Material.Metal)
+				beam("DomeHoop", A, B, i % 3 == 0 and 1 or 0.6, i % 3 == 0 and walnutD or brass, i % 3 == 0 and Enum.Material.WoodPlanks or Enum.Material.Metal)
 			end
 		end
 	end
 
-	-- LA LINTERNA de arriba
+	-- LA LINTERNA de arriba: anillo, columnas, vidrio, cornisa y cupulita
 	local ringY = P(D.rings, 0).Y
 	local lr = D.oculus
 	for j = 0, 7 do
 		local a0, a1 = j / 8 * math.pi * 2, (j + 1) / 8 * math.pi * 2
 		local p0, p1 = onRing(a0, lr, ringY), onRing(a1, lr, ringY)
-		beam("LanternBase", p0, p1, 1.6, walnutD, Enum.Material.WoodPlanks)
-		part("LanternPost", Vector3.new(1, 7, 1), CFrame.new(p0 + Vector3.new(0, 3.5, 0)), walnut, Enum.Material.WoodPlanks)
-		local mid = (p0 + p1) / 2 + Vector3.new(0, 3.5, 0)
-		glass("LanternPane", Vector3.new((p1 - p0).Magnitude - 1, 6, 0.25), CFrame.lookAt(mid, Vector3.new(O.X, mid.Y, O.Z)))
-		beam("LanternTop", p0 + Vector3.new(0, 7, 0), p1 + Vector3.new(0, 7, 0), 1.2, walnutD, Enum.Material.WoodPlanks)
+		beam("LanternBase", p0, p1, 1.8, walnutD, Enum.Material.WoodPlanks)
+		part("LanternColumn", Vector3.new(1.1, 8, 1.1), CFrame.new(p0 + Vector3.new(0, 4.4, 0)), walnut, Enum.Material.WoodPlanks)
+		part("LanternColumnCap", Vector3.new(1.5, 0.4, 1.5), CFrame.new(p0 + Vector3.new(0, 8.5, 0)), brass, Enum.Material.Metal)
+		local mid = (p0 + p1) / 2 + Vector3.new(0, 4.4, 0)
+		glass("LanternPane", Vector3.new((p1 - p0).Magnitude - 1.1, 7, 0.25), CFrame.lookAt(mid, Vector3.new(O.X, mid.Y, O.Z)))
+		beam("LanternCornice", p0 + Vector3.new(0, 8.9, 0), p1 + Vector3.new(0, 8.9, 0), 1.4, walnutD, Enum.Material.WoodPlanks)
 	end
-	for k, w in ipairs({ 32, 26, 19, 12, 6 }) do
-		local roof = part("LanternRoof", Vector3.new(w, 1.2, w), CFrame.new(O.X, ringY + 7.4 + k * 1.1, O.Z) * CFrame.Angles(0, (k % 2) * math.pi / 4, 0), slate, Enum.Material.Slate)
-		roof.Name = "LanternRoof"
+	-- la cupulita: octógonos de pizarra cada vez más pequeños, con sus filetes
+	for k2, w in ipairs({ 30, 27, 23, 18, 13, 8, 4 }) do
+		local y = ringY + 9.4 + k2 * 0.95
+		part("LanternRoof", Vector3.new(w, 1, w), CFrame.new(O.X, y, O.Z), slate, Enum.Material.Slate)
+		part("LanternRoof", Vector3.new(w, 1, w), CFrame.new(O.X, y, O.Z) * CFrame.Angles(0, math.pi / 4, 0), slate, Enum.Material.Slate)
+		if k2 % 2 == 0 then
+			part("LanternRoofTrim", Vector3.new(w + 0.3, 0.2, w + 0.3), CFrame.new(O.X, y - 0.5, O.Z) * CFrame.Angles(0, math.pi / 8, 0), brass, Enum.Material.Metal)
+		end
 	end
-	part("LanternFinial", Vector3.new(1.4, 4, 1.4), CFrame.new(O.X, ringY + 15.5, O.Z), brass, Enum.Material.Metal)
-	part("LanternFinialBall", Vector3.new(2.2, 2.2, 2.2), CFrame.new(O.X, ringY + 18, O.Z) * CFrame.Angles(math.rad(45), 0, math.rad(45)), brass, Enum.Material.Metal)
+	part("LanternFinial", Vector3.new(1.4, 4, 1.4), CFrame.new(O.X, ringY + 18.6, O.Z), brass, Enum.Material.Metal)
+	part("LanternFinialBall", Vector3.new(2.2, 2.2, 2.2), CFrame.new(O.X, ringY + 21.2, O.Z) * CFrame.Angles(math.rad(45), 0, math.rad(45)), brass, Enum.Material.Metal)
+	-- la veleta
+	part("LanternVane", Vector3.new(0.2, 3, 0.2), CFrame.new(O.X, ringY + 23.6, O.Z), iron, Enum.Material.Metal)
+	part("LanternVaneArrow", Vector3.new(4, 0.3, 0.15), CFrame.new(O.X, ringY + 24.6, O.Z), iron, Enum.Material.Metal)
+	part("LanternVaneTail", Vector3.new(1, 1, 0.12), CFrame.new(O.X - 1.8, ringY + 24.6, O.Z) * CFrame.Angles(0, 0, math.rad(45)), iron, Enum.Material.Metal)
+
+	-- LA LÁMPARA DE ARAÑA, colgada del centro sobre la plaza
+	local lampY = y0 + 110
+	part("ChandelierChain", Vector3.new(0.4, ringY - lampY, 0.4), CFrame.new(O.X, (ringY + lampY) / 2, O.Z), iron, Enum.Material.Metal)
+	for tier, rr in ipairs({ 9, 6 }) do
+		local ty = lampY - (tier - 1) * 3.5
+		for j = 0, 7 do
+			local a0, a1 = j / 8 * math.pi * 2, (j + 1) / 8 * math.pi * 2
+			beam("ChandelierRing", onRing(a0, rr, ty), onRing(a1, rr, ty), 0.5, brass, Enum.Material.Metal)
+			beam("ChandelierArm", Vector3.new(O.X, lampY + 2, O.Z), onRing(a0, rr, ty), 0.3, brass, Enum.Material.Metal)
+			local candle = part("ChandelierCandle", Vector3.new(0.6, 1, 0.6), CFrame.new(onRing(a0, rr, ty + 0.8)), rgb(255, 206, 140), Enum.Material.Neon)
+			if j % 4 == 0 and tier == 1 then
+				light(candle, 40, 1.2)
+			end
+		end
+	end
+	part("ChandelierHub", Vector3.new(2.4, 3, 2.4), CFrame.new(O.X, lampY + 1, O.Z), brass, Enum.Material.Metal)
+	part("ChandelierDrop", Vector3.new(1.2, 1.2, 1.2), CFrame.new(O.X, lampY - 5.2, O.Z) * CFrame.Angles(math.rad(45), 0, math.rad(45)), brass, Enum.Material.Metal)
 	return model
 end
 
@@ -7041,130 +7446,10 @@ function Lobby.buildLife(parent, lobbyModel)
 	-- (04/11/2026: se quitaron las LÍNEAS LEJANAS de neón que daban vueltas
 	-- por el cielo recogiendo gemas: eran más "cosas volando".)
 
-	--[[
-		La linea viva. Las cuatro esquinas de la plaza llevan a los cuatro
-		mundos, asi que SE TURNAN: sale una del bosque, da la vuelta entera,
-		se apaga, y solo entonces arranca la de la noche, y asi. Cada turno
-		pinta la linea del color de su mundo.
-
-		Las piezas son las mismas en los cuatro turnos (unas 160): lo unico
-		que cambia es desde donde se empieza a contar y de que color se
-		pinta. Dibujar cuatro recorridos a la vez serian casi mil partes
-		para que solo se vea una.
-	]]
-	do
-		local path = Lobby.livePath()
-		local width, height = 1.5, 0.4
-		local turns = {}
-		for _, world in ipairs(Lobby.WORLDS) do
-			table.insert(turns, Config.themes[world.id].trail)
-		end
-		local segments = {}
-		local total = 0
-		for i = 1, #path - 1 do
-			local a, b = path[i], path[i + 1]
-			local length = (b - a).Magnitude
-			local part = Scenery.block(model, a, Vector3.new(width, height, width), turns[1])
-			part.CastShadow = false
-			part.Transparency = 1
-			segments[i] = { part = part, a = a, b = b, length = length, from = total }
-			total += length
-		end
-		local head = Scenery.block(model, path[1], Vector3.new(width + 0.3, height + 0.2, width + 0.3), turns[1])
-		head.CastShadow = false
-
-		--[[
-			Diez diamantes repartidos por DISTANCIA, como en un nivel de
-			verdad. Antes se ponia uno cada seis tramos y, al redondear los
-			giros, los tramos se multiplicaron: por eso de pronto habia el
-			doble y saturaban la plaza.
-		]]
-		local gems = {}
-		local function pointAt(d)
-			for _, s in ipairs(segments) do
-				if d >= s.from and d <= s.from + s.length then
-					return s.a + (s.b - s.a).Unit * (d - s.from)
-				end
-			end
-			return segments[1].a
-		end
-		for i = 1, 10 do
-			local at = total * ((i - 0.5) / 10)
-			table.insert(gems, { gem = spinningGem(pointAt(at) + Vector3.new(0, 2.4, 0), 1.3, rgb(255, 200, 70), 2), at = at })
-		end
-		local boxes = {
-			{ x = pointAt(total * 0.22).X, z = pointAt(total * 0.22).Z, y = top.Y + 1.6, kind = "heart" },
-			{ x = pointAt(total * 0.72).X, z = pointAt(total * 0.72).Z, y = top.Y + 1.6, kind = "heart" },
-		}
-		PathBuilder.buildCheckpoints(model, boxes, 0)
-
-		local speed = 16
-		local hold = 2.5
-		local loop = total / speed + hold
-		local lastLap = -1
-		table.insert(items, {
-			update = function(now)
-				local lap = math.floor(now / loop)
-				local d = (now - lap * loop) * speed
-				-- De quien es el turno: una vuelta cada mundo, por orden.
-				local turn = lap % #turns
-				local start = total * (turn / #turns)
-				if lap ~= lastLap then
-					lastLap = lap
-					local color = turns[turn + 1]
-					head.Color = color
-					for _, s in ipairs(segments) do
-						s.part.Color = color
-					end
-					for _, g in ipairs(gems) do
-						g.gem.Transparency = 0
-					end
-				end
-				local fading = d > total
-				for _, s in ipairs(segments) do
-					-- Cuanto lleva recorrido este tramo CONTANDO desde la
-					-- esquina de este turno (la vuelta da la vuelta entera).
-					local rel = (s.from - start + total) % total
-					local along = math.clamp(d - rel, 0, s.length)
-					if along <= 0 then
-						s.part.Transparency = 1
-					else
-						--[[
-							La regla de la esquina, igual que en el juego: el tramo
-							que TERMINA se queda con el cubo de la esquina (se alarga
-							medio ancho pasado su final) y el que empieza arranca en
-							su sitio, sin sobresalir hacia atras. Antes los dos
-							ocupaban ese mismo cubo y las caras peleaban entre si:
-							eso era el recorte que se veia en cada giro.
-						]]
-						local dir = (s.b - s.a).Unit
-						local extend = (along >= s.length) and width / 2 or 0
-						local length = math.max(along + extend, 0.01)
-						local center = s.a + dir * (length / 2)
-						s.part.Size = Vector3.new(width, height, length)
-						s.part.CFrame = CFrame.lookAt(center, center + dir)
-						s.part.Transparency = fading and math.clamp((d - total) / (hold * speed), 0, 1) or 0
-					end
-				end
-				local hd = (start + math.clamp(d, 0, total)) % total
-				for _, s in ipairs(segments) do
-					if hd >= s.from and hd <= s.from + s.length then
-						head.CFrame = CFrame.new(s.a + (s.b - s.a).Unit * (hd - s.from))
-						break
-					end
-				end
-				head.Transparency = fading and 1 or 0
-				for _, g in ipairs(gems) do
-					-- Se recoge cuando la cabeza pasa por encima, contando
-					-- desde la esquina de este turno.
-					local rel = (g.at - start + total) % total
-					if g.gem.Transparency == 0 and d >= rel then
-						g.gem.Transparency = 1
-					end
-				end
-			end,
-		})
-	end
+	-- (04/11/2026, el dueño: "la línea que se mueve redondeando la plaza
+	-- donde aparecemos, quítala, no se ve bien". Se quitó la línea viva de
+	-- la plaza, con sus diamantes y sus cajas; ahora salen algunas líneas
+	-- de túneles en el bosque, ver Lobby.TUNNELS.)
 
 	if lobbyModel then
 		for _, obj in ipairs(lobbyModel:GetDescendants()) do
@@ -7215,7 +7500,7 @@ function Lobby.buildLife(parent, lobbyModel)
 				-- La pista: cada baldosa cambia de color en cada golpe, en un
 				-- patron que sale de su sitio (no del azar).
 				local i, j = obj:GetAttribute("I") or 0, obj:GetAttribute("J") or 0
-				local base = obj.Color
+				local base, baseMat = obj.Color, obj.Material
 				local lastBeat = -1
 				table.insert(items, {
 					update = function(now)
@@ -7224,11 +7509,12 @@ function Lobby.buildLife(parent, lobbyModel)
 							lastBeat = b
 							local pick = (i * 3 + j * 5 + b) % 6
 							if pick < #BEAT_COLORS and (i + j + b) % 2 == 0 then
-								obj.Color = BEAT_COLORS[pick + 1]
+								-- (04/11/2026) un brillo cálido y suave, no de discoteca
+								obj.Color = BEAT_COLORS[pick + 1]:Lerp(rgb(60, 36, 20), 0.45)
 								obj.Material = Enum.Material.Neon
 							else
 								obj.Color = base
-								obj.Material = Enum.Material.SmoothPlastic
+								obj.Material = baseMat
 							end
 						end
 					end,
