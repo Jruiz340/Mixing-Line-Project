@@ -593,6 +593,8 @@ return function(t)
 		-- (04/11/2026, más tarde: a 31500 con el escenario rehecho, los
 		-- túneles, las placas y los atriles. Lo que más pesa son las zonas
 		-- temáticas, Biomes ~18700: la fase 8 las ordena y lo bajará.)
-		t.ok(parts < 31500, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (04/11/2026, fase 8: las zonas ordenadas, sin flores ni piedras
+		-- sueltas: de ~18700 a ~12100; el tope baja a 26000.)
+		t.ok(parts < 26000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

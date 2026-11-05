@@ -304,10 +304,19 @@ bandadas); **cúpula de vidrio y madera** (`Lobby.buildDome`, cliente);
 **túneles con líneas que corren** (`Lobby.tunnelPaths` + cliente
 `TunnelRunners.luau`); escenario de campamento; jardines rehechos; placas
 integradas en la tienda (`ShopShowcase.plateGui`) y atriles en el top 3
-(`LobbyService.plaque`). Tope de partes de la prueba del lobby: 31500 (las
-zonas, Biomes, son ~18700: la fase 8 lo bajará).
-**SIGUIENTE: fase 8, ordenar las ZONAS DE ANIMALES** (biomas) al mismo
-estilo. Luego fase 9 (juegos de mesa: faltan las imágenes de Grok, guía en
+(`LobbyService.plaque`). Tope de partes de la prueba del lobby: 26000
+(bajado en la fase 8; las zonas, Biomes, son ~12 100).
+**FASE 8, primera tanda HECHA (04/11/2026)**: las zonas de animales
+ordenadas (README, "Fase 8, primera tanda"): revisor automático en Studio
+(modelos que se pisan, hundidos, en el agua), arroyo del otoño apartado a
+lo largo (`creekLine`, `wet`), faroles fuera de los sitios (`sites`),
+Decor con `yaw = 0` en lo que debe mirar al camino (si no, gira al azar),
+fuera flores/setas/piedras sueltas, `bdecor` (tinte 0,42) y colores de
+terreno, puertas y peñascos apagados, y a cubitos `farmCabin`,
+`canvasTent`, `hayBale`, `octo` (silo, depósito, iglús), pagoda, acacias
+y portales de los noobs. Zonas ~12 100 partes (antes ~18 600). Falta que
+el dueño lo mire; luego la segunda tanda (peñascos del borde, selva algo
+vacía, granero/templo/saloon/pirámide). Luego fase 9 (juegos de mesa: faltan las imágenes de Grok, guía en
 `ENCARGO_GROK.md`, irán a `dancing-line/assets/grok/`) y segunda vuelta a
 los animales. El estilo que quiere el dueño está en la memoria
 `estilo-visual-mixing-line` (nada infantil, voxel, poco saturado, sin
@@ -333,7 +342,8 @@ suele decir "Target is not reachable" pero ejecuta igual: comprobar con
 otra llamada.
 
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
-raíz), empezando por la sección **00000000000000000** (iconos propios, 03/11), luego **0000000000000000** (segunda vuelta de personajes y tiendas, 03/11), luego **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
+raíz), empezando por las de arriba del todo (la más nueva,
+**00000000000000000000000**, las zonas ordenadas del 04/11), luego **00000000000000000** (iconos propios, 03/11), luego **0000000000000000** (segunda vuelta de personajes y tiendas, 03/11), luego **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
 que la recorra y empieza por lo que falle.
 

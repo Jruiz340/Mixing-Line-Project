@@ -2884,6 +2884,59 @@ detalles de siempre (manchas, crines, cuernos...). Revisado con una fila
 de todas las especies en Studio. Pendiente: una segunda vuelta especie
 por especie con texturas de pelo como las de Morita.
 
+**Fase 8, primera tanda: las zonas de animales, ordenadas (04/11/2026).**
+Se armaron las ocho zonas en Studio (modo edición, carpeta temporal) y un
+revisor automático buscó modelos que se pisan, hundidos, flotando o
+metidos en el agua: ~230 choques y ~40 cosas en el agua antes, 8 roces
+pequeños (una mata al pie de su árbol, calabazas en su hilera) después.
+Lo que se arregló:
+- **El arroyo del otoño** solo se apartaba en su punto medio: tenía
+  dentro un farol, una banca, un arce y montones de hojas y setas. Ahora
+  su recorrido (`creekLine`) se fija ANTES de los caminos y se aparta a
+  lo largo (cada 4 studs); los faroles miran el agua con la lista `wet`.
+- **Una duna se comía el portal de los noobs** del desierto: las dunas
+  solo salen donde no tapan nada.
+- **Faroles y bancas dentro de los sitios** (el corral...): `trails`
+  recibe los sitios (`sites`) y no pone nada dentro.
+- **Cosas giradas al azar**: Decor gira cada diseño al azar si no se le
+  da `yaw`, así que la casa, el torii, los faroles japoneses, la cascada,
+  la valla y el muñeco miraban a cualquier lado. Ahora van con `yaw = 0`
+  y de cara al camino (la cascada, hacia su laguna y un poco más atrás:
+  `fallsSpot`, apartada antes de decorar la orilla).
+- **El desorden de cosas sueltas**: fuera los prados de flores
+  (`meadowPatch`), las matas de los caminos (`trailFlowers`), las setas,
+  hojas, calabazas y piedrecitas repartidas. Al pie de los árboles, como
+  mucho una mata y sin pisar nada (`UNDER`). Juncos, rocas y nenúfares de
+  las orillas, repartidos alrededor y sin pisarse.
+- **Colores**: el suelo de cada zona, poco saturado (`TERRAIN_COLORS`:
+  hojarasca tostada, arenisca, arena y barro apagados, nieve sin brillo);
+  todo lo de Decor en las zonas con un tinte cálido más fuerte
+  (`bdecor`, 0,42); las puertas (`GATE_COLORS`) y los peñascos del borde
+  (`EdgeCliffs`) en tonos apagados; abetos y palmeras con verdes de pino.
+- **A cubitos y rehecho** (no solo color): el silo, octogonal de chapa
+  con aros, tejado en escalones y escalera; pacas de heno cuadradas y
+  atadas (`hayBale`); el espantapájaros de cubos; la CASA DE CAMPO y la
+  CABAÑA DEL OTOÑO nuevas (`farmCabin`: zócalo de piedra, paredes de
+  tablones en dos tonos, esquinas de troncos, tejado de pizarra con
+  hastiales en escalones, chimenea, porche y ventanas con luz); las
+  tiendas del otoño y las jaimas del desierto de lona (`canvasTent`, como
+  las del campamento; la de Decor salía morada); la pagoda de revoque con
+  postes oscuros, tejados de pizarra y remate de bronce; el depósito del
+  oeste con duelas, aros, vigas y tejado; las acacias con ramas y copa
+  plana de cubos; los iglús de bloques de nieve en hiladas; los cocos de
+  cubito; el portal de los noobs de piedra con remates de bronce y un velo
+  violeta apagado (sin gemas de neón). `octo` hace lo "redondo de
+  cubitos" (una cruz y un cuadrado: esquinas en escalón).
+- **Bancas**: las de las zonas son la banca de nogal y hierro del parque
+  (`parkBench`).
+- **Peso**: las zonas pasan de ~18 600 a ~12 100 partes y el lobby
+  entero de ~30 900 a ~24 300.
+- Revisado en Studio con capturas (sin Play) y Studio devuelto tal cual.
+  Queda para las siguientes tandas: los peñascos del borde (bloques
+  grandes y lisos), la selva algo vacía sin el sotobosque y una vuelta
+  zona por zona a lo que aún es de Decor (granero, templo, saloon,
+  pirámide...).
+
 ### Los iconos propios del juego y las fotos de los personajes (03/11/2026)
 
 El dueño no quiere los emojis de siempre: pidió "nuestros propios emojis

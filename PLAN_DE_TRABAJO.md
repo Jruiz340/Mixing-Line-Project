@@ -66,8 +66,15 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       tareas y montar.
 
 ## Fase 8. Ordenar el mapa de las zonas
-- [ ] Buscar y arreglar piezas superpuestas, cosas metidas en el terreno o
-      en el agua, desorden visual; reorganizar donde haga falta.
+- [x] Buscar y arreglar piezas superpuestas, cosas metidas en el terreno o
+      en el agua, desorden visual; reorganizar donde haga falta
+      (04/11/2026, primera tanda: revisor automático en Studio, arroyo,
+      duna, cosas giradas al azar, cosas sueltas fuera, colores apagados,
+      silo, pacas, casas, tiendas, pagoda, depósito, acacias, iglús y
+      portales a cubitos; ~18 600 → ~12 100 partes. Ver README).
+- [ ] Segunda tanda: los peñascos del borde (bloques lisos), la selva algo
+      vacía, y zona por zona lo que queda (granero, templo, saloon,
+      pirámide, cerezos...). Antes, que el dueño mire la primera tanda.
 
 ## Fase 9. Juegos de mesa con identidad
 - [ ] Ajedrez: piezas 3D propias con estética musical, e imágenes 2D de

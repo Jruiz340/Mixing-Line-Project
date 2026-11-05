@@ -15,7 +15,31 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 0000000000000000000000. Escenario, cúpula, túneles, tienda y top 3 (04/11/2026) — EMPEZAR POR AQUÍ
+## 00000000000000000000000. Las zonas de animales, ordenadas (fase 8, 04/11/2026) — EMPEZAR POR AQUÍ
+
+- [ ] Recorre las ocho zonas: ¿se ven ordenadas, sin flores, setas ni
+      piedrecitas sueltas por el suelo, y con colores apagados que casan
+      con el campamento (ni chillones ni grises)?
+- [ ] Otoño: nada dentro del arroyo (ni faroles, ni bancas, ni árboles);
+      el camino lo cruza por su puente. La cabaña es de troncos y pizarra,
+      con porche y ventanas con luz, y mira al camino; la tienda del
+      campamento es de lona (no morada).
+- [ ] Granja: la casa de campo nueva mira al camino; el silo es de chapa
+      gris a cubitos (no un cilindro); pacas de heno cuadradas; el
+      espantapájaros de cubos.
+- [ ] Bambú: la pagoda de revoque con tejados de pizarra; el torii y los
+      faroles bien de frente al camino.
+- [ ] Selva: la cascada mira a su laguna. ¿Se ve demasiado vacía?
+- [ ] Oeste: el depósito de agua de duelas con aros. Desierto: las jaimas
+      de lona miran a su fogata y el portal de los noobs no está tapado
+      por una duna. Sabana: acacias con ramas y copa plana. Invierno:
+      iglús de bloques de nieve (no bolas).
+- [ ] Los portales de los noobs: de piedra, sin gemas de neón; los noobs
+      siguen saliendo y entrando por ellos.
+- [ ] Las bancas de las zonas son las de nogal y hierro del parque.
+- [ ] ¿Va más fluido al entrar en las zonas? (Pesan un tercio menos.)
+
+## 0000000000000000000000. Escenario, cúpula, túneles, tienda y top 3 (04/11/2026)
 
 - [ ] El escenario es de madera y pizarra con piano, batería y
       contrabajo; la pista de tablones brilla suave al ritmo; la prueba

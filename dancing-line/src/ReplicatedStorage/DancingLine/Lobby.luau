@@ -4679,6 +4679,14 @@ end
 	no repartido por todas partes. Se miro en Studio con capturas.
 ]]
 local BY = Lobby.BIOME_Y
+-- (Fase 8, 04/11/2026) En las zonas, lo de Decor lleva un tinte calido mas
+-- fuerte que en el parque: los colores de cada tema quedan apagados y casan
+-- con el atardecer del campamento.
+local function bdecor(id, parent, cf, opts)
+	opts = table.clone(opts or {})
+	opts.tintAmount = opts.tintAmount or 0.42
+	return decor(id, parent, cf, opts)
+end
 local TERRAIN = nil -- el Terrain (nil en las pruebas de Lune: alli no hay)
 
 local function flatV(v)
@@ -4742,11 +4750,13 @@ local PATCH_MAT = {
 }
 local TERRAIN_COLORS = {
 	-- (04/11/2026: el pasto, más apagado; ahora también es el del parque)
-	{ Enum.Material.Grass, rgb(104, 132, 72) }, { Enum.Material.LeafyGrass, rgb(214, 144, 66) },
-	{ Enum.Material.Ground, rgb(150, 112, 76) }, { Enum.Material.Pavement, rgb(204, 200, 190) },
-	{ Enum.Material.Sandstone, rgb(204, 122, 78) }, { Enum.Material.Sand, rgb(238, 208, 148) },
-	{ Enum.Material.Mud, rgb(212, 188, 112) }, { Enum.Material.Snow, rgb(246, 249, 255) },
-	{ Enum.Material.Glacier, rgb(178, 222, 246) }, { Enum.Material.Rock, rgb(150, 152, 150) },
+	-- (04/11/2026, fase 8: las zonas, poco saturadas como el campamento:
+	-- hojarasca tostada, arenisca y arena apagadas, nieve sin brillo)
+	{ Enum.Material.Grass, rgb(104, 132, 72) }, { Enum.Material.LeafyGrass, rgb(166, 116, 70) },
+	{ Enum.Material.Ground, rgb(150, 112, 76) }, { Enum.Material.Pavement, rgb(166, 158, 146) },
+	{ Enum.Material.Sandstone, rgb(166, 108, 80) }, { Enum.Material.Sand, rgb(204, 182, 142) },
+	{ Enum.Material.Mud, rgb(166, 148, 102) }, { Enum.Material.Snow, rgb(222, 226, 232) },
+	{ Enum.Material.Glacier, rgb(158, 184, 198) }, { Enum.Material.Rock, rgb(140, 138, 132) },
 }
 
 -- El suelo de una zona: su porcion del anillo, de terreno, a BIOME_Y.
@@ -4849,10 +4859,20 @@ end
 local function lagoon(group, b, l, rng, taken)
 	local style = l[5]
 	local circles = lagoonCircles(b, l)
-	for _, c in ipairs(circles) do
-		table.insert(taken, { c[1], c[2] + 3 })
+	-- (Fase 8: la orilla se decora mirando lo que ya hay, sin contar el
+	-- sitio de la propia laguna; los circulos se apartan despues.)
+	local function shoreFree(p, gap)
+		for _, q in ipairs(taken) do
+			if flatV(q[1] - circles[1][1]).Magnitude > 2 and flatV(p - q[1]).Magnitude < gap + q[2] then
+				return false
+			end
+		end
+		return true
 	end
 	if style == "hielo" then
+		for _, c in ipairs(circles) do
+			table.insert(taken, { c[1], c[2] + 3 })
+		end
 		for _, c in ipairs(circles) do
 			tfill("FillCylinder", CFrame.new(c[1].X, BY + 0.1 - 4, c[1].Z), 8, c[2], Enum.Material.Glacier)
 		end
@@ -4873,17 +4893,24 @@ local function lagoon(group, b, l, rng, taken)
 		tfill("FillCylinder", CFrame.new(c[1].X, Lobby.LAGOON_FLOOR - 4, c[1].Z), 8, c[2] - 0.6, Enum.Material.Sand)
 	end
 	-- La orilla, con juncos en grupos, rocas y nenufares (a proposito, no
-	-- por todas partes).
+	-- por todas partes). (Fase 8: repartidos alrededor, sin pisarse ni
+	-- pisar lo que ya hay.)
+	local base = rng:NextNumber(0, math.pi * 2)
 	for k = 0, 4 do
-		local a = rng:NextNumber(0, math.pi * 2)
+		local a = base + k * (math.pi * 2 / 5) + rng:NextNumber(-0.25, 0.25)
 		local c = circles[1]
 		local at = shoreAlong(circles, c[1], Vector3.new(math.cos(a), 0, math.sin(a))) + Vector3.new(math.cos(a), 0, math.sin(a)) * (k < 3 and 0.6 or 2.2)
-		if k < 3 then
-			decor("juncos", group, CFrame.new(at) * CFrame.Angles(0, a, 0), { scale = rng:NextNumber(1.1, 1.5) })
-		else
-			decor("roca_musgo", group, CFrame.new(at + Vector3.new(0, -0.3, 0)), { scale = rng:NextNumber(0.9, 1.3), detail = 1 })
+		if shoreFree(at, 1.5) then
+			if k < 3 then
+				bdecor("juncos", group, CFrame.new(at) * CFrame.Angles(0, a, 0), { scale = rng:NextNumber(1.1, 1.5) })
+			else
+				bdecor("roca_musgo", group, CFrame.new(at + Vector3.new(0, -0.3, 0)), { scale = rng:NextNumber(0.9, 1.3), detail = 1 })
+			end
+			table.insert(taken, { at, 2.5 })
 		end
-		table.insert(taken, { at, 2.5 })
+	end
+	for _, c in ipairs(circles) do
+		table.insert(taken, { c[1], c[2] + 3 })
 	end
 	-- Las lagunas grandes tienen un muelle de madera que entra en el agua,
 	-- del lado del parque, y una banca en la orilla.
@@ -4921,15 +4948,18 @@ local function lagoon(group, b, l, rng, taken)
 			end
 		end
 		if benchAt then
-			decor("banca", group, CFrame.lookAt(benchAt, Vector3.new(c[1].X, BY, c[1].Z)), { scale = 1.2 })
-			table.insert(taken, { benchAt, 2.5 })
+			-- (fase 8: la banca de nogal y hierro del parque, mirando al agua)
+			parkBench(group, CFrame.lookAt(benchAt, Vector3.new(c[1].X, BY, c[1].Z)), 5)
+			table.insert(taken, { benchAt, 3 })
 		end
 		table.insert(taken, { shoreP, 4 })
 	end
 	if style == "agua" then
-		for _ = 1, 3 do
-			local a, d = rng:NextNumber(0, math.pi * 2), rng:NextNumber(0.3, 0.7) * circles[1][2]
-			decor("nenufar", group, CFrame.new(circles[1][1].X + math.cos(a) * d, Lobby.WATER_Y, circles[1][1].Z + math.sin(a) * d), { scale = 1.2 })
+		-- (fase 8: separados entre si, a un tercio de vuelta cada uno)
+		local a0 = rng:NextNumber(0, math.pi * 2)
+		for i = 0, 2 do
+			local a, d = a0 + i * 2.1, (0.42 + 0.12 * i) * circles[1][2]
+			bdecor("nenufar", group, CFrame.new(circles[1][1].X + math.cos(a) * d, Lobby.WATER_Y, circles[1][1].Z + math.sin(a) * d), { scale = 1.2 })
 		end
 	end
 	return circles
@@ -4957,8 +4987,9 @@ end
 local function bridge(group, center, along, length, width, style)
 	along = flatV(along).Unit
 	local frame = CFrame.lookAt(Vector3.new(center.X, BY, center.Z), Vector3.new(center.X, BY, center.Z) + along)
-	local wood = style == "rojo" and rgb(196, 60, 50) or rgb(156, 108, 70)
-	local plank = style == "rojo" and rgb(170, 120, 80) or rgb(176, 126, 82)
+	-- (fase 8: nogal; el del bambu, laca bermellon apagada)
+	local wood = style == "rojo" and rgb(140, 62, 50) or rgb(110, 76, 50)
+	local plank = style == "rojo" and rgb(132, 96, 66) or rgb(140, 100, 66)
 	local rise = math.min(2.6, length * 0.1)
 	local n = math.floor(length / 0.95)
 	local m = Instance.new("Model")
@@ -5030,10 +5061,11 @@ local function pathLamp(group, at, face, style)
 	m.Parent = group
 	local light
 	if style == "japones" then
-		decor("farol_japones", m, CFrame.new(at) * CFrame.Angles(0, face, 0), { scale = 1.3 })
-		local glow = Scenery.block(m, at, Vector3.new(0.6, 0.6, 0.6), rgb(255, 220, 150), 0, Enum.Material.Neon)
-		glow.CFrame = CFrame.new(at + Vector3.new(0, 2.4, 0))
-		glow.Transparency = 0.4
+		bdecor("farol_japones", m, CFrame.new(at) * CFrame.Angles(0, face, 0), { scale = 1.3 })
+		-- (fase 8: la luz, dentro de la caja del farol; antes iba en el poste)
+		local glow = Scenery.block(m, at, Vector3.new(0.9, 0.8, 0.9), rgb(255, 206, 140), 0, Enum.Material.Neon)
+		glow.CFrame = CFrame.new(at + Vector3.new(0, 4.35, 0))
+		glow.Transparency = 0.3
 		light = glow
 	elseif style == "antorcha" then
 		local post = Scenery.block(m, at, Vector3.new(0.35, 4.6, 0.35), rgb(120, 84, 52), 0, Enum.Material.Wood)
@@ -5077,7 +5109,9 @@ end
 ]]
 local FAROL_GAP = 30
 local lampCount = 0
-local function trails(group, b, taken, circles)
+-- `wet`: el agua (lagunas y arroyo) donde no va ningun farol; `sites`: los
+-- sitios de la zona (fase 8: antes caian faroles dentro del corral).
+local function trails(group, b, taken, circles, sites)
 	local segs = {}
 	local width = b.id == "oeste" and 10 or 7
 	local sinceLamp, sideFlip = FAROL_GAP * 0.6, 1
@@ -5116,15 +5150,17 @@ local function trails(group, b, taken, circles)
 							wet = true
 						end
 					end
-					if not wet and ((at - Lobby.ORIGIN) * Vector3.new(1, 0, 1)).Magnitude > Lobby.FENCE_R + 8 then
+					if not wet and isFree(sites, at, 1.5) and ((at - Lobby.ORIGIN) * Vector3.new(1, 0, 1)).Magnitude > Lobby.FENCE_R + 8 then
 						pathLamp(group, Vector3.new(at.X, BY, at.Z), math.atan2(-side.X * sideFlip, -side.Z * sideFlip), LAMP_STYLE[b.id])
 						table.insert(taken, { at, 2 })
-						-- Y una banca junto a uno de cada dos faroles, mirando al camino.
+						-- Y una banca junto a uno de cada dos faroles, mirando al camino
+						-- (la de nogal y hierro del parque).
 						lampCount = (lampCount or 0) + 1
-						if lampCount % 2 == 0 and b.id ~= "desierto" then
-							local bench = at + dir * 3.2
-							decor("banca", group, CFrame.lookAt(Vector3.new(bench.X, BY, bench.Z), Vector3.new(bench.X, BY, bench.Z) - side * sideFlip), { scale = 1.1, palette = b.id == "invierno" and "nieve" or nil })
-							table.insert(taken, { bench, 2 })
+						local bench = at + dir * 3.4
+						if lampCount % 2 == 0 and b.id ~= "desierto" and isFree(sites, bench, 3) then
+							local seat = Vector3.new(bench.X, BY, bench.Z)
+							parkBench(group, CFrame.lookAt(seat, seat - side * sideFlip), 5)
+							table.insert(taken, { bench, 3 })
 						end
 					end
 					sideFlip = -sideFlip
@@ -5139,14 +5175,15 @@ end
 -- Los arboles de bloques (pocas partes) para los bosques grandes.
 local function blockFir(group, p, h, snow, rng)
 	local k = kit(group, p, Vector3.new(1, 0, 0))
-	k.box("FirTrunk", Vector3.new(0.9, h * 0.3, 0.9), 0, h * 0.15, 0, rgb(110, 80, 60), Enum.Material.Wood, true)
-	local green = rgb(54, 116, 88):Lerp(rgb(70, 136, 96), rng:NextNumber())
+	k.box("FirTrunk", Vector3.new(0.9, h * 0.3, 0.9), 0, h * 0.15, 0, rgb(96, 70, 52), Enum.Material.Wood, true)
+	-- (fase 8: verdes de pino como los del campamento, no azulados)
+	local green = rgb(52, 82, 62):Lerp(rgb(66, 96, 64), rng:NextNumber())
 	for i = 0, 2 do
 		local w, y = h * (0.62 - i * 0.17), h * (0.34 + i * 0.22)
 		local tier = k.box("FirTier", Vector3.new(w, h * 0.24, w), 0, y, 0, green, Enum.Material.Grass)
 		tier.CFrame = k.at(0, y, 0) * CFrame.Angles(0, i * 0.5 + rng:NextNumber(0, 0.3), 0)
 		if snow then
-			local cap = k.box("FirSnow", Vector3.new(w * 0.78, h * 0.06, w * 0.78), 0, y + h * 0.13, 0, rgb(248, 250, 255), Enum.Material.Snow)
+			local cap = k.box("FirSnow", Vector3.new(w * 0.78, h * 0.06, w * 0.78), 0, y + h * 0.13, 0, rgb(222, 226, 232), Enum.Material.Snow)
 			cap.CFrame = tier.CFrame * CFrame.new(0, h * 0.13, 0)
 		end
 	end
@@ -5161,13 +5198,14 @@ local function blockPalm(group, p, h, rng)
 		x += math.sin(lean) * h / 4
 	end
 	local top = k.at(x, h, 0)
-	local green = rgb(70, 176, 88):Lerp(rgb(56, 150, 80), rng:NextNumber())
+	-- (fase 8: hojas de un verde apagado y cocos de cubito, no bolas)
+	local green = rgb(78, 118, 66):Lerp(rgb(66, 104, 60), rng:NextNumber())
 	for i = 0, 5 do
-		local leaf = k.box("PalmLeaf", Vector3.new(0.4, 0.2, h * 0.45), 0, 0, 0, green, Enum.Material.Grass)
+		local leaf = k.box("PalmLeaf", Vector3.new(0.5, 0.2, h * 0.45), 0, 0, 0, green, Enum.Material.Grass)
 		leaf.CFrame = top * CFrame.Angles(0, i / 6 * math.pi * 2, 0) * CFrame.Angles(math.rad(25), 0, 0) * CFrame.new(0, 0, -h * 0.2)
 	end
 	for _, s in ipairs({ -1, 1 }) do
-		local nut = k.ball("Coconut", 0.7, 0, 0, 0, rgb(120, 84, 50))
+		local nut = k.box("Coconut", Vector3.new(0.6, 0.6, 0.6), 0, 0, 0, rgb(100, 74, 50))
 		nut.CFrame = top * CFrame.new(s * 0.45, -0.5, 0.2)
 	end
 end
@@ -5190,15 +5228,13 @@ end
 	repartidos con naturalidad, ni en fila ni amontonados).
 ]]
 -- Lo que crece al pie de los arboles de cada zona.
+-- (Fase 8, 04/11/2026: solo matas, una como mucho y apartada; fuera las
+-- flores, setas, hojas y piedrecitas sueltas que se pisaban unas a otras.)
 local UNDER = {
-	granja = { { "arbusto_flores", "pastel" }, { "flores", nil }, { "arbusto", nil } },
-	otono = { { "monton_hojas", "otono" }, { "hongos", "otono" }, { "arbusto", "otono" } },
-	bambu = { { "arbusto", nil }, { "roca_musgo", nil } },
-	selva = { { "arbusto", "tropical" }, { "arbusto_flores", "tropical" } },
-	oeste = { { "piedras", "desierto" } },
-	desierto = { { "piedras", "desierto" } },
-	sabana = { { "pasto_alto", "desierto" } },
-	invierno = { { "piedras", "nieve" } },
+	granja = { { "arbusto", "bosque" } },
+	otono = { { "arbusto", "otono" } },
+	bambu = { { "arbusto", nil } },
+	selva = { { "arbusto", "tropical" } },
 }
 local CUR_GROUP = nil -- la zona que se esta armando (para el sotobosque)
 local function grove(b, rng, taken, deg, r, radius, count, gap, place)
@@ -5222,65 +5258,50 @@ local function grove(b, rng, taken, deg, r, radius, count, gap, place)
 		if best then
 			place(Vector3.new(best.X, BY, best.Z))
 			table.insert(taken, { best, 2.5 })
-			-- Una o dos matas al pie.
+			-- A veces una mata al pie, sin pisar nada.
 			local under = UNDER[b.id]
-			if CUR_GROUP and under then
-				for _ = 1, rng:NextInteger(0, 2) do
-					local a = rng:NextNumber(0, math.pi * 2)
-					local p = Vector3.new(best.X, BY, best.Z) + Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(2.5, 4.5)
-					if free(taken, p, 0.5) then
-						local u = under[rng:NextInteger(1, #under)]
-						decor(u[1], CUR_GROUP, CFrame.new(p) * CFrame.Angles(0, a, 0), { palette = u[2], scale = rng:NextNumber(1, 1.4), detail = 1 })
-					end
+			if CUR_GROUP and under and rng:NextNumber() < 0.45 then
+				local a = rng:NextNumber(0, math.pi * 2)
+				local p = Vector3.new(best.X, BY, best.Z) + Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(4.2, 5.2)
+				if free(taken, p, 1.5) then
+					local u = under[rng:NextInteger(1, #under)]
+					bdecor(u[1], CUR_GROUP, CFrame.new(p) * CFrame.Angles(0, a, 0), { palette = u[2], scale = rng:NextNumber(1, 1.3), detail = 1 })
+					table.insert(taken, { p, 1.5 })
 				end
 			end
 		end
 	end
 end
 
--- Un prado: un corro apretado de flores (o lo que toque) en un claro.
-local function meadowPatch(group, b, rng, taken, center, mix, count)
-	for _ = 1, count do
-		local a, d = rng:NextNumber(0, math.pi * 2), math.sqrt(rng:NextNumber()) * 4.5
-		local p = center + Vector3.new(math.cos(a) * d, 0, math.sin(a) * d)
-		p = Vector3.new(p.X, BY, p.Z)
-		if free(taken, p, 0.3) then
-			local pick = mix[rng:NextInteger(1, #mix)]
-			decor(pick[1], group, CFrame.new(p) * CFrame.Angles(0, a, 0), { palette = pick[2], scale = rng:NextNumber(0.9, 1.3), detail = 1 })
-		end
-	end
-	table.insert(taken, { center, 5 })
-end
 
 -- Los arboles de cada zona, para los bosquecillos de relleno.
 local TREES_OF = {
 	granja = function(group, p, rng)
-		decor(rng:NextNumber() < 0.5 and "roble" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), detail = 1 })
+		bdecor(rng:NextNumber() < 0.5 and "roble" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), detail = 1 })
 	end,
 	otono = function(group, p, rng)
-		decor(rng:NextNumber() < 0.8 and "arbol_otono" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.9), palette = "otono" })
+		bdecor(rng:NextNumber() < 0.8 and "arbol_otono" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.9), palette = "otono" })
 	end,
 	bambu = function(group, p, rng)
-		decor(rng:NextNumber() < 0.6 and "bambu" or "cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "sakura", detail = 1 })
+		bdecor(rng:NextNumber() < 0.6 and "bambu" or "cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "sakura", detail = 1 })
 	end,
 	selva = function(group, p, rng)
 		blockPalm(group, p, rng:NextNumber(11, 17), rng)
 	end,
 	oeste = function(group, p, rng)
-		decor(rng:NextNumber() < 0.6 and "saguaro" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "desierto" })
+		bdecor(rng:NextNumber() < 0.6 and "saguaro" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "desierto" })
 	end,
 	desierto = function(group, p, rng)
-		decor(rng:NextNumber() < 0.5 and "cactus_bola" or "saguaro", group, CFrame.new(p), { scale = rng:NextNumber(1.2, 1.7), palette = "desierto" })
+		bdecor(rng:NextNumber() < 0.5 and "cactus_bola" or "saguaro", group, CFrame.new(p), { scale = rng:NextNumber(1.2, 1.7), palette = "desierto" })
 	end,
 	sabana = function(group, p, rng)
-		decor("baobab", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.7), palette = "desierto", detail = 1 })
+		bdecor("baobab", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.7), palette = "desierto", detail = 1 })
 	end,
 	invierno = function(group, p, rng)
 		blockFir(group, p, rng:NextNumber(11, 17), true, rng)
 	end,
 }
 local EXTRA_GROVES = { granja = 3, otono = 5, bambu = 5, selva = 8, oeste = 3, desierto = 2, sabana = 2, invierno = 5 }
-local MEADOWS = { granja = 6, otono = 5, bambu = 5, selva = 9, oeste = 4, desierto = 2, sabana = 6, invierno = 3 }
 
 -- El bosque de fondo: dos hileras irregulares junto a los peñascos.
 local function backForest(b, rng, taken, every, place)
@@ -5299,34 +5320,12 @@ local function backForest(b, rng, taken, every, place)
 	end
 end
 
--- Matas y flores en grupitos a los lados de los caminos.
-local function trailFlowers(group, b, rng, taken, segs, mix, every)
-	for _, s in ipairs(segs) do
-		local a, c = s[1], s[2]
-		local len = flatV(c - a).Magnitude
-		local dir = flatV(c - a).Unit
-		local side = Vector3.new(-dir.Z, 0, dir.X)
-		local t = every * 0.5
-		while t < len do
-			for _, sd in ipairs({ -1, 1 }) do
-				local p = a + dir * t + side * sd * rng:NextNumber(6, 9)
-				p = Vector3.new(p.X, BY, p.Z)
-				if Lobby.biomeAt(p) == b and free(taken, p, 1.5) then
-					local pick = mix[rng:NextInteger(1, #mix)]
-					decor(pick[1], group, CFrame.new(p) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0), { palette = pick[2], scale = rng:NextNumber(1, 1.4), detail = 1 })
-					table.insert(taken, { p, 1.5 })
-				end
-			end
-			t += every
-		end
-	end
-end
 
 -- La hilera de rocas y matas que separa esta zona de la siguiente.
 local function borderRow(group, b, rng)
 	local deg = b.angle + 22.5
 	local r = Lobby.FENCE_R + 14
-	local rockC = b.id == "invierno" and rgb(176, 186, 200) or (b.id == "oeste" or b.id == "desierto" or b.id == "sabana") and rgb(196, 150, 110) or rgb(150, 152, 150)
+	local rockC = b.id == "invierno" and rgb(150, 156, 166) or (b.id == "oeste" or b.id == "desierto" or b.id == "sabana") and rgb(170, 138, 108) or rgb(140, 138, 132)
 	while r < Lobby.BIOME_RING.outer - 4 do
 		local p = Lobby.polar(deg + rng:NextNumber(-0.6, 0.6), r, BY)
 		if rng:NextNumber() < 0.55 then
@@ -5340,7 +5339,7 @@ local function borderRow(group, b, rng)
 			top.Name = "BorderRock"
 			top.CFrame = rock.CFrame * CFrame.new(s * 0.2, s * 0.45, 0) * CFrame.Angles(0.3, 0.5, 0.2)
 		else
-			decor("arbusto", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.9), detail = 1, palette = b.id == "otono" and "otono" or "bosque" })
+			bdecor("arbusto", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.9), detail = 1, palette = b.id == "otono" and "otono" or "bosque" })
 		end
 		r += rng:NextNumber(10, 15)
 	end
@@ -5373,26 +5372,167 @@ local function corralFence(k, w, d, color, gate)
 	end
 end
 
+--[[
+	FASE 8 (04/11/2026): piezas hechas para las zonas, al estilo del
+	campamento (cubitos, madera, pizarra, colores apagados), en lugar de
+	cilindros, bolas y los diseños de Decor de colores de cuento.
+]]
+-- Una paca de heno cuadrada atada con dos cuerdas (antes un cilindro).
+-- y es su centro: de pie mide 2.2.
+local HAY, TWINE = rgb(190, 164, 100), rgb(116, 92, 60)
+local function hayBale(k, x, y, z, yaw)
+	local cf = k.at(x, y, z) * CFrame.Angles(0, yaw or 0, 0)
+	local bale = k.box("HayBale", Vector3.new(2.8, 2.2, 1.8), x, y, z, HAY, Enum.Material.Fabric, true)
+	bale.CFrame = cf
+	for _, dx in ipairs({ -0.75, 0.75 }) do
+		local t = k.box("HayTwine", Vector3.new(0.14, 2.26, 1.86), x, y, z, TWINE, Enum.Material.Fabric)
+		t.CFrame = cf * CFrame.new(dx, 0, 0)
+	end
+end
+
+-- Una tienda de lona de cubitos, como las del campamento (la de Decor salia
+-- de un color al azar, a veces morado). `cf` en el suelo; la entrada mira
+-- a -z (CFrame.lookAt hacia la fogata).
+local function canvasTent(group, cf, color, size)
+	local m = Instance.new("Model")
+	m.Name = "Tent"
+	m.Parent = group
+	local s = size or 1
+	local W, D, H = 5.6 * s, 6.4 * s, 4.2 * s
+	local pole = rgb(90, 60, 38)
+	local function b(sz, at, c, mat)
+		local p = Scenery.block(m, cf.Position, sz, c, 0, mat or Enum.Material.Fabric)
+		p.CFrame = cf * at
+		return p
+	end
+	local ang = math.atan(H / (W / 2))
+	local len = math.sqrt(H * H + (W / 2) * (W / 2)) + 0.3
+	for _, side in ipairs({ -1, 1 }) do
+		local panel = b(Vector3.new(0.25, len, D), CFrame.new(side * W / 4, H / 2, 0) * CFrame.Angles(0, 0, side * (math.pi / 2 - ang)), side == 1 and color or color:Lerp(rgb(0, 0, 0), 0.08))
+		panel.CanCollide = true
+	end
+	-- la trasera, en escalones
+	for st = 0, 4 do
+		local w = W * (1 - (st + 0.5) / 5)
+		b(Vector3.new(w, H / 5, 0.2), CFrame.new(0, (st + 0.5) * H / 5, D / 2), color:Lerp(rgb(0, 0, 0), 0.12))
+	end
+	-- la entrada: dos solapas abiertas
+	for _, side in ipairs({ -1, 1 }) do
+		b(Vector3.new(1.3 * s, H * 0.78, 0.15), CFrame.new(side * 1.5 * s, H * 0.39, -D / 2 - 0.35) * CFrame.Angles(0, side * 0.7, 0), color:Lerp(rgb(255, 255, 255), 0.06))
+	end
+	b(Vector3.new(0.3, H + 0.6, 0.3), CFrame.new(0, (H + 0.6) / 2, -D / 2 - 0.1), pole, Enum.Material.WoodPlanks)
+	b(Vector3.new(0.25, 0.25, D + 0.6), CFrame.new(0, H, 0), pole, Enum.Material.WoodPlanks)
+	b(Vector3.new(W - 0.4, 0.08, D), CFrame.new(0, 0.04, 0), rgb(90, 84, 70))
+	return m
+end
+
+-- Una casa de campo / cabaña de troncos (antes la casita de Decor, de
+-- colores de cuento y girada al azar). Zocalo de piedra, paredes de
+-- tablones en hiladas de dos tonos, esquinas de troncos, tejado a dos
+-- aguas de pizarra con hastiales en escalones, chimenea, porche y
+-- ventanas con luz calida. `cf` en el suelo; la puerta mira a -z.
+local function farmCabin(group, cf, wall, roof, w, d)
+	local m = Instance.new("Model")
+	m.Name = "Cabin"
+	m.Parent = group
+	w, d = w or 12, d or 9
+	local wh, rh, over = 6, 4, 0.8
+	local stone, wood = rgb(128, 122, 114), rgb(84, 56, 38)
+	local glass = rgb(236, 184, 118)
+	local function b(sz, at, c, mat, collide)
+		local p = Scenery.block(m, cf.Position, sz, c, 0, mat)
+		p.CFrame = cf * at
+		p.CanCollide = collide == true
+		return p
+	end
+	b(Vector3.new(w + 1, 0.8, d + 1), CFrame.new(0, 0.4, 0), stone, Enum.Material.Cobblestone, true)
+	local rows = 6
+	for i = 0, rows - 1 do
+		local c = i % 2 == 0 and wall or wall:Lerp(rgb(0, 0, 0), 0.1)
+		b(Vector3.new(w, wh / rows, d), CFrame.new(0, 0.8 + (i + 0.5) * wh / rows, 0), c, Enum.Material.WoodPlanks, true)
+	end
+	for _, x in ipairs({ -1, 1 }) do
+		for _, z in ipairs({ -1, 1 }) do
+			b(Vector3.new(0.9, wh + 0.4, 0.9), CFrame.new(x * w / 2, 0.8 + wh / 2 + 0.2, z * d / 2), wood, Enum.Material.Wood)
+		end
+	end
+	-- el tejado: dos faldones de pizarra, cumbrera a lo ancho
+	local top = 0.8 + wh
+	local half = d / 2 + over
+	local slope = math.atan(rh / half)
+	local L = math.sqrt(half * half + rh * rh)
+	for _, z in ipairs({ -1, 1 }) do
+		b(Vector3.new(w + over * 2, 0.5, L), CFrame.new(0, top + rh / 2, z * half / 2) * CFrame.Angles(z * slope, 0, 0), roof, Enum.Material.Slate, true)
+	end
+	b(Vector3.new(w + over * 2 + 0.4, 0.5, 0.7), CFrame.new(0, top + rh + 0.1, 0), wood, Enum.Material.Wood)
+	-- los hastiales de los lados, en escalones
+	for st = 0, 3 do
+		local sd = d * (1 - (st + 0.5) / 4)
+		for _, x in ipairs({ -1, 1 }) do
+			b(Vector3.new(0.4, rh / 4, sd), CFrame.new(x * (w / 2 - 0.2), top + (st + 0.5) * rh / 4, 0), wall, Enum.Material.WoodPlanks)
+		end
+	end
+	b(Vector3.new(1.6, rh + 3, 1.6), CFrame.new(w * 0.3, top + (rh + 3) / 2, d * 0.15), stone, Enum.Material.Cobblestone)
+	-- la fachada: puerta, dintel y dos ventanas con luz
+	local front = -d / 2
+	b(Vector3.new(2, 3.6, 0.2), CFrame.new(0, 0.8 + 1.8, front - 0.1), wood, Enum.Material.WoodPlanks)
+	b(Vector3.new(2.6, 0.4, 0.3), CFrame.new(0, 0.8 + 3.8, front - 0.15), wood:Lerp(rgb(0, 0, 0), 0.2), Enum.Material.Wood)
+	for _, side in ipairs({ -1, 1 }) do
+		local x = side * w * 0.3
+		local win = b(Vector3.new(1.8, 1.6, 0.15), CFrame.new(x, 0.8 + 3, front - 0.08), glass, Enum.Material.Neon)
+		win.CastShadow = false
+		b(Vector3.new(0.18, 1.6, 0.22), CFrame.new(x, 0.8 + 3, front - 0.14), wood, Enum.Material.Wood)
+		b(Vector3.new(2.3, 0.3, 0.4), CFrame.new(x, 0.8 + 2.1, front - 0.2), wood, Enum.Material.Wood)
+		if side == 1 then
+			local light = Instance.new("PointLight")
+			light.Color = rgb(255, 200, 140)
+			light.Range = 14
+			light.Brightness = 0.8
+			light.Parent = win
+		end
+	end
+	-- el porche
+	b(Vector3.new(w * 0.7, 0.4, 3), CFrame.new(0, 0.6, front - 1.5), wood:Lerp(rgb(255, 255, 255), 0.12), Enum.Material.WoodPlanks, true)
+	for _, x in ipairs({ -1, 1 }) do
+		b(Vector3.new(0.4, 4.2, 0.4), CFrame.new(x * w * 0.33, 0.8 + 2.1, front - 2.8), wood, Enum.Material.Wood)
+	end
+	b(Vector3.new(w * 0.75, 0.3, 3.6), CFrame.new(0, 0.8 + 4.4, front - 1.6) * CFrame.Angles(math.rad(-12), 0, 0), roof, Enum.Material.Slate)
+	return m
+end
+
+-- Una figura "redonda de cubitos" (silos, depositos, iglus): una cruz y un
+-- cuadrado algo menor, que dejan las esquinas en escalon como un circulo
+-- de voxeles. (Dos cuadrados girados 45 salian en estrella.) `cf` en su
+-- centro; size.X es el diametro.
+local function octo(k, name, size, cf, color, material, collide)
+	local w, h = size.X, size.Y
+	for _, s in ipairs({ Vector3.new(w, h, w * 0.58), Vector3.new(w * 0.58, h, w), Vector3.new(w * 0.86, h, w * 0.86) }) do
+		local p = k.box(name, s, 0, 0, 0, color, material, collide)
+		p.CFrame = cf
+	end
+end
+
 ----------------------------------------------------------------------
 -- Cada zona, su escena
 ----------------------------------------------------------------------
 
 local SCENE = {}
 
--- LA GRANJA: casa de campo junto a la puerta, granero rojo con silo,
--- gallinero, corral con caballos, campos en orden, girasoles, el corral
--- del barro, estanque con juncos, huerto de frutales y espantapajaros.
+-- LA GRANJA: casa de campo junto a la puerta, granero con silo, gallinero,
+-- corral con caballos, campos en orden, girasoles, el corral del barro,
+-- estanque con juncos, huerto de frutales y espantapajaros.
 function SCENE.granja(group, b, rng, taken)
-	local red, white, roofC = rgb(196, 64, 56), rgb(250, 246, 236), rgb(110, 50, 46)
-	-- La casa de campo.
+	-- (fase 8: rojo de granero apagado, molduras crema y tejado de pizarra)
+	local red, white, roofC = rgb(134, 60, 48), rgb(214, 204, 184), rgb(72, 64, 60)
+	-- La casa de campo, mirando al camino.
 	do
 		local k, f = lmKit(group, "farmhouse")
-		decor("casita", group, f * CFrame.Angles(0, math.pi, 0), { scale = 1.9, palette = "bosque" })
-		for _, x in ipairs({ -5, 5 }) do
-			decor("arbusto_flores", group, k.at(x, 0, 6), { scale = 1.2, palette = "pastel" })
+		farmCabin(group, f * CFrame.Angles(0, math.pi, 0), rgb(184, 166, 136), rgb(92, 70, 62), 12, 9)
+		for _, x in ipairs({ -10.5, 10.5 }) do
+			bdecor("arbusto", group, k.at(x, 0, 1), { scale = 1.2, palette = "bosque", detail = 1 })
 		end
-		decor("valla_blanca", group, k.at(-7, 0, 8), { scale = 1.2 })
-		decor("valla_blanca", group, k.at(7, 0, 8), { scale = 1.2 })
+		bdecor("valla_blanca", group, k.at(-8, 0, 9), { scale = 1.2, yaw = 0 })
+		bdecor("valla_blanca", group, k.at(8, 0, 9), { scale = 1.2, yaw = 0 })
 	end
 	-- El granero y el silo, de cara al camino.
 	do
@@ -5401,74 +5541,88 @@ function SCENE.granja(group, b, rng, taken)
 		prism(group, roofC, k.at(0, 12, 0), 21.5, 6.5, 16.5)
 		k.box("BarnTrimL", Vector3.new(0.5, 12, 0.5), -10, 6, 7.6, white, Enum.Material.WoodPlanks)
 		k.box("BarnTrimR", Vector3.new(0.5, 12, 0.5), 10, 6, 7.6, white, Enum.Material.WoodPlanks)
+		k.box("BarnBase", Vector3.new(20.6, 0.8, 15.6), 0, 0.4, 0, rgb(128, 122, 114), Enum.Material.Cobblestone, true)
 		k.box("BarnDoor", Vector3.new(8, 9, 0.3), 0, 4.5, 7.6, white, Enum.Material.WoodPlanks)
 		for _, a in ipairs({ 42, -42 }) do
 			k.box("BarnDoorX", Vector3.new(0.45, 11.6, 0.35), 0, 4.5, 7.8, red, Enum.Material.WoodPlanks).CFrame = k.at(0, 4.5, 7.8) * CFrame.Angles(0, 0, math.rad(a))
 		end
 		k.box("BarnLoft", Vector3.new(3.2, 3.2, 0.3), 0, 13.4, 8, white, Enum.Material.WoodPlanks)
-		local silo = k.cyl("Silo", 20, 7, 15, 10, -2, rgb(214, 220, 228), Enum.Material.Metal, true)
-		silo.CFrame = k.at(15, 10, -2) * CFrame.Angles(0, 0, math.rad(90))
-		k.ball("SiloTop", 7.2, 15, 20, -2, rgb(140, 160, 186), Enum.Material.Metal)
+		k.box("BarnLoftGlow", Vector3.new(2.4, 2.4, 0.2), 0, 13.4, 8.1, rgb(214, 160, 100), Enum.Material.Neon).CastShadow = false
+		-- El silo de chapa: octogono de cubos con aros, tejado en escalones,
+		-- respiradero y escalera (antes cilindro y bola).
+		local metal, metalD = rgb(146, 146, 140), rgb(108, 108, 104)
+		octo(k, "Silo", Vector3.new(6.4, 20, 6.4), k.at(15, 10, -2), metal, Enum.Material.Metal, true)
+		for _, y in ipairs({ 4, 10, 16 }) do
+			octo(k, "SiloBand", Vector3.new(6.7, 0.4, 6.7), k.at(15, y, -2), metalD, Enum.Material.Metal)
+		end
+		for i, s in ipairs({ 6, 4.4, 2.6 }) do
+			octo(k, "SiloRoof", Vector3.new(s, 0.8, s), k.at(15, 20 + (i - 0.5) * 0.8, -2), rgb(84, 78, 74), Enum.Material.Slate)
+		end
+		k.box("SiloVent", Vector3.new(0.8, 1, 0.8), 15, 23.1, -2, metalD, Enum.Material.Metal)
+		k.box("SiloLadder", Vector3.new(0.9, 18, 0.2), 15, 10, 1.3, metalD, Enum.Material.Metal)
+		-- Pacas de heno apiladas junto al granero.
 		for i = 0, 4 do
-			local bale = k.cyl("HayBale", 2.6, 2.8, -15 + (i % 3) * 3, 1.4 + (i >= 3 and 2.6 or 0), 9 + (i >= 3 and 0 or 0), rgb(232, 196, 96), Enum.Material.Fabric, true)
-			bale.CFrame = k.at(-15 + (i % 3) * 3 + (i >= 3 and 1.5 or 0), 1.4 + (i >= 3 and 2.5 or 0), 9)
+			hayBale(k, -15 + (i % 3) * 3 + (i >= 3 and 1.5 or 0), 1.1 + (i >= 3 and 2.2 or 0), 9)
 		end
 	end
 	-- El gallinero (las gallinas viven alrededor).
 	do
 		local k = lmKit(group, "coop")
-		k.box("Coop", Vector3.new(6, 4, 5), 0, 2.6, 0, rgb(240, 214, 160), Enum.Material.WoodPlanks, true)
+		k.box("Coop", Vector3.new(6, 4, 5), 0, 2.6, 0, rgb(176, 150, 112), Enum.Material.WoodPlanks, true)
 		prism(group, red, k.at(0, 4.6, 0), 7, 2.6, 6)
 		for _, x in ipairs({ -2.4, 2.4 }) do
 			for _, z in ipairs({ -2, 2 }) do
-				k.box("CoopLeg", Vector3.new(0.4, 0.8, 0.4), x, 0.4, z, rgb(140, 100, 60), Enum.Material.Wood, true)
+				k.box("CoopLeg", Vector3.new(0.4, 0.8, 0.4), x, 0.4, z, rgb(110, 78, 50), Enum.Material.Wood, true)
 			end
 		end
-		k.box("CoopRamp", Vector3.new(1.6, 0.2, 3.4), 0, 0.6, 3.6, rgb(170, 120, 80), Enum.Material.WoodPlanks).CFrame = k.at(0, 0.6, 3.6) * CFrame.Angles(math.rad(-22), 0, 0)
-		k.box("CoopDoor", Vector3.new(1.4, 1.6, 0.2), 0, 2, 2.55, rgb(80, 60, 40), Enum.Material.Wood)
+		k.box("CoopRamp", Vector3.new(1.6, 0.2, 3.4), 0, 0.6, 3.6, rgb(140, 100, 66), Enum.Material.WoodPlanks).CFrame = k.at(0, 0.6, 3.6) * CFrame.Angles(math.rad(-22), 0, 0)
+		k.box("CoopDoor", Vector3.new(1.4, 1.6, 0.2), 0, 2, 2.55, rgb(70, 52, 36), Enum.Material.Wood)
 	end
 	-- El corral de los caballos, con su abrevadero.
 	do
 		local k = lmKit(group, "corral")
-		corralFence(k, 30, 26, rgb(170, 124, 82), 4)
-		k.box("Trough", Vector3.new(5, 1.2, 1.6), 0, 0.6, -6, rgb(150, 104, 70), Enum.Material.WoodPlanks, true)
-		k.box("TroughWater", Vector3.new(4.4, 0.2, 1.1), 0, 1.15, -6, rgb(92, 170, 220), Enum.Material.Glass).Transparency = 0.3
+		corralFence(k, 30, 26, rgb(130, 96, 66), 4)
+		k.box("Trough", Vector3.new(5, 1.2, 1.6), 0, 0.6, -6, rgb(120, 86, 58), Enum.Material.WoodPlanks, true)
+		k.box("TroughWater", Vector3.new(4.4, 0.2, 1.1), 0, 1.15, -6, rgb(62, 104, 108), Enum.Material.Glass).Transparency = 0.2
 		for i = 0, 2 do
-			k.cyl("HayBale", 2.6, 2.8, 10, 1.4, -8 + i * 3.2, rgb(232, 196, 96), Enum.Material.Fabric, true)
+			hayBale(k, 10, 1.1, -8 + i * 3, math.rad(90))
 		end
 	end
 	-- El corral del barro.
 	do
 		local k = lmKit(group, "mud")
-		k.cyl("MudPuddle", 0.2, 14, 0, 0.12, 0, rgb(110, 76, 52), Enum.Material.Mud)
-		corralFence(k, 20, 18, rgb(160, 116, 76), 3)
+		k.cyl("MudPuddle", 0.2, 14, 0, 0.12, 0, rgb(96, 70, 50), Enum.Material.Mud)
+		corralFence(k, 20, 18, rgb(124, 92, 62), 3)
 	end
 	-- Los campos: cuatro parcelas en orden (lechuga, maiz, trigo, calabazas)
 	-- separadas por senderos, y una hilera de girasoles detras.
 	do
 		local k = lmKit(group, "fields")
-		local crops = { { rgb(110, 186, 84), 1.1 }, { rgb(120, 170, 70), 2.8 }, { rgb(232, 196, 96), 1.9 }, { rgb(96, 160, 80), 0.9 } }
+		local crops = { { rgb(96, 138, 70), 1.1 }, { rgb(108, 132, 66), 2.8 }, { rgb(186, 162, 96), 1.9 }, { rgb(86, 122, 66), 0.9 } }
 		for i, c in ipairs(crops) do
 			local cx = (i % 2 == 0) and 9 or -9
 			local cz = (i <= 2) and -8 or 8
-			k.box("Field", Vector3.new(15, 0.3, 13), cx, 0.15, cz, rgb(126, 88, 60), Enum.Material.Ground)
+			k.box("Field", Vector3.new(15, 0.3, 13), cx, 0.15, cz, rgb(112, 80, 56), Enum.Material.Ground)
 			for row = -2, 2 do
 				k.box("Crop", Vector3.new(14, c[2], 1), cx, 0.3 + c[2] / 2, cz + row * 2.5, c[1], Enum.Material.Grass)
 			end
 			if i == 4 then
 				for j = 0, 4 do
-					decor("calabaza", group, k.at(cx - 5 + j * 2.5, 0.3, cz + 1.2), { scale = 0.9 })
+					bdecor("calabaza", group, k.at(cx - 5 + j * 2.5, 0.3, cz + 1.2), { scale = 0.9 })
 				end
 			end
 		end
-		-- El espantapajaros en medio.
-		k.box("ScarecrowPole", Vector3.new(0.4, 6, 0.4), 0, 3, 0, rgb(150, 104, 70), Enum.Material.Wood)
-		k.box("ScarecrowArms", Vector3.new(5, 0.4, 0.4), 0, 4.6, 0, rgb(150, 104, 70), Enum.Material.Wood)
-		k.box("ScarecrowShirt", Vector3.new(2.4, 2.2, 1), 0, 4.2, 0, rgb(90, 130, 200), Enum.Material.Fabric)
-		k.ball("ScarecrowHead", 1.6, 0, 6.2, 0, rgb(240, 214, 160), Enum.Material.Fabric)
-		k.cyl("ScarecrowHat", 0.3, 3, 0, 7, 0, rgb(200, 160, 80), Enum.Material.Fabric)
+		-- El espantapajaros en medio, de cubitos.
+		local wood = rgb(120, 86, 58)
+		k.box("ScarecrowPole", Vector3.new(0.4, 6, 0.4), 0, 3, 0, wood, Enum.Material.Wood)
+		k.box("ScarecrowArms", Vector3.new(5, 0.4, 0.4), 0, 4.6, 0, wood, Enum.Material.Wood)
+		k.box("ScarecrowShirt", Vector3.new(2.4, 2.2, 1), 0, 4.2, 0, rgb(92, 104, 124), Enum.Material.Fabric)
+		k.box("ScarecrowPatch", Vector3.new(0.7, 0.7, 0.1), 0.5, 4.5, 0.52, rgb(140, 70, 56), Enum.Material.Fabric)
+		k.box("ScarecrowHead", Vector3.new(1.5, 1.5, 1.5), 0, 6.1, 0, rgb(206, 184, 138), Enum.Material.Fabric)
+		k.box("ScarecrowHatBrim", Vector3.new(2.8, 0.2, 2.8), 0, 6.95, 0, rgb(160, 130, 76), Enum.Material.Fabric)
+		k.box("ScarecrowHat", Vector3.new(1.5, 0.9, 1.5), 0, 7.5, 0, rgb(160, 130, 76), Enum.Material.Fabric)
 		for j = -5, 5 do
-			decor("girasol", group, k.at(j * 2.8, 0, -18) * CFrame.Angles(0, math.pi, 0), { scale = 1.5, detail = 1, yaw = 180 })
+			bdecor("girasol", group, k.at(j * 2.8, 0, -18) * CFrame.Angles(0, math.pi, 0), { scale = 1.5, detail = 1, yaw = 180 })
 		end
 	end
 	-- El huerto: frutales en cuadricula junto a la casa.
@@ -5476,99 +5630,108 @@ function SCENE.granja(group, b, rng, taken)
 		for j = 0, 1 do
 			local p = bp(b, 16 + i * 2.6, 334 + j * 14)
 			if free(taken, p, 4) then
-				decor("roble_frutal", group, CFrame.new(p), { scale = 1.4, detail = 1 })
+				bdecor("roble_frutal", group, CFrame.new(p), { scale = 1.4, detail = 1 })
 				table.insert(taken, { p, 3 })
 			end
 		end
 	end
 	grove(b, rng, taken, -19, 410, 14, 4, 10, function(p)
-		decor("roble", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.7), detail = 1 })
+		bdecor("roble", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.7), detail = 1 })
 	end)
 	backForest(b, rng, taken, 13, function(p)
-		decor(rng:NextNumber() < 0.6 and "roble" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.9), detail = 1 })
+		bdecor(rng:NextNumber() < 0.6 and "roble" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.9), detail = 1 })
 	end)
 end
 
--- EL BOSQUE DE OTOÑO: lago con arroyo y puente, cabaña, campamento,
--- arces en bosquecillos, calabazas y setas en grupos.
-function SCENE.otono(group, b, rng, taken)
-	-- El arroyo: del lago hacia el borde de la zona (el camino lo cruza).
-	-- (Nace en la orilla del lago, no dentro: su arena taparia el agua.)
+-- EL BOSQUE DE OTOÑO: lago con arroyo y puente, cabaña, campamento y arces
+-- en bosquecillos. (Fase 8: fuera las setas, hojas y calabazas sueltas.)
+-- El recorrido del arroyo, del lago hacia el borde de la zona (el camino
+-- lo cruza). Nace en la orilla del lago, no dentro: su arena taparia el
+-- agua. Lo usa biomes() ANTES de los caminos, para apartarlo.
+local function creekLine(b)
 	local lakeC = Lobby.landmark("lakeOtono")
 	local a2 = bp(b, -21, 382)
 	local a1 = lakeC + flatV(a2 - lakeC).Unit * 15
-	creek(a1, a2, 10)
-	table.insert(taken, { (a1 + a2) / 2, 4 })
-	b.creek = { a1, a2 }
+	return a1, a2
+end
+function SCENE.otono(group, b, rng, taken)
+	creek(b.creek[1], b.creek[2], 10)
 	do
-		local k = lmKit(group, "cabin")
-		decor("casita", group, CFrame.new(k.at(0, 0, 0).Position) * CFrame.Angles(0, math.atan2(-k.toward.X, -k.toward.Z) + math.pi, 0), { scale = 1.9, palette = "otono" })
-		decor("monton_hojas", group, k.at(6, 0, 5), { scale = 1.2, palette = "otono" })
-		decor("calabaza", group, k.at(-5, 0, 6), { scale = 1.1 })
+		local k, f = lmKit(group, "cabin")
+		farmCabin(group, f * CFrame.Angles(0, math.pi, 0), rgb(120, 84, 58), rgb(70, 62, 58), 11, 8)
+		bdecor("monton_hojas", group, k.at(8, 0, 5), { scale = 1.2, palette = "otono", detail = 1 })
+		bdecor("calabaza", group, k.at(-8, 0, 5), { scale = 1.1 })
+		bdecor("calabaza", group, k.at(-9.2, 0, 3.6), { scale = 0.8 })
 	end
 	do
 		local k = lmKit(group, "camp")
-		decor("tienda", group, k.at(-5, 0, -2), { scale = 1.7, palette = "otono" })
-		decor("fogata", group, k.at(3, 0, 2), { scale = 1.4 })
+		local fire = k.at(3, 0, 2).Position
+		bdecor("fogata", group, CFrame.new(fire), { scale = 1.4 })
+		local tentAt = k.at(-5, 0, -2).Position
+		canvasTent(group, CFrame.lookAt(tentAt, Vector3.new(fire.X, tentAt.Y, fire.Z)), rgb(150, 126, 92), 1)
 		for _, p in ipairs({ { 7.5, 0 }, { 3, 6.5 }, { -1, 4 } }) do
-			decor("tronco", group, k.at(p[1], 0, p[2]) * CFrame.Angles(0, math.atan2(p[1] - 3, p[2] - 2), 0), { scale = 1, palette = "otono" })
+			bdecor("tronco", group, k.at(p[1], 0, p[2]) * CFrame.Angles(0, math.atan2(p[1] - 3, p[2] - 2), 0), { scale = 1, palette = "otono", yaw = 0 })
 		end
 	end
 	for _, g in ipairs({ { -17, 360, 13, 6 }, { 15, 345, 14, 6 }, { -3, 440, 16, 7 }, { 19, 430, 12, 5 } }) do
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 9, function(p)
-			decor(rng:NextNumber() < 0.75 and "arbol_otono" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.9), palette = "otono" })
-			if rng:NextNumber() < 0.5 then
-				decor("hojas", group, CFrame.new(p + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))), { scale = 1.3, palette = "otono", detail = 1 })
-			end
+			bdecor(rng:NextNumber() < 0.75 and "arbol_otono" or "abedul", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.9), palette = "otono" })
 		end)
 	end
-	for _, g in ipairs({ { -18, 400 }, { 16, 380 } }) do
-		local c = bp(b, g[1], g[2])
-		for i = 0, 3 do
-			local p = c + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
-			decor(i < 2 and "hongos" or "calabaza", group, CFrame.new(p), { scale = rng:NextNumber(0.9, 1.3), palette = "otono" })
-		end
-	end
 	backForest(b, rng, taken, 12, function(p)
-		decor("arbol_otono", group, CFrame.new(p), { scale = rng:NextNumber(1.5, 2), palette = "otono", detail = 1 })
+		bdecor("arbol_otono", group, CFrame.new(p), { scale = rng:NextNumber(1.5, 2), palette = "otono", detail = 1 })
 	end)
 end
 
 -- EL JARDIN DE BAMBU: torii a la entrada, jardin zen, estanque de carpas
--- con puente rojo, pagoda al fondo, cerezos y bambuzales.
+-- con puente, pagoda al fondo, cerezos y bambuzales.
 function SCENE.bambu(group, b, rng, taken)
 	do
 		local k = lmKit(group, "torii")
-		decor("torii", group, k.at(0, 0, 0), { scale = 2.2 })
+		bdecor("torii", group, k.at(0, 0, 0), { scale = 2.2, yaw = 0 })
 	end
 	do
 		local k = lmKit(group, "zen")
-		k.box("ZenBorder", Vector3.new(28, 0.6, 20), 0, 0.3, 0, rgb(120, 110, 100), Enum.Material.Slate, true)
-		k.box("ZenSand", Vector3.new(26.6, 0.4, 18.6), 0, 0.5, 0, rgb(236, 228, 206), Enum.Material.Sand, true)
+		k.box("ZenBorder", Vector3.new(28, 0.6, 20), 0, 0.3, 0, rgb(112, 106, 98), Enum.Material.Slate, true)
+		k.box("ZenSand", Vector3.new(26.6, 0.4, 18.6), 0, 0.5, 0, rgb(206, 196, 174), Enum.Material.Sand, true)
 		for row = -3, 3 do
-			k.box("ZenRake", Vector3.new(26, 0.06, 0.25), 0, 0.72, row * 2.4, rgb(214, 204, 180), Enum.Material.Sand)
+			k.box("ZenRake", Vector3.new(26, 0.06, 0.25), 0, 0.72, row * 2.4, rgb(184, 174, 152), Enum.Material.Sand)
 		end
 		for _, p in ipairs({ { -7, -2, 1.4 }, { 5, 3, 1.1 }, { 9, -4, 0.8 } }) do
-			decor("roca", group, k.at(p[1], 0.6, p[2]), { scale = p[3], palette = "sakura", detail = 1 })
+			bdecor("roca", group, k.at(p[1], 0.6, p[2]), { scale = p[3], palette = "sakura", detail = 1 })
 		end
-		decor("arbol_viento", group, k.at(-16, 0, 0), { scale = 1.6, palette = "sakura" })
+		bdecor("arbol_viento", group, k.at(-16, 0, 0), { scale = 1.6, palette = "sakura" })
 	end
-	-- La pagoda: tres pisos con tejados rojos que vuelan.
+	-- La pagoda: tres pisos de revoque con postes de madera oscura, tejados
+	-- de pizarra que vuelan y remate de bronce en cubos (fase 8: antes
+	-- paredes blancas, tejados rojos y aguja dorada).
 	do
 		local k = lmKit(group, "pagoda")
-		local wall, roof = rgb(250, 240, 224), rgb(190, 50, 50)
-		k.box("PagodaBase", Vector3.new(14, 1.2, 14), 0, 0.6, 0, rgb(170, 160, 150), Enum.Material.Slate, true)
+		local wall, post = rgb(204, 192, 170), rgb(70, 46, 34)
+		local roof = rgb(62, 62, 66)
+		local bronze = rgb(150, 116, 66)
+		k.box("PagodaBase", Vector3.new(14, 1.2, 14), 0, 0.6, 0, rgb(140, 134, 126), Enum.Material.Slate, true)
 		for i = 0, 2 do
 			local s = 10 - i * 2.4
 			local y = 1.2 + i * 5.2
-			k.box("PagodaFloor", Vector3.new(s, 4, s), 0, y + 2, 0, wall, Enum.Material.SmoothPlastic, true)
-			k.box("PagodaRoof", Vector3.new(s + 4.5, 0.6, s + 4.5), 0, y + 4.3, 0, roof, Enum.Material.SmoothPlastic, true)
-			k.box("PagodaRoofTop", Vector3.new(s + 2, 0.6, s + 2), 0, y + 4.9, 0, roof:Lerp(rgb(0, 0, 0), 0.15))
-			k.box("PagodaDoor", Vector3.new(2.2, 3, 0.2), 0, y + 1.7, s / 2 + 0.05, rgb(60, 40, 30))
+			k.box("PagodaFloor", Vector3.new(s, 4, s), 0, y + 2, 0, wall, Enum.Material.Plaster, true)
+			for _, x in ipairs({ -1, 1 }) do
+				for _, z in ipairs({ -1, 1 }) do
+					k.box("PagodaPost", Vector3.new(0.6, 4, 0.6), x * s / 2, y + 2, z * s / 2, post, Enum.Material.Wood)
+				end
+			end
+			k.box("PagodaBeam", Vector3.new(s + 0.4, 0.5, s + 0.4), 0, y + 3.8, 0, post, Enum.Material.Wood)
+			k.box("PagodaRoof", Vector3.new(s + 4.5, 0.6, s + 4.5), 0, y + 4.3, 0, roof, Enum.Material.Slate, true)
+			k.box("PagodaRoofTop", Vector3.new(s + 2, 0.6, s + 2), 0, y + 4.9, 0, roof:Lerp(rgb(0, 0, 0), 0.15), Enum.Material.Slate)
+			k.box("PagodaDoor", Vector3.new(2.2, 3, 0.2), 0, y + 1.7, s / 2 + 0.05, rgb(60, 40, 30), Enum.Material.Wood)
+			local lamp = k.box("PagodaWindow", Vector3.new(1.4, 1.2, 0.15), 0, y + 2.4, -s / 2 - 0.05, rgb(232, 180, 116), Enum.Material.Neon)
+			lamp.CastShadow = false
 		end
-		k.cyl("PagodaSpire", 4, 0.5, 0, 18.8, 0, rgb(255, 214, 90), Enum.Material.Metal)
+		for i, s in ipairs({ 1.4, 1.1, 0.8, 0.5 }) do
+			k.box("PagodaSpire", Vector3.new(s, 0.9, s), 0, 16.8 + i * 0.9, 0, bronze, Enum.Material.Metal)
+		end
 		for _, x in ipairs({ -8, 8 }) do
-			decor("farol_japones", group, k.at(x, 0, 9), { scale = 1.3 })
+			bdecor("farol_japones", group, k.at(x, 0, 9), { scale = 1.3, yaw = 0 })
 		end
 	end
 	-- Cerezos alrededor del estanque y bambuzales a los lados.
@@ -5577,26 +5740,33 @@ function SCENE.bambu(group, b, rng, taken)
 		local a = i / 6 * math.pi * 2 + 0.4
 		local p = koi + Vector3.new(math.cos(a), 0, math.sin(a)) * 21
 		if free(taken, p, 4) then
-			decor("cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.7), palette = "sakura" })
+			bdecor("cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.7), palette = "sakura" })
 			table.insert(taken, { p, 3 })
 		end
 	end
 	for _, g in ipairs({ { -19, 330, 12, 8 }, { 19, 340, 12, 8 }, { -20, 410, 12, 7 }, { 19, 440, 10, 6 } }) do
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 4.5, function(p)
-			decor("bambu", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), detail = 1 })
+			bdecor("bambu", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), detail = 1 })
 		end)
 	end
 	backForest(b, rng, taken, 11, function(p)
-		decor("bambu", group, CFrame.new(p), { scale = rng:NextNumber(1.6, 2.1), detail = 1 })
+		bdecor("bambu", group, CFrame.new(p), { scale = rng:NextNumber(1.6, 2.1), detail = 1 })
 	end)
 end
 
--- LA SELVA: templo escalonado al fondo del camino, laguna con cascada,
--- palmeras en bosquecillos, helechos y flores en las orillas.
+-- LA SELVA: templo escalonado al fondo del camino, laguna con cascada y
+-- palmeras en bosquecillos.
+-- Donde cae la cascada (al fondo de su laguna): lo usa biomes() para
+-- apartarlo antes de decorar las orillas.
+local function fallsSpot()
+	local f = Lobby.landmark("falls")
+	local out = flatV(f - Lobby.ORIGIN).Unit
+	return f + out * 17, f, out
+end
 function SCENE.selva(group, b, rng, taken)
 	do
 		local k = lmKit(group, "temple")
-		local stone, moss = rgb(168, 166, 150), rgb(96, 150, 80)
+		local stone, moss = rgb(150, 146, 132), rgb(86, 116, 70)
 		for i = 0, 3 do
 			local s = 30 - i * 6.5
 			k.box("TempleTier", Vector3.new(s, 4, s), 0, 2 + i * 4, 0, i % 2 == 0 and stone or stone:Lerp(moss, 0.35), Enum.Material.Cobblestone, true)
@@ -5606,7 +5776,7 @@ function SCENE.selva(group, b, rng, taken)
 		for i = 0, 7 do
 			k.box("TempleStair", Vector3.new(5, 0.9, 2.4), 0, 0.45 + i * 2, 15 - i * 3, stone, Enum.Material.Cobblestone, true)
 		end
-		for i = 1, 12 do
+		for _ = 1, 12 do
 			local x, y = rng:NextNumber(-13, 13), rng:NextNumber(1, 14)
 			k.box("Vine", Vector3.new(0.4, rng:NextNumber(3, 7), 0.4), x, y, 15.1 - math.floor(y / 4) * 3.2, moss, Enum.Material.Grass)
 		end
@@ -5614,21 +5784,19 @@ function SCENE.selva(group, b, rng, taken)
 			pathLamp(group, k.at(x, 0, 17).Position, 0, "antorcha")
 		end
 	end
-	-- La cascada cae a la laguna desde una roca alta al fondo.
+	-- La cascada cae a la laguna desde una roca alta al fondo (mirando al
+	-- agua: antes salia girada al azar).
 	do
-		local f = Lobby.landmark("falls")
-		local out = flatV(f - Lobby.ORIGIN).Unit
-		local back = f + out * 13
-		decor("cascada", group, CFrame.lookAt(back, f), { scale = 2.2, palette = "tropical" })
+		local back, f, out = fallsSpot()
+		bdecor("cascada", group, CFrame.lookAt(back, f), { scale = 2.2, palette = "tropical", yaw = 0 })
 		for _, s in ipairs({ -1, 1 }) do
 			local side = Vector3.new(-out.Z, 0, out.X)
-			decor("roca_musgo", group, CFrame.new(back + side * s * 8), { scale = 2.4, palette = "tropical" })
+			bdecor("roca_musgo", group, CFrame.new(back + side * s * 11 + out * 2), { scale = 2.4, palette = "tropical" })
 		end
 	end
 	for _, g in ipairs({ { -18, 350, 16, 9 }, { 17, 350, 16, 9 }, { 18, 425, 14, 7 }, { -4, 452, 12, 5 }, { -8, 330, 10, 5 }, { 10, 330, 10, 5 } }) do
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 7, function(p)
 			blockPalm(group, p, rng:NextNumber(12, 18), rng)
-			decor("arbusto", group, CFrame.new(p + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))), { scale = rng:NextNumber(1.6, 2.2), palette = "tropical", detail = 1 })
 		end)
 	end
 	backForest(b, rng, taken, 10, function(p)
@@ -5641,59 +5809,73 @@ end
 local function facade(group, k, name, title, color, w)
 	k.box(name, Vector3.new(w, 10, 12), 0, 5, 0, color, Enum.Material.WoodPlanks, true)
 	local front = k.box(name .. "Front", Vector3.new(w + 2, 4, 0.8), 0, 12, 6.2, color:Lerp(rgb(0, 0, 0), 0.25), Enum.Material.WoodPlanks, true)
-	headerSign(front, title, rgb(255, 214, 90), Enum.NormalId.Back)
-	k.box("Porch", Vector3.new(w + 2, 0.6, 5), 0, 0.3, 8.5, rgb(120, 78, 50), Enum.Material.WoodPlanks, true)
-	k.box("PorchRoof", Vector3.new(w + 2, 0.4, 5.4), 0, 6.6, 8.6, rgb(120, 78, 50), Enum.Material.WoodPlanks)
+	headerSign(front, title, rgb(226, 200, 150), Enum.NormalId.Back)
+	k.box("Porch", Vector3.new(w + 2, 0.6, 5), 0, 0.3, 8.5, rgb(104, 70, 46), Enum.Material.WoodPlanks, true)
+	k.box("PorchRoof", Vector3.new(w + 2, 0.4, 5.4), 0, 6.6, 8.6, rgb(104, 70, 46), Enum.Material.WoodPlanks)
 	for _, x in ipairs({ -w / 2, -w / 6, w / 6, w / 2 }) do
-		k.box("PorchPost", Vector3.new(0.5, 6, 0.5), x, 3.5, 10.8, rgb(120, 78, 50), Enum.Material.WoodPlanks)
+		k.box("PorchPost", Vector3.new(0.5, 6, 0.5), x, 3.5, 10.8, rgb(104, 70, 46), Enum.Material.WoodPlanks)
 	end
 	for _, s in ipairs({ -1, 1 }) do
-		k.box("Window", Vector3.new(3, 2.6, 0.2), s * w * 0.3, 4.5, 6.1, rgb(255, 220, 140), Enum.Material.Neon)
+		k.box("Window", Vector3.new(3, 2.6, 0.2), s * w * 0.3, 4.5, 6.1, rgb(232, 180, 116), Enum.Material.Neon).CastShadow = false
 	end
-	k.box("Door", Vector3.new(2.6, 4.4, 0.2), 0, 2.5, 6.1, rgb(90, 60, 40), Enum.Material.Wood)
+	k.box("Door", Vector3.new(2.6, 4.4, 0.2), 0, 2.5, 6.1, rgb(80, 54, 36), Enum.Material.Wood)
 end
 function SCENE.oeste(group, b, rng, taken)
 	local street = bp(b, 0, 366)
 	do
 		local k = lmKit(group, "saloon", street)
-		facade(group, k, "Saloon", "SALOON", rgb(176, 120, 76), 20)
+		facade(group, k, "Saloon", "SALOON", rgb(150, 104, 70), 20)
 	end
 	do
 		local k = lmKit(group, "store", street)
-		facade(group, k, "Store", "TIENDA", rgb(150, 110, 80), 16)
+		facade(group, k, "Store", "TIENDA", rgb(128, 96, 72), 16)
 	end
+	-- El deposito de agua: duelas en octogono con aros de hierro y tejado
+	-- en dos pisos (fase 8: antes un cilindro).
 	do
 		local k = lmKit(group, "tower")
+		local wood = rgb(104, 70, 46)
 		for _, p in ipairs({ { -2.5, -2.5 }, { 2.5, -2.5 }, { -2.5, 2.5 }, { 2.5, 2.5 } }) do
-			k.box("TowerLeg", Vector3.new(0.6, 12, 0.6), p[1], 6, p[2], rgb(120, 78, 50), Enum.Material.Wood, true)
+			k.box("TowerLeg", Vector3.new(0.6, 12, 0.6), p[1], 6, p[2], wood, Enum.Material.Wood, true)
 		end
-		k.cyl("WaterTank", 7, 8, 0, 15.5, 0, rgb(176, 120, 76), Enum.Material.WoodPlanks, true).CFrame = k.at(0, 15.5, 0) * CFrame.Angles(0, 0, math.rad(90))
-		k.cyl("TankRoof", 1.5, 9, 0, 19.7, 0, rgb(120, 78, 50), Enum.Material.WoodPlanks).CFrame = k.at(0, 19.7, 0) * CFrame.Angles(0, 0, math.rad(90))
+		for _, y in ipairs({ 4, 8 }) do
+			k.box("TowerBraceX", Vector3.new(5.6, 0.3, 0.3), 0, y, 2.5, wood, Enum.Material.Wood)
+			k.box("TowerBraceX", Vector3.new(5.6, 0.3, 0.3), 0, y, -2.5, wood, Enum.Material.Wood)
+			k.box("TowerBraceZ", Vector3.new(0.3, 0.3, 5.6), 2.5, y, 0, wood, Enum.Material.Wood)
+			k.box("TowerBraceZ", Vector3.new(0.3, 0.3, 5.6), -2.5, y, 0, wood, Enum.Material.Wood)
+		end
+		k.box("TowerDeck", Vector3.new(7, 0.5, 7), 0, 12.25, 0, wood, Enum.Material.WoodPlanks, true)
+		octo(k, "WaterTank", Vector3.new(7.2, 7, 7.2), k.at(0, 16, 0), rgb(150, 104, 68), Enum.Material.WoodPlanks, true)
+		for _, y in ipairs({ 14, 18 }) do
+			octo(k, "TankBand", Vector3.new(7.5, 0.35, 7.5), k.at(0, y, 0), rgb(56, 52, 54), Enum.Material.Metal)
+		end
+		octo(k, "TankRoof", Vector3.new(8.2, 0.7, 8.2), k.at(0, 19.85, 0), wood, Enum.Material.WoodPlanks)
+		octo(k, "TankRoof", Vector3.new(5, 0.7, 5), k.at(0, 20.55, 0), wood:Lerp(rgb(0, 0, 0), 0.15), Enum.Material.WoodPlanks)
 	end
 	do
 		local k = lmKit(group, "wagon", street)
-		k.box("Wagon", Vector3.new(4, 2, 8), 0, 2.4, 0, rgb(176, 120, 76), Enum.Material.WoodPlanks, true)
+		k.box("Wagon", Vector3.new(4, 2, 8), 0, 2.4, 0, rgb(150, 104, 68), Enum.Material.WoodPlanks, true)
 		for _, z in ipairs({ -3, 3 }) do
 			for _, x in ipairs({ -2.3, 2.3 }) do
-				k.cyl("WagonWheel", 0.4, 3.2, x, 1.6, z, rgb(120, 78, 50), Enum.Material.Wood).CFrame = k.at(x, 1.6, z)
+				k.cyl("WagonWheel", 0.4, 3.2, x, 1.6, z, rgb(96, 66, 44), Enum.Material.Wood).CFrame = k.at(x, 1.6, z)
 			end
 		end
 		for i = -1, 1 do
-			k.box("WagonCover", Vector3.new(4.4, 3, 2.4), 0, 4.6, i * 2.6, rgb(246, 238, 220), Enum.Material.Fabric)
+			k.box("WagonCover", Vector3.new(4.4, 3, 2.4), 0, 4.6, i * 2.6, rgb(206, 194, 170), Enum.Material.Fabric)
 		end
 	end
 	do
 		local k = lmKit(group, "ranch")
-		corralFence(k, 32, 28, rgb(150, 104, 66), 5)
+		corralFence(k, 32, 28, rgb(124, 88, 58), 5)
 	end
 	for _, p in ipairs({ { -15, 452, "meseta", 1.3 }, { 6, 456, "arco_roca", 1.6 }, { 20, 456, "pilar_roca", 1.8 }, { -20, 380, "pilar_roca", 1.2 } }) do
 		local at = bp(b, p[1], p[2])
-		decor(p[3], group, CFrame.new(at), { scale = p[4], palette = "desierto" })
+		bdecor(p[3], group, CFrame.new(at), { scale = p[4], palette = "desierto" })
 		table.insert(taken, { at, 14 })
 	end
 	for _, g in ipairs({ { -17, 340, 12, 5 }, { 17, 345, 12, 5 }, { 8, 440, 10, 4 } }) do
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 7, function(p)
-			decor(rng:NextNumber() < 0.6 and "saguaro" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "desierto" })
+			bdecor(rng:NextNumber() < 0.6 and "saguaro" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "desierto" })
 		end)
 	end
 end
@@ -5703,12 +5885,12 @@ end
 function SCENE.desierto(group, b, rng, taken)
 	do
 		local k = lmKit(group, "pyramid")
-		prism(group, rgb(232, 200, 130), k.at(0, 0, 0), 38, 28, 38)
-		prism(group, rgb(214, 182, 112), k.at(0, 0, 0) * CFrame.Angles(0, math.rad(90), 0), 38, 28, 38)
+		prism(group, rgb(200, 174, 124), k.at(0, 0, 0), 38, 28, 38)
+		prism(group, rgb(184, 158, 110), k.at(0, 0, 0) * CFrame.Angles(0, math.rad(90), 0), 38, 28, 38)
 		k.box("PyramidDoor", Vector3.new(3, 4, 0.4), 0, 2, 19.2, rgb(60, 46, 30))
 		for _, x in ipairs({ -6, 6 }) do
-			k.box("Obelisk", Vector3.new(1.4, 9, 1.4), x, 4.5, 24, rgb(226, 196, 130), Enum.Material.Sandstone, true)
-			k.box("ObeliskTip", Vector3.new(1, 1, 1), x, 9.4, 24, rgb(255, 214, 90), Enum.Material.Metal).CFrame = k.at(x, 9.4, 24) * CFrame.Angles(math.rad(45), 0, math.rad(45))
+			k.box("Obelisk", Vector3.new(1.4, 9, 1.4), x, 4.5, 24, rgb(196, 170, 122), Enum.Material.Sandstone, true)
+			k.box("ObeliskTip", Vector3.new(1, 1, 1), x, 9.4, 24, rgb(166, 132, 74), Enum.Material.Metal).CFrame = k.at(x, 9.4, 24) * CFrame.Angles(math.rad(45), 0, math.rad(45))
 		end
 	end
 	do
@@ -5720,22 +5902,30 @@ function SCENE.desierto(group, b, rng, taken)
 			table.insert(taken, { p, 3 })
 		end
 	end
+	-- Las jaimas, de lona, mirando a su fogata.
 	do
 		local k = lmKit(group, "tents")
-		decor("tienda", group, k.at(-4, 0, 0), { scale = 2, palette = "desierto" })
-		decor("tienda", group, k.at(6, 0, -4), { scale = 1.7, palette = "desierto" })
-		decor("fogata", group, k.at(1, 0, 5), { scale = 1.2 })
+		local fire = k.at(1, 0, 5).Position
+		bdecor("fogata", group, CFrame.new(fire), { scale = 1.2 })
+		for _, t in ipairs({ { -5, 0, 1.25 }, { 6, -3, 1.05 } }) do
+			local at = k.at(t[1], 0, t[2]).Position
+			canvasTent(group, CFrame.lookAt(at, Vector3.new(fire.X, at.Y, fire.Z)), rgb(176, 150, 112), t[3])
+		end
 	end
-	-- Las dunas: montones de arena de terreno al fondo (y alguna de Decor).
+	-- Las dunas: montones de arena de terreno al fondo, sin tapar nada (antes
+	-- una se comia el portal de los noobs).
 	for i = 0, 6 do
 		local p = bp(b, -18 + i * 6, 452 + (i % 2) * 6)
-		tfill("FillBall", Vector3.new(p.X, BY - 6, p.Z), rng:NextNumber(9, 13), Enum.Material.Sand)
-		table.insert(taken, { p, 10 })
+		local radius = rng:NextNumber(9, 13)
+		if free(taken, p, radius - 4) then
+			tfill("FillBall", Vector3.new(p.X, BY - 6, p.Z), radius, Enum.Material.Sand)
+			table.insert(taken, { p, 10 })
+		end
 	end
 	for _, g in ipairs({ { 18, 345, 12, 5 }, { -19, 345, 10, 4 }, { 2, 418, 10, 4 } }) do
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 6, function(p)
 			local roll = rng:NextNumber()
-			decor(roll < 0.4 and "saguaro" or roll < 0.75 and "cactus_bola" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.2, 1.7), palette = "desierto" })
+			bdecor(roll < 0.4 and "saguaro" or roll < 0.75 and "cactus_bola" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.2, 1.7), palette = "desierto" })
 		end)
 	end
 end
@@ -5743,18 +5933,29 @@ end
 -- LA SABANA: charca en medio con orilla de barro, acacias repartidas a
 -- proposito, la gran roca, termiteros y matas de hierba alta.
 function SCENE.sabana(group, b, rng, taken)
+	-- Las acacias: tronco que se abre en dos ramas y copa plana de dos
+	-- pisos de cubos (fase 8: antes discos).
 	for _, p in ipairs(Lobby.acaciaSpots()) do
 		local ka = kit(group, p, Vector3.new(1, 0, 0))
 		local h = rng:NextNumber(10, 13)
-		local trunk = ka.box("AcaciaTrunk", Vector3.new(1.3, h, 1.3), 0, h / 2, 0, rgb(120, 92, 66), Enum.Material.Wood, true)
-		trunk.CFrame = ka.at(0, h / 2, 0) * CFrame.Angles(0, 0, math.rad(rng:NextNumber(-7, 7)))
-		ka.cyl("AcaciaTop", 1.6, rng:NextNumber(15, 19), 0, h + 0.6, 0, rgb(110, 150, 70), Enum.Material.Grass)
-		ka.cyl("AcaciaTop2", 1.2, rng:NextNumber(9, 12), rng:NextNumber(-2, 2), h + 1.8, rng:NextNumber(-2, 2), rgb(124, 164, 78), Enum.Material.Grass)
+		local bark = rgb(104, 82, 62)
+		local trunk = ka.box("AcaciaTrunk", Vector3.new(1.3, h * 0.75, 1.3), 0, h * 0.375, 0, bark, Enum.Material.Wood, true)
+		trunk.CFrame = ka.at(0, h * 0.375, 0) * CFrame.Angles(0, 0, math.rad(rng:NextNumber(-5, 5)))
+		for _, s in ipairs({ -1, 1 }) do
+			local br = ka.box("AcaciaBranch", Vector3.new(0.8, h * 0.4, 0.8), 0, 0, 0, bark, Enum.Material.Wood)
+			br.CFrame = ka.at(s * 1.5, h * 0.82, 0) * CFrame.Angles(0, 0, s * math.rad(-38))
+		end
+		local yaw = rng:NextNumber(0, math.pi)
+		local w1, w2 = rng:NextNumber(15, 19), rng:NextNumber(9, 12)
+		local top = ka.box("AcaciaTop", Vector3.new(w1, 1.6, w1 * 0.8), 0, h + 0.6, 0, rgb(100, 120, 68), Enum.Material.Grass)
+		top.CFrame = ka.at(0, h + 0.6, 0) * CFrame.Angles(0, yaw, 0)
+		local top2 = ka.box("AcaciaTop2", Vector3.new(w2, 1.2, w2 * 0.85), 0, h + 1.8, 0, rgb(110, 128, 72), Enum.Material.Grass)
+		top2.CFrame = ka.at(rng:NextNumber(-2, 2), h + 1.8, rng:NextNumber(-2, 2)) * CFrame.Angles(0, yaw + 0.4, 0)
 		table.insert(taken, { p, 6 })
 	end
 	do
 		local k = lmKit(group, "bigRock")
-		local rock = rgb(170, 150, 126)
+		local rock = rgb(156, 140, 120)
 		k.box("BigRock", Vector3.new(22, 11, 15), 0, 5.5, 0, rock, Enum.Material.Slate, true).CFrame = k.at(0, 5.5, 0) * CFrame.Angles(0, 0.2, math.rad(-8))
 		k.box("BigRockTip", Vector3.new(15, 4, 8), 4, 11, 4, rock, Enum.Material.Slate, true).CFrame = k.at(4, 11, 5) * CFrame.Angles(0, 0.2, math.rad(-4))
 	end
@@ -5762,30 +5963,37 @@ function SCENE.sabana(group, b, rng, taken)
 		local p = bp(b, at[1], at[2])
 		local kt = kit(group, p, Vector3.new(1, 0, 0))
 		local h = rng:NextNumber(3.5, 5)
-		kt.box("Termite", Vector3.new(2.6, h, 2.6), 0, h / 2, 0, rgb(176, 124, 80), Enum.Material.Ground)
-		kt.box("TermiteTop", Vector3.new(1.3, h * 0.5, 1.3), 0.3, h + h * 0.25, 0.2, rgb(176, 124, 80), Enum.Material.Ground)
+		kt.box("Termite", Vector3.new(2.6, h, 2.6), 0, h / 2, 0, rgb(150, 112, 80), Enum.Material.Ground)
+		kt.box("TermiteTop", Vector3.new(1.3, h * 0.5, 1.3), 0.3, h + h * 0.25, 0.2, rgb(150, 112, 80), Enum.Material.Ground)
 		table.insert(taken, { p, 3 })
 	end
 	for _, g in ipairs({ { -10, 340, 14, 6 }, { 15, 400, 14, 6 }, { -18, 420, 10, 4 } }) do
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 4, function(p)
-			decor(rng:NextNumber() < 0.7 and "pasto_alto" or "espigas", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 2), palette = "desierto", detail = 1 })
+			bdecor(rng:NextNumber() < 0.7 and "pasto_alto" or "espigas", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 2), palette = "desierto", detail = 1 })
 		end)
 	end
 	backForest(b, rng, taken, 26, function(p)
-		decor("baobab", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.8), palette = "desierto", detail = 1 })
+		bdecor("baobab", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.8), palette = "desierto", detail = 1 })
 	end)
 end
 
--- EL INVIERNO: lago helado, un poblado de iglus, muñeco de nieve,
--- bosque de abetos nevados y cristales de hielo.
+-- EL INVIERNO: lago helado, un poblado de iglus, muñeco de nieve, bosque
+-- de abetos nevados y cristales de hielo.
+-- El iglu de bloques de nieve: una cupula en hiladas octogonales que se
+-- estrechan (fase 8: antes una bola), con su tunel y la entrada.
 local function igloo(group, k, size)
-	local ig = k.ball("Igloo", size, 0, 0, 0, rgb(244, 248, 255), Enum.Material.Snow)
-	ig.CanCollide = true
-	for ring = 1, 3 do
-		k.cyl("IglooRing", 0.2, size - ring * size * 0.18, 0, ring * size * 0.13, 0, rgb(214, 226, 240), Enum.Material.Snow)
+	local snow, seam = rgb(224, 228, 234), rgb(198, 204, 212)
+	local R = size / 2
+	local rows = 5
+	local hRow = R / rows
+	for i = 0, rows - 1 do
+		local y = (i + 0.5) * hRow
+		local w = 2 * math.sqrt(math.max(R * R - y * y, 1))
+		octo(k, "Igloo", Vector3.new(w, hRow + 0.05, w), k.at(0, y, 0), i % 2 == 0 and snow or seam, Enum.Material.Snow, true)
 	end
-	k.box("IglooTunnel", Vector3.new(size * 0.3, size * 0.25, size * 0.3), 0, size * 0.12, size * 0.53, rgb(244, 248, 255), Enum.Material.Snow, true)
-	k.box("IglooDoor", Vector3.new(size * 0.16, size * 0.17, 0.2), 0, size * 0.09, size * 0.68, rgb(60, 70, 90))
+	octo(k, "Igloo", Vector3.new(R * 0.5, 0.4, R * 0.5), k.at(0, R + 0.1, 0), snow, Enum.Material.Snow, true)
+	k.box("IglooTunnel", Vector3.new(size * 0.3, size * 0.25, size * 0.3), 0, size * 0.12, size * 0.53, snow, Enum.Material.Snow, true)
+	k.box("IglooDoor", Vector3.new(size * 0.16, size * 0.17, 0.2), 0, size * 0.09, size * 0.68, rgb(50, 54, 62))
 end
 function SCENE.invierno(group, b, rng, taken)
 	igloo(group, lmKit(group, "igloo"), 15)
@@ -5793,11 +6001,11 @@ function SCENE.invierno(group, b, rng, taken)
 	do
 		local k = lmKit(group, "frozenLake")
 		for _, p in ipairs({ { -12, -8 }, { 13, 6 } }) do
-			decor("iceberg", group, k.at(p[1], 0, p[2]), { scale = 0.6, palette = "nieve", detail = 1 })
+			bdecor("iceberg", group, k.at(p[1], 0, p[2]), { scale = 0.6, palette = "nieve", detail = 1 })
 		end
-		decor("muneco_nieve", group, k.at(-4, 0, 24), { scale = 1.7, palette = "nieve" })
+		bdecor("muneco_nieve", group, k.facing(-4, 0, 24), { scale = 1.7, palette = "nieve", yaw = 0 })
 		for _, p in ipairs({ { 22, -4 }, { -22, 6 } }) do
-			decor("cristales", group, k.at(p[1], 0, p[2]), { scale = 1.4, palette = "nieve", glow = true })
+			bdecor("cristales", group, k.at(p[1], 0, p[2]), { scale = 1.4, palette = "nieve", glow = false })
 		end
 	end
 	for _, g in ipairs({ { -18, 340, 14, 7 }, { 17, 345, 14, 7 }, { -5, 440, 14, 6 }, { 19, 430, 10, 4 } }) do
@@ -5809,17 +6017,6 @@ function SCENE.invierno(group, b, rng, taken)
 		blockFir(group, p, rng:NextNumber(14, 20), true, rng)
 	end)
 end
-
-local FLOWERS = {
-	granja = { { "flores", "pastel" }, { "flores", "pastel" }, { "arbusto_flores", "pastel" }, { "pasto_alto", nil } },
-	otono = { { "hojas", "otono" }, { "hongos", "otono" }, { "monton_hojas", "otono" } },
-	bambu = { { "arbusto", nil }, { "flores", "sakura" }, { "roca_musgo", nil } },
-	selva = { { "arbusto", "tropical" }, { "arbusto_flores", "tropical" }, { "flores", "tropical" } },
-	oeste = { { "piedras", "desierto" }, { "cactus_bola", "desierto" }, { "arbol_seco", "desierto" } },
-	desierto = { { "piedras", "desierto" }, { "cactus_bola", "desierto" } },
-	sabana = { { "pasto_alto", "desierto" }, { "espigas", nil }, { "piedras", "desierto" } },
-	invierno = { { "piedras", "nieve" }, { "roca", "nieve" } },
-}
 
 local function biomes(model)
 	local group = Instance.new("Model")
@@ -5847,6 +6044,8 @@ local function biomes(model)
 				table.insert(taken, { Lobby.landmark(name), l[4] })
 			end
 		end
+		-- (Fase 8) los sitios, aparte: ni faroles ni bancas dentro de ellos.
+		local sites = table.clone(taken)
 		biomeGround(b)
 		-- Primero los caminos (sabiendo donde ira el agua), luego el agua
 		-- (que corta el camino donde lo cruza) y al final los puentes encima.
@@ -5859,48 +6058,73 @@ local function biomes(model)
 				end
 			end
 		end
-		local segs = trails(bg, b, taken, circles)
+		-- El agua donde no van faroles: las lagunas y (fase 8) el arroyo
+		-- entero, apartado a lo largo para que nada caiga dentro (antes solo
+		-- se apartaba su punto medio y habia faroles, bancas y arboles en el).
+		local wet = table.clone(circles)
+		if b.id == "otono" then
+			local a1, a2 = creekLine(b)
+			b.creek = { a1, a2 }
+			local n = math.ceil(flatV(a2 - a1).Magnitude / 4)
+			for k = 0, n do
+				local p = a1:Lerp(a2, k / n)
+				table.insert(wet, { p, 6 })
+				table.insert(taken, { p, 8 })
+			end
+		end
+		-- La cascada de la selva, apartada antes de decorar las orillas.
+		if b.id == "selva" then
+			table.insert(taken, { (fallsSpot()), 10 })
+		end
+		local segs = trails(bg, b, taken, wet, sites)
 		for _, l in ipairs(Lobby.LAGOONS) do
 			if l[1] == b.id then
 				lagoon(bg, b, l, rng, taken)
 			end
 		end
-		-- El portal de los noobs, pegado al borde (antes que los arboles).
+		-- El portal de los noobs, pegado al borde (antes que los arboles):
+		-- (fase 8) arco de piedra con remates de bronce y un velo violeta
+		-- apagado, sin gemas de neon.
 		do
 			local f = Lobby.noobPortal(b.id)
 			table.insert(taken, { f.Position, 7 })
 			local pm = Instance.new("Model")
 			pm.Name = "NoobPortal"
 			pm.Parent = bg
-			local stone = rgb(170, 166, 180)
+			local stone, stoneD, bronze = rgb(140, 134, 126), rgb(116, 110, 104), rgb(150, 116, 66)
 			for _, s in ipairs({ -1, 1 }) do
+				local base = Scenery.block(pm, f.Position, Vector3.new(2, 1, 2), stoneD, 0, Enum.Material.Slate)
+				base.CFrame = f * CFrame.new(s * 3, 0.5, 0)
 				local pillar = Scenery.block(pm, f.Position, Vector3.new(1.4, 8, 1.4), stone, 0, Enum.Material.Slate)
 				pillar.CanCollide = true
 				pillar.CFrame = f * CFrame.new(s * 3, 4, 0)
-				local gem = Scenery.block(pm, f.Position, Vector3.new(0.8, 0.8, 0.8), rgb(170, 120, 255), 0, Enum.Material.Neon)
-				gem.CFrame = f * CFrame.new(s * 3, 8.4, 0) * CFrame.Angles(math.rad(45), 0, math.rad(45))
+				local cap = Scenery.block(pm, f.Position, Vector3.new(0.8, 0.8, 0.8), bronze, 0, Enum.Material.Metal)
+				cap.CFrame = f * CFrame.new(s * 3, 9.4, 0)
 			end
 			local top = Scenery.block(pm, f.Position, Vector3.new(8, 1.2, 1.6), stone, 0, Enum.Material.Slate)
 			top.CanCollide = true
 			top.CFrame = f * CFrame.new(0, 8.4, 0)
-			local swirl = Scenery.block(pm, f.Position, Vector3.new(0.3, 7.2, 4.8), rgb(140, 90, 255), 0, Enum.Material.Neon)
+			local key = Scenery.block(pm, f.Position, Vector3.new(1.2, 1.4, 1.8), stoneD, 0, Enum.Material.Slate)
+			key.CFrame = f * CFrame.new(0, 8.5, 0)
+			local swirl = Scenery.block(pm, f.Position, Vector3.new(0.3, 7.2, 4.8), rgb(122, 104, 150), 0, Enum.Material.Neon)
 			swirl.Shape = Enum.PartType.Cylinder
 			swirl.Name = "PortalSwirl"
-			swirl.Transparency = 0.25
+			swirl.Transparency = 0.45
+			swirl.CastShadow = false
 			swirl.CFrame = f * CFrame.new(0, 4, 0) * CFrame.Angles(0, math.rad(90), 0)
 			local sparkles = Instance.new("ParticleEmitter")
 			sparkles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-			sparkles.Color = ColorSequence.new(rgb(255, 255, 255), rgb(170, 120, 255))
-			sparkles.Size = NumberSequence.new(0.5, 0)
+			sparkles.Color = ColorSequence.new(rgb(232, 222, 240), rgb(150, 130, 180))
+			sparkles.Size = NumberSequence.new(0.4, 0)
 			sparkles.Lifetime = NumberRange.new(1, 1.6)
-			sparkles.Rate = 12
-			sparkles.Speed = NumberRange.new(1, 2.5)
-			sparkles.LightEmission = 1
+			sparkles.Rate = 8
+			sparkles.Speed = NumberRange.new(0.8, 2)
+			sparkles.LightEmission = 0.6
 			sparkles.Parent = swirl
 			local light = Instance.new("PointLight")
-			light.Color = rgb(170, 120, 255)
-			light.Range = 14
-			light.Brightness = 1.2
+			light.Color = rgb(176, 156, 206)
+			light.Range = 12
+			light.Brightness = 0.8
 			light.Parent = swirl
 		end
 		CUR_GROUP = bg
@@ -5930,9 +6154,9 @@ local function biomes(model)
 				end
 			end
 		end
-		trailFlowers(bg, b, rng, taken, segs, FLOWERS[b.id], 16)
-		-- Bosquecillos de relleno en los huecos grandes que quedan, y prados
-		-- de flores en los claros (sin tocar caminos, sitios ni agua).
+		-- Bosquecillos de relleno en los huecos grandes que quedan (sin tocar
+		-- caminos, sitios ni agua). (Fase 8: los prados de flores y las matas
+		-- de los caminos, fuera: el claro queda con el pasto del terreno.)
 		for _ = 1, EXTRA_GROVES[b.id] do
 			for _ = 1, 20 do
 				local p = Lobby.biomeSpot(b.id, rng, 22)
@@ -5942,15 +6166,6 @@ local function biomes(model)
 					grove(b, rng, taken, deg, d.Magnitude, 11, rng:NextInteger(4, 6), 8, function(q)
 						TREES_OF[b.id](bg, q, rng)
 					end)
-					break
-				end
-			end
-		end
-		for _ = 1, MEADOWS[b.id] do
-			for _ = 1, 20 do
-				local p = Lobby.biomeSpot(b.id, rng, 18)
-				if free(taken, p, 9) then
-					meadowPatch(bg, b, rng, taken, p, FLOWERS[b.id], rng:NextInteger(6, 10))
 					break
 				end
 			end
@@ -5983,9 +6198,10 @@ Lobby.DOOR_W = 7
 	con su nombre, y dos hojas de madera con herrajes que se abren hacia
 	fuera al acercarte (las mueve el cliente: LobbyGates).
 ]]
+-- (Fase 8, 04/11/2026: los colores de cada zona, apagados como el resto)
 local GATE_COLORS = {
-	granja = rgb(196, 64, 56), otono = rgb(214, 120, 50), bambu = rgb(190, 50, 50), selva = rgb(60, 150, 80),
-	oeste = rgb(170, 100, 60), desierto = rgb(226, 180, 90), sabana = rgb(200, 160, 70), invierno = rgb(120, 170, 220),
+	granja = rgb(134, 60, 48), otono = rgb(160, 98, 54), bambu = rgb(140, 62, 50), selva = rgb(70, 110, 70),
+	oeste = rgb(140, 90, 60), desierto = rgb(176, 146, 92), sabana = rgb(160, 132, 76), invierno = rgb(104, 128, 150),
 }
 local function parkFence(model)
 	local group = Instance.new("Model")
@@ -6074,7 +6290,7 @@ local function parkFence(model)
 				dk.box("DoorBand", Vector3.new(Lobby.DOOR_W, 0.5, 0.85), x, y, 0, rgb(60, 56, 64), Enum.Material.Metal)
 			end
 			dk.box("DoorBrace", Vector3.new(0.5, 8.6, 0.8), x, 5.6, 0, rgb(110, 72, 44), Enum.Material.WoodPlanks).CFrame = dk.at(x, 5.6, 0) * CFrame.Angles(0, 0, s * 0.68)
-			dk.ball("DoorRing", 0.8, s * 0.9, 5.6, 0.6, rgb(255, 214, 90), Enum.Material.Metal)
+			dk.box("DoorRing", Vector3.new(0.7, 0.7, 0.3), s * 0.9, 5.6, 0.5, rgb(176, 136, 70), Enum.Material.Metal)
 			door.WorldPivot = f * CFrame.new(s * H, 0, 0)
 		end
 	end
@@ -6505,15 +6721,16 @@ function Lobby.build(parent)
 		el desierto y la sabana; gris azulado con nieve en el invierno.
 	]]
 	do
+		-- (Fase 8, 04/11/2026: tonos apagados, como el campamento)
 		local STYLE = {
-			granja = { rgb(150, 156, 150), rgb(110, 170, 90), Enum.Material.Grass },
-			otono = { rgb(150, 138, 126), rgb(214, 140, 70), Enum.Material.Grass },
-			bambu = { rgb(140, 150, 146), rgb(110, 170, 100), Enum.Material.Grass },
-			selva = { rgb(120, 132, 120), rgb(80, 150, 70), Enum.Material.Grass },
-			oeste = { rgb(196, 112, 72), rgb(214, 136, 88), Enum.Material.Sandstone },
-			desierto = { rgb(226, 186, 120), rgb(240, 208, 150), Enum.Material.Sand },
-			sabana = { rgb(198, 160, 112), rgb(214, 190, 110), Enum.Material.Grass },
-			invierno = { rgb(168, 178, 196), rgb(248, 250, 255), Enum.Material.Snow },
+			granja = { rgb(138, 136, 128), rgb(88, 112, 66), Enum.Material.Grass },
+			otono = { rgb(140, 128, 116), rgb(150, 106, 68), Enum.Material.Grass },
+			bambu = { rgb(132, 134, 128), rgb(86, 112, 72), Enum.Material.Grass },
+			selva = { rgb(116, 122, 112), rgb(74, 106, 62), Enum.Material.Grass },
+			oeste = { rgb(160, 102, 76), rgb(170, 116, 84), Enum.Material.Sandstone },
+			desierto = { rgb(190, 164, 122), rgb(204, 182, 142), Enum.Material.Sand },
+			sabana = { rgb(170, 144, 110), rgb(166, 150, 102), Enum.Material.Grass },
+			invierno = { rgb(146, 152, 162), rgb(222, 226, 232), Enum.Material.Snow },
 		}
 		local erng = Random.new(31337)
 		local edge = Instance.new("Model")
@@ -6551,7 +6768,7 @@ function Lobby.build(parent)
 				peak.CastShadow = false
 				peak.CFrame = face * CFrame.new(erng:NextNumber(-3, 3), (ph - h) / 2 + 1, 5) * CFrame.Angles(0, erng:NextNumber(-0.4, 0.4), erng:NextNumber(-0.12, 0.12))
 				if zone and zone.id == "invierno" then
-					local snow = Scenery.block(edge, at, Vector3.new(w * 0.5, 1.4, d * 0.6), rgb(248, 250, 255), 0, Enum.Material.Snow)
+					local snow = Scenery.block(edge, at, Vector3.new(w * 0.5, 1.4, d * 0.6), rgb(222, 226, 232), 0, Enum.Material.Snow)
 					snow.Name = "EdgeCap"
 					snow.CFrame = peak.CFrame * CFrame.new(0, ph / 2 + 0.5, 0)
 				end
