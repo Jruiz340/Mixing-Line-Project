@@ -289,6 +289,49 @@ final de `Icons.LIST`. Las fotos de personajes: `personajes.png` (6x6,
 subida) en `Config.figureSheet`. Subir imágenes: servidor local +
 `upload_image` del MCP de Studio (máx. 1024 px).
 
+**EL GRAN REDISEÑO (03-04/11/2026)**: plan en `PLAN_DE_TRABAJO.md` (raíz).
+Hechas las fases 1-5 (tienda, interfaz, sonidos, pantalla de carga,
+personajes) y la **6 / 6b, EL LOBBY**, que el dueño revisó y aprobó el
+04/11 ("todo funciona bien"). El lobby es ahora un **CAMPAMENTO al
+atardecer** (detalle en el README, "Fase 6b", tandas 1 a 9):
+`Lobby.theme` con `clockTime` 17.35; suelo de **terreno de pasto de
+Roblox** (capa de arriba a medias para que la superficie quede en
+`GRASS_TOP`; `groundUnderParts` pone tierra bajo lo que se pisa); **solo
+pinos** (`pineAt`, formas en Decor: esbelto, ancho, joven, copa); campings
+(`Lobby.campSites`); lago de agua de Terrain en su zona (`Lobby.LAKE`);
+caminos de losas (`gravelPath`); cielo calmado (nubes de cubos Neon, dos
+bandadas); **cúpula de vidrio y madera** (`Lobby.buildDome`, cliente);
+**túneles con líneas que corren** (`Lobby.tunnelPaths` + cliente
+`TunnelRunners.luau`); escenario de campamento; jardines rehechos; placas
+integradas en la tienda (`ShopShowcase.plateGui`) y atriles en el top 3
+(`LobbyService.plaque`). Tope de partes de la prueba del lobby: 31500 (las
+zonas, Biomes, son ~18700: la fase 8 lo bajará).
+**SIGUIENTE: fase 8, ordenar las ZONAS DE ANIMALES** (biomas) al mismo
+estilo. Luego fase 9 (juegos de mesa: faltan las imágenes de Grok, guía en
+`ENCARGO_GROK.md`, irán a `dancing-line/assets/grok/`) y segunda vuelta a
+los animales. El estilo que quiere el dueño está en la memoria
+`estilo-visual-mixing-line` (nada infantil, voxel, poco saturado, sin
+emojis, "no solo recolorear").
+
+**CÓMO EDITAR SIN TUMBAR ROJO**: con Rojo encendido, Write/Edit (y sed -i)
+dejan archivos temporales en `src` que lo tumban. Para `src` usar las
+herramientas de `dancing-line/tools/edit/` (escriben en el sitio):
+`lune run tools/edit/patch.luau <parches>` (bloques `@@@ ruta` / `<<<`
+viejo / `===` nuevo / `>>>`), `lune run tools/edit/splice.luau <spec>`
+(reemplaza entre dos marcadores) y `lune run tools/edit/copy.luau <de>
+<a>` (archivos nuevos). Lune a veces se queda colgado al salir después de
+escribir: usar `timeout 40` y comprobar con grep. Fuera de `src` (docs) se
+puede usar Edit.
+
+**VER EL LOBBY EN STUDIO SIN DARLE A PLAY** (MCP de Studio): guardar copia
+de Lighting y del agua y colores del terreno en ServerStorage, clonar
+`ReplicatedStorage.DancingLine` a ServerStorage (`require` en modo edición
+guarda versiones viejas), `Lobby.build` en una carpeta `ClaudePreview`,
+`Theme.apply(Lobby.theme)`, capturas con `screen_capture`, y al final
+BORRAR todo, `Terrain:Clear()` y devolver luz, agua y colores. El MCP
+suele decir "Target is not reachable" pero ejecuta igual: comprobar con
+otra llamada.
+
 **Lista de lo que hay que probar en Studio: `PRUEBAS_STUDIO.md`** (en la
 raíz), empezando por la sección **00000000000000000** (iconos propios, 03/11), luego **0000000000000000** (segunda vuelta de personajes y tiendas, 03/11), luego **000000000000000** (personajes 3D y tienda nueva, 03/11), luego **00000000000000** (silla fuera, color, fantasma, copiar, 10/10), luego **0000000000000** (herramientas y barra, 10/10), luego **000000000000** (primitivos, 10/10), luego **00000000000** (construir andando, 10/10), luego **0000000000** (noobs, 10/10), luego **000000000** (zonas y animales, 09/10), luego **00000000** (animales, 08/10), luego **0000000** (segunda vuelta del 07/10), luego **000000**,
 **00000**, **0000**, **000** y **00. El modelo nuevo**. Pídele al dueño
