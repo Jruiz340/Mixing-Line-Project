@@ -181,4 +181,31 @@ return function(t)
 		t.eq(LevelData.sanitize(raw({ meta = { name = "B", beats = {} } })).meta.beats, nil)
 		t.eq(LevelData.sanitize(raw({ meta = { name = "B" } })).meta.beats, nil)
 	end)
+
+	-- (06/11/2026) Los % pintados en el decorado y el sello de corona.
+	t.test("el texto pintado lleva su color y su cara, y el sello de corona su dibujo", function()
+		local data = LevelData.sanitize(raw({ objects = {
+			block({ a = { Label = "40%", LabelColor = { 90, 80, 120 }, LabelFace = "Front" } }),
+			block({ a = { Emblem = { 10, 2, 30 } } }),
+		} }))
+		t.eq(#data.objects, 2, "pasan la frontera")
+		t.eq(data.objects[1].a.LabelFace, "Front")
+		t.eq(data.objects[2].a.Emblem[3], 30)
+		local model = LevelData.buildModel(data, "Escena")
+		local label, emblem = nil, nil
+		for _, d in ipairs(model:GetDescendants()) do
+			if d.Name == "DL_Label" then
+				label = d
+			elseif d.Name == "DL_Emblem" then
+				emblem = d
+			end
+		end
+		t.ok(label ~= nil, "el texto pintado")
+		t.eq(label.Face, Enum.NormalId.Front, "en la cara que se pidió")
+		local text = label:FindFirstChildOfClass("TextLabel")
+		t.eq(text.Text, "40%")
+		t.ok(math.abs(text.TextColor3.R * 255 - 90) < 1, "del color que se pidió")
+		t.ok(emblem ~= nil, "el sello de corona")
+		t.ok(emblem:FindFirstChild("Crown") ~= nil, "con su dibujo")
+	end)
 end

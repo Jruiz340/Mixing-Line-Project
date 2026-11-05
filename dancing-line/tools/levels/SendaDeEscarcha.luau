@@ -118,9 +118,10 @@ local SECTIONS = {
 }
 
 local L = Kit.begin({
-	id = "SendaDeEscarcha", bpm = 99.98, offset = 0.010, spb = 15,
+	-- (06/11/2026: nunca lenta; de 28,3 a 31,7 studs/s)
+	id = "SendaDeEscarcha", bpm = 99.98, offset = 0.010, spb = 17,
 	width = 8, depth = 3,
-	speeds = { { b = 56, spb = 16 }, { b = 88, spb = 15 }, { b = 120, spb = 16 }, { b = 144, spb = 17 }, { b = 168, spb = 14 } },
+	speeds = { { b = 56, spb = 18 }, { b = 88, spb = 17 }, { b = 120, spb = 18 }, { b = 144, spb = 19 }, { b = 168, spb = 17 } },
 	uturns = UTURNS,
 	jumps = JUMPS,
 	taps = TAPS, endBeat = 184, sections = SECTIONS, seed = 20261107,
@@ -214,20 +215,37 @@ do
 			local c = pos + sideAt(t) * (sgn * (far + size / 2))
 			if L.terraceFits(c, size, size, 2) then
 				L.terrace(c, size, size, -1.4, { cap = SNOW, body = PAL.lago.rock, depth = 8 })
-				if i % 3 == 0 then
+				L.ambientAnim = L.RISE_NEAR
+				if i == 4 then
+					-- (06/11) LA HISTORIA: un faro que guía por el lago (Decor)
+					Props.decor("faro", c, { scale = 1.6, palette = "nieve" }, 6)
+				elseif i % 3 == 0 then
 					Props.shape("Cabana", c, Shapes.cabin(8 + rnd() * 2, { 176, 120, 104 }, { 120, 100, 140 }, rnd), 6)
+					Props.decor("fogata", c + V(size * 0.3, 0, -size * 0.2), { scale = 1.2 }, 2)
 				else
 					for _ = 1, 2 + math.floor(rnd() * 2) do
 						local q = c + V((rnd() - 0.5) * size * 0.5, 0, (rnd() - 0.5) * size * 0.5)
 						snowPine("Abeto", q, 11 + rnd() * 6, PAL.lago)
 					end
 				end
+				L.ambientAnim = nil
 				islets += 1
 				break
 			end
 		end
 	end)
 	L.counts.islotes = islets
+	-- (06/11) ICEBERGS del catálogo Decor, en el agua y lejos de la senda;
+	-- salen del agua al acercarse
+	walk(70, D0 + 30, D1 - 30, function(pos, _, t, _, i)
+		local sgn = (i % 2 == 0) and -1 or 1
+		local p = pos + sideAt(t) * (sgn * (34 + rnd() * 10))
+		if L.clearOfRoad(p.X, p.Z, 10) and farEnough(p, 8) and p.X > x0 + 8 and p.X < x1 - 8 and p.Z > z0 + 8 and p.Z < z1 - 8 then
+			Props.place("Iceberg", p, -3, L.decor("iceberg", { seed = 70 + i, scale = 1.3 + rnd() * 0.5 }), table.clone(L.RISE_NEAR))
+			take(p, 8)
+			L.count("icebergs")
+		end
+	end)
 	-- CRISTALES que brotan del agua al empezar cada frase
 	for _, b in ipairs({ 56, 64, 72, 80 }) do
 		local pos = at(beat(b + 2))
@@ -313,6 +331,9 @@ local function vignette(s, c, size)
 	end
 end
 do
+	-- (06/11/2026) las terrazas y su escena SUBEN al acercarse; en el bosque
+	-- y la cumbre algunas laten con el golpe ("árboles con ritmo")
+	L.ambientAnim = L.RISE_NEAR
 	local k = 0
 	walk(34, 30, TOTAL - 30, function(pos, _, t, s)
 		if s.id == "lago" then
@@ -329,11 +350,19 @@ do
 			if L.terraceFits(c, sx, sz, 3) then
 				local top = base + drops[1 + (k % #drops)]
 				L.terrace(c, sx, sz, top, { cap = mix(s.pal.cap, 0.35, SNOW), body = s.pal.body })
+				if (s.id == "bosque" or s.id == "cumbre") and rnd() < 0.45 then
+					L.ambientAnim = { Anim = "pulse", At = r3(beat(s.b0)) }
+				end
 				vignette(s, c, size)
+				if s.id == "herradura" and rnd() < 0.3 then
+					Props.decor("fogata", spot(c, size * 0.6), { scale = 1.1 }, 2)
+				end
+				L.ambientAnim = L.RISE_NEAR
 				break
 			end
 		end
 	end)
+	L.ambientAnim = nil
 end
 lap("terrazas")
 
@@ -464,28 +493,10 @@ lap("fondo")
 ----------------------------------------------------------------------
 
 do
+	-- (06/11/2026) no una puerta: la senda entra en la montaña nevada y la
+	-- línea sigue por el túnel y se va
 	local y = levelAt(L.trace.t)
-	local size = finishDir.X ~= 0 and V(6, 2, WIDTH - 1) or V(WIDTH - 1, 2, 6)
-	local c = finishPos + finishDir * 3
-	part({ n = "Meta", p = V(c.X, y + 1, c.Z), s = size, c = { 255, 210, 120 }, m = "Neon", tr = 0.4, a = { Finish = true } })
-	local normal = V(-finishDir.Z, 0, finishDir.X)
-	local gate = finishPos + finishDir * 4
-	local parts = {}
-	for _, sgn in ipairs({ -1, 1 }) do
-		local q = gate + normal * (sgn * (HALF + 3))
-		table.insert(parts, { n = "Columna", p = V(q.X, y + 7, q.Z), s = V(3, 14, 3), c = { 226, 240, 252 } })
-		table.insert(parts, { n = "Columna", p = V(q.X, y + 7, q.Z), s = V(3, 14, 3), r = { 0, 45, 0 }, c = { 214, 232, 250 } })
-	end
-	local beamLen = WIDTH + 12
-	table.insert(parts, { n = "Dintel", p = V(gate.X, y + 15, gate.Z), s = finishDir.X ~= 0 and V(4, 2, beamLen) or V(beamLen, 2, 4), c = { 196, 214, 246 } })
-	for _, q in ipairs(Shapes.pyramid("Tejado", V(gate.X, y + 16, gate.Z), beamLen * 0.6, 7, { 150, 150, 210 }, 0)) do
-		table.insert(parts, q)
-	end
-	for _, q in ipairs(Shapes.snowCap("Nieve", 0, beamLen * 0.6, 7, 0.5, SNOW, 0)) do
-		q.p += V(gate.X, y + 16, gate.Z)
-		table.insert(parts, q)
-	end
-	model("Puerta", { Anim = "rise", Area = 90, Spread = 34, Easing = "back" }, parts)
+	L.tunnel({ stone = PAL.aurora.body, inner = mix(PAL.aurora.body, 0.35, { 30, 30, 60 }), path = PAL.aurora.path, rim = { 226, 64, 96 }, light = { 170, 230, 255 }, peak = mix(PAL.aurora.body, 0.12), snow = SNOW })
 	part({ n = "Celebracion", p = V(finishPos.X, y + 3, finishPos.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
 end
 
@@ -514,11 +525,7 @@ L.skyKeys({
 	sky(144, PAL.cumbre, 2, { bloom = 0.55 }),
 	sky(166, PAL.aurora, 4, { bloom = 0.6 }),
 })
-L.texts({
-	{ b = 32, dur = 2.6, text = "Mira el camino: a veces gira dos veces al mismo lado" },
-	{ b = 86, dur = 2.2, text = "La herradura" },
-	{ b = 117, dur = 2.2, text = "Salta las grietas" },
-})
+-- (06/11/2026: sin textos de guía; el dueño: "todo es intuitivo visualmente")
 lap("marcadores")
 
 ----------------------------------------------------------------------

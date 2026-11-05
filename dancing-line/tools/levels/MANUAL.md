@@ -25,9 +25,34 @@ sirva para otros niveles se pasa al kit o al catálogo.
 - El **camino se forma** delante de la línea; **sube de abajo o sale del
   agua**. Que caiga del cielo se ve mal (lo dijo del muelle).
 - **Poca información en pantalla**: el original no pone nada mientras
-  juegas. Pocos textos (2-3 en un nivel que enseña; ninguno en los demás).
-- **Gravedad suave** (`Run.GRAVITY` 60) y **velocidad ligera** (en Primera
-  Luz 14 studs por golpe a 105 BPM = 24,5 studs/s; por defecto 12).
+  juegas. **Ningún texto de guía** (06/11: "quita los textos de guía,
+  todo es intuitivo visualmente"): lo enseña el camino.
+- **Nunca lenta** (06/11: "siempre debe tener una velocidad semi normal o
+  semi rápida, eso es lo que hace que estemos al tanto de todo"): el kit
+  exige **28 studs/s o más** en todo momento (`L.MIN_SPEED`); lo normal,
+  28-32. **Gravedad suave**: `Run.GRAVITY` 45 (antes 60 y 120).
+- **De cine, que cuente una historia** (06/11): "hacer que los niveles sean
+  cinematográficos y que a veces nos cuenten un proceso; darles vida: a
+  las montañas movimiento cuando salen, árboles con ritmo, que todo se
+  vaya generando a medida que pasamos, que vayan pasando cosas acorde al
+  nivel". En el kit: lo que llevan las terrazas SUBE al acercarse
+  (`L.ambientAnim = L.RISE_NEAR`), los picos y montañas salen de la bruma
+  (`P.MOUNTAIN_RISE`), terrazas que LATEN con el golpe en las partes con
+  energía (`{ Anim = "pulse" }`), y cada nivel con sus sucesos (globos al
+  amanecer, un faro en el lago, icebergs que salen del agua...).
+- **Aprovechar el catálogo** (06/11: "nosotros teníamos ya un catálogo de
+  cosas y objetos; aprovéchalo, intégralo y anímalo"): `Props.decor(id,
+  p, opts)` pone cualquiera de los 106 diseños de `Decor` (los del editor).
+- **Los % pintados en el decorado** y **los sellos de corona** (06/11, del
+  original): `L.percentLabels` los pone en terrazas cercanas (arriba o en
+  la cara que mira a la cámara, letra fina del color de la superficie) y
+  cada corona deja su sello dibujado, que se enciende al cogerla.
+- **La salida** en una plataforma alta que baja al primer toque, y **el
+  final** en un gran túnel por el que la línea sigue y se va (`L.tunnel`;
+  nada de una puerta y ya).
+- **La música que le gusta** (06/11): la de Ruta de Ámbar, "movida y
+  genial, sirve bien para niveles difíciles; me gusta ese tipo de música y
+  ritmo para el juego". Buscar canciones así (rítmicas, con pulso firme).
 - **Cámara alta y empinada** (offset ~ -20, 27, -20; fov ~60): "el ángulo
   de cámara es bueno" (del original).
 - Estilo (memoria `estilo-visual-mixing-line`): nada infantil, voxel,
@@ -297,3 +322,28 @@ despacio (~0,6 s, `play.look` en LineClient).
   aire sobre el lago: `Props.caravans` con otro animal comprueba ahora
   todo el recorrido sobre suelo de verdad; (6) los cristales de hielo casi
   blancos se pierden con el sol: azul de verdad (150, 206, 236).
+
+### Vuelta de cine (06/11/2026) — los tres niveles, tras jugarlos el dueño
+
+**Dueño**: "me encanta el avance que logramos con los niveles, vamos muy
+bien", y pidió: nunca lenta; los % y las coronas integrados en el mapa como
+en el original; niveles cinematográficos que cuenten un proceso (montañas
+que salen, árboles con ritmo, todo generándose al pasar); le encanta la
+música de Ruta de Ámbar; un final con un gran túnel por el que la línea
+sigue y se va; caída más suave y con polvo; quitar los textos de guía; la
+plataforma de salida que baja; y aprovechar el catálogo de objetos (Decor).
+Todo está en "Lo que pide el dueño" y en el README ("Niveles de cine").
+
+- Kit: `L.MIN_SPEED` (28), `L.ambientAnim`/`L.RISE_NEAR`, `L.terraces`,
+  `L.percentLabels` v2 (`L.paintTop`, `L.paintSide`), `L.crownEmblem`,
+  `L.tunnel`, `Kit.decor`; catálogo: `P.MOUNTAIN_RISE`, `P.decor`.
+- Lecciones: (1) si la terraza SUBE, lo pintado encima flota (el texto de
+  una SurfaceGui no se esconde con la pieza): la terraza fija y lo de
+  encima sube; (2) en la cara de arriba, el texto de la SurfaceGui corre a
+  lo largo del eje Z de la pieza: salió girado 90° (ahora `readYaw` resta
+  90 y lo largo va en Z); (3) Decor se arma bien en Lune y sus piezas
+  pasan al nivel con `CFrame:ToOrientation` (el faro salió perfecto); (4)
+  la montaña del túnel como un bloque liso se ve de caja: con picos
+  facetados a los lados de la boca; (5) con la gravedad de 45, un salto de
+  rise 4 vuela tanto que cae encima del toque siguiente (el kit lo
+  detecta): rise 3-3,2 en frases de dos golpes.

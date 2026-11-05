@@ -4460,3 +4460,55 @@ tenían golpe para tocar).
 - Herramientas: `tools/levels/tempo/` (medir el tempo en Studio sin
   Probar, paso a paso) y `tools/levels/studio/vista_previa.luau` (mirar un
   nivel por capturas).
+
+### Niveles de cine: lo que pidió el dueño tras jugar los tres (06/11/2026)
+
+El dueño, tras jugar Primera Luz, Ruta de Ámbar y Senda de Escarcha: "me
+encanta el avance", y ocho cosas (más una):
+
+1. **Nunca lenta.** El kit exige 28 studs/s o más en todo momento
+   (`L.MIN_SPEED`, falla si un tramo va más lento). Primera Luz 28 → 31,5;
+   Ruta de Ámbar 28,3 → 32,1 (el oasis iba a 22,7); Senda de Escarcha
+   28,3 → 31,7.
+2. **Los % y las coronas, como en el original.** Los % se pintan GRANDES
+   en el decorado (`L.percentLabels`): en una terraza cercana, en su cara
+   de arriba o en la cara que mira a la cámara, con letra fina del color de
+   la superficie más oscuro (`LevelData.paintLabel` con `LabelColor` y
+   `LabelFace`). Cada corona deja un **sello**: la corona de los iconos
+   dibujada, apagada, en una terraza cerca (`L.crownEmblem`, atributo
+   `Emblem` = dónde está su corona); al cogerla, una bola de luz dorada vuela
+   de la corona al sello, lo enciende y levanta un destello
+   (`LineFx.lightEmblem`; al continuar desde un checkpoint, las que ya se
+   tenían salen encendidas).
+3. **De cine y con vida.** Lo que llevan las terrazas (árboles, cabañas,
+   rocas, cristales) SUBE al acercarse la línea (`L.ambientAnim =
+   L.RISE_NEAR`); los picos, montañas y mesetas lejanas salen de la bruma
+   (`Props.MOUNTAIN_RISE`, Area 460); en las partes con energía, la mitad
+   de las terrazas LATEN con el golpe (árboles con ritmo); y sucesos por
+   nivel: globos que suben con el sol en Primera Luz, arcos de roca en el
+   cañón de Ruta de Ámbar, un faro, icebergs que salen del agua y fogatas
+   en Senda de Escarcha.
+4. **La música**: le encanta la de Ruta de Ámbar ("movida y genial, sirve
+   para niveles difíciles"). Apuntado en el manual para elegir las próximas.
+5. **El final: un gran túnel.** La meta es la boca de una montaña
+   (`L.tunnel`: paredes, techo, marco del color de la línea, luces que
+   laten dentro y una cumbre encima; todo sube al acercarse). Al ganar, la
+   línea NO se para: sigue recta por el túnel (`play.outro` en LineClient),
+   la cámara la acompaña hasta la boca y la ve irse; la tarjeta sale a los
+   2,6 s (`Config.winHoldSeconds`).
+6. **Caer con suavidad y con polvo.** `Run.GRAVITY` de 60 a 45. Al aterrizar,
+   un anillo que se abre a ras del suelo y bolitas de polvo (más en un vuelo
+   largo) (`LineFx.land`); en el aire, el cubo rueda hacia delante.
+7. **Sin textos de guía** en los niveles ("todo es intuitivo visualmente").
+8. **La salida en una plataforma**: la línea espera ARRIBA sobre una
+   plataforma con un poste; el primer toque la baja hasta la salida (con un
+   pequeño rebote y polvo), el segundo empieza; al empezar se hunde y se va
+   (`LineFx.platform`, `hud.raisePlatform`). Al continuar desde un
+   checkpoint no hay plataforma.
+9. **El catálogo Decor en los niveles**: `Kit.decor(id, opts)` arma
+   cualquiera de los 106 diseños del editor en Lune y los pasa a piezas de
+   nivel; `Props.decor(id, p, opts)` los apoya en el suelo.
+
+Ojo: la gravedad nueva cambia el juez para todos los niveles. Los tres del
+juego se regeneraron y comprobaron; los niveles del editor ya verificados
+con la gravedad de antes podrían tener que verificarse otra vez.

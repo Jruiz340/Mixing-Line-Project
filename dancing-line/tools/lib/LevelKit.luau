@@ -53,6 +53,96 @@ Kit.Run = loadModule("src/ReplicatedStorage/DancingLine/Run.luau")
 -- Las formas del arte (las mismas del editor del juego: ver Shapes.luau).
 Kit.Shapes = loadModule("src/ReplicatedStorage/DancingLine/Shapes.luau")
 
+--[[
+	EL CATÁLOGO DE DISEÑOS (Decor, 06/11/2026): los 106 diseños que ya tenía
+	el juego (árboles, cristales, faros, molinos, barcos, globos, farolillos,
+	icebergs, cascadas...), los mismos del editor. El dueño: "aprovecha lo
+	que tenemos para integrarlo y animarlo". Decor arma Instances; aquí se
+	arma en un Model de Lune y se pasa a piezas de nivel (Kit.decor). Se
+	carga la primera vez que se pide (tarda un poco).
+]]
+local DecorModule = nil
+local function decorModule()
+	if DecorModule then
+		return DecorModule
+	end
+	local env = {}
+	for key, value in roblox do
+		env[key] = value
+	end
+	-- (Random de Lune no existe: un xorshift con semilla, siempre igual)
+	local Random = {}
+	Random.__index = Random
+	function Random.new(seed)
+		local state = math.floor(tonumber(seed) or 12345) % 4294967296
+		return setmetatable({ state = state == 0 and 2463534242 or state }, Random)
+	end
+	function Random:_next()
+		local x = self.state
+		x = bit32.bxor(x, bit32.lshift(x, 13))
+		x = bit32.bxor(x, bit32.rshift(x, 17))
+		x = bit32.bxor(x, bit32.lshift(x, 5))
+		self.state = x
+		return x / 4294967296
+	end
+	function Random:NextNumber(min, max)
+		min, max = min or 0, max or 1
+		return min + (max - min) * self:_next()
+	end
+	function Random:NextInteger(min, max)
+		return math.floor(min + (max - min + 1) * self:_next())
+	end
+	env.Random = Random
+	local source = fs.readFile("src/ReplicatedStorage/DancingLine/Decor.luau")
+	DecorModule = luau.load(source, { debugName = "Decor", environment = env })()
+	return DecorModule
+end
+--[[
+	Kit.decor(id, opts) → las piezas del diseño en coordenadas LOCALES (el pie
+	en 0,0,0), como las de Shapes: { n, shape, p, s, r, c, m, tr }. opts son
+	las de Decor (seed, scale, yaw, palette, detail, tint, tintAmount...);
+	tint/color pueden ir como { r, g, b }.
+]]
+function Kit.decor(id, opts)
+	local Decor = decorModule()
+	opts = table.clone(opts or {})
+	for _, key in ipairs({ "tint", "fruit" }) do
+		if type(opts[key]) == "table" then
+			local c = opts[key]
+			opts[key] = roblox.Color3.fromRGB(c[1], c[2], c[3])
+		end
+	end
+	opts.seed = opts.seed or 1
+	local model = roblox.Instance.new("Model")
+	Decor.build(id, model, roblox.CFrame.new(0, 0, 0), opts)
+	local parts = {}
+	for _, d in ipairs(model:GetDescendants()) do
+		if d:IsA("BasePart") then
+			local cf = d.CFrame
+			local rx, ry, rz = cf:ToOrientation()
+			local shape = "Block"
+			if d.ClassName == "WedgePart" then
+				shape = "Wedge"
+			elseif d.ClassName == "CornerWedgePart" then
+				shape = "CornerWedge"
+			elseif d.ClassName == "Part" then
+				shape = d.Shape.Name
+			end
+			local c = d.Color
+			table.insert(parts, {
+				n = d.Name, shape = shape, p = cf.Position, s = d.Size,
+				r = { math.floor(math.deg(rx) * 100 + 0.5) / 100, math.floor(math.deg(ry) * 100 + 0.5) / 100, math.floor(math.deg(rz) * 100 + 0.5) / 100 },
+				c = { math.floor(c.R * 255 + 0.5), math.floor(c.G * 255 + 0.5), math.floor(c.B * 255 + 0.5) },
+				m = d.Material.Name, tr = d.Transparency > 0 and d.Transparency or nil,
+			})
+		end
+	end
+	return parts
+end
+function Kit.decorList()
+	return decorModule().list()
+end
+
 local function V(x, y, z)
 	return Vector3.new(x, y, z)
 end
@@ -112,7 +202,7 @@ Kit.FORMS = {
 ]]
 function Kit.begin(spec)
 	local Run = Kit.Run
-	local L = { spec = spec, Run = Run, Shapes = Kit.Shapes, V = V, r3 = r3, mix = mix }
+	local L = { spec = spec, Run = Run, Shapes = Kit.Shapes, V = V, r3 = r3, mix = mix, decor = Kit.decor }
 	local T0 = os.clock()
 	function L.lap(label)
 		print(string.format("[%.1f s] %s", os.clock() - T0, label))
@@ -182,6 +272,17 @@ function Kit.begin(spec)
 		return a.t < b.t
 	end)
 	L.TIMES = TIMES
+	--[[
+		LA VELOCIDAD MÍNIMA (06/11/2026). El dueño: "hay partes donde la línea
+		es muy lenta, y no puede ser así; siempre debe tener una velocidad semi
+		normal o semi rápida, eso es lo que hace que estemos al tanto de todo".
+		Ningún tramo por debajo de MIN_SPEED studs/s (28).
+	]]
+	L.MIN_SPEED = spec.minSpeed or 28
+	assert(SPEED >= L.MIN_SPEED - 0.01, string.format("la línea va lenta al empezar: %.1f studs/s (mínimo %d)", SPEED, L.MIN_SPEED))
+	for _, tm in ipairs(TIMES) do
+		assert(tm.speed >= L.MIN_SPEED - 0.01, string.format("la línea va lenta en el segundo %.1f: %.1f studs/s (mínimo %d)", tm.t, tm.speed, L.MIN_SPEED))
+	end
 	local function baseWorld()
 		return {
 			start = { x = 0, z = 0, y = 1, dir = V(1, 0, 0) },
@@ -1107,6 +1208,7 @@ function Kit.begin(spec)
 		for _, b in ipairs(beats) do
 			local pos = L.at(beat(b))
 			L.part({ n = "Corona", shape = "Cylinder", p = V(pos.X, levelAt(beat(b)) + 1.5, pos.Z), s = V(0.6, 2.2, 2.2), c = { 255, 205, 70 }, m = "Neon", tr = 0.35, a = { Crown = true } })
+			L.crownEmblem(V(pos.X, levelAt(beat(b)) + 1.5, pos.Z), beat(b))
 		end
 	end
 	function L.checkpoint(b)
@@ -1290,17 +1392,145 @@ function Kit.begin(spec)
 	end
 
 	-- Los % pintados en el camino, junto a la línea (10..90 %).
+	--[[
+		LOS % Y LOS SELLOS, COMO EN EL ORIGINAL (06/11/2026). El dueño: "el
+		mismo mapa juega con el arte de los porcentajes: se ven grandes en una
+		montaña, en algún bloque". El informe (3.5): marcadores 10-90 %
+		integrados en el escenario, nunca flotando. Aquí: con letra fina, del
+		color de la superficie más oscuro, GRANDES, en una terraza cercana:
+		uno en su cara de arriba, el siguiente en la cara que mira a la cámara
+		(alternando). Sin terraza cerca, junto al camino como antes.
+	]]
+	local usedTerr = {}
+	local function shade(c, k)
+		return { math.floor(c[1] * k + 0.5), math.floor(c[2] * k + 0.5), math.floor(c[3] * k + 0.5) }
+	end
+	L.shade = shade
+	-- La yaw con la que algo pintado en el suelo se lee desde la cámara. (En
+	-- la cara de arriba, el texto corre a lo largo del eje Z de la pieza:
+	-- probado en Studio el 06/11, salía girado 90°. Por eso el -90 y que lo
+	-- largo de la placa vaya en Z.)
+	local function readYaw(head)
+		return r3(math.deg(math.atan2(-head.X, -head.Z)) - 90)
+	end
+	L.readYaw = readYaw
+	-- La terraza libre más cercana a pos (a menos de maxD), de al menos `size`.
+	local function freeTerrace(pos, maxD, size)
+		local best, bestD, bestI = nil, maxD, nil
+		for i, tr in ipairs(L.terraces) do
+			if not usedTerr[i] and math.min(tr.x1 - tr.x0, tr.z1 - tr.z0) >= size then
+				local d = (V(tr.c.X, 0, tr.c.Z) - V(pos.X, 0, pos.Z)).Magnitude
+				if d < bestD then
+					best, bestD, bestI = tr, d, i
+				end
+			end
+		end
+		if bestI then
+			usedTerr[bestI] = true
+		end
+		return best
+	end
+	L.freeTerrace = freeTerrace
+	--[[
+		Despeja la cara de arriba de una terraza (para pintar en ella): quita
+		los modelos del decorado que estén encima (1ª vuelta en Studio: el
+		sello de corona quedaba tapado por los abetos de su terraza).
+	]]
+	local function clearTop(tr, margin)
+		local m = margin or 2
+		for i = #objects, 1, -1 do
+			local obj = objects[i]
+			if obj.t == "model" and obj.parts and #obj.parts > 0 then
+				local sx, sy, sz, n = 0, math.huge, 0, 0
+				for _, q in ipairs(obj.parts) do
+					sx += q.p[1]
+					sz += q.p[3]
+					sy = math.min(sy, q.p[2] - q.s[2] / 2)
+					n += 1
+				end
+				local cx, cz = sx / n, sz / n
+				if cx > tr.x0 - m and cx < tr.x1 + m and cz > tr.z0 - m and cz < tr.z1 + m and sy > tr.top - 3 and sy < tr.top + 40 then
+					table.remove(objects, i)
+				end
+			end
+		end
+	end
+	L.clearTop = clearTop
+	-- Aparece cuando su terraza sube (si sube).
+	local function appearWith(tr, a)
+		if tr.anim and tr.anim.Area then
+			a.Anim, a.Area, a.Spread = "appear", tr.anim.Area, tr.anim.Spread
+		end
+		return a
+	end
+	-- Pinta `text` en la cara de arriba de la terraza tr, leíble desde la cámara.
+	function L.paintTop(tr, text, head, scale)
+		clearTop(tr)
+		local w = math.min(math.min(tr.x1 - tr.x0, tr.z1 - tr.z0) * 0.8 * (scale or 1), 22)
+		L.part({ n = "Porcentaje", p = V((tr.x0 + tr.x1) / 2, tr.top + 0.04, (tr.z0 + tr.z1) / 2), r = { 0, readYaw(head), 0 }, s = V(w * 0.46, 0.06, w), c = tr.cap, tr = 1,
+			a = appearWith(tr, { Label = text, LabelColor = shade(tr.cap, 0.55), LabelFace = "Top" }) })
+	end
+	-- Pinta `text` en la cara de la terraza que mira a la cámara (como en una
+	-- montaña o un bloque del original).
+	function L.paintSide(tr, text, head)
+		-- las caras que ve la cámara: las que miran hacia atrás del rumbo
+		local nx, nz = head.X > 0 and -1 or 1, head.Z > 0 and -1 or 1
+		local lenX, lenZ = tr.z1 - tr.z0, tr.x1 - tr.x0 -- lo ancha que es cada cara
+		local useX = lenX >= lenZ
+		local n = useX and V(nx, 0, 0) or V(0, 0, nz)
+		local faceLen = useX and lenX or lenZ
+		local w = math.min(faceLen * 0.8, 24)
+		local h = math.min(w * 0.46, (tr.top - tr.bottom) - 4)
+		local cx, cz = (tr.x0 + tr.x1) / 2, (tr.z0 + tr.z1) / 2
+		local face = useX and V(nx > 0 and tr.x1 or tr.x0, 0, cz) or V(cx, 0, nz > 0 and tr.z1 or tr.z0)
+		local p = face + n * 0.08 + V(0, tr.top - 1.8 - 1.2 - h / 2, 0)
+		local yaw = r3(math.deg(math.atan2(-n.X, -n.Z)))
+		L.part({ n = "Porcentaje", p = p, r = { 0, yaw, 0 }, s = V(w, h, 0.06), c = tr.body, tr = 1,
+			a = appearWith(tr, { Label = text, LabelColor = shade(tr.body, 0.5), LabelFace = "Front" }) })
+	end
 	function L.percentLabels(length)
 		for k = 1, 9 do
 			local t = length * k / 10
 			local pos, dir = L.at(t)
-			local normal = V(-dir.Z, 0, dir.X)
-			local p = pos + normal * (HALF - 2.6)
-			if L.clearOfRoad(p.X, p.Z, -0.5) then
-				p = pos - normal * (HALF - 2.6)
+			local text = string.format("%d%%", k * 10)
+			local tr = freeTerrace(pos, 70, 12)
+			if tr then
+				if k % 2 == 1 then
+					L.paintTop(tr, text, L.headAt(t))
+				else
+					L.paintSide(tr, text, L.headAt(t))
+				end
+				L.count("porcentajes en el decorado")
+			else
+				local normal = V(-dir.Z, 0, dir.X)
+				local p = pos + normal * (HALF - 2.6)
+				if L.clearOfRoad(p.X, p.Z, -0.5) then
+					p = pos - normal * (HALF - 2.6)
+				end
+				L.part({ n = "Porcentaje", p = V(p.X, levelAt(t) + 0.03, p.Z), r = { 0, readYaw(L.headAt(t)), 0 }, s = V(3, 0.06, 6), c = { 200, 190, 170 }, tr = 1,
+					a = { Label = text, LabelColor = { 120, 112, 130 }, LabelFace = "Top" } })
 			end
-			L.part({ n = "Porcentaje", p = V(p.X, levelAt(t) + 0.03, p.Z), r = { 0, 225, 0 }, s = V(4.4, 0.06, 2.4), c = { 200, 190, 170 }, tr = 1, a = { Label = string.format("%d%%", k * 10) } })
 		end
+	end
+	--[[
+		EL SELLO DE CADA CORONA (06/11/2026): la corona dibujada, apagada, en
+		la terraza más cercana; al cogerla, una luz vuela a él y lo enciende
+		(LineFx). El informe (3.4): "cada una con un contorno hueco de corona
+		dibujado en el escenario".
+	]]
+	function L.crownEmblem(crownPos, t)
+		local tr = freeTerrace(crownPos, 80, 10)
+		local a = { Emblem = { r3(crownPos.X), r3(crownPos.Y), r3(crownPos.Z) } }
+		if tr then
+			clearTop(tr)
+			local w = math.min(math.min(tr.x1 - tr.x0, tr.z1 - tr.z0) * 0.8, 18)
+			L.part({ n = "SelloCorona", p = V((tr.x0 + tr.x1) / 2, tr.top + 0.05, (tr.z0 + tr.z1) / 2), r = { 0, readYaw(L.headAt(t)), 0 }, s = V(w, 0.06, w), c = tr.cap, tr = 1,
+				a = appearWith(tr, a) })
+		else
+			local p = L.besideRoad(crownPos, 1, 5, 0.2) or crownPos
+			L.part({ n = "SelloCorona", p = V(p.X, L.groundTop(p) + 0.05, p.Z), r = { 0, readYaw(L.headAt(t)), 0 }, s = V(8, 0.06, 8), c = { 255, 255, 255 }, tr = 1, a = a })
+		end
+		L.count("sellos de corona")
 	end
 
 	------------------------------------------------------------------
@@ -1487,9 +1717,23 @@ function Kit.begin(spec)
 		L.lap("mesetas")
 	end
 	-- Una terraza a un lado del camino. look = { cap, body, top (altura), water? }
+	--[[
+		(06/11/2026) Cada terraza queda apuntada en L.terraces (para pintar
+		en ella los % y los sellos de corona) y puede SURGIR al acercarse la
+		línea: look.anim, o L.ambientAnim si el cuaderno lo pone (lo mismo
+		para Props.place / Props.shape). El dueño: "que todo se vaya generando
+		a medida que pasamos". L.RISE_NEAR es la de siempre.
+	]]
+	L.terraces = {}
+	L.RISE_NEAR = { Anim = "rise", Area = 150, Spread = 70, Easing = "back" }
 	function L.terrace(center, sx, sz, top, look)
 		local x0, x1, z0, z1 = center.X - sx / 2, center.X + sx / 2, center.Z - sz / 2, center.Z + sz / 2
-		L.block("Terraza", x0, x1, z0, z1, top, look.cap, look.body, top - (look.depth or 60))
+		-- (solo look.anim: la terraza en sí no sube con L.ambientAnim; lo que
+		-- lleva encima sí. Si subiera, los % y sellos pintados flotarían)
+		local anim = look.anim
+		local bottom = top - (look.depth or 60)
+		L.block("Terraza", x0, x1, z0, z1, top, look.cap, look.body, bottom, nil, anim and table.clone(anim) or nil)
+		table.insert(L.terraces, { x0 = x0, x1 = x1, z0 = z0, z1 = z1, top = top, bottom = bottom, cap = look.cap, body = look.body, anim = anim, c = center })
 		L.count("terrazas")
 	end
 	-- ¿Cabe una terraza aquí sin pisar el camino ni tapar la cámara?
@@ -1526,6 +1770,78 @@ function Kit.begin(spec)
 			table.insert(parts, { n = name, shape = "CornerWedge", p = base + off, s = V(w / 2, h, w / 2), r = { 0, deg, 0 }, c = color })
 		end
 		return parts
+	end
+
+	--[[
+		EL FINAL: UN GRAN TÚNEL (06/11/2026). El dueño: "al finalizar un nivel
+		no sea un simple portal y ya; en el original la línea sigue avanzando
+		por un gran túnel y se va, no se para". La meta es la boca de una
+		montaña; dentro, la senda sigue con luces que laten y el juego deja
+		que la línea siga recta y se vaya (LineClient, play.outro). Todo
+		surge al acercarse (Area). o = { stone, inner, path, light, rim,
+		snow?, length, width, height }.
+	]]
+	function L.tunnel(o)
+		o = o or {}
+		local d = finishDir
+		local n = V(-d.Z, 0, d.X)
+		local y = levelAt(trace.t)
+		local LEN = o.length or 160
+		local W = o.width or 14 -- el hueco por dentro
+		local H = o.height or 13
+		local mouth = finishPos + d * 4
+		local rise = { Anim = "rise", Area = 230, Spread = 90, Easing = "out" }
+		local function block(name, a, b, side, w, y0, y1, color, mat, anim, tr)
+			local c = mouth + d * ((a + b) / 2) + n * side
+			local len = b - a
+			local size = d.X ~= 0 and V(len, y1 - y0, w) or V(w, y1 - y0, len)
+			return L.part({ n = name, p = V(c.X, (y0 + y1) / 2, c.Z), s = size, c = color, m = mat or "SmoothPlastic", tr = tr, a = anim and table.clone(anim) or nil })
+		end
+		-- la meta, en la boca (entrar es ganar)
+		local mc = finishPos + d * 3
+		L.part({ n = "Meta", p = V(mc.X, y + 1, mc.Z), s = d.X ~= 0 and V(6, 2, WIDTH - 1) or V(WIDTH - 1, 2, 6), c = { 255, 210, 120 }, m = "Neon", tr = 0.4, a = { Finish = true } })
+		-- la senda sigue dentro, sobre su base
+		block("Senda", -6, LEN, 0, WIDTH, y - 0.6, y, o.path or { 255, 250, 240 })
+		block("Base", -6, LEN, 0, W + 2, y - 30, y - 0.6, o.inner or { 120, 110, 150 })
+		-- la montaña: dos paredes y el techo
+		local stone = o.stone or { 170, 160, 200 }
+		local wallW = 22
+		for _, sgn in ipairs({ -1, 1 }) do
+			block("Montana", 0, LEN, sgn * (W / 2 + wallW / 2), wallW, y - 30, y + H, stone, nil, rise)
+			-- la cara de dentro, más oscura, y las luces que laten
+			block("Pared", 0, LEN, sgn * (W / 2 + 0.1), 0.2, y, y + H, o.inner or { 120, 110, 150 })
+			for k = 6, LEN - 4, 10 do
+				block("Luz", k - 1.5, k + 1.5, sgn * (W / 2 - 0.1), 0.3, y + H * 0.55, y + H * 0.55 + 1.2, o.light or { 255, 220, 160 }, "Neon",
+					{ Anim = "pulse", At = r3(beat(END_BEAT - 12)) })
+			end
+		end
+		block("Techo", 0, LEN, 0, W + 2 * wallW, y + H, y + H + 26, stone, nil, rise)
+		-- el marco de la boca, del color de la línea (brilla)
+		local rim = o.rim or { 255, 214, 120 }
+		for _, sgn in ipairs({ -1, 1 }) do
+			block("Marco", -0.8, 0.4, sgn * (W / 2 - 0.4), 0.8, y, y + H, rim, "Neon", rise)
+		end
+		block("Marco", -0.8, 0.4, 0, W, y + H - 0.8, y + H, rim, "Neon", rise)
+		-- encima, la cumbre: un pico grande (con nieve si se pide)
+		local top = mouth + d * (LEN * 0.55)
+		local pk = Kit.Shapes.peak(math.min(LEN + 30, 150), 70, o.peak or stone, o.snow or { 255, 252, 248 }, 0)
+		local list = {}
+		for _, q in ipairs(pk) do
+			table.insert(list, { n = q.n, shape = q.shape, p = V(top.X, y + H + 26, top.Z) + q.p, s = q.s, r = q.r, c = q.c })
+		end
+		L.model("Cumbre", table.clone(rise), list)
+		-- (1ª vuelta en Studio: la montaña era un bloque liso) picos facetados
+		-- a los dos lados de la boca y más atrás: la silueta de una montaña
+		for i, spot in ipairs({ { 30, 1, 54, 46 }, { 32, -1, 56, 52 }, { 72, 1, 70, 60 }, { 80, -1, 64, 56 } }) do
+			local c = mouth + d * spot[1] + n * (spot[2] * (W / 2 + wallW * 0.9))
+			local peak = Kit.Shapes.peak(spot[3], spot[4], mix(o.peak or stone, (i % 2) * 0.06), o.snow or { 255, 252, 248 }, 15 * i)
+			local parts = {}
+			for _, q in ipairs(peak) do
+				table.insert(parts, { n = q.n, shape = q.shape, p = V(c.X, y + H - 8, c.Z) + q.p, s = q.s, r = q.r, c = q.c })
+			end
+			L.model("Pico", table.clone(rise), parts)
+		end
+		L.count("tunel")
 	end
 
 	function L.backdrop()

@@ -27,6 +27,23 @@ local Props = {}
 function Props.bind(L)
 	local V, mix = L.V, L.mix
 	local P = {}
+	--[[
+		(06/11/2026) LAS MONTAÑAS SALEN: picos, montañas y mesetas lejanas
+		suben de la bruma cuando la línea se acerca (Area: empiezan a 460
+		studs y están arriba a 310). El dueño: "a las montañas movimiento
+		cuando salen; que todo se vaya generando a medida que pasamos".
+	]]
+	P.MOUNTAIN_RISE = { Anim = "rise", Area = 460, Spread = 150, Easing = "out" }
+
+	-- (06/11/2026) Un diseño del catálogo DECOR (los 106 del editor: faro,
+	-- molino, barco, globo, iceberg, farolillos...), apoyado en el suelo y si
+	-- no tapa la cámara (radio r). opts: las de Decor (palette, scale, yaw,
+	-- tint = {r,g,b}, detail...); la semilla sale del azar del nivel.
+	function P.decor(id, p, opts, r, anim)
+		opts = table.clone(opts or {})
+		opts.seed = opts.seed or math.floor(L.rnd() * 1e6) + 1
+		return P.shape(id, p, L.decor(id, opts), r, anim)
+	end
 
 	P.GREENS = { { 58, 92, 72 }, { 66, 102, 76 }, { 50, 82, 70 }, { 72, 106, 70 } }
 
@@ -232,7 +249,7 @@ function Props.bind(L)
 					continue
 				end
 				local color = colorOf(sec)
-				L.model("Montana", nil, {
+				L.model("Montana", table.clone(P.MOUNTAIN_RISE), {
 					{ n = "Montana", p = V(p.X, base + h * 0.35, p.Z), s = V(w, h * 0.7, w * 0.8), r = { 0, 45, 0 }, c = color, m = "Slate" },
 					{ n = "Montana", p = V(p.X, base + h * 0.75, p.Z), s = V(w * 0.6, h * 0.5, w * 0.5), r = { 0, 45 + math.floor(L.rnd() * 20), 0 }, c = mix(color, 0.08), m = "Slate" },
 					{ n = "Cumbre", p = V(p.X, base + h * 1.02, p.Z), s = V(w * 0.3, h * 0.12, w * 0.26), r = { 0, 45, 0 }, c = mix(color, 0.45), m = "Snow" },
@@ -326,7 +343,7 @@ function Props.bind(L)
 					local base = L.bandBase(p) - 110
 					local col = colorOf(sec)
 					local yaw = 45 + math.floor((L.rnd() - 0.5) * 16)
-					L.model("Lejana", nil, {
+					L.model("Lejana", table.clone(P.MOUNTAIN_RISE), {
 						{ n = "Roca", p = V(p.X, base + h / 2, p.Z), s = V(w, h, w * 0.85), r = { 0, yaw, 0 }, c = col.body },
 						{ n = "Cesped", p = V(p.X, base + h + 0.8, p.Z), s = V(w + 0.4, 1.6, w * 0.85 + 0.4), r = { 0, yaw, 0 }, c = col.cap },
 					})
@@ -347,7 +364,8 @@ function Props.bind(L)
 		for _, q in ipairs(parts) do
 			table.insert(list, { n = q.n, shape = q.shape, p = V(p.X, base, p.Z) + q.p, s = q.s, r = q.r, c = q.c, m = q.m })
 		end
-		L.model(name, anim, list)
+		local a = anim or L.ambientAnim
+		L.model(name, a and table.clone(a) or nil, list)
 	end
 	P.place = place
 
@@ -390,7 +408,7 @@ function Props.bind(L)
 						continue
 					end
 					local col = colorOf(sec)
-					place("Montana", p, L.bandBase(p) - 90, Shapes.peak(w, h, col.body, col.cap, math.floor(L.rnd() * 90)))
+					place("Montana", p, L.bandBase(p) - 90, Shapes.peak(w, h, col.body, col.cap, math.floor(L.rnd() * 90)), table.clone(P.MOUNTAIN_RISE))
 					L.count("picos")
 				end
 			end

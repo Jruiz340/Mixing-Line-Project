@@ -111,9 +111,11 @@ local SECTIONS = {
 }
 
 local L = Kit.begin({
-	id = "RutaDeAmbar", bpm = 113.35, offset = 0.518, spb = 14,
+	-- (06/11/2026: nunca lenta; el oasis iba a 22,7 studs/s y "no puede ser
+	-- así". Ahora de 28,3 a 32,1)
+	id = "RutaDeAmbar", bpm = 113.35, offset = 0.518, spb = 15,
 	width = 8, depth = 3, drop = 10, falls = { 77, 105 },
-	speeds = { { b = 78, spb = 16 }, { b = 106, spb = 12 }, { b = 128, spb = 15 }, { b = 158, spb = 16 }, { b = 204, spb = 14 } },
+	speeds = { { b = 78, spb = 17 }, { b = 106, spb = 15 }, { b = 128, spb = 16 }, { b = 158, spb = 17 }, { b = 204, spb = 15 } },
 	jumps = JUMPS,
 	bridges = { { b0 = 144, b1 = 152, crumble = true } },
 	taps = TAPS, endBeat = 220, sections = SECTIONS, seed = 20261106,
@@ -181,6 +183,9 @@ local function vignette(s, c, size, top)
 			Props.shape("Aguja", spot(c, size), parts, w)
 		end
 		Props.shape("Cactus", spot(c, size), Shapes.cactus(8 + rnd() * 4, pal.plant, rnd), 2)
+		if size > 24 and rnd() < 0.4 then
+			Props.decor("arco_roca", spot(c, size * 0.3), { palette = "desierto", scale = 1.6, tint = pal.body, tintAmount = 0.45 }, 6)
+		end
 	elseif s.id == "caravana" then
 		Props.shape("Duna", spot(c, size * 0.3), Shapes.dune(size * 0.8, 4 + rnd() * 2, mix(pal.cap, 0.08), rnd))
 		if rnd() < 0.5 then
@@ -215,6 +220,9 @@ local function vignette(s, c, size, top)
 	end
 end
 do
+	-- (06/11/2026) las terrazas y su escena SUBEN cuando la línea se acerca;
+	-- en la caravana y los pilares, algunas laten con el golpe
+	L.ambientAnim = L.RISE_NEAR
 	local k = 0
 	walk(34, 30, TOTAL - 30, function(pos, _, _, s)
 		k += 1
@@ -231,12 +239,17 @@ do
 				if top <= base or L.viewClear(c, math.max(sx, sz) * 0.5) then
 					L.terrace(c, sx, sz, top, { cap = mix(s.pal.cap, 0.06), body = s.pal.body })
 					table.insert(SITES, { c = c, size = size, top = top, sec = s })
+					if (s.id == "caravana" or s.id == "pilares") and rnd() < 0.5 then
+						L.ambientAnim = { Anim = "pulse", At = r3(beat(s.b0)) }
+					end
 					vignette(s, c, size, top)
+					L.ambientAnim = L.RISE_NEAR
 					break
 				end
 			end
 		end
 	end)
+	L.ambientAnim = nil
 end
 lap("terrazas")
 
@@ -359,23 +372,10 @@ lap("fondo")
 ----------------------------------------------------------------------
 
 do
+	-- (06/11/2026) no una puerta: la senda entra en la montaña de noche y la
+	-- línea sigue por el túnel y se va
 	local y = levelAt(L.trace.t)
-	local size = finishDir.X ~= 0 and V(6, 2, WIDTH - 1) or V(WIDTH - 1, 2, 6)
-	local c = finishPos + finishDir * 3
-	part({ n = "Meta", p = V(c.X, y + 1, c.Z), s = size, c = { 255, 210, 120 }, m = "Neon", tr = 0.4, a = { Finish = true } })
-	local normal = V(-finishDir.Z, 0, finishDir.X)
-	local gate = finishPos + finishDir * 4
-	local parts = {}
-	for _, sgn in ipairs({ -1, 1 }) do
-		local q = gate + normal * (sgn * (HALF + 3))
-		table.insert(parts, { n = "Columna", p = V(q.X, y + 7, q.Z), s = V(3, 14, 3), c = PAL.ruinas.stone })
-	end
-	local beamLen = WIDTH + 12
-	table.insert(parts, { n = "Dintel", p = V(gate.X, y + 15, gate.Z), s = finishDir.X ~= 0 and V(4, 2, beamLen) or V(beamLen, 2, 4), c = PAL.ruinas.stone })
-	for _, q in ipairs(Shapes.pyramid("Tejado", V(gate.X, y + 16, gate.Z), beamLen * 0.6, 7, { 240, 196, 110 }, 0)) do
-		table.insert(parts, q)
-	end
-	model("Puerta", { Anim = "rise", Area = 90, Spread = 34, Easing = "back" }, parts)
+	L.tunnel({ stone = PAL.noche.body, inner = mix(PAL.noche.body, 0.3, { 40, 30, 60 }), path = CREAM, rim = { 40, 150, 168 }, light = { 255, 222, 160 }, peak = mix(PAL.noche.body, 0.15), snow = PAL.noche.cap })
 	part({ n = "Celebracion", p = V(finishPos.X, y + 3, finishPos.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
 end
 
@@ -404,10 +404,7 @@ L.skyKeys({
 	sky(158, PAL.pilares, 2, { bloom = 0.55 }),
 	sky(204, PAL.noche, 4),
 })
-L.texts({
-	{ b = 46, dur = 2.4, text = "Los impulsos te lanzan: no toques en el aire" },
-	{ b = 156, dur = 2.6, text = "Gira y salta" },
-})
+-- (06/11/2026: sin textos de guía; el dueño: "todo es intuitivo visualmente")
 lap("marcadores")
 
 ----------------------------------------------------------------------

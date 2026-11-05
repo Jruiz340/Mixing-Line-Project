@@ -75,6 +75,12 @@ local ATTRIBUTES = {
 	-- (04/11/2026) Label: un texto pintado en la cara de arriba de la pieza
 	-- (los marcadores de % del suelo, letreros). No es un marcador: se ve.
 	Label = "string",
+	-- (06/11/2026) Como en el original: el color del texto (el de la
+	-- superficie, más oscuro) y en qué cara va ("Top", "Front", "Left"...:
+	-- en el suelo o en la cara de un bloque). Y el SELLO DE CORONA: una
+	-- corona dibujada en la cara de arriba, apagada, que se enciende cuando la
+	-- línea coge SU corona (Emblem = dónde está esa corona). Ver LineFx.
+	LabelColor = "color", LabelFace = "string", Emblem = "vector",
 	-- (05/11/2026) Backdrop: el FONDO del nivel (un plano hondo y paredes
 	-- lejanas). Stage lo pinta del color del cielo en cada momento: así el
 	-- nivel flota en un solo color, como en las referencias.
@@ -703,7 +709,11 @@ local function buildPart(obj, parent)
 	end
 	applyAttributes(part, obj.a)
 	if obj.a and typeof(obj.a.Label) == "string" and obj.a.Label ~= "" then
-		LevelData.paintLabel(part, obj.a.Label)
+		local color = typeof(obj.a.LabelColor) == "table" and c3(obj.a.LabelColor) or nil
+		LevelData.paintLabel(part, obj.a.Label, color, obj.a.LabelFace)
+	end
+	if obj.a and typeof(obj.a.Emblem) == "table" then
+		LevelData.paintEmblem(part)
 	end
 	part.Parent = parent
 	return part
@@ -715,23 +725,64 @@ end
 	marcadores de % del suelo, que el informe pide dentro del decorado y no
 	flotando.
 ]]
-function LevelData.paintLabel(part, text)
+-- (06/11/2026) color: el de la superficie oscurecido (lo pone el kit);
+-- face: la cara ("Top" si falta). Letra FINA, como la del original.
+function LevelData.paintLabel(part, text, color, face)
 	local gui = Instance.new("SurfaceGui")
 	gui.Name = "DL_Label"
-	gui.Face = Enum.NormalId.Top
+	local okFace, normal = pcall(function()
+		return Enum.NormalId[face or "Top"]
+	end)
+	gui.Face = (okFace and normal) or Enum.NormalId.Top
 	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
-	gui.PixelsPerStud = 40
+	-- (pocos píxeles por stud: el texto automático no pasa de 100 px; a 8, el
+	-- % del suelo puede medir 12 studs de alto, grande como en el original)
+	gui.PixelsPerStud = color and 8 or 24
 	gui.LightInfluence = 0.6
 	gui.Parent = part
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)
-	label.Font = Enum.Font.GothamBlack
+	label.Font = color and Enum.Font.Gotham or Enum.Font.GothamBlack
+	if color then
+		pcall(function()
+			label.FontFace = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Light)
+		end)
+	end
 	label.TextScaled = true
-	label.TextColor3 = Color3.fromRGB(58, 44, 34)
-	label.TextTransparency = 0.25
+	label.TextColor3 = color or Color3.fromRGB(58, 44, 34)
+	label.TextTransparency = color and 0.08 or 0.25
 	label.Text = text
 	label.Parent = gui
+	return gui
+end
+
+--[[
+	EL SELLO DE CORONA (06/11/2026): la corona de los iconos del juego
+	dibujada en la cara de arriba, oscura y medio transparente (el
+	"contorno" del original). LineFx la enciende cuando la línea coge la
+	corona del atributo Emblem, y la apaga al volver a empezar.
+]]
+function LevelData.paintEmblem(part)
+	local gui = Instance.new("SurfaceGui")
+	gui.Name = "DL_Emblem"
+	gui.Face = Enum.NormalId.Top
+	gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+	gui.PixelsPerStud = 16
+	gui.LightInfluence = 0.4
+	gui.Parent = part
+	local img = Instance.new("ImageLabel")
+	img.Name = "Crown"
+	img.BackgroundTransparency = 1
+	img.Size = UDim2.fromScale(1, 1)
+	img.ScaleType = Enum.ScaleType.Fit
+	pcall(function()
+		local Icons = require(script.Parent:WaitForChild("Icons"))
+		Icons.apply(img, "crown")
+	end)
+	img.ImageColor3 = Color3.fromRGB(60, 56, 80)
+	img.ImageTransparency = 0.55
+	img.Parent = gui
 	return gui
 end
 

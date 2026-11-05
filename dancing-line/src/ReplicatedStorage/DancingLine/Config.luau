@@ -105,8 +105,9 @@ return {
 	-- tarjeta de resultados. El original deja ver el desastre un momento;
 	-- un corte inmediato se siente como un error del juego.
 	deathHoldSeconds = 1.3,
-	-- Lo mismo al ganar: un respiro con la linea quieta al final.
-	winHoldSeconds = 0.8,
+	-- Lo mismo al ganar. (06/11/2026) La línea ya no se queda quieta: sigue
+	-- por el túnel del final y se va; la tarjeta sale cuando ya se fue.
+	winHoldSeconds = 2.6,
 
 	-- Sonidos de sistema. Son los que trae Roblox (sin licencia que pedir);
 	-- para cambiarlos por unos propios basta con poner aqui su id.

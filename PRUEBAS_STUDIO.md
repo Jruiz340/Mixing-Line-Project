@@ -15,6 +15,25 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 00000000000000000000000000. Niveles de cine (06/11/2026, tras jugar los tres)
+
+- [ ] Al entrar a un nivel la línea está ARRIBA en una plataforma; el primer
+      toque la baja (con un rebote y polvo); el segundo empieza la canción.
+- [ ] La línea nunca va lenta en ninguno de los tres niveles.
+- [ ] Al caer o aterrizar de un salto: caída más suave, anillo y polvo al
+      tocar el suelo; en el aire el cubo rueda.
+- [ ] Los % se ven grandes pintados en terrazas (arriba o en su cara), con
+      letra fina del color de la piedra.
+- [ ] Al coger una corona, una luz dorada vuela a la corona dibujada en una
+      terraza cercana y la enciende. Al reintentar vuelven a estar apagadas.
+- [ ] Los árboles y cosas de las terrazas salen al acercarte; las montañas
+      lejanas suben de la bruma; en partes con energía algunos laten.
+- [ ] Sucesos: globos al amanecer (Primera Luz), arcos de roca (Ruta de
+      Ámbar), faro, icebergs y fogatas (Senda de Escarcha).
+- [ ] El final: la línea entra en un túnel en una montaña y sigue sola hasta
+      perderse; luego sale la tarjeta.
+- [ ] Ya no salen textos de guía en los niveles.
+
 ## 0000000000000000000000000. Senda de Escarcha, el tercer nivel (06/11/2026)
 
 - [ ] En el menú de niveles sale tercero, mundo Nieve, con su canción

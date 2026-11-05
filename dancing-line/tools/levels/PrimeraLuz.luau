@@ -119,10 +119,13 @@ local SECTIONS = {
 	    amanecer; vuelve a 14 en la coda.
 ]]
 local L = Kit.begin({
-	id = "PrimeraLuz", bpm = 105, offset = 0.168, spb = 14,
+	-- (06/11/2026, el dueño: "hay partes donde la línea es muy lenta, no
+	-- puede ser así": 28 studs/s de base, 31,5 en el segundo acto)
+	id = "PrimeraLuz", bpm = 105, offset = 0.168, spb = 16,
 	width = 8, depth = 3, drop = 10, falls = { 97, 100.5 },
-	speeds = { { b = 104, spb = 16 }, { b = 189, spb = 14 } },
-	jumps = { { b = 126.4, rise = 4 }, { b = 142.4, rise = 4 }, { b = 166.4, rise = 4 }, { b = 182.4, rise = 4 } },
+	speeds = { { b = 104, spb = 18 }, { b = 189, spb = 16 } },
+	-- (rise 3,2: con la gravedad de 45 el vuelo de 4 caía encima del toque siguiente)
+	jumps = { { b = 126.4, rise = 3.2 }, { b = 142.4, rise = 3.2 }, { b = 166.4, rise = 3.2 }, { b = 182.4, rise = 3.2 } },
 	bridges = { { b0 = 168, b1 = 180, crumble = true } }, -- (las tablas se caen al pasar)
 	taps = TAPS, endBeat = 202, sections = SECTIONS, seed = 20261105,
 })
@@ -294,6 +297,9 @@ local function vignette(sec, c, size, top)
 	end
 end
 do
+	-- (06/11/2026) "que todo se vaya generando a medida que pasamos": las
+	-- terrazas y lo que llevan SUBEN cuando la línea se acerca
+	L.ambientAnim = L.RISE_NEAR
 	local k = 0
 	walk(34, 30, TOTAL - 30, function(pos, _, _, sec)
 		if sec.id == "alba" then
@@ -322,11 +328,18 @@ do
 					end
 				end
 				table.insert(SITES, { c = c, size = size, top = top, sec = sec })
+				-- (06/11) árboles con ritmo: en la mañana y la coda, algunas
+				-- terrazas laten con el golpe en vez de subir
+				if (sec.id == "manana" or sec.id == "coda") and rnd() < 0.45 then
+					L.ambientAnim = { Anim = "pulse", At = r3(beat(152)) }
+				end
 				vignette(sec, c, size, top)
+				L.ambientAnim = L.RISE_NEAR
 				break
 			end
 		end
 	end)
+	L.ambientAnim = nil
 end
 lap("terrazas")
 
@@ -413,6 +426,15 @@ do
 	for _, b in ipairs({ 112, 136 }) do
 		local q = at(beat(b))
 		part({ n = "Polen", p = V(q.X, -2 * DROP + 4, q.Z), s = V(50, 6, 50), c = { 255, 236, 170 }, m = "Neon", tr = 0.35, a = { Emit = "pollen", At = r3(beat(104)), Rate = 10 } })
+	end
+	-- (06/11) LA HISTORIA: con el sol suben globos del valle (Decor "globo")
+	for k, b in ipairs({ 104, 110, 118 }) do
+		local q = at(beat(b))
+		local side = L.sideAt(beat(b)) * ((k % 2 == 0) and 1 or -1)
+		local p = q + side * (60 + rnd() * 30) + L.headAt(beat(b)) * (50 + rnd() * 30)
+		local rise = { Anim = "slide", From = { 0, -70, 0 }, At = r3(beat(b) - 1), Duration = r3(10 + rnd() * 4), Easing = "out" }
+		Props.place("Globo", p, -2 * DROP + 26 + rnd() * 14, L.decor("globo", { seed = 40 + k, scale = 2.2 + rnd() * 0.6 }), rise)
+		L.count("globos")
 	end
 	local pos = at(beat(104) + P)
 	part({ n = "Destello", p = V(pos.X, -2 * DROP + 1, pos.Z), s = V(18, 2, 18), c = { 255, 236, 150 }, m = "Neon", tr = 0.35, a = { Emit = "sparks", At = r3(beat(104)), Duration = 1.6, Rate = 50 } })
@@ -518,22 +540,10 @@ lap("fondo")
 ----------------------------------------------------------------------
 
 do
+	-- (06/11/2026) no una puerta: la senda entra en una montaña y la línea
+	-- sigue por el túnel y se va (ver L.tunnel y LineClient)
 	local y = -2 * DROP
-	local size = finishDir.X ~= 0 and V(6, 2, WIDTH - 1) or V(WIDTH - 1, 2, 6)
-	local c = finishPos + finishDir * 3
-	part({ n = "Meta", p = V(c.X, y + 1, c.Z), s = size, c = { 255, 196, 92 }, m = "Neon", tr = 0.4, a = { Finish = true } })
-	local normal = V(-finishDir.Z, 0, finishDir.X)
-	local gate = finishPos + finishDir * 4
-	local parts = {}
-	for _, sgn in ipairs({ -1, 1 }) do
-		local p = gate + normal * (sgn * (HALF + 3))
-		table.insert(parts, { n = "Columna", p = V(p.X, y + 7, p.Z), s = V(3, 14, 3), c = { 250, 242, 230 } })
-		table.insert(parts, { n = "Capitel", p = V(p.X, y + 14.6, p.Z), s = V(3.8, 1.2, 3.8), c = { 236, 222, 206 } })
-	end
-	local beamLen = WIDTH + 12
-	table.insert(parts, { n = "Dintel", p = V(gate.X, y + 16, gate.Z), s = finishDir.X ~= 0 and V(4, 2.4, beamLen) or V(beamLen, 2.4, 4), c = { 250, 242, 230 } })
-	table.insert(parts, { n = "Tejado", p = V(gate.X, y + 17.7, gate.Z), s = finishDir.X ~= 0 and V(4.6, 1.2, beamLen + 1) or V(beamLen + 1, 1.2, 4.6), c = { 236, 84, 72 } })
-	model("Puerta", { Anim = "rise", Area = 90, Spread = 34, Easing = "back" }, parts)
+	L.tunnel({ stone = { 236, 176, 150 }, inner = { 150, 110, 120 }, path = CREAM, rim = { 236, 84, 72 }, light = { 255, 222, 160 }, peak = { 228, 168, 150 } })
 	part({ n = "Celebracion", p = V(finishPos.X, y + 3, finishPos.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
 end
 
@@ -561,12 +571,7 @@ L.skyKeys({
 	sky(104, PAL.dorado, 1.2, { bloom = 0.6 }),
 	sky(152, PAL.menta, 4),
 })
-L.texts({
-	{ b = 4, dur = 3, text = "Toca para girar, siempre con el golpe" },
-	{ b = 80, dur = 2.2, text = "Cuatro seguidos" },
-	{ b = 93, dur = 2.8, text = "En el aire no se gira" },
-	{ b = 124.2, dur = 1.8, text = "¡Salta!" },
-})
+-- (06/11/2026: sin textos de guía; el dueño: "todo es intuitivo visualmente")
 lap("recogibles y marcadores")
 
 ----------------------------------------------------------------------

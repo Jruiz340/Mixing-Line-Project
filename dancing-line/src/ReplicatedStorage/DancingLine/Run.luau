@@ -59,8 +59,12 @@ Run.STEP = 1 / 120
 	(05/11/2026: de 120 a 60. El dueño: "la gravedad al planear o caer es
 	demasiado fuerte, se ve mal". Con la línea a 24 studs/s, caer 10 studs
 	es un arco suave de algo más de medio segundo, no un desplome.)
+	(06/11/2026: de 60 a 45. El dueño, tras jugar los tres niveles: "se
+	sigue viendo algo de gravedad muy fuerte". La línea va ahora a ~28-32
+	studs/s: caer 10 studs son 0,67 s y 20 studs de avance; un impulso de 3
+	vuela 0,73 s.)
 ]]
-Run.GRAVITY = 60
+Run.GRAVITY = 45
 
 -- Cuánto perdona apoyarse. La línea tiene grosor y las piezas se colocan a
 -- ojo: exigir que coincidan al milímetro sería una tortura para quien

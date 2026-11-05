@@ -1119,6 +1119,10 @@ local metroSound
 	  play.beat    el último golpe que sonó en el metrónomo
 ]]
 local play = { taps = {}, got = { diamonds = {}, crowns = {} }, drawn = 0, checks = 0 }
+-- (06/11/2026) Los efectos de la partida: polvo al aterrizar, la luz de las
+-- coronas a su sello, la plataforma de salida (ver LineFx). play.outro: la
+-- línea que sigue por el túnel al ganar; play.platform: la plataforma.
+play.fx = require(script.Parent:WaitForChild("LineFx"))
 
 local function musicTime()
 	if not clockStarted then
@@ -1148,6 +1152,11 @@ local function clearScene()
 	if gems.model then gems.model:Destroy() end
 	if gems.crowns then gems.crowns:Destroy() end
 	if gems.checks then gems.checks:Destroy() end
+	if play.platform then
+		play.platform.destroy()
+		play.platform = nil
+	end
+	play.outro, play.airT = nil, nil
 	trailFolder, headPart, guideModel = nil, nil, nil
 	-- El tramo que crecía y el cubo volador vivían en trailFolder.
 	play.trail, play.flyer, play.ghost = nil, nil, nil
@@ -1233,6 +1242,8 @@ local function skipCollected()
 		play.got.crowns[i] = true
 		local crown = gems.crownParts and gems.crownParts[i]
 		if crown then
+			-- (06/11/2026) su sello ya encendido (se tenía antes del checkpoint)
+			play.fx.lightEmblem(stageData and stageData.model, crown:GetPivot().Position, PathBuilder.CROWN_COLOR, true)
 			crown:Destroy()
 		end
 	end
@@ -1298,6 +1309,9 @@ local function syncPickups()
 			local crown = gems.crownParts and gems.crownParts[i]
 			if crown then
 				spawnBurst(crown:GetPivot().Position, PathBuilder.CROWN_COLOR, 26)
+				-- (06/11/2026) como en el original: una luz va de la corona a
+				-- su sello en el nivel y lo enciende
+				play.fx.lightEmblem(stageData and stageData.model, crown:GetPivot().Position, PathBuilder.CROWN_COLOR)
 				crown:Destroy()
 			end
 			if sfx.collect then
@@ -1526,14 +1540,19 @@ local function syncTrail(s, quiet)
 		elseif p.kind == "air" then
 			growTrail(p.pos)
 			play.trail = nil
+			play.airT = p.t
 		elseif p.kind == "land" then
 			newTrail(p.pos, p.dir, p.y, true)
 			if play.flyer then
 				play.flyer.Transparency = 1
 			end
 			if not quiet then
-				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), theme.trail, 10)
+				-- (06/11/2026) el polvo de la caída: más si fue un vuelo largo
+				local long = play.airT ~= nil and p.t ~= nil and (p.t - play.airT) > 0.5
+				play.fx.land(Vector3.new(p.pos.X, p.y or 0, p.pos.Z), theme.path or theme.ground, theme.trail, long)
+				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), theme.trail, 6)
 			end
+			play.airT = nil
 		end
 	end
 	play.drawn = #path
@@ -1542,7 +1561,15 @@ local function syncTrail(s, quiet)
 		-- Con un personaje 3D o tu avatar no hay cubo: vuela el personaje.
 		local hidden = (home.look ~= nil and home.look.figure ~= nil) or home.skin().avatar == true
 		cube.Transparency = hidden and 1 or 0
-		cube.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
+		-- (06/11/2026) en el aire el cubo da una vuelta hacia delante (rueda):
+		-- un vuelo con forma, no un bloque que cae tieso
+		local spin = (s.t - (play.airT or s.t)) * 5
+		local axis = Vector3.yAxis:Cross(s.dir)
+		if axis.Magnitude > 0.5 then
+			cube.CFrame = CFrame.new(Vector3.new(s.pos.X, headY(s.y), s.pos.Z)) * CFrame.fromAxisAngle(axis.Unit, spin)
+		else
+			cube.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
+		end
 	else
 		growTrail(s.pos)
 	end
@@ -1895,9 +1922,14 @@ local function win(elapsed)
 	state = "won"
 	clockStarted = false
 	fadeOutMusic()
-	if headPart then
-		spawnBurst(headPart.Position, home.figureTint or home.Skins.lineColor(home.skin(), theme, home.segments), Config.deathBurstCount)
-		spawnBurst(headPart.Position, theme.corner, Config.deathBurstCount)
+	--[[
+		(06/11/2026) Como en el original, la línea NO se para en la meta:
+		sigue recto por el túnel del final y se va (ver step, play.outro). La
+		cámara la sigue un momento y la deja irse.
+	]]
+	local s = play.s
+	if s then
+		play.outro = { clock = os.clock(), pos = s.pos, dir = s.dir, speed = math.max(s.speed or 20, 20), y = s.y or 0, t = s.t }
 	end
 
 	if currentLevelId then
@@ -2270,6 +2302,7 @@ local function loadLevel(id)
 			if hud.intro then
 				hud.intro.show()
 			end
+			hud.raisePlatform()
 		end
 		fade(1, 0.5)
 	end)
@@ -3446,6 +3479,22 @@ end
 
 local function handleInput()
 	if state == "ready" then
+		--[[
+			(06/11/2026) Como en el original: la línea espera en una plataforma
+			alta; el primer toque la BAJA hasta la salida y el segundo empieza.
+		]]
+		local platform = play.platform
+		if platform and not platform.down then
+			platform.lower()
+			return
+		end
+		if platform and platform.busy then
+			return
+		end
+		if platform then
+			platform.sink()
+			play.platform = nil
+		end
 		startRun()
 	elseif state == "playing" then
 		turn()
@@ -3517,6 +3566,25 @@ local function step()
 			local fraction = fractionAt(s.t)
 			hud.progress.Text = string.format("%d%%", math.floor(fraction * 100))
 			hud.fill.Size = UDim2.new(fraction, 0, 1, 0)
+		end
+
+		-- (06/11/2026) EL FINAL: tras la meta la línea sigue sola por el
+		-- túnel unos segundos; la cámara la acompaña hasta la boca (dentro se
+		-- metería en la montaña) y la ve irse.
+		local outro = play.outro
+		if state == "won" and outro and s then
+			local since = os.clock() - outro.clock
+			if since < 7 then
+				local pos = outro.pos + outro.dir * (outro.speed * since)
+				growTrail(pos)
+				headPart.Position = Vector3.new(pos.X, headY(outro.y), pos.Z)
+				home.updateFx(headPart.Position, outro.dir, false)
+				if stageData then
+					Stage.update(stageData, outro.t + since, level.bpm and (60 / level.bpm) or nil, pos)
+				end
+			end
+			local follow = outro.pos + outro.dir * math.min(outro.speed * since, 8)
+			headPos = Vector3.new(follow.X, headY(outro.y), follow.Z)
 		end
 
 		--[[
@@ -3800,6 +3868,35 @@ function hud.toReady()
 	state = "ready"
 	setStatus("", "")
 	hud.intro.show()
+	hud.raisePlatform()
+end
+
+--[[
+	(06/11/2026) La plataforma de salida: la línea (la cabeza y su primer
+	tramo) empieza ARRIBA sobre una plataforma; el primer toque la baja (ver
+	handleInput). Al continuar desde un checkpoint no hay plataforma.
+]]
+function hud.raisePlatform()
+	if results.resume or not play.s or not headPart then
+		return
+	end
+	if play.platform then
+		play.platform.destroy()
+	end
+	local s = play.s
+	local parts = { headPart }
+	if play.trail and play.trail.part then
+		table.insert(parts, play.trail.part)
+	end
+	play.platform = play.fx.platform({
+		at = Vector3.new(s.pos.X, s.y or 0, s.pos.Z),
+		color = theme.path or Color3.fromRGB(250, 246, 240),
+		rim = theme.trail,
+		parts = parts,
+		onMove = function()
+			home.updateFx(headPart.Position, s.dir, false)
+		end,
+	})
 end
 
 -- La pantalla de lineas: elegir antes de jugar, y la tienda.
