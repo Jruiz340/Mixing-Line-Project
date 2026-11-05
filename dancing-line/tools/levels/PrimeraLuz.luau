@@ -123,7 +123,7 @@ local L = Kit.begin({
 	width = 8, depth = 3, drop = 10, falls = { 97, 100.5 },
 	speeds = { { b = 104, spb = 16 }, { b = 189, spb = 14 } },
 	jumps = { { b = 126.4, rise = 4 }, { b = 142.4, rise = 4 }, { b = 166.4, rise = 4 }, { b = 182.4, rise = 4 } },
-	bridges = { { b0 = 168, b1 = 180 } },
+	bridges = { { b0 = 168, b1 = 180, crumble = true } }, -- (las tablas se caen al pasar)
 	taps = TAPS, endBeat = 202, sections = SECTIONS, seed = 20261105,
 })
 local AUDIO = "rbxassetid://9045830879"

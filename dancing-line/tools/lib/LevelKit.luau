@@ -572,15 +572,31 @@ function Kit.begin(spec)
 					return pc.dir.X ~= 0 and V(step, h, WIDTH) or V(WIDTH, h, step)
 				end
 				local sideSign = (k % 2 == 0) and 1 or -1
+				--[[
+					SE DESMORONA (05/11/2026): con sec.crumble o bridge.crumble, la
+					losa no se forma: ya está, y se CAE justo después de que la
+					línea pase por ella (Anim "drop" a su segundo). Para el juez
+					sigue ahí (la línea ya pasó): no cambia el juego, pero no
+					hay vuelta atrás y se nota.
+				]]
+				local crumble = s.crumble or (pc.bridge and pc.bridge.crumble)
+				local function anim()
+					if crumble then
+						local along = math.clamp((c - pc.a):Dot(pc.dir) / math.max((pc.b - pc.a).Magnitude, 1e-3), 0, 1)
+						local tt = pc.t0 + (pc.t1 - pc.t0) * along
+						return { Anim = "drop", At = r3(tt + 0.45), Duration = 1.4, Easing = "in" }
+					end
+					return L.formOf(s, sideSign)
+				end
 				if rs.style == "path" then
 					-- (arte v2) el camino CREMA sobre la meseta: lo que se pisa.
 					-- Sube de debajo del césped al acercarse (se forma).
-					local a = L.formOf(s, sideSign)
+					local a = anim()
 					a.Floor = true
 					L.part({ n = "Camino", p = V(c.X, pc.level - 0.3, c.Z), s = size(0.6), c = rs.color or { 253, 242, 224 }, m = "SmoothPlastic", a = a })
 				elseif rs.style == "planks" then
 					local thick = rs.thick or 0.8
-					local a = L.formOf(s, sideSign)
+					local a = anim()
 					a.Floor = true
 					local light = ((pi + k) % 2 == 0)
 					L.part({ n = "Tabla", p = V(c.X, pc.level - thick / 2, c.Z), s = size(thick), c = light and rs.tile[1] or rs.tile[2], m = rs.mat or "WoodPlanks", a = a })
@@ -606,13 +622,19 @@ function Kit.begin(spec)
 			local y = levelAt(j.t0) + 0.05
 			-- (blanco con una flecha coral: en un suelo claro, el amarillo no se veía)
 			local cx, cz = (b.x0 + b.x1) / 2, (b.z0 + b.z1) / 2
-			L.part({ n = "Impulso", p = V(cx, y, cz), s = V(b.x1 - b.x0, 0.3, b.z1 - b.z0), c = { 255, 255, 255 }, m = "Neon", tr = 0.05, a = { Jump = true, Rise = j.rise } })
+			-- (si su sección se desmorona, el impulso se cae con su pilar)
+			local fall = sectionAt(j.t0).crumble and { Anim = "drop", At = r3(j.t1 + 0.4), Duration = 1.4, Easing = "in" } or nil
+			local pad = { Jump = true, Rise = j.rise }
+			for k, v in pairs(fall or {}) do
+				pad[k] = v
+			end
+			L.part({ n = "Impulso", p = V(cx, y, cz), s = V(b.x1 - b.x0, 0.3, b.z1 - b.z0), c = { 255, 255, 255 }, m = "Neon", tr = 0.05, a = pad })
 			-- la flecha: dos cuñas planas que apuntan hacia donde se salta
 			local normal = V(-j.dir.Z, 0, j.dir.X)
 			local yaw = math.deg(math.atan2(-j.dir.Z, j.dir.X))
 			for _, sgn in ipairs({ -1, 1 }) do
 				local q = V(cx, y + 0.25, cz) + normal * (sgn * 1.6) - j.dir * 0.2
-				L.part({ n = "Flecha", p = q, s = V(1.4, 0.2, 3.2), r = { 0, yaw + sgn * 45, 0 }, c = { 236, 84, 72 }, m = "Neon" })
+				L.part({ n = "Flecha", p = q, s = V(1.4, 0.2, 3.2), r = { 0, yaw + sgn * 45, 0 }, c = { 236, 84, 72 }, m = "Neon", a = fall and table.clone(fall) or nil })
 			end
 			L.count("impulsos")
 		end
@@ -1237,13 +1259,21 @@ function Kit.begin(spec)
 		return y
 	end
 	-- Un bloque de tierra con su césped: césped que se pisa, tierra sólida.
-	function L.block(name, x0, x1, z0, z1, top, cap, body, bottom, capMat)
+	-- anim (opcional): una animación para las dos piezas (p. ej. que se caiga).
+	function L.block(name, x0, x1, z0, z1, top, cap, body, bottom, capMat, anim)
 		local capT = 1.8 -- más que Run.REACH (ver route)
 		local cx, cz, sx, sz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
-		L.part({ n = name, p = V(cx, top - capT / 2, cz), s = V(sx, capT, sz), c = cap, m = capMat or "SmoothPlastic", a = { Floor = true } })
+		local function with(extra)
+			local a = table.clone(anim or {})
+			for k, v in pairs(extra) do
+				a[k] = v
+			end
+			return a
+		end
+		L.part({ n = name, p = V(cx, top - capT / 2, cz), s = V(sx, capT, sz), c = cap, m = capMat or "SmoothPlastic", a = with({ Floor = true }) })
 		local h = (top - capT) - bottom
 		if h > 0.05 then
-			L.part({ n = name .. "Ladera", p = V(cx, bottom + h / 2, cz), s = V(sx, h, sz), c = body, m = "SmoothPlastic", a = { Solid = true } })
+			L.part({ n = name .. "Ladera", p = V(cx, bottom + h / 2, cz), s = V(sx, h, sz), c = body, m = "SmoothPlastic", a = with({ Solid = true }) })
 		end
 		addGround(x0, x1, z0, z1, top)
 	end
@@ -1271,7 +1301,9 @@ function Kit.begin(spec)
 				x0, x1 = x0 - extra, x1 + extra
 				if pc.dir.Z > 0 then z0, z1 = z0 - backX, z1 + frontX else z0, z1 = z0 - frontX, z1 + backX end
 			end
-			L.block("Meseta", x0, x1, z0, z1, pc.level - 0.3, M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }, pc.level - SINK)
+			-- (sec.crumble: el pilar se cae al vacío poco después de dejarlo)
+			local fall = pc.sec.crumble and { Anim = "drop", At = r3(pc.t1 + 0.7), Duration = 1.8, Easing = "in" } or nil
+			L.block("Meseta", x0, x1, z0, z1, pc.level - 0.3, M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }, pc.level - SINK, nil, fall)
 		end
 		L.lap("mesetas")
 	end

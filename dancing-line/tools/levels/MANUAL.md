@@ -241,3 +241,6 @@ pilar).
 - Ideas para el siguiente: medias vueltas (dos toques del mismo lado con
   `TurnHere`), caminos que se separan y vuelven, plataformas que suben al
   golpe (habría que enseñar al juez suelos con tiempo).
+- Mecánica nueva del kit: **se desmorona** (`sec.crumble`, `bridge.crumble`):
+  lo que pisas se cae detrás de ti. No cambia el juez; da tensión ("no hay
+  vuelta atrás"). Va bien en clímax y puentes.

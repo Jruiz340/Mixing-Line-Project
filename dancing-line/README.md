@@ -4424,3 +4424,8 @@ camello) y la categoría **Dunas** del editor; `Props.shape` y
 `Props.caravans` en el catálogo. El kit: el jugador simulado adelanta una
 copia de la línea para saber cuándo llega a cada esquina, y si una
 comprobación falla dice qué hay alrededor y qué toques hubo.
+- **Se desmorona** (kit, 05/11): `sec.crumble` y `bridge.crumble`: las
+  losas, los pilares (mesetas) y los impulsos no se forman: ya están, y se
+  CAEN (Anim "drop" a su segundo) justo después de que la línea pase. El
+  juez no cambia (la línea ya pasó). En Ruta de Ámbar, los pilares del
+  clímax y el puente de las ruinas; en Primera Luz, el puente.

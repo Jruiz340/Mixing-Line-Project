@@ -97,8 +97,8 @@ local PAL = {
 	noche = { sky = { 170, 162, 216 }, cap = { 222, 204, 194 }, body = { 150, 122, 164 }, rock = { 186, 160, 196 } },
 }
 local CREAM = { 255, 252, 246 } -- (casi blanco: sobre la arena, el crema no destacaba)
-local function sec(id, pal, b0, b1, form, width)
-	return { id = id, pal = pal, b0 = b0, b1 = b1, form = form, route = { style = "path", color = CREAM }, mesa = { cap = pal.cap, body = pal.body, width = width } }
+local function sec(id, pal, b0, b1, form, width, crumble)
+	return { id = id, pal = pal, b0 = b0, b1 = b1, form = form, crumble = crumble, route = { style = "path", color = CREAM }, mesa = { cap = pal.cap, body = pal.body, width = width } }
 end
 local SECTIONS = {
 	sec("alba", PAL.alba, -10, 32, "rise", 18),
@@ -106,7 +106,7 @@ local SECTIONS = {
 	sec("caravana", PAL.caravana, 78, 106, "side", 14),
 	sec("oasis", PAL.oasis, 106, 128, "rise", 18),
 	sec("ruinas", PAL.ruinas, 128, 160, "rise", 14),
-	sec("pilares", PAL.pilares, 160, 204, "rise", 12),
+	sec("pilares", PAL.pilares, 160, 204, "rise", 12, true), -- (los pilares se caen al dejarlos)
 	sec("noche", PAL.noche, 204, 400, "rise", 18),
 }
 
@@ -115,7 +115,7 @@ local L = Kit.begin({
 	width = 8, depth = 3, drop = 10, falls = { 77, 105 },
 	speeds = { { b = 78, spb = 16 }, { b = 106, spb = 12 }, { b = 128, spb = 15 }, { b = 158, spb = 16 }, { b = 204, spb = 14 } },
 	jumps = JUMPS,
-	bridges = { { b0 = 144, b1 = 152 } },
+	bridges = { { b0 = 144, b1 = 152, crumble = true } },
 	taps = TAPS, endBeat = 220, sections = SECTIONS, seed = 20261106,
 })
 local AUDIO = "rbxassetid://95869931651984"
