@@ -71,7 +71,8 @@ Pareja de Gala), nada de óvalos. Iconos propios, no emojis.
       (04/11/2026, primera tanda: revisor automático en Studio, arroyo,
       duna, cosas giradas al azar, cosas sueltas fuera, colores apagados,
       silo, pacas, casas, tiendas, pagoda, depósito, acacias, iglús y
-      portales a cubitos; ~18 600 → ~12 100 partes. Ver README).
+      portales a cubitos; ~18 600 → ~12 100 partes. Ver README). El
+      dueño lo revisó: "se ve bien".
 - [ ] Segunda tanda: los peñascos del borde (bloques lisos), la selva algo
       vacía, y zona por zona lo que queda (granero, templo, saloon,
       pirámide, cerezos...). Antes, que el dueño mire la primera tanda.

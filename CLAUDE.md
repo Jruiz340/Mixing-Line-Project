@@ -349,6 +349,16 @@ que la recorra y empieza por lo que falle.
 
 ## Pendiente (en orden de valor)
 
+0. **EL REDISEÑO, lo que queda (guardado el 04/11/2026; el dueño revisó la
+   fase 8, primera tanda, y "se ve bien")**. Antes de seguir con esto,
+   preguntarle: dijo que harían "una prueba diferente".
+   a. Fase 8, segunda tanda: los peñascos del borde (bloques grandes y
+      lisos, `EdgeCliffs`), la Selva algo vacía sin el sotobosque, y una
+      vuelta a granero, templo, saloon, pirámide y cerezos.
+   b. Fase 9: juegos de mesa con identidad (faltan las imágenes de Grok,
+      `ENCARGO_GROK.md`).
+   c. Fase 7, segunda vuelta: los animales especie por especie.
+   d. Lo que queda abierto de la fase 6/6b en `PLAN_DE_TRABAJO.md`.
 1. **Que el dueño (o su tester) pruebe el modelo nuevo** y arreglar lo que
    salga: sobre todo cómo se siente la caída y la gravedad (`Run.GRAVITY`),
    los marcadores en el editor y "Probar aquí".

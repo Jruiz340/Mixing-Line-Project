@@ -15,7 +15,9 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
-## 00000000000000000000000. Las zonas de animales, ordenadas (fase 8, 04/11/2026) — EMPEZAR POR AQUÍ
+## 00000000000000000000000. Las zonas de animales, ordenadas (fase 8, 04/11/2026)
+
+> **Revisado por el dueño el 04/11/2026: "se ve bien".**
 
 - [ ] Recorre las ocho zonas: ¿se ven ordenadas, sin flores, setas ni
       piedrecitas sueltas por el suelo, y con colores apagados que casan
