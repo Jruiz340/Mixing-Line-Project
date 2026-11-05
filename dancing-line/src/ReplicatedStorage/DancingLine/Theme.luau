@@ -42,10 +42,17 @@ end
 ]]
 -- Las seis caras del cielo, las del cielo claro de Roblox y las que había.
 local SKY_FACES = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
+--[[
+	(05/11/2026) El cielo de los niveles: una textura BLANCA en las seis caras
+	(subida para esto, Config.plainSkyTexture). Con el cielo blanco, la
+	Atmosphere lo tiñe del color de cada momento: el fondo queda de una sola
+	familia de color, como en las referencias. Con el cielo azul de Roblox
+	la bruma salía verdosa (azul + dorado).
+]]
+local WHITE_SKY = Config.plainSkyTexture or "rbxasset://textures/sky/sky512_up.tex"
 local PLAIN_SKY = {
-	SkyboxBk = "rbxasset://textures/sky/sky512_bk.tex", SkyboxDn = "rbxasset://textures/sky/sky512_dn.tex",
-	SkyboxFt = "rbxasset://textures/sky/sky512_ft.tex", SkyboxLf = "rbxasset://textures/sky/sky512_lf.tex",
-	SkyboxRt = "rbxasset://textures/sky/sky512_rt.tex", SkyboxUp = "rbxasset://textures/sky/sky512_up.tex",
+	SkyboxBk = WHITE_SKY, SkyboxDn = WHITE_SKY, SkyboxFt = WHITE_SKY,
+	SkyboxLf = WHITE_SKY, SkyboxRt = WHITE_SKY, SkyboxUp = WHITE_SKY,
 }
 local savedSkybox = nil
 
@@ -115,7 +122,8 @@ function Theme.apply(theme)
 	atmosphere.Density = theme.atmosphere or 0.48
 	atmosphere.Haze = theme.haze or 2.4
 	atmosphere.Glare = theme.glare or 0
-	atmosphere.Offset = 0.75
+	-- (los niveles, 0,2: la bruma tiñe también el cielo; el lobby, 0,75)
+	atmosphere.Offset = theme.atmosOffset or 0.75
 
 	-- El retoque de color: el de base o el que pida el tema (el lobby lo
 	-- quiere más cálido y menos saturado, 03/11/2026).

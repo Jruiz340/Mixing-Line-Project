@@ -152,6 +152,9 @@ Para algo nuevo: añadir el perfil o la forma al kit (no al cuaderno).
 
 ## Mirar un nivel en Studio sin darle a Play
 
+(La captura de pantalla del MCP muestra el estado ANTERIOR a la última
+llamada: tras cada cambio, esperar un poco y capturar DOS veces.)
+
 Con el MCP de Studio, en modo edición: guardar copia de Lighting en
 `ServerStorage.ClaudeBackup`; clonar `ReplicatedStorage.DancingLine` a
 ServerStorage (en modo edición `require` guarda versiones viejas);
@@ -205,3 +208,12 @@ Noche en el bosque → lago al alba → cascada → campos → huerto → puerta
 - Pendiente: que el "gameplay" no aburra (ver lo que diga el dueño de la
   5ª vuelta): más variedad de camino (puentes, caídas, cambios de
   velocidad), y formas de terreno menos de caja.
+- 5ª b (05/11, noche): **dueño**: "el estilo ha mejorado, nos falta mucho
+  pero vamos por buen camino; revisa el archivo… innova". Hecho: saltos,
+  puente, velocidad, curva de tensión (ver README, "Más juego y formas de
+  verdad"); formas en `Shapes.luau` (pinos de conos, copas-gema, picos) y
+  categoría Valle en el editor; cielo blanco para que la bruma tiña todo.
+  Lecciones: (1) el agua de Glass refleja el cielo blanco y sale blanca:
+  agua lisa; (2) la captura del MCP va un paso atrás: capturar dos veces;
+  (3) el "jugador simulado" de la comprobación debe usar la velocidad del
+  momento; (4) la bruma de 0,42 lava el plano medio, 0,3 va mejor.

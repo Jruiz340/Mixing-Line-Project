@@ -327,6 +327,70 @@ function Props.bind(L)
 			end
 		end)
 	end
+	------------------------------------------------------------------
+	-- ARTE v3 (05/11/2026, tras comparar con Spring, Spring Lullaby, The
+	-- Memory, The First...): conos de verdad y copas redondas facetadas.
+	------------------------------------------------------------------
+	-- Las formas salen de Shapes.luau (las mismas que el editor del juego):
+	-- aquí solo se ponen en su sitio, sobre el suelo, y se cuentan.
+	local Shapes = L.Shapes
+	local function place(name, p, base, parts, anim)
+		local list = {}
+		for _, q in ipairs(parts) do
+			table.insert(list, { n = q.n, shape = q.shape, p = V(p.X, base, p.Z) + q.p, s = q.s, r = q.r, c = q.c })
+		end
+		L.model(name, anim, list)
+	end
+	P.place = place
+
+	-- PINO de conos (pirámides de cuñas), como los de las referencias.
+	function P.conePine(p, h, green)
+		if not L.viewClear(p, h * 0.2) then
+			return false
+		end
+		local base = L.groundTop(p)
+		if base < L.bandBase(p) - 30 then
+			return false
+		end
+		place("Pino", p, base, Shapes.conePine(h, green, L.rnd))
+		L.take(p, h * 0.2)
+		L.count("pinos")
+		return true
+	end
+	-- ÁRBOL de copa redonda facetada (una gema), con fruta si se pide.
+	-- Grande: las referencias los ponen de 4 a 6 veces el ancho del camino.
+	function P.gemTree(p, h, crown, fruit, anim)
+		if not L.viewClear(p, h * 0.32) then
+			return false
+		end
+		place("Arbol", p, L.groundTop(p), Shapes.gemTree(h, crown, fruit, L.rnd), anim)
+		L.take(p, h * 0.32)
+		L.count("arboles")
+		return true
+	end
+	-- PICOS lejanos: montañas de pirámide con la cumbre clara, del color de
+	-- la sección mezclado con el cielo. colorOf(sec) = { body, cap }.
+	function P.peaks(step, colorOf)
+		L.walk(step or 110, 0, L.TOTAL, function(pos, _, _, sec)
+			for _, sgn in ipairs({ -1, 1 }) do
+				if L.rnd() < 0.7 then
+					local p = pos + L.DN * (sgn * (170 + L.rnd() * 140)) + L.diag * ((L.rnd() - 0.5) * 80)
+					local w, h = 70 + L.rnd() * 80, 60 + L.rnd() * 90
+					local col = colorOf(sec)
+					place("Montana", p, L.bandBase(p) - 90, Shapes.peak(w, h, col.body, col.cap, math.floor(L.rnd() * 90)))
+					L.count("picos")
+				end
+			end
+		end)
+	end
+	-- MATAS de hierba y FLORES junto al camino (escala; pocas).
+	function P.tuft(p, color)
+		place("Mata", p, L.groundTop(p), Shapes.tuft(color))
+	end
+	function P.flower(p, petal, heart)
+		place("Flor", p, L.groundTop(p), Shapes.flower(petal, heart))
+	end
+
 	-- Farol de poste con luz cálida (se enciende al pasar).
 	function P.lamp(p, y)
 		L.model("Farol", nil, {

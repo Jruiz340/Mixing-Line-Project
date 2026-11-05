@@ -93,20 +93,37 @@ local CREAM = { 253, 242, 224 }
 
 local SECTIONS = {
 	{ id = "noche", pal = PAL.lavanda, b0 = -10, b1 = 48, form = "rise",
-		route = { style = "path", color = CREAM }, mesa = { cap = PAL.lavanda.cap, body = PAL.lavanda.body } },
+		route = { style = "path", color = CREAM }, mesa = { cap = PAL.lavanda.cap, body = PAL.lavanda.body, width = 20 } },
 	{ id = "alba", pal = PAL.rosa, b0 = 48, b1 = 96, form = "float",
 		route = { style = "planks", tile = { { 222, 168, 112 }, { 210, 156, 102 } }, mat = "WoodPlanks", thick = 0.8 }, mesa = { style = "lake" } },
 	{ id = "caida", pal = PAL.melocoton, b0 = 96, b1 = 104, form = "rise",
 		route = { style = "path", color = CREAM }, mesa = { cap = PAL.melocoton.cap, body = PAL.melocoton.body } },
 	{ id = "amanecer", pal = PAL.dorado, b0 = 104, b1 = 152, form = "rise",
 		route = { style = "path", color = CREAM }, mesa = { cap = PAL.dorado.cap, body = PAL.dorado.body } },
-	{ id = "manana", pal = PAL.menta, b0 = 152, b1 = 400, form = "side",
-		route = { style = "path", color = CREAM }, mesa = { cap = PAL.menta.cap, body = PAL.menta.body } },
+	{ id = "manana", pal = PAL.menta, b0 = 152, b1 = 188, form = "side",
+		route = { style = "path", color = CREAM }, mesa = { cap = PAL.menta.cap, body = PAL.menta.body, width = 12 } },
+	-- la CODA: ancha y tranquila hasta la puerta (curva de tensión del informe)
+	{ id = "coda", pal = PAL.menta, b0 = 188, b1 = 400, form = "side",
+		route = { style = "path", color = CREAM }, mesa = { cap = PAL.menta.cap, body = PAL.menta.body, width = 20 } },
 }
 
+--[[
+	EL JUEGO (5ª vuelta, tras repasar las reglas del informe, sección 12):
+	  - Curva de tensión: intro ANCHA (meseta de 20), prueba (el muelle de 8
+	    sobre el agua), cambio (las caídas), clímax ESTRECHO (meseta de 12 y
+	    un PUENTE de tablas sobre el vacío), coda ancha.
+	  - La IDEA del nivel: los SALTOS. Cuatro impulsos que lanzan sobre un
+	    hueco, siempre en la respiración entre dos frases (golpe 6,4 de la
+	    frase: el siguiente toque cae ya en el suelo).
+	  - Más energía en el segundo acto: 16 studs por golpe desde el
+	    amanecer; vuelve a 14 en la coda.
+]]
 local L = Kit.begin({
 	id = "PrimeraLuz", bpm = 105, offset = 0.168, spb = 14,
 	width = 8, depth = 3, drop = 10, falls = { 97, 100.5 },
+	speeds = { { b = 104, spb = 16 }, { b = 189, spb = 14 } },
+	jumps = { { b = 126.4, rise = 4 }, { b = 142.4, rise = 4 }, { b = 166.4, rise = 4 }, { b = 182.4, rise = 4 } },
+	bridges = { { b0 = 168, b1 = 180 } },
 	taps = TAPS, endBeat = 202, sections = SECTIONS, seed = 20261105,
 })
 local AUDIO = "rbxassetid://9045830879"
@@ -165,7 +182,7 @@ do
 		x1 = x1 + 60
 	end
 	local cx, cz, sx, sz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
-	part({ n = "Agua", p = V(cx, -2.6, cz), s = V(sx, 0.8, sz), c = PAL.rosa.water, m = "Glass", tr = 0.18 })
+	part({ n = "Agua", p = V(cx, -2.6, cz), s = V(sx, 0.8, sz), c = PAL.rosa.water, tr = 0.05 }) -- (liso: el Glass reflejaba el cielo blanco)
 	-- el lecho: sólido (caer al agua es perder)
 	part({ n = "Lecho", p = V(cx, -5 - 30, cz), s = V(sx, 60, sz), c = PAL.rosa.bed, a = { Solid = true } })
 	-- pilotes bajo el muelle (salen del agua con él)
@@ -187,7 +204,7 @@ do
 				L.terrace(c, size, size, -1.4, { cap = PAL.rosa.islet, body = PAL.rosa.isletBody, depth = 8 })
 				for _ = 1, 2 + math.floor(rnd() * 2) do
 					local q = c + V((rnd() - 0.5) * size * 0.5, 0, (rnd() - 0.5) * size * 0.5)
-					Props.facetTree(q, 10 + rnd() * 4, PAL.rosa.tree)
+					Props.gemTree(q, 12 + rnd() * 5, PAL.rosa.tree)
 				end
 				islets += 1
 				break
@@ -241,9 +258,10 @@ local SITES = {}
 local function vignette(sec, c, size, top)
 	local pal = sec.pal
 	if sec.id == "noche" then
+		-- (v3: conos de verdad, más altos y de varios tamaños)
 		for _ = 1, 4 + math.floor(rnd() * 3) do
 			local q = c + V((rnd() - 0.5) * size * 0.7, 0, (rnd() - 0.5) * size * 0.7)
-			Props.facetPine(q, 10 + rnd() * 7, pick(pal.tree))
+			Props.conePine(q, 12 + rnd() * 12, pick(pal.tree))
 		end
 		if rnd() < 0.6 then
 			Props.facetRock(c + V((rnd() - 0.5) * size * 0.4, 0, (rnd() - 0.5) * size * 0.4), 2.5 + rnd() * 2, pal.rock)
@@ -261,9 +279,14 @@ local function vignette(sec, c, size, top)
 		end
 		L.count("trigo", rows)
 	else
-		for _ = 1, 3 + math.floor(rnd() * 2) do
-			local q = c + V((rnd() - 0.5) * size * 0.6, 0, (rnd() - 0.5) * size * 0.6)
-			Props.facetTree(q, 11 + rnd() * 5, pal.tree)
+		-- (v3: copas redondas facetadas y grandes; cerezos y frutales mezclados)
+		for k = 1, 2 + math.floor(rnd() * 2) do
+			local q = c + V((rnd() - 0.5) * size * 0.55, 0, (rnd() - 0.5) * size * 0.55)
+			if k % 2 == 0 then
+				Props.gemTree(q, 14 + rnd() * 6, { { 132, 196, 96 }, { 120, 186, 88 }, { 146, 204, 104 } }, { 230, 96, 84 })
+			else
+				Props.gemTree(q, 14 + rnd() * 6, pal.tree)
+			end
 		end
 		if rnd() < 0.5 then
 			Props.facetRock(c + V((rnd() - 0.5) * size * 0.4, 0, (rnd() - 0.5) * size * 0.4), 2 + rnd() * 2, pal.rock)
@@ -279,13 +302,25 @@ do
 		k += 1
 		local sgn = (k % 2 == 0) and 1 or -1
 		local base = L.bandBase(pos) + DEPTH -- el nivel del camino aquí
-		local drops = { -6, -10, -14, -8 }
-		for far = 12, 44, 4 do
-			local size = 24 + rnd() * 20
-			local c = pos + DN * (sgn * (7 + far + size / 2))
-			if L.terraceFits(c, size, size, 3) then
+		-- (variadas: alturas y tamaños distintos, y a veces dos pisos; las
+		-- columnas todas iguales cansaban)
+		local drops = { -6, -16, -10, -24, -4, -12 }
+		for far = 12, 50, 4 do
+			local sx, sz = 18 + rnd() * 30, 18 + rnd() * 30
+			local size = math.min(sx, sz)
+			local c = pos + DN * (sgn * (10 + far + math.max(sx, sz) / 2))
+			if L.terraceFits(c, sx, sz, 3) then
 				local top = base + drops[1 + (k % #drops)]
-				L.terrace(c, size, size, top, { cap = mix(sec.pal.cap, 0.08), body = sec.pal.body })
+				L.terrace(c, sx, sz, top, { cap = mix(sec.pal.cap, 0.08), body = sec.pal.body })
+				if rnd() < 0.35 and math.max(sx, sz) > 30 then
+					-- un segundo piso, más pequeño y más alto, a un lado
+					local c2 = c + V((rnd() - 0.5) * sx * 0.3, 0, (rnd() - 0.5) * sz * 0.3)
+					local s2 = size * 0.5
+					if L.viewClear(c2, s2 * 0.5) then
+						L.terrace(c2, s2, s2, top + 5, { cap = mix(sec.pal.cap, 0.14), body = mix(sec.pal.body, 0.06) })
+						vignette(sec, c2, s2, top + 5)
+					end
+				end
 				table.insert(SITES, { c = c, size = size, top = top, sec = sec })
 				vignette(sec, c, size, top)
 				break
@@ -331,7 +366,7 @@ do
 		local yTop = -DEPTH - DROP * (i - 1)
 		for _, sgn in ipairs({ -1, 1 }) do
 			local p = e + normal * (sgn * (HALF + 9)) + dir * 0.6
-			part({ n = "Cascada", p = V(p.X, yTop - 20, p.Z), s = dir.X ~= 0 and V(1, 40, 10) or V(10, 40, 1), c = { 210, 240, 240 }, m = "Glass", tr = 0.12 })
+			part({ n = "Cascada", p = V(p.X, yTop - 20, p.Z), s = dir.X ~= 0 and V(1, 40, 10) or V(10, 40, 1), c = { 214, 242, 242 }, tr = 0.2 })
 			part({ n = "Espuma", p = V(p.X, yTop - DROP + 0.4, p.Z) + dir * 3, s = V(10, 1, 10), c = { 250, 252, 252 }, tr = 0.2, a = { Emit = "dust", At = 0, Rate = 6 } })
 		end
 	end
@@ -386,8 +421,10 @@ end
 -- MENTA: arcos sobre el camino al empezar cada frase, pétalos.
 for k = 0, 4 do
 	local b = 152 + k * 8 + 1
-	local pos, dir = at(beat(b))
-	Props.arch(pos, dir, { 250, 242, 230 }, { 240, 150, 128 }, levelAt(beat(b)) - 0.3)
+	if b < 168 or b > 180 then -- (no sobre el puente)
+		local pos, dir = at(beat(b))
+		Props.arch(pos, dir, { 250, 242, 230 }, { 240, 150, 128 }, levelAt(beat(b)) - 0.3)
+	end
 end
 for _, b in ipairs({ 156, 172, 188 }) do
 	local pos = at(beat(b))
@@ -397,11 +434,58 @@ Props.birds({ 60, 116, 164 })
 lap("momentos")
 
 -- LAS MESETAS LEJANAS, del color de cada sección, que se funden en el cielo.
-Props.farMesas(90, function(sec)
+Props.farMesas(150, function(sec)
 	local pal = sec.pal
 	local body = pal.far or pal.body or pal.isletBody
 	return { body = mix(body, 0.15, pal.sky), cap = mix(pal.cap or pal.islet, 0.2, pal.sky) }
 end)
+-- y PICOS de pirámide más allá, con la cumbre clara (v3)
+Props.peaks(120, function(sec)
+	local pal = sec.pal
+	local body = pal.far or pal.body or pal.isletBody
+	return { body = mix(body, 0.3, pal.sky), cap = mix({ 255, 252, 248 }, 0.25, pal.sky) }
+end)
+
+-- ÁRBOLES GRANDES en las esquinas de fuera del camino (enmarcan, como en las
+-- referencias) y unas MATAS y FLORES junto al camino, para dar escala.
+do
+	for i, pc in ipairs(L.pieces) do
+		local sec = pc.sec
+		if pc.endKind == "turn" and pc.next and not pc.bridge and (sec.id == "noche" or sec.id == "manana" or sec.id == "coda") and i % 3 == 0 then
+			-- la esquina de fuera: hacia donde iba la línea, del lado contrario al giro
+			local normal = V(-pc.dir.Z, 0, pc.dir.X)
+			local turnSide = pc.next.dir:Dot(normal) > 0 and 1 or -1
+			local width = (sec.mesa and sec.mesa.width or 14) / 2
+			local q = pc.b + pc.dir * (HALF + 1.5) - normal * (turnSide * (width - 2.5))
+			if farEnough(q, 3) then
+				if sec.id == "noche" then
+					Props.conePine(q, 16 + rnd() * 8, pick(sec.pal.tree))
+				else
+					Props.gemTree(q, 16 + rnd() * 6, sec.pal.tree)
+				end
+			end
+		end
+	end
+	walk(18, 10, TOTAL - 10, function(pos, _, _, sec, i)
+		if sec.id == "alba" or sec.id == "caida" then
+			return
+		end
+		local p = besideRoad(pos, (i % 2 == 0) and 1 or -1, 0.6 + rnd() * 1.2, 0.2)
+		if p and farEnough(p, 1) then
+			if sec.id == "noche" then
+				Props.tuft(p, { 120, 186, 156 })
+			elseif sec.id == "amanecer" then
+				Props.tuft(p, { 176, 196, 92 })
+			elseif i % 3 == 0 then
+				Props.flower(p, pick({ { 150, 176, 236 }, { 250, 214, 222 }, { 255, 244, 236 } }))
+			else
+				Props.tuft(p, { 124, 190, 104 })
+			end
+			take(p, 0.8)
+			L.count("detalles")
+		end
+	end)
+end
 lap("fondo")
 
 ----------------------------------------------------------------------
@@ -433,8 +517,8 @@ end
 ----------------------------------------------------------------------
 
 L.startMarker()
-L.diamonds({ 12, 30, 52.5, 75, 111, 129, 145, 163, 185 })
-L.crowns({ 46, 106, 178 })
+L.diamonds({ 12, 30, 52.5, 75, 111, 135, 163, 185 }) -- + dos en el aire (caída y primer salto)
+L.crowns({ 46, 121, 186 }) -- ~25 / 60 / 92 % (el informe)
 L.checkpoint(150)
 L.cameraKeys(21)
 -- El CIELO de cada sección (= la niebla = el fondo del nivel).
@@ -456,6 +540,7 @@ L.texts({
 	{ b = 4, dur = 3, text = "Toca para girar, siempre con el golpe" },
 	{ b = 80, dur = 2.2, text = "Cuatro seguidos" },
 	{ b = 93, dur = 2.8, text = "En el aire no se gira" },
+	{ b = 124.2, dur = 1.8, text = "¡Salta!" },
 })
 lap("recogibles y marcadores")
 
@@ -463,7 +548,7 @@ lap("recogibles y marcadores")
 -- 6. Comprobar con el juez, los % y escribir
 ----------------------------------------------------------------------
 
-local length = L.verify({ airDiamonds = { beat(FALLS[1]) + 0.28 } })
+local length = L.verify({ airDiamonds = { beat(FALLS[1]) + 0.28, L.jumps[1].t0 + 0.36 } })
 L.percentLabels(length)
 L.write({
 	name = "Primera Luz", length = length, audio = AUDIO, theme = "alba", world = "primavera",

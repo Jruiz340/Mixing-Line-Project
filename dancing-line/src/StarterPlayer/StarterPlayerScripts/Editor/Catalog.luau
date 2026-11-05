@@ -636,6 +636,78 @@ do
 		warn("[Editor] no se pudo cargar el decorado: " .. tostring(Decor))
 	end
 end
+--[[
+	VALLE (05/11/2026): el arte nuevo de los niveles (MANUAL de niveles, "La
+	dirección de arte"), las MISMAS formas que usa el kit de niveles: salen
+	de Shapes.luau, que las describe una sola vez. Más tres piezas que hacen
+	la ambientación: la meseta (césped que se pisa y tierra sólida), el
+	panel de FONDO (Backdrop: el juego lo pinta del color del cielo de cada
+	momento) y el impulso ya puesto en una losa.
+]]
+do
+	local ok, Shapes = pcall(function()
+		return require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("Shapes"))
+	end)
+	if ok and Shapes and Shapes.EDITOR_ITEMS then
+		local function C(c)
+			return Color3.fromRGB(c[1], c[2], c[3])
+		end
+		local function build(list)
+			return function(model, at, rng)
+				local rnd = function()
+					return rng and rng:NextNumber() or math.random()
+				end
+				for _, q in ipairs(list(rnd)) do
+					local part = newPart(q.shape or "Block")
+					part.Name = q.n or "Pieza"
+					part.Anchored = true
+					part.CanCollide = false
+					part.Material = Enum.Material.SmoothPlastic
+					part.Color = C(q.c)
+					part.Size = q.s
+					local r = q.r or { 0, 0, 0 }
+					part.CFrame = CFrame.new(at + q.p) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+					part.Parent = model
+				end
+			end
+		end
+		local items = {}
+		for _, item in ipairs(Shapes.EDITOR_ITEMS) do
+			table.insert(items, { id = item.id, label = item.label, size = item.size, build = build(item.shape) })
+		end
+		-- La meseta: 14 x 14, césped que se pisa (1,8) y tierra sólida debajo.
+		table.insert(items, { id = "valleMesa", label = "Meseta (se pisa)", size = Vector3.new(14, 20, 14), build = function(model, at)
+			local cap = newPart("Block")
+			cap.Name = "Meseta"; cap.Anchored = true; cap.Material = Enum.Material.SmoothPlastic
+			cap.Color = Color3.fromRGB(150, 212, 120); cap.Size = Vector3.new(14, 1.8, 14)
+			cap.CFrame = CFrame.new(at + Vector3.new(0, 19.1, 0)); cap:SetAttribute("Floor", true); cap.Parent = model
+			local body = newPart("Block")
+			body.Name = "MesetaLadera"; body.Anchored = true; body.Material = Enum.Material.SmoothPlastic
+			body.Color = Color3.fromRGB(240, 176, 144); body.Size = Vector3.new(14, 18.2, 14)
+			body.CFrame = CFrame.new(at + Vector3.new(0, 9.1, 0)); body:SetAttribute("Solid", true); body.Parent = model
+		end })
+		-- El panel de fondo: grande y lejos, toma el color del cielo.
+		table.insert(items, { id = "valleBackdrop", label = "Fondo (color del cielo)", size = Vector3.new(400, 200, 2), build = function(model, at)
+			local wall = newPart("Block")
+			wall.Name = "Fondo"; wall.Anchored = true; wall.CanCollide = false; wall.CastShadow = false
+			wall.Material = Enum.Material.SmoothPlastic; wall.Color = Color3.fromRGB(252, 208, 174)
+			wall.Size = Vector3.new(400, 200, 2); wall.CFrame = CFrame.new(at + Vector3.new(0, 100, 0))
+			wall:SetAttribute("Backdrop", true); wall.Parent = model
+		end })
+		-- antes de "Marcadores" (donde acaba lo de construir), como Decor
+		local at = #CATEGORIES
+		for i, category in ipairs(CATEGORIES) do
+			if category.id == "keys" then
+				at = i
+				break
+			end
+		end
+		table.insert(CATEGORIES, at, { id = "valle", label = "Valle", items = items })
+	elseif not ok then
+		warn("[Editor] no se pudieron cargar las formas del valle: " .. tostring(Shapes))
+	end
+end
+
 -- Prefabs: Models guardados en ReplicatedStorage.Prefabs (desde Studio,
 -- con el plugin). Se leen cada vez que se abre la categoria.
 local function prefabItems()

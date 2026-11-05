@@ -4371,3 +4371,30 @@ de arte"):
 - **Primera Luz** rehecha con cinco paletas (lavanda, rosa, melocotón,
   dorado, menta), el decorado en terrazas y en grupos, un momento por
   sección; de 8.700 piezas a 2.350.
+
+### Más juego y formas de verdad (05/11/2026, noche)
+
+El dueño: "el estilo ha mejorado, nos falta mucho pero vamos por buen camino;
+revisa el archivo miles de veces si es necesario… si tienes que meter
+mecánicas al editor lo haces, o nuevos bloques; innova".
+
+- **Juego** (reglas del informe, sección 12): el kit admite `spec.speeds`
+  (cambios de velocidad por golpe, marcadores `SpeedWhen`), `spec.jumps`
+  (IMPULSOS que se ven, con un HUECO de verdad bajo el vuelo; el kit
+  comprueba que ningún toque caiga en el aire) y `spec.bridges` (puentes de
+  tablas sin meseta debajo). Primera Luz: curva de tensión (intro de 20,
+  clímax de 12 y un puente, coda de 20), 16 studs por golpe en el segundo
+  acto, cuatro saltos en las respiraciones entre frases, coronas al
+  25/60/92 %, el camino acaba de formarse ~2 s antes (Area 80).
+- **Formas** (comparando con The Spring, Spring Lullaby, The Memory…): el
+  módulo compartido `Shapes.luau` describe una sola vez el pino de conos
+  (pirámides de `CornerWedge`), el árbol de copa-gema con fruta, la roca
+  facetada, el pico nevado, matas, flores y el arco. Lo usan el kit de
+  niveles (Lune) y el EDITOR: categoría nueva **Valle** (con la meseta que
+  se pisa y el panel de Fondo). Prueba: `Tests/Shapes.spec.luau`.
+- **Cielo**: los niveles usan una textura BLANCA en el cielo
+  (`Config.plainSkyTexture`, subida el 05/11) y la Atmosphere con
+  `atmosOffset` 0,2: el cielo entero toma el color de cada momento (con el
+  cielo azul la bruma salía verdosa). Densidad 0,3.
+- Ojo en Studio: la captura de pantalla del MCP muestra el estado ANTERIOR;
+  capturar dos veces tras cada cambio.

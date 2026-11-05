@@ -72,6 +72,8 @@ return {
 	-- Sube esto para ver mas camino por venir, a costa de perder de vista la linea.
 	-- (05/11/2026: de 17 a 21, con la línea más rápida: se ve antes lo que viene)
 	cameraLookAhead = 21,
+	-- (05/11/2026) La textura blanca del cielo de los niveles (ver Theme).
+	plainSkyTexture = "rbxassetid://125487059760196",
 	cameraFov = 65,
 	cameraSmoothing = 0.12,
 
@@ -363,9 +365,10 @@ return {
 			props = "bosque",
 			fogStart = 160,
 			fogEnd = 1000,
-			atmosphere = 0.42,
-			haze = 2,
+			atmosphere = 0.3,
+			haze = 1.6,
 			plainSky = true,
+			atmosOffset = 0.2,
 			brightness = 2.8,
 			clockTime = 14.6,
 			latitude = 30,

@@ -50,6 +50,8 @@ local function loadModule(path)
 	return chunk()
 end
 Kit.Run = loadModule("src/ReplicatedStorage/DancingLine/Run.luau")
+-- Las formas del arte (las mismas del editor del juego: ver Shapes.luau).
+Kit.Shapes = loadModule("src/ReplicatedStorage/DancingLine/Shapes.luau")
 
 local function V(x, y, z)
 	return Vector3.new(x, y, z)
@@ -69,15 +71,18 @@ Kit.V, Kit.r3, Kit.mix = V, r3, mix
 	abajo o salga del agua se ve bien; que caiga del cielo, no (lo dijo el
 	dueño del muelle de Primera Luz). "side" llega de los lados.
 ]]
+-- (05/11/2026: Area 80 / Spread 30 = el camino acaba de formarse ~50 studs
+-- antes, unos 2 s; el informe, antipatrones: "camino que se forma <2 s
+-- antes, sin ayuda musical → frustración".)
 Kit.FORMS = {
 	rise = function()
-		return { Anim = "rise", Area = 50, Spread = 22, Easing = "back" }
+		return { Anim = "rise", Area = 80, Spread = 30, Easing = "back" }
 	end,
 	float = function()
-		return { Anim = "slide", From = { 0, -6, 0 }, Area = 54, Spread = 24, Easing = "out" }
+		return { Anim = "slide", From = { 0, -6, 0 }, Area = 80, Spread = 30, Easing = "out" }
 	end,
 	side = function(DN, sideSign)
-		return { Anim = "slide", From = { DN.X * 12 * sideSign, 2, DN.Z * 12 * sideSign }, Area = 52, Spread = 22, Easing = "back" }
+		return { Anim = "slide", From = { DN.X * 12 * sideSign, 2, DN.Z * 12 * sideSign }, Area = 80, Spread = 30, Easing = "back" }
 	end,
 	none = function()
 		return {}
@@ -100,7 +105,7 @@ Kit.FORMS = {
 ]]
 function Kit.begin(spec)
 	local Run = Kit.Run
-	local L = { spec = spec, Run = Run, V = V, r3 = r3, mix = mix }
+	local L = { spec = spec, Run = Run, Shapes = Kit.Shapes, V = V, r3 = r3, mix = mix }
 	local T0 = os.clock()
 	function L.lap(label)
 		print(string.format("[%.1f s] %s", os.clock() - T0, label))
@@ -158,17 +163,51 @@ function Kit.begin(spec)
 	------------------------------------------------------------------
 	-- El trazo (en planta; las caídas no cambian la planta)
 	------------------------------------------------------------------
+	--[[
+		spec.speeds = { { b, spb } }: desde ese golpe, otros studs por golpe
+		(más energía en el segundo acto; el informe: "pocos y justificados").
+	]]
+	local TIMES = {}
+	for _, sp in ipairs(spec.speeds or {}) do
+		table.insert(TIMES, { t = beat(sp.b), speed = sp.spb * BPM / 60 })
+	end
+	table.sort(TIMES, function(a, b)
+		return a.t < b.t
+	end)
+	L.TIMES = TIMES
 	local function baseWorld()
 		return {
 			start = { x = 0, z = 0, y = 1, dir = V(1, 0, 0) },
 			finishes = {}, speed = SPEED,
 			floors = { { x0 = -1e5, x1 = 1e5, z0 = -1e5, z1 = 1e5, y = 0, y0 = -1 } },
-			solids = {}, turns = {}, turnTimes = {}, boosts = {}, jumps = {}, times = {},
+			solids = {}, turns = {}, turnTimes = {}, boosts = {}, jumps = {}, times = TIMES,
 			diamonds = {}, crowns = {}, hearts = {}, deathY = -1000,
 		}
 	end
 	L.baseWorld = baseWorld
 	local world = baseWorld()
+	--[[
+		spec.jumps = { { b, rise } }: un IMPULSO donde va la línea en ese golpe
+		(lanza `rise` studs; ver Run). Debajo del vuelo, el camino tiene un
+		HUECO de verdad (ver los tramos). Ningún toque puede caer en el aire.
+	]]
+	L.jumps = {}
+	for _, j in ipairs(spec.jumps or {}) do
+		local s = Run.new(world)
+		Run.advance(s, beat(j.b), tapTimes)
+		local pos, dir, speed = s.pos, s.dir, s.speed
+		local PAD = 3
+		local box = dir.X ~= 0 and { x0 = pos.X - PAD / 2, x1 = pos.X + PAD / 2, z0 = pos.Z - 7, z1 = pos.Z + 7 }
+			or { x0 = pos.X - 7, x1 = pos.X + 7, z0 = pos.Z - PAD / 2, z1 = pos.Z + PAD / 2 }
+		box.rise = j.rise or 4
+		table.insert(world.jumps, box)
+		local flight = 2 * math.sqrt(2 * box.rise / Run.GRAVITY)
+		local t0 = beat(j.b) - (PAD / 2) / speed
+		for _, t in ipairs(tapTimes) do
+			assert(not (t > t0 - 0.12 and t < t0 + flight + 0.12), "toque en el aire de un salto (golpe " .. j.b .. ")")
+		end
+		table.insert(L.jumps, { b = j.b, pos = pos, dir = dir, rise = box.rise, t0 = t0, t1 = t0 + flight, box = box, pad = PAD })
+	end
 	local trace = Run.new(world)
 	Run.advance(trace, beat(END_BEAT), tapTimes)
 	assert(not trace.over, "el trazo no se acaba antes de tiempo")
@@ -182,7 +221,10 @@ function Kit.begin(spec)
 
 	local pts = {}
 	for _, p in ipairs(trace.path) do
-		table.insert(pts, { pos = p.pos, t = p.t, kind = p.kind })
+		-- (los saltos dejan marcas "air"/"land": en planta no cambian nada)
+		if p.kind == "start" or p.kind == "turn" then
+			table.insert(pts, { pos = p.pos, t = p.t, kind = p.kind })
+		end
 	end
 	table.insert(pts, { pos = finishPos, t = trace.t, kind = "end" })
 	local cum = { 0 }
@@ -259,15 +301,28 @@ function Kit.begin(spec)
 	for i = 1, #pts - 1 do
 		local p, q = pts[i], pts[i + 1]
 		local cuts = { { t = p.t, pos = p.pos, kind = p.kind } }
-		for _, fb in ipairs(FALLS) do
-			local tf = beat(fb)
+		local function cutAt(tf, kind)
 			if tf > p.t and tf < q.t then
-				table.insert(cuts, { t = tf, pos = p.pos:Lerp(q.pos, (tf - p.t) / (q.t - p.t)), kind = "edge" })
+				table.insert(cuts, { t = tf, pos = p.pos:Lerp(q.pos, (tf - p.t) / (q.t - p.t)), kind = kind })
 			end
 		end
+		for _, fb in ipairs(FALLS) do
+			cutAt(beat(fb), "edge")
+		end
+		-- el HUECO bajo cada salto: del 12 % al 80 % del vuelo no hay suelo
+		for _, j in ipairs(L.jumps) do
+			cutAt(j.t0 + (j.t1 - j.t0) * 0.12, "gapStart")
+			cutAt(j.t0 + (j.t1 - j.t0) * 0.8, "gapEnd")
+		end
+		table.sort(cuts, function(x, y)
+			return x.t < y.t
+		end)
 		table.insert(cuts, { t = q.t, pos = q.pos, kind = q.kind })
 		for c = 1, #cuts - 1 do
 			local a, b = cuts[c], cuts[c + 1]
+			if a.kind == "gapStart" then
+				continue -- el hueco: ahí no hay tramo
+			end
 			if (b.pos - a.pos).Magnitude > 1e-3 then
 				table.insert(pieces, {
 					a = a.pos, b = b.pos, dir = (b.pos - a.pos).Unit, t0 = a.t, t1 = b.t,
@@ -279,11 +334,19 @@ function Kit.begin(spec)
 	for i, pc in ipairs(pieces) do
 		pc.next = pieces[i + 1]
 		pc.sec = sectionAt((pc.t0 + pc.t1) / 2)
+		-- spec.bridges = { { b0, b1 } }: ahí el camino es un PUENTE de tablas
+		-- sobre el vacío (sin meseta debajo): el tramo estrecho de verdad.
+		local mid = (pc.t0 + pc.t1) / 2
+		for _, br in ipairs(spec.bridges or {}) do
+			if mid >= beat(br.b0) and mid <= beat(br.b1) then
+				pc.bridge = br
+			end
+		end
 	end
 	local rects = {}
 	for _, pc in ipairs(pieces) do
-		local back = pc.startKind == "start" and HALF or (pc.startKind == "edge" and 6 or -HALF)
-		local front = pc.endKind == "turn" and HALF or (pc.endKind == "edge" and 0 or (spec.tail or 20))
+		local back = pc.startKind == "start" and HALF or (pc.startKind == "edge" and 6 or (pc.startKind == "gapEnd" and 0 or -HALF))
+		local front = pc.endKind == "turn" and HALF or ((pc.endKind == "edge" or pc.endKind == "gapStart") and 0 or (spec.tail or 20))
 		pc.back, pc.front = back, front
 		local a = pc.a - pc.dir * back
 		local b = pc.b + pc.dir * front
@@ -497,6 +560,9 @@ function Kit.begin(spec)
 		for pi, pc in ipairs(pieces) do
 			local s = pc.sec
 			local rs = s.route or {}
+			if pc.bridge then
+				rs = { style = "planks", tile = pc.bridge.tile or { { 222, 168, 112 }, { 210, 156, 102 } }, mat = "WoodPlanks", thick = 0.8 }
+			end
 			local len = (pc.rb - pc.ra).Magnitude
 			local n = math.max(1, math.floor(len / TILE + 0.5))
 			local step = len / n
@@ -531,6 +597,27 @@ function Kit.begin(spec)
 					L.part({ n = "Ladera", p = V(c.X, pc.level - capT - h / 2, c.Z), s = size(h), c = rs.body or { 120, 104, 84 }, m = rs.bodyMat or "Slate", a = b })
 				end
 				L.tileCount += 1
+			end
+		end
+		-- Los IMPULSOS: una losa que se ve (a propósito: el jugador sabe dónde
+		-- va a saltar), de todo el ancho de la meseta.
+		for _, j in ipairs(L.jumps) do
+			local b = j.box
+			local y = levelAt(j.t0) + 0.05
+			L.part({ n = "Impulso", p = V((b.x0 + b.x1) / 2, y, (b.z0 + b.z1) / 2), s = V(b.x1 - b.x0, 0.3, b.z1 - b.z0), c = { 255, 196, 110 }, m = "Neon", tr = 0.1, a = { Jump = true, Rise = j.rise } })
+			L.count("impulsos")
+		end
+		-- Postes con cuerda a los lados de los puentes.
+		for _, pc in ipairs(pieces) do
+			if pc.bridge then
+				local normal = V(-pc.dir.Z, 0, pc.dir.X)
+				local len = (pc.rb - pc.ra).Magnitude
+				for d = 0, len, 6 do
+					for _, sgn in ipairs({ -1, 1 }) do
+						local q = pc.ra + pc.dir * d + normal * (sgn * (HALF + 0.3))
+						L.part({ n = "Poste", p = V(q.X, pc.level + 0.6, q.Z), s = V(0.5, 2.6, 0.5), c = { 176, 120, 82 }, a = L.formOf(pc.sec, sgn) })
+					end
+				end
 			end
 		end
 		L.lap("camino")
@@ -805,6 +892,10 @@ function Kit.begin(spec)
 	end
 	function L.startMarker()
 		L.part({ n = "Inicio", p = V(0, 1, 0), r = { 0, -90, 0 }, s = V(4, 2, 4), c = { 120, 230, 160 }, m = "Neon", tr = 0.4, a = { Start = true } })
+		-- y los cambios de velocidad (marcadores SpeedWhen, ver spec.speeds)
+		for _, tm in ipairs(TIMES) do
+			L.part({ n = "Velocidad", shape = "Ball", p = V(0, 8, 0), s = V(2, 2, 2), c = { 255, 255, 255 }, m = "Neon", tr = 0.35, a = { SpeedWhen = r3(tm.speed), At = r3(tm.t) } })
+		end
 	end
 	L.DIAMOND_COLOR = { 236, 186, 92 }
 	function L.diamonds(beats)
@@ -877,6 +968,11 @@ function Kit.begin(spec)
 				if obj.a.Crown then
 					table.insert(real.crowns, { x = obj.p[1], z = obj.p[3], y = obj.p[2] })
 				end
+				if obj.a.Jump then
+					local j = table.clone(box)
+					j.rise = obj.a.Rise or 14
+					table.insert(real.jumps, j)
+				end
 			end
 		end
 		real.deathY = lowest - Run.FALL_OUT
@@ -933,7 +1029,8 @@ function Kit.begin(spec)
 			local taps = {}
 			for k = 1, #tapTimes do
 				local ahead = (corners[k] - s.pos):Dot(s.dir)
-				local tk = s.t + math.max(ahead, 0) / SPEED + (L.rnd() - 0.5) * 2 * err
+				-- (con la velocidad de ese momento: cambia con spec.speeds)
+				local tk = s.t + math.max(ahead, 0) / math.max(s.speed, 1) + (L.rnd() - 0.5) * 2 * err
 				tk = math.max(tk, (taps[#taps] or 0) + 0.06, s.t + 0.01)
 				table.insert(taps, tk)
 				Run.advance(s, tk + Run.STEP * 1.5, taps)
@@ -1113,7 +1210,7 @@ function Kit.begin(spec)
 		L.SINK = SINK
 		for _, pc in ipairs(pieces) do
 			local M = pc.sec.mesa or {}
-			if M.style == "lake" then
+			if M.style == "lake" or pc.bridge then
 				continue
 			end
 			local MW = M.width or 14
@@ -1122,8 +1219,8 @@ function Kit.begin(spec)
 			local x0, x1, z0, z1 = r.x0, r.x1, r.z0, r.z1
 			-- a lo ancho, siempre; a lo largo, en las esquinas (no en el borde
 			-- de una caída: ahí la meseta acaba en seco)
-			local backX = pc.startKind ~= "edge" and extra or 0
-			local frontX = pc.endKind ~= "edge" and extra or 0
+			local backX = (pc.startKind ~= "edge" and pc.startKind ~= "gapEnd") and extra or 0
+			local frontX = (pc.endKind ~= "edge" and pc.endKind ~= "gapStart") and extra or 0
 			if pc.dir.X ~= 0 then
 				z0, z1 = z0 - extra, z1 + extra
 				if pc.dir.X > 0 then x0, x1 = x0 - backX, x1 + frontX else x0, x1 = x0 - frontX, x1 + backX end
@@ -1158,6 +1255,25 @@ function Kit.begin(spec)
 		end
 		return true
 	end
+	--[[
+		UNA PIRÁMIDE de cuatro cuñas de esquina (CornerWedge): conos de pino,
+		picos de montaña, tejados. Devuelve las piezas (para un model). El pico
+		de una CornerWedge está en su esquina (+X, -Z): cada cuarto se gira 90°
+		y se corre hacia dentro para que los cuatro picos se junten en el centro
+		(probado en Studio el 05/11/2026).
+	]]
+	function L.pyramidParts(name, base, w, h, color, yaw)
+		local parts = {}
+		for k = 0, 3 do
+			local deg = k * 90 + (yaw or 0)
+			local ry = math.rad(deg)
+			local lx, lz = -w / 4, w / 4
+			local off = V(lx * math.cos(ry) + lz * math.sin(ry), h / 2, -lx * math.sin(ry) + lz * math.cos(ry))
+			table.insert(parts, { n = name, shape = "CornerWedge", p = base + off, s = V(w / 2, h, w / 2), r = { 0, deg, 0 }, c = color })
+		end
+		return parts
+	end
+
 	function L.backdrop()
 		local cx, cz = 0, 0
 		for _, r in ipairs(rects) do
