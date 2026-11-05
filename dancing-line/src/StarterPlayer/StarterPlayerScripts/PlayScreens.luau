@@ -190,20 +190,22 @@ function PlayScreens.intro(gui, ctx)
 	grad.Parent = shade
 
 	local area = canvas(root, "Area", 900, 560, 5)
+	-- (06/11/2026) los botones, abajo a la derecha (en el centro tapaban la
+	-- línea y la plataforma; el dueño: "mal posicionados")
 	local row = Instance.new("Frame")
 	row.Name = "Row"
 	row.BackgroundTransparency = 1
-	row.AnchorPoint = Vector2.new(0.5, 0)
-	row.Position = UDim2.new(0.5, 0, 0, 340)
+	row.AnchorPoint = Vector2.new(1, 1)
+	row.Position = UDim2.new(1, -18, 1, -18)
 	row.Size = UDim2.fromOffset(200, 100)
-	row.Parent = area
+	row.Parent = root
 
 	local guide = PlayScreens.button(row, { name = "Guide", icon = "compass", text = "Guía: no", pos = UDim2.fromOffset(4, 0), size = UDim2.fromOffset(82, 82) })
 	local line = PlayScreens.button(row, { name = "Line", icon = "palette", text = "Línea", pos = UDim2.fromOffset(114, 0), size = UDim2.fromOffset(82, 82) })
 
 	local tapText = label(area, {
 		name = "TapToPlay", text = "toca para jugar", font = LIGHT, textSize = 26,
-		size = UDim2.fromOffset(500, 36), pos = UDim2.new(0.5, 0, 0, 452), anchor = Vector2.new(0.5, 0),
+		size = UDim2.fromOffset(500, 36), pos = UDim2.new(0.5, 0, 0, 500), anchor = Vector2.new(0.5, 0),
 		stroke = 0.7,
 	})
 	local back = PlayScreens.button(root, { name = "Back", text = "←", textSize = 22, size = UDim2.fromOffset(44, 44), radius = 8,
@@ -241,7 +243,7 @@ function PlayScreens.intro(gui, ctx)
 		local my = token
 		root.Visible = true
 		api.setGuide(ctx.guideOn and ctx.guideOn())
-		row.Position = UDim2.new(0.5, 0, 0, 340)
+		row.Position = UDim2.new(1, -18, 1, -18)
 		row.Size = UDim2.fromOffset(200, 100)
 		for _, b in ipairs({ guide, line }) do
 			b.Visible = true
@@ -277,7 +279,7 @@ function PlayScreens.intro(gui, ctx)
 		local my = token
 		tween(tapText, 0.25, { TextTransparency = 1 })
 		tween(shade, 0.6, { BackgroundTransparency = 1 })
-		tween(row, 0.45, { Position = UDim2.new(0.5, -330, 0, 250) }, Enum.EasingStyle.Quint)
+		tween(row, 0.45, { Position = UDim2.new(1, 220, 1, -18) }, Enum.EasingStyle.Quint)
 		for _, b in ipairs({ guide, line }) do
 			tween(b, 0.6, { TextTransparency = 1 })
 			tween(b:FindFirstChildOfClass("UIStroke"), 0.6, { Transparency = 1 })

@@ -143,6 +143,37 @@ function Kit.decorList()
 	return decorModule().list()
 end
 
+--[[
+	LOS MAPEOS DEL DUEÑO (06/11/2026). Él mapea los giros de un nivel nuevo
+	en el juego (botón "Mapear", MapTool) y se guardan en el DataStore; se
+	leen desde Studio (tools/levels/studio/leer_mapeo.luau) y se guardan en
+	tools/levels/mapeos/<clave>.json. Kit.loadMap los abre; Kit.tapsFromSeconds
+	pasa los segundos de sus toques a golpes de la canción ya medida. Sus
+	marcas (salto, caída, momento) dicen dónde quiere algo especial. Lo que
+	no tocó (un silencio largo) NO es solo una recta: una caída planeando,
+	un vuelo de plataforma en plataforma, algo que pasa en el fondo...
+]]
+function Kit.loadMap(path)
+	local serde = require("@lune/serde")
+	return serde.decode("json", fs.readFile(path))
+end
+function Kit.tapsFromSeconds(seconds, bpm, offset, snap)
+	local P = 60 / bpm
+	local out = {}
+	for _, t in ipairs(seconds) do
+		local b = (t - (offset or 0)) / P
+		if snap then
+			-- (opcional) al 1/snap de golpe más cercano: corrige el pulso de la mano
+			b = math.floor(b * snap + 0.5) / snap
+		end
+		b = math.floor(b * 1000 + 0.5) / 1000
+		if #out == 0 or b > out[#out] then
+			table.insert(out, b)
+		end
+	end
+	return out
+end
+
 local function V(x, y, z)
 	return Vector3.new(x, y, z)
 end
@@ -763,7 +794,28 @@ function Kit.begin(spec)
 		end
 		return value
 	end
+	--[[
+		LA CÁMARA, MÁS EMPINADA (06/11/2026). El dueño: "en el original no veo
+		todo el camino que viene en el horizonte ni sé qué habrá súper lejos,
+		gracias a la posición de su cámara". Con 29° de inclinación se veía el
+		horizonte; con 44° o más, el borde de arriba de la pantalla mira al
+		suelo a ~150 studs (y la niebla acaba a 400). Las claves del cuaderno
+		se suben solas si hace falta (L.steep); lookAhead 18.
+	]]
+	L.LOOK_AHEAD = 18
+	L.MIN_PITCH = spec.minPitch or 44
+	function L.steep(o)
+		local h = math.sqrt(o[1] * o[1] + o[3] * o[3]) + L.LOOK_AHEAD
+		local need = h * math.tan(math.rad(L.MIN_PITCH))
+		if o[2] < need then
+			return { o[1], r3(need), o[3] }
+		end
+		return o
+	end
 	function L.camera(CAM)
+		for _, k in ipairs(CAM) do
+			k.offset = L.steep(k.offset)
+		end
 		L.CAM = CAM
 		local s = Run.new(world)
 		local t = 0
@@ -1218,7 +1270,7 @@ function Kit.begin(spec)
 	function L.cameraKeys(lookAhead)
 		for _, k in ipairs(L.CAM) do
 			L.marker("Camara", k.b, { 255, 200, 70 }, {
-				CameraKey = true, At = r3(beat(k.b)), Fov = k.fov, Offset = k.offset, LookAhead = lookAhead or 21,
+				CameraKey = true, At = r3(beat(k.b)), Fov = k.fov, Offset = k.offset, LookAhead = math.min(lookAhead or L.LOOK_AHEAD, L.LOOK_AHEAD),
 				Blend = k.blend, Shake = k.shake, Roll = k.roll,
 			})
 		end
@@ -1773,74 +1825,83 @@ function Kit.begin(spec)
 	end
 
 	--[[
-		EL FINAL: UN GRAN TÚNEL (06/11/2026). El dueño: "al finalizar un nivel
-		no sea un simple portal y ya; en el original la línea sigue avanzando
-		por un gran túnel y se va, no se para". La meta es la boca de una
-		montaña; dentro, la senda sigue con luces que laten y el juego deja
-		que la línea siga recta y se vaya (LineClient, play.outro). Todo
-		surge al acercarse (Area). o = { stone, inner, path, light, rim,
-		snow?, length, width, height }.
+		EL FINAL: UN TÚNEL DE ARCOS (v2, 06/11/2026). La 1ª versión (una
+		montaña de bloques con una boca) al dueño le pareció "horrible, muy
+		mal diseñada". Ahora: la senda sigue recta y pasa por una hilera de
+		ARCOS octogonales (pilares, esquinas en chaflán y dintel) que se
+		levantan uno tras otro según llega la línea; los primeros, más grandes
+		(una boca que embudo), con un filo de luz del color de la línea en uno
+		de cada dos; al fondo, una LUZ blanca por la que la línea se va (el
+		juego la deja seguir: LineClient, play.outro). Sin techo: la cámara,
+		desde arriba, ve a la línea alejarse entre los arcos.
+		o = { stone, inner, path, rim, light, count, gap, width, height }.
 	]]
 	function L.tunnel(o)
 		o = o or {}
 		local d = finishDir
 		local n = V(-d.Z, 0, d.X)
 		local y = levelAt(trace.t)
-		local LEN = o.length or 160
-		local W = o.width or 14 -- el hueco por dentro
-		local H = o.height or 13
-		local mouth = finishPos + d * 4
-		local rise = { Anim = "rise", Area = 230, Spread = 90, Easing = "out" }
-		local function block(name, a, b, side, w, y0, y1, color, mat, anim, tr)
-			local c = mouth + d * ((a + b) / 2) + n * side
-			local len = b - a
-			local size = d.X ~= 0 and V(len, y1 - y0, w) or V(w, y1 - y0, len)
-			return L.part({ n = name, p = V(c.X, (y0 + y1) / 2, c.Z), s = size, c = color, m = mat or "SmoothPlastic", tr = tr, a = anim and table.clone(anim) or nil })
-		end
-		-- la meta, en la boca (entrar es ganar)
-		local mc = finishPos + d * 3
-		L.part({ n = "Meta", p = V(mc.X, y + 1, mc.Z), s = d.X ~= 0 and V(6, 2, WIDTH - 1) or V(WIDTH - 1, 2, 6), c = { 255, 210, 120 }, m = "Neon", tr = 0.4, a = { Finish = true } })
-		-- la senda sigue dentro, sobre su base
-		block("Senda", -6, LEN, 0, WIDTH, y - 0.6, y, o.path or { 255, 250, 240 })
-		block("Base", -6, LEN, 0, W + 2, y - 30, y - 0.6, o.inner or { 120, 110, 150 })
-		-- la montaña: dos paredes y el techo
-		local stone = o.stone or { 170, 160, 200 }
-		local wallW = 22
-		for _, sgn in ipairs({ -1, 1 }) do
-			block("Montana", 0, LEN, sgn * (W / 2 + wallW / 2), wallW, y - 30, y + H, stone, nil, rise)
-			-- la cara de dentro, más oscura, y las luces que laten
-			block("Pared", 0, LEN, sgn * (W / 2 + 0.1), 0.2, y, y + H, o.inner or { 120, 110, 150 })
-			for k = 6, LEN - 4, 10 do
-				block("Luz", k - 1.5, k + 1.5, sgn * (W / 2 - 0.1), 0.3, y + H * 0.55, y + H * 0.55 + 1.2, o.light or { 255, 220, 160 }, "Neon",
-					{ Anim = "pulse", At = r3(beat(END_BEAT - 12)) })
-			end
-		end
-		block("Techo", 0, LEN, 0, W + 2 * wallW, y + H, y + H + 26, stone, nil, rise)
-		-- el marco de la boca, del color de la línea (brilla)
+		local COUNT = o.count or 15
+		local GAP = o.gap or 9
+		local W = o.width or 13 -- el hueco por dentro
+		local H = o.height or 12
+		local stone = o.stone or { 236, 226, 246 }
+		local inner = o.inner or mix(stone, 0.25, { 60, 50, 80 })
 		local rim = o.rim or { 255, 214, 120 }
-		for _, sgn in ipairs({ -1, 1 }) do
-			block("Marco", -0.8, 0.4, sgn * (W / 2 - 0.4), 0.8, y, y + H, rim, "Neon", rise)
+		local mouth = finishPos + d * 6
+		-- un bloque orientado: a lo largo de d (len), de lado (w), de alto (h)
+		local function oriented(len, w, h)
+			return d.X ~= 0 and V(len, h, w) or V(w, h, len)
 		end
-		block("Marco", -0.8, 0.4, 0, W, y + H - 0.8, y + H, rim, "Neon", rise)
-		-- encima, la cumbre: un pico grande (con nieve si se pide)
-		local top = mouth + d * (LEN * 0.55)
-		local pk = Kit.Shapes.peak(math.min(LEN + 30, 150), 70, o.peak or stone, o.snow or { 255, 252, 248 }, 0)
-		local list = {}
-		for _, q in ipairs(pk) do
-			table.insert(list, { n = q.n, shape = q.shape, p = V(top.X, y + H + 26, top.Z) + q.p, s = q.s, r = q.r, c = q.c })
+		-- girar alrededor del eje del túnel (para los chaflanes)
+		local function roll(deg)
+			return d.X ~= 0 and { deg, 0, 0 } or { 0, 0, deg }
 		end
-		L.model("Cumbre", table.clone(rise), list)
-		-- (1ª vuelta en Studio: la montaña era un bloque liso) picos facetados
-		-- a los dos lados de la boca y más atrás: la silueta de una montaña
-		for i, spot in ipairs({ { 30, 1, 54, 46 }, { 32, -1, 56, 52 }, { 72, 1, 70, 60 }, { 80, -1, 64, 56 } }) do
-			local c = mouth + d * spot[1] + n * (spot[2] * (W / 2 + wallW * 0.9))
-			local peak = Kit.Shapes.peak(spot[3], spot[4], mix(o.peak or stone, (i % 2) * 0.06), o.snow or { 255, 252, 248 }, 15 * i)
+		-- la meta, donde empieza la hilera (entrar es ganar)
+		local mc = finishPos + d * 3
+		L.part({ n = "Meta", p = V(mc.X, y + 1, mc.Z), s = oriented(6, WIDTH - 1, 2), c = { 255, 210, 120 }, m = "Neon", tr = 0.4, a = { Finish = true } })
+		-- la senda sigue, sobre su base, hasta la luz
+		local LEN = COUNT * GAP + 30
+		local sc = mouth + d * (LEN / 2 - 6)
+		L.part({ n = "Senda", p = V(sc.X, y - 0.3, sc.Z), s = oriented(LEN + 12, WIDTH, 0.6), c = o.path or { 255, 250, 240 } })
+		L.part({ n = "Base", p = V(sc.X, y - 0.6 - 15, sc.Z), s = oriented(LEN + 12, W + 1, 30), c = inner })
+		for k = 0, COUNT - 1 do
+			local along = k * GAP
+			local grow = 1 + math.max(0, 3 - k) * 0.14 -- los primeros, más grandes
+			local w, h = W * grow, H * grow
+			local c = mouth + d * along
+			local tone = (k % 2 == 0) and stone or mix(stone, 0.12, { 40, 30, 60 })
 			local parts = {}
-			for _, q in ipairs(peak) do
-				table.insert(parts, { n = q.n, shape = q.shape, p = V(c.X, y + H - 8, c.Z) + q.p, s = q.s, r = q.r, c = q.c })
+			local P = 2.2 * grow -- grosor del pilar
+			for _, sgn in ipairs({ -1, 1 }) do
+				local q = c + n * (sgn * (w / 2 + P / 2))
+				table.insert(parts, { n = "Pilar", p = V(q.X, y + h * 0.42, q.Z), s = oriented(P, P, h * 0.84), c = tone })
+				-- el chaflán de la esquina
+				local cq = c + n * (sgn * (w / 2 - P * 0.15))
+				table.insert(parts, { n = "Chaflan", p = V(cq.X, y + h * 0.88, cq.Z), s = oriented(P, P * 1.9, P), r = roll(sgn * 45), c = tone })
+				table.insert(parts, { n = "Basa", p = V(q.X, y + 0.5, q.Z), s = oriented(P * 1.35, P * 1.35, 1), c = inner })
 			end
-			L.model("Pico", table.clone(rise), parts)
+			table.insert(parts, { n = "Dintel", p = V(c.X, y + h + P * 0.2, c.Z), s = oriented(P, w * 0.8, P), c = tone })
+			if k % 2 == 0 then
+				-- el filo de luz por dentro del arco
+				for _, sgn in ipairs({ -1, 1 }) do
+					local q = c + n * (sgn * (w / 2 - 0.15))
+					table.insert(parts, { n = "Filo", p = V(q.X, y + h * 0.42, q.Z), s = oriented(P * 0.5, 0.3, h * 0.84), c = rim, m = "Neon" })
+				end
+				table.insert(parts, { n = "Filo", p = V(c.X, y + h + P * 0.2 - P / 2 - 0.15, c.Z), s = oriented(P * 0.5, w * 0.8, 0.3), c = rim, m = "Neon" })
+			end
+			-- cada arco se levanta cuando la línea se acerca (uno tras otro)
+			L.model("Arco", { Anim = "rise", Area = 120, Spread = 50, Easing = "back" }, parts)
+			-- una luz en el suelo entre arcos, que late
+			local g = c + d * (GAP / 2)
+			L.part({ n = "Luz", p = V(g.X, y + 0.05, g.Z), s = oriented(1.2, WIDTH * 0.7, 0.1), c = o.light or rim, m = "Neon", tr = 0.3,
+				a = { Anim = "pulse", At = r3(beat(END_BEAT - 16)) } })
 		end
+		-- al fondo, la luz por la que se va la línea
+		local endC = mouth + d * (COUNT * GAP + 4)
+		L.part({ n = "LuzDelFondo", p = V(endC.X, y + H * 0.55, endC.Z), s = oriented(1, W * 1.6, H * 1.4), c = { 255, 252, 244 }, m = "Neon", tr = 0.05,
+			a = { Anim = "appear", Area = 200, Spread = 80 } })
+		L.part({ n = "Celebracion", p = V(mouth.X, y + 3, mouth.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
 		L.count("tunel")
 	end
 

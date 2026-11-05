@@ -66,12 +66,13 @@ return {
 	-- Mas cerca y mas baja que una isometrica pura: asi el camino se pierde en
 	-- perspectiva hacia el horizonte y se ve el mundo de los lados, en vez de
 	-- mirar un plano desde arriba.
-	cameraOffset = Vector3.new(-27, 20, -27),
+	-- (06/11/2026: más empinada, ~41°: sin horizonte; ver LevelKit, L.steep)
+	cameraOffset = Vector3.new(-20, 40, -20),
 
 	-- Cuantos studs por delante de la cabeza apunta la camara.
 	-- Sube esto para ver mas camino por venir, a costa de perder de vista la linea.
 	-- (05/11/2026: de 17 a 21, con la línea más rápida: se ve antes lo que viene)
-	cameraLookAhead = 21,
+	cameraLookAhead = 18,
 	-- (05/11/2026) La textura blanca del cielo de los niveles (ver Theme).
 	plainSkyTexture = "rbxassetid://125487059760196",
 	cameraFov = 65,
@@ -167,6 +168,25 @@ return {
 	]]
 	editors = {
 		[996849004] = true,
+	},
+
+	--[[
+		(06/11/2026) Las canciones que el MAPEADOR del dueño sugiere (MapTool):
+		movidas y de pulso firme, como la de Ruta de Ámbar, que le encanta.
+		Todas de la Creator Store (gratis en Roblox). Se puede pegar cualquier
+		otro id.
+	]]
+	mapperSongs = {
+		{ id = "95869931651984", name = "Arabian Night Caravan", note = "la de Ruta de Ámbar · 113 BPM" },
+		{ id = "89782618179034", name = "Glitter Pulse Parade", note = "la de Senda de Escarcha · 100 BPM" },
+		{ id = "9042020196", name = "Powerful Engine", note = "electro house, enérgica" },
+		{ id = "133088938491174", name = "Arand Tribe", note = "tribal, con ritmo" },
+		{ id = "73521216199818", name = "BlockParty", note = "fiesta" },
+		{ id = "108206225232861", name = "Kickback", note = "movida" },
+		{ id = "72235983239673", name = "All Aboard the Trance Train", note = "trance, rápida" },
+		{ id = "1837768143", name = "Big League", note = "épica" },
+		{ id = "1836403092", name = "Saturday Dance", note = "baile" },
+		{ id = "116041660901017", name = "A New Day (Rise and Shine)", note = "alegre" },
 	},
 
 	--[[
@@ -365,8 +385,10 @@ return {
 			trail = Color3.fromRGB(236, 84, 72),
 			corner = Color3.fromRGB(236, 84, 72),
 			props = "bosque",
-			fogStart = 160,
-			fogEnd = 1000,
+			-- (06/11/2026: la bruma más cerca; lo lejano se funde en el cielo, como
+			-- en el original: no se ve "a kilómetros")
+			fogStart = 90,
+			fogEnd = 400,
 			atmosphere = 0.3,
 			haze = 1.6,
 			plainSky = true,
@@ -390,8 +412,10 @@ return {
 			trail = Color3.fromRGB(40, 150, 168),
 			corner = Color3.fromRGB(40, 150, 168),
 			props = "desierto",
-			fogStart = 160,
-			fogEnd = 1000,
+			-- (06/11/2026: la bruma más cerca; lo lejano se funde en el cielo, como
+			-- en el original: no se ve "a kilómetros")
+			fogStart = 90,
+			fogEnd = 400,
 			atmosphere = 0.3,
 			haze = 1.6,
 			plainSky = true,
@@ -415,8 +439,10 @@ return {
 			trail = Color3.fromRGB(226, 64, 96),
 			corner = Color3.fromRGB(226, 64, 96),
 			props = "nieve",
-			fogStart = 160,
-			fogEnd = 1000,
+			-- (06/11/2026: la bruma más cerca; lo lejano se funde en el cielo, como
+			-- en el original: no se ve "a kilómetros")
+			fogStart = 90,
+			fogEnd = 400,
 			atmosphere = 0.3,
 			haze = 1.6,
 			plainSky = true,

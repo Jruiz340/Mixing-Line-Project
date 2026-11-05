@@ -73,26 +73,81 @@ function PathBuilder.diamondHeight(surface)
 	return (surface or 0) + Config.lineHeight + 0.9
 end
 
+--[[
+	(06/11/2026) El dueño: "mejora el diseño de los diamantes y de las
+	coronas". Las piezas salen de pirámides de cuñas de esquina (las mismas de
+	Shapes): una GEMA TALLADA (corona corta arriba, pabellón alto abajo, un
+	corazón de luz dentro) y una CORONA de verdad (aro de ocho caras, cinco
+	puntas con su perla y una joya delante). Cada una es un Model con su
+	pivote en el centro: el cliente las mueve con PivotTo.
+]]
+local function pyramidInto(model, center, base, w, h, color, material, yaw, flip)
+	local half = w / 4
+	for k = 0, 3 do
+		local deg = k * 90 + (yaw or 0)
+		local ry = math.rad(deg)
+		local off = Vector3.new(-half * math.cos(ry) + half * math.sin(ry), h / 2, half * math.sin(ry) + half * math.cos(ry))
+		local p = Instance.new("CornerWedgePart")
+		p.Name = "Faceta"
+		p.Anchored = true
+		p.CanCollide = false
+		p.CanQuery = false
+		p.CanTouch = false
+		p.CastShadow = false
+		p.Material = material or Enum.Material.SmoothPlastic
+		p.Color = color
+		p.Size = Vector3.new(w / 2, h, w / 2)
+		local local_ = CFrame.new(base + off) * CFrame.Angles(0, ry, 0)
+		if flip then
+			local_ = CFrame.Angles(math.pi, 0, 0) * local_
+		end
+		p.CFrame = center * local_
+		p.Parent = model
+	end
+end
+
+function PathBuilder.gemModel(color, size)
+	local s = size or PathBuilder.DIAMOND_SIZE
+	local model = Instance.new("Model")
+	local center = CFrame.new()
+	local light = color:Lerp(Color3.new(1, 1, 1), 0.45)
+	-- la corona (arriba, corta y clara) y el pabellón (abajo, alto)
+	pyramidInto(model, center, Vector3.new(0, 0, 0), s * 1.25, s * 0.45, light, Enum.Material.Neon, 45)
+	pyramidInto(model, center, Vector3.new(0, 0, 0), s * 1.25, s * 0.95, color, Enum.Material.SmoothPlastic, 45, true)
+	local core = Instance.new("Part")
+	core.Name = "Core"
+	core.Shape = Enum.PartType.Ball
+	core.Anchored = true
+	core.CanCollide = false
+	core.CastShadow = false
+	core.Material = Enum.Material.Neon
+	core.Color = light
+	core.Transparency = 0.2
+	core.Size = Vector3.new(s * 0.55, s * 0.55, s * 0.55)
+	core.CFrame = center
+	core.Parent = model
+	local glow = Instance.new("PointLight")
+	glow.Color = color
+	glow.Range = 7
+	glow.Brightness = 1.2
+	glow.Parent = core
+	model.PrimaryPart = core
+	return model
+end
+
 function PathBuilder.buildDiamonds(parent, diamonds, theme, surface)
 	local model = Instance.new("Model")
 	model.Name = "Diamonds"
 
 	local parts = {}
 	local y = PathBuilder.diamondHeight(surface)
-	local size = PathBuilder.DIAMOND_SIZE
 	for i, d in ipairs(diamonds) do
-		local part = Instance.new("Part")
-		part.Name = string.format("Diamond%02d", i)
-		part.Anchored = true
-		part.CanCollide = false
-		part.CastShadow = false
-		part.Material = Enum.Material.Neon
-		part.Color = theme.corner
-		part.Size = Vector3.new(size, size, size)
+		local gem = PathBuilder.gemModel(theme.corner)
+		gem.Name = string.format("Diamond%02d", i)
 		-- Uno puesto a mano flota donde se puso (puede estar en alto).
-		part.CFrame = CFrame.new(d.x, d.y or y, d.z) * PathBuilder.DIAMOND_TILT
-		part.Parent = model
-		parts[i] = part
+		gem:PivotTo(CFrame.new(d.x, d.y or y, d.z))
+		gem.Parent = model
+		parts[i] = gem
 	end
 
 	model.Parent = parent
@@ -114,31 +169,48 @@ function PathBuilder.buildCrowns(parent, checkpoints, surface)
 		local crown = Instance.new("Model")
 		crown.Name = string.format("Crown%02d", i)
 		local y = c.y or PathBuilder.diamondHeight(surface)
-		local center = Vector3.new(c.x, y, c.z)
-		local band = Instance.new("Part")
-		band.Name = "Band"
-		band.Shape = Enum.PartType.Cylinder
-		band.Anchored = true
-		band.CanCollide = false
-		band.CastShadow = false
-		band.Material = Enum.Material.Neon
-		band.Color = PathBuilder.CROWN_COLOR
-		band.Size = Vector3.new(0.5, 2.2, 2.2)
-		band.CFrame = CFrame.new(center) * CFrame.Angles(0, 0, math.rad(90))
-		band.Parent = crown
-		for k = 0, 4 do
-			local angle = k * math.pi * 2 / 5
-			local spike = Instance.new("WedgePart")
-			spike.Name = "Spike"
-			spike.Anchored = true
-			spike.CanCollide = false
-			spike.CastShadow = false
-			spike.Material = Enum.Material.Neon
-			spike.Color = PathBuilder.CROWN_COLOR
-			spike.Size = Vector3.new(0.3, 0.8, 0.5)
-			spike.CFrame = CFrame.new(center) * CFrame.Angles(0, angle, 0) * CFrame.new(0, 0.6, -0.95)
-			spike.Parent = crown
+		local center = CFrame.new(c.x, y, c.z)
+		local gold = PathBuilder.CROWN_COLOR
+		local deep = gold:Lerp(Color3.fromRGB(200, 120, 40), 0.45)
+		local function piece(name, shape, size, cf, color, material)
+			local p = Instance.new("Part")
+			p.Name = name
+			p.Shape = shape or Enum.PartType.Block
+			p.Anchored = true
+			p.CanCollide = false
+			p.CanQuery = false
+			p.CastShadow = false
+			p.Material = material or Enum.Material.SmoothPlastic
+			p.Color = color
+			p.Size = size
+			p.CFrame = center * cf
+			p.Parent = crown
+			return p
 		end
+		-- el aro: ocho caras (bloques girados), con un filo claro arriba
+		local R = 1.15
+		for k = 0, 7 do
+			local a = k * math.pi / 4
+			piece("Aro", nil, Vector3.new(0.95, 0.75, 0.22), CFrame.Angles(0, a, 0) * CFrame.new(0, -0.35, -R), (k % 2 == 0) and gold or deep)
+			piece("Filo", nil, Vector3.new(0.98, 0.12, 0.26), CFrame.Angles(0, a, 0) * CFrame.new(0, 0.05, -R), gold:Lerp(Color3.new(1, 1, 1), 0.4), Enum.Material.Neon)
+		end
+		-- cinco puntas (pirámides finas) con su perla
+		for k = 0, 4 do
+			local a = k * math.pi * 2 / 5
+			local at = CFrame.Angles(0, a, 0) * CFrame.new(0, 0.05, -R * 0.98)
+			pyramidInto(crown, center * at, Vector3.new(0, 0, 0), 0.62, 1.05, gold, Enum.Material.SmoothPlastic, 0)
+			piece("Perla", Enum.PartType.Ball, Vector3.new(0.34, 0.34, 0.34), at * CFrame.new(0, 1.12, 0), Color3.fromRGB(255, 250, 236), Enum.Material.Neon)
+		end
+		-- la joya de delante y el brillo de dentro
+		piece("Joya", nil, Vector3.new(0.42, 0.42, 0.18), CFrame.new(0, -0.35, -R - 0.14) * CFrame.Angles(0, 0, math.rad(45)), Color3.fromRGB(236, 84, 110), Enum.Material.Neon)
+		local core = piece("Brillo", Enum.PartType.Ball, Vector3.new(0.6, 0.6, 0.6), CFrame.new(0, -0.2, 0), gold, Enum.Material.Neon)
+		core.Transparency = 0.35
+		local glow = Instance.new("PointLight")
+		glow.Color = gold
+		glow.Range = 10
+		glow.Brightness = 1.6
+		glow.Parent = core
+		crown.PrimaryPart = core
 		crown.Parent = model
 		parts[i] = crown
 	end

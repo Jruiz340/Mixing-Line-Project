@@ -347,3 +347,52 @@ Todo está en "Lo que pide el dueño" y en el README ("Niveles de cine").
   facetados a los lados de la boca; (5) con la gravedad de 45, un salto de
   rise 4 vuela tanto que cae encima del toque siguiente (el kit lo
   detecta): rise 3-3,2 en frases de dos golpes.
+
+### Vuelta 2 de cine (06/11/2026, noche) — lo que dijo el dueño
+
+**Dueño**: "vamos bien", y: (1) "la salida del final, la roca y el túnel,
+son horribles, muy mal diseñados"; (2) "en el original no veo todo el
+camino que viene en el horizonte ni sé qué habrá súper lejos, gracias a la
+generación y la posición de su cámara; aquí veo a kilómetros"; que lo que
+no se ve (lejos o ya pasado) no gaste procesador; "hay zonas repetitivas,
+el gameplay no te hace pensar, ya sabes lo que vendrá, y los toques son
+absurdamente fáciles"; (3) quitar el sonido feo al morir y al recoger, y
+mejores diamantes y coronas; (4) el inicio: "se ve el mapa desnudo y al
+empezar sale todo", la plataforma fea y mal animada, Guía y Línea mal
+puestos, y Línea que no mande a la tienda; (5) su herramienta para MAPEAR
+y un panel para volar, correr y sacar jugadores.
+
+Reglas nuevas (ya en el kit):
+- **Cámara empinada**: `L.steep` sube cualquier clave hasta 44° de
+  inclinación (lookAhead 18); el borde de arriba de la pantalla mira al
+  suelo, no al horizonte. **Bruma cerca**: fogStart 90, fogEnd 400 en los
+  temas de nivel. **Lo lejano no existe**: `Stage.cull` saca del mundo lo
+  que está a más de 340 studs delante o 110 detrás.
+- **Dificultad**: frases distintas cada 8 golpes, con medios golpes
+  (contratiempos) y ráfagas; ningún tramo de "uno por compás" salvo la
+  entrada; en los clímax, tres giros y un salto cada cuatro golpes.
+- **El final**: `L.tunnel` v2, una hilera de arcos octogonales que se
+  levantan uno tras otro, con filo de luz y una luz al fondo.
+- Ojo en niveles con cambios de rumbo: añadir toques DE DOS EN DOS entre
+  cambio y cambio, o los cambios giran al revés (el kit lo imprime).
+
+### Los mapeos del dueño (06/11/2026)
+
+El dueño mapea los giros en el juego (botón "Mapear" de la plaza, solo
+él): elige canción (sugeridas en `Config.mapperSongs`, movidas como la de
+Ruta de Ámbar), toca al ritmo en un suelo plano sin fin y lo guarda (con
+marcas: J salto, C caída, M momento). Para hacer el nivel:
+
+1. En Studio (MCP, modo edición): `tools/levels/studio/leer_mapeo.luau`
+   lista los mapeos; con `CLAVE` devuelve el JSON. Guardarlo en
+   `tools/levels/mapeos/<clave>.json`.
+2. Medir la canción (`tools/levels/tempo/`): BPM y primer golpe.
+3. En el cuaderno: `local map = Kit.loadMap("tools/levels/mapeos/X.json")`
+   y `taps = Kit.tapsFromSeconds(map.taps, bpm, offset)` (con `snap = 4`
+   si hay que cuadrar al cuarto de golpe). Los SUS giros mandan: no se
+   cambian; si el kit dice que uno cae en el aire de un salto o pegado a
+   una caída, se mueve el salto o la caída, no el giro.
+4. Sus marcas: salto → `spec.jumps` ahí; caída → `spec.falls`; momento →
+   un suceso grande en el decorado. Y lo que NO tocó (silencios de varios
+   segundos) se diseña: una caída planeando, un vuelo de plataforma en
+   plataforma, algo que pasa en el fondo; nunca solo una recta.

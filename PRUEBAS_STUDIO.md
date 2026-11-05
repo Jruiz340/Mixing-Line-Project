@@ -15,6 +15,23 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 000000000000000000000000000. Segunda vuelta y herramientas del dueño (06/11/2026, noche)
+
+- [ ] Al entrar a un nivel, el camino de la salida ya está formado (no sale
+      todo de golpe al tocar). La plataforma: pedestal con aro de luz, luces
+      girando; baja suave al primer toque.
+- [ ] Guía y Línea abajo a la derecha. Línea abre TUS líneas y accesorios
+      (4 pestañas); al tocar una, la línea de la plataforma cambia.
+- [ ] Ya no se ve el horizonte ni lo de muy lejos; el juego va más fluido.
+- [ ] Los niveles cuestan más (contratiempos, ráfagas) y cada tramo es
+      distinto.
+- [ ] Sin sonido al recoger ni al morir. Diamantes como gemas talladas;
+      coronas con puntas y perlas, girando.
+- [ ] El final: una hilera de arcos que se levantan y una luz al fondo.
+- [ ] (Solo tú) En la plaza, "Mapear": elige canción, mapea, guarda. Dime
+      el nombre del mapeo y lo convierto en nivel.
+- [ ] (Solo tú) "Dueño": volar, rápido, y "Sacar" a un jugador (dos toques).
+
 ## 00000000000000000000000000. Niveles de cine (06/11/2026, tras jugar los tres)
 
 - [ ] Al entrar a un nivel la línea está ARRIBA en una plataforma; el primer

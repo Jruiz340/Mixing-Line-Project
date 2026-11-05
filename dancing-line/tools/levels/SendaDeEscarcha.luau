@@ -60,23 +60,33 @@ local function add(list)
 		table.insert(TAPS, b)
 	end
 end
-add({ 8, 12, 16, 20 }) -- alba: uno por compás
-for b = 24, 54, 2 do -- bosque: cada dos golpes
-	add({ b })
+--[[
+	(06/11/2026) MÁS DIFÍCIL Y SIN REPETIR (el dueño: "absurdamente
+	fáciles"). Ojo: hacia dónde gira cada cambio de rumbo depende de cuántos
+	toques hay antes: los nuevos van de DOS EN DOS entre cambio y cambio.
+]]
+add({ 8, 12, 14, 16, 20, 22 }) -- alba
+add({ 24, 26, 27, 28, 30, 32, 34, 35, 36, 38 }) -- bosque
+add({ 40 }) -- el primer cambio de rumbo
+add({ 42, 43, 44, 46, 48, 49, 50, 52, 54 })
+add({ 56, 57, 58, 59, 60, 62, 64, 65.5, 66, 67, 68, 70 }) -- lago
+add({ 72 }) -- el segundo
+add({ 74, 75, 76, 77, 78, 80, 81, 82, 83, 84, 86, 88, 90 })
+add({ 92 }) -- la herradura
+add({ 94, 95, 96, 98, 99, 100 })
+add({ 102 })
+add({ 104, 105, 106, 108, 109, 110, 112 })
+add({ 114 }) -- la salida de la herradura
+-- la ventisca: tres giros y un salto (saltos en 122,4 ... 138,4)
+add({ 116, 118 })
+for b = 120, 140, 4 do
+	add({ b, b + 1, b + 2 })
 end
-for _, b in ipairs({ 56, 64, 72, 80 }) do -- lago: frases (0, 2, 3, 4, 6)
-	add({ b, b + 2, b + 3, b + 4, b + 6 })
-end
-for b = 88, 118, 2 do -- herradura: cada dos golpes
-	add({ b })
-end
-for b = 120, 142, 2 do -- ventisca: cada dos golpes, saltos en medio
-	add({ b })
-end
-add({ 144, 146, 147, 148, 150 }) -- cumbre: frases rápidas
-add({ 152, 153, 154, 156, 158, 159 })
-add({ 160, 162, 163, 164, 166 })
-add({ 168, 172, 176, 180 }) -- aurora: uno por compás
+-- la cumbre: ráfagas
+add({ 144, 145, 146, 147, 148, 150, 152, 153, 154, 155, 156, 158, 159, 160 })
+add({ 162 }) -- el último cambio
+add({ 163, 164, 165, 166 })
+add({ 168, 170, 172, 173, 174, 176, 178, 180 }) -- la aurora
 
 -- Los cambios de rumbo (toques que repiten el lado del anterior).
 local UTURNS = { 40, 72, 92, 102, 114, 162 }
@@ -496,8 +506,7 @@ do
 	-- (06/11/2026) no una puerta: la senda entra en la montaña nevada y la
 	-- línea sigue por el túnel y se va
 	local y = levelAt(L.trace.t)
-	L.tunnel({ stone = PAL.aurora.body, inner = mix(PAL.aurora.body, 0.35, { 30, 30, 60 }), path = PAL.aurora.path, rim = { 226, 64, 96 }, light = { 170, 230, 255 }, peak = mix(PAL.aurora.body, 0.12), snow = SNOW })
-	part({ n = "Celebracion", p = V(finishPos.X, y + 3, finishPos.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
+	L.tunnel({ stone = { 226, 236, 252 }, inner = PAL.aurora.body, path = PAL.aurora.path, rim = { 226, 64, 96 }, light = { 170, 230, 255 }, peak = mix(PAL.aurora.body, 0.12), snow = SNOW })
 end
 
 ----------------------------------------------------------------------

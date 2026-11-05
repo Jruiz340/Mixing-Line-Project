@@ -66,20 +66,38 @@ local function add(list)
 		table.insert(TAPS, b)
 	end
 end
-add({ 8, 16, 20, 24, 28, 32, 36, 40, 44 }) -- uno por compás
-for b = 48, 82, 2 do -- cada dos golpes
-	add({ b })
-end
-add({ 84, 85, 86, 87, 88, 90, 92 }) -- y cuatro seguidos
-for k = 0, 5 do -- frases (0, 2, 4, 6)
-	local b = 104 + k * 8
-	add({ b, b + 2, b + 4, b + 6 })
-end
-for k = 0, 4 do -- frases (0, 2, 4, 5, 6)
-	local b = 152 + k * 8
-	add({ b, b + 2, b + 4, b + 5, b + 6 })
-end
-add({ 192, 194, 196 })
+--[[
+	(06/11/2026) MÁS DIFÍCIL Y SIN REPETIR. El dueño: "los toques y los
+	niveles son absurdamente fáciles, no te hacen esforzarte; el gameplay no
+	te hace pensar, ya sabes lo que vendrá". Cada frase de 8 golpes trae su
+	propio dibujo (con contratiempos de medio golpe y ráfagas), y ninguna se
+	repite tal cual. Lo que manda: no tocar en el aire de un salto ni pegado
+	a una caída (el kit lo comprueba).
+]]
+-- la noche: se entra suave, pero ya con síncopas
+add({ 8, 12, 16, 20, 22, 24, 28, 30, 32, 36, 38, 39, 40, 44, 46 })
+-- el lago: frases distintas
+add({ 48, 50, 51, 52, 54 })
+add({ 56, 57.5, 59, 60, 62, 63 })
+add({ 64, 66, 66.5, 67, 68, 70 })
+add({ 72, 73, 74, 76, 77, 78 })
+add({ 80, 82, 84, 84.5, 85, 86, 87 })
+add({ 88, 89, 90, 91, 92, 94 }) -- la ráfaga antes de la cascada
+add({ 99 }) -- entre las dos caídas
+-- el amanecer: frases con medio golpe (saltos en 126,4 y 142,4)
+add({ 104, 106, 107, 108, 110, 111 })
+add({ 112, 113, 114, 116, 117.5, 118 })
+add({ 120, 122, 123, 124, 126 })
+add({ 128, 129, 130, 131, 132, 134 })
+add({ 136, 138, 139.5, 140, 142 })
+add({ 144, 145, 146, 148, 149, 150, 151 })
+-- la mañana: el clímax, sobre el puente que se cae (saltos en 166,4 y 182,4)
+add({ 152, 153, 154, 155, 156, 158 })
+add({ 160, 162, 163, 164, 165, 166 })
+add({ 168, 169, 170, 172, 173, 174, 175 })
+add({ 176, 178, 179, 180, 182 })
+add({ 184, 186, 187 })
+add({ 190, 192, 194, 196 })
 
 -- Las PALETAS (una familia por sección; el cielo = la niebla = el fondo).
 local PAL = {
@@ -543,8 +561,7 @@ do
 	-- (06/11/2026) no una puerta: la senda entra en una montaña y la línea
 	-- sigue por el túnel y se va (ver L.tunnel y LineClient)
 	local y = -2 * DROP
-	L.tunnel({ stone = { 236, 176, 150 }, inner = { 150, 110, 120 }, path = CREAM, rim = { 236, 84, 72 }, light = { 255, 222, 160 }, peak = { 228, 168, 150 } })
-	part({ n = "Celebracion", p = V(finishPos.X, y + 3, finishPos.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
+	L.tunnel({ stone = { 250, 240, 228 }, inner = { 214, 170, 160 }, path = CREAM, rim = { 236, 84, 72 }, light = { 255, 222, 160 }, peak = { 228, 168, 150 } })
 end
 
 ----------------------------------------------------------------------

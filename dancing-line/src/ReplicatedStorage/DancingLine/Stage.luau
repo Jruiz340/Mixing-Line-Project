@@ -919,6 +919,13 @@ function Stage.attach(model)
 		for k, v in pairs(b) do
 			item[k] = v
 		end
+		-- (06/11/2026) el objeto de arriba del todo que lo contiene (para
+		-- saltarlo cuando Stage.cull lo esconde)
+		local root = object
+		while root.Parent and root.Parent ~= model do
+			root = root.Parent
+		end
+		item.root = root
 		table.insert(stage.items, item)
 	end
 
@@ -1112,7 +1119,11 @@ function Stage.update(stage, t, beat, head)
 	for _, item in ipairs(stage.resets) do
 		resetItem(item)
 	end
+	local hidden = stage.hiddenSet
 	for _, item in ipairs(stage.items) do
+		if hidden and item.root and hidden[item.root] then
+			continue -- (escondido por Stage.cull: ni se ve ni gasta)
+		end
 		local anim = item.anim
 		local k, started = progress(item, t, head)
 		if not ENTRY[anim] and not started then
@@ -1305,9 +1316,81 @@ function Stage.reset(stage)
 	stage.sounds = {}
 end
 
+--[[
+	ESCONDER LO QUE NO SE VE (06/11/2026). El dueño: "en el original yo no
+	veo todo el camino que viene en el horizonte; lo que no estoy viendo,
+	tanto muy lejos como lo que la línea ya pasó, que no gaste procesador y
+	se quite". Cada objeto de arriba del escenario (no el fondo) entra o sale
+	del mundo según lo lejos que está de la cabeza: delante hasta `ahead`
+	studs, detrás hasta `behind` (mirando por `look`, la diagonal de la
+	cámara). Lo escondido se guarda en una carpeta fuera del mundo y
+	Stage.update no lo anima. Se llama unas veces por segundo.
+]]
+Stage.CULL_AHEAD = 340
+Stage.CULL_BEHIND = 110
+function Stage.cull(stage, head, look, ahead, behind)
+	if not stage or not stage.model or not head then
+		return
+	end
+	ahead = ahead or Stage.CULL_AHEAD
+	behind = behind or Stage.CULL_BEHIND
+	if not stage.cullList then
+		stage.cullList = {}
+		stage.hiddenSet = {}
+		stage.hiddenFolder = Instance.new("Folder")
+		stage.hiddenFolder.Name = "DL_Hidden"
+		for _, child in ipairs(stage.model:GetChildren()) do
+			local keep = child:IsA("BasePart") and child:GetAttribute("Backdrop") == true
+			if not keep and (child:IsA("BasePart") or child:IsA("Model")) then
+				local cf, size
+				if child:IsA("Model") then
+					cf, size = child:GetBoundingBox()
+				else
+					cf, size = child.CFrame, child.Size
+				end
+				local r = math.max(size.X, size.Z) * 0.5
+				-- lo enorme (más de 600) no se esconde: no se sabe dónde está
+				if r < 300 then
+					table.insert(stage.cullList, { obj = child, x = cf.Position.X, z = cf.Position.Z, r = r, shown = true })
+				end
+			end
+		end
+	end
+	local lx, lz = 1, 1
+	if look and look.Magnitude > 1e-3 then
+		local flat = Vector3.new(look.X, 0, look.Z)
+		if flat.Magnitude > 1e-3 then
+			flat = flat.Unit
+			lx, lz = flat.X, flat.Z
+		end
+	else
+		lx, lz = 0.7071, 0.7071
+	end
+	local hx, hz = head.X, head.Z
+	for _, e in ipairs(stage.cullList) do
+		local dx, dz = e.x - hx, e.z - hz
+		local dist = math.sqrt(dx * dx + dz * dz) - e.r
+		local along = dx * lx + dz * lz
+		local show = dist < ahead and (along + e.r) > -behind
+		if show ~= e.shown then
+			e.shown = show
+			if show then
+				e.obj.Parent = stage.model
+				stage.hiddenSet[e.obj] = nil
+			else
+				e.obj.Parent = stage.hiddenFolder
+				stage.hiddenSet[e.obj] = true
+			end
+		end
+	end
+end
+
 function Stage.destroy(stage)
 	if stage and stage.model then
 		stage.model:Destroy()
+	end
+	if stage and stage.hiddenFolder then
+		stage.hiddenFolder:Destroy()
 	end
 end
 

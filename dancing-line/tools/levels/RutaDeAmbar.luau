@@ -54,23 +54,37 @@ local function add(list)
 		table.insert(TAPS, b)
 	end
 end
-add({ 8, 12, 16, 20, 24, 28 }) -- alba: uno por compás
-for b = 32, 76, 2 do -- cañón: cada dos golpes (la caída a 77)
-	add({ b })
+--[[
+	(06/11/2026) MÁS DIFÍCIL Y SIN REPETIR (el dueño: "absurdamente fáciles";
+	"ya sabes lo que vendrá"). Cada frase su dibujo, con contratiempos y
+	ráfagas; el oasis ya no es un toque por compás; en los pilares, TRES
+	giros seguidos y un salto, cada cuatro golpes.
+]]
+add({ 8, 10, 12, 16, 18, 20, 22, 24, 26, 27, 28, 30 }) -- alba
+-- el cañón (saltos en 50,4 y 66,4; la caída a 77)
+add({ 32, 33, 34, 36, 38 })
+add({ 40, 42, 43, 44, 45, 46 })
+add({ 48, 50 })
+add({ 52, 53, 54, 56, 58, 59 })
+add({ 60, 62, 63, 64, 66 })
+add({ 68, 69, 70, 72, 74, 75, 76 })
+-- la caravana (saltos en 86,4 y 94,4; la caída a 105)
+add({ 79, 80, 81, 82, 84, 86 })
+add({ 88, 89, 90, 92, 94 })
+add({ 96, 97, 98, 99, 100, 102, 103, 104 })
+-- el oasis: ya no se duerme
+add({ 107, 108, 110, 112, 113, 114, 116, 118, 119, 120, 122, 124, 125, 126 })
+-- las ruinas (el puente de 144 a 152)
+add({ 128, 129.5, 130, 132, 134, 135 })
+add({ 136, 137, 138, 140, 141, 142 })
+add({ 144, 146, 147, 148, 150, 151 })
+add({ 152, 153, 154, 156, 157, 158 })
+-- los pilares: gira, gira, gira y salta
+for b = 160, 196, 4 do
+	add({ b, b + 1, b + 2 })
 end
-for _, b in ipairs({ 80, 88, 96 }) do -- caravana: frases (0, 2, 3, 4, 6)
-	add({ b, b + 2, b + 3, b + 4, b + 6 })
-end
-add({ 104 }) -- (la segunda caída a 105)
-add({ 108, 112, 116, 120, 124 }) -- oasis: uno por compás
-for k = 0, 3 do -- ruinas: frases con contratiempo (0, 2, 3.5... no: 0, 2, 3, 5, 6)
-	local b = 128 + k * 8
-	add({ b, b + 2, b + 3, b + 5, b + 6 })
-end
-for b = 160, 202, 2 do -- pilares: gira y salta, cada dos golpes
-	add({ b })
-end
-add({ 206, 210, 214 }) -- la noche
+add({ 200, 201, 202 })
+add({ 206, 208, 210, 211, 212, 214 }) -- la noche
 
 -- Los saltos: en el cañón y la caravana, sueltos; en el clímax, entre cada
 -- dos giros (el impulso a 0,4 golpes del giro: el siguiente toque cae ya en
@@ -375,8 +389,7 @@ do
 	-- (06/11/2026) no una puerta: la senda entra en la montaña de noche y la
 	-- línea sigue por el túnel y se va
 	local y = levelAt(L.trace.t)
-	L.tunnel({ stone = PAL.noche.body, inner = mix(PAL.noche.body, 0.3, { 40, 30, 60 }), path = CREAM, rim = { 40, 150, 168 }, light = { 255, 222, 160 }, peak = mix(PAL.noche.body, 0.15), snow = PAL.noche.cap })
-	part({ n = "Celebracion", p = V(finishPos.X, y + 3, finishPos.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
+	L.tunnel({ stone = PAL.ruinas.stone, inner = PAL.noche.body, path = CREAM, rim = { 40, 150, 168 }, light = { 255, 222, 160 }, peak = mix(PAL.noche.body, 0.15), snow = PAL.noche.cap })
 end
 
 ----------------------------------------------------------------------

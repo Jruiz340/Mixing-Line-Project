@@ -1263,13 +1263,19 @@ local function animateDiamonds()
 		return
 	end
 	local now = os.clock()
+	-- (06/11/2026) gemas talladas y coronas de verdad (Models): giran y flotan
 	for i, part in ipairs(gems.parts) do
 		if not play.got.diamonds[i] and part.Parent then
 			local d = play.world.diamonds[i]
 			local bob = math.sin(now * 2.2 + i) * 0.25
-			part.CFrame = CFrame.new(d.x, (d.y or PathBuilder.diamondHeight(0)) + bob, d.z)
-				* CFrame.Angles(0, now * 1.6 + i, 0)
-				* PathBuilder.DIAMOND_TILT
+			part:PivotTo(CFrame.new(d.x, (d.y or PathBuilder.diamondHeight(0)) + bob, d.z) * CFrame.Angles(0, now * 1.6 + i, 0))
+		end
+	end
+	for i, crown in ipairs(gems.crownParts or {}) do
+		local c = play.world.crowns and play.world.crowns[i]
+		if c and crown.Parent and not play.got.crowns[i] then
+			local bob = math.sin(now * 1.8 + i) * 0.3
+			crown:PivotTo(CFrame.new(c.x, (c.y or PathBuilder.diamondHeight(0)) + bob, c.z) * CFrame.Angles(0, now * 0.9 + i, 0))
 		end
 	end
 end
@@ -1290,7 +1296,7 @@ local function syncPickups()
 			play.got.diamonds[i] = true
 			local part = gems.parts and gems.parts[i]
 			if part then
-				spawnBurst(part.Position, theme.corner, 18)
+				spawnBurst(part:GetPivot().Position, theme.corner, 18)
 				part:Destroy()
 			end
 			local count = gotNow(s.got.diamonds)
@@ -2239,6 +2245,9 @@ end
 -- Solo cambia el SoundId del Sound persistente y precarga; no crea uno
 -- nuevo por nivel, asi que cambiar de nivel no deja sonidos huerfanos.
 local function loadLevel(id)
+	if lobbyUI.owner then
+		lobbyUI.owner.leaveLobby() -- (deja de volar al ir a jugar)
+	end
 	currentLevelId = id
 	level = Chart.getLevel(id)
 
@@ -3206,6 +3215,62 @@ if require(Modules:WaitForChild("EditorAccess")).canMarkOfficial(Players.LocalPl
 	})
 end
 
+--[[
+	(06/11/2026) LAS HERRAMIENTAS DEL DUEÑO (solo él las ve; el servidor
+	comprueba que es él: OwnerService).
+	  MAPEAR: mapea los giros de un nivel nuevo con una canción en un camino
+	  plano sin fin y lo guarda para que Claude haga el resto (MapTool).
+	  DUEÑO: volar y correr por la plaza, y sacar jugadores (OwnerPanel).
+]]
+if require(Modules:WaitForChild("EditorAccess")).isOwner(Players.LocalPlayer.UserId) then
+	UI.tile(lobbyUI.nav, {
+		name = "Mapear", icon = "🎵", text = "Mapear", tint = "lilac", order = 10, textSize = 13,
+		onClick = function()
+			if state ~= "lobby" then
+				return
+			end
+			lobbyUI.mapper = lobbyUI.mapper or require(script.Parent:WaitForChild("MapTool")).build({
+				Run = Run, GameCamera = GameCamera, Config = Config, Remotes = Remotes,
+				offset = function()
+					return settings.offset or 0
+				end,
+				onEnter = function()
+					state = "mapper"
+					lobbyUI.frame.Visible = false
+					sfx.lobbyMusic(false)
+					local char = player.Character
+					local root = char and char:FindFirstChild("HumanoidRootPart")
+					if root then
+						root.Anchored = true
+					end
+				end,
+				onExit = function()
+					local char = player.Character
+					local root = char and char:FindFirstChild("HumanoidRootPart")
+					if root then
+						root.Anchored = false
+					end
+					enterLobby(nil)
+				end,
+			})
+			if lobbyUI.owner then
+				lobbyUI.owner.leaveLobby()
+			end
+			lobbyUI.mapper.open()
+		end,
+	})
+	UI.tile(lobbyUI.nav, {
+		name = "Owner", icon = "🛠", text = "Dueño", tint = "peach", order = 11, textSize = 13,
+		onClick = function()
+			if state ~= "lobby" then
+				return
+			end
+			lobbyUI.owner = lobbyUI.owner or require(script.Parent:WaitForChild("OwnerPanel")).build({ Remotes = Remotes })
+			lobbyUI.owner.toggle()
+		end,
+	})
+end
+
 -- JUGAR, siempre a mano: no hace falta caminar hasta una sala.
 lobbyUI.play = UI.tile(lobbyUI.bottom, {
 	name = "Play", icon = "▶", text = "JUGAR", tint = "mint", layout = "row", order = 1,
@@ -3478,6 +3543,9 @@ local function turn()
 end
 
 local function handleInput()
+	if state == "ready" and home.picker and home.picker.isOpen() then
+		return -- (eligiendo línea: el toque no baja la plataforma)
+	end
 	if state == "ready" then
 		--[[
 			(06/11/2026) Como en el original: la línea espera en una plataforma
@@ -3525,6 +3593,13 @@ local function step()
 		local headPos = headPart.Position
 		local s = play.s
 
+		-- (06/11/2026) lo lejano delante y lo que ya quedó atrás sale del
+		-- mundo (Stage.cull): ni se dibuja ni se anima
+		if stageData and s and os.clock() - (play.cullAt or 0) > 0.2 then
+			play.cullAt = os.clock()
+			Stage.cull(stageData, headPart.Position, play.look or GameCamera.diagonal(s.dir, s.side))
+		end
+
 		if state == "playing" and clockStarted and s then
 			-- Resincronizacion: la cancion manda, el reloj local solo suaviza.
 			local real = sound.TimePosition
@@ -3566,6 +3641,14 @@ local function step()
 			local fraction = fractionAt(s.t)
 			hud.progress.Text = string.format("%d%%", math.floor(fraction * 100))
 			hud.fill.Size = UDim2.new(fraction, 0, 1, 0)
+		end
+
+		-- (06/11/2026) ANTES DE EMPEZAR el nivel ya está como en el segundo
+		-- 0: el camino de la salida formado y lo cercano en su sitio (el
+		-- dueño: "se ve el mapa desnudo y al empezar sale todo, antinatural")
+		if state == "ready" and stageData and s then
+			Stage.update(stageData, s.t, level.bpm and (60 / level.bpm) or nil, s.pos)
+			Stage.sky(stageData, s.t, theme.fog, theme.ambient)
 		end
 
 		-- (06/11/2026) EL FINAL: tras la meta la línea sigue sola por el
@@ -3664,9 +3747,9 @@ local function systemSound(id, volume)
 	s.Parent = camera
 	return s
 end
-sfx.collect = systemSound(Config.sounds.collect, 0.45)
-sfx.crash = systemSound(Config.sounds.crash, 0.7)
-sfx.fall = systemSound(Config.sounds.fall, 0.6)
+-- (06/11/2026) Sin sonido al recoger ni al morir: el dueño, "quita ese
+-- sonido feo al morir y al recoger un diamante y corona" (sfx.collect,
+-- sfx.crash y sfx.fall quedan en nil; todo lo que los usa lo comprueba).
 -- Los de la interfaz: el clic, el tic al pasar por encima y el pop al abrir.
 UI.sounds.click = systemSound(Config.sounds.uiClick or Config.sounds.click, 0.35)
 UI.sounds.hover = systemSound(Config.sounds.uiHover, 0.18)
@@ -3842,16 +3925,10 @@ hud.intro = hud.screens.intro(gui, {
 		end
 	end,
 	onLine = function()
-		if state == "ready" and home.shop then
-			home.shop.onClose = nil
-			home.shop.open("pick", {
-				subtitle = level.name,
-				onPlay = function()
-					if state == "ready" then
-						loadLevel(currentLevelId)
-					end
-				end,
-			})
+		-- (06/11/2026) no a la tienda: lo que tienes, aquí en la plataforma
+		-- (LinePicker); la línea cambia delante de ti
+		if state == "ready" then
+			home.openPicker()
 		end
 	end,
 	onBack = function()
@@ -3862,6 +3939,72 @@ hud.intro = hud.screens.intro(gui, {
 })
 -- Volver a la entrada del nivel (reintentar): el mundo armado de nuevo y
 -- "toca para jugar".
+-- Ponerse un diseño (lo mismo que la tienda: la cartera local y el servidor).
+function home.equipSkin(id)
+	local skin = home.Skins.byId(id)
+	if skin then
+		home.wallet[home.Skins.SLOTS[home.Skins.kindOf(skin)].field] = id
+	end
+	Remotes:WaitForChild("EquipSkin"):FireServer(id)
+end
+-- La línea de la plataforma con lo que se acaba de poner: los tramos
+-- dibujados, la estela, el adorno y el personaje.
+function home.restyleLine()
+	if not trailFolder then
+		return
+	end
+	home.segments = 0
+	for _, p in ipairs(trailFolder:GetChildren()) do
+		if p:IsA("BasePart") then
+			home.segments += 1
+			home.Skins.apply(p, home.skin(), theme, home.segments)
+		end
+	end
+	home.buildFx(theme)
+	if home.look then
+		for _, p in ipairs(trailFolder:GetChildren()) do
+			if p:IsA("BasePart") then
+				home.look:styleSegment(p)
+			end
+		end
+	end
+	if headPart and play.s then
+		home.updateFx(headPart.Position, play.s.dir, false)
+	end
+end
+function home.openPicker()
+	if not home.picker then
+		home.picker = require(script.Parent:WaitForChild("LinePicker")).build(gui, {
+			Skins = home.Skins,
+			userId = player.UserId,
+			wallet = function()
+				return home.wallet
+			end,
+			stats = function()
+				local levelsByWorld = {}
+				for _, world in ipairs(Lobby.WORLDS) do
+					levelsByWorld[world.id] = Lobby.levelsOf(world.id)
+				end
+				return home.Skins.stats(progress, levelsByWorld)
+			end,
+			theme = function()
+				return theme
+			end,
+			equip = home.equipSkin,
+			onChange = home.restyleLine,
+			onOpen = function()
+				hud.intro.frame.Visible = false
+			end,
+			onClose = function()
+				if state == "ready" then
+					hud.intro.frame.Visible = true
+				end
+			end,
+		})
+	end
+	home.picker.open()
+end
+
 function hud.toReady()
 	hideResults()
 	buildScene()

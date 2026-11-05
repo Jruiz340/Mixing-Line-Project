@@ -201,29 +201,64 @@ function LineFx.lightEmblem(root, crownPos, gold, instant)
 end
 
 ----------------------------------------------------------------------
--- La plataforma de salida
+-- La plataforma de salida (v2, 06/11/2026: el dueño, "la plataforma no se
+-- ve bien animada ni bonita")
 ----------------------------------------------------------------------
 
-local function easeOutBack(k)
-	local c1, c3 = 1.4, 2.4
-	return 1 + c3 * (k - 1) ^ 3 + c1 * (k - 1) ^ 2
+-- Un octógono: dos bloques iguales, uno girado 45°.
+local function octo(model, size, color, material, name)
+	local a = fxPart(Enum.PartType.Block, size, color, material, model)
+	local b = fxPart(Enum.PartType.Block, size, color, material, model)
+	a.Name, b.Name = name, name
+	return { a, b }
+end
+
+local function easeInOutQuint(k)
+	if k < 0.5 then
+		return 16 * k ^ 5
+	end
+	return 1 - ((-2 * k + 2) ^ 5) / 2
 end
 
 --[[
 	args = { at (Vector3: el punto del suelo de la salida), color, rim,
 	parts (lo que va encima: la cabeza y el primer tramo), onMove(dy) }.
-	Devuelve { lower(onDone), sink(), destroy() }. Empieza ARRIBA: RAISE
-	studs por encima, con un poste que baja hasta el vacío.
+	Devuelve { lower(onDone), sink(), destroy(), down, busy }.
+
+	Un PEDESTAL: la losa octogonal del color del camino con un aro de luz
+	del color de la línea, debajo una columna escalonada que se estrecha y
+	se pierde en la bruma, y cuatro luces que giran alrededor. Mientras
+	espera, flota y el aro respira. Al bajar: despacio y suave (1,5 s), las
+	luces se enroscan hacia dentro y, al tocar el suelo, polvo y destello.
 ]]
-LineFx.RAISE = 16
+LineFx.RAISE = 14
 function LineFx.platform(args)
 	local RAISE = LineFx.RAISE
 	local model = Instance.new("Model")
 	model.Name = "DL_StartPlatform"
-	local top = fxPart(Enum.PartType.Block, Vector3.new(7, 1.2, 7), args.color, Enum.Material.SmoothPlastic, model)
-	local rim = fxPart(Enum.PartType.Block, Vector3.new(7.6, 0.3, 7.6), args.rim, Enum.Material.Neon, model)
-	local post = fxPart(Enum.PartType.Block, Vector3.new(3, 40, 3), lerpColor(args.color, Color3.new(0, 0, 0), 0.25), Enum.Material.SmoothPlastic, model)
+	local stone = args.color
+	local dark = stone:Lerp(Color3.new(0, 0, 0), 0.18)
+	local rimColor = args.rim
+	local slab = octo(model, Vector3.new(6.6, 1.1, 6.6), stone, Enum.Material.SmoothPlastic, "Losa")
+	local rim = octo(model, Vector3.new(7.2, 0.28, 7.2), rimColor, Enum.Material.Neon, "Aro")
+	local tiers = {}
+	for k, w in ipairs({ 5.4, 4.4, 3.4 }) do
+		tiers[k] = octo(model, Vector3.new(w, 3.2, w), (k % 2 == 1) and dark or stone, Enum.Material.SmoothPlastic, "Columna")
+	end
+	local shaft = octo(model, Vector3.new(2.4, 60, 2.4), dark, Enum.Material.SmoothPlastic, "Fuste")
+	local orbs = {}
+	for k = 1, 4 do
+		local o = fxPart(Enum.PartType.Block, Vector3.new(0.55, 0.55, 0.55), rimColor:Lerp(Color3.new(1, 1, 1), 0.4), Enum.Material.Neon, model)
+		o.Name = "Luz"
+		orbs[k] = o
+	end
+	local glow = Instance.new("PointLight")
+	glow.Color = rimColor
+	glow.Range = 16
+	glow.Brightness = 1.4
+	glow.Parent = slab[1]
 	model.Parent = workspace
+
 	local base = args.at
 	local tracked = {}
 	for _, p in ipairs(args.parts or {}) do
@@ -231,53 +266,101 @@ function LineFx.platform(args)
 			table.insert(tracked, { part = p, cf = p.CFrame })
 		end
 	end
-	local function setOffset(dy)
-		top.CFrame = CFrame.new(base + Vector3.new(0, dy - 0.6 - 0.02, 0))
-		rim.CFrame = CFrame.new(base + Vector3.new(0, dy - 1.25, 0))
-		post.CFrame = CFrame.new(base + Vector3.new(0, dy - 1.2 - 20, 0))
+	local api = { down = false, busy = false }
+	local dy, orbit, orbitR, bobOn = RAISE, 0, 5, true
+	local t0 = os.clock()
+	local function place()
+		local bob = bobOn and math.sin((os.clock() - t0) * 2) * 0.22 or 0
+		local y = dy + bob
+		local function oct(list, h)
+			list[1].CFrame = CFrame.new(base + Vector3.new(0, y + h, 0))
+			list[2].CFrame = CFrame.new(base + Vector3.new(0, y + h, 0)) * CFrame.Angles(0, math.rad(45), 0)
+		end
+		oct(slab, -0.57)
+		oct(rim, -1.2)
+		oct(tiers[1], -2.9)
+		oct(tiers[2], -6.1)
+		oct(tiers[3], -9.3)
+		oct(shaft, -40.9)
+		for k, o in ipairs(orbs) do
+			local a = orbit + k * math.pi / 2
+			o.CFrame = CFrame.new(base + Vector3.new(math.cos(a) * orbitR, y + 0.6 + math.sin(a * 2) * 0.3, math.sin(a) * orbitR)) * CFrame.Angles(a, a * 1.3, 0)
+		end
 		for _, t in ipairs(tracked) do
 			if t.part.Parent then
-				t.part.CFrame = t.cf + Vector3.new(0, dy, 0)
+				t.part.CFrame = t.cf + Vector3.new(0, y, 0)
 			end
 		end
 		if args.onMove then
-			args.onMove(dy)
+			args.onMove(y)
 		end
 	end
-	setOffset(RAISE)
-	local api = { down = false, busy = false }
+	-- la respiración mientras espera: flota, el aro late, las luces giran
+	local idle = RunService.Heartbeat:Connect(function(step)
+		orbit += step * 1.4
+		local pulse = 0.5 + 0.5 * math.sin((os.clock() - t0) * 3)
+		for _, r in ipairs(rim) do
+			r.Transparency = 0.05 + 0.25 * pulse
+		end
+		glow.Brightness = 1 + 0.8 * pulse
+		if not api.busy then
+			place()
+		end
+	end)
+	place()
+
 	function api.lower(onDone)
 		if api.busy or api.down then
 			return
 		end
 		api.busy = true
-		local t0 = os.clock()
-		local DURATION = 1.1
+		local from = dy
+		local start = os.clock()
+		local DURATION = 1.5
 		local conn
 		conn = RunService.Heartbeat:Connect(function()
-			local k = math.clamp((os.clock() - t0) / DURATION, 0, 1)
-			setOffset(RAISE * (1 - easeOutBack(k)))
+			local k = math.clamp((os.clock() - start) / DURATION, 0, 1)
+			dy = from * (1 - easeInOutQuint(k))
+			orbitR = 5 - 2.2 * k
+			bobOn = k < 0.15
+			place()
 			if k >= 1 then
 				conn:Disconnect()
-				setOffset(0)
+				dy, bobOn = 0, false
+				place()
 				api.busy, api.down = false, true
-				LineFx.land(base, args.color, args.rim, true)
+				LineFx.land(base, stone, rimColor, true)
 				if onDone then
 					onDone()
 				end
 			end
 		end)
 	end
-	-- Al empezar: la plataforma se hunde y se va (la línea sigue en su suelo).
+	-- Al empezar: las luces suben y se apagan; el pedestal se hunde despacio.
 	function api.sink()
-		for _, p in ipairs({ top, rim, post }) do
-			TweenService:Create(p, TweenInfo.new(0.7, Enum.EasingStyle.Quad, Enum.EasingDirection.In), {
-				CFrame = p.CFrame - Vector3.new(0, 14, 0), Transparency = 1,
+		if idle then
+			idle:Disconnect()
+			idle = nil
+		end
+		for k, o in ipairs(orbs) do
+			TweenService:Create(o, TweenInfo.new(0.9, Enum.EasingStyle.Quad, Enum.EasingDirection.Out), {
+				CFrame = o.CFrame + Vector3.new(0, 6 + k, 0), Transparency = 1, Size = Vector3.new(0.1, 0.1, 0.1),
 			}):Play()
 		end
-		Debris:AddItem(model, 0.8)
+		for _, p in ipairs(model:GetChildren()) do
+			if p:IsA("BasePart") and p.Name ~= "Luz" then
+				TweenService:Create(p, TweenInfo.new(1.1, Enum.EasingStyle.Quint, Enum.EasingDirection.In), {
+					CFrame = p.CFrame - Vector3.new(0, 18, 0), Transparency = 1,
+				}):Play()
+			end
+		end
+		Debris:AddItem(model, 1.3)
 	end
 	function api.destroy()
+		if idle then
+			idle:Disconnect()
+			idle = nil
+		end
 		model:Destroy()
 	end
 	return api

@@ -4512,3 +4512,54 @@ encanta el avance", y ocho cosas (más una):
 Ojo: la gravedad nueva cambia el juez para todos los niveles. Los tres del
 juego se regeneraron y comprobaron; los niveles del editor ya verificados
 con la gravedad de antes podrían tener que verificarse otra vez.
+
+### Segunda vuelta de cine y las herramientas del dueño (06/11/2026, noche)
+
+Tras jugarlo, el dueño ("vamos bien") pidió cinco cosas:
+
+1. **El final, rehecho**: la montaña de bloques "horrible" fuera. `L.tunnel`
+   v2: la senda pasa por una hilera de 15 ARCOS octogonales (pilares,
+   chaflanes, dintel) que se levantan uno tras otro al acercarse, los
+   primeros más grandes, con filo de luz del color de la línea en uno de
+   cada dos y luces en el suelo que laten; al fondo, una luz blanca por la
+   que la línea se va (sigue sola, `play.outro`).
+2. **No ver a kilómetros, y no gastar en lo que no se ve**:
+   - cámara más empinada (`L.steep`, 44° en los niveles; `Config.cameraOffset`
+     (-20, 40, -20) y lookAhead 18 para los demás): sin horizonte;
+   - bruma cerca (fogStart 90, fogEnd 400) en los temas de nivel;
+   - `Stage.cull`: cada 0,2 s, lo que está a más de 340 studs delante o 110
+     detrás sale del mundo (a una carpeta fuera de él) y `Stage.update` no
+     lo anima. El fondo (Backdrop) se queda.
+   - **Más difícil y sin repetir**: los toques de los tres niveles rehechos
+     (frases distintas cada 8 golpes, contratiempos de medio golpe,
+     ráfagas, tres giros y un salto en los clímax; el oasis de Ruta de Ámbar
+     ya no es un toque por compás).
+3. **Sin sonidos al recoger y al morir** (`sfx.collect/crash/fall` en nil).
+   **Diamantes nuevos**: gemas talladas (corona clara de Neon y pabellón
+   alto, corazón de luz y un PointLight; `PathBuilder.gemModel`).
+   **Coronas nuevas**: aro de ocho caras con filo de luz, cinco puntas con
+   perla, joya delante y brillo dentro; giran y flotan.
+4. **El inicio**:
+   - el nivel ya está formado alrededor de la salida antes de empezar
+     (`Stage.update` también en "ready");
+   - la plataforma v2 (`LineFx.platform`): un pedestal octogonal con aro de
+     luz que respira, columna escalonada que se pierde abajo y cuatro luces
+     que giran; flota mientras espera; baja en 1,5 s con suavidad (las luces
+     se enroscan) y al empezar se hunde;
+   - Guía y Línea, abajo a la derecha (en el centro tapaban la línea);
+   - **Línea** ya no abre la tienda: `LinePicker` enseña lo que TIENES en
+     cuatro pestañas (Línea, Estela, Adorno, Personaje) y al tocar uno se
+     pone y la línea de la plataforma cambia delante (`home.restyleLine`).
+5. **Las herramientas del dueño** (solo él las ve; el servidor lo comprueba,
+   `OwnerService.server.luau`):
+   - **Mapear** (`MapTool.luau`): elegir canción (las sugeridas,
+     `Config.mapperSongs`, o cualquier id), nombre y velocidad; suena y la
+     línea va por un suelo plano sin fin; cada toque es un giro (se resta
+     su calibración); J/C/M (o los botones) marcan salto, caída y momento.
+     Al terminar se guarda en el DataStore `MixingLine_Mapeos_v1` (remotos
+     `MapSave`, `MapList`) y se enseña el texto por si hay que copiarlo.
+     Claude lo lee con `tools/levels/studio/leer_mapeo.luau` y hace el nivel
+     con `Kit.loadMap` / `Kit.tapsFromSeconds` (ver el MANUAL).
+   - **Dueño** (`OwnerPanel.luau`): volar (hacia donde mira la cámara;
+     Espacio sube, Shift/Q baja, o ▲ ▼), rápido (×3) y la lista de jugadores
+     con "Sacar" (dos toques; remoto `AdminKick`).
