@@ -1016,6 +1016,30 @@ function Kit.begin(spec)
 				where = string.format(" en t=%.2f (golpe %.1f) pos=(%.1f, %.1f) y=%.1f", s.t, (s.t - OFFSET) / P, s.pos.X, s.pos.Z, s.y)
 			end
 			print(string.format("  %s: %s%s", name, tostring(s.over), where))
+			if s.over ~= "meta" then
+				-- (diagnóstico) qué hay alrededor de donde acabó: los suelos y
+				-- sólidos a menos de 10 studs, y dónde iba la línea buena
+				local x, z = s.pos.X, s.pos.Z
+				local function near(list, label)
+					for _, b in ipairs(list) do
+						if x > b.x0 - 10 and x < b.x1 + 10 and z > b.z0 - 10 and z < b.z1 + 10 then
+							print(string.format("      %s x %.1f..%.1f z %.1f..%.1f y %.1f..%.1f", label, b.x0, b.x1, b.z0, b.z1, b.y0 or 0, b.y or 0))
+						end
+					end
+				end
+				near(real.floors, "suelo")
+				near(real.solids, "solido")
+				local good = Run.new(real)
+				Run.advance(good, s.t, tapTimes)
+				print(string.format("      la buena iba en (%.1f, %.1f) y=%.1f hacia %s; esta, hacia %s", good.pos.X, good.pos.Z, good.y, tostring(good.dir), tostring(s.dir)))
+				local list = {}
+				for i, tk in ipairs(moved) do
+					if tk > s.t - 6 and tk < s.t + 0.5 then
+						table.insert(list, string.format("%.2f(golpe %.2f; buena %.2f)", tk, (tk - OFFSET) / P, ((tapTimes[i] or 0) - OFFSET) / P))
+					end
+				end
+				print("      toques cerca: " .. table.concat(list, "  "))
+			end
 			return s.over == "meta"
 		end
 		local allOk = true
@@ -1037,9 +1061,19 @@ function Kit.begin(spec)
 			local s = Run.new(real)
 			local taps = {}
 			for k = 1, #tapTimes do
-				local ahead = (corners[k] - s.pos):Dot(s.dir)
-				-- (con la velocidad de ese momento: cambia con spec.speeds)
-				local tk = s.t + math.max(ahead, 0) / math.max(s.speed, 1) + (L.rnd() - 0.5) * 2 * err
+				--[[
+					Cuándo llega a la esquina: se adelanta una COPIA de la línea,
+					sin tocar, hasta pasarla (así cuentan los cambios de velocidad
+					y los saltos; con la velocidad del momento, un cambio justo
+					después del toque hacía tocar 0,25 s tarde).
+				]]
+				local copy = Run.restore(Run.snapshot(s))
+				local guard = 0
+				while (corners[k] - copy.pos):Dot(copy.dir) > 0 and guard < 2400 and not copy.over do
+					Run.step(copy)
+					guard += 1
+				end
+				local tk = copy.t + (L.rnd() - 0.5) * 2 * err
 				tk = math.max(tk, (taps[#taps] or 0) + 0.06, s.t + 0.01)
 				table.insert(taps, tk)
 				Run.advance(s, tk + Run.STEP * 1.5, taps)

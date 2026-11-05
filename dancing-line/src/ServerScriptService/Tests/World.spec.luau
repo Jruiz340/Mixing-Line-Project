@@ -55,6 +55,19 @@ return function(t)
 		end
 	end)
 
+	t.test("el segundo nivel: el desierto, gira y salta", function()
+		local level = Chart.getLevel("RutaDeAmbar")
+		t.eq(Chart.listLevels()[2], "RutaDeAmbar", "es el segundo de la lista")
+		t.eq(level.world, "desierto")
+		local world = World.forRun(level, "RutaDeAmbar")
+		t.eq(#world.crowns, 3)
+		t.ok(#world.hearts >= 1, "la caja con corazón")
+		t.eq(#world.diamonds, 10)
+		t.ok(#world.jumps >= 10, "los impulsos del clímax")
+		t.ok(#world.times >= 4, "los cambios de velocidad")
+		t.eq(world.starts, 1)
+	end)
+
 	--[[
 		LOS NIVELES DEL JUEGO SE PUEDEN COMPLETAR. Cada uno trae su solución
 		(los segundos en que hay que tocar para completarlo) y con ella la

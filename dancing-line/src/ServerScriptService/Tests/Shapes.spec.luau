@@ -20,7 +20,14 @@ local SHAPES = { Block = true, Wedge = true, CornerWedge = true, Cylinder = true
 
 return function(t)
 	t.test("Shapes: cada pieza es válida (forma, tamaño, color) y nada queda bajo el suelo", function()
-		for _, item in ipairs(Shapes.EDITOR_ITEMS) do
+		local all = {}
+		for _, category in ipairs(Shapes.EDITOR_CATEGORIES) do
+			for _, item in ipairs(category.items) do
+				table.insert(all, item)
+			end
+		end
+		t.ok(#all >= 17, "valle y dunas")
+		for _, item in ipairs(all) do
 			local parts = item.shape(seeded(7))
 			t.ok(#parts > 0, item.id .. " tiene piezas")
 			for _, q in ipairs(parts) do
@@ -73,6 +80,13 @@ return function(t)
 		t.ok(keys == nil or valle < keys, "va antes de Marcadores")
 		local cat = Catalog.CATEGORIES[valle]
 		t.ok(#cat.items >= #Shapes.EDITOR_ITEMS + 2, "con las formas, la meseta y el fondo")
+		local dunas = Catalog.CATEGORIES[valle + 1]
+		t.eq(dunas and dunas.id, "dunas")
+		for _, item in ipairs(dunas.items) do
+			local model = Instance.new("Model")
+			item.build(model, Vector3.zero, Random.new(2), {})
+			t.ok(#model:GetChildren() > 0, item.id .. " se arma")
+		end
 		-- y cada item se arma en piezas de verdad
 		for _, item in ipairs(cat.items) do
 			local model = Instance.new("Model")

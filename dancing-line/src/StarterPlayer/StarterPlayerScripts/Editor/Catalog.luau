@@ -703,6 +703,14 @@ do
 			end
 		end
 		table.insert(CATEGORIES, at, { id = "valle", label = "Valle", items = items })
+		-- y "Dunas" (el desierto del segundo nivel), justo detrás
+		if Shapes.EDITOR_DESERT then
+			local dunes = {}
+			for _, item in ipairs(Shapes.EDITOR_DESERT) do
+				table.insert(dunes, { id = item.id, label = item.label, size = item.size, build = build(item.shape) })
+			end
+			table.insert(CATEGORIES, at + 1, { id = "dunas", label = "Dunas", items = dunes })
+		end
 	elseif not ok then
 		warn("[Editor] no se pudieron cargar las formas del valle: " .. tostring(Shapes))
 	end

@@ -217,3 +217,27 @@ Noche en el bosque → lago al alba → cascada → campos → huerto → puerta
   agua lisa; (2) la captura del MCP va un paso atrás: capturar dos veces;
   (3) el "jugador simulado" de la comprobación debe usar la velocidad del
   momento; (4) la bruma de 0,42 lava el plano medio, 0,3 va mejor.
+
+### 2. Ruta de Ámbar (05/11/2026) — 113,35 BPM, 1:57, 95 toques, 14 saltos
+
+El primer nivel hecho ENTERO con el kit. Desierto: alba de dunas → cañón →
+caravana → oasis → ruinas → pilares → noche. Idea: GIRA Y SALTA (en el
+clímax, cada dos golpes un giro y entre medias un impulso de pilar en
+pilar).
+
+- Canción medida en Studio sin Probar ("Arabian Night Caravan", DistroKid
+  oficial). Dos métodos dieron 113,20 y 113,36: se decidió comparando la
+  energía en los golpes por CUARTOS de canción (el tempo bueno no decae al
+  final). Guardado el método en el README.
+- Nuevas formas en `Shapes` (cactus, palmera, duna, obelisco, columna,
+  camello) y categoría **Dunas** en el editor.
+- Lecciones del kit: (1) el "jugador simulado" calculaba la llegada a la
+  esquina con la velocidad del momento: con un cambio de velocidad justo
+  después de un toque tocaba 0,25 s tarde y daba dos toques seguidos;
+  ahora adelanta una copia de la línea; (2) cuando una comprobación falla,
+  el kit lista los suelos y sólidos de alrededor, hacia dónde iba cada
+  línea y los toques cercanos (así se encontró); (3) sobre arena, el
+  camino casi blanco y la arena más saturada (el crema no destacaba).
+- Ideas para el siguiente: medias vueltas (dos toques del mismo lado con
+  `TurnHere`), caminos que se separan y vuelven, plataformas que suben al
+  golpe (habría que enseñar al juez suelos con tiempo).

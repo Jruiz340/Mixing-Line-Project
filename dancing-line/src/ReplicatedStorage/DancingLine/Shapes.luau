@@ -151,4 +151,147 @@ Shapes.EDITOR_ITEMS = {
 	{ id = "valleArch", label = "Arco del valle", size = V(4, 16, 18), shape = function() return Shapes.arch(8, { 250, 242, 230 }, { 240, 150, 128 }) end },
 }
 
+----------------------------------------------------------------------
+-- EL DESIERTO (05/11/2026, para el segundo nivel, "Ruta de Ámbar")
+----------------------------------------------------------------------
+
+-- Una columna octogonal (dos bloques, uno girado 45°): facetas sin redondos.
+local function octo(name, base, w, h, color)
+	return {
+		{ n = name, p = base + V(0, h / 2, 0), s = V(w, h, w), c = color },
+		{ n = name, p = base + V(0, h / 2, 0), s = V(w, h, w), r = { 0, 45, 0 }, c = color },
+	}
+end
+local function add(list, more)
+	for _, q in ipairs(more) do
+		table.insert(list, q)
+	end
+	return list
+end
+
+-- CACTUS de columna con uno o dos brazos.
+function Shapes.cactus(h, green, rnd)
+	local g = green or { 120, 172, 108 }
+	local w = h * 0.18
+	local parts = octo("Tallo", V(0, 0, 0), w, h, g)
+	local arms = 1 + math.floor(rnd() * 2)
+	for k = 1, arms do
+		local sgn = (k == 1) and 1 or -1
+		local y = h * (0.4 + rnd() * 0.2)
+		local reach = w * 1.4
+		local up = h * (0.25 + rnd() * 0.15)
+		table.insert(parts, { n = "Brazo", p = V(sgn * reach / 2, y, 0), s = V(reach, w * 0.7, w * 0.7), c = mix(g, 0.05) })
+		add(parts, octo("Brazo", V(sgn * reach, y - w * 0.3, 0), w * 0.7, up, mix(g, 0.05)))
+	end
+	-- una flor arriba, a veces
+	if rnd() < 0.5 then
+		table.insert(parts, { n = "Flor", p = V(0, h + 0.3, 0), s = V(w * 0.6, 0.6, w * 0.6), r = { 0, 45, 0 }, c = { 250, 170, 160 } })
+	end
+	return parts
+end
+
+-- PALMERA: tronco de segmentos que se inclinan y una corona de hojas
+-- (cuñas finas que caen desde el centro).
+function Shapes.palm(h, rnd)
+	local parts = {}
+	local lean = (rnd() - 0.5) * 0.25
+	local segs = 5
+	local top = V(0, 0, 0)
+	for k = 0, segs - 1 do
+		local y = h * (k + 0.5) / segs
+		local x = lean * h * ((k + 0.5) / segs) ^ 2
+		table.insert(parts, { n = "Tronco", p = V(x, y, 0), s = V(h * 0.09, h / segs + 0.1, h * 0.09), r = { 0, k * 20, math.deg(lean) * 0.8 }, c = mix({ 168, 120, 84 }, (k % 2) * 0.08) })
+		top = V(x, h, 0)
+	end
+	local frond = { 112, 176, 96 }
+	for k = 0, 5 do
+		local a = k * 60 + math.floor(rnd() * 20)
+		local ra = math.rad(a)
+		local len = h * 0.55
+		local c = top + V(math.cos(ra) * len * 0.42, -h * 0.06, math.sin(ra) * len * 0.42)
+		table.insert(parts, { n = "Hoja", shape = "Wedge", p = c, s = V(h * 0.16, h * 0.08, len), r = { 0, 90 - a, 0 }, c = mix(frond, (k % 2) * 0.1) })
+	end
+	table.insert(parts, { n = "Cocos", p = top + V(0, -h * 0.04, 0), s = V(h * 0.12, h * 0.1, h * 0.12), r = { 0, 45, 0 }, c = { 140, 98, 64 } })
+	return parts
+end
+
+-- DUNA: una pirámide muy baja y ancha (y otra encima, corrida): arena suave
+-- sin redondos.
+function Shapes.dune(w, h, color, rnd)
+	local parts = Shapes.pyramid("Duna", V(0, 0, 0), w, h, color, math.floor(rnd() * 90))
+	add(parts, Shapes.pyramid("Duna", V(w * 0.18, 0, -w * 0.12), w * 0.6, h * 1.35, mix(color, 0.06), math.floor(rnd() * 90)))
+	return parts
+end
+
+-- OBELISCO de piedra con la punta dorada.
+function Shapes.obelisk(h, stone, tip)
+	local w = h * 0.14
+	local parts = { { n = "Basa", p = V(0, w * 0.4, 0), s = V(w * 1.8, w * 0.8, w * 1.8), c = mix(stone, 0.08, { 0, 0, 0 }) } }
+	table.insert(parts, { n = "Fuste", p = V(0, w * 0.8 + h * 0.42, 0), s = V(w, h * 0.84, w), c = stone })
+	add(parts, Shapes.pyramid("Punta", V(0, w * 0.8 + h * 0.84, 0), w, h * 0.14, tip or { 240, 196, 100 }, 0))
+	return parts
+end
+
+-- COLUMNA de las ruinas (octogonal, con capitel); rota, con el trozo caído.
+function Shapes.column(h, stone, broken, rnd)
+	local w = 2.4
+	local parts = { { n = "Basa", p = V(0, 0.5, 0), s = V(w + 1, 1, w + 1), c = mix(stone, 0.08, { 0, 0, 0 }) } }
+	local shaft = broken and h * (0.45 + rnd() * 0.25) or h
+	add(parts, octo("Fuste", V(0, 1, 0), w, shaft, stone))
+	if broken then
+		-- el trozo caído, tumbado al pie
+		table.insert(parts, { n = "Trozo", p = V(w * 1.6, w * 0.45, 0.6), s = V(h * 0.3, w * 0.9, w * 0.9), r = { 0, math.floor(rnd() * 60) - 30, 0 }, c = mix(stone, 0.05) })
+	else
+		table.insert(parts, { n = "Capitel", p = V(0, 1 + shaft + 0.5, 0), s = V(w + 1.2, 1, w + 1.2), c = mix(stone, 0.06, { 0, 0, 0 }) })
+	end
+	return parts
+end
+
+-- Escala unas piezas (posición y tamaño) desde el pie.
+function Shapes.scale(parts, k)
+	for _, q in ipairs(parts) do
+		q.p = q.p * k
+		q.s = q.s * k
+	end
+	return parts
+end
+
+-- CAMELLO de bloques (mira a +X). k = escala (1,6 se ve junto a un cactus).
+function Shapes.camel(color, k)
+	return Shapes.scale(Shapes.camelParts(color), k or 1.6)
+end
+function Shapes.camelParts(color)
+	local c = color or { 214, 168, 116 }
+	local d = mix(c, 0.18, { 60, 40, 30 })
+	local parts = {
+		{ n = "Cuerpo", p = V(0, 3.2, 0), s = V(3.6, 1.6, 1.5), c = c },
+		{ n = "Cuello", p = V(2.1, 4.1, 0), s = V(0.6, 2.2, 0.6), r = { 0, 0, -25 }, c = c },
+		{ n = "Cabeza", p = V(2.8, 5.2, 0), s = V(1.3, 0.6, 0.6), c = c },
+	}
+	add(parts, Shapes.pyramid("Joroba", V(-0.2, 4, 0), 1.6, 1.1, mix(c, 0.06), 45))
+	for _, lg in ipairs({ { 1.3, 0.5 }, { 1.3, -0.5 }, { -1.3, 0.5 }, { -1.3, -0.5 } }) do
+		table.insert(parts, { n = "Pata", p = V(lg[1], 1.2, lg[2]), s = V(0.4, 2.4, 0.4), c = d })
+	end
+	-- una manta de color sobre el lomo
+	table.insert(parts, { n = "Manta", p = V(-0.9, 4.05, 0), s = V(1.1, 0.2, 1.7), c = { 196, 84, 80 } })
+	return parts
+end
+
+-- La categoría del editor "Dunas".
+Shapes.EDITOR_DESERT = {
+	{ id = "dunaCactus", label = "Cactus", size = V(5, 8, 3), shape = function(rnd) return Shapes.cactus(8, nil, rnd) end },
+	{ id = "dunaPalm", label = "Palmera", size = V(10, 14, 10), shape = function(rnd) return Shapes.palm(14, rnd) end },
+	{ id = "dunaDune", label = "Duna", size = V(30, 6, 30), shape = function(rnd) return Shapes.dune(30, 5, { 244, 210, 150 }, rnd) end },
+	{ id = "dunaObelisk", label = "Obelisco", size = V(4, 22, 4), shape = function() return Shapes.obelisk(22, { 236, 200, 150 }) end },
+	{ id = "dunaColumn", label = "Columna", size = V(4, 14, 4), shape = function(rnd) return Shapes.column(12, { 240, 214, 172 }, false, rnd) end },
+	{ id = "dunaColumnBroken", label = "Columna rota", size = V(8, 9, 4), shape = function(rnd) return Shapes.column(12, { 240, 214, 172 }, true, rnd) end },
+	{ id = "dunaCamel", label = "Camello", size = V(6, 6, 2), shape = function() return Shapes.camel() end },
+}
+
+-- Las categorías del editor que salen de aquí (Catalog las añade).
+Shapes.EDITOR_CATEGORIES = {
+	{ id = "valle", label = "Valle", items = Shapes.EDITOR_ITEMS, terrain = true },
+	{ id = "dunas", label = "Dunas", items = Shapes.EDITOR_DESERT },
+}
+
 return Shapes

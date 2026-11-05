@@ -4406,3 +4406,21 @@ mecánicas al editor lo haces, o nuevos bloques; innova".
   todas las piezas del catálogo).
 - Nota: `LobbyFauna` a veces falla en la tanda completa ("leona persiguió a
   alguien": depende del azar) y pasa sola; no viene de estos cambios.
+
+### Ruta de Ámbar, el segundo nivel (05/11/2026, noche)
+
+`Levels/RutaDeAmbar.luau` (datos; lo arma `tools/levels/RutaDeAmbar.luau`,
+el primer nivel hecho entero con el kit). Mundo `desierto`, orden 2,
+dificultad 2, tema `ambar` (Config: el desierto con el arte nuevo y la
+línea turquesa). "Arabian Night Caravan" (Creator Store 95869931651984),
+113,35 BPM, primer golpe 0,518 s, medida en Studio sin Probar con un
+AudioPlayer sin altavoces cableado a un AudioAnalyzer (flujo espectral 60
+veces por segundo, autocorrelación, peine; el empate entre 113,20 y 113,36
+se resolvió mirando la energía en los golpes por cuartos de canción).
+Siete secciones con su paleta; la idea del nivel, GIRA Y SALTA (10 saltos
+en el clímax); dos caídas; un puente; velocidad 14 → 16 → 12 → 15 → 16 →
+14. Formas nuevas en `Shapes` (cactus, palmera, duna, obelisco, columna,
+camello) y la categoría **Dunas** del editor; `Props.shape` y
+`Props.caravans` en el catálogo. El kit: el jugador simulado adelanta una
+copia de la línea para saber cuándo llega a cada esquina, y si una
+comprobación falla dice qué hay alrededor y qué toques hubo.

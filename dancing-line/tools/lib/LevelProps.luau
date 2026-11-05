@@ -383,6 +383,63 @@ function Props.bind(L)
 			end
 		end)
 	end
+	-- CUALQUIER forma de Shapes, apoyada en el suelo, si no tapa la cámara
+	-- (radio r). Devuelve si la puso.
+	function P.shape(name, p, parts, r, anim)
+		if r and not L.viewClear(p, r) then
+			return false
+		end
+		place(name, p, L.groundTop(p), parts, anim)
+		L.take(p, r or 1)
+		L.count(name)
+		return true
+	end
+	-- CARAVANAS: tres o cuatro camellos en fila que cruzan un llano junto al
+	-- camino cuando la línea pasa por cada golpe de `beats` (como los rebaños).
+	function P.caravans(beats, color)
+		local n = 0
+		for _, fb in ipairs(beats) do
+			local pos, dir = L.at(L.beat(fb))
+			local sgn = (math.floor(fb) % 4 == 0) and 1 or -1
+			for far = 14, 44, 4 do
+				local p = L.besideRoad(pos, sgn, far)
+				local walkDir = dir * 22
+				if p and L.farEnough(p, 8) then
+					local h = L.groundTop(p)
+					local flat = true
+					for k = 0, 4 do
+						local q = p - walkDir * (k / 4) - dir * 12
+						if math.abs(L.groundTop(q) - h) > 0.01 or not L.clearOfRoad(q.X, q.Z, 3) then
+							flat = false
+							break
+						end
+					end
+					if flat and L.viewClear(p, 5) then
+						local yaw = math.deg(math.atan2(-dir.Z, dir.X))
+						for k = 0, 3 do
+							local q = p - dir * (k * 5)
+							local parts = Shapes.camel(color)
+							-- girar el camello hacia donde camina
+							local ry = math.rad(yaw)
+							for _, part in ipairs(parts) do
+								local x, z = part.p.X, part.p.Z
+								part.p = V(x * math.cos(ry) + z * math.sin(ry), part.p.Y, -x * math.sin(ry) + z * math.cos(ry))
+								local r = part.r or { 0, 0, 0 }
+								part.r = { r[1], r[2] + yaw, r[3] }
+							end
+							place("Camello", q, h, parts, { Anim = "slide", From = { -walkDir.X, 0, -walkDir.Z }, At = L.r3(L.beat(fb) - 3), Duration = 12, Easing = "inout" })
+							L.count("camellos")
+						end
+						L.take(p, 10)
+						n += 1
+						break
+					end
+				end
+			end
+		end
+		L.counts.caravanas = n
+	end
+
 	-- MATAS de hierba y FLORES junto al camino (escala; pocas).
 	function P.tuft(p, color)
 		place("Mata", p, L.groundTop(p), Shapes.tuft(color))
