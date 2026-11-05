@@ -65,7 +65,13 @@ pruebas), `Random` no da los mismos números que Roblox.
   "sector de prueba", gravedad suave (`Run.GRAVITY` 60), velocidad ligera
   (14 studs por golpe en este nivel; 12 por defecto). Ver README, "El
   primer nivel y la pantalla de niveles". La pantalla de niveles es
-  `LevelSelect.luau` (cliente).
+  `LevelSelect.luau` (cliente); entrar/jugar/acabar como el original,
+  `PlayScreens.luau`. **PARA HACER O PULIR UN NIVEL: la skill
+  `hacer-nivel` (`.claude/skills/hacer-nivel`), el manual con bitácora
+  `dancing-line/tools/levels/MANUAL.md` y el kit `tools/lib/LevelKit.luau`
+  + catálogo `tools/lib/LevelProps.luau`** (el terreno ES el suelo; el
+  camino lo dibuja la estela). Al acabar un nivel, apuntar en la bitácora
+  lo aprendido y lo que dijo el dueño.
 - La guía de giros y la línea se eligen ANTES de la canción (botones
   🧭 Guía y 🎨 Línea junto a JUGAR).
 - Medir el tempo de una canción sin Probar: AudioPlayer + AudioAnalyzer en
