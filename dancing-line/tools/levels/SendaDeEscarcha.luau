@@ -234,7 +234,7 @@ do
 		for _, sgn in ipairs({ -1, 1 }) do
 			local p = besideRoad(pos, sgn, 3 + rnd() * 3, 0.4)
 			if p and farEnough(p, 3) then
-				Props.place("Cristal", p, -2.2, Shapes.iceCrystal(6 + rnd() * 3, PAL.lago.ice, rnd), { Anim = "rise", At = r3(beat(b) - 0.1), Duration = 0.4, Easing = "back" })
+				Props.place("Cristal", p, -2.2, Shapes.iceCrystal(6 + rnd() * 3, { 150, 206, 236 }, rnd), { Anim = "rise", At = r3(beat(b) - 0.1), Duration = 0.4, Easing = "back" })
 				take(p, 3)
 				L.count("cristales")
 			end
@@ -250,6 +250,26 @@ lap("lago")
 local function spot(c, size)
 	return c + V((rnd() - 0.5) * size * 0.6, 0, (rnd() - 0.5) * size * 0.6)
 end
+-- Unas piezas giradas `yaw` grados alrededor de su pie (para los ciervos).
+local function turned(parts, yaw)
+	local ry = math.rad(yaw)
+	for _, q in ipairs(parts) do
+		local x, z = q.p.X, q.p.Z
+		q.p = V(x * math.cos(ry) + z * math.sin(ry), q.p.Y, -x * math.sin(ry) + z * math.cos(ry))
+		local r = q.r or { 0, 0, 0 }
+		q.r = { r[1], r[2] + yaw, r[3] }
+	end
+	return parts
+end
+-- Una pareja de ciervos quietos en la terraza (las manadas que cruzan no
+-- caben en terrazas tan pequeñas).
+local function deerPair(c, size)
+	local yaw = math.floor(rnd() * 360)
+	Props.shape("Ciervo", spot(c, size * 0.5), turned(Shapes.deer(nil, 1.3), yaw), 3)
+	if rnd() < 0.7 then
+		Props.shape("Ciervo", spot(c, size * 0.5), turned(Shapes.deer({ 196, 150, 120 }, 1.1), yaw + 40 + math.floor(rnd() * 60)), 3)
+	end
+end
 local function vignette(s, c, size)
 	local pal = s.pal
 	if s.id == "alba" or s.id == "bosque" then
@@ -260,7 +280,13 @@ local function vignette(s, c, size)
 		if rnd() < 0.5 then
 			Props.shape("Roca", spot(c, size), Shapes.snowRock(2.5 + rnd() * 2, pal.rock, SNOW, rnd), 2)
 		end
+		if s.id == "bosque" and rnd() < 0.3 then
+			deerPair(c, size)
+		end
 	elseif s.id == "herradura" then
+		if rnd() < 0.35 then
+			deerPair(c, size)
+		end
 		if rnd() < 0.55 then
 			Props.shape("Cabana", spot(c, size * 0.3), Shapes.cabin(8 + rnd() * 3, { 186, 128, 108 }, mix(pal.body, 0.1, { 0, 0, 0 }), rnd), 6)
 			Props.shape("Farol", spot(c, size), Shapes.lantern(5), 1)
@@ -353,7 +379,6 @@ do
 			L.count("faroles")
 		end
 	end)
-	Props.caravans({ 96, 108 }, nil, Shapes.deer, "Ciervo", 3, 4.5)
 end
 
 -- VENTISCA: nieve que cae alrededor y chispas blancas al saltar.

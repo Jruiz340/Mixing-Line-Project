@@ -291,3 +291,9 @@ despacio (~0,6 s, `play.look` en LineClient).
   en la cámara (mira hacia abajo, ~30°): lo del cielo va DELANTE y bajo,
   de cara; (4) entre los dos giros de una herradura la cámara mira al
   rumbo de en medio, hacia fuera: se ve vacío; ayuda subir la cámara.
+- De cerca (capturas a cada forma nueva, no solo con la cámara del
+  juego): (5) los ciervos iban tan pegados que parecían uno largo (el
+  hueco de una manada, más que el largo del animal) y caminaban en el
+  aire sobre el lago: `Props.caravans` con otro animal comprueba ahora
+  todo el recorrido sobre suelo de verdad; (6) los cristales de hielo casi
+  blancos se pierden con el sol: azul de verdad (150, 206, 236).

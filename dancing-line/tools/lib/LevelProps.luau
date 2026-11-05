@@ -431,6 +431,19 @@ function Props.bind(L)
 							break
 						end
 					end
+					-- (con otro animal, 06/11/2026: los ciervos de Senda de Escarcha
+					-- caminaban en el aire sobre el lago) TODO el recorrido de la
+					-- manada, cada 3 studs, sobre un suelo de verdad y llano
+					if flat and make then
+						local span = 22 + (count or 4) * (gap or 5) + 2
+						for d = 0, span, 3 do
+							local q = p - dir * d
+							if math.abs(L.groundTop(q) - h) > 0.01 or h < L.bandBase(q) - 30 then
+								flat = false
+								break
+							end
+						end
+					end
 					if flat and L.viewClear(p, 5) then
 						local yaw = math.deg(math.atan2(-dir.Z, dir.X))
 						for k = 0, (count or 4) - 1 do
