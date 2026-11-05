@@ -30,6 +30,14 @@ Studio Access to API Services" (sin eso no se guarda nada).
 - [ ] La noche se lee (azul, no negra); el lago acaba en la cascada y no
       tapa la caída; amanece en los campos y es de día en el huerto.
 - [ ] Se puede completar; los textos explican a girar al ritmo.
+- [ ] (2ª vuelta) Al entrar: el nivel a pantalla completa, Guía y Línea
+      finos abajo, "toca para jugar" y ← para volver. Al tocar empieza
+      enseguida (sin 3-2-1) y no se ve nada encima mientras juegas, salvo
+      la pausa.
+- [ ] Al acabar: mundo oscurecido, nombre, coronas, %, barra, diamantes y
+      botones de contorno. Reintentar vuelve a "toca para jugar".
+- [ ] El muelle del lago sale del agua (no cae del cielo); se ven ovejas
+      cruzando los campos y un ave volando junto a la línea.
 
 ## 00000000000000000000000. Las zonas de animales, ordenadas (fase 8, 04/11/2026)
 

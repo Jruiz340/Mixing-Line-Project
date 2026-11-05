@@ -91,12 +91,19 @@ require(Modules:WaitForChild("Icons")).watch(player:WaitForChild("PlayerGui"))
 -- HUD de partida: nombre del nivel y porcentaje grande arriba a la izquierda,
 -- y una barra fina pegada al borde superior que se llena con la cancion.
 local hud = {}
+-- La entrada al nivel y los resultados, como en el original (PlayScreens).
+hud.screens = require(script.Parent:WaitForChild("PlayScreens"))
 hud.frame = Instance.new("Frame")
 hud.frame.Name = "HUD"
 hud.frame.BackgroundTransparency = 1
 hud.frame.Size = UDim2.new(0, 360, 0, 110)
 hud.frame.Position = UDim2.new(0, 28, 0, 20)
 hud.frame.Parent = gui
+-- (05/11/2026) Jugando NO se enseña nada, como en el original: ni nombre,
+-- ni porcentaje, ni gemas, ni milisegundos (el dueño: "exceso de
+-- información"). Los textos se siguen escribiendo, pero no se ven; lo que
+-- cuenta sale al final, en los resultados.
+hud.frame.Visible = false
 
 hud.levelName = UI.text(hud.frame, {
 	size = 15, font = UI.font.bold, tone = "inkSoft", align = "Left",
@@ -163,14 +170,13 @@ hud.diamondLabel = UI.text(hud.frame, {
 
 -- Textos en pantalla (tutorial y marcadores Text del editor): una
 -- pastilla arriba al centro que entra con un rebote.
-hud.hint = UI.panel(gui, {
-	name = "Hint", size = UDim2.new(0, 0, 0, 52), position = UDim2.new(0.5, 0, 0, 96),
-	anchor = Vector2.new(0.5, 0), radius = 26, visible = false, transparency = 0.04,
+-- (05/11/2026) Texto fino sobre el mundo, sin pastilla: que acompañe, no tape.
+hud.hint = hud.screens.label(gui, {
+	name = "Hint", font = hud.screens.LIGHT, textSize = 26, size = UDim2.new(1, -40, 0, 40),
+	pos = UDim2.new(0.5, 0, 0.2, 0), anchor = Vector2.new(0.5, 0.5), stroke = 0.55,
 })
-hud.hint.AutomaticSize = Enum.AutomaticSize.X
-UI.pad(hud.hint, 0, 26)
-hud.hintLabel = UI.text(hud.hint, { size = 22, font = UI.font.display, height = 52, width = UDim2.new(0, 0, 1, 0) })
-hud.hintLabel.AutomaticSize = Enum.AutomaticSize.X
+hud.hint.TextWrapped = true
+hud.hint.Visible = false
 hud.texts = {}
 hud.hintShown = nil
 function hud.showHint(t)
@@ -179,8 +185,9 @@ function hud.showHint(t)
 		hud.hintShown = current
 		hud.hint.Visible = current ~= nil
 		if current then
-			hud.hintLabel.Text = current.text
-			UI.pop(hud.hint, 1.12)
+			hud.hint.Text = current.text
+			hud.hint.TextTransparency = 1
+			TweenService:Create(hud.hint, TweenInfo.new(0.45), { TextTransparency = 0 }):Play()
 		end
 	end
 end
@@ -225,13 +232,11 @@ hud.fill.Parent = hud.bar
 ]]
 
 -- Pausa: un boton redondo arriba a la derecha (y la tecla P).
-hud.pauseButton = UI.button(gui, {
-	name = "Pause", text = "II", size = 16, font = UI.font.display, tint = "cloud",
-	width = UDim2.new(0, 40, 0, 36), radius = 18,
+-- (05/11/2026) Fino y de contorno, como todo lo que se ve jugando.
+hud.pauseButton = hud.screens.button(gui, {
+	name = "Pause", text = "II", textSize = 15, size = UDim2.fromOffset(42, 42), radius = 8,
+	pos = UDim2.new(1, -18, 0, 18), anchor = Vector2.new(1, 0),
 })
-hud.pauseButton.AnchorPoint = Vector2.new(1, 0)
--- Donde estaba la guia (que ya no se toca jugando): la esquina es suya.
-hud.pauseButton.Position = UDim2.new(1, -24, 0, 24)
 hud.pauseButton.Visible = false
 
 --[[
@@ -326,86 +331,12 @@ hud.hintLabel = UI.text(hud.statusCard, {
 	estado: "listo" no tiene decision que tomar, esta si.
 ]]
 local results = {}
-results.card = UI.panel(gui, {
-	name = "Results",
-	size = UDim2.new(0, 440, 0, 0),
-	position = UDim2.new(0.5, 0, 0.5, 0),
-	padding = 26, paddingX = 30, visible = false,
-})
-results.card.AutomaticSize = Enum.AutomaticSize.Y
--- En un movil acostado la tarjeta entera se encoge para caber.
-UI.fit(results.card, 900, 640, 0.6, 1)
-UI.list(results.card, 6)
-
-results.title = UI.text(results.card, {
-	size = 30, font = UI.font.display, order = 1, height = 40,
-})
-results.level = UI.text(results.card, {
-	size = 14, font = UI.font.bold, tone = "inkSoft", order = 2, height = 20,
-})
-results.percent = UI.text(results.card, {
-	size = 84, font = UI.font.display, tone = "accent", order = 3, height = 96,
-})
-
-results.diamondRow = Instance.new("Frame")
-results.diamondRow.Name = "Diamonds"
-results.diamondRow.BackgroundTransparency = 1
-results.diamondRow.Size = UDim2.new(1, 0, 0, 28)
-results.diamondRow.LayoutOrder = 4
-results.diamondRow.Parent = results.card
-UI.list(results.diamondRow, 4, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-
--- Una gema por diamante del nivel, como en el HUD (ver gemRow).
-results.gemRow = gemRow(results.diamondRow, 28)
-function results.setGems(n)
-	results.gemRow.set(n)
-	results.diamondRow.Visible = n > 0
-end
-function results.fillGem(i)
-	results.gemRow.fill(i)
-end
-
-results.diamondsLabel = UI.text(results.card, {
-	size = 14, font = UI.font.bold, tone = "inkSoft", order = 5, height = 20,
-})
-results.best = UI.text(results.card, {
-	size = 13, tone = "inkDim", order = 6, height = 18,
-})
-
--- Un poco de aire entre los datos y los botones.
-results.spacer = Instance.new("Frame")
-results.spacer.Name = "Spacer"
-results.spacer.BackgroundTransparency = 1
-results.spacer.Size = UDim2.new(1, 0, 0, 6)
-results.spacer.LayoutOrder = 7
-results.spacer.Parent = results.card
-
-results.actions = Instance.new("Frame")
-results.actions.Name = "Actions"
-results.actions.BackgroundTransparency = 1
-results.actions.Size = UDim2.new(1, 0, 0, 48)
-results.actions.LayoutOrder = 8
-results.actions.Parent = results.card
-UI.list(results.actions, 10, true).HorizontalAlignment = Enum.HorizontalAlignment.Center
-
--- Se conectan al final del archivo, cuando startRun y showMenu ya existen.
-results.retry = UI.button(results.actions, {
-	name = "Retry", text = "Reintentar", width = UDim2.new(0.5, -5, 1, 0),
-	role = "primary", tint = "mint", size = 19, order = 1,
-})
--- Solo cuando se esta probando desde el editor: vuelve a el, donde estaba.
-results.toEditor = UI.button(results.actions, {
-	name = "Editor", text = "Editor", width = UDim2.new(1 / 3, -7, 1, 0), order = 2, tint = "sky",
-})
-results.toEditor.Visible = false
--- Continuar: al morir, seguir desde el ultimo checkpoint que se paso (una
--- caja con corazon o una corona). Se empieza de nuevo con cero diamantes y
--- cero coronas: lo recogido antes se perdio al morir. Si se llega al
--- final, cuenta como completado (con lo recogido desde ahi).
-results.continue = UI.button(results.actions, {
-	name = "Continue", text = "Continuar", width = UDim2.new(1 / 3, -7, 1, 0), role = "primary", order = 0, tint = "butter", size = 19,
-})
-results.continue.Visible = false
+-- (05/11/2026) Ya no es una tarjeta: el mundo oscurecido detrás, el nombre,
+-- las coronas, el porcentaje con su barra, los diamantes y botones de
+-- contorno, como en el original (PlayScreens.results arma los campos de
+-- siempre: card, title, level, percent, setGems, fillGem, diamondsLabel,
+-- best, retry, toEditor, continue, menu; y setCrowns, setBar).
+hud.screens.results(gui, results)
 -- El ultimo checkpoint pasado en esta corrida (una entrada de
 -- s.checkpoints de Run: { t, kind, index, snap }).
 results.checkpoint = nil
@@ -413,9 +344,6 @@ results.checkpoint = nil
 -- corrida que llego a el). nil si se empieza desde la salida.
 results.resume = nil
 results.crowns = 0
-results.menu = UI.button(results.actions, {
-	name = "Menu", text = "Menú", width = UDim2.new(0.5, -5, 1, 0), order = 3, tint = "cloud",
-})
 -- De donde se vino a probar: { id, data, view }. nil si no se esta probando.
 results.editorReturn = nil
 
@@ -1430,6 +1358,9 @@ local function refreshGuideButton()
 		.. "   ·   se cambia antes de empezar (botón Guía)"
 	UI.setTileText(home.guideButton, settings.guide and "Guía: sí" or "Guía: no")
 	UI.retint(home.guideButton, settings.guide and "mint" or "cloud")
+	if hud.intro then
+		hud.intro.setGuide(settings.guide)
+	end
 end
 
 -- Modo oscuro: repinta los menus y, si se esta en el lobby, pone la noche.
@@ -1748,13 +1679,17 @@ local function showResults(finished, fraction, diamonds, reason)
 	end
 	local perfect = finished and total > 0 and diamonds >= total
 
-	results.title.TextColor3 = finished and UI.color.success or UI.color.danger
-	results.title.Text = perfect and "¡Perfecto!" or (finished and "¡Nivel completado!" or "Fallaste")
-	results.level.Text = reason and string.format("%s   ·   %s", level.name, reason) or level.name
+	-- Arriba, en pequeño, cómo acabó; debajo, el nombre del nivel.
+	results.title.TextColor3 = finished and Color3.fromRGB(232, 196, 120) or Color3.fromRGB(222, 216, 204)
+	local how = perfect and "PERFECTO" or (finished and "NIVEL COMPLETADO" or "FIN DEL INTENTO")
+	results.title.Text = reason and string.format("%s   ·   %s", how, string.upper(reason)) or how
+	results.level.Text = level.name
 	results.percent.Text = "0%"
 	results.diamondsLabel.Text = ""
 	results.best.Text = ""
 	results.setGems(total)
+	results.setCrowns(crowns, crownTotal)
+	results.setBar(fraction)
 
 	local percent = math.floor(fraction * 100 + 0.5)
 	local accuracy = finished and runAccuracy()
@@ -1766,15 +1701,17 @@ local function showResults(finished, fraction, diamonds, reason)
 	local canContinue = not finished and results.checkpoint ~= nil
 	results.continue.Visible = canContinue
 	results.retry.Text = play.from and "Desde el inicio" or "Reintentar"
-	local n = 2 + (testing and 1 or 0) + (canContinue and 1 or 0)
-	local w = UDim2.new(1 / n, -(10 * (n - 1)) / n, 1, 0)
+	-- Botones cuadrados de contorno, del mismo tamaño (los centra la fila).
+	local w = UDim2.fromOffset(96, 84)
 	results.retry.Size = w
 	results.menu.Size = w
 	results.toEditor.Size = w
 	results.continue.Size = w
 
+	-- El mundo se oscurece despacio detrás.
+	results.card.BackgroundTransparency = 1
 	results.card.Visible = true
-	UI.pop(results.card, 1.08)
+	TweenService:Create(results.card, TweenInfo.new(0.4), { BackgroundTransparency = 0.38 }):Play()
 
 	task.spawn(function()
 		-- El porcentaje sube en medio segundo, suavizando al final.
@@ -2087,7 +2024,8 @@ local function beginPlaying()
 	state = "playing"
 	setStatus("", "")
 	hud.countdown.Text = ""
-	hud.bar.Visible = true
+	hud.bar.Visible = false -- (05/11/2026) sin barra jugando
+	hud.pauseButton.Visible = true
 	hud.fill.Size = UDim2.new(0, 0, 1, 0)
 
 	sound.Volume = sfx.musicVolume()
@@ -2117,13 +2055,28 @@ end
 
 -- Cuenta atras antes de jugar: da tiempo a leer el tramo inicial del camino
 -- y a soltar el toque de "empezar" antes de que la musica ya vaya corriendo.
+--
+-- (05/11/2026) Como en el original: desde la entrada ("toca para jugar")
+-- la canción empieza AL TOCAR, sin cuenta atrás (el escenario ya está
+-- armado: no se vuelve a armar, que se notaría un tirón). La cuenta queda
+-- solo para CONTINUAR desde un checkpoint, que empieza a media canción.
 local function startRun()
-	buildScene()
+	local fresh = state == "ready"
+	if not fresh then
+		buildScene()
+	end
+	if hud.intro then
+		hud.intro.hide()
+	end
 	state = "countdown"
 	setStatus("", "")
 	hideResults()
 	hud.statusLabel.TextColor3 = UI.color.ink
 	hud.countdown.TextColor3 = theme.trail
+	if not results.resume then
+		beginPlaying()
+		return
+	end
 
 	task.spawn(function()
 		for i = Config.countdownSeconds, 1, -1 do
@@ -2198,6 +2151,9 @@ end
 local function showMenu()
 	clearScene()
 	state = "menu"
+	if hud.intro then
+		hud.intro.close()
+	end
 	results.editorReturn = nil
 	-- Lo que se juegue desde el menu arranca desde la salida, a velocidad
 	-- normal.
@@ -2237,11 +2193,9 @@ end
 
 local function hideMenu()
 	home.homeFrame.Visible = false
-	hud.pauseButton.Visible = true
+	-- La pausa sale al empezar (beginPlaying); el HUD ya no se enseña.
+	hud.pauseButton.Visible = false
 	refreshGuideButton()
-	-- El HUD entra deslizandose desde arriba.
-	UI.slideIn(hud.frame, UDim2.new(0, 0, 0, -70))
-	UI.slideIn(hud.pauseButton, UDim2.new(0, 0, 0, -70))
 end
 
 -- Solo cambia el SoundId del Sound persistente y precarga; no crea uno
@@ -2306,7 +2260,10 @@ local function loadLevel(id)
 			-- y no una pantalla negra. startRun lo vuelve a armar limpio.
 			buildScene()
 			state = "ready"
-			setStatus(level.name, "Toca para empezar   ·   M vuelve al menú")
+			setStatus("", "")
+			if hud.intro then
+				hud.intro.show()
+			end
 		end
 		fade(1, 0.5)
 	end)
@@ -3486,9 +3443,10 @@ local function handleInput()
 		startRun()
 	elseif state == "playing" then
 		turn()
-	elseif state == "dead" or state == "won" then
-		startRun()
 	end
+	-- (05/11/2026) Muerto o ganado, un toque suelto no hace nada: se
+	-- decide con los botones (si no, el toque de ritmo que venías dando
+	-- se saltaba los resultados).
 end
 
 ----------------------------------------------------------------------
@@ -3688,7 +3646,7 @@ results.retry.MouseButton1Click:Connect(function()
 			results.resume = nil
 			hud.levelName.Text = level.name
 		end
-		startRun()
+		hud.toReady()
 	end
 end)
 results.menu.MouseButton1Click:Connect(function()
@@ -3749,7 +3707,7 @@ pauseUI.resume.MouseButton1Click:Connect(pauseUI.resumeGame)
 pauseUI.retry.MouseButton1Click:Connect(function()
 	if state == "paused" then
 		pauseUI.leavePause()
-		startRun()
+		hud.toReady()
 	end
 end)
 pauseUI.menu.MouseButton1Click:Connect(function()
@@ -3780,6 +3738,46 @@ function home.onPlay()
 	end
 end
 home.playButton.MouseButton1Click:Connect(home.onPlay)
+
+-- (05/11/2026) La ENTRADA al nivel, como en el original (PlayScreens):
+-- el mundo, Guía y Línea, "toca para jugar" y volver.
+hud.intro = hud.screens.intro(gui, {
+	guideOn = function()
+		return settings.guide
+	end,
+	onGuide = function()
+		if state == "ready" then
+			toggleGuide()
+		end
+	end,
+	onLine = function()
+		if state == "ready" and home.shop then
+			home.shop.onClose = nil
+			home.shop.open("pick", {
+				subtitle = level.name,
+				onPlay = function()
+					if state == "ready" then
+						loadLevel(currentLevelId)
+					end
+				end,
+			})
+		end
+	end,
+	onBack = function()
+		if state == "ready" then
+			showMenu()
+		end
+	end,
+})
+-- Volver a la entrada del nivel (reintentar): el mundo armado de nuevo y
+-- "toca para jugar".
+function hud.toReady()
+	hideResults()
+	buildScene()
+	state = "ready"
+	setStatus("", "")
+	hud.intro.show()
+end
 
 -- La pantalla de lineas: elegir antes de jugar, y la tienda.
 home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {

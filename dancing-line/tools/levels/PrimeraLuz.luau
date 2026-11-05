@@ -110,10 +110,10 @@ local SECTIONS = {
 	{ id = "noche", b0 = -10, b1 = 48, form = "rise",
 		tile = { { 108, 114, 134 }, { 96, 102, 124 } }, tileMat = "Slate", thick = DEPTH,
 		wall = { 78, 82, 96 }, wallMat = "Cobblestone", wallH = 1.2, cap = { 64, 86, 64 }, capMat = "Grass" },
-	{ id = "alba", b0 = 48, b1 = 96, form = "drop",
+	{ id = "alba", b0 = 48, b1 = 96, form = "float",
 		tile = { { 150, 108, 72 }, { 136, 96, 62 } }, tileMat = "WoodPlanks", thick = 0.8,
 		wall = { 112, 78, 52 }, wallMat = "WoodPlanks", wallH = 1.1, cap = { 140, 102, 68 }, capMat = "WoodPlanks" },
-	{ id = "caida", b0 = 96, b1 = 104, form = "fall",
+	{ id = "caida", b0 = 96, b1 = 104, form = "rise",
 		tile = { { 150, 140, 128 }, { 138, 128, 116 } }, tileMat = "Slate", thick = DEPTH,
 		wall = { 112, 104, 96 }, wallMat = "Slate", wallH = 1.2 },
 	{ id = "amanecer", b0 = 104, b1 = 152, form = "rise",
@@ -446,6 +446,10 @@ end
 local function formOf(sec, sideSign)
 	if sec.form == "rise" then
 		return { Anim = "rise", Area = 50, Spread = 22, Easing = "back" }
+	elseif sec.form == "float" then
+		-- (05/11/2026) el muelle SALE DEL AGUA, no cae del cielo (el dueño:
+		-- "sale como del cielo y no de abajo, se ve mal")
+		return { Anim = "slide", From = { 0, -6, 0 }, Area = 54, Spread = 24, Easing = "out" }
 	elseif sec.form == "drop" then
 		return { Anim = "slide", From = { 0, 16, 0 }, Area = 54, Spread = 24, Easing = "out" }
 	elseif sec.form == "fall" then
@@ -1341,6 +1345,88 @@ do
 end
 lap("mañana")
 
+-- 5e2. LA VIDA (05/11/2026, del video del original: un rebaño que camina
+-- por los campos y un ave grande que vuela junto a la línea). Rebaños de
+-- ovejas que cruzan un llano mientras pasas (solo donde el suelo es igual
+-- en todo su paseo), y un ave rapaz que acompaña a la línea un rato.
+do
+	local function rotOff(yaw, dx, dz)
+		local ry = math.rad(yaw)
+		return V(dx * math.cos(ry) + dz * math.sin(ry), 0, -dx * math.sin(ry) + dz * math.cos(ry))
+	end
+	local function sheep(p, yaw, anim)
+		local base = groundTop(p)
+		local wool = mix({ 232, 228, 216 }, rnd() * 0.06, { 200, 190, 170 })
+		local dark = { 56, 50, 48 }
+		local parts = {
+			{ n = "Lana", p = V(p.X, base + 1.45, p.Z), s = V(2.3, 1.5, 1.5), r = { 0, yaw, 0 }, c = wool, m = "SmoothPlastic" },
+			{ n = "Lomo", p = V(p.X, base + 2.25, p.Z), s = V(1.8, 0.4, 1.2), r = { 0, yaw, 0 }, c = mix(wool, 0.08), m = "SmoothPlastic" },
+		}
+		local head = p + rotOff(yaw, 1.45, 0)
+		table.insert(parts, { n = "Cabeza", p = V(head.X, base + 1.85, head.Z), s = V(0.9, 0.85, 0.75), r = { 0, yaw, 0 }, c = dark })
+		for _, lg in ipairs({ { 0.75, 0.45 }, { 0.75, -0.45 }, { -0.75, 0.45 }, { -0.75, -0.45 } }) do
+			local q = p + rotOff(yaw, lg[1], lg[2])
+			table.insert(parts, { n = "Pata", p = V(q.X, base + 0.4, q.Z), s = V(0.3, 0.8, 0.3), c = dark })
+		end
+		model("Oveja", anim, parts)
+		count("ovejas")
+	end
+	-- Un llano donde caminar: mismo suelo en todo el paseo y a la vista.
+	local function flatWalk(p, d)
+		local h = groundTop(p)
+		for k = 0, 4 do
+			local q = p - d * (k / 4)
+			if math.abs(groundTop(q) - h) > 0.01 or not clearOfRoad(q.X, q.Z, 3) then
+				return false
+			end
+		end
+		return viewClear(p, 4)
+	end
+	local flocks = 0
+	for _, fb in ipairs({ 18, 36, 110, 122, 134, 146, 160, 176 }) do
+		local pos, dir = at(beat(fb))
+		local sgn = (fb % 4 == 0) and 1 or -1
+		for far = 14, 40, 4 do
+			local p = besideRoad(pos, sgn, far)
+			local walkDir = dir * 18
+			if p and flatWalk(p, walkDir) and farEnough(p, 6) then
+				local yaw = math.deg(math.atan2(-dir.Z, dir.X))
+				local t0 = r3(beat(fb) - 2.5)
+				for k = 1, 5 do
+					local off = DN * ((k % 3 - 1) * 2.6 * sgn) + dir * (-(k - 1) * 1.9 + rnd() * 0.6)
+					local q = p + off
+					if clearOfRoad(q.X, q.Z, 2) then
+						sheep(q, yaw + (rnd() - 0.5) * 16, { Anim = "slide", From = { -walkDir.X, 0, -walkDir.Z }, At = t0, Duration = r3(9 + rnd() * 2), Easing = "inout" })
+					end
+				end
+				take(p, 6)
+				flocks += 1
+				break
+			end
+		end
+	end
+	counts.rebanos = flocks
+	-- El ave: vuela junto a la línea por los campos y se adelanta.
+	for _, ab in ipairs({ 60, 116, 164 }) do
+		local pos, dir = at(beat(ab))
+		local side = DN * ((ab % 2 == 0) and 9 or -9)
+		local p = pos + side + diag * 26 + V(0, levelAt(beat(ab)) + 13, 0)
+		local fly = diag * 70 + V(0, 4, 0)
+		local yaw = 45
+		local wing = { 92, 70, 52 }
+		model("Ave", { Anim = "slide", From = { -fly.X, -fly.Y, -fly.Z }, At = r3(beat(ab) - 1.2), Duration = 5.5, Easing = "inout" }, {
+			{ n = "Cuerpo", p = p, s = V(1.1, 0.8, 2.4), r = { 0, yaw, 0 }, c = wing },
+			{ n = "Cabeza", p = p + diag * 1.5 + V(0, 0.25, 0), s = V(0.7, 0.7, 0.7), r = { 0, yaw, 0 }, c = { 236, 230, 214 } },
+			{ n = "Ala", p = p + DN * 2 + V(0, 0.3, 0), s = V(1.3, 0.18, 3.4), r = { 0, yaw + 90, 8 }, c = mix(wing, 0.1, { 0, 0, 0 }) },
+			{ n = "Ala", p = p - DN * 2 + V(0, 0.3, 0), s = V(1.3, 0.18, 3.4), r = { 0, yaw + 90, -8 }, c = mix(wing, 0.1, { 0, 0, 0 }) },
+			{ n = "Cola", p = p - diag * 1.6, s = V(1, 0.15, 1.2), r = { 0, yaw, 0 }, c = mix(wing, 0.15, { 0, 0, 0 }) },
+		})
+		count("aves")
+		local _ = dir
+	end
+end
+lap("vida")
+
 -- 5f. LAS MONTAÑAS del fondo, a los dos lados de todo el recorrido: el
 -- marco del nivel (de noche se ven azuladas; de día, salvia).
 walk(70, 0, TOTAL, function(pos, _, t, sec)
@@ -1467,15 +1553,12 @@ do
 		part({ n = "Polen", p = V(q.X, -2 * DROP + 4, q.Z), s = V(50, 6, 50), c = { 255, 226, 150 }, m = "Neon", tr = 0.35, a = { Emit = "pollen", At = r3(beat(104)), Rate = 10 } })
 	end
 end
+-- (05/11/2026) Solo lo que enseña a jugar, y poco: el dueño, "hay exceso
+-- de información". El original no pone nada; aquí, tres frases cortas.
 local TEXTS = {
-	{ b = 0.5, dur = 2.4, text = "PRIMERA LUZ" },
-	{ b = 5, dur = 2.5, text = "Toca la pantalla, haz clic o pulsa Espacio para girar" },
-	{ b = 14, dur = 2.6, text = "Gira siempre con el golpe de la música" },
-	{ b = 43, dur = 2.6, text = "Una corona: si caes, sigues desde aquí" },
-	{ b = 80, dur = 2.2, text = "Ahora cuatro seguidos" },
-	{ b = 93, dur = 3.2, text = "Sin suelo, caes… y en el aire no se gira" },
-	{ b = 103, dur = 1.8, text = "¡Amanece!" },
-	{ b = 147, dur = 2.6, text = "El huerto: sigue el ritmo hasta la puerta" },
+	{ b = 4, dur = 3, text = "Toca para girar, siempre con el golpe" },
+	{ b = 80, dur = 2.2, text = "Cuatro seguidos" },
+	{ b = 93, dur = 2.8, text = "En el aire no se gira" },
 }
 for _, tx in ipairs(TEXTS) do
 	marker("Texto", tx.b, { 255, 200, 70 }, { Text = tx.text, At = r3(beat(tx.b)), Duration = tx.dur })

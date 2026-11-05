@@ -4281,3 +4281,31 @@ Datos nuevos del nivel que usa la pantalla: `order`, `subtitle`, `credits`,
 nuevos de pieza: `Label` (texto pintado encima, para los %) y en las claves
 de cielo `Clock` (hora del día). Partículas nuevas: `fireflies`, `embers`,
 `pollen`, `celebration`.
+
+### Entrar, jugar y acabar, como en el original (`PlayScreens.luau`, 05/11/2026)
+
+El dueño: "cuando entras a un nivel, que sea como en el original, con esa
+interfaz" y "hay exceso de información". Visto en su video:
+
+- **Al entrar** (`state == "ready"`): el nivel a pantalla completa con la
+  línea en la salida; abajo, dos botones finos de contorno, **Guía** y
+  **Línea**, un "toca para jugar" que respira y **←** para volver
+  (`hud.intro`). Tocar en cualquier otro sitio empieza: los botones se
+  encogen hacia la izquierda y se van, y la canción arranca **sin cuenta
+  atrás** (`startRun` ya no rearma el escenario si viene de la entrada; la
+  cuenta queda solo para Continuar desde un checkpoint).
+- **Jugando**: nada en pantalla (`hud.frame` oculto: ni nombre, ni %, ni
+  gemas, ni milisegundos; sin barra), solo una pausa de contorno. Los
+  textos del nivel son letra fina sobre el mundo, sin pastilla, y Primera
+  Luz solo tiene tres.
+- **Al acabar**: el mundo oscurecido, cómo acabó en pequeño, el nombre,
+  las tres coronas, el porcentaje con su barra marcada cada 10 %, los
+  diamantes "4 / 10", el detalle, y botones cuadrados de contorno
+  (Continuar con filo de latón, Reintentar, Editor, Menú). Un toque suelto
+  ya no reinicia: se decide con los botones. **Reintentar** (y Reintentar
+  de la pausa) vuelve a la entrada (`hud.toReady`).
+
+En Primera Luz, el muelle del lago ya no cae del cielo: **sale del agua**
+(forma "float"), y la caída de las terrazas sube de abajo. Y hay vida
+como en el original: **rebaños de ovejas** que cruzan los llanos mientras
+pasas y un **ave** que vuela junto a la línea.

@@ -47,7 +47,8 @@ return function(t)
 		t.eq(world.starts, 1)
 		t.eq(#world.finishes, 1)
 		local list = Stage.texts(level, "PrimeraLuz")
-		t.ok(#list >= 6, "enseña con textos")
+		-- (05/11/2026: pocos, el dueño pidió menos información en pantalla)
+		t.ok(#list >= 3 and #list <= 4, "enseña con pocos textos")
 		for i = 2, #list do
 			t.ok(list[i].t >= list[i - 1].t + list[i - 1].dur - 1e-6,
 				string.format("el texto %d empieza antes de que acabe el %d", i, i - 1))
