@@ -40,6 +40,15 @@ end
 	nivel y Lighting es local a quien lo ve: no hay razon para molestar al
 	servidor ni para que el tema de uno afecte al de otro.
 ]]
+-- Las seis caras del cielo, las del cielo claro de Roblox y las que había.
+local SKY_FACES = { "SkyboxBk", "SkyboxDn", "SkyboxFt", "SkyboxLf", "SkyboxRt", "SkyboxUp" }
+local PLAIN_SKY = {
+	SkyboxBk = "rbxasset://textures/sky/sky512_bk.tex", SkyboxDn = "rbxasset://textures/sky/sky512_dn.tex",
+	SkyboxFt = "rbxasset://textures/sky/sky512_ft.tex", SkyboxLf = "rbxasset://textures/sky/sky512_lf.tex",
+	SkyboxRt = "rbxasset://textures/sky/sky512_rt.tex", SkyboxUp = "rbxasset://textures/sky/sky512_up.tex",
+}
+local savedSkybox = nil
+
 function Theme.apply(theme)
 	Lighting.Ambient = theme.ambient
 	Lighting.OutdoorAmbient = theme.ambient
@@ -55,6 +64,11 @@ function Theme.apply(theme)
 	Lighting.Brightness = theme.brightness or 1.7
 	Lighting.GlobalShadows = true
 	Lighting.ShadowSoftness = 0.35
+	-- (05/11/2026) Sol más de lado: cada cara de una forma facetada recibe
+	-- un tono distinto (arriba, lado, sombra), que es lo que hace que se lean.
+	Lighting.GeographicLatitude = theme.latitude or 41.733
+	Lighting.EnvironmentDiffuseScale = theme.envDiffuse or 0
+	Lighting.EnvironmentSpecularScale = 0
 
 	--[[
 		El cielo de las referencias es un color liso, y Roblox no tiene un
@@ -72,6 +86,21 @@ function Theme.apply(theme)
 	sky.StarCount = 0
 	sky.SunAngularSize = theme.sun and 7 or 0
 	sky.MoonAngularSize = 0
+	--[[
+		(05/11/2026) Las texturas del cielo del lobby (oscuras) apagaban el
+		color de los niveles. Un tema con plainSky usa el cielo claro de
+		Roblox (el fondo de color lo ponen la Atmosphere y el Backdrop del
+		nivel); los demás (el lobby) recuperan las texturas que había.
+	]]
+	if not savedSkybox then
+		savedSkybox = {}
+		for _, face in ipairs(SKY_FACES) do
+			savedSkybox[face] = sky[face]
+		end
+	end
+	for _, face in ipairs(SKY_FACES) do
+		sky[face] = theme.plainSky and PLAIN_SKY[face] or savedSkybox[face]
+	end
 
 	local atmosphere = Lighting:FindFirstChildOfClass("Atmosphere")
 	if not atmosphere then

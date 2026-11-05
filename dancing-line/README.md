@@ -4347,3 +4347,27 @@ niveles y lo vayas perfeccionando; así cada nivel no es empezar de 0".
 - `World.forRun` con miles de suelos tarda ~1 s: LineClient lo guarda por
   nivel (`play.worldOf`) y ProgressService también (`judgeWorlds`, solo
   los niveles del juego; los borradores del editor se arman cada vez).
+
+### El arte nuevo de los niveles (05/11/2026)
+
+El dueño: "en gameplay es aburrido y estéticamente horrible; mira las
+capturas en su totalidad", y "su uso de colores vivos y bien contrastados…
+los colores pastel o suaves… no hay tanto caos visual; la ambientación es lo
+que debes investigar". Se vieron las 75 hojas de capturas del informe de
+Grok, se hizo una escena de muestra en Studio hasta dar con el tono y se
+llevó al juego (detalle y reglas en `tools/levels/MANUAL.md`, "La dirección
+de arte"):
+
+- **Juego**: atributo `Backdrop` (LevelData) — Stage pinta esas piezas del
+  color del cielo de cada momento (`stage.backdrops` en `Stage.sky`).
+  `Theme.apply`: `plainSky` (cielo claro de Roblox en los niveles; el lobby
+  recupera sus texturas), `latitude` y `envDiffuse` (sol de lado). El tema
+  `alba` con los valores nuevos.
+- **Kit v2**: `L.mesas()` (una meseta por tramo), camino crema
+  (`route.style = "path"`), `L.terrace` / `L.terraceFits`, `L.block`,
+  `L.backdrop()` (plano y pasillo de paredes), `L.groundTop` sobre mesetas
+  y terrazas. Catálogo: `facetTree`, `facetPine`, `facetRock`, `arch`,
+  `farMesas`, `lamp`.
+- **Primera Luz** rehecha con cinco paletas (lavanda, rosa, melocotón,
+  dorado, menta), el decorado en terrazas y en grupos, un momento por
+  sección; de 8.700 piezas a 2.350.

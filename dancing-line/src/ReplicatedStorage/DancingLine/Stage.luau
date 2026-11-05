@@ -866,7 +866,7 @@ end
 	devuelve a como estaba.
 ]]
 function Stage.attach(model)
-	local stage = { model = model, items = {}, resets = {}, tracks = {}, cameraKeys = {}, skyKeys = {}, emitters = {}, sounds = {} }
+	local stage = { model = model, items = {}, resets = {}, tracks = {}, cameraKeys = {}, skyKeys = {}, emitters = {}, sounds = {}, backdrops = {} }
 	local trackOf = {}
 
 	-- Lo que hace falta para devolver un objeto a su pose base.
@@ -955,6 +955,10 @@ function Stage.attach(model)
 	local function scan(container)
 		for _, child in ipairs(container:GetChildren()) do
 			if child:IsA("BasePart") then
+				-- (05/11/2026) el fondo: se pinta del color del cielo (Stage.sky)
+				if child:GetAttribute("Backdrop") == true then
+					table.insert(stage.backdrops, child)
+				end
 				if child:GetAttribute("CameraKey") == true then
 					table.insert(stage.cameraKeys, cameraKey(child))
 				elseif child:GetAttribute("SkyKey") == true then
@@ -1241,6 +1245,10 @@ function Stage.sky(stage, t, baseFog, baseAmbient)
 	if atmosphere then
 		atmosphere.Color = fog
 		atmosphere.Decay = fog
+	end
+	-- El fondo del nivel, del mismo color que el cielo (ver Backdrop).
+	for _, part in ipairs(stage.backdrops or {}) do
+		part.Color = fog
 	end
 	-- Post-proceso: parte de la base del tema (Theme.POST).
 	local post = Stage.post(stage, t)

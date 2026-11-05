@@ -506,7 +506,13 @@ function Kit.begin(spec)
 					return pc.dir.X ~= 0 and V(step, h, WIDTH) or V(WIDTH, h, step)
 				end
 				local sideSign = (k % 2 == 0) and 1 or -1
-				if rs.style == "planks" then
+				if rs.style == "path" then
+					-- (arte v2) el camino CREMA sobre la meseta: lo que se pisa.
+					-- Sube de debajo del césped al acercarse (se forma).
+					local a = L.formOf(s, sideSign)
+					a.Floor = true
+					L.part({ n = "Camino", p = V(c.X, pc.level - 0.3, c.Z), s = size(0.6), c = rs.color or { 253, 242, 224 }, m = "SmoothPlastic", a = a })
+				elseif rs.style == "planks" then
 					local thick = rs.thick or 0.8
 					local a = L.formOf(s, sideSign)
 					a.Floor = true
@@ -1045,6 +1051,159 @@ function Kit.begin(spec)
 		print(string.format("%s: piezas=%d (objetos %d) tramos=%d toques=%d duracion=%.1f s recorrido=%.0f studs  %s",
 			path, total, #objects, L.tileCount, #tapTimes, info.length, TOTAL, table.concat(summary, " ")))
 		L.lap("fin")
+	end
+
+	------------------------------------------------------------------
+	-- ARTE v2 (05/11/2026): mesetas, terrazas y fondo liso
+	------------------------------------------------------------------
+	--[[
+		Tras estudiar TODAS las capturas del informe: pocas formas grandes y
+		limpias, una familia de color por escena, el fondo liso del color del
+		cielo, y mucho aire entre las cosas. Las celdas de 8 studs de sculpt
+		eran ruido visual; esto las sustituye:
+
+		L.mesas()   una MESETA por tramo del camino: césped arriba (se pisa,
+		            un poco más bajo que el camino crema) y acantilado debajo
+		            (sólido) hasta el valle. sec.mesa = { cap, body, width }.
+		            Las secciones con sec.mesa.style = "lake" no llevan meseta:
+		            agua (mata) con el lecho debajo.
+		L.terrace(center, size, top, look)  una TERRAZA (plataforma) a un lado:
+		            el escenario del decorado (árboles, molino, río...). Se
+		            pisa y es sólida, como todo.
+		L.backdrop()  el FONDO: un plano muy hondo y paredes lejanas que
+		            Stage pinta del color del cielo (Backdrop).
+		L.groundTop(p)  la altura del suelo bajo un punto (mesetas y terrazas).
+	]]
+	local grounds = {}
+	local function addGround(x0, x1, z0, z1, top)
+		table.insert(grounds, { x0 = x0, x1 = x1, z0 = z0, z1 = z1, top = top })
+	end
+	function L.groundTop(p)
+		local best = nil
+		for _, g in ipairs(grounds) do
+			if p.X >= g.x0 and p.X <= g.x1 and p.Z >= g.z0 and p.Z <= g.z1 and (best == nil or g.top > best) then
+				best = g.top
+			end
+		end
+		return best or (L.bandBase(p) - (L.SINK or 70))
+	end
+	function L.bandBase(p)
+		local y = -DEPTH
+		for _, e in ipairs(fallEdges) do
+			if (along(p) - along(e)) * FALL_SIGN > 0 then
+				y -= DROP
+			end
+		end
+		return y
+	end
+	-- Un bloque de tierra con su césped: césped que se pisa, tierra sólida.
+	function L.block(name, x0, x1, z0, z1, top, cap, body, bottom, capMat)
+		local capT = 1.8 -- más que Run.REACH (ver route)
+		local cx, cz, sx, sz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
+		L.part({ n = name, p = V(cx, top - capT / 2, cz), s = V(sx, capT, sz), c = cap, m = capMat or "SmoothPlastic", a = { Floor = true } })
+		local h = (top - capT) - bottom
+		if h > 0.05 then
+			L.part({ n = name .. "Ladera", p = V(cx, bottom + h / 2, cz), s = V(sx, h, sz), c = body, m = "SmoothPlastic", a = { Solid = true } })
+		end
+		addGround(x0, x1, z0, z1, top)
+	end
+	function L.mesas(opts)
+		opts = opts or {}
+		local SINK = opts.sink or 70
+		L.SINK = SINK
+		for _, pc in ipairs(pieces) do
+			local M = pc.sec.mesa or {}
+			if M.style == "lake" then
+				continue
+			end
+			local MW = M.width or 14
+			local extra = (MW - WIDTH) / 2
+			local r = pc.rect
+			local x0, x1, z0, z1 = r.x0, r.x1, r.z0, r.z1
+			-- a lo ancho, siempre; a lo largo, en las esquinas (no en el borde
+			-- de una caída: ahí la meseta acaba en seco)
+			local backX = pc.startKind ~= "edge" and extra or 0
+			local frontX = pc.endKind ~= "edge" and extra or 0
+			if pc.dir.X ~= 0 then
+				z0, z1 = z0 - extra, z1 + extra
+				if pc.dir.X > 0 then x0, x1 = x0 - backX, x1 + frontX else x0, x1 = x0 - frontX, x1 + backX end
+			else
+				x0, x1 = x0 - extra, x1 + extra
+				if pc.dir.Z > 0 then z0, z1 = z0 - backX, z1 + frontX else z0, z1 = z0 - frontX, z1 + backX end
+			end
+			L.block("Meseta", x0, x1, z0, z1, pc.level - 0.3, M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }, pc.level - SINK)
+		end
+		L.lap("mesetas")
+	end
+	-- Una terraza a un lado del camino. look = { cap, body, top (altura), water? }
+	function L.terrace(center, sx, sz, top, look)
+		local x0, x1, z0, z1 = center.X - sx / 2, center.X + sx / 2, center.Z - sz / 2, center.Z + sz / 2
+		L.block("Terraza", x0, x1, z0, z1, top, look.cap, look.body, top - (look.depth or 60))
+		L.count("terrazas")
+	end
+	-- ¿Cabe una terraza aquí sin pisar el camino ni tapar la cámara?
+	function L.terraceFits(center, sx, sz, margin)
+		local m = margin or 4
+		for _, g in ipairs({ { -1, -1 }, { 1, -1 }, { -1, 1 }, { 1, 1 }, { 0, 0 } }) do
+			local q = center + V(g[1] * sx / 2, 0, g[2] * sz / 2)
+			if not L.clearOfRoad(q.X, q.Z, m + 4) then
+				return false
+			end
+		end
+		local hx, hz = sx / 2 + m + 4, sz / 2 + m + 4
+		for _, r in ipairs(rects) do
+			if r.x1 > center.X - hx and r.x0 < center.X + hx and r.z1 > center.Z - hz and r.z0 < center.Z + hz then
+				return false
+			end
+		end
+		return true
+	end
+	function L.backdrop()
+		local cx, cz = 0, 0
+		for _, r in ipairs(rects) do
+			cx += (r.x0 + r.x1) / 2
+			cz += (r.z0 + r.z1) / 2
+		end
+		cx, cz = cx / #rects, cz / #rects
+		local span = 0
+		for _, r in ipairs(rects) do
+			span = math.max(span, math.abs(r.x0 - cx), math.abs(r.x1 - cx), math.abs(r.z0 - cz), math.abs(r.z1 - cz))
+		end
+		local R = span + 500
+		-- (cerca: a mucha distancia la bruma lo vuelve del azul del cielo)
+		local low = -DEPTH - DROP * #FALLS - 150
+		--[[
+			El CIELO que se ve arriba: un pasillo de paredes altas a los dos
+			lados del recorrido (a 420 studs) y en las dos puntas. Lejos, la
+			bruma de Roblox tira al azul del cielo; a esta distancia manda el
+			color de la pared, que Stage pinta del color de cada momento.
+		]]
+		local d = 0
+		while d < TOTAL + 1400 do
+			local pos = L.routeAt(math.min(d, TOTAL))
+			for _, sgn in ipairs({ -1, 1 }) do
+				local c = pos + diag * 500 + DN * (sgn * 420)
+				L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, -45, 0 }, s = V(2048, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+			end
+			d += 1300
+		end
+		for _, e in ipairs({ { V(0, 0, 0), -1 }, { finishPos, 1 } }) do
+			local c = e[1] + diag * (e[2] * 420)
+			L.part({ n = "Fondo", p = V(c.X, low + 450, c.Z), r = { 0, 45, 0 }, s = V(1000, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+		end
+		-- el plano de abajo, en baldosas de 2048 (lo más grande que admite Roblox)
+		local n = math.ceil(2 * R / 2048)
+		for i = 0, n - 1 do
+			for j = 0, n - 1 do
+				L.part({ n = "Fondo", p = V(cx - R + (i + 0.5) * 2048, low, cz - R + (j + 0.5) * 2048), s = V(2048, 2, 2048), c = { 252, 208, 174 }, a = { Backdrop = true } })
+			end
+		end
+		-- y un anillo de paredes lejanas
+		local count = math.max(8, math.ceil(2 * math.pi * R / 1900))
+		for k = 0, count - 1 do
+			local ang = 2 * math.pi * k / count
+			L.part({ n = "Fondo", p = V(cx + math.sin(ang) * R, low + 450, cz + math.cos(ang) * R), r = { 0, math.deg(ang), 0 }, s = V(2048, 900, 2), c = { 252, 208, 174 }, a = { Backdrop = true } })
+		end
 	end
 
 	L.lap("trazo y tramos")

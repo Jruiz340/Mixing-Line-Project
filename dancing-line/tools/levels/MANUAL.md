@@ -40,6 +40,38 @@ sirva para otros niveles se pasa al kit o al catálogo.
 - **Nunca darle a Play en Studio** (el PC del dueño se cuelga). Mirar con
   capturas en modo edición (abajo).
 
+## La dirección de arte (05/11/2026, tras ver TODAS las capturas)
+
+El dueño: "estéticamente horrible… su uso de colores vivos y bien
+contrastados, la buena forma de crear montañas u objetos e integrarlos, los
+colores pastel o suaves; no hay tanto caos visual; la ambientación es lo que
+debes investigar". Lo que hacen las 75 hojas de capturas, y cómo se hace aquí:
+
+1. **Una familia de color por escena.** Cielo, niebla y fondo son el mismo
+   tono (melocotón, menta, lavanda, dorado, rosa…). El suelo es un tono
+   hermano y la **línea es el único acento fuerte** (coral). Cada sección
+   tiene su paleta (`PAL` en el cuaderno de Primera Luz).
+2. **Fondo liso del color del cielo.** `L.backdrop()`: un plano bajo todo y
+   un pasillo de paredes altas a 420 studs, con `Backdrop = true`: Stage los
+   pinta del color de la clave de cielo de cada momento. (Lejos, la bruma de
+   Roblox tira al azul del cielo: por eso el fondo va CERCA.) El tema del
+   nivel lleva `plainSky = true` (fuera las texturas oscuras del lobby).
+3. **Pocas formas, grandes y limpias.** `L.mesas()`: una meseta por tramo
+   (pradera que se pisa + acantilado sólido), el camino **crema** encima
+   (`route.style = "path"`), y el decorado en **terrazas** a los lados
+   (`L.terrace`), **en grupos** (una escena por terraza: un bosquecillo, un
+   bancal de trigo en hileras, un grupo de rocas). Nada de cosas sueltas ni
+   de celdas pequeñas (las celdas de 8 studs eran el "caos").
+4. **Facetas con luz de lado.** Árboles, pinos y rocas de bloques girados
+   (`Props.facetTree`, `facetPine`, `facetRock`); el sol más de lado
+   (`latitude`, `clockTime` 14,6, `brightness` 2,8) da a cada cara su tono.
+   Todo SmoothPlastic.
+5. **Profundidad**: mesetas lejanas (`Props.farMesas`) mezcladas con el
+   color del cielo, que se funden en él.
+6. **Un momento por sección** (arco, farolillos, cascada, molino, arcos,
+   puerta) y algo que se mueve con la música (cristales que suben al golpe,
+   estandartes por frase, rebaños, aves, partículas suaves).
+
 ## Principios de diseño (del informe de Grok y del video del original)
 
 1. **La canción manda.** Se mide BPM y primer golpe; se marcan las
@@ -159,6 +191,17 @@ Noche en el bosque → lago al alba → cascada → campos → huerto → puerta
     (camino y terreno) es de 1,8.
   - Con miles de suelos, `World.forRun` tarda ~1 s: el cliente y el
     servidor lo guardan por nivel (no se rearma al reintentar).
-- Pendiente de mejorar: el trigo son bloques; las montañas son cajas
-  toscas; más animales por sección; los frutales grandes junto a la
-  cámara.
+- 4ª, **dueño**: "todo funciona, pero en gameplay es aburrido y
+  estéticamente horrible; mira las capturas en su totalidad"; "la
+  ambientación es lo que debes investigar".
+- 5ª: **el arte nuevo** (ver "La dirección de arte"). Primero una escena de
+  muestra en Studio hasta dar con el tono; luego kit v2 (mesetas, terrazas,
+  fondo, facetas) y Primera Luz con cinco paletas (lavanda, rosa,
+  melocotón, dorado, menta). De 8.700 piezas a 2.350.
+  Lecciones: el cielo que asoma arriba es el del skybox (por eso las
+  paredes del fondo, cerca); una Atmosphere más densa NO tiñe el cielo, lo
+  agrisa; las terrazas todas iguales (columnas altas) cansan: variar
+  tamaño y altura.
+- Pendiente: que el "gameplay" no aburra (ver lo que diga el dueño de la
+  5ª vuelta): más variedad de camino (puentes, caídas, cambios de
+  velocidad), y formas de terreno menos de caja.

@@ -237,6 +237,106 @@ function Props.bind(L)
 		end)
 	end
 
+	------------------------------------------------------------------
+	-- ARTE v2 (05/11/2026): formas FACETADAS (bloques girados al azar:
+	-- con el sol de lado cada cara sale de un tono), grandes y en grupos.
+	------------------------------------------------------------------
+	local function ang()
+		return math.floor(L.rnd() * 360)
+	end
+	-- Árbol de copa facetada (3 bloques girados). crown = { c1, c2, c3 }.
+	function P.facetTree(p, h, crown, trunk)
+		if not L.viewClear(p, h * 0.3) then
+			return false
+		end
+		local base = L.groundTop(p)
+		local parts = { { n = "Tronco", p = V(p.X, base + h * 0.3, p.Z), s = V(h * 0.12, h * 0.6, h * 0.12), c = trunk or { 132, 88, 78 } } }
+		for k = 1, 3 do
+			local s = h * (0.64 - k * 0.08)
+			table.insert(parts, { n = "Copa", p = V(p.X + (L.rnd() - 0.5) * 1.6, base + h * (0.62 + k * 0.09), p.Z + (L.rnd() - 0.5) * 1.6),
+				s = V(s, s * 0.85, s), r = { ang(), ang(), ang() }, c = crown[k] or crown[1] })
+		end
+		L.model("Arbol", nil, parts)
+		L.take(p, h * 0.3)
+		L.count("arboles")
+		return true
+	end
+	-- Pino facetado: tronco y tres conos de bloques girados 45°.
+	function P.facetPine(p, h, green)
+		if not L.viewClear(p, h * 0.22) then
+			return false
+		end
+		local base = L.groundTop(p)
+		local g = green or { 92, 168, 132 }
+		local parts = { { n = "Tronco", p = V(p.X, base + h * 0.12, p.Z), s = V(h * 0.08, h * 0.24, h * 0.08), c = { 120, 84, 72 } } }
+		for k = 0, 2 do
+			local w = h * (0.46 - k * 0.12)
+			table.insert(parts, { n = "Copa", p = V(p.X, base + h * (0.32 + k * 0.22), p.Z), s = V(w, h * 0.24, w), r = { 0, 45 + k * 15, 0 }, c = mix(g, k * 0.07) })
+		end
+		L.model("Pino", nil, parts)
+		L.take(p, h * 0.2)
+		L.count("pinos")
+		return true
+	end
+	-- Roca facetada (2-3 bloques girados).
+	function P.facetRock(p, s, color)
+		local base = L.groundTop(p)
+		local parts = {}
+		for k = 1, 2 + math.floor(L.rnd() * 2) do
+			local k2 = 1 - (k - 1) * 0.28
+			table.insert(parts, { n = "Roca", p = V(p.X + (L.rnd() - 0.5) * s * 0.6, base + s * 0.25 * k2, p.Z + (L.rnd() - 0.5) * s * 0.6),
+				s = V(s * 1.3 * k2, s * k2, s * 1.1 * k2), r = { math.floor((L.rnd() - 0.5) * 50), ang(), math.floor((L.rnd() - 0.5) * 50) }, c = mix(color, (k - 1) * 0.06) })
+		end
+		L.model("Roca", nil, parts)
+		L.take(p, s)
+		L.count("rocas")
+	end
+	-- Un arco sobre el camino (el momento de una sección). Se levanta al pasar.
+	function P.arch(pos, dir, stone, roof, y)
+		local normal = V(-dir.Z, 0, dir.X)
+		local half = L.HALF + 3
+		local parts = {}
+		for _, sgn in ipairs({ -1, 1 }) do
+			local q = pos + normal * (sgn * half)
+			table.insert(parts, { n = "Pilar", p = V(q.X, y + 6, q.Z), s = V(3, 12, 3), c = stone })
+			table.insert(parts, { n = "Capitel", p = V(q.X, y + 12.8, q.Z), s = V(3.8, 1.6, 3.8), c = mix(stone, 0.06, { 0, 0, 0 }) })
+		end
+		local len = half * 2 + 4
+		table.insert(parts, { n = "Dintel", p = V(pos.X, y + 14.2, pos.Z), s = dir.X ~= 0 and V(4, 2, len) or V(len, 2, 4), c = stone })
+		table.insert(parts, { n = "Tejado", p = V(pos.X, y + 15.7, pos.Z), s = dir.X ~= 0 and V(4.4, 1, len + 0.8) or V(len + 0.8, 1, 4.4), c = roof })
+		L.model("Arco", { Anim = "rise", Area = 70, Spread = 30, Easing = "back" }, parts)
+		L.count("arcos")
+	end
+	-- MESETAS LEJANAS: pocas, grandes, que se funden en el cielo. colorOf(sec)
+	-- devuelve { cap, body }.
+	function P.farMesas(step, colorOf)
+		L.walk(step or 90, 0, L.TOTAL, function(pos, _, _, sec)
+			for _, sgn in ipairs({ -1, 1 }) do
+				if L.rnd() < 0.75 then
+					local p = pos + L.DN * (sgn * (140 + L.rnd() * 110)) + L.diag * ((L.rnd() - 0.5) * 60)
+					local w, h = 40 + L.rnd() * 50, 50 + L.rnd() * 70
+					local base = L.bandBase(p) - 110
+					local col = colorOf(sec)
+					local yaw = 45 + math.floor((L.rnd() - 0.5) * 16)
+					L.model("Lejana", nil, {
+						{ n = "Roca", p = V(p.X, base + h / 2, p.Z), s = V(w, h, w * 0.85), r = { 0, yaw, 0 }, c = col.body },
+						{ n = "Cesped", p = V(p.X, base + h + 0.8, p.Z), s = V(w + 0.4, 1.6, w * 0.85 + 0.4), r = { 0, yaw, 0 }, c = col.cap },
+					})
+					L.count("lejanas")
+				end
+			end
+		end)
+	end
+	-- Farol de poste con luz cálida (se enciende al pasar).
+	function P.lamp(p, y)
+		L.model("Farol", nil, {
+			{ n = "Poste", p = V(p.X, y + 2.6, p.Z), s = V(0.4, 5.2, 0.4), c = { 96, 72, 64 } },
+			{ n = "Tejadillo", p = V(p.X, y + 5.5, p.Z), s = V(1.2, 0.25, 1.2), c = { 96, 72, 64 } },
+		})
+		L.part({ n = "Luz", p = V(p.X, y + 5, p.Z), s = V(0.8, 0.8, 0.8), c = { 255, 214, 150 }, m = "Neon", a = { Anim = "appear", Area = 40, Spread = 14 } })
+		L.count("faroles")
+	end
+
 	return P
 end
 

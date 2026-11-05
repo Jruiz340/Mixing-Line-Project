@@ -75,6 +75,10 @@ local ATTRIBUTES = {
 	-- (04/11/2026) Label: un texto pintado en la cara de arriba de la pieza
 	-- (los marcadores de % del suelo, letreros). No es un marcador: se ve.
 	Label = "string",
+	-- (05/11/2026) Backdrop: el FONDO del nivel (un plano hondo y paredes
+	-- lejanas). Stage lo pinta del color del cielo en cada momento: así el
+	-- nivel flota en un solo color, como en las referencias.
+	Backdrop = "boolean",
 	-- E5: marcadores de juego.
 	Diamond = "boolean", Crown = "boolean", Checkpoint = "boolean",
 	-- Impulso: `Rise` es cuanto sube (ver Run); de ahi cae con la gravedad.

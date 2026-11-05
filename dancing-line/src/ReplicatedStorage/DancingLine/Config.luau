@@ -348,20 +348,28 @@ return {
 		-- PRIMERA LUZ (04/11/2026): de la noche azul al amanecer dorado (las
 		-- claves de cielo del nivel hacen el viaje); la linea en coral. Se ve
 		-- lejos (el sol sale sobre la meta, a cientos de studs).
+		-- (05/11/2026, ARTE NUEVO tras estudiar todas las capturas: una
+		-- familia de color por escena, fondo liso del color del cielo,
+		-- cielo claro, sol de lado para que las facetas se lean)
 		alba = {
-			ground = Color3.fromRGB(46, 62, 54),
-			fog = Color3.fromRGB(22, 26, 48),
-			ambient = Color3.fromRGB(108, 116, 156),
-			path = Color3.fromRGB(226, 204, 164),
-			pathAlt = Color3.fromRGB(212, 188, 148),
-			edge = Color3.fromRGB(126, 98, 70),
-			trail = Color3.fromRGB(232, 87, 74),
-			corner = Color3.fromRGB(217, 164, 65),
+			ground = Color3.fromRGB(152, 210, 118),
+			fog = Color3.fromRGB(252, 208, 174),
+			ambient = Color3.fromRGB(190, 152, 142),
+			path = Color3.fromRGB(253, 242, 224),
+			pathAlt = Color3.fromRGB(244, 230, 208),
+			edge = Color3.fromRGB(232, 154, 120),
+			trail = Color3.fromRGB(236, 84, 72),
+			corner = Color3.fromRGB(236, 84, 72),
 			props = "bosque",
 			fogStart = 160,
 			fogEnd = 1000,
-			atmosphere = 0.3,
-			haze = 1.4,
+			atmosphere = 0.42,
+			haze = 2,
+			plainSky = true,
+			brightness = 2.8,
+			clockTime = 14.6,
+			latitude = 30,
+			envDiffuse = 0.25,
 		},
 
 		desierto = {
