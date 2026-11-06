@@ -15,6 +15,17 @@ sirva para otros niveles se pasa al kit o al catálogo.
   `lune run tools/levels/<Nivel>` desde `dancing-line/` (unos 5-6 min) y
   escriben `src/ReplicatedStorage/DancingLine/Levels/<Nivel>.luau` (DATOS).
 - **Ejemplo completo**: `tools/levels/PrimeraLuz.luau` (el primer nivel).
+- **Estudio de caminos** (`tools/levels/ESTUDIO_CAMINOS.md`, 05/11/2026):
+  la "tesis" sacada de las ~800 imágenes del archivo. Contiene:
+  - 44 tipos de camino en 9 familias, cada uno con su receta en el kit;
+  - las reglas para que el juez y lo que se ve no se contradigan;
+  - la dificultad por tipo, triggers y animaciones;
+  - fondos y color profesional;
+  - las rutas opcionales con diamantes (el ROMBO);
+  - el tutorial de 14 pasos.
+
+  **Leerlo antes de elegir el camino de cada sección**: el dueño
+  (05/11): "siempre el camino de la línea es lo mismo de siempre".
 
 ## Lo que pide el dueño (no negociable)
 
@@ -130,7 +141,9 @@ debes investigar". Lo que hacen las 75 hojas de capturas, y cómo se hace aquí:
 
 ## Cómo se hace un nivel (paso a paso)
 
-1. Leer este manual y el cuaderno de Primera Luz.
+1. Leer este manual, el cuaderno de Primera Luz y `ESTUDIO_CAMINOS.md`
+   (§1, §2, §4 y su tutorial, §12). Cada sección, con un TIPO de camino
+   del catálogo distinto del de la anterior.
 2. Elegir canción (Creator Store, APM) y medirla en Studio con los scripts
    de `tools/levels/tempo/` (LEEME): BPM, primer golpe, si el pulso es
    FIRME (las de ambiente no sirven) y la energía por compás.
@@ -430,3 +443,29 @@ frame perfect".
 - 1ª vuelta en Studio: la lava del fondo (placas de Neon grandes a los dos
   lados) con el brillo salía amarilla y daba caos: menos, más pequeñas y
   de un coral más hondo.
+
+### El estudio de caminos (05/11/2026) — sin nivel nuevo: la "tesis"
+
+**Dueño**: "no hemos innovado y siempre el camino de la línea es lo mismo
+de siempre. Mira las 800 imágenes, haz un informe de tipos de caminos y
+cómo armarlos... Es como una tesis". Va en `ESTUDIO_CAMINOS.md`. Lo más
+importante, comprobado con `Run`:
+
+- **Andando, la línea no cambia de altura.** Solo cambia al aterrizar.
+  Un escalón de 1,2 con su cuerpo sólido la estrella, y un suelo un poco
+  más bajo la deja flotando. Los desniveles van con caídas o impulsos.
+  Una escalera "a saltitos" funciona: impulso de rise 1,6, entre 3 y 7
+  studs antes de cada borde.
+- **Las rendijas de verdad (0,4) entre pilares no tumban, pero levantan el
+  polvo de aterrizar en cada una.** El suelo del juez va continuo y los
+  pilares son decorado.
+- **El ROMBO**: dos zigzags entre las mismas dos esquinas tardan lo mismo
+  (|dx| + |dz|), así que una ruta opcional se junta con la normal en el
+  mismo segundo y la música no se descoloca. Condiciones:
+  - el mismo tiempo en cada eje;
+  - la misma paridad de toques;
+  - sin cambios de velocidad dentro del rombo (con uno dentro, ya no
+    coinciden).
+
+  Es la base de los caminos secretos con diamantes; falta
+  `spec.branches` en el kit (§11.5).

@@ -24,6 +24,15 @@ encontraste.
      pueden editar normal. El nivel lo escribe el cuaderno con Lune.
    - Responde al dueño en español sencillo.
 3. Mira el ejemplo completo: `dancing-line/tools/levels/PrimeraLuz.luau`.
+4. Lee `dancing-line/tools/levels/ESTUDIO_CAMINOS.md`, el estudio de
+   caminos del original:
+   - el catálogo de 44 tipos de camino con su receta;
+   - las reglas para que lo que se ve y el juez coincidan;
+   - dificultad, triggers, fondos, color y rutas opcionales (el rombo);
+   - el tutorial de 14 pasos.
+
+   El dueño se quejó de que "siempre el camino es lo mismo de siempre":
+   cada sección con un tipo de camino distinto.
 
 ## Hacer el nivel
 

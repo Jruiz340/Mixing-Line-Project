@@ -4599,3 +4599,38 @@ de los 42 s, con el volcán que revienta al fondo), géiseres de luz y
 columnas de luz al final; el túnel de arcos. Donde va rápido, mesetas de 16
 de ancho: se completa con 8 jugadores simulados con ±0,1 s de error en cada
 toque (no es "al fotograma").
+
+### El estudio de caminos, la "tesis" (05/11/2026)
+
+`tools/levels/ESTUDIO_CAMINOS.md`. El dueño: "siempre el camino de la línea
+es lo mismo de siempre". Salió de revisar las ~800 imágenes del archivo de
+Grok (fotogramas, wiki, marcadores y miniaturas) y las 65 fichas del
+informe. Contiene:
+- **44 tipos de camino en 9 familias**:
+  - terreno;
+  - estructuras elevadas;
+  - pasos sueltos;
+  - puentes;
+  - verticales;
+  - luz;
+  - escala gigante;
+  - engaños y ramas;
+  - cambios de vista.
+
+  Cada tipo con su receta en el kit, lo que ya existe y lo que falta.
+- **Las reglas para que el juez y lo que se ve coincidan**, y la de las
+  caras que parpadean.
+- **La dificultad por tipo**, con la ventana de cada ancho a cada
+  velocidad.
+- **Triggers y mecánicas**: pilar que aplasta, péndulo, camino que se
+  forma al ritmo, booster, apagón.
+- **Fondos, color 60-30-10 con paletas por tema, y temáticas**.
+- **Las rutas opcionales con diamantes**: el ROMBO, probado con `Run`.
+  Dos zigzags entre las mismas esquinas llegan en el mismo segundo.
+- **El tutorial de 14 pasos** y la hoja de ruta del kit.
+
+Al comprobar las recetas con `Run` salió algo que no sabíamos: **andando,
+la línea no sube ni baja escalones** (solo cambia de altura al aterrizar).
+Los desniveles van con caídas o impulsos; la escalera "a saltitos" (rise
+1,6) funciona. Está enlazado desde el MANUAL y la skill `hacer-nivel`.
+No cambia el juego (solo documentos).
