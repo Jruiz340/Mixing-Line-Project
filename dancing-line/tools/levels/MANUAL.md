@@ -405,3 +405,28 @@ marcas: J salto, C caída, M momento). Para hacer el nivel:
   huecos de menos de 0,2 s (el más corto, 0,085 s). A 32 studs/s, un hueco
   de 0,15 s son 5 studs: menos que el ancho del camino (8): el zigzag se
   pisa a sí mismo y no se lee. Para jugarse, entre giro y giro ~0,2 s o más.
+
+### 4. La Fragua (06/11/2026) — 130 BPM, 1:56, 444 toques: EL PRIMER MAPEO DEL DUEÑO
+
+**Dueño**: "hazlo con el mapeo de prueba, y si es un nivel difícil, haz el
+camino en unas partes medianamente ancho pero no tanto para que no sea
+frame perfect".
+
+- Sus 444 giros tal cual (`Kit.loadMap` + `Kit.tapsFromSeconds`, sin
+  cuadrar al golpe). "Powerful Engine" medida: 130,00 BPM, primer golpe
+  0,325 s (un primer barrido dio 128,5 y fuerza 1,3; ampliando el rango,
+  130,0 y fuerza 4,3, pareja por cuartos: ojo con los barridos estrechos).
+- Sus marcas: de 23 saltos, caben 11 (rise 1,5 poco después del giro de
+  antes, si el vuelo y 0,25 s de margen caben antes del siguiente) más el
+  GRAN SALTO (rise 5) de su silencio de los 96 s; de 4 caídas, cabe 1, más
+  la cascada (2 caídas) en su silencio de los 42 s; sus "momentos": la
+  erupción, géiseres de luz, columnas de luz al final.
+- **Lo ancho que salva lo rápido**: mesetas de 16 donde va rápido (12 en
+  los saltos). Con huecos de 0,1-0,15 s entre giros, los 8 jugadores
+  simulados (±0,1 s al azar por toque) llegan todos: la meseta ancha
+  absorbe el error de sitio. Regla: mapeo denso → meseta ancha.
+- El zigzag tan denso se lee como una ESCALERA ancha de camino, no como
+  esquinas: es el estilo de su mapeo.
+- 1ª vuelta en Studio: la lava del fondo (placas de Neon grandes a los dos
+  lados) con el brillo salía amarilla y daba caos: menos, más pequeñas y
+  de un coral más hondo.

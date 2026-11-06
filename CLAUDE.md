@@ -60,9 +60,11 @@ pruebas), `Random` no da los mismos números que Roblox.
   el dueño). Los niveles (datos en `Levels/`, cada uno lo arma su cuaderno
   `tools/levels/<Nivel>.luau`, ~5-12 min, y comprueba que se completa con
   margen): **Primera Luz** (1, valle), **Ruta de Ámbar** (2, desierto:
-  saltos, velocidad, se desmorona) y **Senda de Escarcha** (3, nieve:
+  saltos, velocidad, se desmorona), **Senda de Escarcha** (3, nieve:
   CAMBIOS DE RUMBO con cajas TurnHere, la cámara gira despacio; 06/11/2026,
-  sin ver aún en Studio jugando). Medir canciones: `tools/levels/tempo/`;
+  sin ver aún en Studio jugando) y **La Fragua** (4, volcán: el PRIMER MAPEO
+  DEL DUEÑO, sus giros tal cual; él mapea con el botón "Mapear" y yo hago
+  el resto, ver MANUAL "Los mapeos del dueño"). Medir canciones: `tools/levels/tempo/`;
   mirar un nivel por capturas: `tools/levels/studio/vista_previa.luau`. Lo que quiere el dueño, tras jugarlo y mandar un
   video del original: entornos variados y vivos (nada repetido ni quieto),
   camino que se forma, camino estrecho y elevado sobre terrazas, nada de

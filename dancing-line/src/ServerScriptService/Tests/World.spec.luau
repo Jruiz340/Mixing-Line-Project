@@ -83,6 +83,17 @@ return function(t)
 		t.ok(verdict and verdict.over ~= "meta", "sin ellos no se llega")
 	end)
 
+	t.test("el cuarto nivel: el mapeo del dueño, tal cual", function()
+		local level = Chart.getLevel("LaFragua")
+		t.eq(Chart.listLevels()[4], "LaFragua", "es el cuarto de la lista")
+		-- los 444 giros del mapeo "prueba 1" (MapTool), ni uno más ni uno menos
+		t.eq(#level.solution, 444)
+		local world = World.forRun(level, "LaFragua")
+		t.eq(#world.crowns, 3)
+		t.eq(#world.diamonds, 10)
+		t.ok(#world.jumps >= 10, "los saltos de sus marcas")
+	end)
+
 	--[[
 		LOS NIVELES DEL JUEGO SE PUEDEN COMPLETAR. Cada uno trae su solución
 		(los segundos en que hay que tocar para completarlo) y con ella la

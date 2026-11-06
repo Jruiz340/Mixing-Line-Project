@@ -454,6 +454,31 @@ return {
 			envDiffuse = 0.25,
 		},
 
+		-- LA FRAGUA (06/11/2026, el nivel 4, del primer mapeo del dueño): el
+		-- volcán del atardecer a la noche, pastel cálido y lava de coral; la
+		-- línea turquesa eléctrico (contrasta con todo lo cálido).
+		fragua = {
+			ground = Color3.fromRGB(214, 196, 220),
+			fog = Color3.fromRGB(250, 196, 176),
+			ambient = Color3.fromRGB(196, 150, 150),
+			path = Color3.fromRGB(255, 246, 236),
+			pathAlt = Color3.fromRGB(246, 232, 222),
+			edge = Color3.fromRGB(170, 120, 150),
+			trail = Color3.fromRGB(30, 196, 204),
+			corner = Color3.fromRGB(30, 196, 204),
+			props = "desierto",
+			fogStart = 90,
+			fogEnd = 400,
+			atmosphere = 0.3,
+			haze = 1.6,
+			plainSky = true,
+			atmosOffset = 0.2,
+			brightness = 2.8,
+			clockTime = 14.6,
+			latitude = 30,
+			envDiffuse = 0.25,
+		},
+
 		desierto = {
 			ground = Color3.fromRGB(238, 206, 110),
 			fog = Color3.fromRGB(246, 226, 158),

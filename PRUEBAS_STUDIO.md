@@ -15,6 +15,16 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 0000000000000000000000000000. La Fragua, tu mapeo hecho nivel (06/11/2026)
+
+- [ ] Sale cuarta en el menú de niveles, con "Powerful Engine".
+- [ ] Los giros caen donde los tocaste al mapear (es tu mapeo tal cual).
+- [ ] En lo rápido el camino es ancho: cuesta pero no es "al fotograma".
+- [ ] La erupción del volcán en tu silencio de los 42 s, con la caída en
+      cascada; los saltos de los géiseres; el gran salto de los 96 s.
+- [ ] El selector de líneas ya sale en el celular (Línea, en la plataforma).
+- [ ] La cámara: la línea en el centro y se ve poco de lo que viene.
+
 ## 000000000000000000000000000. Segunda vuelta y herramientas del dueño (06/11/2026, noche)
 
 - [ ] Al entrar a un nivel, el camino de la salida ya está formado (no sale

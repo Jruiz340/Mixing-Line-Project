@@ -4585,3 +4585,17 @@ Tras jugarlo, el dueño ("vamos bien") pidió cinco cosas:
   estaban hechas de lejos y delataban por dónde iba).
 - **El primer mapeo del dueño** ("prueba 1", "Powerful Engine"): 444 giros y
   35 marcas en 1:55; guardado en `tools/levels/mapeos/prueba_1.json`.
+
+### La Fragua, el cuarto nivel: el primer mapeo del dueño (06/11/2026)
+
+`Levels/LaFragua.luau` (datos; lo arma `tools/levels/LaFragua.luau`). Los
+444 giros son los del mapeo "prueba 1" del dueño (MapTool), tal cual.
+"Powerful Engine" (APM, 9042020196), 130 BPM, primer golpe 0,325 s. Mundo
+`primavera` (montañas), orden 4, dificultad 4, tema `fragua` (Config: el
+volcán pastel, del ocaso a la noche, lava coral y la línea turquesa).
+Cinco secciones (brasas, erupción, río de lava, géiseres, cumbre); de sus
+marcas: 11 saltos y un gran salto, 3 caídas (una en cascada en su silencio
+de los 42 s, con el volcán que revienta al fondo), géiseres de luz y
+columnas de luz al final; el túnel de arcos. Donde va rápido, mesetas de 16
+de ancho: se completa con 8 jugadores simulados con ±0,1 s de error en cada
+toque (no es "al fotograma").
