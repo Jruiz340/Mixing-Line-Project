@@ -80,7 +80,11 @@ pruebas), `Random` no da los mismos números que Roblox.
   (`tools/levels/ESTUDIO_CAMINOS.md`, 05/11/2026)**: 44 tipos de camino
   del original con su receta. El dueño: "siempre el camino es lo mismo de
   siempre"; cada sección, con un tipo distinto. Incluye las rutas
-  opcionales en ROMBO, y que andando la línea no sube escalones. Al acabar un nivel, apuntar en la bitácora
+  opcionales en ROMBO, y que andando la línea no sube escalones. YA EN EL
+  KIT (05/11): `route.style` rails/racing/stones/walkway/trench/keys/none,
+  `mesa.style` pillars/island/wall, y `spec.branches` (desvíos en rombo
+  con diamantes, comprobados por L.verify). Prueba: `tools/levels/Muestrario.luau`
+  (no es un nivel). Ningún nivel del juego los usa aún. Al acabar un nivel, apuntar en la bitácora
   lo aprendido y lo que dijo el dueño.
 - La guía de giros y la línea se eligen ANTES de la canción (botones
   🧭 Guía y 🎨 Línea junto a JUGAR).

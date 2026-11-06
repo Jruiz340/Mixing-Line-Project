@@ -190,6 +190,29 @@ islotes; va con camino `planks`), `fields` (bancales), `meadow` (prado con
 mesetas). Formas (`form`): `rise`, `float` (del agua), `side`, `none`.
 Para algo nuevo: añadir el perfil o la forma al kit (no al cuaderno).
 
+**Estilos de camino (05/11/2026; recetas en ESTUDIO_CAMINOS.md §3):**
+
+- `route.style`:
+  - `path`: el crema, lo de siempre;
+  - `planks`: tablas;
+  - `rails`: vías, con traviesas a cada medio golpe;
+  - `racing`: pista con pianos;
+  - `stones`: losas sueltas sobre el vacío;
+  - `walkway`: pasarela con torres en las esquinas;
+  - `trench`: surco entre muros. Pide una meseta de WIDTH + 4;
+  - `keys`: teclas que se hunden, sobre el vacío;
+  - `none`: solo la meseta.
+- `mesa.style`:
+  - `pillars`: espina de pilares, con `route.style = "none"`;
+  - `island`: isla flotante;
+  - `wall`: muralla con almenas. Pide una meseta de camino + 2,6;
+  - `lake`.
+- **Desvíos en rombo** con diamantes: `spec.branches` (ver el kit y el
+  estudio, §11).
+
+Todo está probado en `tools/levels/Muestrario.luau`, que tiene un tramo de
+cada uno y un rombo. Es una prueba y no sale en el juego.
+
 ## Mirar un nivel en Studio sin darle a Play
 
 (La captura de pantalla del MCP muestra el estado ANTERIOR a la última
@@ -469,3 +492,37 @@ importante, comprobado con `Run`:
 
   Es la base de los caminos secretos con diamantes; falta
   `spec.branches` en el kit (§11.5).
+
+### Los estilos nuevos y el rombo, en el kit (05/11/2026)
+
+**Dueño**: "Sí, empieza" (a construir lo del estudio). Ya están en el kit:
+8 estilos de camino o de meseta, la muralla y los desvíos en rombo
+(`spec.branches`). Hay un cuaderno de prueba con un tramo de cada uno y
+un rombo: `tools/levels/Muestrario.luau`. Pasa el juez (el camino y el
+desvío, ±0,1 s y 8 jugadores) y se miró en Studio con capturas.
+
+Lo aprendido:
+- **Todo lo de los bordes, solo en el tramo recto.** Traviesas, pianos,
+  barandillas, muros y almenas. En la esquina va una placa, una torre o el
+  muro de enfrente. Si no, las piezas de dos tramos se cruzan y
+  parpadean.
+- **Un estilo de meseta distinto del de antes empieza donde acaba aquel.**
+  Si se solapan, las caras de arriba parpadean, porque son de otro color.
+  Con el mismo estilo se deja como estaba, para que los niveles de antes
+  salgan idénticos. La Fragua, rehecha con el kit nuevo, sale byte a byte
+  igual.
+- **La torre de la pasarela va 0,1 más baja que las tablas**, para que no
+  parpadee con el camino del tramo siguiente.
+- **Los recortes del rombo son exactos.** La meseta del desvío acaba justo
+  donde empieza la del camino; con medidas aproximadas quedan rendijas o
+  solapes.
+- Primera vuelta en Studio:
+  - los pilares casi no se distinguían: ahora llevan una rendija de 0,8 y
+    cuerpos de dos tonos;
+  - la muralla tenía pocas almenas y muy claras: ahora son más juntas,
+    más grandes y más oscuras, y solo se dejan libres en la salida de la
+    esquina;
+  - a la pista le faltaban los pianos de fuera en las esquinas.
+- **Falta ver esos tres arreglos en Studio.** En la segunda vuelta, el
+  visor de Studio se quedó en blanco (pasa a veces) y se limpió todo sin
+  insistir. Sí pasan el juez.

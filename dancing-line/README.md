@@ -4634,3 +4634,39 @@ la línea no sube ni baja escalones** (solo cambia de altura al aterrizar).
 Los desniveles van con caídas o impulsos; la escalera "a saltitos" (rise
 1,6) funciona. Está enlazado desde el MANUAL y la skill `hacer-nivel`.
 No cambia el juego (solo documentos).
+
+### Los estilos de camino nuevos y los desvíos en rombo, en el kit (05/11/2026)
+
+Lo primero del estudio de caminos, ya construido en `tools/lib/LevelKit.luau`
+(recetas en `tools/levels/ESTUDIO_CAMINOS.md`):
+- **Seis estilos de camino nuevos** (`route.style`):
+  - `rails`: vías con traviesas a cada medio golpe;
+  - `racing`: pista con pianos;
+  - `stones`: losas sueltas sobre el vacío;
+  - `walkway`: pasarela con torres en cada giro;
+  - `trench`: surco entre muros;
+  - `keys`: teclas de piano que se hunden al pasar.
+
+  Además, `none`, que deja solo la meseta.
+- **Tres estilos de meseta** (`mesa.style`): `pillars` (la espina de
+  pilares), `island` (islas flotantes) y `wall` (muralla con almenas).
+- **Los desvíos en rombo** (`spec.branches`): rutas opcionales más
+  estrechas y con toques más densos, con su diamante, que vuelven al
+  camino en el mismo segundo. El kit comprueba:
+  - que cierran;
+  - que no pisan ni rozan el camino;
+  - que se completan y cogen lo suyo;
+  - que perdonan ±0,1 s con los 8 jugadores simulados.
+
+  El servidor ya acepta cualquier corrida que llegue a la meta, así que no
+  hubo que tocarlo.
+
+La regla de todos: lo que se pisa son cajas sin girar, y lo que se ve es
+igual o más pequeño. Lo de los bordes va solo en el tramo recto; en la
+esquina, una placa, una torre o un muro.
+
+Lo prueba `tools/levels/Muestrario.luau`, que escribe en
+`tools/levels/muestrario/` (ignorado por git). No es un nivel del juego.
+Se miró en Studio, copiado un rato en Levels y luego borrado. Los niveles
+de antes salen idénticos con el kit nuevo (La Fragua, rehecha, byte a
+byte). Aún no lo usa ningún nivel del juego.

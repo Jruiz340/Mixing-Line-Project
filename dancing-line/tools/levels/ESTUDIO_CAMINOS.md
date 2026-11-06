@@ -206,7 +206,11 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
   a cada lado, desde HALF hasta HALF + 6, un bloque Solid que sube 2 o 3
   por encima, con su cara de arriba Floor. Las esquinas del surco tienen
   que quedar abiertas en el lado de fuera del giro, o la línea choca al
-  girar tarde. **Hay que hacerlo: `route.style = "trench"`.**
+  girar tarde. **YA EXISTE (05/11/2026): `route.style = "trench"`**: muros
+  de grosor `rs.wall` (2) sobre una meseta de ancho WIDTH + 2·muro o más;
+  el del lado de la cámara, de `rs.lowWall` (1,2), y el lejano, de
+  `rs.wallHeight` (2,6). En la esquina, el muro de enfrente cierra y los
+  rincones no se solapan.
 - *Cuidado*:
   - la pared tapa la línea si la cámara está baja; con nuestra cámara
     empinada (offset ~ -17, 34, -17) no pasa con paredes de 3 o menos;
@@ -239,7 +243,10 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
   - vías: traviesas de 1 × 0,2 × (WIDTH + 2) cada `SPB / 2` studs (dos por
     golpe), más dos raíles finos de 0,3.
 
-  **Hay que hacerlo: `route.style = "rails"` y `"racing"`.**
+  **YA EXISTEN (05/11/2026): `route.style = "rails"` y `"racing"`.** Vías:
+  traviesas de 1,5 donde la línea pasa en cada medio golpe, y una placa
+  en cada esquina. Pista: pianos de 2 en los dos bordes y en los de fuera
+  de la esquina.
 - *Cuidado*: las traviesas, con el MISMO espaciado que el golpe, hacen de
   metrónomo visual (lo que el informe llama "cubos que emergen al ritmo").
   Es una ayuda de verdad; no romperla con espaciados al azar.
@@ -256,7 +263,9 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
   8 de largo con una rendija de 0,4 a 0,6 entre ellas. **El suelo del juez
   va CONTINUO**: un Floor invisible de todo el tramo, y los pilares
   visibles son su decorado (su cuerpo, Solid, empieza 1,8 por debajo,
-  como siempre). **Hay que hacerlo: `mesa.style = "pillars"`.**
+  como siempre). **YA EXISTE (05/11/2026): `mesa.style = "pillars"`**, con
+  `route.style = "none"`: pilares de `mesa.pillar` (8), rendijas de
+  `mesa.gap` (0,8) y cuerpos de dos tonos.
 - *Cuidado*: lo probé con `Run` (05/11/2026). Con rendijas DE VERDAD de
   0,4, la línea no se cae (la caída de un paso es diminuta), pero cada
   rendija cuenta como un despegue y un aterrizaje: 9 aterrizajes en 11
@@ -277,8 +286,12 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
     de la caja de la esquina;
   - la cara de la muralla con hiladas: tiras de 0,1 más oscuras cada 2 de
     alto, separadas de la cara 0,05.
-- *Cuidado*: las almenas en las esquinas tapan el giro. Quitarlas a menos
-  de 6 del vértice.
+- *Cuidado*: las almenas en las esquinas tapan el giro. Se quitan en la
+  salida de la esquina.
+- **YA EXISTE (05/11/2026): `mesa.style = "wall"`**: almenas Solid de
+  1,3 × 1,8 cada 2,6 en el lado lejano y un parapeto de 0,5 en el de la
+  cámara. La meseta, de ancho del camino + 2,6 o más. Junto a un desvío
+  no se ponen.
 
 **B3. Acueducto o canal elevado.**
 - *Visto en*: Legend of Assassin, Exodus (el muro del canal al lado del
@@ -304,8 +317,10 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
     (Floor), como las tablas de `planks`, con dos barandillas finas
     (decorado).
 
-  Es `L.route` con tramos alternos de "torre" y de "tablas". **Hay que
-  hacerlo (`route.style = "walkway"`).**
+  **YA EXISTE (05/11/2026): `route.style = "walkway"`**: tablas
+  (WoodPlanks) con postes y barandilla, y una torre de piedra (Floor
+  arriba, 0,1 más baja que las tablas, y el cuerpo Solid hasta
+  `rs.towerDepth`) en cada esquina.
 - *Cuidado*: la torre de una esquina no puede tapar la pasarela siguiente
   (comprobar con `L.viewClear`). Torres de 8 o menos sobre el camino.
 
@@ -376,7 +391,9 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
     que no hay polvo en cada rendija (ver B1). Si se quiere que una rendija
     MATE, que sea de 3 o más y con su caída de verdad.
 
-  **Hay que hacerlo: `route.style = "stones"`, con `gap` y `tile`.**
+  **YA EXISTE (05/11/2026): `route.style = "stones"`**: losas de
+  `rs.pitch` (medio golpe) con rendijas de `rs.gap` (1) y su raíz debajo;
+  lo que se pisa es la franja invisible.
 - *Cuidado*:
   - losas giradas 45° (como en Secrets of the Night) se ven preciosas,
     pero el juez lee cajas alineadas a los ejes: si una losa va girada, su
@@ -420,7 +437,8 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
 - *Receta*: una meseta corta con el cuerpo en **pirámide invertida** (en
   lugar del acantilado recto: 3 o 4 bloques cada vez más pequeños hacia
   abajo, Solid) y nubes de cubos debajo. Entre islas, saltos o caídas.
-  **Hay que hacerlo: `mesa.style = "island"`.**
+  **YA EXISTE (05/11/2026): `mesa.style = "island"`** (`mesa.tiers` 3 de
+  `mesa.tierHeight` 5).
 - *Cuidado*: las pirámides invertidas de islas vecinas no pueden cruzarse
   (comprobar las cajas; si se cruzan, la de atrás un poco más abajo).
 
@@ -584,6 +602,11 @@ Medidas en studs. "Floor" y "Solid" son los atributos que lee el juez
 - *Cuidado*: el hundimiento, menor que REACH, para que no se note la
   diferencia con el juez. Las teclas negras, decorado y FUERA del ancho
   que se pisa.
+- **YA EXISTE (05/11/2026): `route.style = "keys"`**, sobre el vacío: las
+  teclas blancas, de `rs.key` (2,6), atraviesan el camino; lo que se pisa
+  es una franja invisible. Cada tecla se hunde 0,3 cuando pasa la línea y
+  se queda hundida, así que deja un rastro de teclas pulsadas. Las negras
+  van en el lado lejano, sobre su lecho oscuro.
 
 ### Familia F — Luz y abstracto
 
@@ -1486,7 +1509,10 @@ estas:
 - El juez **ya lo acepta**: `Run.judge` repite los toques del jugador y
   mira si llega a la meta. No sabe ni le importa qué ruta tomó. Los
   diamantes se cuentan por corrida.
-- Lo que hay que cambiar en el kit (**hay que hacerlo: `spec.branches`**):
+- **YA EXISTE (05/11/2026): `spec.branches`**, en el kit. Probado en el
+  muestrario (`tools/levels/Muestrario.luau`): un desvío de ancho 7 con 3
+  toques a cada golpe donde el camino va a dos. Se completa, coge su
+  diamante y perdona ±0,1 s con los 8 jugadores. Se escribe así:
 
   ```lua
   branches = {
@@ -1499,17 +1525,23 @@ estas:
   1. calcula el trazo B con `Run` (los toques normales hasta `fork`, los
      del desvío, y los normales desde `merge`);
   2. comprueba que B pasa por la esquina M en el mismo segundo, en la
-     misma dirección y a la misma altura que A (si no, lo dice: "el
-     desvío no cierra: le sobran X studs en el eje Z");
-  3. construye el suelo de B (sus propias mesetas, de `width`) y comprueba
-     que dentro del rombo no hay suelo que permita cortar;
-  4. comprueba con el juez que A y B se completan, cada una con ±0,1 s y
-     8 jugadores;
-  5. comprueba que un jugador que toca "entre medias" (ni A ni B) se cae
-     y no encuentra un tercer camino por error;
-  6. pone los diamantes del desvío sobre su trazo;
-  7. guarda `meta.solution` con la ruta A (la que el servidor usa de
-     referencia) y, aparte, la B, para las pruebas.
+     misma dirección y con el mismo lado que A (si no, lo dice: "el
+     desvío NO CIERRA: llega desviado X studs en X y Z en Z");
+  3. comprueba que dentro del rombo no hay caídas, saltos, cambios de
+     velocidad ni cambios de rumbo;
+  4. construye el suelo de B: sus mesetas de `width`, recortadas
+     exactamente donde empieza la del camino, para que no se solapen ni
+     parpadeen. Comprueba que B no pisa el camino, no lo cruza y no pasa a
+     menos de 3 studs de él;
+  5. pone los diamantes del desvío sobre su trazo y comprueba que no se
+     cogen desde el camino;
+  6. comprueba con el juez que A y B se completan, que cada uno coge lo
+     suyo, que perdonan ±0,1 s y los 8 jugadores, y que no hay coronas
+     ni corazones dentro del rombo.
+
+  Falta (no se hizo): buscar un tercer camino por error (un jugador que
+  toca "entre medias"). `meta.solution` guarda solo la ruta A, y al
+  servidor le da igual: juzga cualquier corrida que llegue.
 - **Las cajas TurnHere no pueden caer en F**: allí las dos rutas tocan de
   forma distinta, y la caja obligaría a una de ellas.
 - La meseta de F tiene que servir a las dos: el que gira tarde en A sigue
@@ -1624,6 +1656,9 @@ catálogo. *Salida: MANUAL, README y commit.*
 ## 13. Hoja de ruta del kit (lo que falta para hacer todo esto)
 
 Por orden de lo que más cambia los niveles con menos trabajo:
+
+**HECHO el 05/11/2026 (1 a 3)**, probado en `tools/levels/Muestrario.luau`
+(un tramo de cada uno y un rombo; mirado en Studio).
 
 1. **`route.style` nuevos**:
    - `"stones"` (C1, losas sueltas);

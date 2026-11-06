@@ -226,6 +226,13 @@ Kit.FORMS = {
 	  speeds    { { b, spb } } cambios de velocidad
 	  jumps     { { b, rise } } impulsos (con hueco de verdad debajo)
 	  bridges   { { b0, b1, crumble? } } puentes de tablas
+	  branches  { { fork, merge, taps, width, diamonds } } DESVÍOS EN ROMBO:
+	            rutas opcionales más difíciles con diamantes que vuelven al
+	            camino en el mismo segundo (ver "LOS DESVÍOS EN ROMBO" y
+	            ESTUDIO_CAMINOS.md §11). L.verify comprueba cada uno.
+	  (y en cada sección: route.style "path" | "planks" | "rails" | "racing"
+	   | "stones" | "walkway" | "trench" | "keys" | "none", y mesa.style
+	   "pillars" | "island" | "wall" | "lake": ver L.route y L.mesas)
 	  uturns    { golpes } CAMBIOS DE RUMBO: ese toque repite el lado del
 	            anterior (el zigzag gira 90°; dos iguales, una herradura).
 	            Sin caídas. El decorado "de lado" usa L.sideAt(t) /
@@ -594,6 +601,273 @@ function Kit.begin(spec)
 		table.insert(rects, r)
 	end
 	L.pieces, L.rects = pieces, rects
+	for i, pc in ipairs(pieces) do
+		pc.prev = pieces[i - 1]
+	end
+
+	--[[
+		LA MESETA DE UN TRAMO (lo que se pisa de verdad: el camino crema y su
+		borde de pradera). A lo ancho, siempre `mesa.width`; a lo largo, se
+		alarga en las esquinas (no en el borde de una caída: ahí acaba en
+		seco). La usan L.mesas y los desvíos. Un tramo puede traer la suya
+		hecha (pc.mesaRect: los de los desvíos).
+	]]
+	local function mesaRectOf(pc)
+		if pc.mesaRect then
+			return pc.mesaRect
+		end
+		local M = pc.sec.mesa or {}
+		local MW = M.width or 14
+		local extra = (MW - (pc.width or WIDTH)) / 2
+		local r = pc.rect
+		local x0, x1, z0, z1 = r.x0, r.x1, r.z0, r.z1
+		local backX = (pc.startKind ~= "edge" and pc.startKind ~= "gapEnd") and extra or 0
+		local frontX = (pc.endKind ~= "edge" and pc.endKind ~= "gapStart") and extra or 0
+		if pc.dir.X ~= 0 then
+			z0, z1 = z0 - extra, z1 + extra
+			if pc.dir.X > 0 then x0, x1 = x0 - backX, x1 + frontX else x0, x1 = x0 - frontX, x1 + backX end
+		else
+			x0, x1 = x0 - extra, x1 + extra
+			if pc.dir.Z > 0 then z0, z1 = z0 - backX, z1 + frontX else z0, z1 = z0 - frontX, z1 + backX end
+		end
+		return { x0 = x0, x1 = x1, z0 = z0, z1 = z1, extra = extra }
+	end
+	L.mesaRectOf = mesaRectOf
+
+	------------------------------------------------------------------
+	-- LOS DESVÍOS EN ROMBO (spec.branches, 05/11/2026)
+	------------------------------------------------------------------
+	--[[
+		El dueño quería "caminos secretos o más difíciles opcionales donde
+		estarán algunos diamantes, así agarrarlos no es tan sencillo". Ver
+		ESTUDIO_CAMINOS.md, §11.
+
+		LA IDEA (el ROMBO): en el zigzag, la línea solo avanza en dos
+		direcciones y su velocidad depende del SEGUNDO, no del sitio. Así que
+		dos zigzags entre las mismas dos esquinas tardan lo mismo
+		(|dx| + |dz|): un desvío que sale de la esquina del toque `fork` y
+		vuelve a la del toque `merge` llega en el mismo segundo, con la misma
+		dirección, y los toques de después son los mismos. La música no se
+		descoloca.
+
+		spec.branches = { {
+			fork = 112, merge = 120,   -- dos toques del camino (spec.taps)
+			taps = { 114.5, 117.5 },   -- los toques del desvío, entre los dos
+			width = 6,                 -- lo que se pisa (la meseta); el
+			                           -- camino crema, 1 menos (o pathWidth)
+			diamonds = { 116 },        -- golpes del desvío con un diamante
+			form, route, mesa,         -- (opcional) como los de una sección
+		} }
+
+		Reglas (el kit las comprueba y, si no, dice qué falla):
+		  - el desvío CIERRA: llega a la esquina de `merge` en el mismo sitio,
+		    con la misma dirección y el mismo lado;
+		  - dentro del rombo no hay caídas, saltos, cambios de velocidad ni
+		    cambios de rumbo;
+		  - el desvío no pisa ni roza el camino (salvo donde sale y entra) y
+		    no lo cruza;
+		  - no hay coronas ni corazones dentro del rombo (L.verify);
+		  - L.verify comprueba el camino Y cada desvío: se completan, el
+		    desvío coge sus diamantes, y perdonan ±0,1 s y 8 jugadores.
+	]]
+	L.branches, L.branchPieces = {}, {}
+	local branchRects = {}
+	-- Dónde está la línea con estos toques al segundo t (y su estado).
+	local function stateWith(taps, t)
+		local s = Run.new(world)
+		Run.advance(s, t, taps)
+		return s
+	end
+	L.stateWith = stateWith
+	local function axisOf(dir)
+		return dir.X ~= 0 and "X" or "Z"
+	end
+	-- Los tramos [u0, u1] de un segmento (de p en dir, largo len) que NO
+	-- caen dentro de ninguno de los rectángulos.
+	local function outside(p, dir, len, from, to, list)
+		local ax = axisOf(dir)
+		local cross = ax == "X" and p.Z or p.X
+		local sign = ax == "X" and dir.X or dir.Z
+		local base = ax == "X" and p.X or p.Z
+		local cuts = {}
+		for _, r in ipairs(list) do
+			local c0, c1 = (ax == "X" and r.z0 or r.x0), (ax == "X" and r.z1 or r.x1)
+			if cross > c0 + 1e-6 and cross < c1 - 1e-6 then
+				local a0, a1 = (ax == "X" and r.x0 or r.z0), (ax == "X" and r.x1 or r.z1)
+				-- a coordenada del segmento: u = (coord - base) * sign
+				local u0, u1 = (a0 - base) * sign, (a1 - base) * sign
+				if u0 > u1 then
+					u0, u1 = u1, u0
+				end
+				table.insert(cuts, { u0, u1 })
+			end
+		end
+		table.sort(cuts, function(x, y)
+			return x[1] < y[1]
+		end)
+		local out, cur = {}, from
+		for _, c in ipairs(cuts) do
+			if c[2] > cur then
+				if c[1] > cur + 1e-6 then
+					table.insert(out, { math.max(cur, from), math.min(c[1], to) })
+				end
+				cur = math.max(cur, c[2])
+			end
+		end
+		if cur < to - 1e-6 then
+			table.insert(out, { cur, to })
+		end
+		local keep = {}
+		for _, o in ipairs(out) do
+			if o[2] - o[1] > 1e-3 then
+				table.insert(keep, o)
+			end
+		end
+		return keep
+	end
+	local function rectAlong(p, dir, u0, u1, half)
+		local a, b = p + dir * u0, p + dir * u1
+		return {
+			x0 = math.min(a.X, b.X) - (dir.X == 0 and half or 0), x1 = math.max(a.X, b.X) + (dir.X == 0 and half or 0),
+			z0 = math.min(a.Z, b.Z) - (dir.Z == 0 and half or 0), z1 = math.max(a.Z, b.Z) + (dir.Z == 0 and half or 0),
+		}
+	end
+	local mainMesas = {}
+	for _, pc in ipairs(pieces) do
+		table.insert(mainMesas, mesaRectOf(pc))
+	end
+	for bi, br in ipairs(spec.branches or {}) do
+		local kf = table.find(spec.taps, br.fork)
+		local km = table.find(spec.taps, br.merge)
+		assert(kf and km and km > kf, "el desvío " .. bi .. ": fork y merge son dos toques del camino, en orden")
+		local tf, tm = tapTimes[kf], tapTimes[km]
+		local alt = {}
+		for k = 1, kf do
+			table.insert(alt, tapTimes[k])
+		end
+		for _, b in ipairs(br.taps or {}) do
+			local t = beat(b)
+			assert(t > alt[#alt] + 0.05 and t < tm - 0.05, "el desvío " .. bi .. ": sus toques van entre fork y merge, en orden (golpe " .. b .. ")")
+			table.insert(alt, t)
+		end
+		for k = km, #tapTimes do
+			table.insert(alt, tapTimes[k])
+		end
+		-- nada que cambie el tiempo o la altura dentro del rombo
+		for _, fb in ipairs(FALLS) do
+			assert(not (beat(fb) > tf - P and beat(fb) < tm + P), "el desvío " .. bi .. ": no puede haber caídas dentro (golpe " .. fb .. ")")
+		end
+		for _, j in ipairs(L.jumps) do
+			assert(not (j.t1 > tf - 0.2 and j.t0 < tm + 0.2), "el desvío " .. bi .. ": no puede haber saltos dentro (golpe " .. j.b .. ")")
+		end
+		for _, tmx in ipairs(TIMES) do
+			assert(not (tmx.t > tf - 0.05 and tmx.t < tm + 0.05), string.format("el desvío %d: no puede haber cambios de velocidad dentro (segundo %.1f)", bi, tmx.t))
+		end
+		for _, u in ipairs(L.uturns) do
+			assert(not (u.t >= tf - 0.05 and u.t <= tm + 0.05), "el desvío " .. bi .. ": no puede haber cambios de rumbo dentro (golpe " .. u.b .. ")")
+		end
+		-- ¿cierra? (justo antes del toque de merge, los dos en el mismo sitio)
+		local sa = stateWith(tapTimes, tm - Run.STEP * 2)
+		local sb = stateWith(alt, tm - Run.STEP * 2)
+		local miss = sb.pos - sa.pos
+		assert(miss.Magnitude < 0.05 and (sa.dir - sb.dir).Magnitude < 1e-3 and sa.side == sb.side, string.format(
+			"el desvío %d NO CIERRA: llega a la esquina de merge (golpe %s) desviado %.2f studs en X y %.2f en Z, mirando a %s (el camino, a %s). "
+				.. "Tiene que pasar el mismo tiempo en cada eje que el camino entre fork y merge (y los mismos toques pares/impares)",
+			bi, tostring(br.merge), miss.X, miss.Z, tostring(sb.dir), tostring(sa.dir)))
+		-- su trazo: de la esquina de fork a la de merge
+		local full = stateWith(alt, tm + Run.STEP * 2)
+		local corners = { { pos = sa.pos, t = tf } }
+		for _, p in ipairs(full.path) do
+			if p.kind == "turn" and math.abs(p.t - tf) < Run.STEP * 3 then
+				corners[1] = { pos = p.pos, t = p.t }
+			end
+		end
+		for _, p in ipairs(full.path) do
+			if p.kind == "turn" and p.t > tf + Run.STEP * 3 and p.t < tm - Run.STEP * 3 then
+				table.insert(corners, { pos = p.pos, t = p.t })
+			end
+		end
+		local lastM = nil
+		for _, p in ipairs(full.path) do
+			if p.kind == "turn" and math.abs(p.t - tm) < Run.STEP * 3 then
+				lastM = p
+			end
+		end
+		assert(lastM, "el desvío " .. bi .. ": no encuentro la esquina de merge")
+		table.insert(corners, { pos = lastM.pos, t = lastM.t })
+		local level = levelAt(tf)
+		local base = sectionAt(tf)
+		local mesa = table.clone(base.mesa or {})
+		for k, v in pairs(br.mesa or {}) do
+			mesa[k] = v
+		end
+		mesa.width = br.width or 8
+		local pw = br.pathWidth or math.min(WIDTH, mesa.width - 1)
+		local phw = pw / 2
+		local extra = (mesa.width - pw) / 2
+		local sec = setmetatable({ route = br.route or base.route, mesa = mesa, form = br.form or base.form, crumble = false }, { __index = base })
+		local made = {}
+		local n = #corners - 1
+		for i = 1, n do
+			local P0, P1 = corners[i].pos, corners[i + 1].pos
+			local seg = P1 - P0
+			local len = seg.Magnitude
+			if len < 1e-3 then
+				continue
+			end
+			local dir = seg.Unit
+			local turnStart, turnEnd = i > 1, i < n
+			-- lo que pisaría (crema y meseta) si no hubiera camino
+			local c0, c1 = turnStart and phw or 0, turnEnd and (len + phw) or len
+			local m0, m1 = turnStart and (phw - extra) or 0, turnEnd and (len + phw + extra) or len
+			local cream = outside(P0, dir, len, c0, c1, rects)
+			local ground = outside(P0, dir, len, m0, m1, mainMesas)
+			assert(#cream <= 1 and #ground <= 1, "el desvío " .. bi .. " CRUZA el camino (tramo " .. i .. ")")
+			if #ground == 0 then
+				continue -- este tramo va entero por el camino
+			end
+			local g = ground[1]
+			local c = cream[1] or g
+			local pc = {
+				a = P0, b = P1, dir = dir, t0 = corners[i].t, t1 = corners[i + 1].t, level = level, sec = sec,
+				width = pw, branch = br, branchIndex = bi,
+				startKind = (c[1] > c0 + 1e-3 or not turnStart) and "join" or "turn",
+				endKind = (c[2] < c1 - 1e-3 or not turnEnd) and "join" or "turn",
+			}
+			pc.ra, pc.rb = P0 + dir * c[1], P0 + dir * c[2]
+			pc.back, pc.front = -c[1], c[2] - len
+			local cr = rectAlong(P0, dir, c[1], c[2], phw)
+			cr.level, cr.sec, cr.t = level, sec, (pc.t0 + pc.t1) / 2
+			pc.rect = cr
+			local mr = rectAlong(P0, dir, g[1], g[2], mesa.width / 2)
+			mr.extra = extra
+			pc.mesaRect = mr
+			table.insert(made, pc)
+		end
+		for i, pc in ipairs(made) do
+			pc.prev = made[i - 1]
+			pc.next = made[i + 1]
+			table.insert(L.branchPieces, pc)
+			-- no pisa ni roza el camino (salvo tocarlo donde sale y entra)
+			local m = pc.mesaRect
+			for _, r in ipairs(mainMesas) do
+				local ox = math.min(m.x1, r.x1) - math.max(m.x0, r.x0)
+				local oz = math.min(m.z1, r.z1) - math.max(m.z0, r.z0)
+				assert(not (ox > 0.01 and oz > 0.01), string.format("el desvío %d PISA el camino cerca de (%.0f, %.0f)", bi, (m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2))
+				if ox < -0.01 or oz < -0.01 then
+					local gap = math.sqrt(math.max(-ox, 0) ^ 2 + math.max(-oz, 0) ^ 2)
+					assert(gap >= 3, string.format("el desvío %d pasa PEGADO al camino (a %.1f studs) cerca de (%.0f, %.0f)", bi, gap, (m.x0 + m.x1) / 2, (m.z0 + m.z1) / 2))
+				end
+			end
+			local r = table.clone(m)
+			r.level, r.sec, r.t = level, sec, (pc.t0 + pc.t1) / 2
+			table.insert(branchRects, r)
+		end
+		local entry = { spec = br, alt = alt, tf = tf, tm = tm, pieces = made, diamonds = {} }
+		table.insert(L.branches, entry)
+		print(string.format("  desvío %d: del golpe %s al %s, %d toques (el camino, %d), %d tramos propios, ancho %s",
+			bi, tostring(br.fork), tostring(br.merge), #(br.taps or {}), km - kf - 1, #made, tostring(mesa.width)))
+	end
 
 	-- ¿Hay camino aquí? (cubos de 48 studs)
 	local BUCKET = 48
@@ -602,7 +876,12 @@ function Kit.begin(spec)
 		return i * 100000 + j
 	end
 	L.bkey = bkey
-	for _, r in ipairs(rects) do
+	-- (los desvíos también son camino: lo de alrededor los respeta)
+	local bucketRects = table.clone(rects)
+	for _, r in ipairs(branchRects) do
+		table.insert(bucketRects, r)
+	end
+	for _, r in ipairs(bucketRects) do
 		for i = math.floor((r.x0 - 12) / BUCKET), math.floor((r.x1 + 12) / BUCKET) do
 			for j = math.floor((r.z0 - 12) / BUCKET), math.floor((r.z1 + 12) / BUCKET) do
 				local k = bkey(i, j)
@@ -899,13 +1178,334 @@ function Kit.begin(spec)
 		      (un muelle, un puente): solo se pisan.
 	]]
 	L.tileCount = 0
+	--[[
+		LOS ESTILOS NUEVOS DEL CAMINO (05/11/2026, del estudio de caminos:
+		ESTUDIO_CAMINOS.md §3). Todos siguen la regla de oro: LO QUE SE PISA
+		(Floor) son cajas alineadas sin girar, y lo que se ve es IGUAL O MÁS
+		PEQUEÑO; lo que mata (Solid) es igual o más grande que lo que se ve.
+		Lo de los bordes (traviesas, pianos, barandillas, muros) va solo en
+		el TRAMO RECTO: en la esquina, una placa (si no, se cruzan y
+		parpadean).
+		  "rails"    vías: el camino + traviesas a cada medio golpe (el ritmo
+		             se ve) y dos raíles. rs.color, rs.sleeper, rs.rail.
+		  "racing"   pista: el camino (asfalto, rs.color) + pianos de colores
+		             alternos en los dos bordes. rs.curb = { c1, c2 }.
+		  "stones"   losas sueltas SOBRE EL VACÍO (sin meseta): se pisa una
+		             franja invisible continua; las losas (rs.tile = {c1, c2},
+		             rs.pitch, rs.gap) y sus raíces son el dibujo.
+		  "walkway"  pasarela de tablas sobre el vacío con barandillas y una
+		             TORRE en cada esquina (rs.tower = color, rs.towerDepth).
+		  "trench"   SURCO: el camino entre dos muros (Solid); el del lado de
+		             la cámara más bajo. Pide meseta de ancho >= WIDTH + 2·muro.
+		             rs.wall (grosor 2), rs.wallHeight (2,6), rs.lowWall (1,2),
+		             rs.wallColor.
+		  "keys"     TECLAS de piano sobre el vacío: blancas que se hunden al
+		             pasar la línea (y se quedan: un rastro de teclas), negras
+		             al lado lejano, sobre su lecho oscuro.
+		  "none"     nada: lo que se pisa es la meseta (con mesa.style =
+		             "pillars", la espina de pilares).
+	]]
+	local VOID_STYLES = { stones = true, walkway = true, keys = true }
+	L.VOID_STYLES = VOID_STYLES
+	local function allPieces()
+		local list = table.clone(pieces)
+		for _, pc in ipairs(L.branchPieces) do
+			table.insert(list, pc)
+		end
+		return list
+	end
+	L.allPieces = allPieces
+	local function sizeOn(dir, along, h, across)
+		return dir.X ~= 0 and V(along, h, across) or V(across, h, along)
+	end
+	-- Un trozo de pieza: de u0 a u1 a lo largo (desde pc.a), a `off` de lado.
+	local function onPiece(pc, u0, u1, off, across, y0, y1)
+		local nrm = V(-pc.dir.Z, 0, pc.dir.X)
+		local c = pc.a + pc.dir * ((u0 + u1) / 2) + nrm * off
+		return V(c.X, (y0 + y1) / 2, c.Z), sizeOn(pc.dir, u1 - u0, y1 - y0, across)
+	end
+	-- El segundo en que la línea pasa por u (a lo largo desde pc.a).
+	local function timeOn(pc, u)
+		local len = (pc.b - pc.a).Magnitude
+		if len < 1e-3 then
+			return pc.t0
+		end
+		return pc.t0 + (pc.t1 - pc.t0) * (u / len)
+	end
+	-- Trozos de hasta `maxLen` entre u0 y u1.
+	local function chunks(u0, u1, maxLen)
+		local out = {}
+		local len = u1 - u0
+		if len <= 1e-3 then
+			return out
+		end
+		local n = math.max(1, math.floor(len / maxLen + 0.5))
+		for k = 0, n - 1 do
+			table.insert(out, { u0 + len * k / n, u0 + len * (k + 1) / n, k })
+		end
+		return out
+	end
+	local function shade3(c, k)
+		return { math.clamp(math.floor(c[1] * k + 0.5), 0, 255), math.clamp(math.floor(c[2] * k + 0.5), 0, 255), math.clamp(math.floor(c[3] * k + 0.5), 0, 255) }
+	end
+	local STYLES = {}
+	-- lo común: dónde empieza y acaba el tramo recto, y la forma de llegar
+	local function spanOf(pc, cornerHalf)
+		local hw = (pc.width or WIDTH) / 2
+		local len = (pc.b - pc.a).Magnitude
+		local ua = (pc.ra - pc.a):Dot(pc.dir)
+		local ub = (pc.rb - pc.a):Dot(pc.dir)
+		local ch = cornerHalf or hw
+		local s0 = (pc.startKind == "turn") and math.max(ua, ch) or ua
+		local s1 = (pc.endKind == "turn") and (len - ch) or ub
+		return { hw = hw, len = len, ua = ua, ub = ub, s0 = s0, s1 = s1, corner = pc.endKind == "turn" }
+	end
+	local function animFor(pc, k)
+		if pc.sec.crumble then
+			return { Anim = "drop", At = r3(pc.t1 + 0.45), Duration = 1.4, Easing = "in" }
+		end
+		return L.formOf(pc.sec, (k % 2 == 0) and 1 or -1, pc.t0)
+	end
+	local function withAnim(a, extra)
+		local out = table.clone(a or {})
+		for key, v in pairs(extra or {}) do
+			out[key] = v
+		end
+		return out
+	end
+	-- el camino crema (lo que se pisa) de ua a ub, en trozos de 8
+	local function creamTiles(pc, color, tr, mat)
+		local sp = spanOf(pc)
+		for _, ch in ipairs(chunks(sp.ua, sp.ub, 8)) do
+			local p, s = onPiece(pc, ch[1], ch[2], 0, sp.hw * 2, pc.level - 0.6, pc.level)
+			L.part({ n = tr and "Pisada" or "Camino", p = p, s = s, c = color or { 253, 242, 224 }, m = mat or "SmoothPlastic", tr = tr,
+				a = tr and { Floor = true } or withAnim(animFor(pc, ch[3]), { Floor = true }) })
+			L.tileCount += 1
+		end
+		return sp
+	end
+	-- la placa de la esquina (al final del tramo, si gira)
+	local function cornerPlate(pc, sp, color, h, inset, y)
+		if not sp.corner then
+			return
+		end
+		local size = sp.hw * 2 - (inset or 0.8)
+		local p, s = onPiece(pc, sp.len - size / 2, sp.len + size / 2, 0, size, (y or pc.level), (y or pc.level) + (h or 0.1))
+		L.part({ n = "Placa", p = p, s = s, c = color, a = animFor(pc, 0) })
+	end
+	function STYLES.rails(pc, rs)
+		local sp = creamTiles(pc, rs.color or { 214, 200, 180 })
+		local MW = ((pc.sec.mesa or {}).width) or 14
+		local sleeperW = math.min(sp.hw * 2 + 1.4, MW)
+		local half = P / 2
+		for _, ch in ipairs(chunks(sp.s0, sp.s1, 8)) do
+			local a = animFor(pc, ch[3])
+			-- traviesas: donde la línea pasa en cada medio golpe (metrónomo)
+			local tA, tB = timeOn(pc, ch[1]), timeOn(pc, ch[2])
+			local hb = math.ceil((tA - OFFSET) / half)
+			while OFFSET + hb * half < tB do
+				local tt = OFFSET + hb * half
+				local u = ch[1] + (ch[2] - ch[1]) * (tt - tA) / math.max(tB - tA, 1e-6)
+				if u > ch[1] + 0.75 and u < ch[2] - 0.75 then
+					local p, s = onPiece(pc, u - 0.75, u + 0.75, 0, sleeperW, pc.level, pc.level + 0.25)
+					L.part({ n = "Traviesa", p = p, s = s, c = rs.sleeper or { 132, 94, 72 }, a = table.clone(a) })
+				end
+				hb += 1
+			end
+			for _, sgn in ipairs({ -1, 1 }) do
+				local p, s = onPiece(pc, ch[1], ch[2], sgn * (sp.hw - 1.6), 0.35, pc.level + 0.25, pc.level + 0.55)
+				L.part({ n = "Rail", p = p, s = s, c = rs.rail or { 176, 180, 192 }, a = table.clone(a) })
+			end
+		end
+		cornerPlate(pc, sp, rs.plate or { 196, 182, 164 }, 0.1)
+	end
+	function STYLES.racing(pc, rs)
+		local sp = creamTiles(pc, rs.color or { 128, 130, 142 })
+		local curb = rs.curb or { { 246, 244, 240 }, { 226, 96, 88 } }
+		for _, ch in ipairs(chunks(sp.s0, sp.s1, 8)) do
+			local a = animFor(pc, ch[3])
+			for _, c2 in ipairs(chunks(ch[1], ch[2], 2)) do
+				for _, sgn in ipairs({ -1, 1 }) do
+					local p, s = onPiece(pc, c2[1], c2[2], sgn * (sp.hw - 0.45), 0.9, pc.level, pc.level + 0.08)
+					L.part({ n = "Piano", p = p, s = s, c = curb[(c2[3] % 2) + 1], a = table.clone(a) })
+				end
+			end
+		end
+		-- en la esquina, los dos bordes de fuera (el de enfrente y el lateral)
+		if sp.corner and pc.next then
+			local hw = sp.hw
+			local a = animFor(pc, 0)
+			local nrm = V(-pc.dir.Z, 0, pc.dir.X)
+			local toNext = pc.next.dir:Dot(nrm) > 0 and 1 or -1
+			for _, c2 in ipairs(chunks(-hw, hw, 2)) do
+				local p, s = onPiece(pc, sp.len + hw - 0.9, sp.len + hw, (c2[1] + c2[2]) / 2, c2[2] - c2[1], pc.level, pc.level + 0.08)
+				L.part({ n = "Piano", p = p, s = s, c = curb[(c2[3] % 2) + 1], a = table.clone(a) })
+			end
+			for _, c2 in ipairs(chunks(sp.len - hw, sp.len + hw - 0.9, 2)) do
+				local p, s = onPiece(pc, c2[1], c2[2], -toNext * (hw - 0.45), 0.9, pc.level, pc.level + 0.08)
+				L.part({ n = "Piano", p = p, s = s, c = curb[((c2[3] + 1) % 2) + 1], a = table.clone(a) })
+			end
+		end
+	end
+	function STYLES.stones(pc, rs)
+		-- lo que se pisa: una franja invisible continua (sin polvo en cada rendija)
+		local sp = creamTiles(pc, nil, 1)
+		local tile = rs.tile or { { 236, 226, 208 }, { 222, 210, 190 } }
+		local root = rs.root or shade3(tile[2], 0.78)
+		local pitch = rs.pitch or (SPB / 2)
+		local gap = rs.gap or 1.0
+		local across = sp.hw * 2 - 0.6
+		local function slab(u0, u1, k, w)
+			local a = animFor(pc, k)
+			local p, s = onPiece(pc, u0, u1, 0, w, pc.level - 1, pc.level)
+			L.part({ n = "Losa", p = p, s = s, c = tile[(k % 2) + 1], a = a })
+			local l = (u1 - u0) * 0.7
+			local m = (u0 + u1) / 2
+			local p2, s2 = onPiece(pc, m - l / 2, m + l / 2, 0, w * 0.7, pc.level - 3.6, pc.level - 1)
+			L.part({ n = "Raiz", p = p2, s = s2, c = root, a = table.clone(a) })
+			L.count("losas")
+		end
+		for _, ch in ipairs(chunks(sp.s0, sp.s1, pitch)) do
+			if ch[2] - ch[1] - gap > 1 then
+				slab(ch[1] + gap / 2, ch[2] - gap / 2, ch[3], across)
+			end
+		end
+		if sp.corner then
+			slab(sp.len - across / 2, sp.len + across / 2, 1, across)
+		end
+	end
+	function STYLES.walkway(pc, rs)
+		local towerHalf = (pc.width or WIDTH) / 2 + (rs.towerExtra or 1.5)
+		local sp = spanOf(pc, towerHalf)
+		if pc.startKind == "start" then
+			sp.s0 = towerHalf -- empieza en su torre
+		elseif pc.startKind == "turn" and not (pc.prev and (pc.prev.sec.route or {}).style == "walkway") then
+			sp.s0 = sp.ua -- (sin torre detrás: las tablas llegan hasta la esquina de antes)
+		end
+		local tile = rs.tile or { { 222, 168, 112 }, { 210, 156, 102 } }
+		for _, ch in ipairs(chunks(sp.s0, sp.s1, 8)) do
+			local a = animFor(pc, ch[3])
+			local p, s = onPiece(pc, ch[1], ch[2], 0, sp.hw * 2, pc.level - 0.8, pc.level)
+			L.part({ n = "Tabla", p = p, s = s, c = tile[(ch[3] % 2) + 1], m = rs.mat or "WoodPlanks", a = withAnim(a, { Floor = true }) })
+			L.tileCount += 1
+			for _, sgn in ipairs({ -1, 1 }) do
+				local pr, srr = onPiece(pc, ch[1], ch[2], sgn * (sp.hw + 0.25), 0.25, pc.level + 1.3, pc.level + 1.55)
+				L.part({ n = "Baranda", p = pr, s = srr, c = rs.rail or { 176, 120, 82 }, a = table.clone(a) })
+				local postAt = ch[1] + 0.3
+				while postAt < ch[2] - 0.2 do
+					local pp, sps = onPiece(pc, postAt - 0.18, postAt + 0.18, sgn * (sp.hw + 0.25), 0.36, pc.level - 0.8, pc.level + 1.3)
+					L.part({ n = "Poste", p = pp, s = sps, c = rs.rail or { 176, 120, 82 }, a = table.clone(a) })
+					postAt += 4
+				end
+			end
+		end
+		-- la torre de la esquina (y la del principio si el tramo empieza solo)
+		local function tower(u)
+			local a = { Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" }
+			-- (0,1 más baja que las tablas: lo que sigue a la torre no parpadea con ella)
+			local top = pc.level - 0.1
+			local p, s = onPiece(pc, u - towerHalf, u + towerHalf, 0, towerHalf * 2, top - 1.8, top)
+			L.part({ n = "Torre", p = p, s = s, c = rs.towerCap or { 214, 204, 190 }, a = withAnim(a, { Floor = true }) })
+			local p2, s2 = onPiece(pc, u - towerHalf, u + towerHalf, 0, towerHalf * 2, top - (rs.towerDepth or 60), top - 1.8)
+			L.part({ n = "TorreCuerpo", p = p2, s = s2, c = rs.tower or { 168, 150, 140 }, a = withAnim(a, { Solid = true }) })
+			L.count("torres")
+		end
+		if sp.corner then
+			tower(sp.len)
+		end
+		if pc.startKind == "start" then
+			tower(0)
+		end
+	end
+	function STYLES.trench(pc, rs)
+		local sp = creamTiles(pc, rs.color)
+		local W = rs.wall or 2
+		local MW = ((pc.sec.mesa or {}).width) or 14
+		assert(MW >= sp.hw * 2 + 2 * W - 1e-3, string.format("el surco necesita una meseta de ancho %.0f o más (tiene %.0f)", sp.hw * 2 + 2 * W, MW))
+		local nrm = V(-pc.dir.Z, 0, pc.dir.X)
+		local head = L.headAt((pc.t0 + pc.t1) / 2)
+		local hw = sp.hw
+		local function wallH(n)
+			return n:Dot(head) < 0 and (rs.lowWall or 1.2) or (rs.wallHeight or 2.6)
+		end
+		local color = rs.wallColor or shade3(((pc.sec.mesa or {}).body) or { 180, 150, 130 }, 1)
+		local function wall(u0, u1, off, across, h, k)
+			for _, ch in ipairs(chunks(u0, u1, 8)) do
+				local p, s = onPiece(pc, ch[1], ch[2], off, across, pc.level - 0.3, pc.level + h)
+				L.part({ n = "Muro", p = p, s = s, c = color, a = withAnim(animFor(pc, k + ch[3]), { Solid = true }) })
+			end
+		end
+		for _, sgn in ipairs({ -1, 1 }) do
+			local n = nrm * sgn
+			local u0, u1 = sp.ua, sp.ub
+			local prevTrench = pc.prev and ((pc.prev.sec.route or {}).style == "trench")
+			if pc.startKind == "turn" and prevTrench and n:Dot(-pc.prev.dir) > 0.5 then
+				u0 = hw + W -- el rincón de dentro ya lo tiene el muro del tramo de antes
+			elseif pc.startKind == "turn" then
+				u0 = hw
+			end
+			if sp.corner and pc.next then
+				u1 = n:Dot(pc.next.dir) > 0.5 and (sp.len - hw) or (sp.len + hw)
+			end
+			wall(u0, u1, sgn * (hw + W / 2), W, wallH(n), sgn > 0 and 0 or 1)
+		end
+		-- el muro de enfrente en la esquina (lo que sigue recto)
+		if sp.corner and pc.next then
+			local toNext = pc.next.dir:Dot(nrm) > 0 and 1 or -1
+			local lo, hi = -(hw + W), hw -- a lo ancho, en coordenadas de "hacia el siguiente"
+			local off = toNext * (lo + hi) / 2
+			wall(sp.len + hw, sp.len + hw + W, off, hi - lo, wallH(pc.dir), 0)
+		end
+	end
+	function STYLES.keys(pc, rs)
+		local sp = creamTiles(pc, nil, 1)
+		local nrm = V(-pc.dir.Z, 0, pc.dir.X)
+		local head = L.headAt((pc.t0 + pc.t1) / 2)
+		local far = nrm:Dot(head) > 0 and 1 or -1
+		local hw = sp.hw
+		local pitch = rs.key or 2.6
+		local white = rs.white or { 246, 242, 232 }
+		local black = rs.black or { 58, 54, 70 }
+		local bed = rs.bed or { 84, 76, 96 }
+		local i = 0
+		for _, ch in ipairs(chunks(sp.s0, sp.s1, pitch)) do
+			local u0, u1 = ch[1] + 0.14, ch[2] - 0.14
+			local p, s = onPiece(pc, u0, u1, 0, hw * 2, pc.level - 1, pc.level)
+			-- se hunde cuando pasa la línea, y se queda hundida (el rastro)
+			L.part({ n = "Tecla", p = p, s = s, c = white,
+				a = { Anim = "move", Move = { 0, -0.3, 0 }, At = r3(timeOn(pc, (u0 + u1) / 2) + 0.02), Duration = 0.12, Easing = "out" } })
+			-- las negras: entre blancas, menos tras la 3ª y la 7ª de cada 7
+			if (i % 7) ~= 2 and (i % 7) ~= 6 and ch[2] < sp.s1 - 0.5 then
+				local pb, sb = onPiece(pc, ch[2] - pitch * 0.28, ch[2] + pitch * 0.28, far * (hw + 1.2), 2.4, pc.level - 0.9, pc.level + 0.55)
+				L.part({ n = "TeclaNegra", p = pb, s = sb, c = black })
+			end
+			i += 1
+			L.count("teclas")
+		end
+		for _, ch in ipairs(chunks(sp.ua, sp.ub, 8)) do
+			local p, s = onPiece(pc, ch[1], ch[2], far * 1.3, hw * 2 + 2.6, pc.level - 2.4, pc.level - 1)
+			L.part({ n = "Lecho", p = p, s = s, c = bed })
+		end
+		if sp.corner then
+			local size = hw * 2
+			local p, s = onPiece(pc, sp.len - size / 2 + 0.14, sp.len + size / 2 - 0.14, 0, size - 0.28, pc.level - 1, pc.level)
+			L.part({ n = "Tecla", p = p, s = s, c = white })
+		end
+	end
 	function L.route()
 		local TILE = 8
-		for pi, pc in ipairs(pieces) do
+		for pi, pc in ipairs(allPieces()) do
 			local s = pc.sec
 			local rs = s.route or {}
 			if pc.bridge then
 				rs = { style = "planks", tile = pc.bridge.tile or { { 222, 168, 112 }, { 210, 156, 102 } }, mat = "WoodPlanks", thick = 0.8 }
+			end
+			if rs.style == "none" then
+				continue
+			end
+			if STYLES[rs.style] then
+				STYLES[rs.style](pc, rs, pi)
+				continue
 			end
 			local len = (pc.rb - pc.ra).Magnitude
 			local n = math.max(1, math.floor(len / TILE + 0.5))
@@ -913,7 +1513,8 @@ function Kit.begin(spec)
 			for k = 0, n - 1 do
 				local c = pc.ra + pc.dir * ((k + 0.5) * step)
 				local function size(h)
-					return pc.dir.X ~= 0 and V(step, h, WIDTH) or V(WIDTH, h, step)
+					local w = pc.width or WIDTH
+					return pc.dir.X ~= 0 and V(step, h, w) or V(w, h, step)
 				end
 				local sideSign = (k % 2 == 0) and 1 or -1
 				--[[
@@ -1327,6 +1928,19 @@ function Kit.begin(spec)
 	]]
 	function L.verify(opts)
 		opts = opts or {}
+		-- los diamantes de los desvíos (spec.branches[i].diamonds: golpes del desvío)
+		for bi, b in ipairs(L.branches) do
+			if not b.placed then
+				b.placed = true
+				for _, db in ipairs(b.spec.diamonds or {}) do
+					local t = beat(db)
+					assert(t > b.tf and t < b.tm, "el diamante del desvío " .. bi .. " va entre fork y merge (golpe " .. db .. ")")
+					local s = stateWith(b.alt, t)
+					L.part({ n = "Diamante", p = V(s.pos.X, levelAt(b.tf) + 3.7, s.pos.Z), s = V(1.6, 1.6, 1.6), c = L.DIAMOND_COLOR, m = "Neon", tr = 0.35, a = { Diamond = true } })
+					table.insert(b.diamonds, { x = s.pos.X, z = s.pos.Z })
+				end
+			end
+		end
 		local real = baseWorld()
 		real.floors, real.solids = {}, {}
 		local lowest = 0
@@ -1392,8 +2006,27 @@ function Kit.begin(spec)
 			print("  la linea acabo en", check.pos, "y=", check.y)
 		end
 		assert(check.over == "meta", "el nivel se completa con su solucion")
-		assert(gotD == #real.diamonds and gotC == #real.crowns, "y lo recoge todo")
-		local function report(name, moved)
+		-- los diamantes de los desvíos no son del camino
+		local isBranchD = {}
+		local nBranchD = 0
+		for i, d in ipairs(real.diamonds) do
+			for _, b in ipairs(L.branches) do
+				for _, bd in ipairs(b.diamonds) do
+					if math.abs(bd.x - d.x) < 0.01 and math.abs(bd.z - d.z) < 0.01 then
+						isBranchD[i] = b
+					end
+				end
+			end
+			if isBranchD[i] then
+				nBranchD += 1
+			end
+		end
+		for i in pairs(check.got.diamonds) do
+			assert(not isBranchD[i], "un diamante de un desvío se coge desde el camino (ponlo más lejos)")
+		end
+		assert(gotD == #real.diamonds - nBranchD and gotC == #real.crowns, "y lo recoge todo")
+		local function report(name, moved, goodTaps)
+			goodTaps = goodTaps or tapTimes
 			local s = Run.play(real, moved, limit)
 			local where = ""
 			if s.over ~= "meta" then
@@ -1414,58 +2047,94 @@ function Kit.begin(spec)
 				near(real.floors, "suelo")
 				near(real.solids, "solido")
 				local good = Run.new(real)
-				Run.advance(good, s.t, tapTimes)
+				Run.advance(good, s.t, goodTaps)
 				print(string.format("      la buena iba en (%.1f, %.1f) y=%.1f hacia %s; esta, hacia %s", good.pos.X, good.pos.Z, good.y, tostring(good.dir), tostring(s.dir)))
 				local list = {}
 				for i, tk in ipairs(moved) do
 					if tk > s.t - 6 and tk < s.t + 0.5 then
-						table.insert(list, string.format("%.2f(golpe %.2f; buena %.2f)", tk, (tk - OFFSET) / P, ((tapTimes[i] or 0) - OFFSET) / P))
+						table.insert(list, string.format("%.2f(golpe %.2f; buena %.2f)", tk, (tk - OFFSET) / P, ((goodTaps[i] or 0) - OFFSET) / P))
 					end
 				end
 				print("      toques cerca: " .. table.concat(list, "  "))
 			end
 			return s.over == "meta"
 		end
-		local allOk = true
-		for _, shift in ipairs(opts.shifts or { -0.1, -0.05, 0.05, 0.1 }) do
-			local moved = {}
-			for _, t in ipairs(tapTimes) do
-				table.insert(moved, t + shift)
-			end
-			allOk = report(string.format("tocando %+.2f s", shift), moved) and allOk
-		end
-		-- Un jugador de verdad: mira el camino y toca en cada esquina con un
-		-- error al azar en cada toque.
-		local err = opts.error or 0.1
-		local corners = {}
-		for k, t in ipairs(tapTimes) do
-			corners[k] = L.at(t)
-		end
-		for trial = 1, opts.players or 8 do
-			local s = Run.new(real)
-			local taps = {}
-			for k = 1, #tapTimes do
-				--[[
-					Cuándo llega a la esquina: se adelanta una COPIA de la línea,
-					sin tocar, hasta pasarla (así cuentan los cambios de velocidad
-					y los saltos; con la velocidad del momento, un cambio justo
-					después del toque hacía tocar 0,25 s tarde).
-				]]
-				local copy = Run.restore(Run.snapshot(s))
-				local guard = 0
-				while (corners[k] - copy.pos):Dot(copy.dir) > 0 and guard < 2400 and not copy.over do
-					Run.step(copy)
-					guard += 1
+		-- El margen: toques adelantados y atrasados, y jugadores con error.
+		local function tolerance(good, label)
+			local ok = true
+			for _, shift in ipairs(opts.shifts or { -0.1, -0.05, 0.05, 0.1 }) do
+				local moved = {}
+				for _, t in ipairs(good) do
+					table.insert(moved, t + shift)
 				end
-				local tk = copy.t + (L.rnd() - 0.5) * 2 * err
-				tk = math.max(tk, (taps[#taps] or 0) + 0.06, s.t + 0.01)
-				table.insert(taps, tk)
-				Run.advance(s, tk + Run.STEP * 1.5, taps)
-				if s.over then
-					break
+				ok = report(string.format("%stocando %+.2f s", label, shift), moved, good) and ok
+			end
+			-- Un jugador de verdad: mira el camino y toca en cada esquina con un
+			-- error al azar en cada toque.
+			local err = opts.error or 0.1
+			local corners = {}
+			for k, t in ipairs(good) do
+				corners[k] = good == tapTimes and L.at(t) or stateWith(good, t).pos
+			end
+			for trial = 1, opts.players or 8 do
+				local s = Run.new(real)
+				local taps = {}
+				for k = 1, #good do
+					--[[
+						Cuándo llega a la esquina: se adelanta una COPIA de la línea,
+						sin tocar, hasta pasarla (así cuentan los cambios de velocidad
+						y los saltos; con la velocidad del momento, un cambio justo
+						después del toque hacía tocar 0,25 s tarde).
+					]]
+					local copy = Run.restore(Run.snapshot(s))
+					local guard = 0
+					while (corners[k] - copy.pos):Dot(copy.dir) > 0 and guard < 2400 and not copy.over do
+						Run.step(copy)
+						guard += 1
+					end
+					local tk = copy.t + (L.rnd() - 0.5) * 2 * err
+					tk = math.max(tk, (taps[#taps] or 0) + 0.06, s.t + 0.01)
+					table.insert(taps, tk)
+					Run.advance(s, tk + Run.STEP * 1.5, taps)
+					if s.over then
+						break
+					end
+				end
+				ok = report(string.format("%sjugador %d (+-%.2f s por toque)", label, trial, err), taps, good) and ok
+			end
+			return ok
+		end
+		local allOk = tolerance(tapTimes, "")
+		-- LOS DESVÍOS: cada uno se completa, coge lo suyo y perdona igual.
+		for bi, b in ipairs(L.branches) do
+			for _, list in ipairs({ check.got.crowns, check.got.hearts }) do
+				for _, t in pairs(list) do
+					assert(not (t > b.tf - 0.05 and t < b.tm + 0.05), "el desvío " .. bi .. ": no puede haber coronas ni corazones dentro del rombo")
 				end
 			end
-			allOk = report(string.format("jugador %d (+-%.2f s por toque)", trial, err), taps) and allOk
+			local sb = Run.play(real, b.alt, limit)
+			local inWindow, mine, other = 0, 0, 0
+			for i, t in pairs(check.got.diamonds) do
+				if t > b.tf and t < b.tm then
+					inWindow += 1
+				end
+			end
+			for i in pairs(sb.got.diamonds) do
+				if isBranchD[i] == b then
+					mine += 1
+				elseif isBranchD[i] then
+					other += 1
+				end
+			end
+			local want = gotD - inWindow + #b.diamonds
+			local got = 0
+			for _ in pairs(sb.got.diamonds) do
+				got += 1
+			end
+			print(string.format("desvío %d: resultado=%s diamantes %d (esperados %d; suyos %d/%d)", bi, tostring(sb.over), got, want, mine, #b.diamonds))
+			assert(sb.over == "meta", "el desvío " .. bi .. " se completa")
+			assert(mine == #b.diamonds and other == 0 and got == want, "el desvío " .. bi .. " coge sus diamantes (y los del camino de fuera del rombo)")
+			allOk = tolerance(b.alt, string.format("[desvío %d] ", bi)) and allOk
 		end
 		assert(allOk, "el nivel perdona el margen de toque")
 		L.lap("comprobaciones")
@@ -1689,7 +2358,9 @@ function Kit.begin(spec)
 		table.insert(lines, "\t\t},")
 		table.insert(lines, "\t},")
 		table.insert(lines, "}")
-		local path = "src/ReplicatedStorage/DancingLine/Levels/" .. spec.id .. ".luau"
+		-- (info.out: escribirlo en otro sitio, p. ej. el muestrario de pruebas,
+		-- que no es un nivel del juego)
+		local path = info.out or ("src/ReplicatedStorage/DancingLine/Levels/" .. spec.id .. ".luau")
 		fs.writeFile(path, table.concat(lines, "\n") .. "\n")
 		local total = 0
 		for _, obj in ipairs(objects) do
@@ -1767,37 +2438,148 @@ function Kit.begin(spec)
 		end
 		addGround(x0, x1, z0, z1, top)
 	end
+	--[[
+		LAS MESETAS NUEVAS (05/11/2026, ESTUDIO_CAMINOS.md §3): sec.mesa.style
+		  "pillars"  la ESPINA DE PILARES: la meseta partida en pilares (de
+		             mesa.pillar = 8 con rendijas de mesa.gap = 0,8) que suben
+		             uno a uno. Lo que se pisa es una franja invisible continua
+		             (con rendijas de verdad, cada una levantaría el polvo de
+		             aterrizar). Va con route.style = "none" (o "path").
+		  "island"   ISLA FLOTANTE: la meseta con el cuerpo en pirámide al
+		             revés (mesa.tiers = 3 escalones de mesa.tierHeight = 5),
+		             sin bajar hasta el valle.
+		  "wall"     MURALLA: almenas (Solid) en el lado lejano y un parapeto
+		             bajo en el de la cámara, fuera de las esquinas. Pide
+		             meseta de ancho >= camino + 2,6.
+	]]
+	local function alongRange(pc, r)
+		local d = pc.dir
+		local function u(x, z)
+			return (x - pc.a.X) * d.X + (z - pc.a.Z) * d.Z
+		end
+		local p, q = u(r.x0, r.z0), u(r.x1, r.z1)
+		return math.min(p, q), math.max(p, q)
+	end
+	local function acrossOf(pc, r)
+		return pc.dir.X ~= 0 and (r.z1 - r.z0) or (r.x1 - r.x0)
+	end
+	local function nearBranch(p, m)
+		for _, r in ipairs(branchRects) do
+			if p.X > r.x0 - m and p.X < r.x1 + m and p.Z > r.z0 - m and p.Z < r.z1 + m then
+				return true
+			end
+		end
+		return false
+	end
+	local function mesaPillars(pc, M, r, top, cap, body, bottom, fall)
+		local capT = 1.8
+		local cx, cz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
+		L.part({ n = "SueloPilares", p = V(cx, top - capT / 2, cz), s = V(r.x1 - r.x0, capT, r.z1 - r.z0), c = cap, tr = 1, a = { Floor = true } })
+		addGround(r.x0, r.x1, r.z0, r.z1, top)
+		local u0, u1 = alongRange(pc, r)
+		if pc.prev and pc.startKind == "turn" then
+			local _, pu1 = alongRange(pc, mesaRectOf(pc.prev))
+			u0 = math.max(u0, pu1) -- la esquina es del pilar del tramo de antes
+		end
+		local across = acrossOf(pc, r)
+		local gap = M.gap or 0.8
+		for _, ch in ipairs(chunks(u0, u1, M.pillar or 8)) do
+			local a0, a1 = ch[1] + gap / 2, ch[2] - gap / 2
+			local p, s = onPiece(pc, a0, a1, 0, across, top - capT, top)
+			L.part({ n = "Pilar", p = p, s = s, c = (ch[3] % 2 == 0) and cap or shade3(cap, 0.93), a = table.clone(fall) })
+			local p2, s2 = onPiece(pc, a0, a1, 0, across, bottom, top - capT)
+			L.part({ n = "PilarCuerpo", p = p2, s = s2, c = (ch[3] % 2 == 0) and body or shade3(body, 0.92), a = withAnim(fall, { Solid = true }) })
+			L.count("pilares")
+		end
+	end
+	local function mesaIsland(pc, M, r, top, cap, body, fall)
+		local th = M.tierHeight or 5
+		local y = top - 1.8 - (M.rim or 2.5)
+		L.block("Isla", r.x0, r.x1, r.z0, r.z1, top, cap, body, y, nil, fall)
+		local cx, cz = (r.x0 + r.x1) / 2, (r.z0 + r.z1) / 2
+		local sx, sz = r.x1 - r.x0, r.z1 - r.z0
+		for k = 1, M.tiers or 3 do
+			local f = 1 - 0.24 * k
+			L.part({ n = "IslaRaiz", p = V(cx, y - th / 2, cz), s = V(sx * f, th, sz * f), c = shade3(body, 1 - 0.09 * k), a = withAnim(fall, { Solid = true }) })
+			y -= th
+		end
+	end
+	local function mesaWall(pc, M, r, top, fall)
+		local MW = M.width or 14
+		local pw = pc.width or WIDTH
+		assert(MW >= pw + 2.6 - 1e-3, string.format("la muralla necesita meseta de ancho %.1f o más (tiene %.1f)", pw + 2.6, MW))
+		local nrm = V(-pc.dir.Z, 0, pc.dir.X)
+		local far = nrm:Dot(L.headAt((pc.t0 + pc.t1) / 2)) > 0 and 1 or -1
+		local len = (pc.b - pc.a).Magnitude
+		local u0, u1 = alongRange(pc, r)
+		local clear = MW / 2 + 0.6 -- (la salida de la esquina: la meseta que sigue)
+		if pc.startKind ~= "start" and pc.startKind ~= "edge" and pc.startKind ~= "gapEnd" then
+			u0 = math.max(u0, clear)
+		end
+		if pc.endKind == "turn" or pc.endKind == "join" then
+			u1 = math.min(u1, len - clear)
+		end
+		local stone = shade3(M.cap or { 220, 210, 190 }, 0.8)
+		local function free(p, m)
+			return pc.branch ~= nil or not nearBranch(p, m or 2)
+		end
+		local u = u0 + 0.7
+		while u < u1 - 0.6 do
+			local p, s = onPiece(pc, u - 0.65, u + 0.65, far * (MW / 2 - 0.65), 1.3, top, top + 1.8)
+			if free(p) then
+				L.part({ n = "Almena", p = p, s = s, c = M.merlon or stone, a = withAnim(fall, { Solid = true }) })
+				L.count("almenas")
+			end
+			u += 2.6
+		end
+		for _, ch in ipairs(chunks(u0, u1, 8)) do
+			local p, s = onPiece(pc, ch[1], ch[2], -far * (MW / 2 - 0.3), 0.6, top, top + 0.5)
+			if free(p, 6) then
+				L.part({ n = "Parapeto", p = p, s = s, c = M.merlon or stone, a = withAnim(fall, { Solid = true }) })
+			end
+		end
+	end
 	function L.mesas(opts)
 		opts = opts or {}
 		local SINK = opts.sink or 70
 		L.SINK = SINK
-		for _, pc in ipairs(pieces) do
+		for _, pc in ipairs(allPieces()) do
 			local M = pc.sec.mesa or {}
-			if M.style == "lake" or pc.bridge then
+			if M.style == "lake" or pc.bridge or VOID_STYLES[(pc.sec.route or {}).style] then
 				continue
 			end
-			local MW = M.width or 14
-			local extra = (MW - WIDTH) / 2
-			local r = pc.rect
-			local x0, x1, z0, z1 = r.x0, r.x1, r.z0, r.z1
-			-- a lo ancho, siempre; a lo largo, en las esquinas (no en el borde
-			-- de una caída: ahí la meseta acaba en seco)
-			local backX = (pc.startKind ~= "edge" and pc.startKind ~= "gapEnd") and extra or 0
-			local frontX = (pc.endKind ~= "edge" and pc.endKind ~= "gapStart") and extra or 0
-			if pc.dir.X ~= 0 then
-				z0, z1 = z0 - extra, z1 + extra
-				if pc.dir.X > 0 then x0, x1 = x0 - backX, x1 + frontX else x0, x1 = x0 - frontX, x1 + backX end
-			else
-				x0, x1 = x0 - extra, x1 + extra
-				if pc.dir.Z > 0 then z0, z1 = z0 - backX, z1 + frontX else z0, z1 = z0 - frontX, z1 + backX end
+			local r = mesaRectOf(pc)
+			-- (si el tramo de antes es de OTRO estilo de meseta, esta empieza
+			-- donde acaba aquella: si se solapan, las caras de arriba parpadean)
+			local prevM = pc.prev and pc.startKind == "turn" and (pc.prev.sec.mesa or {})
+			if prevM and prevM.style ~= M.style and not VOID_STYLES[(pc.prev.sec.route or {}).style] then
+				local u0, u1 = alongRange(pc, r)
+				local _, pu1 = alongRange(pc, mesaRectOf(pc.prev))
+				if pu1 > u0 then
+					local keep = r.extra
+					r = rectAlong(pc.a, pc.dir, math.min(pu1, u1), u1, acrossOf(pc, r) / 2)
+					r.extra = keep
+				end
 			end
+			local x0, x1, z0, z1 = r.x0, r.x1, r.z0, r.z1
 			-- (sec.crumble: el pilar se cae al vacío poco después de dejarlo)
 			-- (06/11/2026) y si no, SE FORMA al acercarse: sube de abajo con
 			-- la losa (antes estaba hecha de lejos y delataba por dónde iba el
 			-- camino: el dueño, "se puede ver demasiado de lo que va a pasar")
 			local fall = pc.sec.crumble and { Anim = "drop", At = r3(pc.t1 + 0.7), Duration = 1.8, Easing = "in" }
 				or { Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" }
-			L.block("Meseta", x0, x1, z0, z1, pc.level - 0.3, M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }, pc.level - SINK, nil, fall)
+			local top = pc.level - 0.3
+			local cap, body = M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }
+			if M.style == "pillars" then
+				mesaPillars(pc, M, r, top, cap, body, pc.level - SINK, fall)
+			elseif M.style == "island" then
+				mesaIsland(pc, M, r, top, cap, body, fall)
+			elseif M.style == "wall" then
+				L.block("Muralla", x0, x1, z0, z1, top, cap, body, pc.level - SINK, nil, fall)
+				mesaWall(pc, M, r, top, fall)
+			else
+				L.block("Meseta", x0, x1, z0, z1, top, cap, body, pc.level - SINK, nil, fall)
+			end
 		end
 		L.lap("mesetas")
 	end

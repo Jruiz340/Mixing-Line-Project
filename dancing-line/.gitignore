@@ -11,3 +11,6 @@
 
 # Lo que construye tools/test.luau para correr las pruebas fuera de Studio.
 build/
+
+# Lo que escribe el muestrario de caminos (tools/levels/Muestrario.luau): es una prueba, se regenera.
+tools/levels/muestrario/
