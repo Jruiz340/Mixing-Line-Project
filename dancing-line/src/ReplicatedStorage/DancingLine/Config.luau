@@ -66,13 +66,14 @@ return {
 	-- Mas cerca y mas baja que una isometrica pura: asi el camino se pierde en
 	-- perspectiva hacia el horizonte y se ve el mundo de los lados, en vez de
 	-- mirar un plano desde arriba.
-	-- (06/11/2026: más empinada, ~41°: sin horizonte; ver LevelKit, L.steep)
-	cameraOffset = Vector3.new(-20, 40, -20),
+	-- (06/11/2026, 2ª vuelta: como el original, la cámara mira a la CABEZA y
+	-- se ven ~80 studs por delante, no más; ver LevelKit, L.frameKey)
+	cameraOffset = Vector3.new(-17, 34, -17),
 
 	-- Cuantos studs por delante de la cabeza apunta la camara.
 	-- Sube esto para ver mas camino por venir, a costa de perder de vista la linea.
 	-- (05/11/2026: de 17 a 21, con la línea más rápida: se ve antes lo que viene)
-	cameraLookAhead = 18,
+	cameraLookAhead = 4,
 	-- (05/11/2026) La textura blanca del cielo de los niveles (ver Theme).
 	plainSkyTexture = "rbxassetid://125487059760196",
 	cameraFov = 65,

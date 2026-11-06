@@ -3597,7 +3597,8 @@ local function step()
 		-- mundo (Stage.cull): ni se dibuja ni se anima
 		if stageData and s and os.clock() - (play.cullAt or 0) > 0.2 then
 			play.cullAt = os.clock()
-			Stage.cull(stageData, headPart.Position, play.look or GameCamera.diagonal(s.dir, s.side))
+			local at = (state == "won" and play.outro) and play.outro.pos or headPart.Position
+			Stage.cull(stageData, at, play.look or GameCamera.diagonal(s.dir, s.side))
 		end
 
 		if state == "playing" and clockStarted and s then
@@ -3663,7 +3664,9 @@ local function step()
 				headPart.Position = Vector3.new(pos.X, headY(outro.y), pos.Z)
 				home.updateFx(headPart.Position, outro.dir, false)
 				if stageData then
-					Stage.update(stageData, outro.t + since, level.bpm and (60 / level.bpm) or nil, pos)
+					-- (la cabeza "quieta" en la meta: lo que se forma por cercanía no se
+					-- deshace detrás de la línea mientras la cámara mira; 06/11/2026)
+					Stage.update(stageData, outro.t + since, level.bpm and (60 / level.bpm) or nil, outro.pos)
 				end
 			end
 			local follow = outro.pos + outro.dir * math.min(outro.speed * since, 8)

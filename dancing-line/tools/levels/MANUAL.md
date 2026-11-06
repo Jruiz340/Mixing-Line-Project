@@ -396,3 +396,12 @@ marcas: J salto, C caída, M momento). Para hacer el nivel:
    un suceso grande en el decorado. Y lo que NO tocó (silencios de varios
    segundos) se diseña: una caída planeando, un vuelo de plataforma en
    plataforma, algo que pasa en el fondo; nunca solo una recta.
+- 3ª vuelta (06/11, noche): **el encuadre del original**: la cabeza en el
+  centro de la pantalla, ~2,5 s de camino visibles por delante (`L.frameKey`,
+  `L.SEE_AHEAD` 75). Las mesetas también se forman al acercarse. Lo que se
+  forme en el final, por TIEMPO (no por cercanía: la línea se va y la
+  cámara se queda mirando).
+- **El primer mapeo** (prueba 1): 3,9 giros por segundo y 293 de 443
+  huecos de menos de 0,2 s (el más corto, 0,085 s). A 32 studs/s, un hueco
+  de 0,15 s son 5 studs: menos que el ancho del camino (8): el zigzag se
+  pisa a sí mismo y no se lee. Para jugarse, entre giro y giro ~0,2 s o más.

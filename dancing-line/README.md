@@ -4563,3 +4563,25 @@ Tras jugarlo, el dueño ("vamos bien") pidió cinco cosas:
    - **Dueño** (`OwnerPanel.luau`): volar (hacia donde mira la cámara;
      Espacio sube, Shift/Q baja, o ▲ ▼), rápido (×3) y la lista de jugadores
      con "Sacar" (dos toques; remoto `AdminKick`).
+
+### Tercera vuelta: selector, final y encuadre (06/11/2026, noche)
+
+- **El selector de líneas no salía en el celular**: `LinePicker` ponía
+  `AutoButtonColor` a un TextLabel (solo existe en botones) y el panel
+  entero fallaba al construirse. Arreglado, y con prueba nueva
+  (`Tests/LinePicker.spec.luau`: se abre con tus líneas y se cierra).
+- **Los arcos del final atravesaban el suelo**: ahora CRECEN en su sitio
+  (Anim "grow", por tiempo, uno tras otro antes de que llegue la línea), no
+  suben de abajo; y mientras la línea se va por el túnel, el escenario y lo
+  que se esconde (`Stage.cull`) se quedan como en la meta (antes lo de
+  alrededor se deshacía hacia abajo a la vista de la cámara).
+- **Ver menos de lo que viene** (mirando los fotogramas del archivo: The
+  Spring, The Autumn, The Mountains): en el original la CABEZA va en el
+  centro de la pantalla y lo que viene ocupa solo la mitad de arriba.
+  `L.frameKey` recoloca cada clave de cámara de los niveles: mira a la
+  cabeza (lookAhead 4) y el borde de arriba toca el suelo a 75 studs por
+  delante (~2,5 s); `Config.cameraOffset` (-17, 34, -17) y lookAhead 4 para
+  los demás. Y las MESETAS bajo el camino se forman al acercarse (antes
+  estaban hechas de lejos y delataban por dónde iba).
+- **El primer mapeo del dueño** ("prueba 1", "Powerful Engine"): 444 giros y
+  35 marcas en 1:55; guardado en `tools/levels/mapeos/prueba_1.json`.

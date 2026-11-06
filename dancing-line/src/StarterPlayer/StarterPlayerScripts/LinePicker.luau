@@ -27,6 +27,13 @@ local INK = Color3.fromRGB(250, 246, 240)
 local PANEL = Color3.fromRGB(26, 24, 34)
 local GOLD = Color3.fromRGB(255, 205, 90)
 
+-- (en las pruebas de Lune los botones no tienen eventos: no romper por eso)
+local function onClick(button, fn)
+	pcall(function()
+		button.MouseButton1Click:Connect(fn)
+	end)
+end
+
 local function corner(parent, r)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, r or 10)
@@ -45,7 +52,11 @@ local function text(parent, props)
 	l.Position = props.pos or UDim2.new()
 	l.AnchorPoint = props.anchor or Vector2.zero
 	l.TextWrapped = true
-	l.AutoButtonColor = false
+	-- (06/11: AutoButtonColor solo existe en los botones: en un texto rompía
+	-- todo el panel y en el celular no salía nada)
+	if props.button then
+		l.AutoButtonColor = false
+	end
 	l.Parent = parent
 	return l
 end
@@ -163,7 +174,7 @@ function LinePicker.build(gui, ctx)
 		end
 		local name = text(b, { text = skin.name or skin.id, size = 12, dims = UDim2.new(1, -8, 0, 32), pos = UDim2.new(0.5, 0, 0, 70), anchor = Vector2.new(0.5, 0) })
 		name.TextTruncate = Enum.TextTruncate.AtEnd
-		b.MouseButton1Click:Connect(function()
+		onClick(b, function()
 			if worn(kind) == skin.id then
 				return
 			end
@@ -197,7 +208,7 @@ function LinePicker.build(gui, ctx)
 		tb.Font = Enum.Font.GothamBold
 		corner(tb, 15)
 		tabButtons[tab.kind] = tb
-		tb.MouseButton1Click:Connect(function()
+		onClick(tb, function()
 			current = tab.kind
 			render()
 		end)
@@ -222,7 +233,7 @@ function LinePicker.build(gui, ctx)
 	function api.isOpen()
 		return root.Visible
 	end
-	done.MouseButton1Click:Connect(api.close)
+	onClick(done, api.close)
 	api.frame = root
 	return api
 end

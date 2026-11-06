@@ -795,26 +795,55 @@ function Kit.begin(spec)
 		return value
 	end
 	--[[
-		LA CÁMARA, MÁS EMPINADA (06/11/2026). El dueño: "en el original no veo
-		todo el camino que viene en el horizonte ni sé qué habrá súper lejos,
-		gracias a la posición de su cámara". Con 29° de inclinación se veía el
-		horizonte; con 44° o más, el borde de arriba de la pantalla mira al
-		suelo a ~150 studs (y la niebla acaba a 400). Las claves del cuaderno
-		se suben solas si hace falta (L.steep); lookAhead 18.
+		EL ENCUADRE DEL ORIGINAL (06/11/2026, 2ª vuelta). El dueño: "aún se
+		puede ver demasiado de lo que va a pasar y quita gracia". Mirando los
+		fotogramas del archivo (The Spring, The Autumn, The Mountains): la
+		CABEZA de la línea va en el centro de la pantalla o un poco arriba; la
+		estela llena la mitad de abajo y lo que viene, solo la de arriba, y se
+		pierde pronto en la bruma o tras las cosas. Aquí: la cámara mira a la
+		cabeza (lookAhead 4, antes 21 y 18) y cada clave del cuaderno se
+		recoloca (L.frameKey) para que el borde de arriba de la pantalla toque
+		el suelo a L.SEE_AHEAD studs por delante de la línea (75: unos 2,5 s).
+		Se conserva la dirección y lo lejos que la puso el cuaderno (entre 18 y
+		30 studs de lado), y su fov (hasta 64).
 	]]
-	L.LOOK_AHEAD = 18
-	L.MIN_PITCH = spec.minPitch or 44
-	function L.steep(o)
-		local h = math.sqrt(o[1] * o[1] + o[3] * o[3]) + L.LOOK_AHEAD
-		local need = h * math.tan(math.rad(L.MIN_PITCH))
-		if o[2] < need then
-			return { o[1], r3(need), o[3] }
+	L.LOOK_AHEAD = 4
+	L.SEE_AHEAD = spec.seeAhead or 75
+	function L.frameKey(k)
+		local o = k.offset
+		local fov = math.min(k.fov or 60, 64)
+		k.fov = fov
+		local hx, hz = o[1], o[3]
+		local h = math.max(math.sqrt(hx * hx + hz * hz), 1e-3)
+		local hc = math.clamp(h, 18, 30)
+		local sx, sz = hx * hc / h, hz * hc / h
+		local function ahead(y)
+			local pitch = math.atan(y / (hc + L.LOOK_AHEAD))
+			local top = pitch - math.rad(fov / 2)
+			if top <= 0.01 then
+				return 1e9
+			end
+			return y / math.tan(top) - hc
 		end
-		return o
+		local lo, hi = 8, 120
+		for _ = 1, 50 do
+			local mid = (lo + hi) / 2
+			if ahead(mid) > L.SEE_AHEAD then
+				lo = mid
+			else
+				hi = mid
+			end
+		end
+		k.offset = { r3(sx), r3(hi), r3(sz) }
+	end
+	function L.steep(o) -- (lo de antes; se queda por si un cuaderno lo usa)
+		local k = { offset = o, fov = 60 }
+		L.frameKey(k)
+		return k.offset
 	end
 	function L.camera(CAM)
 		for _, k in ipairs(CAM) do
-			k.offset = L.steep(k.offset)
+			L.frameKey(k)
 		end
 		L.CAM = CAM
 		local s = Run.new(world)
@@ -1763,7 +1792,11 @@ function Kit.begin(spec)
 				if pc.dir.Z > 0 then z0, z1 = z0 - backX, z1 + frontX else z0, z1 = z0 - frontX, z1 + backX end
 			end
 			-- (sec.crumble: el pilar se cae al vacío poco después de dejarlo)
-			local fall = pc.sec.crumble and { Anim = "drop", At = r3(pc.t1 + 0.7), Duration = 1.8, Easing = "in" } or nil
+			-- (06/11/2026) y si no, SE FORMA al acercarse: sube de abajo con
+			-- la losa (antes estaba hecha de lejos y delataba por dónde iba el
+			-- camino: el dueño, "se puede ver demasiado de lo que va a pasar")
+			local fall = pc.sec.crumble and { Anim = "drop", At = r3(pc.t1 + 0.7), Duration = 1.8, Easing = "in" }
+				or { Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" }
 			L.block("Meseta", x0, x1, z0, z1, pc.level - 0.3, M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }, pc.level - SINK, nil, fall)
 		end
 		L.lap("mesetas")
@@ -1890,8 +1923,11 @@ function Kit.begin(spec)
 				end
 				table.insert(parts, { n = "Filo", p = V(c.X, y + h + P * 0.2 - P / 2 - 0.15, c.Z), s = oriented(P * 0.5, w * 0.8, 0.3), c = rim, m = "Neon" })
 			end
-			-- cada arco se levanta cuando la línea se acerca (uno tras otro)
-			L.model("Arco", { Anim = "rise", Area = 120, Spread = 50, Easing = "back" }, parts)
+			-- cada arco CRECE en su sitio, uno tras otro, poco antes de que llegue
+			-- la línea (por TIEMPO, no por cercanía: así no se deshace cuando la
+			-- línea se va por el túnel; y crece desde su centro: no atraviesa el
+			-- suelo, que al dueño "se ve cuando traspasan el suelo")
+			L.model("Arco", { Anim = "grow", At = r3(trace.t - 3 + k * 0.09), Duration = 0.55, Easing = "back" }, parts)
 			-- una luz en el suelo entre arcos, que late
 			local g = c + d * (GAP / 2)
 			L.part({ n = "Luz", p = V(g.X, y + 0.05, g.Z), s = oriented(1.2, WIDTH * 0.7, 0.1), c = o.light or rim, m = "Neon", tr = 0.3,
@@ -1900,7 +1936,7 @@ function Kit.begin(spec)
 		-- al fondo, la luz por la que se va la línea
 		local endC = mouth + d * (COUNT * GAP + 4)
 		L.part({ n = "LuzDelFondo", p = V(endC.X, y + H * 0.55, endC.Z), s = oriented(1, W * 1.6, H * 1.4), c = { 255, 252, 244 }, m = "Neon", tr = 0.05,
-			a = { Anim = "appear", Area = 200, Spread = 80 } })
+			a = { Anim = "appear", At = r3(trace.t - 1.4), Duration = 1 } })
 		L.part({ n = "Celebracion", p = V(mouth.X, y + 3, mouth.Z), s = V(18, 2, 18), c = { 255, 214, 70 }, m = "Neon", tr = 0.35, a = { Emit = "celebration", At = r3(beat(END_BEAT - 3)), Duration = 6 } })
 		L.count("tunel")
 	end
