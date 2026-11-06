@@ -111,6 +111,7 @@ local PAL = {
 	noche = { sky = { 170, 162, 216 }, cap = { 222, 204, 194 }, body = { 150, 122, 164 }, rock = { 186, 160, 196 } },
 }
 local CREAM = { 255, 252, 246 } -- (casi blanco: sobre la arena, el crema no destacaba)
+local mix3 = Kit.mix
 local function sec(id, pal, b0, b1, form, width, crumble)
 	return { id = id, pal = pal, b0 = b0, b1 = b1, form = form, crumble = crumble, route = { style = "path", color = CREAM }, mesa = { cap = pal.cap, body = pal.body, width = width } }
 end
@@ -123,6 +124,25 @@ local SECTIONS = {
 	sec("pilares", PAL.pilares, 160, 204, "rise", 12, true), -- (los pilares se caen al dejarlos)
 	sec("noche", PAL.noche, 204, 400, "rise", 18),
 }
+--[[
+	(05/11/2026) CADA SECCIÓN CON SU TIPO DE CAMINO (el dueño: "siempre el
+	camino de la línea es lo mismo de siempre"; ver ESTUDIO_CAMINOS.md):
+	  - el cañón es un DESFILADERO: la senda va por un surco entre muros
+	    de roca (el del lado de la cámara, bajo); las piedras que caen al
+	    ritmo, encima de los muros;
+	  - el oasis, más estrecho (14), con un DESVÍO DE PASADERAS: losas
+	    sueltas sobre el vacío, a cada golpe, con un diamante (ver abajo,
+	    `branches`);
+	  - las ruinas van por lo alto de una MURALLA con almenas;
+	  - los pilares son una ESPINA DE PILARES de verdad: sin camino crema,
+	    cada pilar sube por su lado y se cae al dejarlo.
+	La caravana, el alba y la noche siguen con la senda de siempre.
+]]
+SECTIONS[2].route = { style = "trench", color = CREAM, wallColor = mix3(PAL.canon.body, 0.08) }
+SECTIONS[4].mesa.width = 14
+SECTIONS[5].mesa.style = "wall"
+SECTIONS[6].route = { style = "none" }
+SECTIONS[6].mesa.style = "pillars"
 
 local L = Kit.begin({
 	-- (06/11/2026: nunca lenta; el oasis iba a 22,7 studs/s y "no puede ser
@@ -133,6 +153,20 @@ local L = Kit.begin({
 	jumps = JUMPS,
 	bridges = { { b0 = 144, b1 = 152, crumble = true } },
 	taps = TAPS, endBeat = 220, sections = SECTIONS, seed = 20261106,
+	--[[
+		EL DESVÍO DE PASADERAS, en el oasis (05/11/2026; ESTUDIO_CAMINOS.md
+		§11, el ROMBO). Del toque 108 al 118 la senda va 2-2-1-1-2-2 golpes;
+		el desvío se abre hacia fuera y va 3-1-1-1-1-3, a CADA GOLPE, por
+		losas sueltas de 6 sobre el vacío (la senda tiene 14). En cada eje
+		pasa el mismo tiempo, así que vuelve a la esquina del 118 en el mismo
+		segundo, y la música sigue igual. Uno de los 10 diamantes solo está
+		ahí: agarrarlos todos no es tan sencillo.
+	]]
+	branches = { {
+		fork = 108, merge = 118, taps = { 111, 112, 113, 114, 115 }, width = 7, diamonds = { 114.5 },
+		-- (terracota: en Studio, las losas color arena no se distinguían de la meseta)
+		route = { style = "stones", tile = { { 226, 150, 110 }, { 212, 136, 100 } }, root = { 176, 108, 86 } },
+	} },
 })
 local AUDIO = "rbxassetid://95869931651984"
 
@@ -285,13 +319,24 @@ for i, pc in ipairs(L.pieces) do
 	end
 end
 
--- CAÑÓN: piedras que caen a su sitio en cada golpe (de lado del camino) y
--- la primera bandada al caer.
+-- CAÑÓN: piedras que caen a su sitio en cada golpe, ENCIMA DE LOS MUROS del
+-- desfiladero (05/11/2026: antes iban al lado del camino, donde ahora está
+-- el muro). Van medio golpe más allá de la esquina (en la esquina el muro
+-- se abre) y no donde se salta (ahí no hay muro).
 for b = 34, 74, 2 do
-	local pos = at(beat(b))
-	local p = besideRoad(pos, (b % 4 == 0) and 1 or -1, 1.2, 0.2)
-	if p then
-		local y = levelAt(beat(b)) - 0.3
+	local nearJump = false
+	for _, j in ipairs(JUMPS) do
+		if j.b > b - 0.6 and j.b < b + 1.6 then
+			nearJump = true
+		end
+	end
+	if not nearJump then
+		local t = beat(b + 0.5)
+		local pos, dir = at(t)
+		local n = V(-dir.Z, 0, dir.X) * ((b % 4 == 0) and 1 or -1)
+		local h = n:Dot(L.headAt(t)) < 0 and 1.2 or 2.6 -- (el muro de la cámara es bajo)
+		local p = pos + n * (HALF + 1)
+		local y = levelAt(t) + h
 		model("Latido", { Anim = "rise", At = r3(beat(b) - 0.1), Duration = 0.28, Easing = "back" }, {
 			{ n = "Piedra", p = V(p.X, y + 0.8, p.Z), s = V(1.4, 1.6, 1.4), r = { 0, 45, 0 }, c = PAL.canon.rock },
 		})
@@ -320,12 +365,32 @@ walk(60, distAtTime(beat(106)), distAtTime(beat(128)), function(pos)
 	part({ n = "Luciernagas", p = V(pos.X, -2 * L.DROP + 3, pos.Z), s = V(50, 6, 50), c = { 255, 236, 170 }, m = "Neon", tr = 0.35, a = { Emit = "fireflies", At = r3(beat(106)), Duration = r3(beat(128) - beat(106)) } })
 end)
 
--- RUINAS: arcos de arenisca sobre el camino al empezar cada frase.
+-- RUINAS: arcos de arenisca sobre el camino al empezar cada frase (y, donde
+-- se apoyan, fuera las almenas y el parapeto de la muralla: si no, se meten
+-- unos en otros).
+local archFeet = {}
 for k = 0, 3 do
 	local b = 128 + k * 8 + 1
 	if b < 144 or b > 152 then
 		local pos, dir = at(beat(b))
 		Props.arch(pos, dir, PAL.ruinas.stone, { 200, 130, 140 }, levelAt(beat(b)) - 0.3)
+		local normal = V(-dir.Z, 0, dir.X)
+		for _, sgn in ipairs({ -1, 1 }) do
+			table.insert(archFeet, pos + normal * (sgn * (HALF + 3)))
+		end
+	end
+end
+for i = #L.objects, 1, -1 do
+	local obj = L.objects[i]
+	if obj.t == "part" and (obj.n == "Almena" or obj.n == "Parapeto") then
+		for _, f in ipairs(archFeet) do
+			local dx, dz = obj.p[1] - f.X, obj.p[3] - f.Z
+			local reach = 2.4 + math.max(obj.s[1], obj.s[3]) / 2
+			if dx * dx + dz * dz < reach * reach then
+				table.remove(L.objects, i)
+				break
+			end
+		end
 	end
 end
 
@@ -366,7 +431,8 @@ end)
 
 -- MATAS y florecillas del desierto junto al camino (pocas).
 walk(22, 10, TOTAL - 10, function(pos, _, _, s, i)
-	if s.id == "pilares" then
+	-- (en el desfiladero y la muralla, a ese lado están los muros y almenas)
+	if s.id == "pilares" or s.id == "canon" or s.id == "ruinas" then
 		return
 	end
 	local p = besideRoad(pos, (i % 2 == 0) and 1 or -1, 0.6 + rnd() * 1.4, 0.2)
@@ -397,7 +463,7 @@ end
 ----------------------------------------------------------------------
 
 L.startMarker()
-L.diamonds({ 14, 40, 58, 84, 114, 136, 170, 212 }) -- + dos en el aire
+L.diamonds({ 14, 40, 58, 84, 136, 170, 212 }) -- + dos en el aire + uno en el desvío de pasaderas
 L.crowns({ 54, 132, 202 }) -- ~25 / 60 / 92 %
 L.checkpoint(156)
 L.cameraKeys(21)

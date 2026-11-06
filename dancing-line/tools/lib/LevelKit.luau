@@ -537,6 +537,7 @@ function Kit.begin(spec)
 	-- Los tramos y sus rectángulos (sin solaparse en las esquinas)
 	------------------------------------------------------------------
 	local pieces = {}
+	local bentPieces = 0
 	for i = 1, #pts - 1 do
 		local p, q = pts[i], pts[i + 1]
 		local cuts = { { t = p.t, pos = p.pos, kind = p.kind } }
@@ -563,12 +564,27 @@ function Kit.begin(spec)
 				continue -- el hueco: ahí no hay tramo
 			end
 			if (b.pos - a.pos).Magnitude > 1e-3 then
+				--[[
+					(05/11/2026) La dirección, DERECHA en su eje: donde un salto
+					corta el tramo, la resta salía torcida una millonésima
+					(-0,0000146, 0, 1) y `dir.X ~= 0` la tomaba por un tramo en X:
+					su suelo salía de ancho cero (lo destapó la espina de pilares
+					de Ruta de Ámbar: la línea aterrizaba y se caía).
+				]]
+				local d = b.pos - a.pos
+				local dir = math.abs(d.X) >= math.abs(d.Z) and V(math.sign(d.X), 0, 0) or V(0, 0, math.sign(d.Z))
+				if math.abs(d.X) > 1e-6 and math.abs(d.Z) > 1e-6 then
+					bentPieces += 1
+				end
 				table.insert(pieces, {
-					a = a.pos, b = b.pos, dir = (b.pos - a.pos).Unit, t0 = a.t, t1 = b.t,
+					a = a.pos, b = b.pos, dir = dir, t0 = a.t, t1 = b.t,
 					level = levelAt((a.t + b.t) / 2), startKind = a.kind, endKind = b.kind,
 				})
 			end
 		end
+	end
+	if bentPieces > 0 then
+		print("  tramos enderezados: " .. bentPieces)
 	end
 	for i, pc in ipairs(pieces) do
 		pc.next = pieces[i + 1]
@@ -770,7 +786,11 @@ function Kit.begin(spec)
 		local sa = stateWith(tapTimes, tm - Run.STEP * 2)
 		local sb = stateWith(alt, tm - Run.STEP * 2)
 		local miss = sb.pos - sa.pos
-		assert(miss.Magnitude < 0.05 and (sa.dir - sb.dir).Magnitude < 1e-3 and sa.side == sb.side, string.format(
+		-- (margen: unos pasos del juez. Los toques entran en el paso de 1/120 s
+		-- siguiente, y si el golpe no cae justo en un paso, cada ruta redondea
+		-- distinto: con 113,35 BPM, 0,24 studs. Eso no se ve ni se juega.)
+		local tol = sa.speed * Run.STEP * 3 + 0.05
+		assert(miss.Magnitude < tol and (sa.dir - sb.dir).Magnitude < 1e-3 and sa.side == sb.side, string.format(
 			"el desvío %d NO CIERRA: llega a la esquina de merge (golpe %s) desviado %.2f studs en X y %.2f en Z, mirando a %s (el camino, a %s). "
 				.. "Tiene que pasar el mismo tiempo en cada eje que el camino entre fork y merge (y los mismos toques pares/impares)",
 			bi, tostring(br.merge), miss.X, miss.Z, tostring(sb.dir), tostring(sa.dir)))
@@ -815,7 +835,7 @@ function Kit.begin(spec)
 			if len < 1e-3 then
 				continue
 			end
-			local dir = seg.Unit
+			local dir = math.abs(seg.X) >= math.abs(seg.Z) and V(math.sign(seg.X), 0, 0) or V(0, 0, math.sign(seg.Z)) -- (derecha en su eje)
 			local turnStart, turnEnd = i > 1, i < n
 			-- lo que pisaría (crema y meseta) si no hubiera camino
 			local c0, c1 = turnStart and phw or 0, turnEnd and (len + phw) or len
@@ -2336,8 +2356,19 @@ function Kit.begin(spec)
 		table.insert(lines, "]]")
 		table.insert(lines, "")
 		table.insert(lines, "return {")
+		-- las soluciones de los desvíos (las pruebas comprueban que entre todas
+		-- se coge cada diamante)
+		local branchSolutions = nil
+		for _, b in ipairs(L.branches) do
+			branchSolutions = branchSolutions or {}
+			local list = {}
+			for _, t in ipairs(b.alt) do
+				table.insert(list, r3(t))
+			end
+			table.insert(branchSolutions, list)
+		end
 		local fields = {
-			{ "audioId", info.audio }, { "bpm", BPM }, { "cover", info.cover }, { "credits", info.credits },
+			{ "audioId", info.audio }, { "bpm", BPM }, { "branchSolutions", branchSolutions }, { "cover", info.cover }, { "credits", info.credits },
 			{ "difficulty", info.difficulty or 1 }, { "firstBeatOffset", OFFSET }, { "length", info.length },
 			{ "name", info.name }, { "order", info.order }, { "solution", solution }, { "studsPerBeat", SPB },
 			{ "subtitle", info.subtitle }, { "theme", info.theme }, { "turns", {} }, { "world", info.world },
@@ -2568,7 +2599,9 @@ function Kit.begin(spec)
 			-- camino: el dueño, "se puede ver demasiado de lo que va a pasar")
 			local fall = pc.sec.crumble and { Anim = "drop", At = r3(pc.t1 + 0.7), Duration = 1.8, Easing = "in" }
 				or { Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" }
-			local top = pc.level - 0.3
+			-- (sin camino crema encima, la meseta ES lo que se pisa: a la altura
+			-- del camino, para que la línea no flote ni se hunda al pasar)
+			local top = pc.level - (((pc.sec.route or {}).style == "none") and 0 or 0.3)
 			local cap, body = M.cap or { 152, 210, 118 }, M.body or { 232, 154, 120 }
 			if M.style == "pillars" then
 				mesaPillars(pc, M, r, top, cap, body, pc.level - SINK, fall)

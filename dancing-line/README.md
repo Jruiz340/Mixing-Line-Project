@@ -4670,3 +4670,41 @@ Lo prueba `tools/levels/Muestrario.luau`, que escribe en
 Se miró en Studio, copiado un rato en Levels y luego borrado. Los niveles
 de antes salen idénticos con el kit nuevo (La Fragua, rehecha, byte a
 byte). Aún no lo usa ningún nivel del juego.
+
+### Ruta de Ámbar, con caminos de verdad distintos (05/11/2026)
+
+El dueño eligió "mejora Ruta de Ámbar" para estrenar los estilos nuevos. Lo
+cambia su cuaderno (`tools/levels/RutaDeAmbar.luau`, "CADA SECCIÓN CON SU
+TIPO DE CAMINO"):
+- **El cañón es un desfiladero** (`trench`): la senda va entre muros de
+  roca, más bajos del lado de la cámara. Las piedras que caen al ritmo van
+  ahora encima de los muros, medio golpe después de cada esquina.
+- **El oasis tiene un desvío de pasaderas** (`spec.branches`). Del toque
+  108 al 118 se puede ir por fuera, por losas sueltas de 6 sobre el vacío
+  y tocando a cada golpe. El desvío vuelve a la senda en el mismo segundo.
+  Uno de los 10 diamantes solo está ahí. El oasis pasa a 14 de ancho.
+- **Las ruinas van por lo alto de una muralla** (`wall`), con almenas.
+  Donde se apoyan los arcos, se quitan.
+- **Los pilares son una espina de pilares** (`pillars`, sin camino crema):
+  cada pilar sube por su lado y se cae al dejarlo.
+
+**Fallo viejo arreglado en el kit**: donde un salto corta un tramo, su
+dirección salía torcida una millonésima y el kit la tomaba por el otro eje,
+así que el suelo del aterrizaje salía de ancho cero. Con la espina de
+pilares, los jugadores simulados caían tras cada salto. Ahora cada tramo va
+derecho en su eje: en Ruta de Ámbar eran 8 tramos, en Primera Luz 2, en
+Senda de Escarcha 1 y en La Fragua ninguno (sale igual). Los cuatro se
+rehicieron y pasan el juez.
+
+El rombo admite ahora 3 pasos del juez de diferencia al cerrar: con 113,35
+BPM, las dos rutas redondean distinto los toques (0,24 studs).
+
+Visto en Studio con capturas: el desfiladero, el desvío (las losas iban del
+color de la arena y no se veían: ahora son de terracota), la muralla y los
+pilares.
+
+El nivel guarda también la solución del desvío (`branchSolutions`). La
+prueba de los niveles (`Tests/World.spec.luau`) comprueba que llega a la
+meta y que, entre la senda y el desvío, se cogen los 10 diamantes. En el
+kit, una meseta sin camino crema (`route.style = "none"`) va a la altura
+del camino, para que la línea no flote ni se hunda.

@@ -84,7 +84,10 @@ pruebas), `Random` no da los mismos números que Roblox.
   KIT (05/11): `route.style` rails/racing/stones/walkway/trench/keys/none,
   `mesa.style` pillars/island/wall, y `spec.branches` (desvíos en rombo
   con diamantes, comprobados por L.verify). Prueba: `tools/levels/Muestrario.luau`
-  (no es un nivel). Ningún nivel del juego los usa aún. Al acabar un nivel, apuntar en la bitácora
+  (no es un nivel). Ruta de Ámbar los estrena (06/11): desfiladero,
+  desvío de pasaderas con un diamante (`branchSolutions` en sus datos; la
+  prueba de niveles comprueba la senda y el desvío), muralla y espina de
+  pilares. Sin ver aún jugando en Studio. Al acabar un nivel, apuntar en la bitácora
   lo aprendido y lo que dijo el dueño.
 - La guía de giros y la línea se eligen ANTES de la canción (botones
   🧭 Guía y 🎨 Línea junto a JUGAR).

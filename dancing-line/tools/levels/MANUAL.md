@@ -526,3 +526,28 @@ Lo aprendido:
 - **Falta ver esos tres arreglos en Studio.** En la segunda vuelta, el
   visor de Studio se quedó en blanco (pasa a veces) y se limpió todo sin
   insistir. Sí pasan el juez.
+
+### 2. Ruta de Ámbar, segunda vida (05/11/2026): un tipo de camino por sección
+
+**Dueño**: "mejora Ruta de Ámbar" (para estrenar los estilos nuevos).
+- Cada sección tiene su tipo de camino:
+  - el cañón es un desfiladero (`trench`);
+  - el oasis tiene un desvío de pasaderas (`branches` con `stones`) donde
+    está uno de los 10 diamantes;
+  - las ruinas van por una muralla (`wall`);
+  - los pilares son una espina (`pillars` + `route "none"`).
+
+  La caravana, el alba y la noche siguen con la senda de siempre: también
+  hace falta un tipo "normal" entre los otros.
+- **El rombo no cierra exacto con cualquier BPM.** Los toques entran en el
+  paso de 1/120 s siguiente, y con 113,35 BPM las dos rutas redondean
+  distinto: 0,24 studs. El kit admite 3 pasos de diferencia.
+- **Fallo viejo del kit, destapado por los pilares:** donde un salto corta
+  un tramo, su dirección salía torcida una millonésima y el kit la tomaba
+  por el otro eje. El suelo del aterrizaje salía de ancho cero. Con la
+  senda crema no se notaba; con la espina, los jugadores simulados caían
+  tras cada salto. Ahora cada tramo va derecho en su eje (el kit cuenta
+  cuántos endereza).
+- Las piedras que caen al ritmo en el cañón van encima de los muros, medio
+  golpe después de cada esquina (en la esquina el muro se abre). Las matas
+  y flores del borde no se ponen donde hay muros o almenas.

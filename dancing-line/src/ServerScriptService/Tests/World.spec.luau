@@ -109,7 +109,26 @@ return function(t)
 			local verdict, s = Run.judge(world, level.solution, (World.lengthOf(level) or 300) + 10)
 			t.ok(verdict, "la solución es una lista de toques válida")
 			t.eq(verdict.over, "meta", "llega a la meta")
-			t.eq(count(s.got.diamonds), #world.diamonds, "con todos los diamantes")
+			--[[
+				(05/11/2026) Con DESVÍOS EN ROMBO (rutas opcionales con su
+				diamante, ver ESTUDIO_CAMINOS.md §11), un diamante puede estar
+				solo en el desvío: el nivel trae también la solución de cada
+				desvío (branchSolutions); cada una llega a la meta y, ENTRE
+				TODAS, se coge cada diamante.
+			]]
+			local got = {}
+			for i in pairs(s.got.diamonds) do
+				got[i] = true
+			end
+			for k, alt in ipairs(level.branchSolutions or {}) do
+				local v2, s2 = Run.judge(world, alt, (World.lengthOf(level) or 300) + 10)
+				t.ok(v2, "el desvío " .. k .. " es una lista de toques válida")
+				t.eq(v2.over, "meta", "el desvío " .. k .. " también llega a la meta")
+				for i in pairs(s2.got.diamonds) do
+					got[i] = true
+				end
+			end
+			t.eq(count(got), #world.diamonds, "con todos los diamantes (entre el camino y sus desvíos)")
 			t.eq(count(s.got.crowns), #world.crowns, "y todas las coronas")
 			t.near(verdict.t, World.lengthOf(level), 0.5, "y tarda lo que dice que dura")
 		end)

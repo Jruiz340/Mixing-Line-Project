@@ -15,6 +15,23 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 00000000000000000000000000000. Ruta de Ámbar con caminos distintos (06/11/2026)
+
+- [ ] El cañón es un desfiladero: la senda va entre muros de roca (bajos del
+      lado de la cámara) y las piedras caen al ritmo encima de los muros.
+      Que los muros no tapen la línea.
+- [ ] En el oasis, a un lado de la senda, sale un camino de losas de
+      terracota: es un desvío secreto. Si giras a cada golpe, te lleva por
+      las losas, coges un diamante (solo está ahí) y vuelves a la senda sin
+      perder el ritmo. Prueba ir por la senda y también por el desvío.
+- [ ] Las ruinas van por lo alto de una muralla con almenas al fondo y un
+      murete bajo delante.
+- [ ] Los pilares del clímax son pilares sueltos (sin camino encima): suben
+      uno a uno y se caen detrás. Saltar de uno a otro no hace caer la línea.
+- [ ] Primera Luz y Senda de Escarcha: se arregló un fallo viejo en los
+      tramos cortados por un salto (eran 2 y 1). Deberían jugarse igual que
+      antes.
+
 ## 0000000000000000000000000000. La Fragua, tu mapeo hecho nivel (06/11/2026)
 
 - [ ] Sale cuarta en el menú de niveles, con "Powerful Engine".
