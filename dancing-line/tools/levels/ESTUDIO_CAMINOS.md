@@ -1782,3 +1782,91 @@ el tipo de camino (con su código de §3) y la idea que deja.
   y `LevelProps.luau`.
 - La prueba del rombo: un script de Lune de usar y tirar con `Run`
   (05/11/2026); el resultado está en §11.2.
+
+---
+
+## 14. The Winter, de principio a fin (visto en video el 11/11/2026)
+
+**Por qué.** El dueño, tras ver Ruta de Ámbar con modelos: "tener buenos
+modelos y objetos es genial, pero ponerlos a lo loco o sin sentido o
+repetir el mismo muchas veces, no hace nada... no deja de ser repetitivo...
+existen variaciones y transiciones en el gameplay. Un buen nivel que hace
+esto es The Winter: pese a que sea un camino sencillo, este sube y baja, se
+va transformando, los obstáculos aparecen con el ritmo y no es predecible
+solo visualmente; es una excelente ejecución de principio a fin."
+
+**Cómo se miró.** El video de Benztar (YouTube, OJfN6asIT0A), con un
+fotograma cada 2,8 s del segundo 12 al 104 (el nivel empieza en el 12; el
+final, del 104 al 125, no se pudo capturar entero: se vio su primer
+fotograma). La tabla del informe (§16.1) venía de la wiki y nadie la había
+medido contra el video; esto sí está visto.
+
+### 14.1 Lo que pasa, escena a escena (segundos del video)
+
+| Seg. | El terreno de la senda | Alrededor | Cámara |
+|---|---|---|---|
+| 12-24 | Un canal entre DOS FILAS de cubos de hielo pegados a la senda, que salen alternando lados al golpe | Un árbol seco; todo blanco | Cerca, inclinada |
+| 26-37 | La senda sale a campo abierto: una cresta elevada sobre una ladera de nieve; un momento de meseta ancha con reborde | Casi vacío; pocos bloques altos lejos | Se aleja; el mundo se ladea |
+| 40-52 | Vuelven los cubos pegados, ahora entre PILARES que empiezan a crecer | El primer color: un pino con base verde. El dibujo de la corona, en un bloque más adelante | Media |
+| 54-72 | La senda va MUY ALTA por una cresta estrecha entre pilares como rascacielos | Empieza a nevar | Baja y hacia delante: mucha profundidad |
+| 73-78 | De golpe, vacío: la senda con dos rieles blancos en la nada | Nada | Lejos; respiro |
+| 79-88 | Una escalera de mesetas anchas, a distintas alturas | Pinos; los pilares se quedan atrás | Media, girada |
+| 90-100 | Una REJILLA de cubos pequeños hasta el horizonte, con la senda abierta en medio | La rejilla pasa de blanco a verde claro, como una ola | Casi cenital |
+| 101-fin | Prado de losas verdes; la senda se aclara | Flores rosas grandes | Baja, cerca |
+
+### 14.2 Lo que hace bien (y nosotros no)
+
+1. **Ocho terrenos en 107 segundos: uno cada ~13 s.** Y no cambia el
+   decorado: cambia LA SENDA Y SU SUELO. Canal entre cubos, cresta en
+   ladera, cresta entre rascacielos, rieles en el vacío, escalera de
+   mesetas, rejilla, prado. Ruta de Ámbar tiene 7 secciones, pero casi
+   todas son "meseta alargada con cosas a los lados".
+2. **Un solo vocabulario: el cubo.** Cubos pequeños en fila, cubos altos
+   como pilares, cubos en rejilla. No hay 17 objetos distintos: hay UNO,
+   a distintas escalas y ordenado de formas distintas. El árbol, el pino y
+   las flores aparecen una vez cada uno y por eso significan algo (otoño
+   que se va, invierno, primavera). Nosotros pusimos vasijas, pozos,
+   puestos y faroles repartidos por turnos: eso es "a lo loco".
+3. **Lleno y vacío se alternan.** Tras el cañón de rascacielos y la nevada
+   (lo más denso), viene la nada con dos rieles. El vacío hace que lo
+   lleno pese. En Ruta de Ámbar todo tiene la misma densidad.
+4. **La cámara es parte del nivel.** Cambia de distancia, de inclinación y
+   de altura en cada escena: cerca al empezar, lejos en campo abierto,
+   baja y hacia delante entre rascacielos, cenital en la rejilla. La
+   nuestra es casi la misma de principio a fin.
+5. **Una sola transformación, larga, es la historia:** del final del otoño
+   (el árbol seco) al invierno más duro (la nevada entre torres) y a la
+   primavera (la ola verde, las flores). No hay "escenas sueltas".
+6. **Una paleta hasta el final.** Todo es blanco y azul pálido durante 90
+   segundos; el verde llega como premio y como ola. Nosotros cambiamos de
+   paleta en cada sección, y entonces ninguna pesa.
+7. **Lo que aparece, aparece al golpe y pegado a la senda.** Los cubos
+   salen a un lado y a otro justo donde va la línea: son metrónomo y, a la
+   vez, lo que estrecha o tapa. No se puede jugar solo mirando.
+8. **La senda cambia de altura** (sube y baja) y de ancho (canal, meseta
+   ancha, cresta estrecha, con rieles).
+
+### 14.3 Cómo se traduce a nuestro juego
+
+Con lo que ya hay:
+- Terrenos distintos por escena: los estilos del kit (canal `trench`,
+  cresta estrecha, `pillars`, `stones`, `walkway`, mesetas anchas) más dos
+  que faltan: **filas de cubos pegadas a la senda que salen al golpe** y
+  **rejilla de cubos** con la senda abierta en medio.
+- Lleno y vacío: quitar todo el decorado en una escena (solo la senda).
+- Cámara por escena: claves de `L.camera` con distancia, altura y giro
+  distintos (hoy `L.frameKey` las iguala todas: darle una excepción).
+- Una ola de color: `tint` por canal o por cercanía.
+- Obstáculos al golpe: sólidos por tiempo (el juez ya los entiende).
+
+Lo que falta en el motor:
+- **Subir andando.** Hoy la línea no sube escalones (§3, E2). Para que la
+  senda suba y baje de verdad hay que cambiar `Run` (el juez), con todas
+  sus pruebas. Bajar ya se puede (caídas).
+
+### 14.4 La regla que sale de aquí
+
+Antes de poner un objeto: **¿qué cuenta?** Si no cuenta nada, no va. Un
+nivel se diseña como UNA transformación con 6 a 8 terrenos, un vocabulario
+de una o dos formas, una paleta con un solo cambio grande, y lleno y vacío
+alternados. Los modelos son para los 3 o 4 momentos que significan algo.
