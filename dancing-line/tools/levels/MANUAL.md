@@ -584,3 +584,19 @@ Lo aprendido:
 - Pendiente (lo más importante): el suelo de la senda sigue siendo mesetas
   lisas, y la cámara es la misma. Y revisar solapes entre balcones y
   terrazas.
+
+### Ruta de Ámbar, 2ª tanda del 11/11/2026: relieve y cercanía
+
+- **Lo que más cambia la imagen no son los modelos: es el suelo.** Con
+  estratos en los acantilados (`mesa.strata`, `L.terraceStrata`) y losas
+  con borde en la senda (`route.trim`), el nivel deja de parecer de
+  prueba. Los modelos rematan.
+- **Los protagonistas van a ~9 studs de la senda.** Si ahí taparían, van
+  hundidos (su pedestal baja hasta que solo asoman 3 studs sobre la
+  senda): la cámara, que mira desde arriba, los ve enteros.
+- Los balcones comprueban que no pisan una terraza. Con eso y la vista,
+  de ~250 intentos caben 15: para más densidad hay que reservarles sitio
+  ANTES de las terrazas, como a los protagonistas.
+- Studio se puede reabrir en mitad del trabajo: cambia el `studio_id`
+  (volver a `list_roblox_studios`). Los prefabs sobreviven si el place se
+  guardó.

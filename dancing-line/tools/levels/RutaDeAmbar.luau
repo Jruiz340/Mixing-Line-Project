@@ -138,6 +138,12 @@ local SECTIONS = {
 	    cada pilar sube por su lado y se cae al dejarlo.
 	La caravana, el alba y la noche siguen con la senda de siempre.
 ]]
+-- (11/11/2026) el suelo con relieve: losas con borde en la senda y
+-- estratos de roca en todos los acantilados
+for _, s in ipairs(SECTIONS) do
+	s.route.trim = true
+	s.mesa.strata = true
+end
 SECTIONS[2].route = { style = "trench", color = CREAM, wallColor = mix3(PAL.canon.body, 0.08) }
 SECTIONS[4].mesa.width = 14
 SECTIONS[5].mesa.style = "wall"
@@ -232,21 +238,39 @@ local function hero(name, b, sgn, scale, yaw, opts)
 	local t = beat(b)
 	local pos = at(t)
 	local side = L.sideAt(t)
-	for dist = (opts.near or 16) + radius, 120, 4 do
-		local c = pos + side * (sgn * dist)
-		local ok = L.farFromRoad(c, radius + 7)
-		if ok and not opts.air then
-			-- que no tape la línea a la cámara (lo alto tapa más lejos)
-			ok = L.viewClear(c, radius + size[2] * scale * 0.35)
+	--[[
+		(11/11/2026, 2ª vuelta) CERCA. Con la cámara del juego solo se ve lo
+		que está a menos de ~35 studs de la senda: a 60, un coloso no sale en
+		pantalla. Primero se busca un sitio cercano donde no tape la línea;
+		si no lo hay, va HUNDIDO en el abismo junto a la senda (solo asoma lo
+		de arriba: la cámara, que mira desde lo alto, lo ve entero y no tapa).
+	]]
+	local function free(c)
+		if not L.farFromRoad(c, radius + 5) then
+			return false
 		end
 		for _, h in ipairs(HEROES) do
 			if (h.c - c).Magnitude < h.radius + radius + 6 then
-				ok = false
+				return false
 			end
 		end
-		if ok then
-			table.insert(HEROES, { name = name, c = c, radius = radius, scale = scale, yaw = yaw, t = t, opts = opts })
-			return
+		return true
+	end
+	local first = (opts.near or 9) + radius
+	for pass = 1, 2 do
+		for dist = first, first + (pass == 1 and 22 or 90), 3 do
+			local c = pos + side * (sgn * dist)
+			if free(c) then
+				local clear = opts.air or L.viewClear(c, radius + size[2] * scale * 0.35)
+				if clear or pass == 2 then
+					local h = { name = name, c = c, radius = radius, scale = scale, yaw = yaw, t = t, opts = opts }
+					if not clear then
+						h.drop = math.max(opts.drop or 5, size[2] * scale - 3)
+					end
+					table.insert(HEROES, h)
+					return
+				end
+			end
 		end
 	end
 	print("  (sin sitio para " .. name .. " en el golpe " .. b .. ")")
@@ -345,6 +369,7 @@ do
 	-- (06/11/2026) las terrazas y su escena SUBEN cuando la línea se acerca;
 	-- en la caravana y los pilares, algunas laten con el golpe
 	L.ambientAnim = L.RISE_NEAR
+	L.terraceStrata = true
 	local k = 0
 	walk(34, 30, TOTAL - 30, function(pos, _, _, s)
 		k += 1
@@ -515,7 +540,15 @@ do
 	local SIZE = { cactus = 8, vasijas = 8, carga = 8, ruina = 9, banderin = 6, puesto = 10.5, pozo = 7.2, farol = 4 }
 	local TALL = { cactus = 8.5, vasijas = 6, carga = 6.2, ruina = 9.7, banderin = 8.4, puesto = 10, pozo = 10, farol = 10.3 }
 	local n = 0
-	walk(18, 24, TOTAL - 30, function(pos, dir, t, s, i)
+	local function onTerrace(c, w)
+		for _, tr in ipairs(L.terraces) do
+			if c.X + w / 2 > tr.x0 - 1 and c.X - w / 2 < tr.x1 + 1 and c.Z + w / 2 > tr.z0 - 1 and c.Z - w / 2 < tr.z1 + 1 then
+				return true
+			end
+		end
+		return false
+	end
+	walk(13, 24, TOTAL - 30, function(pos, dir, t, s, i)
 		local list = PROPS[s.id]
 		if not list then
 			return
@@ -533,7 +566,8 @@ do
 		for _, sgn in ipairs((i % 2 == 0) and { 1, -1 } or { -1, 1 }) do
 			local c = pos + normal * (sgn * (half + w / 2))
 			-- libre de camino (el suyo es el tramo de al lado), de otros y de la vista
-			if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 - 0.5) and farEnough(c, w / 2 + 1) and L.viewClear(c, w / 2 + TALL[name] * scale * 0.4) then
+			-- (ni en una terraza: el dueño, "no superponer objetos en otros")
+			if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 - 0.5) and farEnough(c, w / 2 + 1) and not onTerrace(c, w) and L.viewClear(c, w / 2 + TALL[name] * scale * 0.4) then
 				local free = true
 				for _, h in ipairs(HEROES) do
 					if not h.opts.air and (h.c - c).Magnitude < h.radius + w + 4 then
@@ -573,7 +607,7 @@ for _, h in ipairs(HEROES) do
 		end
 		L.prefab(h.name, V(h.c.X, y, h.c.Z), { yaw = h.yaw, scale = h.scale, a = a })
 	else
-		local top = level - (o.drop or 5)
+		local top = level - (h.drop or o.drop or 5)
 		local w = h.radius * 2 + 8
 		L.terrace(h.c, w, w, top, { cap = mix(s.pal.cap, 0.08), body = s.pal.body })
 		table.remove(L.terraces) -- (en su pedestal no se pintan % ni sellos)

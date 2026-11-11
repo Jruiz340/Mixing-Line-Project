@@ -1581,7 +1581,26 @@ function Kit.begin(spec)
 					-- Sube de debajo del césped al acercarse (se forma).
 					local a = anim()
 					a.Floor = true
-					L.part({ n = "Camino", p = V(c.X, pc.level - 0.3, c.Z), s = size(0.6), c = rs.color or { 253, 242, 224 }, m = "SmoothPlastic", a = a })
+					local cream = rs.color or { 253, 242, 224 }
+					--[[
+						(11/11/2026) rs.trim: la senda con LOSAS (dos tonos casi
+						iguales, alternos) y un BORDE más oscuro a cada lado. El
+						dueño: "mejorar el mismo terreno de camino de la línea".
+						Una tira lisa de un color se ve de prueba.
+					]]
+					if rs.trim and k % 2 == 1 then
+						cream = shade3(cream, 0.965)
+					end
+					L.part({ n = "Camino", p = V(c.X, pc.level - 0.3, c.Z), s = size(0.6), c = cream, m = "SmoothPlastic", a = a })
+					if rs.trim then
+						local w = pc.width or WIDTH
+						local nrm = V(-pc.dir.Z, 0, pc.dir.X)
+						for _, sgn in ipairs({ -1, 1 }) do
+							local q = c + nrm * (sgn * (w / 2 - 0.3))
+							local ta = anim()
+							L.part({ n = "Borde", p = V(q.X, pc.level + 0.04, q.Z), s = sizeOn(pc.dir, step, 0.08, 0.6), c = rs.trimColor or shade3(rs.color or { 253, 242, 224 }, 0.8), a = ta })
+						end
+					end
 				elseif rs.style == "planks" then
 					local thick = rs.thick or 0.8
 					local a = anim()
@@ -2645,6 +2664,18 @@ function Kit.begin(spec)
 				mesaWall(pc, M, r, top, fall)
 			else
 				L.block("Meseta", x0, x1, z0, z1, top, cap, body, pc.level - SINK, nil, fall)
+				--[[
+					(11/11/2026) M.strata: el acantilado con ESTRATOS: repisas de
+					roca que sobresalen a distintas alturas, de tonos hermanos.
+					Una pared lisa de 70 studs se ve de prueba; con capas se lee
+					como roca. Es decorado (va por fuera de lo sólido).
+				]]
+				if M.strata then
+					local cx, cz, sx, sz = (x0 + x1) / 2, (z0 + z1) / 2, x1 - x0, z1 - z0
+					for i, st in ipairs({ { 2.6, 1.4, 0.7, 1.08 }, { 9, 2.2, 1.1, 0.9 }, { 19, 3, 1.6, 1.05 }, { 33, 4, 2.2, 0.86 } }) do
+						L.part({ n = "Estrato", p = V(cx, top - st[1] - st[2] / 2, cz), s = V(sx + st[3] * 2, st[2], sz + st[3] * 2), c = shade3(body, st[4]), a = table.clone(fall) })
+					end
+				end
 			end
 		end
 		L.lap("mesetas")
@@ -2666,6 +2697,15 @@ function Kit.begin(spec)
 		local anim = look.anim
 		local bottom = top - (look.depth or 60)
 		L.block("Terraza", x0, x1, z0, z1, top, look.cap, look.body, bottom, nil, anim and table.clone(anim) or nil)
+		-- (look.strata o L.terraceStrata: repisas de roca en su acantilado, como las mesetas)
+		if look.strata or L.terraceStrata then
+			for _, st in ipairs({ { 3, 1.6, 0.8, 1.07 }, { 11, 2.4, 1.3, 0.9 }, { 24, 3.2, 1.9, 1.04 } }) do
+				if top - st[1] - st[2] > bottom then
+					L.part({ n = "Estrato", p = V(center.X, top - st[1] - st[2] / 2, center.Z), s = V(sx + st[3] * 2, st[2], sz + st[3] * 2),
+						c = { math.min(255, math.floor(look.body[1] * st[4] + 0.5)), math.min(255, math.floor(look.body[2] * st[4] + 0.5)), math.min(255, math.floor(look.body[3] * st[4] + 0.5)) }, a = anim and table.clone(anim) or nil })
+				end
+			end
+		end
 		table.insert(L.terraces, { x0 = x0, x1 = x1, z0 = z0, z1 = z1, top = top, bottom = bottom, cap = look.cap, body = look.body, anim = anim, c = center })
 		L.count("terrazas")
 	end

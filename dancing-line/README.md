@@ -4744,3 +4744,22 @@ de modelos 3D con IA de Roblox Studio. Lo que hay ahora:
 Visto en Studio con capturas: los modelos se integran bien con la luz y los
 colores. Pero el conjunto sigue dominado por mesetas lisas: falta rehacer
 el propio suelo de la senda y la cámara (lo pidió el dueño).
+
+### Ruta de Ámbar: el suelo con relieve y los modelos cerca (11/11/2026, 2ª tanda)
+
+El dueño: "no olvides mejorar el mismo terreno de camino de la línea,
+cámara y demás; no quiero nada mediocre". Y: "no superponer objetos en
+otros".
+- **Estratos en los acantilados** (`mesa.strata`, y `L.terraceStrata` para
+  las terrazas): repisas de roca que sobresalen a cuatro alturas, de tonos
+  hermanos. Las paredes lisas de 70 studs eran lo que más se veía.
+- **La senda con losas y borde** (`route.trim`): dos tonos casi iguales
+  alternos y un borde más oscuro a cada lado.
+- **Los modelos grandes, cerca** (a ~9 studs de la senda, no a 60: con la
+  cámara del juego lo lejano no sale en pantalla). Si a esa distancia
+  taparía la línea, va hundido en el abismo y solo asoma lo de arriba.
+- **Los balcones no se ponen sobre una terraza** (`onTerrace`). Quedan 15.
+
+Las tres opciones son del kit pero solo las usa Ruta de Ámbar. Visto en
+Studio con capturas (alba, cañón, caravana, ruinas). La cámara no se ha
+tocado todavía.
