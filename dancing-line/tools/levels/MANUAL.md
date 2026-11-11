@@ -623,3 +623,24 @@ solo visualmente".
   panel del navegador se oculta, el video deja de buscar.
 - PENDIENTE: rehacer Ruta de Ámbar con esa regla (hoy tiene 17 modelos
   repartidos "por turnos", lo que el dueño llamó "a lo loco").
+
+### Ruta de Ámbar rehecha como una travesía (11/11/2026)
+
+- **Ocho terrenos, un vocabulario.** Bloques en fila al golpe (alba),
+  nada (campo abierto), muros (desfiladero), dunas (caravana), agua
+  (oasis), pilares que crecen (ciudad), nada (el vacío), rejilla con luces
+  (noche). Cada uno es un bloque `do ... end` en el cuaderno, "LOS
+  TERRENOS".
+- **Lo alto, solo donde no tapa:** cada pilar de la ciudad pregunta
+  `L.viewClear`; si taparía, queda más bajo que la senda. Así se pueden
+  poner pilares a los dos lados.
+- **La cámara por escena** con `raw = true`: cerca (-15, 25, -15), lejos
+  (-27, 40, -27), baja y hacia delante (-25, 23, -25), casi cenital
+  (-10, 46, -10).
+- **Las terrazas solo en las escenas que las piden** (`EMPTY`), y a la
+  altura de la senda (`levelAt(t)`; `L.bandBase` no sabe de escalones).
+- En la vista previa de Studio, un cubo de color en la cabeza de la línea
+  ayuda a juzgar el encuadre.
+- 1ª vuelta en Studio: los bloques del alba salían tarde y del color del
+  suelo (ahora 4 golpes antes y de piedra clara); las luces de la rejilla,
+  quemadas en blanco (ahora ámbar).

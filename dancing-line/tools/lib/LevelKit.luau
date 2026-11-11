@@ -1198,7 +1198,11 @@ function Kit.begin(spec)
 	end
 	function L.camera(CAM)
 		for _, k in ipairs(CAM) do
-			L.frameKey(k)
+			-- (k.raw: esta clave va tal cual; la cámara es parte del nivel y
+			-- cada escena la quiere distinta: cerca, lejos, baja, cenital)
+			if not k.raw then
+				L.frameKey(k)
+			end
 		end
 		L.CAM = CAM
 		local s = Run.new(world)

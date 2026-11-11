@@ -4786,3 +4786,35 @@ flotando. Lo aprobó él ("Sí, que suba").
 Efecto en los niveles de antes: si la línea se sale de la senda crema a la
 pradera de la meseta (0,3 más baja), ahora baja esos 0,3 en vez de flotar.
 Sus soluciones siguen llegando a la meta (lo comprueba `World.spec`).
+
+### Ruta de Ámbar, rehecha con lo de The Winter (11/11/2026)
+
+El dueño: los modelos "a lo loco o sin sentido" no hacen nada; el nivel
+tiene que variar y tener transiciones (su ejemplo, The Winter; estudiado en
+`ESTUDIO_CAMINOS.md` §14). Ahora es UNA travesía del alba a la noche con
+ocho terrenos, un vocabulario (el bloque de arenisca: en fila, en pilar, en
+rejilla), lleno y vacío alternados y un solo cambio grande de color:
+1. **Alba**: la senda entre dos filas de bloques que salen al golpe (son
+   sólidos). Cámara cerca. El campamento y un globo.
+2. **Campo abierto** (vacío): cresta estrecha, nada alrededor; la senda
+   sube cuatro escalones. Cámara lejos y ladeada.
+3. **Desfiladero**: el surco entre muros; el zorro guardián.
+4. **Caravana**: dunas; la senda baja cuatro escalones; cinco camellos en
+   fila.
+5. **Oasis**: palmeras, el pozo; el desvío de pasaderas.
+6. **La ciudad de pilares** (lo más lleno): la muralla entre pilares que
+   crecen, bajos donde taparían y altos como torres donde no; sube cuatro
+   escalones. Cámara baja y hacia delante. Al final, el templo.
+7. **El vacío**: la espina de pilares y un barco que cruza. Cámara lejos.
+8. **La noche**: una rejilla de bloques con luces que se encienden en ola
+   delante de la línea. Cámara casi cenital. El faro y el túnel.
+
+Se quitaron los balcones con objetos por turnos, los camellos de bloques y
+las terrazas de las escenas que tienen su propio terreno. Quedan 13
+modelos, cada uno por algo. El cielo es cálido todo el día (el oasis ya no
+es turquesa ni las ruinas lilas): el único cambio grande es la noche.
+
+En el kit: `raw = true` en una clave de `L.camera` la deja tal cual (antes
+`L.frameKey` las igualaba todas).
+
+Visto en Studio con capturas: el alba, la ciudad de pilares y la noche.

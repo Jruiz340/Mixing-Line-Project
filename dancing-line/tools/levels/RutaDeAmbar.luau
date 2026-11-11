@@ -103,10 +103,11 @@ end
 
 local PAL = {
 	alba = { sky = { 252, 220, 176 }, cap = { 238, 194, 118 }, body = { 226, 150, 104 }, plant = { 120, 172, 108 }, rock = { 232, 184, 144 } },
+	campo = { sky = { 252, 210, 172 }, cap = { 240, 190, 122 }, body = { 220, 134, 96 }, plant = { 120, 168, 106 }, rock = { 228, 160, 124 } },
 	canon = { sky = { 250, 196, 166 }, cap = { 234, 180, 120 }, body = { 206, 112, 86 }, plant = { 118, 160, 104 }, rock = { 214, 132, 104 } },
 	caravana = { sky = { 253, 230, 160 }, cap = { 236, 196, 112 }, body = { 232, 168, 96 }, plant = { 128, 176, 100 }, rock = { 236, 196, 140 } },
-	oasis = { sky = { 196, 234, 222 }, cap = { 236, 222, 174 }, body = { 214, 170, 120 }, plant = { 112, 182, 120 }, water = { 110, 204, 200 }, rock = { 222, 200, 160 } },
-	ruinas = { sky = { 224, 198, 228 }, cap = { 238, 214, 190 }, body = { 200, 150, 150 }, stone = { 246, 224, 196 }, rock = { 224, 180, 176 } },
+	oasis = { sky = { 250, 222, 180 }, cap = { 236, 222, 174 }, body = { 214, 170, 120 }, plant = { 112, 182, 120 }, water = { 110, 204, 200 }, rock = { 222, 200, 160 } },
+	ruinas = { sky = { 248, 198, 176 }, cap = { 238, 214, 190 }, body = { 200, 150, 150 }, stone = { 246, 224, 196 }, rock = { 224, 180, 176 } },
 	pilares = { sky = { 248, 176, 172 }, cap = { 250, 216, 164 }, body = { 194, 112, 112 }, rock = { 226, 150, 140 } },
 	noche = { sky = { 170, 162, 216 }, cap = { 222, 204, 194 }, body = { 150, 122, 164 }, rock = { 186, 160, 196 } },
 }
@@ -116,8 +117,9 @@ local function sec(id, pal, b0, b1, form, width, crumble)
 	return { id = id, pal = pal, b0 = b0, b1 = b1, form = form, crumble = crumble, route = { style = "path", color = CREAM }, mesa = { cap = pal.cap, body = pal.body, width = width } }
 end
 local SECTIONS = {
-	sec("alba", PAL.alba, -10, 32, "rise", 18),
-	sec("canon", PAL.canon, 32, 78, "rise", 14),
+	sec("alba", PAL.alba, -10, 32, "rise", 12),
+	sec("campo", PAL.campo, 32, 56, "rise", 10),
+	sec("canon", PAL.canon, 56, 78, "rise", 14),
 	sec("caravana", PAL.caravana, 78, 106, "side", 14),
 	sec("oasis", PAL.oasis, 106, 128, "rise", 18),
 	sec("ruinas", PAL.ruinas, 128, 160, "rise", 14),
@@ -144,11 +146,39 @@ for _, s in ipairs(SECTIONS) do
 	s.route.trim = true
 	s.mesa.strata = true
 end
-SECTIONS[2].route = { style = "trench", color = CREAM, wallColor = mix3(PAL.canon.body, 0.08) }
-SECTIONS[4].mesa.width = 14
-SECTIONS[5].mesa.style = "wall"
-SECTIONS[6].route = { style = "none" }
-SECTIONS[6].mesa.style = "pillars"
+local SEC = {}
+for _, s in ipairs(SECTIONS) do
+	SEC[s.id] = s
+end
+SEC.canon.route = { style = "trench", color = CREAM, wallColor = mix3(PAL.canon.body, 0.08) }
+SEC.oasis.mesa.width = 14
+SEC.ruinas.mesa.style = "wall"
+SEC.pilares.route = { style = "none" }
+SEC.pilares.mesa.style = "pillars"
+--[[
+	(11/11/2026) REHECHO CON LO DE THE WINTER (ESTUDIO_CAMINOS.md §14). El
+	dueño: los modelos "a lo loco o sin sentido" no hacen nada; el nivel
+	tiene que variar y tener transiciones. Ahora es UNA travesía, del alba a
+	la noche, con OCHO TERRENOS, un vocabulario (el bloque de arenisca: en
+	fila, en pilar, en rejilla), lleno y vacío alternados, la cámara
+	distinta en cada escena y un solo cambio grande de color (la noche):
+	  1. ALBA: la senda entre dos filas de bloques que salen al golpe.
+	     Cámara cerca. La salida: el campamento y un globo con el sol.
+	  2. CAMPO ABIERTO (vacío): una cresta estrecha, nada alrededor; la
+	     senda SUBE cuatro escalones. Cámara lejos, ladeada.
+	  3. DESFILADERO: el surco entre muros; el zorro guardián.
+	  4. CARAVANA: dunas, la senda BAJA cuatro escalones; los camellos en
+	     fila, al lado.
+	  5. OASIS: agua, palmeras, el pozo; el desvío de pasaderas.
+	  6. LA CIUDAD DE PILARES (lo más lleno): la muralla entre pilares que
+	     crecen, cada vez más altos; sube cuatro escalones; cámara baja y
+	     hacia delante. Al final, la puerta del templo.
+	  7. EL VACÍO: la espina de pilares sobre el abismo, sin nada más que un
+	     barco que cruza. Cámara lejos.
+	  8. LA NOCHE: una rejilla de bloques hasta donde se ve, con luces que
+	     se encienden en ola al paso de la línea; cámara casi cenital. El
+	     faro, y el túnel.
+]]
 
 local L = Kit.begin({
 	-- (06/11/2026: nunca lenta; el oasis iba a 22,7 studs/s y "no puede ser
@@ -157,6 +187,13 @@ local L = Kit.begin({
 	width = 8, depth = 3, drop = 10, falls = { 77, 105 },
 	speeds = { { b = 78, spb = 17 }, { b = 106, spb = 15 }, { b = 128, spb = 16 }, { b = 158, spb = 17 }, { b = 204, spb = 15 } },
 	jumps = JUMPS,
+	-- (11/11/2026) la senda SUBE Y BAJA: escalones que la línea anda
+	steps = {
+		{ b0 = 34.5, b1 = 37.5, rise = 1.2 }, -- campo abierto: sube
+		{ b0 = 89.5, b1 = 92.5, rise = -1.2 }, -- la caravana: baja
+		{ b0 = 131, b1 = 133, rise = 1.2, every = 2 }, -- la ciudad de pilares: sube
+		{ b0 = 139, b1 = 143, rise = 1.2, every = 4 },
+	},
 	bridges = { { b0 = 144, b1 = 152, crumble = true } },
 	taps = TAPS, endBeat = 220, sections = SECTIONS, seed = 20261106,
 	--[[
@@ -191,16 +228,17 @@ local Shapes = L.Shapes
 ----------------------------------------------------------------------
 
 L.camera({
-	{ b = 0, fov = 58, offset = { -19, 27, -19 }, blend = 1 },
-	{ b = 32, fov = 56, offset = { -17, 30, -17 }, blend = 3 },
+	{ b = 0, fov = 58, offset = { -15, 25, -15 }, blend = 1, raw = true }, -- cerca
+	{ b = 32, fov = 60, offset = { -27, 40, -27 }, blend = 3, roll = 3, raw = true }, -- campo abierto: lejos y ladeada
+	{ b = 56, fov = 56, offset = { -17, 30, -17 }, blend = 3, roll = 0 },
 	{ b = 74, fov = 70, offset = { -fallDir.X * 34 + (fallDir.X == 0 and -12 or 0), 36, -fallDir.Z * 34 + (fallDir.Z == 0 and -12 or 0) }, blend = 2 },
 	{ b = 79, fov = 62, offset = { -22, 26, -22 }, blend = 1, shake = 0.2, roll = 2 },
 	{ b = 81, fov = 62, offset = { -22, 26, -22 }, blend = 1.5, shake = 0, roll = 2 },
 	{ b = 106, fov = 64, offset = { -24, 28, -24 }, blend = 3, roll = 0 },
-	{ b = 128, fov = 60, offset = { -20, 27, -20 }, blend = 2, roll = -2 },
-	{ b = 158, fov = 62, offset = { -18, 32, -18 }, blend = 1.5, roll = 0, shake = 0.2 },
-	{ b = 162, fov = 62, offset = { -18, 32, -18 }, blend = 1, shake = 0 },
-	{ b = 204, fov = 68, offset = { -28, 34, -28 }, blend = 3 },
+	{ b = 128, fov = 66, offset = { -25, 23, -25 }, blend = 2.5, roll = -2, raw = true }, -- entre pilares: baja y hacia delante
+	{ b = 158, fov = 62, offset = { -25, 37, -25 }, blend = 2, roll = 0, shake = 0.2, raw = true }, -- el vacío: lejos
+	{ b = 162, fov = 62, offset = { -25, 37, -25 }, blend = 1, shake = 0, raw = true },
+	{ b = 204, fov = 56, offset = { -10, 46, -10 }, blend = 3, raw = true }, -- la rejilla: casi cenital
 })
 L.route()
 L.mesas()
@@ -275,24 +313,21 @@ local function hero(name, b, sgn, scale, yaw, opts)
 	end
 	print("  (sin sitio para " .. name .. " en el golpe " .. b .. ")")
 end
-hero("campamento", 14, 1, 1.5, 30)
-hero("globo", 20, 1, 1.4, 0, { air = 26, near = 40, bob = 2.5 })
-hero("globo", 28, -1, 1.1, 40, { air = 8, near = 60, bob = 2 })
-hero("zorro", 52, 1, 2.4, -45, { drop = 14 })
-hero("zorro", 70, 1, 1.6, -45, { drop = 10 })
-hero("camello", 82, 1, 1.6, 45)
-hero("camello", 84, 1, 1.6, 45)
-hero("camello", 86, 1, 1.6, 45)
-hero("campamento", 96, -1, 1.2, 200, { drop = 10 })
-hero("palmeras", 110, 1, 1.5, 0)
-hero("palmeras", 120, 1, 1.9, 90)
-hero("campamento", 124, 1, 1.4, 120)
-hero("templo", 134, 1, 2.6, 45, { drop = 4 })
-hero("observatorio", 150, 1, 2.2, 0, { drop = 8 })
-hero("barco", 176, 1, 3.4, 45, { air = -26, near = 30, sail = true })
-hero("barco", 192, -1, 2.2, 45, { air = -34, near = 46, sail = true })
-hero("faro", 208, 1, 2.2, 0, { drop = 6 })
-hero("globo", 212, -1, 1.3, 0, { air = 10, near = 60, bob = 2 })
+-- (2ª vuelta: pocos, y cada uno cuenta algo de la travesía: la salida, el
+-- sol, el guardián, la caravana, el agua, la puerta, el cruce, la llegada)
+MODELS.pozo = { 7.1, 10, 7 }
+hero("campamento", 6, 1, 1.4, 30)
+hero("globo", 24, 1, 1.3, 0, { air = 24, near = 34, bob = 2.5 })
+hero("zorro", 64, 1, 2.2, -45, { drop = 12 })
+for b = 81, 89, 2 do
+	hero("camello", b, 1, 1.5, 45)
+end
+hero("palmeras", 109, 1, 1.6, 0)
+hero("pozo", 115, 1, 1.4, 0)
+hero("palmeras", 121, -1, 1.8, 90)
+hero("templo", 154, 1, 2.6, 45, { drop = 4 })
+hero("barco", 182, 1, 3.2, 45, { air = -24, near = 28, sail = true })
+hero("faro", 214, 1, 2.2, 0, { drop = 6 })
 local function heroFree(c, sx, sz)
 	local r = math.max(sx, sz) / 2
 	for _, h in ipairs(HEROES) do
@@ -371,10 +406,14 @@ do
 	L.ambientAnim = L.RISE_NEAR
 	L.terraceStrata = true
 	local k = 0
-	walk(34, 30, TOTAL - 30, function(pos, _, _, s)
+	local EMPTY = { alba = true, campo = true, ruinas = true, pilares = true, noche = true }
+	walk(34, 30, TOTAL - 30, function(pos, _, tt, s)
+		if EMPTY[s.id] then
+			return -- (su terreno es otro: bloques, vacío, pilares, rejilla)
+		end
 		k += 1
 		local sgn = (k % 2 == 0) and 1 or -1
-		local base = L.bandBase(pos) + DEPTH
+		local base = levelAt(tt)
 		local drops = s.id == "canon" and { 6, -14, 10, -20 } or { -6, -14, -10, -22, -4, -12 }
 		for far = 12, 50, 4 do
 			local sx, sz = 18 + rnd() * 30, 18 + rnd() * 30
@@ -407,7 +446,7 @@ lap("terrazas")
 -- ALBA: un arco de arenisca a la salida y cactus en las esquinas de fuera.
 Props.arch(V(16, 0, 0), V(1, 0, 0), { 250, 232, 204 }, { 226, 132, 100 }, -0.3)
 for i, pc in ipairs(L.pieces) do
-	if pc.endKind == "turn" and pc.next and not pc.bridge and i % 3 == 0 and (pc.sec.id == "alba" or pc.sec.id == "caravana" or pc.sec.id == "noche") then
+	if pc.endKind == "turn" and pc.next and not pc.bridge and i % 3 == 0 and pc.sec.id == "caravana" then
 		local normal = V(-pc.dir.Z, 0, pc.dir.X)
 		local turnSide = pc.next.dir:Dot(normal) > 0 and 1 or -1
 		local width = (pc.sec.mesa.width or 14) / 2
@@ -422,7 +461,7 @@ end
 -- desfiladero (05/11/2026: antes iban al lado del camino, donde ahora está
 -- el muro). Van medio golpe más allá de la esquina (en la esquina el muro
 -- se abre) y no donde se salta (ahí no hay muro).
-for b = 34, 74, 2 do
+for b = 58, 74, 2 do
 	local nearJump = false
 	for _, j in ipairs(JUMPS) do
 		if j.b > b - 0.6 and j.b < b + 1.6 then
@@ -444,7 +483,6 @@ for b = 34, 74, 2 do
 end
 
 -- CARAVANA: camellos que cruzan, estandartes que brotan por frase.
-Props.caravans({ 82, 90, 98 })
 for _, b in ipairs({ 80, 88, 96 }) do
 	local pos = at(beat(b + 3))
 	for _, sgn in ipairs({ -1, 1 }) do
@@ -522,72 +560,102 @@ do
 	end
 end
 --[[
-	EL BORDE VIVO (11/11/2026). Con la cámara del juego se ve poco mundo: lo
-	que cuenta es lo que está PEGADO a la senda. Cada ~18 studs, a un lado y
-	a otro, un balcón pegado a la meseta (se pisa: es meseta) con un modelo
-	pequeño de la escena: vasijas, carga, puestos, pozos, ruinas, faroles.
-	Nunca donde tape la línea a la cámara, ni en los saltos ni en el desvío.
+	LOS TERRENOS (11/11/2026, 2ª vuelta): lo que rodea a la senda en cada
+	escena es UNA forma, el bloque de arenisca, ordenada de tres maneras.
+	(Antes había aquí balcones con vasijas, pozos, puestos... por turnos:
+	el dueño, "ponerlos a lo loco o sin sentido no hace nada".)
 ]]
-do
-	local PROPS = {
-		alba = { "cactus", "vasijas", "carga", "cactus" },
-		canon = { "ruina", "cactus" },
-		caravana = { "carga", "banderin", "puesto", "vasijas" },
-		oasis = { "pozo", "vasijas", "puesto", "cactus" },
-		ruinas = { "ruina", "farol", "vasijas" },
-		noche = { "farol", "banderin", "farol", "carga" },
-	}
-	local SIZE = { cactus = 8, vasijas = 8, carga = 8, ruina = 9, banderin = 6, puesto = 10.5, pozo = 7.2, farol = 4 }
-	local TALL = { cactus = 8.5, vasijas = 6, carga = 6.2, ruina = 9.7, banderin = 8.4, puesto = 10, pozo = 10, farol = 10.3 }
-	local n = 0
-	local function onTerrace(c, w)
-		for _, tr in ipairs(L.terraces) do
-			if c.X + w / 2 > tr.x0 - 1 and c.X - w / 2 < tr.x1 + 1 and c.Z + w / 2 > tr.z0 - 1 and c.Z - w / 2 < tr.z1 + 1 then
-				return true
-			end
+local function nearHero(c, r)
+	for _, h in ipairs(HEROES) do
+		if (h.c - c).Magnitude < h.radius + r + 4 then
+			return true
 		end
-		return false
 	end
-	walk(13, 24, TOTAL - 30, function(pos, dir, t, s, i)
-		local list = PROPS[s.id]
-		if not list then
-			return
+	return false
+end
+-- 1. ALBA: dos filas de bloques pegados a la senda que salen AL GOLPE,
+-- alternando lados (el metrónomo que se ve). Matan como un muro: están.
+do
+	local half = SEC.alba.mesa.width / 2
+	local n = 0
+	for b = 3, 31 do
+		local t = beat(b)
+		local pos, dir = at(t)
+		local nrm = V(-dir.Z, 0, dir.X)
+		local sgn = (b % 2 == 0) and 1 or -1
+		local w = 4.4
+		local c = pos + nrm * (sgn * (half + w / 2 + 0.4))
+		if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 + 0.3) and farEnough(c, w / 2 + 0.5) and not nearHero(c, w) then
+			local top = levelAt(t) + 1.4 + (b % 3) * 0.9
+			local bottom = levelAt(t) - 34
+			part({ n = "BloqueAlba", p = V(c.X, (top + bottom) / 2, c.Z), s = V(w, top - bottom, w), c = mix(PAL.alba.body, 0.45 + (b % 2) * 0.1),
+				a = { Solid = true, Anim = "rise", At = r3(t - P * 4), Duration = 0.35, Easing = "back" } })
+			part({ n = "BloqueAlba", p = V(c.X, top + 0.2, c.Z), s = V(w + 0.5, 0.4, w + 0.5), c = { 255, 246, 226 },
+				a = { Anim = "rise", At = r3(t - P * 4), Duration = 0.35, Easing = "back" } })
+			take(c, w / 2)
+			n += 1
 		end
-		for _, j in ipairs(L.jumps) do
-			if t > j.t0 - 0.5 and t < j.t1 + 0.5 then
-				return
+	end
+	print("  bloques al golpe (alba): " .. n)
+end
+-- 6. LA CIUDAD DE PILARES: pilares que crecen al acercarse, bajos junto a
+-- la cámara (no tapan) y altos como torres donde no tapan.
+do
+	local pal = PAL.ruinas
+	local n = 0
+	walk(5, distAtTime(beat(128)), distAtTime(beat(159)), function(pos, dir, t, _, i)
+		local nrm = V(-dir.Z, 0, dir.X)
+		for _, sgn in ipairs({ -1, 1 }) do
+			local w = 5 + rnd() * 5
+			local c = pos + nrm * (sgn * (13 + rnd() * 30))
+			if L.farFromRoad(c, w / 2 + 9) and farEnough(c, w / 2 + 1.5) and not nearHero(c, w) then
+				local level = levelAt(t)
+				local tall = L.viewClear(c, w / 2 + 10)
+				local top = tall and (level + 12 + rnd() * 44) or (level - 3 - rnd() * 12)
+				local bottom = level - 64
+				local a = { Anim = "rise", Area = 170, Spread = 80, Easing = "out" }
+				part({ n = "PilarCiudad", p = V(c.X, (top + bottom) / 2, c.Z), s = V(w, top - bottom, w), c = mix(pal.body, rnd() * 0.22), a = a })
+				part({ n = "PilarCiudad", p = V(c.X, top + 0.3, c.Z), s = V(w + 0.8, 0.6, w + 0.8), c = mix(pal.stone, rnd() * 0.1), a = table.clone(a) })
+				take(c, w / 2)
+				n += 1
 			end
 		end
-		local name = list[1 + (i % #list)]
-		local scale = 0.9 + rnd() * 0.3
-		local w = SIZE[name] * scale + 2
-		local half = (s.mesa.width or 14) / 2 + (s.id == "canon" and 0 or 0)
-		local normal = V(-dir.Z, 0, dir.X)
-		for _, sgn in ipairs((i % 2 == 0) and { 1, -1 } or { -1, 1 }) do
-			local c = pos + normal * (sgn * (half + w / 2))
-			-- libre de camino (el suyo es el tramo de al lado), de otros y de la vista
-			-- (ni en una terraza: el dueño, "no superponer objetos en otros")
-			if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 - 0.5) and farEnough(c, w / 2 + 1) and not onTerrace(c, w) and L.viewClear(c, w / 2 + TALL[name] * scale * 0.4) then
-				local free = true
-				for _, h in ipairs(HEROES) do
-					if not h.opts.air and (h.c - c).Magnitude < h.radius + w + 4 then
-						free = false
+	end)
+	print("  pilares de la ciudad: " .. n)
+end
+-- 8. LA NOCHE: una rejilla de bloques hasta donde se ve, más bajos que la
+-- senda, y luces que se encienden en ola justo delante de la línea.
+do
+	local pal = PAL.noche
+	local seen, n, lights = {}, 0, 0
+	local CELL = 8
+	walk(6, distAtTime(beat(205)), TOTAL - 46, function(pos, dir, t)
+		local level = levelAt(t)
+		for dx = -56, 56, CELL do
+			for dz = -56, 56, CELL do
+				local gx = math.floor((pos.X + dx) / CELL + 0.5) * CELL
+				local gz = math.floor((pos.Z + dz) / CELL + 0.5) * CELL
+				local key = gx * 100003 + gz
+				if not seen[key] then
+					seen[key] = true
+					local c = V(gx, 0, gz)
+					if L.clearOfRoad(gx, gz, 9.6) and not nearHero(c, 4) then
+						local top = level - 1.2 - ((gx / CELL + gz / CELL * 3) % 4) * 0.9
+						local bottom = level - 40
+						part({ n = "Rejilla", p = V(gx, (top + bottom) / 2, gz), s = V(6.4, top - bottom, 6.4), c = mix(pal.body, 0.1 + ((gx / CELL + gz / CELL) % 2) * 0.1),
+							a = { Anim = "rise", Area = 190, Spread = 90, Easing = "out" } })
+						n += 1
+						if (gx / CELL + 2 * gz / CELL) % 5 == 0 then
+							part({ n = "LuzRejilla", p = V(gx, top + 0.6, gz), s = V(1.6, 1.2, 1.6), c = { 250, 170, 90 }, m = "Neon", tr = 0.15,
+								a = { Anim = "appear", At = r3(t - 0.9 + rnd() * 0.3), Duration = 0.4 } })
+							lights += 1
+						end
 					end
-				end
-				if free then
-					local top = levelAt(t) - 0.3
-					L.block("Balcon", c.X - w / 2, c.X + w / 2, c.Z - w / 2, c.Z + w / 2, top, mix(s.pal.cap, 0.05), s.pal.body, top - 26, nil,
-						{ Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" })
-					local yaw = math.deg(math.atan2(-normal.X * sgn, -normal.Z * sgn)) -- (mira a la senda)
-					L.prefab(name, V(c.X, top, c.Z), { yaw = r3(yaw), scale = r3(scale), a = { Anim = "rise", Area = 120, Spread = 50, Easing = "back" } })
-					take(c, w / 2)
-					n += 1
-					return
 				end
 			end
 		end
 	end)
-	print("  balcones con modelo: " .. n)
+	print("  rejilla de la noche: " .. n .. " bloques, " .. lights .. " luces")
 end
 
 -- LOS PROTAGONISTAS: cada uno en su pedestal (los del aire, sin él).
@@ -624,7 +692,7 @@ end)
 -- MATAS y florecillas del desierto junto al camino (pocas).
 walk(22, 10, TOTAL - 10, function(pos, _, _, s, i)
 	-- (en el desfiladero y la muralla, a ese lado están los muros y almenas)
-	if s.id == "pilares" or s.id == "canon" or s.id == "ruinas" then
+	if s.id ~= "caravana" and s.id ~= "oasis" then
 		return
 	end
 	local p = besideRoad(pos, (i % 2 == 0) and 1 or -1, 0.6 + rnd() * 1.4, 0.2)
@@ -668,7 +736,8 @@ local function sky(b, pal, blend, extra)
 end
 L.skyKeys({
 	sky(-0.5, PAL.alba, 0.1),
-	sky(32, PAL.canon, 4),
+	sky(32, PAL.campo, 4),
+	sky(56, PAL.canon, 4),
 	sky(77, PAL.caravana, 1.5, { bloom = 0.6 }),
 	sky(106, PAL.oasis, 3),
 	sky(128, PAL.ruinas, 3),
