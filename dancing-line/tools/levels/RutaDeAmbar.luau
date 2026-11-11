@@ -205,6 +205,80 @@ local Props = LevelProps.bind(L)
 -- Las terrazas: una escena por terraza, en grupos, según la sección
 ----------------------------------------------------------------------
 
+--[[
+	LOS PROTAGONISTAS (11/11/2026). El dueño: "seguimos teniendo un nivel 0
+	innovador, aburrido". Cada escena lleva ahora MODELOS DE VERDAD (mallas
+	del generador de Studio, en ReplicatedStorage.Prefabs; ver
+	tools/levels/modelos/modelos.json), grandes, en su propio pedestal, que
+	surgen de la bruma al acercarse:
+	  alba: un campamento nómada y globos que suben con el sol;
+	  cañón: el coloso del zorro guardián;
+	  caravana: camellos de verdad en las dunas;
+	  oasis: palmerales y otro campamento;
+	  ruinas: la puerta del templo y el observatorio;
+	  pilares: un barco de arena que cruza el abismo;
+	  noche: el faro y más globos.
+	Se eligen sus sitios ANTES que las terrazas (que los esquivan).
+]]
+local HEROES = {}
+local MODELS = { faro = { 24, 33, 24 }, camello = { 5, 10.6, 10.7 }, zorro = { 14.3, 31.2, 24 }, palmeras = { 18, 17.3, 14 },
+	observatorio = { 14.5, 28.4, 18 }, barco = { 7.6, 18.4, 18 }, templo = { 24.7, 25.8, 20 }, campamento = { 20, 8, 20 }, globo = { 19.6, 29.6, 20 } }
+-- name, golpe, lado (±1), escala, yaw, y opts: drop (cuánto más bajo que la
+-- senda), air (altura en el aire, sin pedestal), anim
+local function hero(name, b, sgn, scale, yaw, opts)
+	opts = opts or {}
+	local size = MODELS[name]
+	local radius = math.max(size[1], size[3]) * scale / 2
+	local t = beat(b)
+	local pos = at(t)
+	local side = L.sideAt(t)
+	for dist = (opts.near or 16) + radius, 120, 4 do
+		local c = pos + side * (sgn * dist)
+		local ok = L.farFromRoad(c, radius + 7)
+		if ok and not opts.air then
+			-- que no tape la línea a la cámara (lo alto tapa más lejos)
+			ok = L.viewClear(c, radius + size[2] * scale * 0.35)
+		end
+		for _, h in ipairs(HEROES) do
+			if (h.c - c).Magnitude < h.radius + radius + 6 then
+				ok = false
+			end
+		end
+		if ok then
+			table.insert(HEROES, { name = name, c = c, radius = radius, scale = scale, yaw = yaw, t = t, opts = opts })
+			return
+		end
+	end
+	print("  (sin sitio para " .. name .. " en el golpe " .. b .. ")")
+end
+hero("campamento", 14, 1, 1.5, 30)
+hero("globo", 20, 1, 1.4, 0, { air = 26, near = 40, bob = 2.5 })
+hero("globo", 28, -1, 1.1, 40, { air = 8, near = 60, bob = 2 })
+hero("zorro", 52, 1, 2.4, -45, { drop = 14 })
+hero("zorro", 70, 1, 1.6, -45, { drop = 10 })
+hero("camello", 82, 1, 1.6, 45)
+hero("camello", 84, 1, 1.6, 45)
+hero("camello", 86, 1, 1.6, 45)
+hero("campamento", 96, -1, 1.2, 200, { drop = 10 })
+hero("palmeras", 110, 1, 1.5, 0)
+hero("palmeras", 120, 1, 1.9, 90)
+hero("campamento", 124, 1, 1.4, 120)
+hero("templo", 134, 1, 2.6, 45, { drop = 4 })
+hero("observatorio", 150, 1, 2.2, 0, { drop = 8 })
+hero("barco", 176, 1, 3.4, 45, { air = -26, near = 30, sail = true })
+hero("barco", 192, -1, 2.2, 45, { air = -34, near = 46, sail = true })
+hero("faro", 208, 1, 2.2, 0, { drop = 6 })
+hero("globo", 212, -1, 1.3, 0, { air = 10, near = 60, bob = 2 })
+local function heroFree(c, sx, sz)
+	local r = math.max(sx, sz) / 2
+	for _, h in ipairs(HEROES) do
+		if not h.opts.air and (h.c - c).Magnitude < h.radius + r + 4 then
+			return false
+		end
+	end
+	return true
+end
+
 local SITES = {}
 local function spot(c, size)
 	return c + V((rnd() - 0.5) * size * 0.6, 0, (rnd() - 0.5) * size * 0.6)
@@ -281,7 +355,7 @@ do
 			local sx, sz = 18 + rnd() * 30, 18 + rnd() * 30
 			local size = math.min(sx, sz)
 			local c = pos + DN * (sgn * (10 + far + math.max(sx, sz) / 2))
-			if L.terraceFits(c, sx, sz, 3) then
+			if L.terraceFits(c, sx, sz, 3) and heroFree(c, sx, sz) then
 				local top = base + drops[1 + (k % #drops)]
 				-- (las terrazas altas del cañón: solo si no tapan la cámara)
 				if top <= base or L.viewClear(c, math.max(sx, sz) * 0.5) then
@@ -422,6 +496,90 @@ do
 		part({ n = "Estrella", p = p, s = V(s, s, s), r = { 45, 45, 0 }, c = { 255, 250, 236 }, m = "Neon", a = { Anim = "appear", At = r3(beat(200 + rnd() * 8)), Duration = 2 } })
 	end
 end
+--[[
+	EL BORDE VIVO (11/11/2026). Con la cámara del juego se ve poco mundo: lo
+	que cuenta es lo que está PEGADO a la senda. Cada ~18 studs, a un lado y
+	a otro, un balcón pegado a la meseta (se pisa: es meseta) con un modelo
+	pequeño de la escena: vasijas, carga, puestos, pozos, ruinas, faroles.
+	Nunca donde tape la línea a la cámara, ni en los saltos ni en el desvío.
+]]
+do
+	local PROPS = {
+		alba = { "cactus", "vasijas", "carga", "cactus" },
+		canon = { "ruina", "cactus" },
+		caravana = { "carga", "banderin", "puesto", "vasijas" },
+		oasis = { "pozo", "vasijas", "puesto", "cactus" },
+		ruinas = { "ruina", "farol", "vasijas" },
+		noche = { "farol", "banderin", "farol", "carga" },
+	}
+	local SIZE = { cactus = 8, vasijas = 8, carga = 8, ruina = 9, banderin = 6, puesto = 10.5, pozo = 7.2, farol = 4 }
+	local TALL = { cactus = 8.5, vasijas = 6, carga = 6.2, ruina = 9.7, banderin = 8.4, puesto = 10, pozo = 10, farol = 10.3 }
+	local n = 0
+	walk(18, 24, TOTAL - 30, function(pos, dir, t, s, i)
+		local list = PROPS[s.id]
+		if not list then
+			return
+		end
+		for _, j in ipairs(L.jumps) do
+			if t > j.t0 - 0.5 and t < j.t1 + 0.5 then
+				return
+			end
+		end
+		local name = list[1 + (i % #list)]
+		local scale = 0.9 + rnd() * 0.3
+		local w = SIZE[name] * scale + 2
+		local half = (s.mesa.width or 14) / 2 + (s.id == "canon" and 0 or 0)
+		local normal = V(-dir.Z, 0, dir.X)
+		for _, sgn in ipairs((i % 2 == 0) and { 1, -1 } or { -1, 1 }) do
+			local c = pos + normal * (sgn * (half + w / 2))
+			-- libre de camino (el suyo es el tramo de al lado), de otros y de la vista
+			if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 - 0.5) and farEnough(c, w / 2 + 1) and L.viewClear(c, w / 2 + TALL[name] * scale * 0.4) then
+				local free = true
+				for _, h in ipairs(HEROES) do
+					if not h.opts.air and (h.c - c).Magnitude < h.radius + w + 4 then
+						free = false
+					end
+				end
+				if free then
+					local top = levelAt(t) - 0.3
+					L.block("Balcon", c.X - w / 2, c.X + w / 2, c.Z - w / 2, c.Z + w / 2, top, mix(s.pal.cap, 0.05), s.pal.body, top - 26, nil,
+						{ Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" })
+					local yaw = math.deg(math.atan2(-normal.X * sgn, -normal.Z * sgn)) -- (mira a la senda)
+					L.prefab(name, V(c.X, top, c.Z), { yaw = r3(yaw), scale = r3(scale), a = { Anim = "rise", Area = 120, Spread = 50, Easing = "back" } })
+					take(c, w / 2)
+					n += 1
+					return
+				end
+			end
+		end
+	end)
+	print("  balcones con modelo: " .. n)
+end
+
+-- LOS PROTAGONISTAS: cada uno en su pedestal (los del aire, sin él).
+for _, h in ipairs(HEROES) do
+	local s = L.sectionAt(h.t)
+	local level = levelAt(h.t)
+	local o = h.opts
+	if o.air then
+		local y = level + o.air
+		local a
+		if o.sail then
+			-- el barco cruza despacio mientras dura su escena
+			local d = L.headAt(h.t)
+			a = { Anim = "move", Move = { r3(d.X * 70), 0, r3(d.Z * 70) }, At = r3(h.t - 5), Duration = 12, Easing = "linear" }
+		else
+			a = { Anim = "bob", Amplitude = o.bob or 2, Speed = 0.5 }
+		end
+		L.prefab(h.name, V(h.c.X, y, h.c.Z), { yaw = h.yaw, scale = h.scale, a = a })
+	else
+		local top = level - (o.drop or 5)
+		local w = h.radius * 2 + 8
+		L.terrace(h.c, w, w, top, { cap = mix(s.pal.cap, 0.08), body = s.pal.body })
+		table.remove(L.terraces) -- (en su pedestal no se pintan % ni sellos)
+		L.prefab(h.name, V(h.c.X, top, h.c.Z), { yaw = h.yaw, scale = h.scale, a = { Anim = "rise", Area = 230, Spread = 90, Easing = "out" } })
+	end
+end
 lap("momentos")
 
 -- PICOS lejanos del color de cada sección (arenisca y rosa) y fondo.
@@ -490,7 +648,10 @@ lap("marcadores")
 -- Comprobar, % y escribir
 ----------------------------------------------------------------------
 
-local length = L.verify({ airDiamonds = { L.jumps[1].t0 + 0.3, L.jumps[6].t0 + 0.3 } })
+-- (QUICK=1 lune run ...: sin los jugadores simulados, para mirar deprisa en
+-- Studio; lo que se guarda en git se arma siempre entero)
+local QUICK = require("@lune/process").env.QUICK == "1"
+local length = L.verify({ airDiamonds = { L.jumps[1].t0 + 0.3, L.jumps[6].t0 + 0.3 }, quick = QUICK })
 L.percentLabels(length)
 L.write({
 	name = "Ruta de Ámbar", length = length, audio = AUDIO, theme = "ambar", world = "desierto",

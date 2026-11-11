@@ -551,3 +551,36 @@ Lo aprendido:
 - Las piedras que caen al ritmo en el cañón van encima de los muros, medio
   golpe después de cada esquina (en la esquina el muro se abre). Las matas
   y flores del borde no se ponen donde hay muros o almenas.
+
+### Modelos de verdad (11/11/2026) — Ruta de Ámbar, tercera vida
+
+**Dueño**: "seguimos teniendo un nivel 0 innovador, aburrido, nada que
+valga... no quiero nada mediocre". Y mientras se trabajaba:
+- "no superponer objetos en otros o que el jugador los atraviese, rompe la
+  temática";
+- "todo nivel tiene orden y cuenta su historia mediante ambientaciones y
+  sucesos";
+- el sello de la corona, "algo más adelante para lograr ver ese cambio";
+- "el cubo cuando está en el aire o planea hace giros, arregla eso";
+- "no olvides mejorar el mismo terreno de camino de la línea, cámara y
+  demás".
+
+Lo aprendido:
+- **`generate_mesh` del MCP de Studio da modelos buenos en ~1 minuto.** El
+  prompt que funciona: "low poly stylized <cosa>, flat shaded facets, soft
+  pastel <colores>, clean simple shapes, minimalist mobile game art", con
+  `segmentation: none`. Sale más pequeño que el `size` pedido: se ajusta
+  con la escala al colocarlo. Se pueden lanzar 8 a la vez con `async`.
+- Se guardan en `ReplicatedStorage.Prefabs` y se apuntan en
+  `tools/levels/modelos/modelos.json`. En el cuaderno: `L.prefab`.
+- **Con la cámara del juego se ve poco mundo.** Un coloso a 60 studs casi
+  no entra en pantalla. Lo que cuenta es lo pegado a la senda: balcones de
+  la propia meseta con un modelo pequeño.
+- **Lo alto tapa.** El primer zorro quedó del lado de la cámara y tapaba
+  la línea. Todo modelo de suelo pasa por `L.viewClear` con su radio más
+  una parte de su altura.
+- Los sitios de los protagonistas se eligen ANTES que las terrazas, y las
+  terrazas los esquivan.
+- Pendiente (lo más importante): el suelo de la senda sigue siendo mesetas
+  lisas, y la cámara es la misma. Y revisar solapes entre balcones y
+  terrazas.

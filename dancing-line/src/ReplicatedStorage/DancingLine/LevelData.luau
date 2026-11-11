@@ -471,6 +471,9 @@ function LevelData.sanitize(raw)
 							name = obj.name,
 							p = p,
 							r = cleanVector(obj.r) or { 0, 0, 0 },
+							-- (11/11/2026) sc: escala del prefab (los modelos de los
+							-- niveles: un mismo modelo, grande al fondo o pequeño cerca)
+							sc = number(obj.sc, 0.05, 40, nil),
 							g = g,
 							gs = cleanGs(obj.gs, g),
 							a = cleanAttributes(obj.a),
@@ -611,6 +614,7 @@ function LevelData.objectToData(child)
 			name = child:GetAttribute("Prefab"),
 			p = { round(pivot.Position.X), round(pivot.Position.Y), round(pivot.Position.Z) },
 			r = { round(math.deg(rx), 2), round(math.deg(ry), 2), round(math.deg(rz), 2) },
+			sc = child:GetAttribute("PrefabScale"),
 			g = child:GetAttribute("Group"),
 			gs = cleanGs(child:GetAttribute("Groups"), child:GetAttribute("Group")),
 			a = readAttributes(child),
@@ -807,6 +811,10 @@ function LevelData.buildObject(obj, parent)
 	elseif obj.t == "prefab" then
 		local clone = LevelData.clonePrefab(obj.name)
 		if clone then
+			if obj.sc and obj.sc ~= 1 then
+				clone:ScaleTo(obj.sc)
+				clone:SetAttribute("PrefabScale", obj.sc)
+			end
 			clone:PivotTo(CFrame.new(v3(obj.p)) * CFrame.fromOrientation(math.rad(obj.r[1]), math.rad(obj.r[2]), math.rad(obj.r[3])))
 			if obj.g then
 				clone:SetAttribute("Group", obj.g)

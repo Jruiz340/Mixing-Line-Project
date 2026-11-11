@@ -1035,6 +1035,29 @@ function Kit.begin(spec)
 		end
 		table.insert(objects, { t = "model", n = name, a = a, parts = list })
 	end
+	--[[
+		MODELOS DE VERDAD (11/11/2026). El dueño: "seguimos teniendo un nivel 0
+		innovador, aburrido". Las cajas no dan para un faro, un barco o un
+		camello: ahora los niveles llevan MODELOS (mallas hechas con el
+		generador de Studio), guardados en ReplicatedStorage.Prefabs y
+		apuntados en tools/levels/modelos/modelos.json (nombre, tamaño, ids).
+		L.prefab("barco", pos, { yaw = 30, scale = 1.5, a = { Anim = ... } })
+		pone uno con el PIE en pos (el pivote de un prefab es el centro de su
+		base). Es decorado: el juez no lo ve (si hace falta que mate o se
+		pise, una caja invisible con Solid / Floor al lado).
+	]]
+	function L.prefab(name, p, opts)
+		opts = opts or {}
+		local obj = {
+			t = "prefab", name = name,
+			p = { r3(p.X), r3(p.Y), r3(p.Z) },
+			r = opts.r or { 0, opts.yaw or 0, 0 },
+			sc = opts.scale, a = opts.a,
+		}
+		table.insert(objects, obj)
+		L.count("modelos")
+		return obj
+	end
 	local seed = spec.seed or 1
 	function L.rnd()
 		seed = (seed * 1103515245 + 12345) % 2147483648
@@ -2124,7 +2147,8 @@ function Kit.begin(spec)
 			end
 			return ok
 		end
-		local allOk = tolerance(tapTimes, "")
+		-- (opts.quick: sin el margen, para mirar deprisa; lo que se guarda, entero)
+		local allOk = opts.quick or tolerance(tapTimes, "")
 		-- LOS DESVÍOS: cada uno se completa, coge lo suyo y perdona igual.
 		for bi, b in ipairs(L.branches) do
 			for _, list in ipairs({ check.got.crowns, check.got.hearts }) do
@@ -2154,7 +2178,7 @@ function Kit.begin(spec)
 			print(string.format("desvío %d: resultado=%s diamantes %d (esperados %d; suyos %d/%d)", bi, tostring(sb.over), got, want, mine, #b.diamonds))
 			assert(sb.over == "meta", "el desvío " .. bi .. " se completa")
 			assert(mine == #b.diamonds and other == 0 and got == want, "el desvío " .. bi .. " coge sus diamantes (y los del camino de fuera del rombo)")
-			allOk = tolerance(b.alt, string.format("[desvío %d] ", bi)) and allOk
+			allOk = (opts.quick or tolerance(b.alt, string.format("[desvío %d] ", bi))) and allOk
 		end
 		assert(allOk, "el nivel perdona el margen de toque")
 		L.lap("comprobaciones")
@@ -2289,7 +2313,16 @@ function Kit.begin(spec)
 		dibujado en el escenario".
 	]]
 	function L.crownEmblem(crownPos, t)
-		local tr = freeTerrace(crownPos, 80, 10)
+		--[[
+			(11/11/2026) EL SELLO, MÁS ADELANTE QUE SU CORONA. El dueño: "para
+			cuando pasa eso, la corona que se pinta el jugador ya la pasó; la
+			idea es que esté algo más adelante para lograr ver ese cambio". Se
+			busca su sitio junto a donde la línea estará 1,6 s después de
+			coger la corona: cuando se enciende, aún está delante, en pantalla.
+		]]
+		local ahead = L.at(math.min(t + 1.6, trace.t))
+		local where = V(ahead.X, crownPos.Y, ahead.Z)
+		local tr = freeTerrace(where, 70, 10)
 		local a = { Emblem = { r3(crownPos.X), r3(crownPos.Y), r3(crownPos.Z) } }
 		if tr then
 			clearTop(tr)
@@ -2297,7 +2330,7 @@ function Kit.begin(spec)
 			L.part({ n = "SelloCorona", p = V((tr.x0 + tr.x1) / 2, tr.top + 0.05, (tr.z0 + tr.z1) / 2), r = { 0, readYaw(L.headAt(t)), 0 }, s = V(w, 0.06, w), c = tr.cap, tr = 1,
 				a = appearWith(tr, a) })
 		else
-			local p = L.besideRoad(crownPos, 1, 5, 0.2) or crownPos
+			local p = L.besideRoad(where, 1, 5, 0.2) or where
 			L.part({ n = "SelloCorona", p = V(p.X, L.groundTop(p) + 0.05, p.Z), r = { 0, readYaw(L.headAt(t)), 0 }, s = V(8, 0.06, 8), c = { 255, 255, 255 }, tr = 1, a = a })
 		end
 		L.count("sellos de corona")

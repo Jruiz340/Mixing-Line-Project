@@ -4708,3 +4708,39 @@ prueba de los niveles (`Tests/World.spec.luau`) comprueba que llega a la
 meta y que, entre la senda y el desvío, se cogen los 10 diamantes. En el
 kit, una meseta sin camino crema (`route.style = "none"`) va a la altura
 del camino, para que la línea no flote ni se hunda.
+
+### Modelos de verdad en los niveles (11/11/2026)
+
+El dueño, tras ver Ruta de Ámbar con los caminos nuevos: "seguimos teniendo
+un nivel 0 innovador, aburrido, nada que valga". Autorizó usar el generador
+de modelos 3D con IA de Roblox Studio. Lo que hay ahora:
+- **17 modelos del desierto**, hechos con `generate_mesh` (MCP de Studio):
+  - grandes: faro, templo, zorro guardián, observatorio, barco, globo,
+    campamento, palmeras, camello;
+  - pequeños: puesto, vasijas, pozo, farol, cactus, ruina, banderín, carga.
+
+  Viven en `ReplicatedStorage.Prefabs` **dentro del place** (no en git).
+  Sus ids de malla y textura y sus tamaños están en
+  `tools/levels/modelos/modelos.json`, para poder rehacerlos.
+- **El juego ya sabía poner prefabs** (`t = "prefab"` en `LevelData`).
+  Ahora admiten escala (`sc`, con `Model:ScaleTo`).
+- **El kit**: `L.prefab(nombre, pos, { yaw, scale, a })`. Es decorado: el
+  juez no lo ve.
+- **Ruta de Ámbar los estrena** (su cuaderno, "LOS PROTAGONISTAS" y "EL
+  BORDE VIVO"):
+  - 18 protagonistas, cada uno en su pedestal o en el aire, que surgen al
+    acercarse. Los globos se mecen y los barcos cruzan el abismo;
+  - 19 balcones pegados a la senda con un modelo pequeño de cada escena.
+
+  Ninguno se pone donde tape la línea a la cámara.
+- **El sello de corona va más adelante que su corona** (donde la línea
+  estará 1,6 s después), para que se vea encenderse. Cambia en los cuatro
+  niveles.
+- **El cubo ya no gira en el aire** (`LineClient`).
+- `QUICK=1 lune run tools/levels/RutaDeAmbar` arma el nivel sin la
+  comprobación del margen, para mirarlo deprisa. Lo que se guarda en git
+  se arma siempre entero.
+
+Visto en Studio con capturas: los modelos se integran bien con la luz y los
+colores. Pero el conjunto sigue dominado por mesetas lisas: falta rehacer
+el propio suelo de la senda y la cámara (lo pidió el dueño).

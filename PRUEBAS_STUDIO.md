@@ -15,6 +15,20 @@ Studio Access to API Services" (sin eso no se guarda nada).
 > PC del dueño no aguanta Play). Lo que falló está arreglado y anotado en
 > `dancing-line/README.md`, sección "El lobby".
 
+## 000000000000000000000000000000. Ruta de Ámbar con modelos de verdad (11/11/2026)
+
+- [ ] ANTES DE NADA: guarda el place (Ctrl+S). Los modelos nuevos viven solo
+      dentro del place, en ReplicatedStorage > Prefabs.
+- [ ] Junto a la senda hay objetos de verdad en balcones: cactus con flores,
+      vasijas, carga, puestos, pozos, ruinas, faroles. Ninguno tapa la línea
+      ni se mete en otro.
+- [ ] Se ven los grandes al pasar: campamento y globos al alba, el zorro de
+      piedra en el cañón, camellos, palmerales, el templo y el observatorio
+      en las ruinas, un barco cruzando el abismo en los pilares, el faro de
+      noche.
+- [ ] Al coger una corona, su dibujo se enciende MÁS ADELANTE, a la vista.
+- [ ] El cubo ya no da vueltas en el aire.
+
 ## 00000000000000000000000000000. Ruta de Ámbar con caminos distintos (06/11/2026)
 
 - [ ] El cañón es un desfiladero: la senda va entre muros de roca (bajos del

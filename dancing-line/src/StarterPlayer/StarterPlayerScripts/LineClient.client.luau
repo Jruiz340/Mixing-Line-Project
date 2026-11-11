@@ -1567,15 +1567,10 @@ local function syncTrail(s, quiet)
 		-- Con un personaje 3D o tu avatar no hay cubo: vuela el personaje.
 		local hidden = (home.look ~= nil and home.look.figure ~= nil) or home.skin().avatar == true
 		cube.Transparency = hidden and 1 or 0
-		-- (06/11/2026) en el aire el cubo da una vuelta hacia delante (rueda):
-		-- un vuelo con forma, no un bloque que cae tieso
-		local spin = (s.t - (play.airT or s.t)) * 5
-		local axis = Vector3.yAxis:Cross(s.dir)
-		if axis.Magnitude > 0.5 then
-			cube.CFrame = CFrame.new(Vector3.new(s.pos.X, headY(s.y), s.pos.Z)) * CFrame.fromAxisAngle(axis.Unit, spin)
-		else
-			cube.Position = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
-		end
+		-- (11/11/2026) en el aire el cubo va DERECHO, sin girar. El 06/11 se le
+		-- puso una vuelta hacia delante; el dueño: "el cubo cuando está en el
+		-- aire o planea hace giros, arregla eso".
+		cube.CFrame = CFrame.new(Vector3.new(s.pos.X, headY(s.y), s.pos.Z))
 	else
 		growTrail(s.pos)
 	end

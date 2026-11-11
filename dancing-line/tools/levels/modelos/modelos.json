@@ -1,0 +1,20 @@
+{
+	"faro": { "size": [23.84, 33.21, 24.00], "mesh": "rbxassetid://73343858146618", "texture": "rbxassetid://85509736655701" ,
+	"vasijas": { "size": [7.82, 6.00, 6.11], "mesh": "rbxassetid://86043453803108", "texture": "rbxassetid://89292961168893" },
+	"cactus": { "size": [7.99, 8.52, 8.00], "mesh": "rbxassetid://85260355968519", "texture": "rbxassetid://119866747470018" },
+	"farol": { "size": [4.00, 10.25, 2.58], "mesh": "rbxassetid://110712159906983", "texture": "rbxassetid://133461324445792" },
+	"banderin": { "size": [6.00, 8.36, 0.58], "mesh": "rbxassetid://134932352612191", "texture": "rbxassetid://116862889122821" },
+	"puesto": { "size": [10.37, 10.00, 5.95], "mesh": "rbxassetid://75737773775940", "texture": "rbxassetid://103617408721811" },
+	"carga": { "size": [8.00, 6.21, 3.44], "mesh": "rbxassetid://82088303412192", "texture": "rbxassetid://84889107902963" },
+	"pozo": { "size": [7.13, 10.00, 7.04], "mesh": "rbxassetid://102615316079003", "texture": "rbxassetid://83215713860439" },
+	"ruina": { "size": [8.77, 9.66, 8.00], "mesh": "rbxassetid://108153588540644", "texture": "rbxassetid://138895206781158" }
+},
+	"camello": { "size": [5.00, 10.64, 10.73], "mesh": "rbxassetid://122407447140399", "texture": "rbxassetid://116211516204573" },
+	"zorro": { "size": [14.25, 31.22, 24.00], "mesh": "rbxassetid://74695261217439", "texture": "rbxassetid://101846936697405" },
+	"palmeras": { "size": [18.00, 17.31, 14.06], "mesh": "rbxassetid://92487225281938", "texture": "rbxassetid://124078646425992" },
+	"observatorio": { "size": [14.50, 28.43, 18.00], "mesh": "rbxassetid://87195197814090", "texture": "rbxassetid://123821696536682" },
+	"barco": { "size": [7.57, 18.37, 18.00], "mesh": "rbxassetid://122814273629218", "texture": "rbxassetid://101514981893258" },
+	"templo": { "size": [24.72, 25.84, 20.00], "mesh": "rbxassetid://78299133767902", "texture": "rbxassetid://131720785465188" },
+	"campamento": { "size": [20.02, 8.02, 20.00], "mesh": "rbxassetid://116395497710156", "texture": "rbxassetid://100764708386643" },
+	"globo": { "size": [19.55, 29.64, 20.00], "mesh": "rbxassetid://129877601019044", "texture": "rbxassetid://116397139490392" }
+}

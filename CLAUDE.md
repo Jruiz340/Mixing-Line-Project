@@ -87,7 +87,15 @@ pruebas), `Random` no da los mismos números que Roblox.
   (no es un nivel). Ruta de Ámbar los estrena (06/11): desfiladero,
   desvío de pasaderas con un diamante (`branchSolutions` en sus datos; la
   prueba de niveles comprueba la senda y el desvío), muralla y espina de
-  pilares. Sin ver aún jugando en Studio. Al acabar un nivel, apuntar en la bitácora
+  pilares. Sin ver aún jugando en Studio. **MODELOS DE VERDAD (11/11)**:
+  el dueño dijo que seguía "0 innovador, aburrido" y autorizó el generador
+  3D de Studio (`generate_mesh` del MCP). 17 modelos del desierto en
+  `ReplicatedStorage.Prefabs` (SOLO en el place: que lo guarde; ids en
+  `tools/levels/modelos/modelos.json`), `L.prefab` en el kit, prefabs con
+  escala (`sc`). **Se trabaja SOLO en Ruta de Ámbar** hasta que quede
+  profesional (lo pidió él). Pendiente: rehacer el suelo de la senda y la
+  cámara, historia y orden, sin solapes. Ver la memoria
+  `niveles-profesionales-modelos` y el MANUAL. Al acabar un nivel, apuntar en la bitácora
   lo aprendido y lo que dijo el dueño.
 - La guía de giros y la línea se eligen ANTES de la canción (botones
   🧭 Guía y 🎨 Línea junto a JUGAR).
