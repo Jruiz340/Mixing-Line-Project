@@ -66,7 +66,7 @@ local L = Kit.begin({
 	width = 8, depth = 3, drop = 10, falls = { 245 },
 	-- ESCALONES (11/11/2026): en la muralla la senda sube 7 escalones y
 	-- luego baja 5 (la línea los anda; antes solo podía bajar cayendo)
-	steps = { { b0 = 197.5, b1 = 203.5, rise = 1.2 }, { b0 = 209.5, b1 = 213.5, rise = -1.2 } },
+	steps = { { b0 = 197.5, b1 = 203.5, rise = 1.2, allowUp = true }, { b0 = 209.5, b1 = 213.5, rise = -1.2 } },
 	-- EL ROMBO: del toque 12 al 20. El camino va en zigzag de 2 golpes
 	-- (2 en X, 2 en Z, 2 en X, 2 en Z); el desvío sigue 3 golpes recto, y
 	-- luego 1 + 1 + 3: el mismo tiempo en cada eje, así que vuelve a la

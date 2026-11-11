@@ -16,5 +16,7 @@
 	"barco": { "size": [7.57, 18.37, 18.00], "mesh": "rbxassetid://122814273629218", "texture": "rbxassetid://101514981893258" },
 	"templo": { "size": [24.72, 25.84, 20.00], "mesh": "rbxassetid://78299133767902", "texture": "rbxassetid://131720785465188" },
 	"campamento": { "size": [20.02, 8.02, 20.00], "mesh": "rbxassetid://116395497710156", "texture": "rbxassetid://100764708386643" },
-	"globo": { "size": [19.55, 29.64, 20.00], "mesh": "rbxassetid://129877601019044", "texture": "rbxassetid://116397139490392" }
+	"globo": { "size": [19.55, 29.64, 20.00], "mesh": "rbxassetid://129877601019044", "texture": "rbxassetid://116397139490392" },
+	"corona": { "size": [3.20, 2.60, 3.20], "mesh": "rbxassetid://97597273780522", "texture": "rbxassetid://134872190059619" },
+	"diamante": { "size": [2.00, 1.94, 1.94], "mesh": "rbxassetid://72602028207249", "texture": "rbxassetid://84476980583376" }
 }

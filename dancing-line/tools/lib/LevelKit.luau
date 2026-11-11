@@ -197,13 +197,21 @@ Kit.V, Kit.r3, Kit.mix = V, r3, mix
 -- antes, sin ayuda musical → frustración".)
 Kit.FORMS = {
 	rise = function()
-		return { Anim = "rise", Area = 80, Spread = 30, Easing = "back" }
+		-- (11/11/2026) El dueño, tras jugarlo: "las animaciones de construcción
+		-- del camino todavía ocurren muy adelante del jugador, debe ser más
+		-- cerca". Antes Area 80 / Spread 30 (hecho 50 studs antes); ahora
+		-- 46 / 20: acaba de formarse a 26 studs, menos de un segundo.
+		-- Y es un "slide" con su distancia FIJA, no un "rise": "rise" sube
+		-- cada pieza su propia altura + 2, así que una tapa fina casi no se
+		-- movía y se quedaba flotando mientras su cuerpo subía (el dueño:
+		-- "su base ya está arriba flotando y solo sube su cuerpo").
+		return { Anim = "slide", From = { 0, -3.2, 0 }, Area = 46, Spread = 20, Easing = "back" }
 	end,
 	float = function()
-		return { Anim = "slide", From = { 0, -6, 0 }, Area = 80, Spread = 30, Easing = "out" }
+		return { Anim = "slide", From = { 0, -6, 0 }, Area = 46, Spread = 20, Easing = "out" }
 	end,
 	side = function(DN, sideSign)
-		return { Anim = "slide", From = { DN.X * 12 * sideSign, 2, DN.Z * 12 * sideSign }, Area = 80, Spread = 30, Easing = "back" }
+		return { Anim = "slide", From = { DN.X * 12 * sideSign, 2, DN.Z * 12 * sideSign }, Area = 46, Spread = 20, Easing = "back" }
 	end,
 	none = function()
 		return {}
@@ -294,7 +302,11 @@ function Kit.begin(spec)
 	]]
 	local STEPS = {}
 	for _, st in ipairs(spec.steps or {}) do
-		local rise = st.rise or 1.2
+		local rise = st.rise or -1.2
+		-- (11/11/2026) SOLO HACIA ABAJO. El dueño, tras jugarlo: "que la línea
+		-- baje escaleras funciona, pero que suba se ve mal, eso no está en
+		-- el original". Run sabe subir, pero los niveles no lo usan.
+		assert(rise < 0 or st.allowUp, "los escalones solo bajan (lo decidió el dueño: subir se ve mal); golpe " .. tostring(st.b0))
 		assert(math.abs(rise) <= Run.REACH - 0.1, "un escalón de más de " .. (Run.REACH - 0.1) .. " es una pared")
 		local b = st.b0
 		while b <= st.b1 + 1e-6 do
@@ -1481,7 +1493,7 @@ function Kit.begin(spec)
 		end
 		-- la torre de la esquina (y la del principio si el tramo empieza solo)
 		local function tower(u)
-			local a = { Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" }
+			local a = { Anim = "slide", From = { 0, -16, 0 }, Area = 66, Spread = 26, Easing = "out" }
 			-- (0,1 más baja que las tablas: lo que sigue a la torre no parpadea con ella)
 			local top = pc.level - 0.1
 			local p, s = onPiece(pc, u - towerHalf, u + towerHalf, 0, towerHalf * 2, top - 1.8, top)
@@ -1572,13 +1584,95 @@ function Kit.begin(spec)
 			L.part({ n = "Tecla", p = p, s = s, c = white })
 		end
 	end
+	--[[
+		EL PUENTE DE CABALLETES (11/11/2026, route.style = "bridge"; es el de
+		spec.bridges). El dueño, del de antes (unas losas de tablas y cuatro
+		postes): "es horrible, todo debe estar bien construido y detallado".
+		Ahora: tablas sueltas de tres tonos (alguna más larga), dos largueros
+		debajo, travesaños cada 6 studs sobre pilotes que bajan al abismo,
+		postes con remate y una cuerda que cuelga entre poste y poste. Lo que
+		se pisa es una franja invisible continua. Con crumble, cada trozo se
+		cae poco después de pisarlo.
+	]]
+	function STYLES.bridge(pc, rs)
+		local sp = creamTiles(pc, nil, 1)
+		local hw = sp.hw
+		local W = { { 214, 160, 108 }, { 198, 144, 96 }, { 226, 176, 124 } }
+		local dark = rs.wood or { 150, 104, 74 }
+		local L0 = pc.level
+		local function animAt(u, k)
+			if rs.crumble then
+				return { Anim = "drop", At = r3(timeOn(pc, u) + 0.45), Duration = 1.4, Easing = "in" }
+			end
+			return L.formOf(pc.sec, (k % 2 == 0) and 1 or -1, pc.t0)
+		end
+		local function put(n, u0, u1, off, across, y0, y1, c, a, r, mat)
+			local p, s = onPiece(pc, u0, u1, off, across, y0, y1)
+			L.part({ n = n, p = p, s = s, c = c, a = a, r = r, m = mat })
+		end
+		local i = 0
+		-- tablas (de 1,3 con rendija; una de cada cinco, más larga)
+		local u = sp.ua + 0.1
+		while u < sp.ub - 0.3 do
+			local u1 = math.min(u + 1.3, sp.ub - 0.1)
+			local over = (i % 5 == 2) and 0.9 or 0.3
+			put("Tabla", u, u1, 0, hw * 2 + over * 2, L0 - 0.35, L0, W[(i * 7 % 3) + 1], animAt((u + u1) / 2, i), nil, "WoodPlanks")
+			u = u1 + 0.18
+			i += 1
+		end
+		-- largueros, travesaños con sus pilotes, postes y cuerda: por vanos de 6
+		local SPAN = 6
+		local n = math.max(1, math.floor((sp.ub - sp.ua) / SPAN + 0.5))
+		local span = (sp.ub - sp.ua) / n
+		for k = 0, n - 1 do
+			local a0, a1 = sp.ua + k * span, sp.ua + (k + 1) * span
+			local mid = (a0 + a1) / 2
+			local an = animAt(mid, k)
+			for _, sgn in ipairs({ -1, 1 }) do
+				put("Larguero", a0, a1, sgn * (hw - 0.9), 0.6, L0 - 1.05, L0 - 0.35, dark, table.clone(an))
+				-- el poste, su remate y el pilote que baja
+				put("Poste", a0 + 0.1, a0 + 0.65, sgn * (hw + 0.55), 0.55, L0 - 1.6, L0 + 2.3, dark, table.clone(an))
+				put("Remate", a0 - 0.02, a0 + 0.77, sgn * (hw + 0.55), 0.8, L0 + 2.3, L0 + 2.55, W[3], table.clone(an))
+				put("Pilote", a0 + 0.05, a0 + 0.7, sgn * (hw - 0.6), 0.65, L0 - 30, L0 - 1.65, shade3(dark, 0.86), table.clone(an))
+				-- la cuerda: baja, llano, sube (tres trozos, los de los lados inclinados)
+				local third = (span - 0.75) / 3
+				local r0 = a0 + 0.7
+				local tilt = math.deg(math.atan2(0.42, third))
+				local function rope(k3, y, ang)
+					local p, s = onPiece(pc, r0 + k3 * third, r0 + (k3 + 1) * third + 0.05, sgn * (hw + 0.55), 0.16, y - 0.08, y + 0.08)
+					local rr = { 0, 0, 0 }
+					if ang ~= 0 then
+						-- (inclinar alrededor del eje de lado: Z si el puente va en X, X si va en Z)
+						if pc.dir.X ~= 0 then
+							rr = { 0, 0, ang * pc.dir.X }
+						else
+							rr = { -ang * pc.dir.Z, 0, 0 }
+						end
+					end
+					L.part({ n = "Cuerda", p = p, s = s, c = { 236, 222, 190 }, r = rr, a = table.clone(an) })
+				end
+				rope(0, L0 + 1.9, -tilt)
+				rope(1, L0 + 1.69, 0)
+				rope(2, L0 + 1.9, tilt)
+			end
+			put("Travesano", a0 + 0.05, a0 + 0.7, 0, hw * 2 + 1.7, L0 - 1.65, L0 - 1.05, shade3(dark, 0.92), table.clone(an))
+		end
+		-- los postes del final
+		for _, sgn in ipairs({ -1, 1 }) do
+			local an = animAt(sp.ub, n)
+			put("Poste", sp.ub - 0.65, sp.ub - 0.1, sgn * (hw + 0.55), 0.55, L0 - 1.6, L0 + 2.3, dark, table.clone(an))
+			put("Remate", sp.ub - 0.77, sp.ub + 0.02, sgn * (hw + 0.55), 0.8, L0 + 2.3, L0 + 2.55, W[3], table.clone(an))
+		end
+		L.count("puentes")
+	end
+	VOID_STYLES.bridge = true
 	function L.route()
 		local TILE = 8
 		for pi, pc in ipairs(allPieces()) do
 			local s = pc.sec
 			local rs = s.route or {}
 			if pc.bridge then
-				rs = { style = "planks", tile = pc.bridge.tile or { { 222, 168, 112 }, { 210, 156, 102 } }, mat = "WoodPlanks", thick = 0.8 }
+				rs = { style = "bridge", crumble = pc.bridge.crumble, wood = pc.bridge.wood }
 			end
 			if rs.style == "none" then
 				continue
@@ -1681,19 +1775,6 @@ function Kit.begin(spec)
 				L.part({ n = "Flecha", p = q, s = V(1.4, 0.2, 3.2), r = { 0, yaw + sgn * 45, 0 }, c = { 236, 84, 72 }, m = "Neon", a = fall and table.clone(fall) or nil })
 			end
 			L.count("impulsos")
-		end
-		-- Postes con cuerda a los lados de los puentes.
-		for _, pc in ipairs(pieces) do
-			if pc.bridge then
-				local normal = V(-pc.dir.Z, 0, pc.dir.X)
-				local len = (pc.rb - pc.ra).Magnitude
-				for d = 0, len, 6 do
-					for _, sgn in ipairs({ -1, 1 }) do
-						local q = pc.ra + pc.dir * d + normal * (sgn * (HALF + 0.3))
-						L.part({ n = "Poste", p = V(q.X, pc.level + 0.6, q.Z), s = V(0.5, 2.6, 0.5), c = { 176, 120, 82 }, a = L.formOf(pc.sec, sgn, pc.t0) })
-					end
-				end
-			end
 		end
 		L.lap("camino")
 	end
@@ -2687,7 +2768,7 @@ function Kit.begin(spec)
 			-- la losa (antes estaba hecha de lejos y delataba por dónde iba el
 			-- camino: el dueño, "se puede ver demasiado de lo que va a pasar")
 			local fall = pc.sec.crumble and { Anim = "drop", At = r3(pc.t1 + 0.7), Duration = 1.8, Easing = "in" }
-				or { Anim = "slide", From = { 0, -30, 0 }, Area = 140, Spread = 50, Easing = "out" }
+				or { Anim = "slide", From = { 0, -16, 0 }, Area = 66, Spread = 26, Easing = "out" } -- (más cerca: ver Kit.FORMS)
 			-- (sin camino crema encima, la meseta ES lo que se pisa: a la altura
 			-- del camino, para que la línea no flote ni se hunda al pasar)
 			local top = pc.level - (((pc.sec.route or {}).style == "none") and 0 or 0.3)
@@ -2726,7 +2807,7 @@ function Kit.begin(spec)
 		a medida que pasamos". L.RISE_NEAR es la de siempre.
 	]]
 	L.terraces = {}
-	L.RISE_NEAR = { Anim = "rise", Area = 150, Spread = 70, Easing = "back" }
+	L.RISE_NEAR = { Anim = "rise", Area = 96, Spread = 44, Easing = "back" } -- (más cerca: ver Kit.FORMS)
 	function L.terrace(center, sx, sz, top, look)
 		local x0, x1, z0, z1 = center.X - sx / 2, center.X + sx / 2, center.Z - sz / 2, center.Z + sz / 2
 		-- (solo look.anim: la terraza en sí no sube con L.ambientAnim; lo que

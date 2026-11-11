@@ -106,8 +106,64 @@ local function pyramidInto(model, center, base, w, h, color, material, yaw, flip
 	end
 end
 
+--[[
+	(11/11/2026) EL DIAMANTE Y LA CORONA, DE VERDAD. El dueño: "quiero que
+	mejores el diseño 3D de la corona y los diamantes, mejóralos mucho".
+	Antes eran pirámides y bloques; ahora son mallas hechas con el generador
+	de Studio (ReplicatedStorage.Prefabs.diamante y .corona; sus ids, en
+	tools/levels/modelos/modelos.json). Si el prefab no está (pruebas fuera
+	de Studio, un place sin ellos), se arma el de piezas de antes.
+	Devuelve el modelo con un núcleo invisible que lleva la luz.
+]]
+local function fromPrefab(name, width, lightColor, range)
+	local folder = game:GetService("ReplicatedStorage"):FindFirstChild("Prefabs")
+	local source = folder and folder:FindFirstChild(name)
+	if not source or not source:IsA("Model") then
+		return nil
+	end
+	local ok, model = pcall(function()
+		local clone = source:Clone()
+		for _, d in ipairs(clone:GetDescendants()) do
+			if d:IsA("BasePart") then
+				d.Anchored = true
+				d.CanCollide = false
+				d.CanQuery = false
+				d.CanTouch = false
+				d.CastShadow = false
+			end
+		end
+		local cf, size = clone:GetBoundingBox()
+		clone:ScaleTo(width / math.max(size.X, size.Z, 0.01))
+		cf = clone:GetBoundingBox()
+		local core = Instance.new("Part")
+		core.Name = "Core"
+		core.Anchored = true
+		core.CanCollide = false
+		core.CanQuery = false
+		core.CanTouch = false
+		core.CastShadow = false
+		core.Transparency = 1
+		core.Size = Vector3.new(0.2, 0.2, 0.2)
+		core.CFrame = CFrame.new(cf.Position)
+		core.Parent = clone
+		local glow = Instance.new("PointLight")
+		glow.Color = lightColor
+		glow.Range = range
+		glow.Brightness = 1.3
+		glow.Parent = core
+		clone.PrimaryPart = core
+		clone.WorldPivot = core.CFrame
+		return clone
+	end)
+	return ok and model or nil
+end
+
 function PathBuilder.gemModel(color, size)
 	local s = size or PathBuilder.DIAMOND_SIZE
+	local nice = fromPrefab("diamante", s * 1.5, color, 7)
+	if nice then
+		return nice
+	end
 	local model = Instance.new("Model")
 	local center = CFrame.new()
 	local light = color:Lerp(Color3.new(1, 1, 1), 0.45)
@@ -166,10 +222,18 @@ function PathBuilder.buildCrowns(parent, checkpoints, surface)
 	model.Name = "Crowns"
 	local parts = {}
 	for i, c in ipairs(checkpoints) do
-		local crown = Instance.new("Model")
-		crown.Name = string.format("Crown%02d", i)
 		local y = c.y or PathBuilder.diamondHeight(surface)
 		local center = CFrame.new(c.x, y, c.z)
+		local nice = fromPrefab("corona", 2.9, PathBuilder.CROWN_COLOR, 10)
+		if nice then
+			nice.Name = string.format("Crown%02d", i)
+			nice:PivotTo(center)
+			nice.Parent = model
+			parts[i] = nice
+			continue
+		end
+		local crown = Instance.new("Model")
+		crown.Name = string.format("Crown%02d", i)
 		local gold = PathBuilder.CROWN_COLOR
 		local deep = gold:Lerp(Color3.fromRGB(200, 120, 40), 0.45)
 		local function piece(name, shape, size, cf, color, material)

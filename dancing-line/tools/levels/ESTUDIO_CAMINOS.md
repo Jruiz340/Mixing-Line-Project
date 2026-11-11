@@ -1871,3 +1871,60 @@ Antes de poner un objeto: **¿qué cuenta?** Si no cuenta nada, no va. Un
 nivel se diseña como UNA transformación con 6 a 8 terrenos, un vocabulario
 de una o dos formas, una paleta con un solo cambio grande, y lleno y vacío
 alternados. Los modelos son para los 3 o 4 momentos que significan algo.
+
+---
+
+## 15. The Desert, de principio a fin (visto en video el 11/11/2026)
+
+**Por qué.** El dueño, tras jugar Ruta de Ámbar rehecha: "el camino mejora
+pero no deja de ser lo mismo. Vas a ver el video de El Desierto de Dancing
+Line y otros niveles y vas a escanearlos para seguir aprendiendo". Video
+de Benztar (YouTube, hoIPU6T8ynA, panorámico), un fotograma cada 4 s del
+segundo 12 al 128. El final (la pirámide, 130-150) no se capturó.
+
+### 15.1 Escena a escena (segundos del video)
+
+| Seg. | El suelo de la línea | Alrededor | Cámara |
+|---|---|---|---|
+| 12-20 | Un PLANO liso enorme: la línea dibuja sobre él, sin senda marcada | Púas y pirámides gigantes inclinadas, lejos | Baja, con horizonte |
+| 24-32 | El mismo plano; a los lados brotan CONOS verdes al ritmo | Campos de cubitos al fondo | Igual |
+| 36-44 | Un MONTÍCULO de bloques (una duna de escalones) por cuya cresta va la línea | Pilares cortos | Más cerca |
+| 48 | Una RAMPA lisa (un plano inclinado) con el 10 % pintado | Nada | Ladeada |
+| 52-60 | LOSAS sueltas giradas 45°, flotando sobre un vacío más claro | Brotes verdes que crecen | Casi cenital |
+| 64-76 | NADA: un plano en la bruma, solo la línea y polvo | Nada | Lejos |
+| 80 | APAGÓN: pantalla negra, solo se ve la línea roja | — | — |
+| 84-108 | OTRO MUNDO: suelo verde menta, bloques magenta gigantes, la línea NEGRA, cubos azules | Todo cambia de color a la vez | Cerca, girada |
+| 112 | Vuelve el amarillo: una pirámide grande | — | Baja |
+| 116-128 | Un plano a FRANJAS horizontales que la línea cruza | Nada | Cenital |
+
+### 15.2 Lo que enseña (además de lo de The Winter)
+
+1. **La línea es la protagonista, no la senda.** En más de la mitad del
+   nivel NO hay "camino elevado": hay un plano liso, o losas, o franjas, y
+   lo que dibuja el recorrido es la estela. Nosotros ponemos SIEMPRE una
+   meseta alargada con su senda crema: por eso "no deja de ser lo mismo"
+   aunque cambie lo de alrededor.
+2. **Un solo color durante un minuto.** Todo es amarillo: suelo, cielo,
+   formas. La línea roja es lo único distinto. Es más radical que nuestra
+   "paleta cálida".
+3. **Diez suelos en dos minutos**, y ninguno es un decorado: plano, plano
+   con conos, montículo, rampa, losas giradas, bruma, negro, mundo
+   invertido, pirámide, franjas.
+4. **Un gran golpe de efecto a mitad:** el apagón y, al volver, el mundo
+   con los colores cambiados (magenta, menta, línea negra) durante 25 s.
+   Luego regresa. Es un SUCESO que nadie espera, y es el recuerdo del
+   nivel.
+5. **Formas enormes y pocas** (púas, pirámides, bloques gigantes), no
+   muchos objetos pequeños.
+6. **Lo que brota al ritmo es abstracto** (conos, brotes): no hace falta
+   que sea un objeto reconocible.
+
+### 15.3 Lo que cambia para nosotros
+
+- Hacen falta suelos que NO sean "meseta alargada": un plano ancho donde
+  la línea va libre (con el vacío solo en los bordes lejanos), una duna
+  de bloques, un campo de losas giradas, un plano a franjas.
+- Hace falta un SUCESO grande por nivel (un apagón con cambio de mundo, o
+  algo de ese peso), no solo cambios suaves.
+- Menos objetos y más grandes.
+- Pendiente de ver: The Plains, The Mountains, The Chaos.

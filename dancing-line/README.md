@@ -4818,3 +4818,41 @@ En el kit: `raw = true` en una clave de `L.camera` la deja tal cual (antes
 `L.frameKey` las igualaba todas).
 
 Visto en Studio con capturas: el alba, la ciudad de pilares y la noche.
+
+### Los escalones solo bajan (11/11/2026, tras jugarlo el dueño)
+
+El dueño jugó Ruta de Ámbar: "el tema de que la línea baje escaleras
+funciona, pero que suba se ve mal, eso no está en el original".
+- En Ruta de Ámbar, los tramos que subían (campo abierto y ciudad de
+  pilares) ahora bajan. La caravana ya bajaba.
+- El kit rechaza `spec.steps` con `rise` positivo (salvo `allowUp`, que
+  solo usa el muestrario de pruebas). `Run` sigue sabiendo subir: hace
+  falta para el escalón pequeño entre la senda y la pradera de la meseta.
+
+### Lo que dijo el dueño tras jugar Ruta de Ámbar rehecha (11/11/2026)
+
+Sus indicaciones (guardadas todas en la memoria `indicaciones-niveles-dueno`,
+que pidió para "no estar empezando de 0"):
+- **La construcción del camino, más cerca.** `Kit.FORMS` pasa de Area 80 /
+  Spread 30 a 46 / 20; las mesetas, de 140 / 50 a 66 / 26; `L.RISE_NEAR`,
+  de 150 / 70 a 96 / 44.
+- **Los pilares subían mal** ("su base ya está arriba flotando y solo sube
+  su cuerpo"): `rise` sube cada pieza su propia altura + 2, así que una
+  tapa fina casi no se movía. Ahora la forma `rise` del kit, los bloques
+  del alba y los pilares de la ciudad usan `slide` con una distancia fija,
+  igual para el cuerpo y la tapa.
+- **El puente era "horrible".** Nuevo `route.style = "bridge"` (el de
+  `spec.bridges`): tablas sueltas de tres tonos, largueros, travesaños
+  sobre pilotes, postes con remate y cuerda que cuelga.
+- **Variedad de diamantes**: un segundo desvío, de otro tipo (una pasarela
+  larga y estrecha en el campo abierto, golpes 40-46, con solo dos giros).
+  Los 10 se ganan de cuatro maneras.
+- **Corona y diamante 3D nuevos**: mallas del generador
+  (`Prefabs.corona`, `Prefabs.diamante`); `PathBuilder` las usa y, si no
+  están, arma los de piezas de antes.
+- **Los escalones solo bajan** (ver arriba).
+- **The Desert, visto en video** (`ESTUDIO_CAMINOS.md` §15).
+
+Sin ver en Studio: el puente, la corona y el diamante (el visor se quedó en
+blanco). Pendiente: el dibujo (sprite) de la corona y aplicar lo de The
+Desert.

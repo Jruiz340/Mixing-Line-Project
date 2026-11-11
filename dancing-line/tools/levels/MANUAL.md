@@ -644,3 +644,11 @@ solo visualmente".
 - 1ª vuelta en Studio: los bloques del alba salían tarde y del color del
   suelo (ahora 4 golpes antes y de piedra clara); las luces de la rejilla,
   quemadas en blanco (ahora ámbar).
+
+### Los escalones solo bajan (11/11/2026)
+
+**Dueño**, tras jugar Ruta de Ámbar rehecha: "el tema de que la línea baje
+escaleras funciona, pero que suba se ve mal, eso no está en el original".
+Regla: la senda puede BAJAR escalones (`spec.steps` con rise negativo) y
+caer; nunca subir. El kit lo impide. (Yo había leído "el camino sube y
+baja" de The Winter como rampas; allí es el terreno el que se mueve.)

@@ -165,13 +165,13 @@ SEC.pilares.mesa.style = "pillars"
 	  1. ALBA: la senda entre dos filas de bloques que salen al golpe.
 	     Cámara cerca. La salida: el campamento y un globo con el sol.
 	  2. CAMPO ABIERTO (vacío): una cresta estrecha, nada alrededor; la
-	     senda SUBE cuatro escalones. Cámara lejos, ladeada.
+	     senda BAJA cuatro escalones. Cámara lejos, ladeada.
 	  3. DESFILADERO: el surco entre muros; el zorro guardián.
 	  4. CARAVANA: dunas, la senda BAJA cuatro escalones; los camellos en
 	     fila, al lado.
 	  5. OASIS: agua, palmeras, el pozo; el desvío de pasaderas.
 	  6. LA CIUDAD DE PILARES (lo más lleno): la muralla entre pilares que
-	     crecen, cada vez más altos; sube cuatro escalones; cámara baja y
+	     crecen, cada vez más altos; baja cuatro escalones; cámara baja y
 	     hacia delante. Al final, la puerta del templo.
 	  7. EL VACÍO: la espina de pilares sobre el abismo, sin nada más que un
 	     barco que cruza. Cámara lejos.
@@ -187,12 +187,15 @@ local L = Kit.begin({
 	width = 8, depth = 3, drop = 10, falls = { 77, 105 },
 	speeds = { { b = 78, spb = 17 }, { b = 106, spb = 15 }, { b = 128, spb = 16 }, { b = 158, spb = 17 }, { b = 204, spb = 15 } },
 	jumps = JUMPS,
-	-- (11/11/2026) la senda SUBE Y BAJA: escalones que la línea anda
+	-- (11/11/2026) la senda BAJA escalones que la línea anda. Primero
+	-- también subía (campo abierto y ciudad de pilares); el dueño, al
+	-- jugarlo: "que baje escaleras funciona, pero que suba se ve mal, eso
+	-- no está en el original". Solo se baja.
 	steps = {
-		{ b0 = 34.5, b1 = 37.5, rise = 1.2 }, -- campo abierto: sube
+		{ b0 = 34.5, b1 = 37.5, rise = -1.2 }, -- campo abierto: baja
 		{ b0 = 89.5, b1 = 92.5, rise = -1.2 }, -- la caravana: baja
-		{ b0 = 131, b1 = 133, rise = 1.2, every = 2 }, -- la ciudad de pilares: sube
-		{ b0 = 139, b1 = 143, rise = 1.2, every = 4 },
+		{ b0 = 131, b1 = 133, rise = -1.2, every = 2 }, -- la ciudad de pilares: baja
+		{ b0 = 139, b1 = 143, rise = -1.2, every = 4 },
 	},
 	bridges = { { b0 = 144, b1 = 152, crumble = true } },
 	taps = TAPS, endBeat = 220, sections = SECTIONS, seed = 20261106,
@@ -205,7 +208,20 @@ local L = Kit.begin({
 		segundo, y la música sigue igual. Uno de los 10 diamantes solo está
 		ahí: agarrarlos todos no es tan sencillo.
 	]]
+	--[[
+		(11/11/2026) El dueño: "no debe haber un solo camino difícil para
+		conseguir diamantes, no te tomes todo literalmente, debe haber
+		variedad". Los 10 diamantes se ganan de CUATRO maneras: 6 en la senda,
+		2 en el aire (en un salto), 1 en el desvío de pasaderas del oasis
+		(estrecho y a cada golpe) y 1 en LA PASARELA del campo abierto: un
+		puente de caballetes largo y estrecho que sale hacia un lado en el
+		golpe 41 (donde la senda sigue recta) y vuelve en el 46 con solo dos
+		giros: el camino tranquilo... si te atreves con lo estrecho.
+	]]
 	branches = { {
+		fork = 40, merge = 46, taps = { 41, 43 }, width = 7, diamonds = { 44.5 },
+		route = { style = "bridge" },
+	}, {
 		fork = 108, merge = 118, taps = { 111, 112, 113, 114, 115 }, width = 7, diamonds = { 114.5 },
 		-- (terracota: en Studio, las losas color arena no se distinguían de la meseta)
 		route = { style = "stones", tile = { { 226, 150, 110 }, { 212, 136, 100 } }, root = { 176, 108, 86 } },
@@ -588,10 +604,14 @@ do
 		if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 + 0.3) and farEnough(c, w / 2 + 0.5) and not nearHero(c, w) then
 			local top = levelAt(t) + 1.4 + (b % 3) * 0.9
 			local bottom = levelAt(t) - 34
+			-- (cuerpo y tapa suben LO MISMO, un "slide" con su distancia: con
+			-- "rise" la tapa fina se quedaba arriba flotando y solo subía el
+			-- cuerpo; lo vio el dueño. Y salen 2 golpes antes, no 4: cerca.)
+			local from = { 0, -(top - levelAt(t) + 3), 0 }
 			part({ n = "BloqueAlba", p = V(c.X, (top + bottom) / 2, c.Z), s = V(w, top - bottom, w), c = mix(PAL.alba.body, 0.45 + (b % 2) * 0.1),
-				a = { Solid = true, Anim = "rise", At = r3(t - P * 4), Duration = 0.35, Easing = "back" } })
+				a = { Solid = true, Anim = "slide", From = from, At = r3(t - P * 2), Duration = 0.35, Easing = "back" } })
 			part({ n = "BloqueAlba", p = V(c.X, top + 0.2, c.Z), s = V(w + 0.5, 0.4, w + 0.5), c = { 255, 246, 226 },
-				a = { Anim = "rise", At = r3(t - P * 4), Duration = 0.35, Easing = "back" } })
+				a = { Anim = "slide", From = table.clone(from), At = r3(t - P * 2), Duration = 0.35, Easing = "back" } })
 			take(c, w / 2)
 			n += 1
 		end
@@ -613,7 +633,8 @@ do
 				local tall = L.viewClear(c, w / 2 + 10)
 				local top = tall and (level + 12 + rnd() * 44) or (level - 3 - rnd() * 12)
 				local bottom = level - 64
-				local a = { Anim = "rise", Area = 170, Spread = 80, Easing = "out" }
+				-- (cuerpo y tapa suben juntos, y cerca: ver los bloques del alba)
+				local a = { Anim = "slide", From = { 0, -(top - bottom), 0 }, Area = 100, Spread = 50, Easing = "out" }
 				part({ n = "PilarCiudad", p = V(c.X, (top + bottom) / 2, c.Z), s = V(w, top - bottom, w), c = mix(pal.body, rnd() * 0.22), a = a })
 				part({ n = "PilarCiudad", p = V(c.X, top + 0.3, c.Z), s = V(w + 0.8, 0.6, w + 0.8), c = mix(pal.stone, rnd() * 0.1), a = table.clone(a) })
 				take(c, w / 2)
@@ -643,7 +664,7 @@ do
 						local top = level - 1.2 - ((gx / CELL + gz / CELL * 3) % 4) * 0.9
 						local bottom = level - 40
 						part({ n = "Rejilla", p = V(gx, (top + bottom) / 2, gz), s = V(6.4, top - bottom, 6.4), c = mix(pal.body, 0.1 + ((gx / CELL + gz / CELL) % 2) * 0.1),
-							a = { Anim = "rise", Area = 190, Spread = 90, Easing = "out" } })
+							a = { Anim = "slide", From = { 0, -10, 0 }, Area = 110, Spread = 60, Easing = "out" } })
 						n += 1
 						if (gx / CELL + 2 * gz / CELL) % 5 == 0 then
 							part({ n = "LuzRejilla", p = V(gx, top + 0.6, gz), s = V(1.6, 1.2, 1.6), c = { 250, 170, 90 }, m = "Neon", tr = 0.15,
@@ -679,7 +700,7 @@ for _, h in ipairs(HEROES) do
 		local w = h.radius * 2 + 8
 		L.terrace(h.c, w, w, top, { cap = mix(s.pal.cap, 0.08), body = s.pal.body })
 		table.remove(L.terraces) -- (en su pedestal no se pintan % ni sellos)
-		L.prefab(h.name, V(h.c.X, top, h.c.Z), { yaw = h.yaw, scale = h.scale, a = { Anim = "rise", Area = 230, Spread = 90, Easing = "out" } })
+		L.prefab(h.name, V(h.c.X, top, h.c.Z), { yaw = h.yaw, scale = h.scale, a = { Anim = "rise", Area = 130, Spread = 60, Easing = "out" } })
 	end
 end
 lap("momentos")
@@ -723,7 +744,7 @@ end
 ----------------------------------------------------------------------
 
 L.startMarker()
-L.diamonds({ 14, 40, 58, 84, 136, 170, 212 }) -- + dos en el aire + uno en el desvío de pasaderas
+L.diamonds({ 14, 58, 84, 136, 170, 212 }) -- + dos en el aire + uno en el desvío de pasaderas
 L.crowns({ 54, 132, 202 }) -- ~25 / 60 / 92 %
 L.checkpoint(156)
 L.cameraKeys(21)
