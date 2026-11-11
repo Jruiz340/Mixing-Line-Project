@@ -4763,3 +4763,26 @@ otros".
 Las tres opciones son del kit pero solo las usa Ruta de Ámbar. Visto en
 Studio con capturas (alba, cañón, caravana, ruinas). La cámara no se ha
 tocado todavía.
+
+### La línea sube y baja escalones (11/11/2026)
+
+El dueño, tras estudiar The Winter (ESTUDIO_CAMINOS.md §14): la senda tiene
+que "subir y bajar". Hasta hoy la línea solo cambiaba de altura al
+aterrizar: un escalón de 1,2 la estrellaba y uno más bajo la dejaba
+flotando. Lo aprobó él ("Sí, que suba").
+- **`Run.step`**: andando, la línea pasa a la altura del suelo que pisa si
+  está a su alcance (`Run.REACH`, 1,5) y la diferencia es de `Run.STEP_MIN`
+  (0,2) o más. Deja una marca `"step"` en su trazo. Más alto que el
+  alcance sigue siendo una pared; más bajo, una caída. Es la misma
+  simulación para el juego, el editor y el servidor.
+- **`LineClient` y el editor (`Playtest`)**: con la marca `"step"`, la
+  estela sigue a la altura nueva.
+- **El kit**: `spec.steps = { { b0, b1, rise, every } }`: una rampa de
+  escalones entre dos golpes (rise 1,2; negativo, baja). Se puede tocar en
+  mitad de la rampa.
+- **Pruebas**: 5 nuevas en `Run.spec` (sube, baja, pared, caída, casi a
+  ras). El muestrario sube 7 escalones y baja 5 en su muralla.
+
+Efecto en los niveles de antes: si la línea se sale de la senda crema a la
+pradera de la meseta (0,3 más baja), ahora baja esos 0,3 en vez de flotar.
+Sus soluciones siguen llegando a la meta (lo comprueba `World.spec`).

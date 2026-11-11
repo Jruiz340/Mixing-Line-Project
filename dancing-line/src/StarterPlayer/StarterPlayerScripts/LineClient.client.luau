@@ -1543,6 +1543,10 @@ local function syncTrail(s, quiet)
 			if not quiet then
 				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), turnBurstColor(), Config.turnBurstCount)
 			end
+		elseif p.kind == "step" then
+			-- (11/11/2026) un escalón: la estela sigue a la altura nueva
+			growTrail(p.pos)
+			newTrail(p.pos, p.dir, p.y, false)
 		elseif p.kind == "air" then
 			growTrail(p.pos)
 			play.trail = nil

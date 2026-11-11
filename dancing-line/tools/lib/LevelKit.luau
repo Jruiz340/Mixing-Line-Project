@@ -284,11 +284,41 @@ function Kit.begin(spec)
 		assert(tapTimes[i] > tapTimes[i - 1], "los toques van en orden: " .. i)
 	end
 	L.tapTimes = tapTimes
+	--[[
+		ESCALONES (11/11/2026): spec.steps = { { b0, b1, rise, every } }. Del
+		golpe b0 al b1, cada `every` golpes (1) la senda SUBE `rise` studs
+		(1,2; negativo, baja): una rampa de escalones que la línea sube
+		andando (ver Run, "ESCALONES"; antes solo podía bajar, con caídas).
+		Se puede tocar en mitad de la rampa: no es un vuelo. Cada escalón va
+		lejos de un toque (0,2 golpes): no cae en una esquina.
+	]]
+	local STEPS = {}
+	for _, st in ipairs(spec.steps or {}) do
+		local rise = st.rise or 1.2
+		assert(math.abs(rise) <= Run.REACH - 0.1, "un escalón de más de " .. (Run.REACH - 0.1) .. " es una pared")
+		local b = st.b0
+		while b <= st.b1 + 1e-6 do
+			for _, tb in ipairs(spec.taps) do
+				assert(math.abs(tb - b) >= 0.2, "el escalón del golpe " .. b .. " cae pegado a un toque (" .. tb .. "): muévelo medio golpe")
+			end
+			table.insert(STEPS, { t = beat(b), dy = rise, b = b })
+			b += st.every or 1
+		end
+	end
+	table.sort(STEPS, function(x, y)
+		return x.t < y.t
+	end)
+	L.STEPS = STEPS
 	local function levelAt(t)
 		local y = 0
 		for _, fb in ipairs(FALLS) do
 			if t >= beat(fb) then
 				y -= DROP
+			end
+		end
+		for _, st in ipairs(STEPS) do
+			if t >= st.t then
+				y += st.dy
 			end
 		end
 		return y
@@ -549,6 +579,9 @@ function Kit.begin(spec)
 		for _, fb in ipairs(FALLS) do
 			cutAt(beat(fb), "edge")
 		end
+		for _, st in ipairs(STEPS) do
+			cutAt(st.t, "step")
+		end
 		-- el HUECO bajo cada salto: del 12 % al 80 % del vuelo no hay suelo
 		for _, j in ipairs(L.jumps) do
 			cutAt(j.t0 + (j.t1 - j.t0) * 0.12, "gapStart")
@@ -600,8 +633,8 @@ function Kit.begin(spec)
 	end
 	local rects = {}
 	for _, pc in ipairs(pieces) do
-		local back = pc.startKind == "start" and HALF or (pc.startKind == "edge" and 6 or (pc.startKind == "gapEnd" and 0 or -HALF))
-		local front = pc.endKind == "turn" and HALF or ((pc.endKind == "edge" or pc.endKind == "gapStart") and 0 or (spec.tail or 20))
+		local back = pc.startKind == "start" and HALF or (pc.startKind == "edge" and 6 or ((pc.startKind == "gapEnd" or pc.startKind == "step") and 0 or -HALF))
+		local front = pc.endKind == "turn" and HALF or ((pc.endKind == "edge" or pc.endKind == "gapStart" or pc.endKind == "step") and 0 or (spec.tail or 20))
 		pc.back, pc.front = back, front
 		local a = pc.a - pc.dir * back
 		local b = pc.b + pc.dir * front
@@ -637,8 +670,8 @@ function Kit.begin(spec)
 		local extra = (MW - (pc.width or WIDTH)) / 2
 		local r = pc.rect
 		local x0, x1, z0, z1 = r.x0, r.x1, r.z0, r.z1
-		local backX = (pc.startKind ~= "edge" and pc.startKind ~= "gapEnd") and extra or 0
-		local frontX = (pc.endKind ~= "edge" and pc.endKind ~= "gapStart") and extra or 0
+		local backX = (pc.startKind ~= "edge" and pc.startKind ~= "gapEnd" and pc.startKind ~= "step") and extra or 0
+		local frontX = (pc.endKind ~= "edge" and pc.endKind ~= "gapStart" and pc.endKind ~= "step") and extra or 0
 		if pc.dir.X ~= 0 then
 			z0, z1 = z0 - extra, z1 + extra
 			if pc.dir.X > 0 then x0, x1 = x0 - backX, x1 + frontX else x0, x1 = x0 - frontX, x1 + backX end

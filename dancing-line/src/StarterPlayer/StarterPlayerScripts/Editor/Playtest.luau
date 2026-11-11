@@ -105,6 +105,9 @@ local function syncTrail(s)
 			if p.source == "tap" then
 				table.insert(run.turns, p.t)
 			end
+		elseif p.kind == "step" then
+			growTrail(p.pos)
+			newTrail(p.pos, p.dir, p.y, false)
 		elseif p.kind == "air" then
 			growTrail(p.pos)
 			run.trail = nil

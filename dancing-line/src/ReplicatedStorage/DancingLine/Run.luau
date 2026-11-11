@@ -70,6 +70,8 @@ Run.GRAVITY = 45
 -- ojo: exigir que coincidan al milímetro sería una tortura para quien
 -- construye.
 Run.REACH = 1.5
+-- Lo mínimo que cuenta como escalón al andar (ver "ESCALONES" en Run.step).
+Run.STEP_MIN = 0.2
 
 -- Cuánto por debajo del suelo más bajo del nivel se da por perdida la caída.
 Run.FALL_OUT = 40
@@ -491,6 +493,23 @@ function Run.step(s)
 		s.air = true
 		s.vy = 0
 		mark(s, "air")
+	else
+		--[[
+			ESCALONES (11/11/2026). Andando, la línea SUBE Y BAJA los escalones
+			que estén a su alcance (Run.REACH): pasa a la altura del suelo que
+			pisa. Antes se quedaba a la suya: un escalón de 1,2 con su cuerpo
+			sólido la estrellaba, y uno más bajo la dejaba flotando. El dueño
+			quería que la senda "suba y baje" como en el original (The Winter),
+			y con esto una rampa es una fila de escalones bajos. Un suelo más
+			alto que el alcance sigue siendo una pared (o un vacío), y más
+			bajo que el alcance, una caída. Diferencias de menos de STEP_MIN
+			no cuentan (dos losas casi a ras).
+		]]
+		local top = Run.floorUnder(w, s.pos.X, s.pos.Z, s.y)
+		if top and math.abs(top - s.y) >= Run.STEP_MIN then
+			s.y = top
+			mark(s, "step")
+		end
 	end
 
 	-- 4. Lo que hay aquí.

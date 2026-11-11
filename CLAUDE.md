@@ -94,7 +94,13 @@ pruebas), `Random` no da los mismos números que Roblox.
   `tools/levels/modelos/modelos.json`), `L.prefab` en el kit, prefabs con
   escala (`sc`). **Se trabaja SOLO en Ruta de Ámbar** hasta que quede
   profesional (lo pidió él). Pendiente: rehacer el suelo de la senda y la
-  cámara, historia y orden, sin solapes. Ver la memoria
+  cámara, historia y orden, sin solapes. **Después (11/11)**: el dueño dijo
+  que los modelos puestos "a lo loco" no hacen nada y puso The Winter de
+  ejemplo (estudiado en video: `ESTUDIO_CAMINOS.md` §14: 8 terrenos, un
+  vocabulario, lleno y vacío, cámara por escena). Aprobó cambiar `Run`:
+  **la línea ya SUBE Y BAJA ESCALONES andando** (`Run.STEP_MIN`, marca
+  `"step"`; `spec.steps` en el kit). PENDIENTE: rehacer Ruta de Ámbar con
+  esa regla. Ver la memoria
   `niveles-profesionales-modelos` y el MANUAL. Al acabar un nivel, apuntar en la bitácora
   lo aprendido y lo que dijo el dueño.
 - La guía de giros y la línea se eligen ANTES de la canción (botones

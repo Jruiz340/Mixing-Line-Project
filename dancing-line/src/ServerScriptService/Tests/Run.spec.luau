@@ -504,6 +504,62 @@ return function(t)
 		servidor no tarde. Se comprueba corriendo lo mismo con muchas piezas
 		pequeñas (que van al índice) y con la lista a pelo.
 	]]
+	--[[
+		ESCALONES (11/11/2026): andando, la línea sube y baja lo que esté a
+		su alcance; más alto es una pared y más bajo, una caída.
+	]]
+	local function bloque(x0, x1, top)
+		return losa(x0, x1, -10, 10, top), { x0 = x0, x1 = x1, z0 = -10, z1 = 10, y = top - 1.8, y0 = -50 }
+	end
+	local function escalera(tops)
+		local floors, solids = {}, {}
+		for i, top in ipairs(tops) do
+			local f, s = bloque(i == 1 and -10 or (i - 1) * 20, i == #tops and 200 or i * 20, top)
+			table.insert(floors, f)
+			table.insert(solids, s)
+		end
+		return pista({ floors = floors, solids = solids })
+	end
+	local function cuenta(s, kind)
+		local n = 0
+		for _, p in ipairs(s.path) do
+			if p.kind == kind then
+				n += 1
+			end
+		end
+		return n
+	end
+	t.test("escalones: andando sube los que están a su alcance, sin despegar", function()
+		local s = Run.play(escalera({ 0, 1.2, 2.4, 3.6 }), {}, 4)
+		t.eq(tostring(s.over), "nil", "no choca")
+		t.near(s.y, 3.6, 1e-6, "acaba arriba")
+		t.eq(cuenta(s, "step"), 3)
+		t.eq(cuenta(s, "air"), 0)
+	end)
+	t.test("escalones: también los baja, sin caer", function()
+		local s = Run.play(escalera({ 0, -1, -2 }), {}, 3)
+		t.eq(tostring(s.over), "nil")
+		t.near(s.y, -2, 1e-6)
+		t.eq(cuenta(s, "step"), 2)
+		t.eq(cuenta(s, "air"), 0)
+	end)
+	t.test("escalones: uno más alto que el alcance es una pared", function()
+		local s = Run.play(escalera({ 0, 2 }), {}, 3)
+		t.eq(s.over, "choque")
+	end)
+	t.test("escalones: uno más bajo que el alcance es una caída", function()
+		local s = Run.play(escalera({ 0, -4 }), {}, 3)
+		t.eq(tostring(s.over), "nil")
+		t.near(s.y, -4, 1e-6)
+		t.eq(cuenta(s, "air"), 1, "despega en el borde")
+		t.eq(cuenta(s, "land"), 1)
+	end)
+	t.test("escalones: dos losas casi a ras no cuentan como escalón", function()
+		local s = Run.play(escalera({ 0, 0.1, 0 }), {}, 3)
+		t.eq(cuenta(s, "step"), 0)
+		t.near(s.y, 0, 1e-6)
+	end)
+
 	t.test("el índice de piezas da lo mismo que mirarlas todas", function()
 		local floors = {}
 		for i = 0, 60 do

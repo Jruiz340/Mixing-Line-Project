@@ -64,6 +64,9 @@ local L = Kit.begin({
 	id = "Muestrario", bpm = BPM, offset = OFFSET, spb = SPB,
 	taps = TAPS, endBeat = 272, sections = SECTIONS, seed = 7,
 	width = 8, depth = 3, drop = 10, falls = { 245 },
+	-- ESCALONES (11/11/2026): en la muralla la senda sube 7 escalones y
+	-- luego baja 5 (la línea los anda; antes solo podía bajar cayendo)
+	steps = { { b0 = 197.5, b1 = 203.5, rise = 1.2 }, { b0 = 209.5, b1 = 213.5, rise = -1.2 } },
 	-- EL ROMBO: del toque 12 al 20. El camino va en zigzag de 2 golpes
 	-- (2 en X, 2 en Z, 2 en X, 2 en Z); el desvío sigue 3 golpes recto, y
 	-- luego 1 + 1 + 3: el mismo tiempo en cada eje, así que vuelve a la
@@ -85,7 +88,7 @@ L.diamonds({ 9, 60, 110, 180, 230 })
 L.crowns({ 40, 150, 250 })
 L.cameraKeys()
 L.skyKeys({ { b = -0.2, fog = { 214, 232, 240 }, ambient = { 180, 190, 200 }, blend = 0.1, bloom = 0.3, sat = 0.1 } })
-local length = L.verify()
+local length = L.verify({ quick = require("@lune/process").env.QUICK == "1" })
 L.write({
 	name = "Muestrario", length = length, audio = "", theme = "default", world = "primavera",
 	order = 99, difficulty = 1, out = "tools/levels/muestrario/Muestrario.luau",

@@ -1859,10 +1859,11 @@ Con lo que ya hay:
 - Una ola de color: `tint` por canal o por cercanía.
 - Obstáculos al golpe: sólidos por tiempo (el juez ya los entiende).
 
-Lo que falta en el motor:
-- **Subir andando.** Hoy la línea no sube escalones (§3, E2). Para que la
-  senda suba y baje de verdad hay que cambiar `Run` (el juez), con todas
-  sus pruebas. Bajar ya se puede (caídas).
+**Subir andando: HECHO el 11/11/2026.** La línea ya sube y baja escalones
+de hasta 1,5 (`Run`, "ESCALONES"), y el kit hace rampas con
+`spec.steps = { { b0, b1, rise, every } }`. Lo que dice §3 (E2) y §4.1
+sobre que "andando no se sube ni se baja nada" ya no vale: una rampa es
+una fila de escalones bajos.
 
 ### 14.4 La regla que sale de aquí
 

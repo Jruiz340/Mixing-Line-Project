@@ -600,3 +600,26 @@ Lo aprendido:
 - Studio se puede reabrir en mitad del trabajo: cambia el `studio_id`
   (volver a `list_roblox_studios`). Los prefabs sobreviven si el place se
   guardó.
+
+### The Winter y los escalones (11/11/2026)
+
+**Dueño**: "tener buenos modelos y objetos es genial, pero ponerlos a lo
+loco o sin sentido o repetir el mismo muchas veces, no hace nada". Mejorar
+el camino "es un acierto"; se queda el camino elevado de rectángulos
+largos, pero "no deja de ser repetitivo": tiene que variar y tener
+transiciones, como The Winter, donde el camino "sube y baja, se va
+transformando, los obstáculos aparecen con el ritmo y no es predecible
+solo visualmente".
+
+- El estudio de The Winter, escena a escena, está en
+  `ESTUDIO_CAMINOS.md` §14. La regla: UNA transformación con 6 a 8
+  terrenos, un vocabulario de una o dos formas, una paleta con un solo
+  cambio grande, lleno y vacío alternados, la cámara distinta en cada
+  escena. Antes de poner un objeto: ¿qué cuenta?
+- **La línea ya sube y baja escalones** (`Run`, `spec.steps` en el kit).
+- Para ver un nivel del original entero: el video en el navegador, y un
+  lienzo encima de la página donde se dibujan 10 fotogramas (`drawImage`
+  del `<video>` tras cada `seeked`); una sola captura por hoja. Si el
+  panel del navegador se oculta, el video deja de buscar.
+- PENDIENTE: rehacer Ruta de Ámbar con esa regla (hoy tiene 17 modelos
+  repartidos "por turnos", lo que el dueño llamó "a lo loco").
