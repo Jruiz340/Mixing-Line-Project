@@ -1,5 +1,18 @@
 # Notas para Claude (traspaso, 04/10/2026)
 
+## Tarjeta rápida (niveles) — 11/11/2026
+
+1. Lee `dancing-line/tools/levels/arquitecto/PARA_CLAUDE.md`.
+2. **No inventes niveles** si el dueño no lo pidió; prioriza herramientas.
+3. **Nunca Play** en Studio. Nunca `src/.../Levels/` sin promover.
+4. Veredicto:  
+   `lune run tools/levels/arquitecto/claude_check.luau guiones/<Id>.json`  
+   → debe decir **PASS** antes de enseñar.
+5. Promover solo con  
+   `promover.luau … --dueño-dijo-promover` (y solo si el dueño lo dice).
+
+---
+
 Juego de Roblox **Mixing Line** (antes "Dancing Line"): un juego de ritmo
 donde una línea avanza sola y giras al golpe de la música. El código vive
 en `dancing-line/` (Rojo + Luau). El dueño habla español: responde en
@@ -72,12 +85,14 @@ pruebas), `Random` no da los mismos números que Roblox.
   (14 studs por golpe en este nivel; 12 por defecto). Ver README, "El
   primer nivel y la pantalla de niveles". La pantalla de niveles es
   `LevelSelect.luau` (cliente); entrar/jugar/acabar como el original,
-  `PlayScreens.luau`. **PARA HACER O PULIR UN NIVEL: la skill
-  `hacer-nivel` (`.claude/skills/hacer-nivel`), el manual con bitácora
-  `dancing-line/tools/levels/MANUAL.md` y el kit `tools/lib/LevelKit.luau`
-  + catálogo `tools/lib/LevelProps.luau`** (el terreno ES el suelo; el
-  camino lo dibuja la estela). **Y el ESTUDIO DE CAMINOS
-  (`tools/levels/ESTUDIO_CAMINOS.md`, 05/11/2026)**: 44 tipos de camino
+  `PlayScreens.luau`. **PARA NIVELES (11/11/2026): primero
+  `tools/levels/arquitecto/PARA_CLAUDE.md` + skill `hacer-nivel`.** El
+  dueño prioriza herramientas del arquitecto (guion→validar→tira→linter→
+  `0_puerta`), no inventar niveles sin pedirlo. Nunca Play; nunca
+  `src/.../Levels/` sin “promover”. Manual/bitácora
+  `tools/levels/MANUAL.md`, kit `tools/lib/LevelKit.luau` +
+  `LevelProps.luau`. **ESTUDIO DE CAMINOS
+  (`tools/levels/ESTUDIO_CAMINOS.md`)**: 44 tipos de camino
   del original con su receta. El dueño: "siempre el camino es lo mismo de
   siempre"; cada sección, con un tipo distinto. Incluye las rutas
   opcionales en ROMBO, y que andando la línea no sube escalones. YA EN EL

@@ -675,3 +675,44 @@ video suyo jugando Ruta de Ámbar.
 - Siguiente: afinar la copia (la cámara enseña poco camino por delante;
   los cubos son demasiado altos y juntos), y componer una escena propia de
   15 s con esa escala.
+
+### Arquitecto de niveles (11/11/2026, noche)
+
+Para que la IA no salte al cuaderno a ciegas: **guion JSON → validar →
+plantilla (borrador) → tira → linter**. Vive en
+`tools/levels/arquitecto/` (LEEME.md). Los borradores escriben solo a
+`tools/ver/salida/`; **no pisan** `src/.../Levels/` hasta que el dueño
+diga promover. Escala `winter` por defecto. Exige las 7 preguntas
+(ESTUDIO §16.8) y suelos distintos entre secciones (nada de path+meseta
+encadenados).
+
+### Vida / animaciones fluidas (11/11/2026)
+
+El original se forma, late y avisa con la música. Catálogo + presets en
+`arquitecto/ANIMACIONES.md` y `Vida.luau` (metrónomo, losas al golpe,
+héroe que surge, despegan, pilares de tensión, ola, latido, bob). El
+guion exige `vida` por sección; el linter falla si el .luau casi no tiene
+`Anim`. Banco: `4_banco_vida.luau` + tira. **Nunca** caer del cielo:
+subir de abajo o salir del agua.
+
+### La primera escena por el arquitecto: "La caravana despierta" (11/11/2026)
+
+Práctica, no nivel: `arquitecto/guiones/EscenaCaravana.json` y
+`arquitecto/borradores/EscenaCaravana.luau` → `tools/ver/salida/`.
+`claude_check`: PASS, 96,5.
+
+- **Compuesta a mano, no por reglas.** Una sola forma, el fardo (un cubo
+  de 3): en hilera quieta (el campamento, con su brasa que late), en fila
+  que anda (la caravana, lejos y sin color; luego al lado, con mantas
+  rojas) y apilado (el alto). En medio, un tramo sin nada.
+- **Lo que va junto a la senda mide su hueco.** La fila de camellos busca
+  el tramo libre más largo a su distancia de lado, se coloca dentro y
+  comprueba con `assert` que ni al empezar ni al acabar de andar pisa otro
+  tramo. La primera versión lo pisaba y la tira lo enseñó.
+- **El héroe de un preset puede estorbar**: el `heroe_surge` de `Vida`
+  ponía un bloque grande que cruzaba la vista; se quitó y el héroe es la
+  pila compuesta.
+- El veredicto pide además `movimiento.luau` y `ojo.luau huellas`; sin
+  ellos el score no llega a 70.
+- Pendiente: que el dueño diga qué le parece. El revisor avisa de 38
+  colores (demasiados) y de que 4 secciones son pocas para un nivel.

@@ -1,0 +1,200 @@
+{
+  "id": "EjemploCaravana",
+  "name": "Ejemplo Caravana",
+  "subtitle": "Guion de práctica del arquitecto (NO es un nivel del juego)",
+  "escala": "winter",
+  "viaje": "Cruzar el desierto al atardecer hasta el primer verde del oasis",
+  "forma_unica": "Dunas bajas y losas de piedra; se ordenan en franjas, cuesta suave y corredor",
+  "forma_musical": "Rondó: la caravana reaparece tres veces, cada vez más cerca",
+  "contraste": {
+    "que": "Tormenta de arena que borra el horizonte un momento",
+    "donde": "tormenta"
+  },
+  "color_guardado": {
+    "que": "Primer verde del oasis",
+    "cuando": "oasis"
+  },
+  "audio": {
+    "audioId": "9042020196",
+    "songName": "Powerful Engine (ejemplo; cámbiala)",
+    "bpm": 130,
+    "offset": 0.2,
+    "spb": 14.5
+  },
+  "mapeo": null,
+  "taps": [8, 12, 16, 20, 24, 28, 32, 36, 40, 44, 48, 52, 56, 60, 64, 68, 72, 76, 80, 84, 88, 92, 96, 100, 104, 108, 112, 116, 120, 124, 128, 132, 136, 140, 144, 148, 152, 156, 160, 164, 168, 172, 176, 180, 184, 188, 192],
+  "preguntas": {
+    "1_viaje": "Cruzar el desierto al atardecer hasta el primer verde del oasis",
+    "2_forma": "Dunas y losas: franjas, cuesta y corredor (3 ordenaciones de la misma idea)",
+    "3_musical": "Rondó: la caravana vuelve a los compases 2, 4 y 6",
+    "4_contraste": "Tormenta de arena a mitad; el vacío es el mediodía sin sombra",
+    "5_color": "El verde del oasis se guarda para el final",
+    "6_mirar": "La caravana a lo lejos, luego al lado, luego te adelanta",
+    "7_camara": "Empieza lejos y baja; en la tormenta se acerca y tiembla; en el oasis se abre"
+  },
+  "secciones": [
+    {
+      "id": "alba",
+      "b0": -4,
+      "b1": 32,
+      "titulo": "Alba en la duna",
+      "se_mira": "La caravana muy lejos, una silueta",
+      "momento": "El sol asoma detrás de una duna baja",
+      "vocabulario": ["duna", "losa"],
+      "vacio": true,
+      "form": "rise",
+      "vida": {
+        "llegada": "rise",
+        "ritmo": "metro_cubos",
+        "heroe": "heroe_surge",
+        "suceso": "ninguno",
+        "nota": "Metrónomo de losas; el sol-héroe surge de la bruma"
+      },
+      "route": { "style": "stones" },
+      "mesa": { "style": "plane", "width": 6 },
+      "paleta": {
+        "sky": [252, 214, 176],
+        "cap": [214, 178, 120],
+        "body": [186, 140, 92],
+        "path": [244, 228, 196]
+      },
+      "camara": { "fov": 52, "offset": [-18, 26, -18], "roll": 6, "raw": true }
+    },
+    {
+      "id": "franjas",
+      "b0": 32,
+      "b1": 64,
+      "titulo": "Franjas de arena",
+      "se_mira": "Bandas de color que marcan el ritmo",
+      "momento": "La caravana pasa por el lado derecho",
+      "vocabulario": ["franja", "poste"],
+      "vacio": false,
+      "form": "side",
+      "vida": {
+        "llegada": "side",
+        "ritmo": "estandartes",
+        "heroe": "bob",
+        "suceso": "ninguno",
+        "nota": "Banderas por frase; un hito vivo al lado"
+      },
+      "route": { "style": "path" },
+      "mesa": { "style": "wall", "width": 8 },
+      "paleta": {
+        "sky": [248, 200, 150],
+        "cap": [222, 168, 108],
+        "body": [168, 120, 78],
+        "path": [250, 236, 210]
+      },
+      "camara": { "fov": 50, "offset": [-16, 24, -16], "roll": 4, "raw": true }
+    },
+    {
+      "id": "corredor",
+      "b0": 64,
+      "b1": 96,
+      "titulo": "Corredor de peñas",
+      "se_mira": "Paredes cercanas, poco cielo",
+      "momento": "Un arco natural al final del corredor",
+      "vocabulario": ["peña", "arco"],
+      "vacio": false,
+      "form": "side",
+      "vida": {
+        "llegada": "side",
+        "ritmo": "ninguno",
+        "heroe": "heroe_surge",
+        "suceso": "pilares_tension",
+        "nota": "Pilares que se acercan y se paran; el arco es el héroe"
+      },
+      "route": { "style": "rails" },
+      "mesa": { "style": "pillars", "width": 7 },
+      "paleta": {
+        "sky": [230, 186, 150],
+        "cap": [196, 150, 104],
+        "body": [140, 100, 70],
+        "path": [236, 214, 180]
+      },
+      "camara": { "fov": 48, "offset": [-14, 22, -14], "roll": 2, "raw": true }
+    },
+    {
+      "id": "tormenta",
+      "b0": 96,
+      "b1": 128,
+      "titulo": "Tormenta de arena",
+      "se_mira": "Casi nada: bruma y el borde del camino",
+      "momento": "La arena borra el horizonte unos segundos",
+      "vocabulario": ["bruma"],
+      "vacio": true,
+      "form": "none",
+      "vida": {
+        "llegada": "none",
+        "ritmo": "ola_stagger",
+        "heroe": "ninguno",
+        "suceso": "despegan",
+        "nota": "Ola de bloques + partículas que despegan (tormenta propia, no apagón)"
+      },
+      "route": { "style": "walkway" },
+      "mesa": { "style": "island", "width": 5 },
+      "paleta": {
+        "sky": [210, 180, 150],
+        "cap": [190, 160, 120],
+        "body": [160, 130, 100],
+        "path": [220, 200, 170]
+      },
+      "camara": { "fov": 46, "offset": [-12, 20, -12], "roll": 10, "raw": true, "shake": 0.4 }
+    },
+    {
+      "id": "mediodia",
+      "b0": 128,
+      "b1": 160,
+      "titulo": "Mediodía sin sombra",
+      "se_mira": "Plano vacío, calor",
+      "momento": "La caravana te adelanta y se va",
+      "vocabulario": ["plano", "sombra"],
+      "vacio": true,
+      "form": "float",
+      "vida": {
+        "llegada": "float",
+        "ritmo": "losas_al_golpe",
+        "heroe": "ninguno",
+        "suceso": "ninguno",
+        "nota": "Camino que se forma al pulso; mucho vacío"
+      },
+      "route": { "style": "planks" },
+      "mesa": { "style": "lake", "width": 6 },
+      "paleta": {
+        "sky": [255, 236, 200],
+        "water": [180, 210, 190],
+        "cap": [230, 200, 150],
+        "body": [200, 170, 120],
+        "path": [210, 170, 120]
+      },
+      "camara": { "fov": 54, "offset": [-20, 28, -20], "roll": 0, "raw": true }
+    },
+    {
+      "id": "oasis",
+      "b0": 160,
+      "b1": 200,
+      "titulo": "Oasis",
+      "se_mira": "El primer verde",
+      "momento": "Llegada al campamento con luces cálidas",
+      "vocabulario": ["palmera", "luz"],
+      "vacio": false,
+      "form": "rise",
+      "vida": {
+        "llegada": "rise",
+        "ritmo": "latido",
+        "heroe": "heroe_surge",
+        "suceso": "ninguno",
+        "nota": "Color guardado + latido de luces; palmera héroe"
+      },
+      "route": { "style": "stones" },
+      "mesa": { "style": "plane", "width": 7 },
+      "paleta": {
+        "sky": [200, 230, 210],
+        "cap": [120, 170, 110],
+        "body": [90, 130, 90],
+        "path": [240, 230, 200]
+      },
+      "camara": { "fov": 56, "offset": [-18, 25, -18], "roll": 3, "raw": true }
+    }
+  ]
+}

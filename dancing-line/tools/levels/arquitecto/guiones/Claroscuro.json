@@ -1,0 +1,254 @@
+{
+  "id": "Claroscuro",
+  "name": "Claroscuro",
+  "subtitle": "De la bruma del bosque al círculo de tambores",
+  "escala": "winter",
+  "viaje": "Entrar de noche en el bosque y llegar al claro donde suenan los tambores",
+  "forma_unica": "Totems bajos y losas de tierra; se ordenan en senda, corredor y círculo",
+  "forma_musical": "Llamada y respuesta: el tambor lejos, cerca, y al final te rodea",
+  "contraste": {
+    "que": "El claro vacío sin árboles, solo niebla y el camino",
+    "donde": "claro"
+  },
+  "color_guardado": {
+    "que": "El rojo-ámbar de las hogueras del ritual",
+    "cuando": "ritual"
+  },
+  "audio": {
+    "audioId": "133088938491174",
+    "songName": "Arand Tribe",
+    "bpm": 112,
+    "offset": 0.28,
+    "spb": 15.5
+  },
+  "mapeo": "tools/levels/mapeos/claroscuro.json",
+  "preguntas": {
+    "1_viaje": "Entrar de noche en el bosque y llegar al claro donde suenan los tambores",
+    "2_forma": "Totems y losas: senda, corredor de estacas y círculo (3 ordenaciones)",
+    "3_musical": "Llamada y respuesta: el tambor lejos → cerca → te rodea al final",
+    "4_contraste": "El claro vacío a mitad; sin árboles, solo niebla y senda",
+    "5_color": "El rojo-ámbar de las hogueras se guarda para el ritual final",
+    "6_mirar": "Siluetas de totems, luego el claro, luego el círculo de fuego",
+    "7_camara": "Entre árboles cerca; se abre en el claro; gira suave en el ritual"
+  },
+  "secciones": [
+    {
+      "id": "umbrales",
+      "b0": -4,
+      "b1": 40,
+      "titulo": "Umbral del bosque",
+      "se_mira": "Dos totems lejanos entre la bruma",
+      "momento": "La senda se enciende bajo los pies",
+      "vocabulario": ["totem", "bruma"],
+      "vacio": true,
+      "form": "rise",
+      "vida": {
+        "llegada": "rise",
+        "ritmo": "metro_cubos",
+        "heroe": "heroe_surge",
+        "suceso": "ninguno",
+        "nota": "Metrónomo de raíces; el primer totem surge"
+      },
+      "route": { "style": "stones" },
+      "mesa": { "style": "plane", "width": 6 },
+      "paleta": {
+        "sky": [120, 130, 160],
+        "cap": [70, 90, 70],
+        "body": [50, 60, 55],
+        "path": [200, 190, 160]
+      },
+      "camara": { "fov": 50, "offset": [-16, 24, -16], "roll": 5, "raw": true }
+    },
+    {
+      "id": "totems",
+      "b0": 40,
+      "b1": 88,
+      "titulo": "Calle de totems",
+      "se_mira": "Estacas y rostros tallados a los lados",
+      "momento": "Un totem grande marca el primer tambor cercano",
+      "vocabulario": ["estaca", "rostro"],
+      "vacio": false,
+      "form": "side",
+      "vida": {
+        "llegada": "side",
+        "ritmo": "estandartes",
+        "heroe": "heroe_surge",
+        "suceso": "pilares_tension",
+        "nota": "Totems-bandera por frase; pilares que se acercan sin matar"
+      },
+      "route": { "style": "rails" },
+      "mesa": { "style": "pillars", "width": 7 },
+      "paleta": {
+        "sky": [100, 110, 140],
+        "cap": [80, 100, 75],
+        "body": [45, 55, 50],
+        "path": [210, 195, 165]
+      },
+      "camara": { "fov": 48, "offset": [-14, 22, -14], "roll": 3, "raw": true }
+    },
+    {
+      "id": "claro",
+      "b0": 88,
+      "b1": 112,
+      "titulo": "El claro vacío",
+      "se_mira": "Nada: niebla y el borde del camino",
+      "momento": "Un salto corto sobre raíces huecas",
+      "vocabulario": ["niebla"],
+      "vacio": true,
+      "form": "none",
+      "vida": {
+        "llegada": "none",
+        "ritmo": "losas_al_golpe",
+        "heroe": "ninguno",
+        "suceso": "ninguno",
+        "nota": "Contraste: vacío máximo; solo losas al pulso"
+      },
+      "route": { "style": "walkway" },
+      "mesa": { "style": "island", "width": 5 },
+      "paleta": {
+        "sky": [140, 150, 170],
+        "cap": [90, 100, 95],
+        "body": [60, 70, 68],
+        "path": [220, 210, 185]
+      },
+      "camara": { "fov": 54, "offset": [-20, 28, -20], "roll": 0, "raw": true }
+    },
+    {
+      "id": "llamada",
+      "b0": 112,
+      "b1": 148,
+      "titulo": "La llamada",
+      "se_mira": "Humo y un tambor enorme al lado lejano",
+      "momento": "El tambor late con la frase",
+      "vocabulario": ["tambor", "humo"],
+      "vacio": false,
+      "form": "rise",
+      "vida": {
+        "llegada": "rise",
+        "ritmo": "latido",
+        "heroe": "heroe_surge",
+        "suceso": "ola_stagger",
+        "nota": "Latido + ola de bloques; el tambor es el héroe"
+      },
+      "route": { "style": "path" },
+      "mesa": { "style": "wall", "width": 8 },
+      "paleta": {
+        "sky": [90, 95, 120],
+        "cap": [75, 85, 70],
+        "body": [40, 48, 45],
+        "path": [230, 210, 170]
+      },
+      "camara": { "fov": 49, "offset": [-15, 23, -15], "roll": 6, "raw": true }
+    },
+    {
+      "id": "niebla",
+      "b0": 148,
+      "b1": 184,
+      "titulo": "Niebla densa",
+      "se_mira": "Luciérnagas que se van hacia arriba",
+      "momento": "La niebla se lleva las siluetas",
+      "vocabulario": ["luciernaga"],
+      "vacio": true,
+      "form": "float",
+      "vida": {
+        "llegada": "float",
+        "ritmo": "ninguno",
+        "heroe": "bob",
+        "suceso": "despegan",
+        "nota": "Despegan como luciérnagas; un hito vivo en la bruma"
+      },
+      "route": { "style": "planks" },
+      "mesa": { "style": "lake", "width": 6 },
+      "paleta": {
+        "sky": [70, 80, 100],
+        "water": [40, 55, 70],
+        "cap": [55, 70, 60],
+        "body": [35, 45, 50],
+        "path": [180, 160, 120]
+      },
+      "camara": { "fov": 46, "offset": [-13, 20, -13], "roll": 8, "raw": true }
+    },
+    {
+      "id": "rio",
+      "b0": 184,
+      "b1": 208,
+      "titulo": "Cauce de piedras",
+      "se_mira": "Piedras en el agua que marcan el paso",
+      "momento": "Segunda llamada del tambor, más cerca",
+      "vocabulario": ["piedra", "agua"],
+      "vacio": false,
+      "form": "float",
+      "vida": {
+        "llegada": "float",
+        "ritmo": "metro_cubos",
+        "heroe": "ninguno",
+        "suceso": "ninguno",
+        "nota": "Metrónomo sobre el cauce; distinta llegada que la niebla (mismo float OK si ritmo cambia — ritmo sí cambia)"
+      },
+      "route": { "style": "stones" },
+      "mesa": { "style": "lake", "width": 6 },
+      "paleta": {
+        "sky": [85, 100, 125],
+        "water": [45, 70, 85],
+        "cap": [100, 110, 90],
+        "body": [55, 65, 60],
+        "path": [200, 185, 150]
+      },
+      "camara": { "fov": 50, "offset": [-16, 24, -16], "roll": 2, "raw": true }
+    },
+    {
+      "id": "ritual",
+      "b0": 208,
+      "b1": 240,
+      "titulo": "Círculo ritual",
+      "se_mira": "El rojo-ámbar de las hogueras (color guardado)",
+      "momento": "El círculo de fuego se enciende a tu paso",
+      "vocabulario": ["fuego", "circulo"],
+      "vacio": false,
+      "form": "rise",
+      "vida": {
+        "llegada": "rise",
+        "ritmo": "estandartes",
+        "heroe": "heroe_surge",
+        "suceso": "latido",
+        "nota": "Color guardado; hogueras-latido; tótem central"
+      },
+      "route": { "style": "path" },
+      "mesa": { "style": "plane", "width": 7 },
+      "paleta": {
+        "sky": [60, 50, 55],
+        "cap": [90, 55, 40],
+        "body": [50, 35, 30],
+        "path": [240, 200, 140]
+      },
+      "camara": { "fov": 52, "offset": [-17, 25, -17], "roll": 4, "raw": true }
+    },
+    {
+      "id": "salida",
+      "b0": 240,
+      "b1": 256,
+      "titulo": "Salida al claro final",
+      "se_mira": "El horizonte se abre; dejas el círculo atrás",
+      "momento": "El túnel de ramas se cierra detrás",
+      "vocabulario": ["rama", "claro"],
+      "vacio": true,
+      "form": "side",
+      "vida": {
+        "llegada": "side",
+        "ritmo": "ola_stagger",
+        "heroe": "ninguno",
+        "suceso": "ninguno",
+        "nota": "Ola corta de ramas; vacío y salida"
+      },
+      "route": { "style": "stones" },
+      "mesa": { "style": "plane", "width": 6 },
+      "paleta": {
+        "sky": [150, 160, 180],
+        "cap": [85, 105, 80],
+        "body": [55, 70, 60],
+        "path": [230, 220, 190]
+      },
+      "camara": { "fov": 56, "offset": [-19, 27, -19], "roll": 0, "raw": true }
+    }
+  ]
+}
