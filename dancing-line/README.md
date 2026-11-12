@@ -4856,3 +4856,19 @@ que pidió para "no estar empezando de 0"):
 Sin ver en Studio: el puente, la corona y el diamante (el visor se quedó en
 blanco). Pendiente: el dibujo (sprite) de la corona y aplicar lo de The
 Desert.
+
+### Ruta de Ámbar: suelos que no son "meseta alargada" y el apagón (11/11/2026)
+
+El dueño eligió seguir por "el suelo" tras ver lo aprendido de The Desert
+(`ESTUDIO_CAMINOS.md` §15): allí la línea va por planos, losas y franjas,
+no siempre por un camino elevado.
+- **El alba es un plano ancho** (60, `mesa.style = "plane"`, sin senda
+  marcada): la línea va libre y los bloques que brotan al golpe forman un
+  pasillo de 10. El campamento va sobre el plano, sin pedestal.
+- **La noche va por losas sueltas** (`stones`) que cruzan la rejilla de
+  bloques. Se quitaron los faroles del borde (ya no hay borde).
+- **El apagón**: en el golpe 157 el cielo se va a negro y, al volver, el
+  vacío de los pilares es de otro color (verde azulado y coral). Es el
+  suceso del nivel. No hay toques dentro.
+
+Sin ver en Studio: el visor se quedó en blanco durante toda esta tanda.

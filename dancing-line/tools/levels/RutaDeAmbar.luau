@@ -108,7 +108,7 @@ local PAL = {
 	caravana = { sky = { 253, 230, 160 }, cap = { 236, 196, 112 }, body = { 232, 168, 96 }, plant = { 128, 176, 100 }, rock = { 236, 196, 140 } },
 	oasis = { sky = { 250, 222, 180 }, cap = { 236, 222, 174 }, body = { 214, 170, 120 }, plant = { 112, 182, 120 }, water = { 110, 204, 200 }, rock = { 222, 200, 160 } },
 	ruinas = { sky = { 248, 198, 176 }, cap = { 238, 214, 190 }, body = { 200, 150, 150 }, stone = { 246, 224, 196 }, rock = { 224, 180, 176 } },
-	pilares = { sky = { 248, 176, 172 }, cap = { 250, 216, 164 }, body = { 194, 112, 112 }, rock = { 226, 150, 140 } },
+	pilares = { sky = { 46, 116, 124 }, cap = { 252, 190, 130 }, body = { 222, 98, 112 }, rock = { 226, 150, 140 } }, -- (tras el apagón: verde azulado y coral)
 	noche = { sky = { 170, 162, 216 }, cap = { 222, 204, 194 }, body = { 150, 122, 164 }, rock = { 186, 160, 196 } },
 }
 local CREAM = { 255, 252, 246 } -- (casi blanco: sobre la arena, el crema no destacaba)
@@ -155,6 +155,24 @@ SEC.oasis.mesa.width = 14
 SEC.ruinas.mesa.style = "wall"
 SEC.pilares.route = { style = "none" }
 SEC.pilares.mesa.style = "pillars"
+--[[
+	(11/11/2026, 3ª vuelta) SUELOS QUE NO SON "MESETA ALARGADA". El dueño,
+	tras jugarlo: "el camino mejora pero no deja de ser lo mismo". Visto The
+	Desert en video (ESTUDIO_CAMINOS.md §15): allí la línea va muchas veces
+	por un plano, por losas o por franjas, y lo que dibuja el recorrido es
+	su estela.
+	  - EL ALBA es un PLANO ancho (60) sin senda marcada: la línea va libre
+	    y lo que marca el paso son los bloques que brotan al golpe a sus dos
+	    lados (un pasillo de 10). El estilo "plane" es una meseta normal;
+	    lleva nombre para que la escena siguiente empiece donde acaba esta.
+	  - LA NOCHE va por LOSAS sueltas que cruzan la rejilla de bloques.
+	  - EL VACÍO llega tras un APAGÓN, con el mundo de otro color (ver el
+	    cielo): el suceso del nivel.
+]]
+SEC.alba.mesa.width = 60
+SEC.alba.mesa.style = "plane"
+SEC.alba.route = { style = "none" }
+SEC.noche.route = { style = "stones", tile = { { 236, 226, 240 }, { 216, 204, 228 } }, root = { 150, 130, 176 } }
 --[[
 	(11/11/2026) REHECHO CON LO DE THE WINTER (ESTUDIO_CAMINOS.md §14). El
 	dueño: los modelos "a lo loco o sin sentido" no hacen nada; el nivel
@@ -332,7 +350,7 @@ end
 -- (2ª vuelta: pocos, y cada uno cuenta algo de la travesía: la salida, el
 -- sol, el guardián, la caravana, el agua, la puerta, el cruce, la llegada)
 MODELS.pozo = { 7.1, 10, 7 }
-hero("campamento", 6, 1, 1.4, 30)
+hero("campamento", 6, 1, 1.0, 30, { flat = true }) -- (sobre el plano del alba, sin pedestal)
 hero("globo", 24, 1, 1.3, 0, { air = 24, near = 34, bob = 2.5 })
 hero("zorro", 64, 1, 2.2, -45, { drop = 12 })
 for b = 81, 89, 2 do
@@ -556,17 +574,8 @@ end
 
 -- NOCHE: faroles que laten a los lados y estrellas.
 do
-	local d0 = distAtTime(beat(204))
-	walk(10, d0, TOTAL - 6, function(pos, _, t, _, i)
-		local sgn = (i % 2 == 0) and 1 or -1
-		local p = besideRoad(pos, sgn, 4, 0.2)
-		if p and farEnough(p, 1) then
-			local y = levelAt(t) - 0.3
-			model("Farol", nil, { { n = "Poste", p = V(p.X, y + 2.6, p.Z), s = V(0.4, 5.2, 0.4), c = { 120, 96, 120 } } })
-			part({ n = "Luz", p = V(p.X, y + 5.4, p.Z), s = V(1, 1, 1), r = { 0, 45, 0 }, c = { 255, 222, 160 }, m = "Neon", a = { Anim = "pulse", At = r3(beat(204)) } })
-			take(p, 1)
-		end
-	end)
+	-- (11/11: los faroles iban en el borde de la meseta; ahora la senda son
+	-- losas sueltas y las luces son las de la rejilla)
 	for _ = 1, 40 do
 		local d = rnd() * TOTAL
 		local pos = L.routeAt(d)
@@ -592,31 +601,52 @@ end
 -- 1. ALBA: dos filas de bloques pegados a la senda que salen AL GOLPE,
 -- alternando lados (el metrónomo que se ve). Matan como un muro: están.
 do
-	local half = SEC.alba.mesa.width / 2
+	-- (1ª vuelta en Studio: con un bloque por golpe, de 1,4 a 3,2 de alto,
+	-- el plano se veía vacío y los bloques parecían baldosas. Ahora van a los
+	-- DOS lados en cada golpe, altos y escalonados, y el plano lleva ondas
+	-- de arena: tiras bajas atravesadas, como dunas vistas desde arriba.)
+	local half = 4.6 -- (el pasillo: las caras de dentro, a 5 del centro)
 	local n = 0
 	for b = 3, 31 do
 		local t = beat(b)
 		local pos, dir = at(t)
 		local nrm = V(-dir.Z, 0, dir.X)
-		local sgn = (b % 2 == 0) and 1 or -1
-		local w = 4.4
-		local c = pos + nrm * (sgn * (half + w / 2 + 0.4))
-		if L.clearOfRoad(c.X, c.Z, half - HALF + w / 2 + 0.3) and farEnough(c, w / 2 + 0.5) and not nearHero(c, w) then
-			local top = levelAt(t) + 1.4 + (b % 3) * 0.9
-			local bottom = levelAt(t) - 34
-			-- (cuerpo y tapa suben LO MISMO, un "slide" con su distancia: con
-			-- "rise" la tapa fina se quedaba arriba flotando y solo subía el
-			-- cuerpo; lo vio el dueño. Y salen 2 golpes antes, no 4: cerca.)
-			local from = { 0, -(top - levelAt(t) + 3), 0 }
-			part({ n = "BloqueAlba", p = V(c.X, (top + bottom) / 2, c.Z), s = V(w, top - bottom, w), c = mix(PAL.alba.body, 0.45 + (b % 2) * 0.1),
-				a = { Solid = true, Anim = "slide", From = from, At = r3(t - P * 2), Duration = 0.35, Easing = "back" } })
-			part({ n = "BloqueAlba", p = V(c.X, top + 0.2, c.Z), s = V(w + 0.5, 0.4, w + 0.5), c = { 255, 246, 226 },
-				a = { Anim = "slide", From = table.clone(from), At = r3(t - P * 2), Duration = 0.35, Easing = "back" } })
-			take(c, w / 2)
-			n += 1
+		for _, sgn in ipairs({ 1, -1 }) do
+			local w = 4.4
+			local c = pos + nrm * (sgn * (half + w / 2 + 0.4))
+			if L.clearOfRoad(c.X, c.Z, 3) and farEnough(c, w / 2 + 0.5) and not nearHero(c, w) then
+				-- (el del lado de la cámara, más bajo: no tapa la línea)
+				local camSide = (nrm * sgn):Dot(L.headAt(t)) < 0
+				local top = levelAt(t) + (camSide and 1.6 or 3.4) + ((b + (sgn > 0 and 0 or 1)) % 3) * (camSide and 0.5 or 1.5)
+				local bottom = levelAt(t) - 6
+				local late = (sgn > 0) and 0 or 0.5 -- (un lado al golpe, el otro al contratiempo)
+				local from = { 0, -(top - levelAt(t) + 3), 0 }
+				local at0 = r3(beat(b + late) - P * 2)
+				part({ n = "BloqueAlba", p = V(c.X, (top + bottom) / 2, c.Z), s = V(w, top - bottom, w), c = mix(PAL.alba.body, 0.4 + ((b + sgn) % 2) * 0.12),
+					a = { Solid = true, Anim = "slide", From = from, At = at0, Duration = 0.35, Easing = "back" } })
+				part({ n = "BloqueAlba", p = V(c.X, top + 0.2, c.Z), s = V(w + 0.5, 0.4, w + 0.5), c = { 255, 246, 226 },
+					a = { Anim = "slide", From = table.clone(from), At = at0, Duration = 0.35, Easing = "back" } })
+				take(c, w / 2)
+				n += 1
+			end
 		end
 	end
 	print("  bloques al golpe (alba): " .. n)
+	-- las ondas de arena
+	local ripples = 0
+	local d0, d1 = 6, distAtTime(beat(31))
+	for _ = 1, 260 do
+		local pos, dir, t = L.routeAt(d0 + rnd() * (d1 - d0))
+		local nrm = V(-dir.Z, 0, dir.X)
+		local c = pos + nrm * ((rnd() < 0.5 and 1 or -1) * (9 + rnd() * 18))
+		local len = 8 + rnd() * 12
+		if L.clearOfRoad(c.X, c.Z, 4.5 + len * 0.36) and farEnough(c, len * 0.5) and not nearHero(c, len * 0.5) then
+			part({ n = "Onda", p = V(c.X, levelAt(t) + 0.09, c.Z), s = V(len, 0.18, 1.2), r = { 0, 45, 0 }, c = mix(PAL.alba.cap, 0.16, { 150, 96, 60 }) })
+			take(c, len * 0.5)
+			ripples += 1
+		end
+	end
+	print("  ondas de arena: " .. ripples)
 end
 -- 6. LA CIUDAD DE PILARES: pilares que crecen al acercarse, bajos junto a
 -- la cámara (no tapan) y altos como torres donde no tapan.
@@ -660,7 +690,7 @@ do
 				if not seen[key] then
 					seen[key] = true
 					local c = V(gx, 0, gz)
-					if L.clearOfRoad(gx, gz, 9.6) and not nearHero(c, 4) then
+					if L.clearOfRoad(gx, gz, 6.4) and not nearHero(c, 4) then
 						local top = level - 1.2 - ((gx / CELL + gz / CELL * 3) % 4) * 0.9
 						local bottom = level - 40
 						part({ n = "Rejilla", p = V(gx, (top + bottom) / 2, gz), s = V(6.4, top - bottom, 6.4), c = mix(pal.body, 0.1 + ((gx / CELL + gz / CELL) % 2) * 0.1),
@@ -696,10 +726,12 @@ for _, h in ipairs(HEROES) do
 		end
 		L.prefab(h.name, V(h.c.X, y, h.c.Z), { yaw = h.yaw, scale = h.scale, a = a })
 	else
-		local top = level - (h.drop or o.drop or 5)
-		local w = h.radius * 2 + 8
-		L.terrace(h.c, w, w, top, { cap = mix(s.pal.cap, 0.08), body = s.pal.body })
-		table.remove(L.terraces) -- (en su pedestal no se pintan % ni sellos)
+		local top = o.flat and level or (level - (h.drop or o.drop or 5))
+		if not o.flat then
+			local w = h.radius * 2 + 8
+			L.terrace(h.c, w, w, top, { cap = mix(s.pal.cap, 0.08), body = s.pal.body })
+			table.remove(L.terraces) -- (en su pedestal no se pintan % ni sellos)
+		end
 		L.prefab(h.name, V(h.c.X, top, h.c.Z), { yaw = h.yaw, scale = h.scale, a = { Anim = "rise", Area = 130, Spread = 60, Easing = "out" } })
 	end
 end
@@ -762,7 +794,10 @@ L.skyKeys({
 	sky(77, PAL.caravana, 1.5, { bloom = 0.6 }),
 	sky(106, PAL.oasis, 3),
 	sky(128, PAL.ruinas, 3),
-	sky(158, PAL.pilares, 2, { bloom = 0.55 }),
+	-- EL APAGÓN (el suceso del nivel): el cielo se va a negro y, al volver,
+	-- el mundo es de otro color. Sin toques dentro (158 a 160 no hay).
+	sky(157.3, { sky = { 12, 12, 18 } }, 0.35, { bloom = 0.2 }),
+	sky(159.2, PAL.pilares, 0.7, { bloom = 0.55 }),
 	sky(204, PAL.noche, 4),
 })
 -- (06/11/2026: sin textos de guía; el dueño: "todo es intuitivo visualmente")

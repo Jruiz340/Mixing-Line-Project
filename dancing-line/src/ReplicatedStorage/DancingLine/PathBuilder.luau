@@ -160,7 +160,7 @@ end
 
 function PathBuilder.gemModel(color, size)
 	local s = size or PathBuilder.DIAMOND_SIZE
-	local nice = fromPrefab("diamante", s * 1.5, color, 7)
+	local nice = fromPrefab("diamante", s * 2, color, 7)
 	if nice then
 		return nice
 	end

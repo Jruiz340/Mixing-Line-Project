@@ -1928,3 +1928,38 @@ segundo 12 al 128. El final (la pirámide, 130-150) no se capturó.
   algo de ese peso), no solo cambios suaves.
 - Menos objetos y más grandes.
 - Pendiente de ver: The Plains, The Mountains, The Chaos.
+
+---
+
+## 16. Más niveles vistos en video (11/11/2026)
+
+**Por qué.** El dueño: "como veo que leyendo niveles es la forma que más
+avanzas, busca en YouTube unos 7 niveles más y los escaneas completamente".
+Y un aviso: "estás copiando algunas ideas literalmente de los niveles que
+investigas; la idea es implementar su lógica y dinámicas". De cada nivel
+se apunta la LÓGICA (la forma, los ritmos de cambio), no el recurso.
+
+### 16.1 The Plains (Benztar, E1PrMgnR_cs; 24 fotogramas, 12-138 s)
+
+| Seg. | Suelo | Qué pasa |
+|---|---|---|
+| 12-23 | Senda clara entre parcelas de trigo, con bordillo de piedras | El tema A |
+| 28-45 | Sobre el AGUA: un puente fino; losas amarillas flotando | Episodio B (vacío) |
+| 50-61 | Las parcelas otra vez, vistas desde más alto: un mosaico de terrazas | A, variado |
+| 67-78 | Tormenta de cubos naranjas que vuelan; torres altas | Episodio C (lo más lleno) |
+| 83-89 | El mosaico otra vez | A, breve |
+| 94-105 | Agua otra vez, con esquirlas verdes volando; la senda es solo una cinta | B, variado |
+| 111-127 | Un prado en terrazas concéntricas (curvas de nivel), árboles, flores | D (calma) |
+| 133 | La pirámide | Final |
+
+**La lógica: un RONDÓ.** Un tema (los campos) que VUELVE tres veces, cada
+vez desde otra altura o con otro detalle, y entre vuelta y vuelta un
+episodio que contrasta (el agua vacía, la tormenta llena). El jugador
+reconoce "ya estuve aquí, pero ha cambiado". Los dos episodios de agua son
+los respiros, y están a los dos lados del clímax.
+
+Lo que esto dice de Ruta de Ámbar: sus 8 escenas son todas distintas y
+ninguna vuelve; no hay un "hogar" al que regresar cambiado.
+
+(Pendientes de escanear: The Mountains, The Chaos, The Piano, The Autumn,
+The Ocean, The Crystal. El panel del navegador tiene que estar a la vista.)
