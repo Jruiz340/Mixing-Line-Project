@@ -1961,5 +1961,102 @@ los respiros, y están a los dos lados del clímax.
 Lo que esto dice de Ruta de Ámbar: sus 8 escenas son todas distintas y
 ninguna vuelve; no hay un "hogar" al que regresar cambiado.
 
-(Pendientes de escanear: The Mountains, The Chaos, The Piano, The Autumn,
-The Ocean, The Crystal. El panel del navegador tiene que estar a la vista.)
+### 16.2 The Mountains (Benztar, tBfK5xjmwcU; 24 fotogramas, 12-125 s)
+
+| Seg. | Suelo | Qué pasa |
+|---|---|---|
+| 12-35 | Prados verdes con peñas grises y arbustos; la senda, amarilla | El valle |
+| 40-63 | Un arroyo corre junto a la senda; la roca gris crece y va cerrando: del prado solo quedan retazos sobre la senda | La garganta |
+| 68-97 | De golpe, nieve: bloques blancos; la LÍNEA pasa a azul | La cumbre |
+| 103 | Una gran escalinata ancha hasta una torre | El momento |
+| 108-125 | Una cresta estrecha entre nubes que pasan | El final |
+
+**La lógica: UN SOLO VIAJE con dirección** (hacia arriba). Cada escena es
+consecuencia de la anterior: el mundo se va endureciendo y estrechando. No
+hay escenas "sueltas"; hay una pregunta ("¿a dónde sube esto?") que se
+contesta al final. El color de la línea cambia cuando cambia el mundo.
+
+### 16.3 The Chaos (Benztar, LWCXHy50inA, panorámico; 16 fotogramas, 12-128 s)
+
+| Seg. | Suelo | Qué pasa |
+|---|---|---|
+| 12-45 | Un suelo de cubos revueltos e inclinados; la senda es una grieta oscura | El desorden |
+| 53 | Una placa lisa y clara con líneas rojas paralelas | El único momento de ORDEN |
+| 62-70 | Vigas que salen disparadas en abanico; la senda va por vigas finas | Crece |
+| 78-103 | Púas y pilares gigantes en radios | Crece más |
+| 111-128 | Todo converge a un punto de fuga; más oscuro | El final |
+
+**La lógica: ESCALADA dentro de una sola paleta.** La tensión no sube por
+cambiar de color ni de tema: sube porque LA MISMA forma se hace más grande
+y se mueve más (cubo → viga → púa). Y en medio hay un único contraste, el
+contrario exacto del tema (orden en mitad del caos), que hace que lo demás
+pese.
+
+### 16.4 The Piano (Benztar, U8YT1HAWebY; 12 fotogramas; dura ~75 s)
+
+Teclas por fuera (19-36) → el interior, con las cuerdas en radios (44-70)
+→ teclas otra vez (78-87).
+
+**La lógica: UN OBJETO ES EL MUNDO, visto desde dos sitios.** Forma A-B-A.
+No hace falta más de una idea si se enseña por fuera y por dentro.
+
+### 16.5 The Autumn (Benztar, V5iEfPWRSds; 12 fotogramas, 12-105 s)
+
+Suelo de losas cuadradas amarillas y naranjas con arbustos oscuros en las
+esquinas (12-31) → ramas secas grandes que cruzan POR ENCIMA de la senda
+(40-68) → un vacío con hojas cayendo (77) → el suelo ya es verde (86-95).
+
+**La lógica:** (1) una **deriva lenta** de color durante todo el nivel (de
+amarillo a verde), sin cortes: se nota al final, no en ningún momento. (2)
+Una **capa por encima**: cosas entre la cámara y la línea que dan
+profundidad y tapan un poco. (3) Los obstáculos marcan las ESQUINAS: dicen
+dónde girar.
+
+### 16.6 The Ocean (Benztar, 11CzBKg6Txg; 12 fotogramas, 12-94 s)
+
+Fondo marino casi negro, la línea naranja (12) → una ballena pasa por
+encima (21-30) → un pecio (39) → una raya enorme, vista desde arriba (48) →
+haces de luz y delfines (57) → un bosque de algas, la senda ancha (67-76)
+→ un arrecife LUMINOSO (85-94).
+
+**La lógica:** (1) cada escena la marca **un ser enorme que pasa**, no un
+obstáculo: es un suceso que se mira. (2) **De la oscuridad a la luz**: el
+nivel entero guarda el color para el final. (3) La línea es lo único
+cálido en un mundo frío.
+
+(No se pudieron ver The Crystal ni The Storm: sus enlaces no abren.)
+
+### 16.7 Lo que tienen en común los ocho niveles vistos (la lógica, no los recursos)
+
+| Principio | Cómo lo hace cada uno |
+|---|---|
+| **Una sola idea de viaje** | Winter: una estación que pasa. Mountains: subir. Ocean: de lo hondo a la luz. Plains: volver a casa cambiado. Chaos: cada vez más. |
+| **El suelo cambia cada 10-15 s** | Siempre: es la senda la que cambia, no el adorno. |
+| **Un solo vocabulario de formas** | Winter el cubo; Chaos el cubo que crece; Piano la tecla; Desert la pirámide. |
+| **Contraste, una vez** | Chaos: el orden. Desert: el otro color. Winter: el vacío. Plains: el agua. Autumn: el claro. |
+| **El color se guarda** | Uno o dos tonos casi todo el nivel; el cambio grande llega tarde y es un premio (Winter, Ocean) o una sorpresa (Desert). |
+| **La cámara cuenta** | Cerca al empezar, lejos en lo abierto, baja en lo alto, cenital en lo plano. |
+| **Algo que se mira** | Un ser o una forma enorme que pasa o aparece (ballena, torre, pirámide). |
+| **Forma musical** | Rondó (Plains), A-B-A (Piano), escalada (Chaos), viaje (Mountains, Ocean), transformación (Winter). |
+
+### 16.8 Cómo usarlo SIN copiar (lo pidió el dueño)
+
+De cada nivel se toma la PREGUNTA, no la respuesta:
+1. ¿Cuál es el viaje, en una frase con dirección? (subir, bajar, volver,
+   crecer, amanecer).
+2. ¿Cuál es la forma única del nivel, y de cuántas maneras se ordena?
+3. ¿Qué forma musical tiene? (¿vuelve algo? ¿escala? ¿se transforma?)
+4. ¿Cuál es su contraste, y dónde va?
+5. ¿Qué color se guarda, y para cuándo?
+6. ¿Qué se mira en cada escena?
+7. ¿Qué hace la cámara en cada escena?
+
+Y las respuestas salen del TEMA PROPIO del nivel. En Ruta de Ámbar copié
+respuestas: el apagón con mundo de otro color (The Desert), el plano con
+bloques al golpe (The Desert / The Winter), la rejilla con ola de luces
+(The Winter). Hay que cambiarlas por respuestas del desierto y la
+caravana: por ejemplo, el contraste puede ser una tormenta de arena que lo
+borra todo, el vacío puede ser el mediodía sin sombra, lo que se mira
+puede ser la caravana que te acompaña y a la que adelantas y vuelves a
+encontrar (un rondó), y el color guardado, el primer verde del oasis o las
+luces del campamento al llegar.
