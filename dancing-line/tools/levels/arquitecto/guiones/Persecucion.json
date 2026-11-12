@@ -1,0 +1,521 @@
+{
+  "audio": {
+    "audioId": "95869931651984",
+    "bpm": 113.35,
+    "offset": 0.518,
+    "songName": "Arabian Night Caravan (la de Ruta de Ámbar; solo para medir el pulso)",
+    "spb": 15
+  },
+  "color_guardado": {
+    "cuando": "alcance",
+    "que": "El rojo de las mantas de la caravana"
+  },
+  "contraste": {
+    "donde": "hueco",
+    "que": "El hueco entre dunas: la caravana desaparece y no queda nada que mirar"
+  },
+  "escala": "winter",
+  "forma_musical": "Persecución: verla lejos, perderla, hallar su rastro, verla al otro lado del agua, bajar hacia ella y alcanzarla",
+  "forma_unica": "El fardo: un cubo pequeño de carga. Se ordena en hilera (el campamento), en fila que avanza (la caravana) y en pila (el alto del camino)",
+  "id": "Persecucion",
+  "name": "Práctica: la persecución de la caravana",
+  "preguntas": {
+    "1_viaje": "Salir del campamento dormido y alcanzar a la caravana antes de que se vaya",
+    "2_forma": "El fardo de carga: en hilera quieta, en fila que camina y apilado",
+    "3_musical": "Persecución: verla lejos, perderla, hallar su rastro, verla al otro lado del agua, bajar hacia ella y alcanzarla",
+    "4_contraste": "El hueco entre dunas, sin nada; después de eso, verla de cerca pesa",
+    "5_color": "Todo es arena y sombra azulada; el rojo de las mantas solo aparece al alcanzarla",
+    "6_mirar": "Las brasas; la fila lejana; nada; su rastro (un fardo caído); la caravana al otro lado del vado; la caravana abajo, más cerca; la caravana al lado",
+    "7_camara": "Cerca en el campamento; se abre en la cresta; cenital en el hueco; baja siguiendo el rastro; lejos en el vado; inclinada hacia abajo en la ladera; de lado al alcanzarla"
+  },
+  "secciones": [
+    {
+      "b0": -4,
+      "b1": 14,
+      "camara": {
+        "fov": 48,
+        "offset": [
+          -13,
+          21,
+          -13
+        ],
+        "raw": true,
+        "roll": 6
+      },
+      "form": "rise",
+      "id": "campamento",
+      "mesa": {
+        "style": "plane",
+        "width": 6
+      },
+      "momento": "La brasa se apaga al pasar",
+      "paleta": {
+        "body": [
+          120,
+          108,
+          124
+        ],
+        "cap": [
+          168,
+          150,
+          150
+        ],
+        "path": [
+          226,
+          214,
+          206
+        ],
+        "sky": [
+          150,
+          150,
+          190
+        ]
+      },
+      "route": {
+        "style": "stones"
+      },
+      "se_mira": "Una hilera de fardos junto a la senda y una brasa que aún late",
+      "titulo": "El campamento dormido",
+      "vacio": false,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "rise",
+        "nota": "La brasa late con el golpe; los fardos están quietos (duermen)",
+        "ritmo": "latido",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "fardo",
+        "brasa"
+      ]
+    },
+    {
+      "b0": 14,
+      "b1": 28,
+      "camara": {
+        "fov": 54,
+        "offset": [
+          -21,
+          27,
+          -21
+        ],
+        "raw": true,
+        "roll": 2
+      },
+      "form": "side",
+      "id": "cresta",
+      "mesa": {
+        "style": "pillars",
+        "width": 5
+      },
+      "momento": "Amanece: el cielo pasa a melocotón",
+      "paleta": {
+        "body": [
+          198,
+          148,
+          104
+        ],
+        "cap": [
+          236,
+          198,
+          142
+        ],
+        "path": [
+          248,
+          234,
+          208
+        ],
+        "sky": [
+          250,
+          208,
+          176
+        ]
+      },
+      "route": {
+        "style": "none"
+      },
+      "se_mira": "La fila de la caravana, muy lejos, caminando",
+      "titulo": "La cresta",
+      "vacio": true,
+      "vida": {
+        "heroe": "bob",
+        "llegada": "side",
+        "nota": "La fila lejana se mece al andar; nada más se mueve",
+        "ritmo": "ninguno",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "duna",
+        "fardo"
+      ]
+    },
+    {
+      "b0": 28,
+      "b1": 42,
+      "camara": {
+        "fov": 50,
+        "offset": [
+          -8,
+          34,
+          -8
+        ],
+        "raw": true,
+        "roll": 0
+      },
+      "form": "float",
+      "id": "hueco",
+      "mesa": {
+        "style": "island",
+        "width": 5
+      },
+      "momento": "La caravana ya no se ve",
+      "paleta": {
+        "body": [
+          198,
+          148,
+          104
+        ],
+        "cap": [
+          236,
+          198,
+          142
+        ],
+        "path": [
+          248,
+          234,
+          208
+        ],
+        "sky": [
+          252,
+          218,
+          186
+        ]
+      },
+      "route": {
+        "style": "walkway"
+      },
+      "se_mira": "Nada: la senda sola",
+      "titulo": "El hueco entre dunas",
+      "vacio": true,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "float",
+        "nota": "Solo el camino formándose al pulso; el vacío del guion",
+        "ritmo": "losas_al_golpe",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "tabla"
+      ]
+    },
+    {
+      "b0": 42,
+      "b1": 58,
+      "camara": {
+        "fov": 46,
+        "offset": [
+          -12,
+          19,
+          -12
+        ],
+        "raw": true,
+        "roll": 4
+      },
+      "form": "side",
+      "id": "rastro",
+      "mesa": {
+        "style": "wall",
+        "width": 8
+      },
+      "momento": "El fardo caído, solo, junto a la senda",
+      "paleta": {
+        "body": [
+          198,
+          148,
+          104
+        ],
+        "cap": [
+          236,
+          198,
+          142
+        ],
+        "path": [
+          248,
+          234,
+          208
+        ],
+        "sky": [
+          252,
+          222,
+          190
+        ]
+      },
+      "route": {
+        "style": "path"
+      },
+      "se_mira": "Huellas en la arena y un fardo que se les cayó",
+      "titulo": "El rastro",
+      "vacio": true,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "side",
+        "nota": "Las huellas aparecen una tras otra, por delante, como si alguien acabara de pasar",
+        "ritmo": "ola_stagger",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "huella",
+        "fardo"
+      ]
+    },
+    {
+      "b0": 58,
+      "b1": 74,
+      "camara": {
+        "fov": 56,
+        "offset": [
+          -22,
+          28,
+          -22
+        ],
+        "raw": true,
+        "roll": 0
+      },
+      "form": "float",
+      "id": "vado",
+      "mesa": {
+        "style": "lake",
+        "width": 6
+      },
+      "momento": "Se ve por primera vez de cuerpo entero, pero el agua está en medio",
+      "paleta": {
+        "body": [
+          198,
+          148,
+          104
+        ],
+        "cap": [
+          236,
+          198,
+          142
+        ],
+        "path": [
+          214,
+          170,
+          122
+        ],
+        "sky": [
+          252,
+          226,
+          194
+        ],
+        "water": [
+          150,
+          196,
+          190
+        ]
+      },
+      "route": {
+        "style": "planks"
+      },
+      "se_mira": "La caravana, entera, al otro lado del agua",
+      "titulo": "El vado",
+      "vacio": false,
+      "vida": {
+        "heroe": "bob",
+        "llegada": "float",
+        "nota": "El agua quieta; la caravana se mece al andar al otro lado",
+        "ritmo": "ninguno",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "tabla",
+        "fardo"
+      ]
+    },
+    {
+      "b0": 74,
+      "b1": 90,
+      "camara": {
+        "fov": 52,
+        "offset": [
+          -16,
+          30,
+          -16
+        ],
+        "raw": true,
+        "roll": -5
+      },
+      "form": "rise",
+      "id": "ladera",
+      "mesa": {
+        "style": "island",
+        "width": 6
+      },
+      "momento": "La senda baja cuatro escalones hacia ella",
+      "paleta": {
+        "body": [
+          198,
+          148,
+          104
+        ],
+        "cap": [
+          236,
+          198,
+          142
+        ],
+        "path": [
+          248,
+          234,
+          208
+        ],
+        "sky": [
+          253,
+          230,
+          198
+        ]
+      },
+      "route": {
+        "style": "stones"
+      },
+      "se_mira": "La caravana abajo, cada escalón más cerca",
+      "titulo": "La ladera",
+      "vacio": true,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "rise",
+        "nota": "Un mojón de piedra a cada golpe, alternando lados, marca la bajada",
+        "ritmo": "metro_cubos",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "escalón",
+        "fardo"
+      ]
+    },
+    {
+      "b0": 90,
+      "b1": 112,
+      "camara": {
+        "fov": 50,
+        "offset": [
+          -17,
+          22,
+          -15
+        ],
+        "raw": true,
+        "roll": -3
+      },
+      "form": "rise",
+      "id": "alcance",
+      "mesa": {
+        "style": "wall",
+        "width": 8
+      },
+      "momento": "Los fardos, apilados en el alto, con una manta roja encima",
+      "paleta": {
+        "body": [
+          198,
+          148,
+          104
+        ],
+        "cap": [
+          236,
+          198,
+          142
+        ],
+        "path": [
+          248,
+          234,
+          208
+        ],
+        "sky": [
+          253,
+          232,
+          200
+        ]
+      },
+      "route": {
+        "style": "rails"
+      },
+      "se_mira": "La caravana al lado, con sus mantas rojas",
+      "titulo": "La alcanzas",
+      "vacio": false,
+      "vida": {
+        "heroe": "heroe_surge",
+        "llegada": "rise",
+        "nota": "Mantas que se alzan por frase; la pila de fardos surge al llegar",
+        "ritmo": "estandartes",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "fardo",
+        "manta"
+      ]
+    }
+  ],
+  "subtitle": "Práctica de un minuto (NO es un nivel del juego)",
+  "taps": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    13,
+    14,
+    16,
+    18,
+    20,
+    21,
+    22,
+    24,
+    26,
+    28,
+    30,
+    32,
+    34,
+    36,
+    37,
+    38,
+    40,
+    42,
+    44,
+    45,
+    46,
+    48,
+    50,
+    52,
+    53,
+    54,
+    56,
+    58,
+    60,
+    62,
+    64,
+    65,
+    66,
+    68,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82,
+    84,
+    86,
+    88,
+    90,
+    92,
+    93,
+    94,
+    96,
+    98,
+    100,
+    101,
+    102,
+    104,
+    106
+  ],
+  "viaje": "Salir del campamento dormido y alcanzar a la caravana antes de que se vaya"
+}

@@ -716,3 +716,26 @@ Práctica, no nivel: `arquitecto/guiones/EscenaCaravana.json` y
   ellos el score no llega a 70.
 - Pendiente: que el dueño diga qué le parece. El revisor avisa de 38
   colores (demasiados) y de que 4 secciones son pocas para un nivel.
+
+### "La persecución de la caravana": la práctica de un minuto (11/11/2026)
+
+El dueño vio la escena de 32 s: "va bien, sigue". Ampliada a siete tramos
+(60 s), siempre práctica: `arquitecto/guiones/Persecucion.json` y
+`arquitecto/borradores/Persecucion.luau`. `claude_check`: PASS, 100.
+
+- **La forma musical manda el orden**: verla lejos (cresta), perderla
+  (hueco), hallar su rastro (huellas que aparecen por delante y un fardo
+  caído), verla al otro lado del agua (vado), bajar hacia ella (ladera,
+  cuatro escalones) y alcanzarla (mantas rojas, la pila).
+- **Una sola arena todo el día** (el cielo deriva, el suelo no) y el rojo
+  solo al final. El revisor ya no avisa de colores.
+- **`hueco()` y `fila()` en el borrador**: toda fila junto a la senda
+  mide el trozo libre más largo a su distancia de lado y se coloca
+  dentro. La orilla del vado, puesta "a ojo", se cruzaba con un tramo
+  posterior: la senda va en zigzag y una fila paralela a un tramo acaba
+  cortando otro. Candidato a pasar al kit.
+- Si se regenera la plantilla (`2_plantilla`), pisa el borrador: lo
+  compuesto a mano se pasó con un guion de trasplante. Mejor que la
+  plantilla no sobrescriba un borrador que ya tiene decorado.
+- Sin ver en Studio. La pila del final queda del lado de la cámara en un
+  fotograma (no tapa la línea, pero hay que vigilarlo).
