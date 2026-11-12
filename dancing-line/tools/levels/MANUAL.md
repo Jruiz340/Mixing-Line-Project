@@ -652,3 +652,26 @@ escaleras funciona, pero que suba se ve mal, eso no está en el original".
 Regla: la senda puede BAJAR escalones (`spec.steps` con rise negativo) y
 caer; nunca subir. El kit lo impide. (Yo había leído "el camino sube y
 baja" de The Winter como rampas; allí es el terreno el que se mueve.)
+
+### Cambio de método: ver antes de enseñar (11/11/2026, noche)
+
+**Dueño**: "el nivel es una completa mierda... sal de esa zona de confort
+y busca soluciones y alternativas, no toques nada del nivel". Mandó un
+video suyo jugando Ruta de Ámbar.
+
+- **`tools/ver/tira.luau`**: dibuja una hoja de fotogramas de cualquier
+  nivel sin Studio (lee los datos, corre `Run`, pone la cámara como el
+  juego y rasteriza cajas con sombreado y bruma), en el formato apaisado
+  del móvil del dueño. `lune run tools/ver/tira.luau RutaDeAmbar 12 116 12 4`
+  tarda ~1 minuto. Comparada con su video, da los mismos encuadres. **Se
+  mira SIEMPRE antes de enseñarle nada.**
+- **`tools/ver/servidor.ps1` + `hojas.html`** (preview "ver"): hojas de
+  fotogramas de un video del disco, guardadas como PNG.
+- **`tools/ver/banco/`**: ejercicios (no son niveles). El primero,
+  `copia_winter.luau`: los primeros 20 s de The Winter. Con senda de 5,
+  cubos de ~6 en fila a los dos lados, un solo color y vacío, salió limpio
+  a la primera. Lección: nuestra escala es demasiado grande (senda de 8,
+  mesetas de 12 a 60, pilares de 60 de alto) y metemos demasiados colores.
+- Siguiente: afinar la copia (la cámara enseña poco camino por delante;
+  los cubos son demasiado altos y juntos), y componer una escena propia de
+  15 s con esa escala.

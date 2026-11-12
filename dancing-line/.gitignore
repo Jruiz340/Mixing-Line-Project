@@ -14,3 +14,6 @@ build/
 
 # Lo que escribe el muestrario de caminos (tools/levels/Muestrario.luau): es una prueba, se regenera.
 tools/levels/muestrario/
+
+# Lo que escriben las herramientas para ver (tools/ver): hojas y tiras de fotogramas, bancos de prueba.
+tools/ver/salida/

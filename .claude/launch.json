@@ -1,0 +1,15 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ver",
+      "runtimeExecutable": "powershell",
+      "runtimeArgs": [
+        "-ExecutionPolicy", "Bypass", "-File",
+        "dancing-line/tools/ver/servidor.ps1",
+        "C:\\Users\\namen\\Downloads\\Screenrecording_20261111_200745_com.roblox.client.mp4"
+      ],
+      "port": 8766
+    }
+  ]
+}

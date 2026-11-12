@@ -1,0 +1,43 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>hojas</title>
+<style>body{margin:0;background:#111;color:#ccc;font:12px sans-serif}canvas{display:block;max-width:100vw}</style>
+<video id="v" src="/video" muted playsinline preload="auto" style="width:160px"></video>
+<div id="estado">cargando</div>
+<canvas id="c"></canvas>
+<script>
+// Hojas de fotogramas de un video (11/11/2026). Parámetros de la dirección:
+//   ini, fin (segundos), n (fotogramas), cols, alto (px de cada fotograma),
+//   nombre (se guarda como salida/<nombre>.png)
+const q = new URLSearchParams(location.search);
+const ini = +(q.get('ini') || 0), n = +(q.get('n') || 24), cols = +(q.get('cols') || 6);
+const alto = +(q.get('alto') || 300), nombre = q.get('nombre') || 'hoja';
+const v = document.getElementById('v'), c = document.getElementById('c'), e = document.getElementById('estado');
+function espera(ev, ms) {
+	return Promise.race([new Promise(r => v.addEventListener(ev, r, { once: true })), new Promise(r => setTimeout(r, ms))]);
+}
+(async () => {
+	if (v.readyState < 1) await espera('loadedmetadata', 15000);
+	const fin = +(q.get('fin') || v.duration);
+	const fw = Math.round(alto * v.videoWidth / v.videoHeight), fh = alto;
+	const rows = Math.ceil(n / cols);
+	c.width = cols * fw; c.height = rows * (fh + 16);
+	const g = c.getContext('2d');
+	g.fillStyle = '#111'; g.fillRect(0, 0, c.width, c.height);
+	g.font = '13px sans-serif';
+	for (let i = 0; i < n; i++) {
+		const t = n === 1 ? ini : ini + (fin - ini) * i / (n - 1);
+		v.currentTime = Math.min(t, v.duration - 0.05);
+		await espera('seeked', 6000);
+		await new Promise(r => setTimeout(r, 120));
+		const x = (i % cols) * fw, y = Math.floor(i / cols) * (fh + 16);
+		g.drawImage(v, x, y, fw, fh);
+		g.fillStyle = '#fff'; g.fillText(t.toFixed(1) + ' s', x + 4, y + fh + 13);
+		e.textContent = 'fotograma ' + (i + 1) + ' de ' + n;
+	}
+	const blob = await new Promise(r => c.toBlob(r, 'image/png'));
+	const res = await fetch('/guardar/' + nombre + '.png', { method: 'POST', body: blob });
+	e.textContent = 'guardado: ' + await res.text() + ' | video ' + v.videoWidth + 'x' + v.videoHeight + ' ' + v.duration.toFixed(1) + ' s';
+	document.title = 'listo ' + nombre;
+})();
+</script>
