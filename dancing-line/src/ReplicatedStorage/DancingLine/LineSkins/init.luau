@@ -136,7 +136,8 @@ function LineSkins.lineStyle(id)
 	local line = def.line or {}
 	return {
 		color = Builder.col(line.color or "#ffffff"),
-		material = Enum.Material[line.material or "SmoothPlastic"],
+		-- (12/11/2026) sin neón
+		material = Enum.Material[(line.material == "Neon" and "SmoothPlastic") or line.material or "SmoothPlastic"],
 		transparency = line.transparency or 0,
 		reflectance = line.reflectance or 0,
 	}

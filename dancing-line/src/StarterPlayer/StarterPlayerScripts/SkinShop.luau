@@ -405,6 +405,48 @@ function SkinShop.build(gui, ctx)
 			return
 		end
 		local kind = Skins.kindOf(skin)
+		--[[
+			(12/11/2026) Los ADORNOS, en 3D de verdad: el adorno sobre la
+			cabeza de la línea (un cubo coral), en una vitrinita. Antes era un
+			icono dibujado que no se parecía al adorno.
+		]]
+		local def = kind == "head" and skin.deco and LineLook.DECOS[skin.deco]
+		if def then
+			local vf = Instance.new("ViewportFrame")
+			vf.Name = "Picture"
+			vf.BackgroundTransparency = 1
+			vf.Size = UDim2.new(1, 0, 1, 0)
+			vf.Ambient = rgb(176, 168, 160)
+			vf.LightColor = rgb(255, 246, 230)
+			vf.LightDirection = Vector3.new(-0.5, -1, 0.6)
+			vf.Parent = holder
+			local model = Instance.new("Model")
+			pcall(def.build, model, rgb(232, 87, 74))
+			-- los que flotan, por encima de la cabeza (como en el juego)
+			if def.float then
+				for _, p in ipairs(model:GetDescendants()) do
+					if p:IsA("BasePart") then
+						p.CFrame += Vector3.new(0, 3.3, 0)
+					end
+				end
+			end
+			local cube = Instance.new("Part")
+			cube.Anchored = true
+			cube.Size = Vector3.new(2.8, 2.8, 2.8)
+			cube.CFrame = CFrame.new(0, -0.1, 0)
+			cube.Color = rgb(232, 87, 74)
+			cube.Material = Enum.Material.SmoothPlastic
+			cube.Parent = model
+			model.Parent = vf
+			local cam = Instance.new("Camera")
+			cam.FieldOfView = 30
+			cam.Parent = vf
+			vf.CurrentCamera = cam
+			local cf, size = model:GetBoundingBox()
+			local dist = size.Magnitude * 1.55 + 1
+			cam.CFrame = CFrame.lookAt(cf.Position + Vector3.new(0.55, 0.42, -0.72).Unit * dist, cf.Position)
+			return
+		end
 		if kind ~= "line" then
 			local icon = label(holder, ICONS[skin.id] or "✨", { font = FONT.display, textSize = big and 96 or 58, size = UDim2.new(1, 0, 1, skin.ribbon and -14 or 0) })
 			icon.TextTransparency = (ICONS[skin.id] == "🚫") and 0.5 or 0

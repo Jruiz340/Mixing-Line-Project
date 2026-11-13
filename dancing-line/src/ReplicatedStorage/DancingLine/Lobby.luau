@@ -1096,10 +1096,26 @@ local function walkway(model, from, to, width)
 	local length = (to - from).Magnitude
 	local mid = (from + to) / 2
 	local side = Vector3.new(-dir.Z, 0, dir.X)
-	local top = bar(model, "Walk", mid - Vector3.new(0, 0.38, 0), dir, length, width, 0.7, Lobby.theme.path)
+	--[[
+		(12/11/2026) El dueño: "los caminos del lobby a las estructuras son
+		blancos y contrastan mal". Antes, una losa casi blanca (theme.path)
+		con bordillo gris claro. Ahora, como los senderos del campamento:
+		cama de tierra, LOSAS de piedra cálida de tonos distintos con su
+		junta, y bordillo de vigas de nogal.
+	]]
+	local top = bar(model, "Walk", mid - Vector3.new(0, 0.38, 0), dir, length, width, 0.7, rgb(92, 78, 62), Enum.Material.Ground)
 	top.CanCollide = true
+	local STONES = { rgb(142, 130, 114), rgb(154, 142, 124), rgb(130, 120, 106), rgb(148, 134, 112) }
+	local n = math.max(1, math.floor(length / 3.2))
+	for i = 0, n - 1 do
+		for j, off in ipairs({ -0.25, 0.25 }) do
+			local p = from + dir * ((i + 0.5) * length / n) + side * (off * width + ((i % 2 == 0) and 0.4 or -0.4))
+			local stone = bar(model, "WalkStone", p + Vector3.new(0, 0.03, 0), dir, length / n - 0.35, width * 0.5 - 0.35, 0.12, STONES[(i * 2 + j) % #STONES + 1], Enum.Material.Slate)
+			stone.CastShadow = false
+		end
+	end
 	for _, k in ipairs({ -1, 1 }) do
-		local curb = bar(model, "Curb", mid + side * (k * (width / 2 + 0.3)) - Vector3.new(0, 0.36, 0), dir, length, 0.6, 0.7, CURB)
+		local curb = bar(model, "Curb", mid + side * (k * (width / 2 + 0.3)) - Vector3.new(0, 0.32, 0), dir, length, 0.6, 0.78, rgb(96, 64, 40), Enum.Material.WoodPlanks)
 		curb.CastShadow = false
 	end
 	-- Faroles cada 16 studs, alternando de lado; solo donde hay cesped.
@@ -1338,7 +1354,9 @@ local function plainRoom(model, room)
 	-- cenefa y en lo que hay encima): asi el parque combina entero.
 	-- 03/11/2026: antes se aclaraba al 60 % (suelos casi blancos, "blanco
 	-- saturado"); ahora apenas, y conserva el tono cálido de la sala.
-	local group, center = island(model, "Room_" .. room.id, room.rect, c[1]:Lerp(Color3.new(1, 1, 1), 0.2), c[2], c[3])
+	-- (12/11/2026) "los caminos a las estructuras son blancos y contrastan
+	-- mal": las explanadas tampoco se aclaran; tiran a tierra.
+	local group, center = island(model, "Room_" .. room.id, room.rect, c[1]:Lerp(Color3.fromRGB(96, 82, 66), 0.35), c[2], c[3])
 	local _, toward = Lobby.roomFrame(room)
 	return group, center, toward
 end
@@ -2265,6 +2283,16 @@ local function workshopRoom(model, room)
 	-- (proyectado sobre el eje x del marco, que puede ir al revés del mundo)
 	local right = Vector3.yAxis:Cross(toward)
 	local doorX = (Lobby.at((walk[1] + walk[3]) / 2, r[2]) - center):Dot(right)
+	--[[
+		(12/11/2026) El dueño: "las puertas del taller están mal". Alineado
+		con la calle, el portón caía a 10,5 del centro: la ventana de delante
+		quedaba DENTRO del hueco y la hoja corredera de ese lado se salía por
+		la esquina del granero. Ahora el portón va centrado (la calle llega a
+		la explanada de delante, que se pisa) y la ventana, fuera del
+		recorrido de las hojas.
+	]]
+	doorX = 0
+	local _ = walk
 	local X0, X1, Z0, Z1, H = -20, 20, -22, 6, 13
 
 	-- Suelo de tablones sobre cimientos de piedra.
@@ -2309,7 +2337,7 @@ local function workshopRoom(model, room)
 	plankWall(false, Z0, X0, X1, { { -14, -8, 6, 10 } })
 	plankWall(true, X0, Z0, Z1, { { -16, -10, 5, 9 }, { -6, 0, 5, 9 } })
 	plankWall(true, X1, Z0, Z1, { { -16, -10, 6, 9.5 } })
-	plankWall(false, Z1, X0, X1, { { doorX - 6, doorX + 6, 0, 10.5 }, { 8, 14, 4.5, 8.5 } })
+	plankWall(false, Z1, X0, X1, { { doorX - 6, doorX + 6, 0, 10.5 }, { 14, 17.5, 4.5, 8.5 } })
 	-- Esquinas y vigas de nogal.
 	for _, x in ipairs({ X0, X1 }) do
 		for _, z in ipairs({ Z0, Z1 }) do
@@ -2345,7 +2373,7 @@ local function workshopRoom(model, room)
 	window(true, X0, -16, -10, 5, 9)
 	window(true, X0, -6, 0, 5, 9)
 	window(true, X1, -16, -10, 6, 9.5)
-	window(false, Z1, 8, 14, 4.5, 8.5)
+	window(false, Z1, 14, 17.5, 4.5, 8.5)
 
 	-- El portón: marco de nogal y dos hojas corridas a los lados, con cruces.
 	k.box("DoorFrame", Vector3.new(1, 11, 1.4), doorX - 6.5, 6.1, Z1, walnutD, WOOD, true)
@@ -2562,8 +2590,16 @@ local function fameRoom(model, room)
 	local k = kit(group, center, toward)
 	-- 03/11/2026, el gran rediseño: de templo blanco a sala de conciertos
 	-- elegante: piedra oscura, columnas de mármol crema, latón y nogal.
+	--[[
+		(12/11/2026) El dueño: "el salón de la fama se ve apagado y los
+		personajes del podio muy pegados a los barrotes". La piedra oscura
+		pasa a arenisca cálida, la cubierta a nogal, hay luz cálida dentro;
+		delante quedan cuatro columnas EN LOS HUECOS entre podios (antes seis,
+		una a cada lado de cada podio: parecían barrotes) y los podios van
+		más al fondo, con más aire.
+	]]
 	local marble = rgb(236, 228, 212)
-	local stone = rgb(58, 54, 62)
+	local stone = rgb(150, 132, 110)
 	local gold = rgb(217, 164, 65)
 	local red = rgb(122, 35, 51)
 	local MARBLE = Enum.Material.Marble
@@ -2572,7 +2608,7 @@ local function fameRoom(model, room)
 
 	-- La escalinata; el suelo del templo queda en y = 1.5.
 	k.box("Step", Vector3.new(40, 0.5, 30), 0, 0.25, -6, stone, SLATE, true)
-	k.box("Step", Vector3.new(38, 0.5, 28), 0, 0.75, -6.5, rgb(70, 66, 74), SLATE, true)
+	k.box("Step", Vector3.new(38, 0.5, 28), 0, 0.75, -6.5, rgb(170, 152, 128), SLATE, true)
 	k.box("Step", Vector3.new(36, 0.5, 26), 0, 1.25, -7, stone, SLATE, true)
 	k.box("TempleWall", Vector3.new(36, 14, 1), 0, 8.5, -19.5, stone, SLATE, true)
 	-- Paneles de nogal con filete de latón en el muro del fondo.
@@ -2588,7 +2624,7 @@ local function fameRoom(model, room)
 		k.cyl("Column", 11.4, 1.7, x, 7.8, z, marble, MARBLE, true)
 		k.box("ColumnHead", Vector3.new(2.6, 0.7, 2.6), x, 13.85, z, gold, Enum.Material.Metal)
 	end
-	for _, x in ipairs({ -15, -9, -3, 3, 9, 15 }) do
+	for _, x in ipairs({ -17, -6, 6, 17 }) do
 		column(x, 4.5)
 	end
 	for _, side in ipairs({ -1, 1 }) do
@@ -2605,8 +2641,18 @@ local function fameRoom(model, room)
 	for _, side in ipairs({ -1, 1 }) do
 		k.box("Frieze", Vector3.new(2.2, 2.2, 25), side * 17, 15.3, -7.5, rgb(74, 46, 28), Enum.Material.WoodPlanks)
 	end
-	k.box("TempleRoof", Vector3.new(38, 0.8, 26.5), 0, 16.8, -7.5, stone, SLATE)
-	prism(group, stone, k.at(0, 17.2, -7.5) * CFrame.Angles(0, math.pi / 2, 0), 26.5, 6, 38)
+	k.box("TempleRoof", Vector3.new(38, 0.8, 26.5), 0, 16.8, -7.5, rgb(96, 62, 38), Enum.Material.WoodPlanks)
+	prism(group, rgb(110, 72, 44), k.at(0, 17.2, -7.5) * CFrame.Angles(0, math.pi / 2, 0), 26.5, 6, 38)
+	-- luz cálida dentro (antes era una cueva)
+	for _, x in ipairs({ -10, 10 }) do
+		local glow = k.box("TempleGlow", Vector3.new(0.4, 0.4, 0.4), x, 13, -9, gold)
+		glow.Transparency = 1
+		local l = Instance.new("PointLight")
+		l.Color = rgb(255, 214, 160)
+		l.Range = 26
+		l.Brightness = 1.4
+		l.Parent = glow
+	end
 	-- Remates dorados: en la punta del fronton y en sus dos esquinas.
 	k.ball("Acroterion", 1.6, 0, 23.6, 5.6, gold)
 	for _, side in ipairs({ -1, 1 }) do
@@ -2623,7 +2669,7 @@ local function fameRoom(model, room)
 		ATRIL de nogal con su placa (PodiumPlaque1..3), donde LobbyService
 		escribe el nombre y los puntos; ya no hay carteles sobre la cabeza.
 	]]
-	local podium = { { 0, 4, rgb(222, 172, 60), "1", -3.5 }, { -1, 2.8, rgb(196, 200, 210), "2", -1.5 }, { 1, 2, rgb(178, 112, 62), "3", -1.5 } }
+	local podium = { { 0, 4, rgb(222, 172, 60), "1", -8 }, { -1, 2.8, rgb(196, 200, 210), "2", -6 }, { 1, 2, rgb(178, 112, 62), "3", -6 } }
 	for i, p in ipairs(podium) do
 		-- (centrados en los huecos de las columnas de delante, que están en
 		-- ±9 y ±15: así ninguna columna tapa un podio)
@@ -2653,19 +2699,20 @@ local function fameRoom(model, room)
 
 	-- El tablero de records, al fondo, mirando a la plaza. Hijo directo
 	-- del lobby: lo busca el cliente.
-	local boardAt = k.at(0, 8.7, -18.6).Position
-	local records = Scenery.block(model, boardAt, Vector3.new(13, 8, 0.6), rgb(40, 30, 24))
+	-- (12/11/2026: más arriba, para que el primer puesto no lo tape)
+	local boardAt = k.at(0, 12.4, -18.6).Position
+	local records = Scenery.block(model, boardAt, Vector3.new(13, 7, 0.6), rgb(40, 30, 24))
 	records.Name = "RecordsBoard"
 	records.CFrame = CFrame.lookAt(boardAt, boardAt + toward)
 	records.CanCollide = true
-	local frame = Scenery.block(model, boardAt, Vector3.new(13.6, 8.6, 0.4), gold, 0, Enum.Material.Metal)
+	local frame = Scenery.block(model, boardAt, Vector3.new(13.6, 7.6, 0.4), gold, 0, Enum.Material.Metal)
 	frame.Name = "RecordsFrame"
 	frame.CFrame = records.CFrame * CFrame.new(0, 0, 0.12)
 	frame.CastShadow = false
 	anchor(model, "GemAnchor", k.at(0, 24.5, -7.5).Position)
 
 	-- La alfombra roja, de la entrada al podio.
-	k.box("Carpet", Vector3.new(5, 0.06, 4.8), 0, 1.53, 3.6, red).CastShadow = false
+	k.box("Carpet", Vector3.new(5, 0.06, 9.5), 0, 1.53, 1.2, red).CastShadow = false
 	k.box("Carpet", Vector3.new(5, 0.06, 13), 0, 0.03, 15.5, red).CastShadow = false
 
 	-- Topiarios a los lados de la escalinata y jardineras delante.

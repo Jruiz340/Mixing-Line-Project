@@ -189,6 +189,12 @@ function Builder:_part(boneName, className, shape, size, cf, color, mat, alpha, 
 	p.Size = scaled
 	p.Color = col(color or "#ffffff")
 	local m = mat or self.matDefault
+	-- (12/11/2026) sin neón: el dueño, "algunas líneas y personajes generan
+	-- efectos de luz o neón que afectan el gameplay y la tienda física,
+	-- quita esos efectos de luz". Las piezas de neón quedan con su color, mate.
+	if m == "Neon" then
+		m = "SmoothPlastic"
+	end
 	p.Material = Enum.Material[m]
 	p.Transparency = hidden and 1 or (alpha or 0)
 	p.CastShadow = (not hidden) and (alpha or 0) < 0.5 and m ~= "Neon" and size.Magnitude > 0.45
@@ -729,6 +735,7 @@ function Builder:emitter(bone, cf, preset, props)
 			pe[k] = v
 		end
 	end
+	pe.LightEmission = 0 -- (12/11/2026) las partículas no brillan
 	pe.Parent = att
 	self:_register(pe)
 	return pe
@@ -737,13 +744,12 @@ end
 -- Luz puntual.
 function Builder:light(bone, pos, color, range, brightness, shadows)
 	local anchor = self:_part(bone, "Part", nil, V3(0.05, 0.05, 0.05), pos, "#ffffff", "SmoothPlastic", 1, true)
+	-- (12/11/2026) sin luces: se devuelve, pero no se pone en el personaje
 	local l = Instance.new("PointLight")
 	l.Color = col(color)
 	l.Range = (range or 6) * self.scale
 	l.Brightness = brightness or 1.5
 	l.Shadows = shadows or false
-	l.Parent = anchor
-	self:_register(l)
 	return l
 end
 

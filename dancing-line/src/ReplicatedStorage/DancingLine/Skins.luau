@@ -625,8 +625,9 @@ end
 -- Pinta un tramo de la linea.
 function Skins.apply(part, skin, theme, index)
 	part.Color = Skins.lineColor(skin, theme, index)
+	-- (12/11/2026) las líneas "neón" ya no brillan (afectaban el juego): mate
 	if skin and skin.neon then
-		part.Material = Enum.Material.Neon
+		part.Material = Enum.Material.SmoothPlastic
 	elseif skin and skin.material then
 		part.Material = Enum.Material[skin.material]
 	else

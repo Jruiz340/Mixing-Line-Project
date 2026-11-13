@@ -270,10 +270,8 @@ function Runtime.new(def, opts)
 	-- propósito para que se luzcan las huellas y partículas de cada skin.
 	if def.estela ~= false and opts.estela ~= false then
 		local e = def.estela or {}
-		local glow = e.glow
-		if glow == nil then
-			glow = line.material == "Neon"
-		end
+		-- (12/11/2026) la estela no brilla nunca (efectos de luz fuera)
+		local glow = false
 		local op = e.opacity or 0.42 -- opacidad máxima (0 = invisible, 1 = sólida)
 		local tr = NumberSequence.new({
 			NumberSequenceKeypoint.new(0, 1),

@@ -61,6 +61,10 @@ local function piece(model, size, cf, color, material, shape)
 	p.Size = size
 	p.CFrame = cf
 	p.Color = color
+	-- (12/11/2026) sin neón en adornos ni chispas (efectos de luz fuera)
+	if material == Enum.Material.Neon then
+		material = Enum.Material.SmoothPlastic
+	end
 	p.Material = material or Enum.Material.SmoothPlastic
 	p.TopSurface = Enum.SurfaceType.Smooth
 	p.BottomSurface = Enum.SurfaceType.Smooth
@@ -128,6 +132,8 @@ DECOS.nota = { spin = 0, sway = true, float = true, build = function(m)
 	}, 0.32, 0.4, { ["#"] = BRASS }, Enum.Material.SmoothPlastic)
 end }
 
+-- (12/11/2026, "mejora el diseño de los adornos") con volumen: cara
+-- dorada clara delante, borde ámbar detrás y un brillo de píxel.
 DECOS.estrella = { spin = 1.4, float = true, build = function(m)
 	pixels(m, {
 		"...o...",
@@ -137,8 +143,18 @@ DECOS.estrella = { spin = 1.4, float = true, build = function(m)
 		"..ooo..",
 		".oo.oo.",
 		"oo...oo",
-	}, 0.36, 0.42, { o = rgb(255, 196, 60) }, Enum.Material.SmoothPlastic)
-	vox(m, 0, 0.15, -0.2, 0.3, 0.3, 0.06, rgb(255, 240, 180), Enum.Material.Neon)
+	}, 0.36, 0.28, { o = rgb(255, 200, 70) }, Enum.Material.SmoothPlastic, -0.08)
+	pixels(m, {
+		"...o...",
+		"..ooo..",
+		"ooooooo",
+		".ooooo.",
+		"..ooo..",
+		".oo.oo.",
+		"oo...oo",
+	}, 0.36, 0.2, { o = rgb(206, 132, 34) }, Enum.Material.SmoothPlastic, 0.18)
+	vox(m, -0.18, 0.5, -0.24, 0.2, 0.2, 0.05, rgb(255, 246, 210))
+	vox(m, 0, 0.14, -0.24, 0.12, 0.12, 0.05, rgb(255, 236, 170))
 end }
 
 DECOS.gema = { spin = 1.8, float = true, build = function(m)
@@ -184,22 +200,46 @@ end }
 
 -- PUESTOS ------------------------------------------------------------
 
+-- (12/11/2026) el sombrero de copa, con ala de dos pisos, copa que se
+-- abre un poco hacia arriba, cinta de raso con su hebilla de latón y un
+-- reflejo de seda en la copa.
 DECOS.copa = { float = false, build = function(m)
-	vox(m, 0, 1.5, 0, 2.7, 0.2, 2.7, INK)
-	vox(m, 0, 2.55, 0, 1.9, 1.9, 1.9, INK)
-	vox(m, 0, 1.82, 0, 1.96, 0.42, 1.96, rgb(160, 30, 44))
-	vox(m, 0, 3.52, 0, 1.94, 0.06, 1.94, rgb(60, 58, 70))
+	local felt, felt2, satin = INK, rgb(52, 50, 62), rgb(150, 28, 44)
+	vox(m, 0, 1.46, 0, 2.9, 0.14, 2.9, felt2)
+	vox(m, 0, 1.56, 0, 2.6, 0.12, 2.6, felt)
+	vox(m, 0, 1.98, 0, 1.86, 0.7, 1.86, felt)
+	vox(m, 0, 2.6, 0, 1.92, 0.6, 1.92, felt)
+	vox(m, 0, 3.12, 0, 1.98, 0.5, 1.98, felt)
+	vox(m, 0, 3.4, 0, 2.02, 0.08, 2.02, felt2)
+	vox(m, 0, 1.86, 0, 1.92, 0.36, 1.92, satin)
+	vox(m, -0.55, 1.86, -0.98, 0.42, 0.42, 0.06, BRASS)
+	vox(m, -0.55, 1.86, -1.0, 0.22, 0.22, 0.04, satin)
+	-- el reflejo de la seda
+	vox(m, 0.55, 2.6, -0.97, 0.16, 1.1, 0.04, rgb(78, 76, 92))
 end }
 
+-- (12/11/2026) el vaquero: ala ancha que sube por los lados en escalera,
+-- copa con el pellizco delante y la hendidura arriba, cinta trenzada con
+-- tres tachuelas de latón y el borde del ala cosido.
 DECOS.vaquero = { float = false, build = function(m)
-	local leather, dark = rgb(140, 92, 54), rgb(90, 56, 32)
-	vox(m, 0, 1.52, 0, 3.4, 0.2, 3.0, leather)
-	vox(m, -1.6, 1.72, 0, 0.3, 0.3, 3.0, leather)
-	vox(m, 1.6, 1.72, 0, 0.3, 0.3, 3.0, leather)
-	vox(m, 0, 2.2, 0, 1.9, 1.15, 2.1, leather)
-	vox(m, 0, 2.82, 0, 1.9, 0.1, 0.5, dark) -- la hendidura de arriba
-	vox(m, 0, 1.78, 0, 1.96, 0.3, 2.16, dark)
-	vox(m, 0.5, 1.78, -1.09, 0.3, 0.3, 0.06, BRASS)
+	local leather, light, dark = rgb(146, 96, 56), rgb(174, 120, 74), rgb(86, 54, 30)
+	vox(m, 0, 1.5, 0, 2.6, 0.18, 3.2, leather)
+	for _, side in ipairs({ -1, 1 }) do
+		vox(m, side * 1.45, 1.6, 0, 0.32, 0.22, 3.0, leather)
+		vox(m, side * 1.68, 1.76, 0, 0.26, 0.24, 2.7, leather)
+		vox(m, side * 1.84, 1.95, 0, 0.2, 0.22, 2.3, light)
+	end
+	vox(m, 0, 1.42, -1.62, 2.5, 0.06, 0.06, light) -- la costura del ala
+	vox(m, 0, 2.15, 0.1, 1.9, 0.95, 2.2, leather)
+	vox(m, 0, 2.7, 0.2, 1.7, 0.3, 1.9, leather)
+	vox(m, 0, 2.86, 0.25, 0.3, 0.06, 1.3, dark) -- la hendidura de arriba
+	for _, side in ipairs({ -1, 1 }) do
+		vox(m, side * 0.42, 2.55, -0.86, 0.36, 0.5, 0.12, dark) -- el pellizco
+	end
+	vox(m, 0, 1.78, 0.1, 1.96, 0.3, 2.26, dark)
+	for _, x in ipairs({ -0.6, 0, 0.6 }) do
+		vox(m, x, 1.78, -1.03, 0.16, 0.16, 0.06, BRASS)
+	end
 end }
 
 DECOS.auriculares = { float = false, build = function(m)
@@ -216,22 +256,24 @@ DECOS.auriculares = { float = false, build = function(m)
 	end
 end }
 
+-- (12/11/2026) gafas de sol con montura de latón, cristales ahumados de
+-- dos tonos (más oscuros arriba), puente doble, reflejo de píxel y patillas.
 DECOS.gafas = { float = false, build = function(m)
 	local z = -1.48
-	pixels(m, {
-		"###########",
-		"#####.#####",
-		".###...###.",
-	}, 0.24, 0.16, { ["#"] = INK }, Enum.Material.SmoothPlastic, z)
-	for _, p in ipairs(m:GetChildren()) do
-		p.CFrame = p.CFrame + Vector3.new(0, 0.42, 0)
-	end
-	-- Brillo de píxel en cada cristal y las patillas.
-	vox(m, -0.84, 0.54, z - 0.1, 0.18, 0.18, 0.05, rgb(255, 255, 255), Enum.Material.Neon)
-	vox(m, 0.6, 0.54, z - 0.1, 0.18, 0.18, 0.05, rgb(255, 255, 255), Enum.Material.Neon)
+	local y = 0.55
 	for _, side in ipairs({ -1, 1 }) do
-		vox(m, side * 1.44, 0.66, -0.7, 0.1, 0.18, 1.5, INK)
+		local x = side * 0.72
+		vox(m, x, y + 0.36, z, 1.06, 0.1, 0.1, BRASS)
+		vox(m, x, y - 0.38, z, 0.86, 0.08, 0.1, BRASS)
+		vox(m, x + side * 0.53, y, z, 0.08, 0.8, 0.1, BRASS)
+		vox(m, x - side * 0.48, y + 0.05, z, 0.08, 0.6, 0.1, BRASS)
+		vox(m, x, y + 0.16, z + 0.02, 0.96, 0.38, 0.06, rgb(30, 34, 44))
+		vox(m, x, y - 0.18, z + 0.02, 0.8, 0.32, 0.06, rgb(52, 70, 84))
+		vox(m, x - side * 0.22, y + 0.2, z - 0.03, 0.16, 0.16, 0.03, rgb(236, 240, 248))
+		vox(m, side * 1.44, y + 0.3, -0.72, 0.1, 0.14, 1.5, BRASS)
 	end
+	vox(m, 0, y + 0.36, z, 0.4, 0.08, 0.1, BRASS)
+	vox(m, 0, y + 0.18, z, 0.3, 0.06, 0.1, BRASS)
 end }
 
 DECOS.orejas = { float = false, build = function(m)
@@ -393,7 +435,7 @@ local function buildEmitter(holder, fx, scale)
 	e.Size = NumberSequence.new(fx.size[1] * scale, fx.size[2] * scale)
 	e.SpreadAngle = Vector2.new(fx.spread, fx.spread)
 	e.Acceleration = (fx.accel or Vector3.zero) * scale
-	e.LightEmission = fx.light and 0.9 or 0.4
+	e.LightEmission = 0 -- (12/11/2026) sin brillo
 	e.Transparency = NumberSequence.new(fx.fade or 0.1, 1)
 	e.Rotation = NumberRange.new(0, 360)
 	e.RotSpeed = NumberRange.new(-90, 90)
@@ -602,14 +644,15 @@ function LineLook.new(parent, opts)
 			t.Color = colorSequence(ribbonColors(self.ribbon))
 			t.Transparency = NumberSequence.new(self.ribbon.transparency or 0.15, 1)
 			t.Lifetime = self.ribbon.life or 0.4
-			t.LightEmission = self.ribbon.light or 0.5
+			t.LightEmission = 0 -- (12/11/2026) sin brillo
 			t.MinLength = 0.05
 			t.FaceCamera = false
 			t.WidthScale = NumberSequence.new(1, 0.35)
 			t.Parent = holder
 		end
 		-- La luz: la de la estela, o la de la linea si brilla.
-		local light = (self.fx and self.fx.light) or (opts.line and opts.line.glow)
+		-- (12/11/2026) sin luz: la de la estela y la de la línea "que brilla" fuera
+		local light = nil
 		if light then
 			local l = Instance.new("PointLight")
 			l.Color = light
@@ -667,7 +710,7 @@ function LineLook:stepSparks(pos, dt)
 				p.CanCollide = false
 				p.CastShadow = false
 				p.Shape = Enum.PartType.Ball
-				p.Material = Enum.Material.Neon
+				p.Material = Enum.Material.SmoothPlastic
 				p.Color = fx.rainbow and Skins.RAINBOW[self.rng:NextInteger(1, #Skins.RAINBOW)] or fx.color
 				p.Parent = self.folder
 				local speed = self.rng:NextNumber(fx.speed[1], fx.speed[2]) * scale
@@ -724,7 +767,7 @@ function LineLook:stepRibbon(pos, dir)
 				part.Anchored = true
 				part.CanCollide = false
 				part.CastShadow = false
-				part.Material = Enum.Material.Neon
+				part.Material = Enum.Material.SmoothPlastic
 				part.Parent = self.folder
 				self.ribbonParts[i] = part
 			end

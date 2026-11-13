@@ -272,17 +272,35 @@ tagline.Name = "Tagline"
 -- La línea que traza su zigzag sobre el valle
 ----------------------------------------------------------------------
 
+--[[
+	(12/11/2026) El dueño: "la pantalla de inicio después del aviso está mal
+	hecha, la línea y los diamantes no van bien". Antes la línea iba en
+	diagonales de pendiente desigual, los tramos no casaban en las esquinas
+	y los diamantes flotaban por encima y se iban cuando la línea pasaba por
+	debajo. Ahora, como en el juego: un CAMINO de losas claro, la línea
+	avanza por los dos ejes isométricos (giros de 90° del mundo), las
+	esquinas casan (una junta redonda en cada vértice), la cabeza es un cubo
+	con su cara de arriba, y los diamantes están SOBRE el camino, flotan, y
+	estallan en chispas justo cuando la línea llega a ellos.
+]]
+local ISO = Vector2.new(1, 0.5).Unit -- un eje isométrico (2:1)
 local PATH = {}
 do
-	local x, y = -60, 560
-	PATH[1] = Vector2.new(x, y)
+	local rng = Random.new(11)
+	local p = Vector2.new(-80, 520)
+	PATH[1] = p
 	local up = true
-	while x < W + 80 do
-		local run = 90 + (#PATH % 3) * 30
-		x += run
-		y += up and -run * 0.45 or run * 0.45
-		y = math.clamp(y, 500, 640)
-		table.insert(PATH, Vector2.new(x, y))
+	while p.X < W + 100 do
+		local run = rng:NextInteger(3, 6) * 26
+		-- sin salirse de la franja del valle
+		-- (por encima de la barra de carga y sus textos, que empiezan en ~585)
+		if p.Y - run * ISO.Y < 452 then
+			up = false
+		elseif p.Y + run * ISO.Y > 556 then
+			up = true
+		end
+		p += Vector2.new(ISO.X, up and -ISO.Y or ISO.Y) * run
+		table.insert(PATH, p)
 		up = not up
 	end
 end
@@ -292,23 +310,73 @@ for i = 1, #PATH - 1 do
 	pathLen[i] = (PATH[i + 1] - PATH[i]).Magnitude
 	totalLen += pathLen[i]
 end
+local LINE_W, ROAD_W = 12, 30
 local lineLayer = frame(canvas, { name = "Line", alpha = 1, z = 6 })
-local segments = {}
-for i = 1, #PATH - 1 do
-	segments[i] = frame(lineLayer, { name = "Seg" .. i, color = LINE, size = UDim2.new(0, 0, 0, 12), anchor = Vector2.new(0.5, 0.5), z = 7, radius = 2 })
-	segments[i].Visible = false
+-- el camino: losas claras con un borde más oscuro, y juntas redondas
+local function bar(parent, a, b, width, color, z, alpha)
+	local mid, d = (a + b) / 2, b - a
+	return frame(parent, { name = "Bar", color = color, alpha = alpha or 0, size = UDim2.new(0, d.Magnitude, 0, width), pos = UDim2.new(0, mid.X, 0, mid.Y), anchor = Vector2.new(0.5, 0.5), rotation = math.deg(math.atan2(d.Y, d.X)), z = z })
 end
-local headGlow = frame(lineLayer, { name = "HeadGlow", color = LINE, alpha = 0.75, size = UDim2.new(0, 44, 0, 44), anchor = Vector2.new(0.5, 0.5), z = 7, radius = 10 })
-local headBox = frame(lineLayer, { name = "Head", color = LINE, size = UDim2.new(0, 20, 0, 20), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 3 })
-stroke(headBox, rgb(255, 190, 170), 2, 0.2)
+local function joint(parent, at, width, color, z, alpha)
+	return frame(parent, { name = "Joint", color = color, alpha = alpha or 0, size = UDim2.new(0, width, 0, width), pos = UDim2.new(0, at.X, 0, at.Y), anchor = Vector2.new(0.5, 0.5), z = z, radius = width })
+end
+-- en tres pasadas (sombra, borde, losa), para que ningún borde pise una losa
+for i = 1, #PATH - 1 do
+	bar(lineLayer, PATH[i] + Vector2.new(0, 5), PATH[i + 1] + Vector2.new(0, 5), ROAD_W, rgb(10, 11, 18), 6, 0.45)
+end
+for i = 1, #PATH - 1 do
+	bar(lineLayer, PATH[i], PATH[i + 1], ROAD_W + 4, rgb(120, 110, 132), 6)
+	joint(lineLayer, PATH[i], ROAD_W + 4, rgb(120, 110, 132), 6)
+end
+for i = 1, #PATH - 1 do
+	bar(lineLayer, PATH[i], PATH[i + 1], ROAD_W, rgb(196, 186, 204), 6)
+	joint(lineLayer, PATH[i], ROAD_W, rgb(196, 186, 204), 6)
+end
+-- la línea (cada tramo se estira hasta la cabeza) y sus juntas
+local segments, joints = {}, {}
+for i = 1, #PATH - 1 do
+	segments[i] = frame(lineLayer, { name = "Seg" .. i, color = LINE, size = UDim2.new(0, 0, 0, LINE_W), anchor = Vector2.new(0.5, 0.5), z = 7 })
+	segments[i].Visible = false
+	joints[i] = joint(lineLayer, PATH[i], LINE_W, LINE, 7)
+	joints[i].Visible = false
+end
+-- la cabeza: un cubo con su cara de arriba más clara
+local headShadow = frame(lineLayer, { name = "HeadShadow", color = rgb(10, 11, 18), alpha = 0.55, size = UDim2.new(0, 22, 0, 10), anchor = Vector2.new(0.5, 0.5), z = 7, radius = 6 })
+local headBox = frame(lineLayer, { name = "Head", color = rgb(196, 70, 58), size = UDim2.new(0, 20, 0, 20), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 3 })
+local headTop = frame(headBox, { name = "Top", color = rgb(255, 140, 120), size = UDim2.new(1, 0, 0.42, 0), z = 9, radius = 3 })
+stroke(headBox, rgb(120, 36, 30), 1.5, 0.1)
 
--- Diamantes dorados sobre algunos tramos.
+-- Los diamantes, SOBRE el camino (a una distancia del recorrido).
 local diamonds = {}
-for i = 2, #PATH - 2, 2 do
-	local at = (PATH[i] + PATH[i + 1]) / 2 - Vector2.new(0, 34)
-	local d = frame(lineLayer, { name = "Diamond", color = BRASS, size = UDim2.new(0, 16, 0, 16), pos = UDim2.new(0, at.X, 0, at.Y), anchor = Vector2.new(0.5, 0.5), rotation = 45, z = 8, radius = 2 })
-	local edge = stroke(d, rgb(255, 230, 160), 1.5, 0.2)
-	table.insert(diamonds, { f = d, edge = edge, at = at, x = at.X, taken = false })
+do
+	local acc = 0
+	for i = 1, #PATH - 1 do
+		if i % 2 == 0 then
+			local dist = acc + pathLen[i] * 0.55
+			local at = PATH[i]:Lerp(PATH[i + 1], 0.55)
+			local shadow = frame(lineLayer, { name = "GemShadow", color = rgb(10, 11, 18), alpha = 0.6, size = UDim2.new(0, 16, 0, 6), pos = UDim2.new(0, at.X, 0, at.Y + 4), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 4 })
+			local d = frame(lineLayer, { name = "Diamond", color = BRASS, size = UDim2.new(0, 16, 0, 16), pos = UDim2.new(0, at.X, 0, at.Y - 16), anchor = Vector2.new(0.5, 0.5), rotation = 45, z = 9, radius = 2 })
+			local g = Instance.new("UIGradient")
+			g.Rotation = -45
+			g.Color = ColorSequence.new(rgb(255, 236, 170), rgb(196, 132, 40))
+			g.Parent = d
+			local edge = stroke(d, rgb(255, 240, 190), 1.5, 0.2)
+			table.insert(diamonds, { f = d, edge = edge, shadow = shadow, at = at, dist = dist, taken = false, phase = i })
+		end
+		acc += pathLen[i]
+	end
+end
+-- las chispas de recoger un diamante
+local function burst(at)
+	for k = 1, 7 do
+		local a = k / 7 * math.pi * 2
+		local s = frame(lineLayer, { name = "Spark", color = rgb(255, 226, 150), size = UDim2.new(0, 6, 0, 6), pos = UDim2.new(0, at.X, 0, at.Y), anchor = Vector2.new(0.5, 0.5), rotation = 45, z = 10 })
+		local to = at + Vector2.new(math.cos(a), math.sin(a)) * 30
+		tween(s, 0.45, { Position = UDim2.new(0, to.X, 0, to.Y), BackgroundTransparency = 1, Size = UDim2.new(0, 2, 0, 2) })
+		task.delay(0.5, function()
+			s:Destroy()
+		end)
+	end
 end
 
 local function pointAt(dist)
@@ -327,26 +395,26 @@ local function drawLine(dist, alpha)
 	local head, index, t = pointAt(dist)
 	for i, seg in ipairs(segments) do
 		local a, b = PATH[i], PATH[i + 1]
-		if i < index then
-			seg.Visible = true
-		elseif i == index then
-			seg.Visible = t > 0
+		local on = i < index or (i == index and t > 0)
+		if i == index then
 			b = a:Lerp(b, t)
-		else
-			seg.Visible = false
 		end
-		if seg.Visible then
-			local mid = (a + b) / 2
-			local d = b - a
-			seg.Size = UDim2.new(0, d.Magnitude + 10, 0, 12)
+		seg.Visible = on
+		joints[i].Visible = on
+		if on then
+			local mid, d = (a + b) / 2, b - a
+			seg.Size = UDim2.new(0, d.Magnitude, 0, LINE_W)
 			seg.Position = UDim2.new(0, mid.X, 0, mid.Y)
 			seg.Rotation = math.deg(math.atan2(d.Y, d.X))
 			seg.BackgroundTransparency = alpha
+			joints[i].BackgroundTransparency = alpha
 		end
 	end
-	headBox.Position = UDim2.new(0, head.X, 0, head.Y)
-	headGlow.Position = headBox.Position
+	headBox.Position = UDim2.new(0, head.X, 0, head.Y - 6)
+	headShadow.Position = UDim2.new(0, head.X, 0, head.Y + 4)
 	headBox.BackgroundTransparency = alpha
+	headTop.BackgroundTransparency = alpha
+	headShadow.BackgroundTransparency = 0.55 + alpha * 0.45
 	return head
 end
 
@@ -506,16 +574,25 @@ conn = RunService.RenderStepped:Connect(function(dt)
 				d.f.Size = UDim2.new(0, 16, 0, 16)
 				d.f.BackgroundTransparency = 0
 				d.edge.Transparency = 0.2
+				d.shadow.BackgroundTransparency = 0.6
 			end
 		end
 	end
-	local head = drawLine(math.min(lineDist, totalLen), lineAlpha)
-	headGlow.BackgroundTransparency = 0.7 + 0.15 * math.sin(now * 6) + lineAlpha * 0.3
+	drawLine(math.min(lineDist, totalLen), lineAlpha)
 	for _, d in ipairs(diamonds) do
-		if not d.taken and head.X >= d.x then
-			d.taken = true
-			tween(d.f, 0.35, { Size = UDim2.new(0, 34, 0, 34), BackgroundTransparency = 1 })
-			tween(d.edge, 0.35, { Transparency = 1 })
+		if not d.taken then
+			-- flota sobre el camino y gira un poco
+			local bob = math.sin(now * 2.4 + d.phase) * 3
+			d.f.Position = UDim2.new(0, d.at.X, 0, d.at.Y - 18 + bob)
+			d.f.Rotation = 45 + math.sin(now * 1.7 + d.phase) * 8
+			if lineDist >= d.dist then
+				-- la línea llega: estalla
+				d.taken = true
+				tween(d.f, 0.3, { Size = UDim2.new(0, 30, 0, 30), BackgroundTransparency = 1 })
+				tween(d.edge, 0.3, { Transparency = 1 })
+				tween(d.shadow, 0.3, { BackgroundTransparency = 1 })
+				burst(d.at - Vector2.new(0, 18))
+			end
 		end
 	end
 	-- el botón ENTRAR late
