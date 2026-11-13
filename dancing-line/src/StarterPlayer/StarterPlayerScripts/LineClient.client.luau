@@ -2555,6 +2555,7 @@ pcall(function()
 			lobbyUI.lobbyToast(text)
 		end,
 		avoid = { lobbyUI.music },
+		bpm = Lobby.BEAT_BPM,
 	})
 end)
 
