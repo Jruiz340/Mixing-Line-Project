@@ -101,7 +101,7 @@ function AnimalTasksClient.start(ctx)
 	title.BackgroundTransparency = 1
 	title.Font = UI.font.display
 	title.TextSize = 22
-	title.TextColor3 = UI.pastel.mint.ink
+	title.TextColor3 = UI.pastel.mint.lip -- (12/11/2026) sobre blanco: oscura
 	title.Size = UDim2.new(1, 0, 0, 28)
 	title.LayoutOrder = 0
 	title.Parent = panel

@@ -71,14 +71,14 @@ local function startFishing(ctx, games)
 		l.Font = UI.font.display
 		l.Text = text
 		l.TextSize = size
-		l.TextColor3 = color or UI.pastel.sky.ink
+		l.TextColor3 = color or UI.pastel.sky.lip -- (12/11/2026) sobre blanco: oscura
 		l.Position = UDim2.new(0, 0, 0, y)
 		l.Size = UDim2.new(1, 0, 0, size + 6)
 		l.Parent = panel
 		return l
 	end
 	label("🎣 Pesca en el lago", 22, 10)
-	local status = label("", 15, 40, UI.pastel.sky.ink:Lerp(Color3.new(1, 1, 1), 0.3))
+	local status = label("", 15, 40, UI.pastel.sky.lip:Lerp(Color3.new(1, 1, 1), 0.2))
 	status.Font = UI.font.bold
 
 	-- La barra de tirar: zona verde y aguja.

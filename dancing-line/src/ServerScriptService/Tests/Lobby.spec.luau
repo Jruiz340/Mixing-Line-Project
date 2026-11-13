@@ -44,6 +44,17 @@ local function walkable(gx, gy)
 			return true
 		end
 	end
+	-- (12/11/2026) el sendero del Escenario, que rodea la cabaña de los donadores
+	local sp = Lobby.STAGE_PATH or {}
+	for i = 1, #sp - 1 do
+		local a, b = Vector2.new(sp[i][1], sp[i][2]), Vector2.new(sp[i + 1][1], sp[i + 1][2])
+		local p = Vector2.new(gx, gy)
+		local ab = b - a
+		local t = math.clamp((p - a):Dot(ab) / ab:Dot(ab), 0, 1)
+		if (p - (a + ab * t)).Magnitude < 0.6 then
+			return true
+		end
+	end
 	for _, g in ipairs(Lobby.GARDENS) do
 		local a, b = Vector2.new(g.from[1], g.from[2]), Vector2.new(g.at[1], g.at[2])
 		local p = Vector2.new(gx, gy)

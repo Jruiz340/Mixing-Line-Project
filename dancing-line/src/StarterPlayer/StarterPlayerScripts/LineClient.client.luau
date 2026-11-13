@@ -2835,6 +2835,34 @@ function lobbyUI.pedestalSigns(group)
 		if top.Name == "PedestalTop" then
 			local levelId = top:GetAttribute("LevelId")
 			local billboard = top:FindFirstChild("PedestalSign")
+			if not billboard and top:GetAttribute("Plaque") then
+				-- (12/11/2026) la placa de latón del monolito de la fogata: el
+				-- nombre y la marca, grabados en la piedra (no un globo)
+				billboard = Instance.new("SurfaceGui")
+				billboard.Name = "PedestalSign"
+				billboard.Face = Enum.NormalId.Front
+				billboard.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+				billboard.PixelsPerStud = 50
+				billboard.LightInfluence = 0.4
+				billboard.MaxDistance = 150
+				billboard.Parent = top
+				local plate = Instance.new("Frame")
+				plate.Name = "Plate"
+				plate.BackgroundTransparency = 1
+				plate.Size = UDim2.fromScale(1, 1)
+				plate.Parent = billboard
+				for _, spec in ipairs({ { "Title", 0.06, 0.52, UI.font.display, Color3.fromRGB(44, 30, 14) }, { "Mark", 0.6, 0.32, UI.font.bold, Color3.fromRGB(74, 46, 28) } }) do
+					local l = Instance.new("TextLabel")
+					l.Name = spec[1]
+					l.BackgroundTransparency = 1
+					l.Position = UDim2.fromScale(0.05, spec[2])
+					l.Size = UDim2.fromScale(0.9, spec[3])
+					l.Font = spec[4]
+					l.TextScaled = true
+					l.TextColor3 = spec[5]
+					l.Parent = plate
+				end
+			end
 			if not billboard then
 				billboard = Instance.new("BillboardGui")
 				billboard.Name = "PedestalSign"
@@ -2939,6 +2967,17 @@ local function enterLobby(worldId)
 		end
 		if lobbyUI.model and not lobbyUI.life then
 			lobbyUI.life = Lobby.buildLife(workspace, lobbyUI.model)
+		end
+		-- (12/11/2026) los faroles de la racha del cofre
+		if lobbyUI.model then
+			task.spawn(function()
+				local okDaily, info = pcall(function()
+					return Remotes:WaitForChild("GetDaily"):InvokeServer()
+				end)
+				if okDaily and typeof(info) == "table" then
+					pcall(lobbyUI.chestStreak, info.streak, info.chestReady)
+				end
+			end)
 		end
 		-- Los amigos que pasean por el parque (LobbyNPCs): una sola vez.
 		if lobbyUI.model and not lobbyUI.npcs then
@@ -4246,10 +4285,46 @@ function lobbyUI.animateChest()
 	end)
 end
 
+--[[
+	(12/11/2026) La racha, a la vista: los siete faroles detrás del cofre
+	(StreakLamp, atributo Day) se encienden según los días de racha (una
+	semana llena enciende los siete) y la placa de la basa la dice. `ready`:
+	si el cofre de hoy está por abrir (los destellos solo entonces).
+]]
+function lobbyUI.chestStreak(streak, ready)
+	local model = lobbyUI.model
+	if not model then
+		return
+	end
+	streak = tonumber(streak) or 0
+	local lit = streak == 0 and 0 or ((streak - 1) % 7 + 1)
+	for _, part in ipairs(model:GetDescendants()) do
+		if part.Name == "StreakLamp" and part:IsA("BasePart") then
+			local on = (part:GetAttribute("Day") or 99) <= lit
+			part.Material = on and Enum.Material.Neon or Enum.Material.Glass
+			part.Color = on and Color3.fromRGB(255, 190, 110) or Color3.fromRGB(92, 74, 56)
+			local light = part:FindFirstChildOfClass("PointLight")
+			if light then
+				light.Enabled = on
+			end
+		elseif part.Name == "ChestPlateGui" then
+			local label = part:FindFirstChild("Streak")
+			if label then
+				label.Text = streak == 0 and "racha · empieza hoy" or string.format("racha · %d día%s", streak, streak == 1 and "" or "s")
+			end
+		elseif part.Name == "ChestSparkles" then
+			part.Enabled = ready ~= false
+		end
+	end
+end
+
 function lobbyUI.openChest()
 	local ok, result = pcall(function()
 		return Remotes:WaitForChild("ClaimChest"):InvokeServer()
 	end)
+	if ok and typeof(result) == "table" then
+		pcall(lobbyUI.chestStreak, result.streak, false)
+	end
 	if ok and typeof(result) == "table" and result.ok then
 		lobbyUI.animateChest()
 		home.celebrate({ chest = true, name = string.format("Cofre diario · racha de %d día%s", result.streak, result.streak == 1 and "" or "s"), reward = result.reward })
@@ -4299,12 +4374,13 @@ function lobbyUI.openDaily()
 			end
 		end)
 	end
+	pcall(lobbyUI.chestStreak, info.streak, info.chestReady)
 	local d = lobbyUI.daily
 	d.levelId = info.levelId
 	d.level.Text = info.levelName
 	d.rule.Text = info.rule
 	d.reward.Text = info.done and "✓ Cumplido hoy · vuelve mañana por otro" or string.format("Premio: ♪ %d notas", info.reward or 0)
-	d.chest.Text = info.chestReady and string.format("🎁 El cofre del tocadiscos te espera (♪ %d, racha %d).", info.chestReward or 0, info.streak or 0)
+	d.chest.Text = info.chestReady and string.format("🎁 El cofre de la plaza te espera (♪ %d, racha %d).", info.chestReward or 0, info.streak or 0)
 		or string.format("🎁 Cofre abierto hoy · racha de %d día%s.", info.streak or 0, info.streak == 1 and "" or "s")
 	local lines = { "🏆 Los mejores de hoy" }
 	local medals = { "🥇", "🥈", "🥉", "4.", "5." }

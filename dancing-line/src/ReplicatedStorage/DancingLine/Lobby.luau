@@ -94,7 +94,10 @@ Lobby.ROOMS = {
 	-- 03/11/2026, el gran rediseño: los colores de las salas pasan de
 	-- pastel a tonos sobrios (ciruela, latón, verde azulado, piedra).
 	-- (04/11/2026: el escenario, de madera y piedra; antes ciruela)
-	{ id = "baile", kind = "music", label = "Escenario", rect = { 31, 15, 39, 25 },
+	-- (12/11/2026) El Escenario cambió su sitio con la cabaña de los
+	-- donadores (lo pidió el dueño): ahora está detrás, al este (antes
+	-- rect = { 31, 15, 39, 25 }, junto a la plaza; ahí va la cabaña).
+	{ id = "baile", kind = "music", label = "Escenario", rect = { 40, 21.5, 47.5, 29 },
 		colors = { rgb(120, 104, 86), rgb(107, 68, 41), rgb(196, 150, 70) } },
 	-- (04/11/2026: el Desafío y el Taller crecieron; sus edificios se
 	-- rehicieron, no solo de color.)
@@ -458,13 +461,23 @@ table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lob
 --[[
 	LA CABAÑA DE LOS DONADORES (12/11/2026). El dueño preparó el diseño (una
 	cabaña de troncos con el tablero TOP DONADORES, un podio de tres y un
-	atril para donar; ServerScriptService.LeaderboardCabana). Va al oeste,
-	pasada la avenida y entre las puertas del Oeste y de la Selva, con su
-	sendero desde la avenida; el tablero mira a la plaza. El servidor
-	(LobbyService) la coloca en donorFrame y rellena el tablero.
+	atril para donar; ServerScriptService.LeaderboardCabana). El tablero
+	mira a la plaza. El servidor (LobbyService) la coloca en donorFrame y
+	rellena el tablero.
+	(12/11/2026, 2ª) El dueño: "está algo lejos, la idea es que sea notoria
+	para todos". Estaba al oeste, pasada la avenida (a 252 studs del
+	centro); ahora en el hueco libre más cercano a la plaza (buscado en
+	Studio con el lobby armado: ~150 studs), al este, junto al Escenario y
+	Luego el dueño: "¿podemos cambiar de posición el escenario a la del
+	donadores?". La cabaña va en el sitio del Escenario, junto a la plaza y
+	al final de su calle (la del este); el Escenario, detrás, con un
+	sendero que rodea la cabaña por el sur. El mástil con el estandarte TOP
+	DONADORES se queda (LobbyService).
 ]]
-Lobby.DONORS = { at = { -22, 20 }, pathFrom = { -8, 20 }, radius = 5.5 }
-table.insert(Lobby.ZONES, { at = Lobby.DONORS.at, radius = Lobby.DONORS.radius, pathFrom = Lobby.DONORS.pathFrom })
+Lobby.DONORS = { at = { 35, 20 }, radius = 4.5 }
+-- el sendero al Escenario, que rodea la cabaña por el sur (rejilla)
+Lobby.STAGE_PATH = { { 30.6, 20.6 }, { 30.8, 25.4 }, { 40.2, 25.4 } }
+table.insert(Lobby.ZONES, { at = Lobby.DONORS.at, radius = Lobby.DONORS.radius })
 -- El marco de la cabaña: su -Z (la cara del tablero) mira a la plaza.
 function Lobby.donorFrame()
 	local d = Lobby.DONORS
@@ -2679,81 +2692,140 @@ local function plaza(model)
 	paving.CastShadow = false
 	-- (04/11/2026: bronce oscuro y fino; el latón brillante contrastaba
 	-- demasiado alrededor del tocadiscos)
-	disc(group, "PavingInlay", center + Vector3.new(0, 0.12, 0), Lobby.DISC_RADIUS * 2 + 1.6, 0.18, rgb(96, 74, 50), Enum.Material.Metal, false).CastShadow = false
-	local vinyl = disc(group, "Vinyl", center + Vector3.new(0, 0.25, 0), Lobby.DISC_RADIUS * 2, 0.5, rgb(30, 28, 34))
-	vinyl.CanCollide = true
-	for _, k in ipairs({ 0.9, 0.76, 0.62, 0.48 }) do
-		local groove = disc(group, "Groove", center + Vector3.new(0, 0.51, 0), Lobby.DISC_RADIUS * 2 * k, 0.02, rgb(74, 70, 100), nil, false)
-		groove.CastShadow = false
-		local inner = disc(group, "Groove", center + Vector3.new(0, 0.52, 0), Lobby.DISC_RADIUS * 2 * k - 0.5, 0.02, rgb(42, 40, 56), nil, false)
-		inner.CastShadow = false
-	end
-	local label = disc(group, "Label", center + Vector3.new(0, 0.54, 0), 16, 0.04, rgb(122, 35, 51), nil, false)
-	label.CastShadow = false
-	disc(group, "LabelRing", center + Vector3.new(0, 0.53, 0), 17.2, 0.04, rgb(217, 164, 65), Enum.Material.Metal, false).CastShadow = false
+	disc(group, "PavingInlay", center + Vector3.new(0, 0.1, 0), Lobby.DISC_RADIUS * 2 + 2.4, 0.16, rgb(96, 74, 50), Enum.Material.Metal, false).CastShadow = false
+	-- (12/11/2026) dentro del aro de bronce, losa de piedra cálida (antes lo
+	-- tapaba el vinilo; sin él quedaba un disco oscuro enorme)
+	disc(group, "PlazaFloor", center + Vector3.new(0, 0.12, 0), Lobby.DISC_RADIUS * 2 + 1.6, 0.18, rgb(164, 148, 126), Enum.Material.Slate, false).CastShadow = false
 	--[[
-		"Empieza aqui": el tutorial, en el centro del disco, delante de
-		donde aparece todo el que entra. Pedestal con su maqueta y el
-		circulo para jugarlo, como en las salas de mundo. Sin tutorial,
-		el eje del disco.
+		LA FOGATA (12/11/2026). El dueño: "la parte del inicio del disco y el
+		globo de texto con el primer nivel no me convence para nada a nivel de
+		idea y diseño; crea algo nuevo que compagine mejor con el lobby". El
+		tocadiscos gigante (vinilo negro, etiqueta, surcos y baldosas de neón
+		de colores), el pedestal con su maqueta y el globo azul neón se van.
+		El lobby es un campamento al atardecer: en el centro, una FOGATA de
+		piedra con su fuego, cuatro bancos de tronco en las diagonales (sin
+		asiento: antes te sentabas sin querer) y ocho faroles en el borde de
+		los adoquines. El primer nivel: de la fogata sale hacia el sitio de
+		aparecer una SENDA EN ZIGZAG de losas con la línea de latón (la línea
+		del juego, en el suelo), que acaba en el círculo de piedra para
+		jugarlo; delante, un monolito con "EMPIEZA AQUÍ" grabado y una placa
+		grabada con el nombre del nivel y tu marca (PedestalTop con Plaque:
+		el cliente la escribe en la piedra, no en un globo).
 	]]
-	-- (04/11/2026: el tutorial se borró; aquí va el PRIMER nivel del juego.)
+	local STONE, STONE_D, ASH = rgb(128, 122, 116), rgb(96, 90, 86), rgb(58, 52, 48)
+	local WALNUT, WALNUT_D, BRASS, CREAM = rgb(118, 78, 48), rgb(74, 46, 28), rgb(196, 150, 70), rgb(242, 234, 216)
+	local fk = kit(group, center, Vector3.new(0, 0, 1))
+	-- el hogar: ceniza, anillo de piedras y una barrera invisible (al fuego no se entra)
+	disc(group, "FireAsh", center + Vector3.new(0, 0.24, 0), 10, 0.12, ASH, Enum.Material.Slate, false).CastShadow = false
+	for i = 0, 11 do
+		local a = i / 12 * math.pi * 2
+		local stone = Scenery.block(group, center, Vector3.new(2.9, 1.6 + (i % 3) * 0.3, 2), (i % 2 == 0) and STONE or STONE_D, 0, Enum.Material.Slate)
+		stone.Name = "FireStone"
+		stone.CFrame = CFrame.new(center + Vector3.new(math.cos(a) * 5.8, 0.9, math.sin(a) * 5.8)) * CFrame.Angles(0, -a + math.pi / 2, math.rad((i % 3 - 1) * 6))
+		stone.CanCollide = true
+	end
+	local guard = fk.cyl("FireGuard", 6, 11.6, 0, 3, 0, STONE, Enum.Material.Slate, true)
+	guard.CFrame = CFrame.new(center + Vector3.new(0, 3, 0)) * CFrame.Angles(0, 0, math.rad(90))
+	guard.Transparency = 1
+	guard.CastShadow = false
+	-- la pila de leña, en tipi
+	for i = 0, 4 do
+		local a = i / 5 * math.pi * 2
+		local log = Scenery.block(group, center, Vector3.new(0.95, 5.6, 0.95), (i % 2 == 0) and WALNUT or WALNUT_D, 0, Enum.Material.Wood)
+		log.Name = "FireLog"
+		log.Shape = Enum.PartType.Cylinder
+		log.Size = Vector3.new(5.6, 0.95, 0.95)
+		local foot = center + Vector3.new(math.cos(a) * 2.3, 0.7, math.sin(a) * 2.3)
+		local tip = center + Vector3.new(0, 4.4, 0)
+		log.CFrame = CFrame.lookAt((foot + tip) / 2, tip) * CFrame.Angles(0, math.rad(90), 0)
+	end
+	-- el fuego: un núcleo de cubitos encendidos (voxel), Fire de Roblox y su luz
+	local core = fk.box("FireCore", Vector3.new(2.3, 2.3, 2.3), 0, 2.1, 0, rgb(255, 150, 60), Enum.Material.Neon)
+	core.Transparency = 0.15
+	core.CFrame = core.CFrame * CFrame.Angles(0, math.rad(45), 0)
+	core.CastShadow = false
+	local top = fk.box("FireCore", Vector3.new(1.3, 1.3, 1.3), 0, 3.6, 0, rgb(255, 210, 110), Enum.Material.Neon)
+	top.Transparency = 0.2
+	top.CastShadow = false
+	local fire = Instance.new("Fire")
+	fire.Size = 10
+	fire.Heat = 9
+	fire.Color = rgb(255, 120, 40)
+	fire.SecondaryColor = rgb(255, 200, 90)
+	fire.Parent = core
+	local warm = Instance.new("PointLight")
+	warm.Color = rgb(255, 160, 80)
+	warm.Range = 40
+	warm.Brightness = 1.6
+	warm.Shadows = true
+	warm.Parent = core
+	-- cuatro bancos de tronco en las diagonales, mirando al fuego
+	for i = 0, 3 do
+		local a = math.rad(45 + i * 90)
+		local at = center + Vector3.new(math.cos(a) * 15, 0, math.sin(a) * 15)
+		local face = CFrame.lookAt(at, Vector3.new(center.X, at.Y, center.Z))
+		local seat = Scenery.block(group, at, Vector3.new(9, 1.5, 1.5), WALNUT, 0, Enum.Material.Wood)
+		seat.Name = "BenchLog"
+		seat.Shape = Enum.PartType.Cylinder
+		seat.CFrame = face * CFrame.new(0, 1.55, 0)
+		seat.CanCollide = true
+		for _, x in ipairs({ -3, 3 }) do
+			local stump = Scenery.block(group, at, Vector3.new(1, 1.6, 1.6), WALNUT_D, 0, Enum.Material.Wood)
+			stump.Name = "BenchStump"
+			stump.Shape = Enum.PartType.Cylinder
+			stump.CFrame = face * CFrame.new(x, 0.5, 0) * CFrame.Angles(0, 0, math.rad(90))
+		end
+	end
+	-- ocho faroles en el borde de los adoquines, entre las calles
+	for i = 0, 7 do
+		local a = math.rad(22.5 + i * 45)
+		local at = center + Vector3.new(math.cos(a) * 29, 0, math.sin(a) * 29)
+		local lk = kit(group, at, Vector3.new(0, 0, 1))
+		lk.box("PlazaLampBase", Vector3.new(1.2, 0.4, 1.2), 0, 0.3, 0, STONE, Enum.Material.Cobblestone, true)
+		lk.box("PlazaLampPost", Vector3.new(0.5, 4.2, 0.5), 0, 2.5, 0, WALNUT_D, Enum.Material.Wood, true)
+		local lamp = lk.box("PlazaLamp", Vector3.new(0.9, 1.1, 0.9), 0, 5.1, 0, rgb(255, 200, 130), Enum.Material.Neon)
+		lamp.CastShadow = false
+		lk.box("PlazaLampCap", Vector3.new(1.2, 0.3, 1.2), 0, 5.8, 0, BRASS, Enum.Material.Metal)
+		local l = Instance.new("PointLight")
+		l.Color = rgb(255, 190, 120)
+		l.Range = 14
+		l.Brightness = 0.9
+		l.Parent = lamp
+	end
+	--[[
+		El primer nivel: la senda en zigzag (la línea del juego en el suelo),
+		de la fogata hacia donde aparece todo el que entra (al sur), y el
+		círculo de piedra para jugarlo.
+	]]
 	local tutorial = Chart.listLevels()[1]
 	local firstWorld = tutorial and (Chart.getLevel(tutorial).world or Chart.getLevel(tutorial).theme) or nil
 	if tutorial then
 		group:SetAttribute("World", firstWorld)
-		local base = CFrame.lookAt(center, center + Vector3.new(0, 0, 1))
-		local body = Scenery.block(group, center, Vector3.new(7, 2.8, 7), rgb(107, 68, 41), 0, Enum.Material.WoodPlanks)
-		body.CFrame = base + Vector3.new(0, 0.5 + 1.4, 0)
-		body.CanCollide = true
-		local trim = Scenery.block(group, center, Vector3.new(7.3, 0.3, 7.3), rgb(217, 164, 65), 0, Enum.Material.Metal)
-		trim.CFrame = base + Vector3.new(0, 0.5 + 2.65, 0)
-		local top = Scenery.block(group, center, Vector3.new(6, 0.5, 6), rgb(242, 234, 216))
-		top.Name = "PedestalTop"
-		top.CFrame = base + Vector3.new(0, 0.5 + 3.05, 0)
-		top.CanCollide = true
-		top:SetAttribute("LevelId", tutorial)
-		top:SetAttribute("Slot", 1)
-		local pts = { Vector3.new(-2.2, 0, 1.4), Vector3.new(-0.6, 0, 1.4), Vector3.new(-0.6, 0, -0.2), Vector3.new(1, 0, -0.2), Vector3.new(1, 0, -1.8) }
-		for k = 1, #pts - 1 do
-			local a = (base * CFrame.new(pts[k])).Position + Vector3.new(0, 3.95, 0)
-			local b = (base * CFrame.new(pts[k + 1])).Position + Vector3.new(0, 3.95, 0)
+		local pts = { Vector3.new(0, 0, 7.4), Vector3.new(0, 0, 8.6), Vector3.new(2.6, 0, 8.6), Vector3.new(2.6, 0, 11.2), Vector3.new(-2.6, 0, 11.2), Vector3.new(-2.6, 0, 13.8), Vector3.new(0, 0, 13.8), Vector3.new(0, 0, 15) }
+		for i = 1, #pts - 1 do
+			local a = (fk.frame * CFrame.new(pts[i])).Position
+			local b = (fk.frame * CFrame.new(pts[i + 1])).Position
 			local dir = (b - a).Unit
-			bar(group, "Road", (a + b) / 2, dir, (b - a).Magnitude + 1.3, 1.3, 0.25, rgb(58, 54, 64)).CastShadow = false
-			bar(group, "Line", (a + b) / 2 + Vector3.new(0, 0.2, 0), dir, (b - a).Magnitude + 0.5, 0.5, 0.2, rgb(240, 82, 66)).CastShadow = false
+			bar(group, "TrailStone", (a + b) / 2 + Vector3.new(0, 0.22, 0), dir, (b - a).Magnitude + 2.2, 2.2, 0.16, rgb(214, 196, 166)).CastShadow = false
+			bar(group, "TrailLine", (a + b) / 2 + Vector3.new(0, 0.34, 0), dir, (b - a).Magnitude + 0.6, 0.6, 0.1, BRASS).CastShadow = false
 		end
-		local padAt = center + Vector3.new(0, 0.5, 1.6 * U)
-		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, rgb(242, 234, 216), Enum.Material.SmoothPlastic, false)
-		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, rgb(150, 116, 72), Enum.Material.Metal, false)
+		local padAt = center + Vector3.new(0, 0.2, 18.5)
+		local pad = disc(group, "PlayPad", padAt + Vector3.new(0, 0.08, 0), 6, 0.16, rgb(214, 196, 166), Enum.Material.Slate, false)
+		disc(group, "PadRing", padAt + Vector3.new(0, 0.06, 0), 6.8, 0.12, BRASS, Enum.Material.Metal, false)
 		trigger(pad, "level", "level:" .. tutorial, 3.4, { World = firstWorld, LevelId = tutorial })
-		-- Un arco blanco sobre el circulo, con el letrero grabado (los de
-		-- madera se quitaron), de cara a quien aparece en la plaza (al sur).
-		local tk = kit(group, padAt, Vector3.new(0, 0, 1))
-		-- El arco, de nogal con remates de latón (03/11/2026).
-		for _, side in ipairs({ -1, 1 }) do
-			tk.box("TutorialPost", Vector3.new(0.9, 6.2, 0.9), side * 4.4, 3.1, 0, rgb(107, 68, 41), Enum.Material.WoodPlanks, true)
-			tk.box("TutorialPostCap", Vector3.new(1.2, 0.4, 1.2), side * 4.4, 7.7, 0, rgb(217, 164, 65), Enum.Material.Metal)
-		end
-		local beam = tk.box("TutorialHeader", Vector3.new(10, 1.8, 0.6), 0, 6.6, 0, rgb(74, 46, 28), Enum.Material.WoodPlanks)
-		headerSign(beam, "EMPIEZA AQUÍ", rgb(242, 234, 216))
-		tk.box("TutorialHeaderTrim", Vector3.new(10.2, 0.25, 0.7), 0, 7.6, 0, rgb(217, 164, 65), Enum.Material.Metal)
-	else
-		disc(group, "Spindle", center + Vector3.new(0, 0.9, 0), 1.6, 0.8, white, nil, false)
-	end
-	-- Dos franjas de brillo sobre la etiqueta: son las que giran (cliente).
-	for k = 0, 1 do
-		local shine = Scenery.block(group, center + Vector3.new(0, 0.58, 0), Vector3.new(14, 0.02, 1.2), rgb(160, 64, 78))
-		shine.Name = "Spin"
-		shine.CastShadow = false
-		shine.CFrame = CFrame.new(center + Vector3.new(0, 0.58, 0)) * CFrame.Angles(0, k * math.pi / 2, 0)
-	end
-	for i = 1, 20 do
-		local a = (i - 1) / 20 * math.pi * 2
-		-- por encima de los adoquines (que llegan a 0.16)
-		local at = center + Vector3.new(math.cos(a), 0, math.sin(a)) * Lobby.BEAT_RADIUS + Vector3.new(0, 0.2, 0)
-		local tile = disc(group, "BeatTile", at, 3.2, 0.1, BEAT_COLORS[(i - 1) % 4 + 1], Enum.Material.Neon, false)
-		tile.CastShadow = false
-		tile:SetAttribute("Index", i)
+		-- El monolito, al lado del círculo y de cara al sitio de aparecer:
+		-- "EMPIEZA AQUÍ" grabado y debajo una placa de latón con el nivel.
+		local mk = kit(group, padAt, Vector3.new(0, 0, 1))
+		mk.box("Monolith", Vector3.new(8, 4.6, 1.6), -8, 2.3, 0, STONE, Enum.Material.Slate, true)
+		mk.box("MonolithCap", Vector3.new(8.4, 0.4, 2), -8, 4.8, 0, STONE_D, Enum.Material.Slate)
+		local header = mk.box("TutorialHeader", Vector3.new(7, 1.4, 0.2), -8, 3.6, 0.86, STONE_D, Enum.Material.Slate)
+		headerSign(header, "EMPIEZA AQUÍ", CREAM, Enum.NormalId.Front)
+		header.CFrame = mk.frame * CFrame.new(-8, 3.6, 0.86) * CFrame.Angles(0, math.pi, 0)
+		local plaque = mk.box("PedestalTop", Vector3.new(6, 1.6, 0.15), -8, 1.7, 0.88, rgb(150, 110, 50), Enum.Material.Metal)
+		plaque.CFrame = mk.frame * CFrame.new(-8, 1.7, 0.88) * CFrame.Angles(0, math.pi, 0)
+		plaque:SetAttribute("LevelId", tutorial)
+		plaque:SetAttribute("Slot", 1)
+		plaque:SetAttribute("Plaque", true)
 	end
 	--[[
 		EL COFRE DIARIO (rehecho el 06/10/2026): un cofre del tesoro de
@@ -2764,43 +2836,101 @@ local function plaza(model)
 		Mira hacia el sur (+Z), donde se pisa para abrirlo.
 	]]
 	local chestAt = Lobby.at(24.3, 15.6)
+	--[[
+		(12/11/2026) EL COFRE DE RACHA, rehecho. El dueño: "mejora el cofre
+		de racha diaria". Un cofre de campamento (nogal oscuro con flejes de
+		hierro y esquinas de latón, cerradura de latón con una piedra ámbar)
+		sobre una basa de piedra con su placa grabada (ChestPlate: "COFRE
+		DIARIO" y la racha, que escribe el cliente), y detrás un ARCO DE SIETE
+		FAROLES (StreakLamp, atributo Day): se encienden tantos como días
+		lleva tu racha (LineClient, lobbyUI.chestStreak). La racha se ve de
+		un vistazo. La tapa sigue siendo ChestLid con su bisagra ChestHinge
+		(el cliente la abre al reclamarlo).
+	]]
 	do
 		local ck = kit(group, chestAt, Vector3.new(0, 0, 1))
-		local woodC, woodDark = rgb(160, 104, 62), rgb(118, 74, 44)
-		local gold = rgb(255, 200, 70)
-		ck.cyl("ChestPedestal", 0.8, 7, 0, 0.4, 0, rgb(128, 122, 116), Enum.Material.Cobblestone, true)
-		ck.cyl("ChestRing", 0.3, 7.6, 0, 0.25, 0, rgb(217, 164, 65), Enum.Material.Metal)
-		ck.box("ChestBody", Vector3.new(4.4, 2.2, 3), 0, 1.9, 0, woodC, Enum.Material.WoodPlanks, true)
-		for _, x in ipairs({ -1.4, 1.4 }) do
-			ck.box("ChestBand", Vector3.new(0.4, 2.3, 3.1), x, 1.9, 0, gold, Enum.Material.Foil)
+		local walnut, walnutD, iron = rgb(110, 70, 42), rgb(74, 46, 28), rgb(52, 48, 50)
+		local brass, stone, stoneD = rgb(196, 150, 70), rgb(128, 122, 116), rgb(96, 90, 86)
+		local Y = 1.1 -- lo que sube la basa
+		-- la basa de piedra y su placa grabada (de cara al sur, donde se pisa)
+		ck.box("ChestPlinth", Vector3.new(6.4, Y, 4.6), 0, Y / 2, 0, stone, Enum.Material.Cobblestone, true)
+		ck.box("ChestPlinthTrim", Vector3.new(6.7, 0.2, 4.9), 0, Y - 0.05, 0, stoneD, Enum.Material.Slate)
+		local plate = ck.box("ChestPlate", Vector3.new(5.6, 0.9, 0.12), 0, Y / 2, 2.33, rgb(150, 110, 50), Enum.Material.Metal)
+		do
+			local gui = Instance.new("SurfaceGui")
+			gui.Name = "ChestPlateGui"
+			gui.Face = Enum.NormalId.Back
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 60
+			gui.LightInfluence = 0.4
+			gui.MaxDistance = 90
+			gui.Parent = plate
+			local function line(name, text, x, w, font)
+				local l = Instance.new("TextLabel")
+				l.Name = name
+				l.BackgroundTransparency = 1
+				l.Position = UDim2.fromScale(x, 0.1)
+				l.Size = UDim2.fromScale(w, 0.8)
+				l.Font = font
+				l.TextScaled = true
+				l.TextColor3 = rgb(44, 30, 14)
+				l.Text = text
+				l.Parent = gui
+			end
+			line("Title", "COFRE DIARIO", 0.04, 0.5, Enum.Font.GothamBlack)
+			line("Streak", "racha · —", 0.56, 0.4, Enum.Font.GothamBold)
+		end
+		-- el cofre
+		ck.box("ChestBody", Vector3.new(4.4, 2.2, 3), 0, Y + 1.1, 0, walnut, Enum.Material.WoodPlanks, true)
+		for _, x in ipairs({ -1.45, 1.45 }) do
+			ck.box("ChestBand", Vector3.new(0.35, 2.3, 3.1), x, Y + 1.1, 0, iron, Enum.Material.Metal)
 		end
 		for _, c in ipairs({ { -2.1, -1.4 }, { 2.1, -1.4 }, { -2.1, 1.4 }, { 2.1, 1.4 } }) do
-			ck.box("ChestCorner", Vector3.new(0.35, 2.3, 0.35), c[1], 1.9, c[2], gold, Enum.Material.Foil)
+			ck.box("ChestCorner", Vector3.new(0.4, 2.3, 0.4), c[1], Y + 1.1, c[2], brass, Enum.Material.Metal)
 		end
-		ck.box("ChestTrim", Vector3.new(4.6, 0.3, 3.2), 0, 2.95, 0, woodDark, Enum.Material.Wood)
-		-- La tapa: medio cilindro tumbado con bandas, y su bisagra atras.
+		for _, z in ipairs({ -1.55, 1.55 }) do
+			ck.box("ChestStud", Vector3.new(3.6, 0.18, 0.12), 0, Y + 0.25, z, iron, Enum.Material.Metal)
+		end
+		ck.box("ChestTrim", Vector3.new(4.6, 0.3, 3.2), 0, Y + 2.15, 0, walnutD, Enum.Material.Wood)
+		-- la tapa: medio cilindro tumbado con flejes, y su bisagra atrás
 		local lid = Instance.new("Model")
 		lid.Name = "ChestLid"
 		lid.Parent = group
-		local hinge = Scenery.block(lid, chestAt, Vector3.new(0.3, 0.3, 0.3), woodDark)
+		local hinge = Scenery.block(lid, chestAt, Vector3.new(0.3, 0.3, 0.3), walnutD)
 		hinge.Name = "ChestHinge"
 		hinge.Transparency = 1
-		hinge.CFrame = ck.at(0, 3.1, -1.5)
-		local dome = Scenery.block(lid, chestAt, Vector3.new(4.4, 3, 3), woodC, 0, Enum.Material.WoodPlanks)
+		hinge.CFrame = ck.at(0, Y + 2.3, -1.5)
+		local dome = Scenery.block(lid, chestAt, Vector3.new(4.4, 3, 3), walnut, 0, Enum.Material.WoodPlanks)
 		dome.Shape = Enum.PartType.Cylinder
-		dome.CFrame = ck.at(0, 3.1, 0)
-		for _, x in ipairs({ -1.4, 1.4 }) do
-			local band = Scenery.block(lid, chestAt, Vector3.new(0.4, 3.1, 3.1), gold, 0, Enum.Material.Foil)
+		dome.CFrame = ck.at(0, Y + 2.3, 0)
+		for _, x in ipairs({ -1.45, 1.45 }) do
+			local band = Scenery.block(lid, chestAt, Vector3.new(0.35, 3.1, 3.1), iron, 0, Enum.Material.Metal)
 			band.Shape = Enum.PartType.Cylinder
-			band.CFrame = ck.at(x, 3.1, 0)
+			band.CFrame = ck.at(x, Y + 2.3, 0)
 		end
-		local lock = Scenery.block(lid, chestAt, Vector3.new(0.9, 1, 0.3), gold, 0, Enum.Material.Foil)
+		local lock = Scenery.block(lid, chestAt, Vector3.new(0.9, 1, 0.3), brass, 0, Enum.Material.Metal)
 		lock.Name = "ChestLock"
-		lock.CFrame = ck.at(0, 2.9, 1.6)
-		local gem = Scenery.block(lid, chestAt, Vector3.new(0.4, 0.4, 0.2), rgb(255, 96, 170), 0, Enum.Material.Neon)
-		gem.CFrame = ck.at(0, 2.95, 1.78) * CFrame.Angles(0, 0, math.rad(45))
-		-- Luz calida y destellos.
-		local glowPart = ck.box("ChestGlow", Vector3.new(1, 1, 1), 0, 4.2, 0, gold)
+		lock.CFrame = ck.at(0, Y + 2.1, 1.6)
+		local gem = Scenery.block(lid, chestAt, Vector3.new(0.42, 0.42, 0.2), rgb(255, 170, 70), 0, Enum.Material.Neon)
+		gem.CFrame = ck.at(0, Y + 2.15, 1.78) * CFrame.Angles(0, 0, math.rad(45))
+		-- el arco de los siete faroles de la racha, detrás del cofre
+		for day = 1, 7 do
+			local a = math.rad(-160 + (day - 1) * (140 / 6))
+			local x, z = math.cos(a) * 5.6, math.sin(a) * 5.6
+			ck.box("StreakPost", Vector3.new(0.4, 2.6, 0.4), x, 1.3, z, walnutD, Enum.Material.Wood, true)
+			ck.box("StreakCap", Vector3.new(0.8, 0.2, 0.8), x, 3.5, z, brass, Enum.Material.Metal)
+			local lamp = ck.box("StreakLamp", Vector3.new(0.7, 0.8, 0.7), x, 2.95, z, rgb(92, 74, 56), Enum.Material.Glass)
+			lamp:SetAttribute("Day", day)
+			lamp.CastShadow = false
+			local l = Instance.new("PointLight")
+			l.Color = rgb(255, 180, 100)
+			l.Range = 7
+			l.Brightness = 1
+			l.Enabled = false
+			l.Parent = lamp
+		end
+		-- luz cálida y destellos (cuando el cofre está por abrir)
+		local glowPart = ck.box("ChestGlow", Vector3.new(1, 1, 1), 0, Y + 3.4, 0, brass)
 		glowPart.Transparency = 1
 		local light = Instance.new("PointLight")
 		light.Color = rgb(255, 214, 120)
@@ -2810,10 +2940,10 @@ local function plaza(model)
 		local sparks = Instance.new("ParticleEmitter")
 		sparks.Name = "ChestSparkles"
 		sparks.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-		sparks.Color = ColorSequence.new(rgb(255, 230, 140))
-		sparks.Size = NumberSequence.new(0.4, 0)
+		sparks.Color = ColorSequence.new(rgb(255, 214, 140))
+		sparks.Size = NumberSequence.new(0.35, 0)
 		sparks.Lifetime = NumberRange.new(1, 1.8)
-		sparks.Rate = 6
+		sparks.Rate = 5
 		sparks.Speed = NumberRange.new(1, 2)
 		sparks.SpreadAngle = Vector2.new(40, 40)
 		sparks.LightEmission = 1
@@ -2922,7 +3052,8 @@ local function plaza(model)
 			block("GatePostCap", pos + Vector3.new(0, height + 0.8, 0), Vector3.new(1.4, 0.4, 1.4), BRASS, Enum.Material.Metal)
 		end
 		-- A dónde lleva cada calle (en el orden de Lobby.WALKS).
-		local DEST = { "TIENDA", "ESCENARIO", "DESAFÍO DIARIO", "TALLER", "SALÓN DE LA FAMA" }
+		-- (12/11/2026) la calle del este lleva ahora a la cabaña de los donadores
+		local DEST = { "TIENDA", "TOP DONADORES", "DESAFÍO DIARIO", "TALLER", "SALÓN DE LA FAMA" }
 		local H = 9 -- alto de los postes de los arcos
 		-- Puntos de anclaje de las guirnaldas, por lado: { t, punto }.
 		local anchors = { top = {}, bottom = {}, left = {}, right = {} }
@@ -3638,6 +3769,16 @@ function freeSpot(p)
 			end
 		end
 	end
+	-- El sendero del Escenario (12/11/2026): nada encima.
+	local sp = Lobby.STAGE_PATH or {}
+	for i = 1, #sp - 1 do
+		local a, b = Vector2.new(sp[i][1], sp[i][2]), Vector2.new(sp[i + 1][1], sp[i + 1][2])
+		local ab = b - a
+		local t = math.clamp((Vector2.new(gx, gy) - a):Dot(ab) / ab:Dot(ab), 0, 1)
+		if (Vector2.new(gx, gy) - (a + ab * t)).Magnitude < 1.4 then
+			return false
+		end
+	end
 	-- Los caminos del pueblo a las puertas de las zonas (de AVENUE_RADIUS
 	-- - 20 al seto, ver parkFence): nada encima (04/11/2026).
 	local fx, fz = p.X - Lobby.ORIGIN.X, p.Z - Lobby.ORIGIN.Z
@@ -4143,9 +4284,16 @@ end
 ]]
 -- El sendero de la cabaña de los donadores (la cabaña la pone el servidor).
 local function donorPath(model)
-	local front = (Lobby.donorFrame() * CFrame.new(0, 0, -19)).Position
-	local from = Lobby.at(Lobby.DONORS.pathFrom[1], Lobby.DONORS.pathFrom[2])
-	gravelPath(model, from, front, 4.5)
+	if Lobby.DONORS.pathFrom then
+		local front = (Lobby.donorFrame() * CFrame.new(0, 0, -19)).Position
+		local from = Lobby.at(Lobby.DONORS.pathFrom[1], Lobby.DONORS.pathFrom[2])
+		gravelPath(model, from, front, 4.5)
+	end
+	-- y el del Escenario, que quedó detrás de la cabaña
+	local pts = Lobby.STAGE_PATH or {}
+	for i = 1, #pts - 1 do
+		gravelPath(model, Lobby.at(pts[i][1], pts[i][2]), Lobby.at(pts[i + 1][1], pts[i + 1][2]), 4.5)
+	end
 end
 
 local function academy(model)
@@ -7054,7 +7202,10 @@ Lobby.WALKERS = {
 		pS = { 20, 25.2, stop = true }, pSW = { 16.1, 23.9 }, pW = { 14.8, 20 }, pNW = { 16.1, 16.1 },
 		-- Calles y salas.
 		sN = { 19, 12.5 }, shop = { 18.5, 6.4, stop = true },
-		sE = { 28.5, 20 }, music = { 32.6, 20, stop = true, act = "dance" },
+		-- (12/11/2026) al final de la calle del este, la cabaña de los
+		-- donadores; el Escenario, detrás, por su sendero (STAGE_PATH)
+		sE = { 28.5, 20 }, donors = { 30.4, 20, stop = true },
+		stagePath = { 30.8, 25.4 }, music = { 42.5, 25.4, stop = true, act = "dance" },
 		sSW = { 17.5, 28.5 }, daily = { 17.5, 32.4, stop = true },
 		sSE = { 25.25, 28.5 }, taller = { 25.5, 32.5, stop = true },
 		sW = { 11.5, 20 }, fame = { 7.6, 20, stop = true },
@@ -7072,7 +7223,7 @@ Lobby.WALKERS = {
 		{ "pN", "pNE" }, { "pNE", "pE" }, { "pE", "pSE" }, { "pSE", "pS" },
 		{ "pS", "pSW" }, { "pSW", "pW" }, { "pW", "pNW" }, { "pNW", "pN" },
 		{ "pN", "sN" }, { "sN", "shop" },
-		{ "pE", "sE" }, { "sE", "music" },
+		{ "pE", "sE" }, { "sE", "donors" }, { "donors", "stagePath" }, { "stagePath", "music" },
 		{ "pSW", "sSW" }, { "sSW", "daily" },
 		{ "pSE", "sSE" }, { "sSE", "taller" },
 		{ "pW", "sW" }, { "sW", "fame" },
@@ -7728,6 +7879,31 @@ function Lobby.buildLife(parent, lobbyModel)
 				table.insert(items, {
 					update = function(now)
 						obj.CFrame = base * CFrame.Angles(0, now * 1.2, 0)
+					end,
+				})
+			elseif obj.Name == "PlazaLamp" then
+				-- (12/11/2026) los faroles de la fogata laten suave al pulso, en ola
+				local p = obj.CFrame.Position
+				local phase = (math.atan2(p.Z - Lobby.ORIGIN.Z, p.X - Lobby.ORIGIN.X) / (math.pi * 2)) % 1
+				local light = obj:FindFirstChildOfClass("PointLight")
+				table.insert(items, {
+					update = function(now)
+						local k = 1 - ((now / beat + phase) % 1)
+						obj.Transparency = 0.25 - k * 0.25
+						if light then
+							light.Brightness = 0.7 + k * 0.6
+						end
+					end,
+				})
+			elseif obj.Name == "FireCore" then
+				-- el fuego tiembla
+				local base, size0 = obj.CFrame, obj.Size
+				local seed = base.Position.Y * 3.1
+				table.insert(items, {
+					update = function(now)
+						local s = 1 + math.sin(now * 9 + seed) * 0.08 + math.sin(now * 5.3 + seed) * 0.06
+						obj.Size = Vector3.new(size0.X * s, size0.Y * s * 1.12, size0.Z * s)
+						obj.CFrame = base * CFrame.Angles(0, now * 0.8, 0)
 					end,
 				})
 			elseif obj.Name == "BeatTile" then

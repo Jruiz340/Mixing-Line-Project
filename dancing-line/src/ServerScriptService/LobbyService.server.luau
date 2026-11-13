@@ -48,7 +48,18 @@ local MEDALS = { "1.º", "2.º", "3.º" }
 	la tienda. Devuelve el modelo y su Humanoid (o nil si no se pudo cargar:
 	sin acceso a la API, por ejemplo).
 ]]
-local function standing(userId, feet, facing)
+--[[
+	(12/11/2026) Los del podio BAILAN, cada puesto con un baile distinto (el
+	dueño: "que estén bailando con un emote diferente cada uno en su
+	podio"). Los bailes de Roblox, en R15 y en R6.
+]]
+local DANCES = {
+	{ R15 = "rbxassetid://507771019", R6 = "rbxassetid://182435998" },
+	{ R15 = "rbxassetid://507776043", R6 = "rbxassetid://182491037" },
+	{ R15 = "rbxassetid://507777268", R6 = "rbxassetid://182491065" },
+}
+
+local function standing(userId, feet, facing, dance)
 	local ok, model = pcall(function()
 		return Players:CreateHumanoidModelFromUserId(userId)
 	end)
@@ -93,7 +104,13 @@ local function standing(userId, feet, facing)
 			if typeof(propia) == "number" and propia ~= 0 then
 				pose.AnimationId = "rbxassetid://" .. propia
 			end
-			animator:LoadAnimation(pose):Play()
+			local d = dance and DANCES[(dance - 1) % #DANCES + 1]
+			if d then
+				pose.AnimationId = humanoid.RigType == Enum.HumanoidRigType.R6 and d.R6 or d.R15
+			end
+			local track = animator:LoadAnimation(pose)
+			track.Looped = true
+			track:Play()
 		end)
 	end
 	for _, part in ipairs(model:GetDescendants()) do
@@ -121,7 +138,7 @@ end
 
 local function statue(userId, place, points, podium, facing)
 	local spot = podium.CFrame.Position + Vector3.new(0, podium.Size.Y / 2, 0)
-	local model = standing(userId, spot, facing)
+	local model = standing(userId, spot, facing, place)
 	if not model then
 		return nil
 	end
@@ -313,6 +330,64 @@ local function buildDonorCabin()
 		prompt.RequiresLineOfSight = false
 		prompt.Parent = kioskPart
 	end
+	--[[
+		EL MÁSTIL (12/11/2026): para que la cabaña se vea desde la plaza
+		por encima del Escenario, un mástil de nogal de 34 studs en su
+		esquina de delante con un estandarte dorado "TOP DONADORES" por las
+		dos caras, una corona de latón arriba y un farol.
+	]]
+	do
+		local mast = Instance.new("Model")
+		mast.Name = "DonorMast"
+		local function piece(name, size, cf, color, material, shape)
+			local p = Instance.new("Part")
+			p.Name = name
+			p.Anchored = true
+			p.Size = size
+			p.CFrame = cf
+			p.Color = color
+			p.Material = material or Enum.Material.Wood
+			p.TopSurface, p.BottomSurface = Enum.SurfaceType.Smooth, Enum.SurfaceType.Smooth
+			if shape then
+				p.Shape = shape
+			end
+			p.Parent = mast
+			return p
+		end
+		local foot = frame * CFrame.new(-23.5, 0, -15)
+		local walnut, brass, cream = Color3.fromRGB(74, 46, 28), Color3.fromRGB(217, 164, 65), Color3.fromRGB(242, 234, 216)
+		piece("MastBase", Vector3.new(3, 1.2, 3), foot * CFrame.new(0, 0.6, 0), Color3.fromRGB(118, 112, 104), Enum.Material.Cobblestone)
+		piece("MastPole", Vector3.new(34, 0.9, 0.9), foot * CFrame.new(0, 17.6, 0) * CFrame.Angles(0, 0, math.rad(90)), walnut, Enum.Material.Wood, Enum.PartType.Cylinder)
+		piece("MastCap", Vector3.new(1.6, 1.6, 1.6), foot * CFrame.new(0, 35, 0), brass, Enum.Material.Metal, Enum.PartType.Ball)
+		local lamp = piece("MastLamp", Vector3.new(1, 1.4, 1), foot * CFrame.new(0, 33.4, 0), Color3.fromRGB(255, 196, 120), Enum.Material.Neon)
+		local glow = Instance.new("PointLight")
+		glow.Color, glow.Range, glow.Brightness = Color3.fromRGB(255, 179, 102), 18, 1.5
+		glow.Parent = lamp
+		-- el estandarte cuelga de una vara, mirando a la plaza
+		piece("BannerRod", Vector3.new(9, 0.35, 0.35), foot * CFrame.new(4.5, 31.6, 0), brass, Enum.Material.Metal)
+		local banner = piece("Banner", Vector3.new(8, 12, 0.2), foot * CFrame.new(4.5, 25.4, 0), Color3.fromRGB(150, 50, 70), Enum.Material.Fabric)
+		banner.CanCollide = false
+		piece("BannerTrim", Vector3.new(8.2, 0.5, 0.3), foot * CFrame.new(4.5, 19.3, 0), brass, Enum.Material.Metal).CanCollide = false
+		for _, face in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+			local gui = Instance.new("SurfaceGui")
+			gui.Face = face
+			gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+			gui.PixelsPerStud = 40
+			gui.LightInfluence = 0.2
+			local l = Instance.new("TextLabel")
+			l.BackgroundTransparency = 1
+			l.Size = UDim2.fromScale(0.86, 0.8)
+			l.Position = UDim2.fromScale(0.07, 0.1)
+			l.Font = Enum.Font.FredokaOne
+			l.TextScaled = true
+			l.TextWrapped = true
+			l.TextColor3 = cream
+			l.Text = "TOP\nDONA-\nDORES"
+			l.Parent = gui
+			gui.Parent = banner
+		end
+		mast.Parent = cabin
+	end
 	cabin.Parent = lobby
 	-- el pasto del terreno atravesaba la tarima: debajo, tierra
 	if Lobby.parkIsTerrain then
@@ -363,7 +438,7 @@ local function refreshDonors(cabin)
 		local spot = cabin:FindFirstChild("Spot_" .. place, true)
 		local userId = entry and tonumber(entry.key)
 		if spot and userId then
-			local model = standing(userId, spot.Position + Vector3.new(0, spot.Size.Y / 2, 0), facing)
+			local model = standing(userId, spot.Position + Vector3.new(0, spot.Size.Y / 2, 0), facing, place)
 			if model then
 				model.Name = "Donor" .. place
 				model.Parent = folder

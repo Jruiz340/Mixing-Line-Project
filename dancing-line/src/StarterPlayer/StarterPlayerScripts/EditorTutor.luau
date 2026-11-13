@@ -1496,7 +1496,9 @@ function EditorTutor.start(ctx)
 	bubbleText.Font = UI.font.display
 	bubbleText.TextSize = 16
 	bubbleText.TextWrapped = true
-	bubbleText.TextColor3 = UI.pastel.lilac.ink
+	-- (12/11/2026) el globo es blanco: letra oscura (la "ink" es crema desde
+	-- el rediseño y no se leía)
+	bubbleText.TextColor3 = UI.pastel.lilac.lip
 	bubbleText.Text = "¡Hola! ¿Te enseño a usar el editor? 🎓"
 	bubbleText.Parent = bubbleFrame
 	local tail = Instance.new("Frame")

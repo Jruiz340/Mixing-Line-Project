@@ -90,7 +90,7 @@ function LobbyMinigames.start(ctx)
 	title.BackgroundTransparency = 1
 	title.Font = UI.font.display
 	title.TextSize = 21
-	title.TextColor3 = UI.pastel.lilac.ink
+	title.TextColor3 = UI.pastel.lilac.lip -- (12/11/2026) sobre blanco: oscura
 	title.Position = UDim2.new(0, 16, 0, 6)
 	title.Size = UDim2.new(1, -80, 0, 26)
 	title.Parent = hud
@@ -98,7 +98,7 @@ function LobbyMinigames.start(ctx)
 	info.BackgroundTransparency = 1
 	info.Font = UI.font.bold
 	info.TextSize = 16
-	info.TextColor3 = UI.pastel.lilac.ink
+	info.TextColor3 = UI.pastel.lilac.lip
 	info.Position = UDim2.new(0, 16, 0, 34)
 	info.Size = UDim2.new(1, -80, 0, 24)
 	info.Parent = hud
@@ -654,11 +654,12 @@ function LobbyMinigames.start(ctx)
 		self.offer = id
 		local t = UI.pastel[data.tint]
 		cardTitle.Text = data.icon .. "  " .. data.title
-		cardTitle.TextColor3 = t.ink
+		-- (12/11/2026) la tarjeta es blanca: letra oscura (lip), no la crema
+		cardTitle.TextColor3 = t.lip
 		cardHow.Text = data.how
-		cardHow.TextColor3 = t.ink
+		cardHow.TextColor3 = t.lip
 		cardPrize.Text = "🎁 " .. data.prize
-		cardPrize.TextColor3 = t.ink:Lerp(Color3.new(1, 1, 1), 0.25)
+		cardPrize.TextColor3 = t.lip:Lerp(Color3.new(1, 1, 1), 0.2)
 		cardStroke.Color = t.lip
 		card.Visible = true
 		UI.pop(card, 0.85)

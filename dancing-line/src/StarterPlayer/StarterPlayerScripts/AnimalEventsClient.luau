@@ -88,7 +88,7 @@ function AnimalEventsClient.start(ctx)
 		l.Font = font
 		l.TextSize = size
 		l.TextWrapped = true
-		l.TextColor3 = UI.pastel.mint.ink
+		l.TextColor3 = UI.pastel.mint.lip -- (12/11/2026) sobre blanco: oscura
 		l.Position = UDim2.new(0, 16, 0, y)
 		l.Size = UDim2.new(1, -80, 0, size + 8)
 		l.TextXAlignment = Enum.TextXAlignment.Left
