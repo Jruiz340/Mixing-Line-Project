@@ -2447,8 +2447,11 @@ lobbyUI.players.TextWrapped = true
 lobbyUI.nav = Instance.new("Frame")
 lobbyUI.nav.Name = "Nav"
 lobbyUI.nav.BackgroundTransparency = 1
-lobbyUI.nav.AnchorPoint = Vector2.new(0, 0.5)
-lobbyUI.nav.Position = UDim2.new(0, 16, 0.5, 10)
+-- Va JUSTO DEBAJO de la tarjeta y mide lo que ocupan sus filas
+-- (lobbyUI.layoutNav, al final de las pastillas): antes iba centrada en un
+-- marco fijo de 4 filas y, con las 10 del dueño o en pantallas bajas
+-- (movil apaisado), se salia por arriba y tapaba la tarjeta (13/11/2026).
+lobbyUI.nav.Position = UDim2.new(0, 16, 0, 156)
 lobbyUI.nav.Size = UDim2.new(0, 176, 0, 380)
 lobbyUI.nav.Parent = lobbyUI.frame
 do
@@ -2456,10 +2459,10 @@ do
 	grid.CellSize = UDim2.new(0, 80, 0, 84)
 	grid.CellPadding = UDim2.new(0, 12, 0, 10)
 	grid.SortOrder = Enum.SortOrder.LayoutOrder
-	grid.VerticalAlignment = Enum.VerticalAlignment.Center
+	grid.VerticalAlignment = Enum.VerticalAlignment.Top
 	grid.Parent = lobbyUI.nav
 end
-UI.fit(lobbyUI.nav, 1280, 760, 0.6, 1)
+lobbyUI.navFit = UI.fit(lobbyUI.nav, 1280, 760, 0.6, 1)
 
 -- JUGAR y Bailar, abajo al centro.
 lobbyUI.bottom = Instance.new("Frame")
@@ -3340,6 +3343,42 @@ if require(Modules:WaitForChild("EditorAccess")).isOwner(Players.LocalPlayer.Use
 		end,
 	})
 end
+
+-- La rejilla, debajo de la tarjeta: alto = sus filas; si no cabe hasta el
+-- borde de abajo, encoge (nunca mas grande que su UI.fit).
+function lobbyUI.layoutNav()
+	local n = 0
+	for _, c in lobbyUI.nav:GetChildren() do
+		if c:IsA("GuiObject") and c.Visible then
+			n += 1
+		end
+	end
+	local rows = math.max(1, math.ceil(n / 2))
+	local h = rows * 84 + (rows - 1) * 10
+	lobbyUI.nav.Size = UDim2.new(0, 176, 0, h)
+	local cardFit = lobbyUI.card:FindFirstChild("Fit")
+	local cardScale = cardFit and cardFit.Scale or 1
+	local top = lobbyUI.card.Position.Y.Offset + 82 * cardScale + 10
+	lobbyUI.nav.Position = UDim2.new(0, 16, 0, top)
+	local frameH = lobbyUI.frame.AbsoluteSize.Y
+	if frameH < 1 then
+		return
+	end
+	-- lo que hay desde la tarjeta hasta el borde de abajo (con margen)
+	local avail = frameH - (lobbyUI.card.AbsolutePosition.Y - lobbyUI.frame.AbsolutePosition.Y)
+		- 82 * cardScale - 10 - 16
+	local base = math.clamp(math.min(workspace.CurrentCamera.ViewportSize.X / 1280, workspace.CurrentCamera.ViewportSize.Y / 760), 0.45, 1)
+	local s = math.clamp(math.min(base, avail / h), 0.4, 1)
+	lobbyUI.navFit:SetAttribute("Base", s)
+	lobbyUI.navFit.Scale = s
+end
+task.defer(lobbyUI.layoutNav)
+lobbyUI.nav.ChildAdded:Connect(function()
+	task.defer(lobbyUI.layoutNav)
+end)
+lobbyUI.frame:GetPropertyChangedSignal("AbsoluteSize"):Connect(function()
+	task.defer(lobbyUI.layoutNav)
+end)
 
 -- JUGAR, siempre a mano: no hace falta caminar hasta una sala.
 lobbyUI.play = UI.tile(lobbyUI.bottom, {

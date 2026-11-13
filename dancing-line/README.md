@@ -5023,6 +5023,13 @@ Sobre la pista de la línea de tiempo (`S.drawTicks`, en Interface), además de 
 - **Guía paso a paso** (`Editor/Tour.luau`): pasos nuevos que señalan Esquema, Propiedades, Herramientas, el buscador (⌘) y el bucle A–B.
 Vistos en Studio los dibujos nuevos. Pruebas 355/355.
 
+### Primer Play en la laptop nueva: la rejilla de la plaza y la guirnalda (13/11/2026)
+
+Primer Play de verdad (MCP de Studio en la laptop nueva). Todo arranca sin errores de nuestros scripts (en Studio `[Pruebas] 356/356 bien`); los avisos de animaciones `1113752682` / `203785492` vienen de los avatares de Roblox, no del juego. Dos fallos vistos y arreglados:
+- **La rejilla de pastillas tapaba la tarjeta del jugador** (el dueño: también en el celular). Iba centrada en un marco fijo de 4 filas; el dueño tiene 10 pastillas (5 filas) y en pantallas bajas (móvil apaisado, ventana de Studio) se salía por arriba. Ahora (`lobbyUI.layoutNav`, LineClient) va justo debajo de la tarjeta, mide sus filas reales y encoge si no cabe hasta abajo; se recoloca al añadir pastillas o cambiar el tamaño de pantalla.
+- **Cuadros blancos enormes en la plaza**: eran las bombillas de la guirnalda (`PlazaBulb`), que cuelgan a la altura de la cámara (7,5 frente a 8) y pasaban a 4 studs delante de ella. `LobbyLife` desvanece en tu pantalla (`LocalTransparencyModifier`) bombillas y cable a menos de 9 studs de la cámara (a 4, no se ven); vuelve a buscarlas cada 5 s por StreamingEnabled.
+Pendiente de mirar: en Ofertas, la tarjeta de "Notas x2" salió una vez con el cuadro del icono vacío; y el nombre en la tarjeta del jugador se lee poco (claro sobre blanco).
+
 
 ### Icono y miniatura de la experiencia
 

@@ -333,6 +333,27 @@ function LobbyLife.start(lobbyModel)
 	end
 
 
+	-- La guirnalda de la plaza cuelga a la altura de la camara: si pasaba a
+	-- 4 studs delante, cada bombilla se veia como un cuadro blanco enorme
+	-- (13/11/2026, primer Play en la laptop nueva). Lo que queda cerca de la
+	-- camara se desvanece (solo en tu pantalla).
+	-- (con StreamingEnabled la plaza llega poco a poco: se vuelve a mirar
+	-- cada 5 s)
+	local garland, garlandAt = {}, -math.huge
+	local function findGarland()
+		garlandAt = os.clock()
+		table.clear(garland)
+		local plaza = lobbyModel and lobbyModel:FindFirstChild("Plaza", true)
+		local gates = plaza and plaza:FindFirstChild("PlazaGates")
+		if gates then
+			for _, p in gates:GetDescendants() do
+				if p:IsA("BasePart") and (p.Name == "PlazaBulb" or p.Name == "PlazaWire") then
+					table.insert(garland, p)
+				end
+			end
+		end
+	end
+
 	self.connection = RunService.Heartbeat:Connect(function(dt)
 		if self.paused then
 			return
@@ -340,6 +361,15 @@ function LobbyLife.start(lobbyModel)
 		local now = os.clock()
 		local eye = camera.CFrame.Position
 		local strength = gust(now)
+
+		if now - garlandAt > 5 then
+			findGarland()
+		end
+		for _, p in ipairs(garland) do
+			-- de 9 studs para dentro empieza a irse; a 4, no se ve
+			local d = (p.Position - eye).Magnitude
+			p.LocalTransparencyModifier = d < 9 and math.clamp((9 - d) / 5, 0, 1) or 0
+		end
 
 
 
