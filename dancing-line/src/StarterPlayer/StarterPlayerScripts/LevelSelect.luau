@@ -50,6 +50,8 @@ local PathBuilder = require(Modules:WaitForChild("PathBuilder"))
 local Stage = require(Modules:WaitForChild("Stage"))
 local Theme = require(Modules:WaitForChild("Theme"))
 local World = require(Modules:WaitForChild("World"))
+-- (13/11/2026) Las PORTADAS: una isla ilustrada por mundo (ver LevelCovers).
+local LevelCovers = require(Modules:WaitForChild("LevelCovers"))
 
 local LevelSelect = {}
 
@@ -206,6 +208,11 @@ function LevelSelect.buildDiorama(viewport, levelId)
 	end
 	local lvl = Chart.getLevel(levelId)
 	local theme = Theme.get(lvl)
+	-- Si su mundo tiene PORTADA, la portada (no un trozo del nivel).
+	local cover = LevelCovers.build(viewport, lvl, theme)
+	if cover then
+		return cover.center, cover.radius, cover
+	end
 	local scene = typeof(lvl.scene) == "table" and lvl.scene or nil
 	local at, dir, half = startOf(scene)
 	at = at or Vector3.zero
@@ -323,6 +330,26 @@ function LevelSelect.build(parent, ctx)
 	frame(plinth, { name = "Brass", size = UDim2.new(1, 8, 0, 3), pos = UDim2.new(0.5, 0, 0, -2), anchor = Vector2.new(0.5, 0), color = BRASS, radius = 2 }).ZIndex = 3
 	frame(plinth, { name = "Base", size = UDim2.new(1, -40, 0, 12), pos = UDim2.new(0.5, 0, 1, 0), anchor = Vector2.new(0.5, 0), color = WALNUT_D, radius = 3 }).ZIndex = 2
 
+	-- EL CUADRO DE LA PORTADA (13/11/2026): el cielo del nivel en degradado,
+	-- con marco de latón; la isla flota dentro. Solo con portada: los
+	-- niveles sin ella (comunidad) siguen con su maqueta sobre la peana.
+	local coverFrame = frame(stageArea, { name = "Cover", size = UDim2.new(0, 660, 0, 404), pos = UDim2.new(0.5, 0, 0, 2), anchor = Vector2.new(0.5, 0), color = rgb(255, 255, 255), radius = 22 })
+	coverFrame.Visible = false
+	coverFrame.ZIndex = 2
+	stroke(coverFrame, BRASS, 2.5, 0)
+	local coverSky = Instance.new("UIGradient")
+	coverSky.Rotation = 90
+	coverSky.Parent = coverFrame
+	-- un velo abajo, para que la isla "flote" sobre bruma
+	local coverMist = frame(coverFrame, { name = "Mist", size = UDim2.new(1, 0, 0.45, 0), pos = UDim2.new(0, 0, 0.55, 0), color = rgb(255, 255, 255), radius = 22 })
+	coverMist.ZIndex = 2
+	do
+		local g = Instance.new("UIGradient")
+		g.Rotation = 90
+		g.Transparency = NumberSequence.new(1, 0.55)
+		g.Parent = coverMist
+	end
+
 	local viewport = Instance.new("ViewportFrame")
 	viewport.Name = "Diorama"
 	viewport.BackgroundTransparency = 1
@@ -339,6 +366,34 @@ function LevelSelect.build(parent, ctx)
 	viewport.CurrentCamera = vcam
 	api.diorama = viewport
 	local dioCenter, dioRadius = Vector3.zero, 60
+	local coverInfo = nil
+	-- Con portada: el cuadro con el cielo, el visor encajado en él y sin
+	-- peana; sin ella, como antes.
+	local function applyCover(info)
+		coverInfo = info
+		local on = info ~= nil
+		coverFrame.Visible = on
+		halo.Visible = not on
+		plinth.Visible = not on
+		plinthShadow.Visible = not on
+		if on then
+			coverSky.Color = ColorSequence.new(info.sky.top, info.sky.bottom)
+			coverMist.BackgroundColor3 = info.sky.bottom:Lerp(Color3.new(1, 1, 1), 0.35)
+			viewport.AnchorPoint = Vector2.new(0.5, 0)
+			viewport.Position = UDim2.new(0.5, 0, 0, 4)
+			viewport.Size = UDim2.new(0, 652, 0, 398)
+			viewport.Ambient = rgb(178, 170, 178)
+			viewport.LightColor = rgb(255, 244, 228)
+			viewport.LightDirection = Vector3.new(-0.7, -1.2, 0.4)
+		else
+			viewport.AnchorPoint = Vector2.new(0, 0)
+			viewport.Position = UDim2.new(0, 0, 0, -6)
+			viewport.Size = UDim2.new(0, 720, 0, 430)
+			viewport.Ambient = rgb(150, 146, 150)
+			viewport.LightColor = rgb(255, 240, 220)
+			viewport.LightDirection = Vector3.new(-1, -1.6, -0.5)
+		end
+	end
 
 	-- Flechas (solo si hay más de un nivel).
 	local function arrow(label, x, name, delta)
@@ -641,8 +696,10 @@ function LevelSelect.build(parent, ctx)
 			face.Visible = false
 		end
 		credits.Text = lvl.credits or ""
-		-- La maqueta.
-		dioCenter, dioRadius = LevelSelect.buildDiorama(viewport, id)
+		-- La maqueta (o la portada).
+		local info
+		dioCenter, dioRadius, info = LevelSelect.buildDiorama(viewport, id)
+		applyCover(info)
 		-- Entrada suave de la ficha.
 		title.TextTransparency = 1
 		subtitle.TextTransparency = 1
@@ -651,7 +708,9 @@ function LevelSelect.build(parent, ctx)
 	end
 
 	function api.buildDiorama(id)
-		dioCenter, dioRadius = LevelSelect.buildDiorama(viewport, id)
+		local info
+		dioCenter, dioRadius, info = LevelSelect.buildDiorama(viewport, id)
+		applyCover(info)
 	end
 
 	function api.select(delta)
@@ -668,6 +727,14 @@ function LevelSelect.build(parent, ctx)
 	-- La maqueta gira despacio, un poco desde arriba.
 	RunService.RenderStepped:Connect(function()
 		if not canvas.Visible or not parent.Visible then
+			return
+		end
+		if coverInfo then
+			-- La portada no gira: está compuesta desde un sitio. Se mece.
+			local yaw = coverInfo.yaw + math.sin(os.clock() * 0.35) * 0.1
+			local r = dioRadius * 2.4
+			local eye = dioCenter + Vector3.new(math.cos(yaw) * r, r * 0.5, math.sin(yaw) * r)
+			vcam.CFrame = CFrame.lookAt(eye, dioCenter + Vector3.new(0, 3 + math.sin(os.clock() * 0.6) * 0.4, 0))
 			return
 		end
 		local angle = os.clock() * 0.18 + 0.6
