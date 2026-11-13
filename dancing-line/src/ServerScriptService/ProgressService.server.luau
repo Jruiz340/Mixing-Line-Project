@@ -428,7 +428,69 @@ end)
 	deshace y se contesta "todavia no" (Roblox lo reintentara). El id de
 	compra se recuerda para no dar nunca dos veces lo mismo.
 ]]
+--[[
+	LAS DONACIONES (12/11/2026). Una donación no da nada en el juego: se
+	suma al total de quien dona (MixingLine_Donations_v1, con los ids de
+	compra para no contar dos veces) y ese total va al tablero
+	(MixingLine_DonorsTop_v1, ordenado; lo lee LobbyService). No hace falta
+	que el jugador siga en el servidor.
+]]
+local donationStore = DataStoreService:GetDataStore("MixingLine_Donations_v1")
+local donorsTop = DataStoreService:GetOrderedDataStore("MixingLine_DonorsTop_v1")
+local function donationOf(productId)
+	for _, d in ipairs(Config.donations or {}) do
+		if d.id ~= 0 and d.id == productId then
+			return d
+		end
+	end
+	return nil
+end
+local function donate(info, robux)
+	local key = tostring(info.PlayerId)
+	local purchase = tostring(info.PurchaseId)
+	local total = nil
+	local ok = pcall(function()
+		donationStore:UpdateAsync(key, function(old)
+			old = typeof(old) == "table" and old or {}
+			old.total = tonumber(old.total) or 0
+			old.receipts = typeof(old.receipts) == "table" and old.receipts or {}
+			total = old.total
+			if old.receipts[purchase] then
+				return nil -- ya contada (un reintento de Roblox)
+			end
+			old.total += robux
+			old.receipts[purchase] = os.time()
+			-- solo las 100 últimas compras (basta para los reintentos)
+			local n, oldest, oldestT = 0, nil, math.huge
+			for id, at in pairs(old.receipts) do
+				n += 1
+				if at < oldestT then
+					oldest, oldestT = id, at
+				end
+			end
+			if n > 100 and oldest then
+				old.receipts[oldest] = nil
+			end
+			total = old.total
+			return old
+		end)
+	end)
+	if not ok then
+		return Enum.ProductPurchaseDecision.NotProcessedYet
+	end
+	pcall(function()
+		donorsTop:SetAsync(key, total)
+	end)
+	-- el tablero se refresca enseguida (LobbyService mira este atributo)
+	ReplicatedStorage:SetAttribute("DonorsVersion", (ReplicatedStorage:GetAttribute("DonorsVersion") or 0) + 1)
+	return Enum.ProductPurchaseDecision.PurchaseGranted
+end
+
 MarketplaceService.ProcessReceipt = function(info)
+	local donation = donationOf(info.ProductId)
+	if donation then
+		return donate(info, donation.robux)
+	end
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	local product = Premium.productById(info.ProductId)
 	if not player or not product then

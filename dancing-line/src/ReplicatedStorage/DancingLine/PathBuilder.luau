@@ -67,10 +67,13 @@ end
 	mismo paso de frame que mueve todo lo demas.
 ]]
 PathBuilder.DIAMOND_SIZE = 1.5
+-- (12/11/2026) el dueño: "aumenta el tamaño de las coronas y diamantes en el
+-- gameplay, ya que son algo pequeños": todo lo que se recoge, 1,5 veces
+PathBuilder.PICKUP_SCALE = 1.5
 PathBuilder.DIAMOND_TILT = CFrame.Angles(math.rad(45), 0, math.rad(35.264))
 
 function PathBuilder.diamondHeight(surface)
-	return (surface or 0) + Config.lineHeight + 0.9
+	return (surface or 0) + Config.lineHeight + 1.4
 end
 
 --[[
@@ -159,8 +162,8 @@ local function fromPrefab(name, width, lightColor, range)
 end
 
 function PathBuilder.gemModel(color, size)
-	local s = size or PathBuilder.DIAMOND_SIZE
-	local nice = fromPrefab("diamante", s * 2, color, 7)
+	local s = (size or PathBuilder.DIAMOND_SIZE) * PathBuilder.PICKUP_SCALE
+	local nice = fromPrefab("diamante", s * 2, color, 9)
 	if nice then
 		return nice
 	end
@@ -224,7 +227,7 @@ function PathBuilder.buildCrowns(parent, checkpoints, surface)
 	for i, c in ipairs(checkpoints) do
 		local y = c.y or PathBuilder.diamondHeight(surface)
 		local center = CFrame.new(c.x, y, c.z)
-		local nice = fromPrefab("corona", 2.9, PathBuilder.CROWN_COLOR, 10)
+		local nice = fromPrefab("corona", 2.9 * PathBuilder.PICKUP_SCALE, PathBuilder.CROWN_COLOR, 12)
 		if nice then
 			nice.Name = string.format("Crown%02d", i)
 			nice:PivotTo(center)

@@ -223,6 +223,183 @@ task.spawn(function()
 end)
 
 --[[
+	LA CABAÑA DE LOS DONADORES (12/11/2026). El modelo del dueño
+	(ServerScriptService.LeaderboardCabana, piezas de Roblox con sus
+	SurfaceGui) va en Lobby.donorFrame, sin su decorado de nieve (el disco y
+	los pinos nevados: el campamento tiene los suyos). El tablero lee el top
+	10 de MixingLine_DonorsTop_v1 (lo escribe ProgressService al donar):
+	nombre y Robux en cada fila y los tres primeros, de estatua en el
+	podio. El atril lleva el ProximityPrompt "Donar" (el menú, en el
+	cliente: DonorKiosk).
+]]
+local donorsTop = DataStoreService:GetOrderedDataStore("MixingLine_DonorsTop_v1")
+local DONOR_REFRESH = 120
+local donorNames = {}
+
+local function thousands(n)
+	local s = tostring(math.floor(n or 0))
+	local out = s:reverse():gsub("(%d%d%d)", "%1."):reverse()
+	return (out:gsub("^%.", ""))
+end
+
+local function donorName(userId)
+	if not donorNames[userId] then
+		local ok, n = pcall(function()
+			return Players:GetNameFromUserIdAsync(userId)
+		end)
+		if not ok then
+			return "?"
+		end
+		donorNames[userId] = n
+	end
+	return donorNames[userId]
+end
+
+local function buildDonorCabin()
+	local lobby = workspace:FindFirstChild("Lobby")
+	local source = script.Parent:FindFirstChild("LeaderboardCabana")
+	if not lobby or not source then
+		return nil
+	end
+	local cabin = source:Clone()
+	cabin.Name = "DonorCabin"
+	local decor = cabin:FindFirstChild("Decor")
+	if decor then
+		decor:Destroy()
+	end
+	-- ni nieve en el tejado (el campamento no tiene; se ve la madera)
+	for _, d in ipairs(cabin:GetDescendants()) do
+		if d:IsA("BasePart") and d.Name:match("^Roof_Snow") then
+			d:Destroy()
+		end
+	end
+	-- el modelo viene con su suelo en y = 0 y el tablero mirando a -Z
+	local frame = Lobby.donorFrame()
+	cabin:PivotTo(frame * cabin:GetPivot())
+	for _, d in ipairs(cabin:GetDescendants()) do
+		--[[
+			Los paneles del diseño vienen volteados: su cara Front da a la
+			pared y, por la otra, el texto sale boca abajo (visto en Studio el
+			12/11/2026). Cada pieza con SurfaceGui se endereza: Front a la
+			plaza y arriba arriba (ocupa la misma caja: solo cambia el signo de
+			sus ejes).
+		]]
+		if d:IsA("SurfaceGui") and d.Parent:IsA("BasePart") then
+			local part = d.Parent
+			if math.abs(part.CFrame.LookVector:Dot(frame.LookVector)) > 0.9 then
+				local p = part.Position
+				part.CFrame = CFrame.lookAt(p, p + frame.LookVector)
+				d.Face = Enum.NormalId.Front
+			end
+		end
+		if d:IsA("BasePart") then
+			d.Anchored = true
+			if d.Name:match("^Spot_") then
+				d.Transparency = 1
+				d.CanCollide = false
+				d.CanQuery = false
+			end
+		end
+	end
+	local kiosk = cabin:FindFirstChild("Donate_Kiosk", true)
+	local kioskPart = kiosk and (kiosk:IsA("BasePart") and kiosk or kiosk:FindFirstChildWhichIsA("BasePart", true))
+	if kioskPart then
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.Name = "DonatePrompt"
+		prompt.ActionText = "Donar"
+		prompt.ObjectText = "Apoya Mixing Line"
+		prompt.HoldDuration = 0
+		prompt.MaxActivationDistance = 12
+		prompt.RequiresLineOfSight = false
+		prompt.Parent = kioskPart
+	end
+	cabin.Parent = lobby
+	-- el pasto del terreno atravesaba la tarima: debajo, tierra
+	if Lobby.parkIsTerrain then
+		pcall(function()
+			local a = (frame * CFrame.new(-22, -6, -21)).Position
+			local b = (frame * CFrame.new(22, 0.5, 20)).Position
+			local region = Region3.new(a:Min(b), a:Max(b)):ExpandToGrid(4)
+			workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.Grass, Enum.Material.Ground)
+			workspace.Terrain:ReplaceMaterial(region, 4, Enum.Material.LeafyGrass, Enum.Material.Ground)
+		end)
+	end
+	return cabin
+end
+
+local function refreshDonors(cabin)
+	local ok, page = pcall(function()
+		return donorsTop:GetSortedAsync(false, 10, 1):GetCurrentPage()
+	end)
+	if not ok then
+		page = {}
+	end
+	for i = 1, 10 do
+		local entry = page[i]
+		local row = cabin:FindFirstChild(string.format("Row_%02d", i), true)
+		local gui = row and row:FindFirstChildOfClass("SurfaceGui")
+		if gui then
+			local name, amount = gui:FindFirstChild("Nombre"), gui:FindFirstChild("Monto")
+			if name then
+				name.Text = entry and donorName(tonumber(entry.key)) or (i == 1 and "¡Sé el primero!" or "")
+			end
+			if amount then
+				amount.Text = entry and ("R$ " .. thousands(entry.value)) or ""
+			end
+		end
+	end
+	local footer = cabin:FindFirstChild("Board_Footer", true)
+	local fgui = footer and footer:FindFirstChildOfClass("SurfaceGui")
+	local ftext = fgui and fgui:FindFirstChildWhichIsA("TextLabel")
+	if ftext then
+		ftext.Text = "¡Gracias por apoyar Mixing Line!"
+	end
+	-- los tres primeros, de estatua en su escalón, mirando a la plaza
+	local facing = Lobby.donorFrame().LookVector
+	local folder = Instance.new("Folder")
+	folder.Name = "DonorStatues"
+	for place = 1, 3 do
+		local entry = page[place]
+		local spot = cabin:FindFirstChild("Spot_" .. place, true)
+		local userId = entry and tonumber(entry.key)
+		if spot and userId then
+			local model = standing(userId, spot.Position + Vector3.new(0, spot.Size.Y / 2, 0), facing)
+			if model then
+				model.Name = "Donor" .. place
+				model.Parent = folder
+			end
+		end
+	end
+	local old = cabin:FindFirstChild("DonorStatues")
+	if old then
+		old:Destroy()
+	end
+	folder.Parent = cabin
+end
+
+task.spawn(function()
+	workspace:WaitForChild("Lobby", 120)
+	local ok, cabin = pcall(buildDonorCabin)
+	if not ok or not cabin then
+		warn("[Donadores] no se pudo poner la cabaña: " .. tostring(cabin))
+		return
+	end
+	local dirty = true
+	ReplicatedStorage:GetAttributeChangedSignal("DonorsVersion"):Connect(function()
+		dirty = true
+	end)
+	local last = -math.huge
+	while true do
+		if dirty or os.clock() - last >= DONOR_REFRESH then
+			dirty = false
+			last = os.clock()
+			pcall(refreshDonors, cabin)
+		end
+		task.wait(5)
+	end
+end)
+
+--[[
 	EL TENDERO. Detras del mostrador de la tienda atiende el avatar del
 	dueño (Config.shopkeeper), con su nombre encima, y de vez en cuando
 	saluda con la mano. Si su avatar no se puede cargar, atiende un noob de

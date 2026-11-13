@@ -4910,3 +4910,41 @@ simulación y el juez, `Run`, no cambian):
   (cuenta los escalones de la línea y su altura): los saltitos pequeños
   eran pocos (2 de 0,3 en Ruta de Ámbar y 2 en La tormenta).
 Pruebas 352/352, compila. SIN VER en Studio.
+
+### Paquete de modelos v2, coronas y diamantes más grandes, y la cabaña de los donadores (12/11/2026)
+
+**Paquete v2 del dueño** (`assets/dl-assets-v2/`, fase 1, parte 1: 21 modelos
+FBX con su paleta, 2 texturas sin costuras y 2 cielos de 6 caras; LEEME_v2.md).
+Irá mandando más partes: se guardan en `assets/` y se aplican. La corona
+(`DL_Crown.fbx`) y el diamante (`DL_Gem.fbx`) nuevos le gustaron: PENDIENTE
+de entrar en Studio (Importar 3D, lo hace el dueño; el MCP no puede subir
+FBX sin una carpeta aprobada) para ponerlos en `ReplicatedStorage.Prefabs`
+como `corona` y `diamante` (PathBuilder ya los usa por nombre).
+
+**Coronas y diamantes 1,5 veces más grandes** ("son algo pequeños"):
+`PathBuilder.PICKUP_SCALE = 1.5` (diamante de 4,5 de ancho, corona de 4,35)
+y `diamondHeight` 0,5 más alto para que no rocen la línea.
+
+**La cabaña de los donadores** (diseño del dueño en `assets/leaderboard-cabana/`):
+- El modelo de piezas de Roblox (`leaderboard_cabana_parts.rbxmx`, sin
+  scripts) entra por Rojo como `ServerScriptService.LeaderboardCabana`.
+- Sitio: `Lobby.DONORS` (rejilla -22, 20), al oeste pasada la avenida,
+  entre las puertas del Oeste y de la Selva, con su zona (los árboles se
+  apartan) y su sendero desde la avenida (`donorPath`); `Lobby.donorFrame`
+  la orienta con el tablero mirando a la plaza. Comprobado en Studio con
+  el lobby armado en modo edición: dentro de su huella solo está su sendero.
+- `LobbyService` la clona sin su decorado de nieve (disco, pinos nevados y
+  la nieve del tejado), ENDEREZA los 26 paneles con texto (venían volteados:
+  el texto daba a la pared o salía boca abajo), pone tierra bajo la tarima
+  (el pasto la atravesaba), y cada 2 min (o al momento tras una donación,
+  atributo `DonorsVersion`) rellena el top 10 desde
+  `MixingLine_DonorsTop_v1` y pone a los 3 primeros de estatua en el podio
+  (la misma función `standing` que el Salón de la fama).
+- Donar: `ProximityPrompt` "Donar" en el atril; el menú es
+  `DonorKiosk.client.luau` (10, 50, 100 y 500 R$). En `ProgressService`,
+  `ProcessReceipt` mira primero si es una donación: suma al total en
+  `MixingLine_Donations_v1` con los ids de compra (sin contar dos veces) y
+  escribe el total ordenado. PENDIENTE: crear los 4 productos de
+  desarrollador y poner sus números en `Config.donations` (con 0 el atril
+  dice "Pronto").
+Pruebas 352/352, compila. Vista en Studio solo en modo edición (sin Play).

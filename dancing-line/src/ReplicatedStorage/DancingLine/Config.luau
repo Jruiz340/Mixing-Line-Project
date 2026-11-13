@@ -240,6 +240,20 @@ return {
 		},
 	},
 
+	--[[
+		LAS DONACIONES (12/11/2026, la cabaña de los donadores del lobby): un
+		producto de desarrollador por cantidad, que no da nada en el juego
+		salvo salir en el tablero TOP DONADORES. Con id 0 no se vende (el
+		atril dice "Pronto"). Cuando el dueño cree los productos en el panel
+		de Roblox, poner aquí sus números.
+	]]
+	donations = {
+		{ robux = 10, id = 0 },
+		{ robux = 50, id = 0 },
+		{ robux = 100, id = 0 },
+		{ robux = 500, id = 0 },
+	},
+
 	-- Abrir el editor completo a TODOS los jugadores (niveles de la
 	-- comunidad). En false, solo las cuentas de `editors`. Lo oficial sigue
 	-- siendo solo de `editors` aunque esto este en true (ver EditorAccess).

@@ -456,6 +456,24 @@ Lobby.CELL = { ajedrez = 0.9, damas = 0.9, cuatro = 1, tres = 2 }
 table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lobby.U + 1.5, pathFrom = Lobby.CLUB.pathFrom })
 
 --[[
+	LA CABAÑA DE LOS DONADORES (12/11/2026). El dueño preparó el diseño (una
+	cabaña de troncos con el tablero TOP DONADORES, un podio de tres y un
+	atril para donar; ServerScriptService.LeaderboardCabana). Va al oeste,
+	pasada la avenida y entre las puertas del Oeste y de la Selva, con su
+	sendero desde la avenida; el tablero mira a la plaza. El servidor
+	(LobbyService) la coloca en donorFrame y rellena el tablero.
+]]
+Lobby.DONORS = { at = { -22, 20 }, pathFrom = { -8, 20 }, radius = 5.5 }
+table.insert(Lobby.ZONES, { at = Lobby.DONORS.at, radius = Lobby.DONORS.radius, pathFrom = Lobby.DONORS.pathFrom })
+-- El marco de la cabaña: su -Z (la cara del tablero) mira a la plaza.
+function Lobby.donorFrame()
+	local d = Lobby.DONORS
+	local center = Lobby.at(d.at[1], d.at[2], Lobby.GRASS_TOP or -0.25)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	return CFrame.lookAt(center, center + toward)
+end
+
+--[[
 	LAS ZONAS TEMATICAS (07/10/2026; rehechas el 09/10/2026: el dueño las
 	veia "esparcidas al azar"). El anillo de fuera del parque, entre
 	BIOME_RING.inner y BIOME_RING.outer, en ocho porciones de 45 grados,
@@ -4123,6 +4141,13 @@ end
 	banderines. El profe va en TutorSpot (mira hacia la plaza) y la pizarra
 	queda a su derecha, para que la senale.
 ]]
+-- El sendero de la cabaña de los donadores (la cabaña la pone el servidor).
+local function donorPath(model)
+	local front = (Lobby.donorFrame() * CFrame.new(0, 0, -19)).Position
+	local from = Lobby.at(Lobby.DONORS.pathFrom[1], Lobby.DONORS.pathFrom[2])
+	gravelPath(model, from, front, 4.5)
+end
+
 local function academy(model)
 	local a = Lobby.ACADEMY
 	local group = Instance.new("Model")
@@ -6614,6 +6639,7 @@ function Lobby.build(parent)
 	tunnels(model)
 	parkourTower(model)
 	academy(model)
+	donorPath(model)
 	minigames(model)
 	worldZone(model)
 	boardClub(model)
