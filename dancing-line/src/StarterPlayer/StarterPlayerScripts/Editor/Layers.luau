@@ -130,6 +130,33 @@ local function unlockAll()
 	apply()
 end
 
+-- (12/11/2026) Una pieza concreta (el ojo y el candado del Esquema).
+local function release(obj)
+	if S.selected and S.selected[obj] then
+		S.selected[obj] = nil
+		Selection.refreshHighlights()
+		if S.onSelectionChanged then
+			S.onSelectionChanged()
+		end
+	end
+end
+local function setHidden(obj, on)
+	local hidden = sets()
+	hidden[idOf(obj)] = on and true or nil
+	if on then
+		release(obj)
+	end
+	apply()
+end
+local function setLocked(obj, on)
+	local _, locked = sets()
+	locked[idOf(obj)] = on and true or nil
+	if on then
+		release(obj)
+	end
+	apply()
+end
+
 local function counts()
 	local hidden, locked = sets()
 	return count(hidden), count(locked)
@@ -142,5 +169,7 @@ Layers.showAll = showAll
 Layers.lock = lock
 Layers.unlockAll = unlockAll
 Layers.counts = counts
+Layers.setHidden = setHidden
+Layers.setLocked = setLocked
 
 return Layers

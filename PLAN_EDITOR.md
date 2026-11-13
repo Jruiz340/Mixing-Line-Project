@@ -65,3 +65,5 @@ Fuentes: [Guía del editor de RobTop](https://www.robtopgames.com/files/GDEditor
 [WorldEdit útil (BTE)](https://bte.readthedocs.io/en/latest/archive/old/worldedit/),
 [Mario Maker 2, cambios de UX](https://mynintendonews.com/2019/06/12/super-mario-maker-2s-course-maker-has-simple-ux-changes-to-make-it-easier-for-creators/),
 [reseña de Mario Maker 2](https://www.usgamer.net/articles/super-mario-maker-2-review).
+
+9. **El MENÚ PRINCIPAL rediseñado** (pedido el 13/11: "mejora brutalmente y rediseña el menú donde sale perfil, niveles y eso; algo llamativo, bonito y bien trabajado"), después de la Academia.

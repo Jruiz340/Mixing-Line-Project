@@ -39,6 +39,7 @@ local QuickBar = require(script.Parent:WaitForChild("QuickBar"))
 local Tour = require(script.Parent:WaitForChild("Tour"))
 local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local Palette = require(script.Parent:WaitForChild("Palette"))
+local Outline = require(script.Parent:WaitForChild("Outline"))
 local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
@@ -500,6 +501,11 @@ local function buildUI()
 	-- Esc (Input) y Probar cierran lo que flota encima. true si cerro algo.
 	S.closePanels = function()
 		local any = S.closePalette and S.closePalette() or false
+		local outline = S.gui:FindFirstChild("Outline")
+		if not any and outline and outline.Visible and S.toggleOutline then
+			S.toggleOutline(false)
+			any = true
+		end
 		for _, panel in ipairs({ ui.review, ui.help, ui.backups }) do
 			if panel and panel.Visible then
 				panel.Visible = false
@@ -825,6 +831,12 @@ local function buildUI()
 	})
 	UI.list(ui.right, 6)
 	UI.section(ui.right, { text = "Selección", order = 0, height = 16 })
+	-- (12/11/2026) el ESQUEMA del nivel (Editor/Outline): todo lo que hay
+	ui.outlineButton = tip(UI.button(ui.right, { name = "OutlineButton", text = "Esquema", size = 12, order = 0.5, height = 28, radius = 9, role = "choice", onClick = function()
+		if S.toggleOutline then
+			S.toggleOutline()
+		end
+	end }), "El esquema: todo lo que hay en el nivel, con buscador, ojo y candado")
 	for i, action in ipairs({
 		{ "Copiar", copySelection },
 		{ "Pegar", paste },
@@ -2535,6 +2547,15 @@ local function buildUI()
 	QuickBar.build(ui, gui, tip)
 	-- (12/11/2026) el buscador de acciones (Ctrl+K)
 	Palette.build(S, UI)
+	-- (12/11/2026) el esquema del nivel, junto a la columna derecha
+	Outline.build(S, UI, {
+		Layers = Layers, Selection = Selection, focusOn = focusOn, EDITOR_ID = Common.EDITOR_ID,
+		size = UDim2.new(0, 280, 1, -(MARGIN * 5 + TOP_H + DOCK_H + TIMELINE_H)),
+		position = UDim2.new(1, -(MARGIN * 2 + COL_W), 0, MARGIN * 2 + TOP_H),
+		onToggle = function(on)
+			UI.setActive(ui.outlineButton, on)
+		end,
+	})
 	setMode(S.mode or "build")
 	S.onRhythmChanged()
 	S.onTimeChanged()

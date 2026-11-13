@@ -4995,3 +4995,7 @@ El dueño: "haz una mejora gigantesca al modo editor: UI, colores y composición
 - **Nuevo: lo sin guardar a la vista**: el botón dice "Guardar •" o "✓ Guardado" y su descripción, hace cuánto (`S.savedAt`).
 - Símbolos: la fuente no tiene ⌕ ni ↶ ↷ (salen cuadrados); sí ⌘ « » ✓ • ◆.
 Visto en Studio en modo edición con piezas de ejemplo (el editor entero solo se ve jugando). Pruebas 355/355.
+
+### El editor, fase 2: el ESQUEMA del nivel (12-13/11/2026)
+
+`Editor/Outline.luau` (como el Explorer de Studio o el Outliner de Blender): una ventana junto a la columna derecha (botón "Esquema" bajo Selección, o el buscador Ctrl+K) con TODO lo del nivel agrupado y plegable: Inicio y meta, Marcadores (giro, velocidad, cámara, cielo, texto, corona, sonido, trigger...), Suelo, Sólidos y Decorado. Cada fila: el color de la pieza, su nombre, lo que es (con su grupo y su animación), un OJO para ocultarla y un CANDADO para que no se elija sin querer (dibujados con piezas: la fuente no tiene esos símbolos; por pieza con `Layers.setHidden`/`setLocked`, de la sesión). Clic elige (Shift o Ctrl suma), doble clic la encuadra. Arriba, buscador (nombre, tipo o "grupo 3") y filtros Todo / Elegido / Animado / Oculto. Dibuja hasta 150 filas y dice cuántas más hay; se refresca solo cada medio segundo mientras está abierto (si cambian el nivel, la selección, lo oculto o lo bloqueado). Esc lo cierra. Visto en Studio con un nivel de ejemplo. Pruebas 355/355.
