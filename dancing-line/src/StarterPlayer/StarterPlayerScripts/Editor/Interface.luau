@@ -241,6 +241,28 @@ local function buildUI()
 		end
 		return c
 	end
+	-- La cabecera de una columna, para esconderla o cambiar su texto. (13/11/2026:
+	-- desde que la cabecera es un UI.section, `FindFirstChildOfClass("TextLabel")`
+	-- daba nil y el editor no abria: "attempt to index nil with 'Text'".)
+	-- .Visible esconde la fila entera; .Text pone el titulo en versalitas.
+	local function heading(col)
+		local sec = col:FindFirstChild("Section")
+		local label = sec and sec:FindFirstChildOfClass("TextLabel")
+		return setmetatable({}, {
+			__index = function(_, k)
+				return sec and sec[k]
+			end,
+			__newindex = function(_, k, v)
+				if k == "Text" then
+					if label then
+						label.Text = UI.sectionCaps(v)
+					end
+				elseif sec then
+					sec[k] = v
+				end
+			end,
+		})
+	end
 
 	-- Fila "etiqueta + caja numerica + boton opcional". Los numeros
 	-- aceptan coma; Group/Target son enteros (0 quita).
@@ -712,7 +734,7 @@ local function buildUI()
 		S.yaw = (S.yaw + degrees) % 360
 		S.status(string.format("La pieza se colocará girada %d°.", S.yaw), "inkSoft")
 	end
-	ui.turnPieceButton = UI.button(ui.left, { name = "TurnPiece", text = "↻ Girar pieza", size = 12, order = 5, height = 28, radius = 9, onClick = function()
+	ui.turnPieceButton = UI.button(ui.left, { name = "TurnPiece", text = "Girar pieza (Q/E)", size = 12, order = 5, height = 28, radius = 9, onClick = function()
 		S.turnPiece(S.rotStep or 90)
 	end })
 	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 6, height = 72, wrap = true, align = "Left" })
@@ -1261,9 +1283,10 @@ local function buildUI()
 	end
 	local rotCol = column(pt, 2, 150, "Rotar")
 	local rotGrid = grid(rotCol, 1, 2, 2, 30)
-	tile(rotGrid, "↻ 90°", 1, function() rotateSelection("y", 90) end, "soft")
-	tile(rotGrid, "↻ 15°", 2, function() rotateSelection("y", 15) end, "soft")
-	tile(rotGrid, "↺ 15°", 3, function() rotateSelection("y", -15) end, "soft")
+	-- (13/11/2026: ↻ y ↺ no existen en la fuente y salia un cuadrito)
+	tile(rotGrid, "Girar 90°", 1, function() rotateSelection("y", 90) end, "soft")
+	tile(rotGrid, "Girar 15°", 2, function() rotateSelection("y", 15) end, "soft")
+	tile(rotGrid, "Girar −15°", 3, function() rotateSelection("y", -15) end, "soft")
 	tile(rotGrid, "Volcar", 4, function() rotateSelection("x", 90) end, "soft")
 	local sizeCol = column(pt, 3, 230, "Tamaño (un paso de rejilla)")
 	local sizeGrid = grid(sizeCol, 1, 3, 2, 30)
@@ -1357,7 +1380,7 @@ local function buildUI()
 	-- Animar: que hace con la musica (piezas y triggers).
 	local pa = page("anim")
 	local animCol = column(pa, 1, 440, "Animación con la música")
-	ui.animLabel = animCol:FindFirstChildOfClass("TextLabel")
+	ui.animLabel = heading(animCol)
 	local animGrid = grid(animCol, 1, 8, 2, 26)
 	ui.animButtons = {}
 	for i, anim in ipairs(ANIMS) do
@@ -1386,7 +1409,7 @@ local function buildUI()
 		setAnimAttr("Easing", EASINGS[(index % #EASINGS) + 1][1])
 	end })
 	local extraCol = column(pa, 3, 230, "Detalles")
-	ui.extraLabel = extraCol:FindFirstChildOfClass("TextLabel")
+	ui.extraLabel = heading(extraCol)
 	ui.fromLabel = UI.text(extraCol, { text = "Llega desde (desliza)", size = 11, tone = "inkDim", order = 1, height = 14, align = "Left" })
 	ui.fromRow = grid(extraCol, 2, 6, 1, 26)
 	for i, choice in ipairs({
@@ -1454,7 +1477,7 @@ local function buildUI()
 	-- Grupo y trigger.
 	local pg = page("group")
 	local groupCol = column(pg, 1, 260, "Grupo de la selección")
-	ui.groupLabel = groupCol:FindFirstChildOfClass("TextLabel")
+	ui.groupLabel = heading(groupCol)
 	ui.groupRow, ui.groupBox = numberRow(groupCol, 1, "Grupo nº", "Group", "Elegir el grupo", function()
 		local n = parseNumber(ui.groupBox.Text)
 		if n and n > 0 then
@@ -1487,12 +1510,12 @@ local function buildUI()
 	ui.keyInfo = UI.text(keyCol, { size = 11, tone = "inkDim", order = 1, height = 30, wrap = true, align = "Left" })
 	ui.blendRow, ui.blendBox = numberRow(keyCol, 2, "Fundido", "Blend")
 	local camCol = column(pk, 2, 210, "Cámara")
-	ui.camLabel = camCol:FindFirstChildOfClass("TextLabel")
+	ui.camLabel = heading(camCol)
 	ui.lookRow, ui.lookBox = numberRow(camCol, 1, "Mira", "LookAhead")
 	ui.fovRow, ui.fovBox = numberRow(camCol, 2, "Ángulo", "Fov")
 	ui.offsetInfo = UI.text(camCol, { size = 10, tone = "inkDim", order = 3, height = 14, align = "Left" })
 	local camCol2 = column(pk, 3, 220, "Dónde está la cámara")
-	ui.camLabel2 = camCol2:FindFirstChildOfClass("TextLabel")
+	ui.camLabel2 = heading(camCol2)
 	local function nudgeOffset(fn)
 		local first = selectedList()[1]
 		local offset = first and first:GetAttribute("Offset")
@@ -1519,18 +1542,18 @@ local function buildUI()
 		tile(ui.offsetRow2, nudge[1], i, function() nudgeOffset(nudge[2]) end, "soft")
 	end
 	local skyCol = column(pk, 4, 200, "Cielo")
-	ui.skyLabel = skyCol:FindFirstChildOfClass("TextLabel")
+	ui.skyLabel = heading(skyCol)
 	ui.skyRow = grid(skyCol, 1, 2, 1, 26)
 	tile(ui.skyRow, "Fondo = color", 1, function() setAnimAttr("Fog", S.color) end, "soft")
 	tile(ui.skyRow, "Luz = color", 2, function() setAnimAttr("Ambient", S.color) end, "soft")
 	ui.skyInfo = UI.text(skyCol, { size = 10, tone = "inkDim", order = 2, height = 14, align = "Left" })
 	-- E4: la camara se inclina y tiembla; el cielo trae post-proceso.
 	local shakeCol = column(pk, 5, 180, "Movimiento de cámara")
-	ui.shakeLabel = shakeCol:FindFirstChildOfClass("TextLabel")
+	ui.shakeLabel = heading(shakeCol)
 	ui.rollRow, ui.rollBox = numberRow(shakeCol, 1, "Inclinar °", "Roll")
 	ui.shakeRow, ui.shakeBox = numberRow(shakeCol, 2, "Temblor", "Shake")
 	local postCol = column(pk, 6, 360, "Efectos de imagen (cielo)")
-	ui.postLabel = postCol:FindFirstChildOfClass("TextLabel")
+	ui.postLabel = heading(postCol)
 	ui.postGrid = grid(postCol, 1, 2, 3, 26)
 	ui.postBoxes = {}
 	for i, field in ipairs({
@@ -1545,7 +1568,7 @@ local function buildUI()
 
 	-- Particulas: el efecto, cuantas y cuanto dura (desde el segundo At).
 	local emitCol = column(pk, 7, 260, "Partículas")
-	ui.emitLabel = emitCol:FindFirstChildOfClass("TextLabel")
+	ui.emitLabel = heading(emitCol)
 	ui.emitGrid = grid(emitCol, 1, 3, 2, 24)
 	ui.emitButtons = {}
 	for i, preset in ipairs({ { "sparks", "Chispas" }, { "rain", "Lluvia" }, { "dust", "Polvo" }, { "petals", "Pétalos" }, { "snow", "Nieve" }, { "confetti", "Confeti" } }) do
@@ -1556,7 +1579,7 @@ local function buildUI()
 
 	-- Sonido: uno del juego o el numero de un audio, al pasar por At.
 	local sfxCol = column(pk, 8, 240, "Sonido")
-	ui.sfxLabel = sfxCol:FindFirstChildOfClass("TextLabel")
+	ui.sfxLabel = heading(sfxCol)
 	ui.sfxGrid = grid(sfxCol, 1, 3, 1, 24)
 	for i, preset in ipairs({ { "collect", "Ping" }, { "crash", "Golpe" }, { "fall", "Caída" } }) do
 		tile(ui.sfxGrid, preset[2], i, function() setAnimAttr("Sfx", preset[1]) end)
@@ -1580,7 +1603,7 @@ local function buildUI()
 		juego que en el juez. En el aire tocar no gira: hay que aterrizar.
 	]]
 	local jumpCol = column(pk, 9, 260, "Impulso")
-	ui.jumpLabel = jumpCol:FindFirstChildOfClass("TextLabel")
+	ui.jumpLabel = heading(jumpCol)
 	ui.jumpInfo = UI.text(jumpCol, {
 		text = "Lanza la línea al pisarlo. En el aire no se puede girar: cae donde la lleve su velocidad.",
 		size = 10, tone = "inkDim", order = 1, height = 30, wrap = true, align = "Left",
@@ -1611,7 +1634,7 @@ local function buildUI()
 		que tienen (el lado del giro, la velocidad).
 	]]
 	local markCol = column(pk, 9.5, 260, "Marcador")
-	ui.markLabel = markCol:FindFirstChildOfClass("TextLabel")
+	ui.markLabel = heading(markCol)
 	ui.markInfo = UI.text(markCol, { size = 10, tone = "inkDim", order = 1, height = 44, wrap = true, align = "Left" })
 	ui.sideGrid = grid(markCol, 2, 2, 1, 26)
 	-- El lado, en el atributo que lleve la pieza (de toque o de momento).
@@ -1639,7 +1662,7 @@ local function buildUI()
 
 	-- Texto en pantalla: lo que dice y cuanto dura (desde el segundo At).
 	local textCol = column(pk, 10, 260, "Texto en pantalla")
-	ui.textLabel = textCol:FindFirstChildOfClass("TextLabel")
+	ui.textLabel = heading(textCol)
 	ui.textBox = UI.textBox(textCol, { name = "Text", width = UDim2.new(1, 0, 0, 48), size = 12, radius = 8, placeholder = "Lo que verá el jugador" })
 	ui.textBox.LayoutOrder = 1
 	ui.textBox.TextWrapped = true

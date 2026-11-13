@@ -5048,3 +5048,5 @@ En `assets/branding/`: `icono_512.png` (icono, 512×512) y
 pantalla de carga: el logo con Fredoka One, el cielo en degradado, el
 camino isométrico con la línea, diamantes y la corona. Se suben en
 Creator Hub → la experiencia → Places/Basic info → Icon y Thumbnails.
+
+**El editor no abría ningún nivel (arreglado, 13/11/2026).** Al pulsar Editar salía `[Editor] no pudo abrir: Editor.Interface:2429: attempt to index nil with 'Text'`. Desde la fase 1 del editor (12/11) las cabeceras de columna son un `UI.section` (un marco con la etiqueta dentro), pero 13 sitios seguían buscando la etiqueta con `col:FindFirstChildOfClass("TextLabel")` y recibían nil. Ahora usan `heading(col)` (Interface): `.Visible` esconde la fila de la cabecera y `.Text` la reescribe en versalitas (`UI.sectionCaps`, sacado de `UI.section`). Visto con Play: abre, Ctrl+K busca ("dupl" → Duplicar), Esquema y Propiedades se abren. También: "Girar pieza (Q/E)" y "Girar 90° / 15° / −15°" sin las flechas ↻ ↺, que la fuente no tiene.

@@ -462,6 +462,19 @@ end
 	el título en versalitas espaciadas y, a su lado, un filo de latón que
 	llena el ancho. props: text, order, height (18).
 ]]
+-- El texto de una cabecera: versalitas espaciadas ("ANIMACIÓN" -> "A N I M A C I Ó N").
+function UI.sectionCaps(text)
+	local spaced = {}
+	local upper = string.upper(text or "")
+	for a, b in pairs({ ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" }) do
+		upper = string.gsub(upper, a, b)
+	end
+	for _, cp in utf8.codes(upper) do
+		table.insert(spaced, utf8.char(cp))
+	end
+	return table.concat(spaced, " ")
+end
+
 function UI.section(parent, props)
 	local row = Instance.new("Frame")
 	row.Name = props.name or "Section"
@@ -469,15 +482,7 @@ function UI.section(parent, props)
 	row.Size = UDim2.new(1, 0, 0, props.height or 18)
 	row.LayoutOrder = props.order or 0
 	row.Parent = parent
-	local spaced = {}
-	local upper = string.upper(props.text or "")
-	for a, b in pairs({ ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" }) do
-		upper = string.gsub(upper, a, b)
-	end
-	for _, cp in utf8.codes(upper) do
-		table.insert(spaced, utf8.char(cp))
-	end
-	local label = UI.text(row, { text = table.concat(spaced, " "), size = 10, font = UI.font.bold, tone = "accent", align = "Left", width = UDim2.new(0, 0, 1, 0) })
+	local label = UI.text(row, { text = UI.sectionCaps(props.text), size = 10, font = UI.font.bold, tone = "accent", align = "Left", width = UDim2.new(0, 0, 1, 0) })
 	label.AutomaticSize = Enum.AutomaticSize.X
 	local line = Instance.new("Frame")
 	line.Name = "Rule"
