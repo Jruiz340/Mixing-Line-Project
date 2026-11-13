@@ -4948,3 +4948,5 @@ y `diamondHeight` 0,5 más alto para que no rocen la línea.
   desarrollador y poner sus números en `Config.donations` (con 0 el atril
   dice "Pronto").
 Pruebas 352/352, compila. Vista en Studio solo en modo edición (sin Play).
+
+Donaciones (12/11/2026, el dueño): 15 cantidades, 25, 50, 100, 250, 500, 750, 1.000, 1.500, 2.000, 5.000, 10.000, 50.000, 100.000, 500.000 y 1.000.000 R$ (`Config.donations`); el menú del atril es una rejilla de tres que se desliza. Los productos aún no existen: el MCP de Studio no tiene el permiso `developer-product:write` (lo da el dueño en Assistant → MCP Permissions); con él, se crean por Open Cloud (`POST /developer-products/v2/universes/10766271409/developer-products`) y sus números van a `Config.donations`.

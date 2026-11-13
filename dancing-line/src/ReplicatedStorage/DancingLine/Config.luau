@@ -248,10 +248,22 @@ return {
 		de Roblox, poner aquí sus números.
 	]]
 	donations = {
-		{ robux = 10, id = 0 },
+		-- (12/11/2026) las 15 cantidades que pidió el dueño
+		{ robux = 25, id = 0 },
 		{ robux = 50, id = 0 },
 		{ robux = 100, id = 0 },
+		{ robux = 250, id = 0 },
 		{ robux = 500, id = 0 },
+		{ robux = 750, id = 0 },
+		{ robux = 1000, id = 0 },
+		{ robux = 1500, id = 0 },
+		{ robux = 2000, id = 0 },
+		{ robux = 5000, id = 0 },
+		{ robux = 10000, id = 0 },
+		{ robux = 50000, id = 0 },
+		{ robux = 100000, id = 0 },
+		{ robux = 500000, id = 0 },
+		{ robux = 1000000, id = 0 },
 	},
 
 	-- Abrir el editor completo a TODOS los jugadores (niveles de la

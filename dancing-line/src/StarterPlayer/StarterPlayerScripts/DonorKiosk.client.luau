@@ -18,6 +18,12 @@ local WALNUT, WALNUT_D, BRASS, CREAM = Color3.fromRGB(107, 68, 41), Color3.fromR
 
 local gui = nil
 
+-- 1000000 -> "1.000.000"
+local function thousands(n)
+	local out = tostring(math.floor(n)):reverse():gsub("(%d%d%d)", "%1."):reverse()
+	return (out:gsub("^%.", ""))
+end
+
 local function corner(parent, r)
 	local c = Instance.new("UICorner")
 	c.CornerRadius = UDim.new(0, r)
@@ -51,7 +57,7 @@ local function open()
 	local panel = Instance.new("Frame")
 	panel.AnchorPoint = Vector2.new(0.5, 0.5)
 	panel.Position = UDim2.fromScale(0.5, 0.5)
-	panel.Size = UDim2.fromOffset(420, 300)
+	panel.Size = UDim2.fromOffset(460, 400)
 	panel.BackgroundColor3 = WALNUT
 	panel.Parent = gui
 	corner(panel, 14)
@@ -61,11 +67,14 @@ local function open()
 	stroke.Parent = panel
 	-- que quepa en el móvil
 	local fit = Instance.new("UISizeConstraint")
-	fit.MaxSize = Vector2.new(420, 300)
+	fit.MaxSize = Vector2.new(460, 400)
 	fit.Parent = panel
 	local camera = workspace.CurrentCamera
-	if camera and camera.ViewportSize.X < 460 then
-		panel.Size = UDim2.new(0.92, 0, 0, 300)
+	if camera and camera.ViewportSize.X < 500 then
+		panel.Size = UDim2.new(0.92, 0, 0, 400)
+	end
+	if camera and camera.ViewportSize.Y < 440 then
+		panel.Size = UDim2.new(panel.Size.X.Scale, panel.Size.X.Offset, 0.9, 0)
 	end
 
 	local title = Instance.new("TextLabel")
@@ -89,14 +98,21 @@ local function open()
 	sub.Text = "Tu donación ayuda a seguir haciendo niveles. Los que más apoyan salen en el tablero de la cabaña."
 	sub.Parent = panel
 
-	local grid = Instance.new("Frame")
+	-- (12/11/2026) 15 cantidades: una rejilla de tres que se desliza
+	local grid = Instance.new("ScrollingFrame")
 	grid.BackgroundTransparency = 1
+	grid.BorderSizePixel = 0
 	grid.Position = UDim2.fromOffset(20, 104)
-	grid.Size = UDim2.new(1, -40, 0, 130)
+	grid.Size = UDim2.new(1, -40, 1, -170)
+	grid.CanvasSize = UDim2.new()
+	grid.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	grid.ScrollBarThickness = 6
+	grid.ScrollBarImageColor3 = BRASS
+	grid.ScrollingDirection = Enum.ScrollingDirection.Y
 	grid.Parent = panel
 	local layout = Instance.new("UIGridLayout")
-	layout.CellSize = UDim2.new(0.5, -6, 0, 58)
-	layout.CellPadding = UDim2.fromOffset(12, 12)
+	layout.CellSize = UDim2.new(1 / 3, -10, 0, 50)
+	layout.CellPadding = UDim2.fromOffset(10, 10)
 	layout.SortOrder = Enum.SortOrder.LayoutOrder
 	layout.Parent = grid
 
@@ -109,7 +125,7 @@ local function open()
 		b.Font = Enum.Font.GothamBlack
 		b.TextScaled = true
 		b.TextColor3 = ready and CREAM or Color3.fromRGB(170, 160, 150)
-		b.Text = ready and (d.robux .. " R$") or (d.robux .. " R$ · Pronto")
+		b.Text = ready and (thousands(d.robux) .. " R$") or (thousands(d.robux) .. " · Pronto")
 		b.Parent = grid
 		corner(b, 10)
 		local pad = Instance.new("UIPadding")
@@ -154,7 +170,7 @@ MarketplaceService.PromptProductPurchaseFinished:Connect(function(userId, produc
 			if panel then
 				for _, l in ipairs(panel:GetChildren()) do
 					if l:IsA("TextLabel") and l.Text:find("Tu donación") then
-						l.Text = "¡Gracias por tus " .. d.robux .. " R$! En un momento sales en el tablero."
+						l.Text = "¡Gracias por tus " .. thousands(d.robux) .. " R$! En un momento sales en el tablero."
 					end
 				end
 			end
