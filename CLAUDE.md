@@ -37,6 +37,10 @@ Lo primero al abrir aquí:
    v2/v1, Silla). El dueño debía guardarlo en Roblox antes de mudarse:
    abrirlo desde Roblox (no un archivo local viejo) y comprobar que
    `Prefabs` está; si falta, avisarle.
+   **Montada el 13/11/2026** (receta en la memoria `montar-pc-nuevo`):
+   Rojo y Lune por `aftman install`, Git por winget (no venía), y el MCP
+   de Studio en `.mcp.json` de la raíz (se activa al abrir una sesión
+   nueva de Claude con Studio abierto). Pruebas 355/355, compila 245.
 6. **Rojo y los archivos**: en la laptop vieja, Write/Edit con Rojo
    encendido lo tumbaban (archivos `.tmp`). Seguir usando
    `tools/edit/patch.luau|splice.luau|copy.luau` para `src` hasta comprobar

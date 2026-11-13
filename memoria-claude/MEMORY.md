@@ -6,4 +6,5 @@
 - [Música de los niveles](musica-niveles.md) — le encanta la de Ruta de Ámbar: movida, pulso firme, para niveles difíciles
 - [Niveles profesionales con modelos](niveles-profesionales-modelos.md) — nada mediocre: modelos 3D generados en Studio, pegados a la senda, sin solapes, con historia
 - [Indicaciones del dueño sobre niveles](indicaciones-niveles-dueno.md) — LISTA VIVA: leer antes de tocar un nivel y añadir cada indicación nueva
+- [Montar el proyecto en un PC nuevo](montar-pc-nuevo.md) — receta probada 13/11/2026: memoria, aftman (Rojo/Lune), Git por winget, .mcp.json de Studio
 - [Paquete de assets v2](paquete-assets-v2.md) — modelos/texturas/cielos del dueño en assets/; cómo subirlos por Open Cloud sin que importe a mano
