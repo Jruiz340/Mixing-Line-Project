@@ -26,7 +26,7 @@ Lee en este orden:
 2. `dancing-line/tools/levels/arquitecto/LEEME.md`
 3. `dancing-line/tools/levels/arquitecto/ANIMACIONES.md`
 4. Bitácora de `dancing-line/tools/levels/MANUAL.md` (quejas reales)
-5. `CLAUDE.md` (raíz): **nunca Play** en Studio; con Rojo on no edites
+5. `CLAUDE.md` (raíz): Play en Studio **solo en la laptop nueva** (13/11/2026; en el PC viejo se colgaba); con Rojo on no edites
    `src` a mano (usa `tools/edit/*`).
 
 Comandos:

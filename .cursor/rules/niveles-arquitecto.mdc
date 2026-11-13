@@ -1,0 +1,37 @@
+---
+description: Gate obligatorio para niveles Mixing Line — arquitecto, sin Play, sin pisar src
+alwaysApply: true
+---
+
+# Niveles: herramientas primero
+
+El dueño prioriza **herramientas óptimas para Claude**, no que inventes
+niveles por tu cuenta.
+
+## Prohibido
+
+- Dar a **Play** en Roblox Studio (el PC se cuelga).
+- Escribir o sobrescribir `dancing-line/src/**/Levels/*.luau` salvo que el
+  dueño diga explícitamente **promover**.
+- Empezar un nivel por el cuaderno Lune sin guion JSON validado.
+- Copiar superficie del Dancing Line original (apagones, rejillas, nombres).
+
+## Obligatorio si el dueño pide un nivel / pulir uno
+
+1. Leer `dancing-line/tools/levels/arquitecto/PARA_CLAUDE.md`.
+2. Flujo: guion → `1_validar` → `2_plantilla` → borrador solo a
+   `tools/ver/salida/` → `tira` → `3_linter`.
+3. Veredicto único:
+   `lune run tools/levels/arquitecto/claude_check.luau <guion>` → PASS/FAIL.
+4. Recomendado: `movimiento.luau` y `ojo.luau huellas`.
+5. Promover solo con `promover.luau ... --dueño-dijo-promover`.
+6. Antes de tocar `src/`: `protege_src.luau`.
+
+## Si el dueño NO pidió un nivel
+
+Mejora el **arquitecto**, `Vida`, linter, docs o bancos de prueba bajo
+`tools/`. No generes niveles nuevos ni mapeos “de regalo”.
+
+Skill: `.claude/skills/hacer-nivel/SKILL.md`.
+Manual: `dancing-line/tools/levels/MANUAL.md`.
+Animaciones: `dancing-line/tools/levels/arquitecto/ANIMACIONES.md`.

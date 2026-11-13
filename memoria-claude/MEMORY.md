@@ -1,0 +1,9 @@
+- [Estilo visual de Mixing Line](estilo-visual-mixing-line.md) — lobby y menús: nada infantil, voxel, apagado; NIVELES: pastel vivo y contrastado (manual)
+- [Informes de Grok sobre niveles](informes-grok-niveles.md) — estudio del género (Dancing Line) en la raíz; principios de diseño, no copiar niveles
+- [Niveles variados y vivos](niveles-variados.md) — cada tramo con algo nuevo que se mueve con la música; nada repetido ni quieto
+- [Constructor de niveles](constructor-de-niveles.md) — kit + catálogo + MANUAL con bitácora + skill hacer-nivel; leer antes de cualquier nivel
+- [Aprender del archivo](aprender-del-archivo.md) — en cada vuelta, revisar el informe y las capturas de Grok, comparar y corregir
+- [Música de los niveles](musica-niveles.md) — le encanta la de Ruta de Ámbar: movida, pulso firme, para niveles difíciles
+- [Niveles profesionales con modelos](niveles-profesionales-modelos.md) — nada mediocre: modelos 3D generados en Studio, pegados a la senda, sin solapes, con historia
+- [Indicaciones del dueño sobre niveles](indicaciones-niveles-dueno.md) — LISTA VIVA: leer antes de tocar un nivel y añadir cada indicación nueva
+- [Paquete de assets v2](paquete-assets-v2.md) — modelos/texturas/cielos del dueño en assets/; cómo subirlos por Open Cloud sin que importe a mano

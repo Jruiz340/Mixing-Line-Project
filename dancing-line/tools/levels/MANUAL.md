@@ -73,8 +73,9 @@ sirva para otros niveles se pasa al kit o al catálogo.
   solo principios. La música: APM Music en la Creator Store (gratis en
   Roblox); medir el BPM en Studio sin darle a Probar (README, "Ciudad de
   Neón").
-- **Nunca darle a Play en Studio** (el PC del dueño se cuelga). Mirar con
-  capturas en modo edición (abajo).
+- En el PC viejo, **nunca Play en Studio** (se colgaba). **En la laptop
+  nueva (13/11/2026) sí se puede**: jugar el nivel de verdad además de
+  mirarlo con capturas en modo edición (abajo).
 
 ## La dirección de arte (05/11/2026, tras ver TODAS las capturas)
 

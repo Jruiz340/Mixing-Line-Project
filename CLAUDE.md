@@ -1,10 +1,75 @@
-# Notas para Claude (traspaso, 04/10/2026)
+# Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
+
+## LAPTOP NUEVA (13/11/2026) — leer primero
+
+El dueño pasó el proyecto a una **laptop más potente** (misma cuenta de
+Claude). **En la laptop nueva SÍ se puede darle a Play en Studio**
+(`start_stop_play` del MCP, o pedírselo a él): por fin se puede probar el
+juego de verdad. La regla "nunca Play" era solo por el PC viejo, que se
+colgaba. Aun así: parar el Play al acabar y no dejar nada a medias en el
+place.
+
+Lo primero al abrir aquí:
+1. **Memoria**: si tu carpeta de memoria está vacía, copia los archivos de
+   `memoria-claude/` (raíz) a ella (ver `memoria-claude/LEEME.md`). Si ya
+   tiene archivos, compara y quédate con lo más nuevo. Al acabar la sesión,
+   vuelve a copiar tu memoria a `memoria-claude/` para que viaje con git.
+2. **Herramientas** (comprobar con `rojo --version`, `lune --version`):
+   Rojo **7.7.0** y Lune **0.10.3** (los fija `aftman.toml`; con Aftman:
+   `aftman install` en la raíz y en `dancing-line/`), luau-lsp 1.69.0 (opcional).
+   Roblox Studio con el **plugin de Rojo** y el **MCP de Studio** conectado
+   a Claude. VS Code abierto en la raíz o en `dancing-line/` (da igual: el
+   `default.project.json` de la raíz apunta al de `dancing-line/`).
+3. **Comprobar que todo sigue bien**: desde `dancing-line/`,
+   `lune run tools/test` (355/355 el 13/11) y `lune run tools/compile`
+   (245 archivos).
+4. **Git**: rama `claude/cool-babbage-3hj4ks` (muchos commits aún NO están
+   en `main`). Remoto `origin` = GitHub `Jruiz340/Mixing-Line-Project`; el
+   13/11 la rama local iba 154 commits por delante del GitHub (y 1 por
+   detrás: "Icono y miniatura", 01/10, solo imágenes de `assets/branding`).
+   No hacer push sin que el dueño lo pida.
+5. **El place**: "Línea de mezcla™ (ALFA)", placeId 105820298530886,
+   universo 10766271409. Lo que vive SOLO en el place (no en git):
+   `ReplicatedStorage.Prefabs` (18 modelos del desierto, corona y diamante
+   v2/v1, Silla). El dueño debía guardarlo en Roblox antes de mudarse:
+   abrirlo desde Roblox (no un archivo local viejo) y comprobar que
+   `Prefabs` está; si falta, avisarle.
+6. **Rojo y los archivos**: en la laptop vieja, Write/Edit con Rojo
+   encendido lo tumbaban (archivos `.tmp`). Seguir usando
+   `tools/edit/patch.luau|splice.luau|copy.luau` para `src` hasta comprobar
+   que en la laptop nueva no pasa.
+
+### Lo último que se hizo (12-13/11/2026, todo con commit y en el README)
+- Prácticas de Ámbar promovidas como niveles 91-93 (Caravana, Persecución,
+  La tormenta), audio arreglado; la línea flota un poco (`Config.lineHover`).
+- Corona y diamante v2 más grandes (`PathBuilder.PICKUP_SCALE`), paquete de
+  assets v2 en `dancing-line/assets/` (memoria `paquete-assets-v2`).
+- Cabaña de donadores (`LeaderboardCabana.rbxmx`) con 15 productos de
+  donación (25 a 1.000.000 R$, `Config.donations`), top de donadores.
+- Lobby: fogata en la plaza, cofre de racha rehecho, caminos de losas,
+  setos voxel, escenario cambiado de sitio con la cabaña, salón de la fama
+  con estatuas bailando, puerta del taller centrada, pantalla de carga nueva.
+- Ofertas "como un nivel" (`Offers.luau` + `OffersUI.luau`), tienda con
+  vitrinas oscuras y adornos 3D; fuera los efectos de neón/luz en líneas.
+- **Editor, fases 1-8 de `PLAN_EDITOR.md`** (raíz): aspecto nuevo, paleta
+  de comandos Ctrl+K, Esquema, Propiedades, Herramientas de zona, línea de
+  tiempo con bucle A–B y mapa de dificultad, menú circular (clic derecho
+  rápido), Academia con el capítulo "El taller pro".
+
+### Qué toca ahora (en orden)
+1. **Probar con Play** todo lo nuevo que nunca se vio jugando: editor
+   (fases 1-8), ofertas, donaciones (compra de prueba), lobby, prácticas
+   91-93, Senda de Escarcha, y la lista `PRUEBAS_STUDIO.md`. Arreglar lo que falle.
+2. **Fase 9 de `PLAN_EDITOR.md`: rediseñar el menú principal** (perfil,
+   niveles...). El dueño: "mejora brutalmente y rediseña el menú... algo
+   llamativo, bonito y bien trabajado". Estaba esperando su sí.
+3. Rehacer Ruta de Ámbar cuando él lo diga ("llévalo a Ámbar").
 
 ## Tarjeta rápida (niveles) — 11/11/2026
 
 1. Lee `dancing-line/tools/levels/arquitecto/PARA_CLAUDE.md`.
 2. **No inventes niveles** si el dueño no lo pidió; prioriza herramientas.
-3. **Nunca Play** en Studio. Nunca `src/.../Levels/` sin promover.
+3. Play en Studio: **solo en la laptop nueva** (ver arriba). Nunca `src/.../Levels/` sin promover.
 4. Veredicto:  
    `lune run tools/levels/arquitecto/claude_check.luau guiones/<Id>.json`  
    → debe decir **PASS** antes de enseñar.
@@ -18,8 +83,8 @@ donde una línea avanza sola y giras al golpe de la música. El código vive
 en `dancing-line/` (Rojo + Luau). El dueño habla español: responde en
 español sencillo, sin tecnicismos innecesarios. Prueba en Roblox Studio
 en su PC (Windows, VS Code abierto en `Mixing-Line-Projectdancing-line`).
-**Nunca le des a Play en Studio desde aquí: su PC no aguanta y se cuelga**
-(lo dijo él). Todo lo de abajo está verificado con pruebas automáticas y
+En el PC viejo nunca se le daba a Play (se colgaba); **en la laptop nueva
+(13/11/2026) sí se puede** (ver arriba). Todo lo de abajo está verificado con pruebas automáticas y
 compilación, pero **nada del modelo nuevo se ha visto aún en Studio**. Lo
 primero al retomar: pedirle que pruebe (él o su tester) y arreglar lo que vea.
 
