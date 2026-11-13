@@ -838,3 +838,23 @@ aún. Si el dueño no las quiere en el juego, basta con borrar esos tres
 archivos de `Levels/`.
 
 Arreglo (12/11/2026, el dueño: "no puedo jugarlos, el audio no se puede reproducir"): las prácticas guardaban `audioId` con solo el número y el juego lo pone tal cual en `Sound.SoundId`. Arreglado en los tres niveles (`rbxassetid://...`), en `L.write` del kit (pone el prefijo si falta) y en `LineClient` (al jugar y en la vista previa del menú).
+
+### La línea flota un pelín sobre el suelo (12/11/2026)
+
+Idea del dueño: "algunos niveles pueden tener terreno irregular u objetos
+que alteran el avance de la línea o que no se vea tan fluido; que la línea
+no esté tocando directamente el suelo, sino dejar siempre una distancia
+súper pequeña, y en gameplay se sienta igual". Hecho SOLO en el dibujo (la
+simulación y el juez, `Run`, no cambian):
+- `Config.lineHover = 0.15`: la línea, el cubo en el aire y el fantasma se
+  dibujan 0,15 studs por encima del suelo (`headY` en LineClient y en el
+  Playtest del editor). Ya no roza ni "muerde" las losas un pelín más
+  altas ni las piezas que aún se están acomodando.
+- `Config.lineStepMin = 0.5`: un desnivel menor no cambia la altura
+  dibujada: la estela no se corta ni da un saltito, y la cámara y el
+  personaje (que siguen a `headPart`) tampoco se mueven. Los escalones de
+  verdad (≥ 0,5) siguen igual.
+- Medido con la herramienta nueva `tools/ver/escalones.luau <nivel...>`
+  (cuenta los escalones de la línea y su altura): los saltitos pequeños
+  eran pocos (2 de 0,3 en Ruta de Ámbar y 2 en La tormenta).
+Pruebas 352/352, compila. SIN VER en Studio.

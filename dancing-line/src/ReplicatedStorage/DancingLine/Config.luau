@@ -42,6 +42,18 @@ return {
 	lineHeight = 2.8,
 	headSize = 3,
 	--[[
+		LA LÍNEA FLOTA UN PELÍN (12/11/2026, idea del dueño: "que la línea no
+		esté tocando directamente el suelo, sino dejar siempre una distancia
+		súper pequeña para que no altere su movimiento, y en gameplay se
+		sienta igual"). Solo es DIBUJO: la simulación y el juez (Run) siguen
+		igual. lineHover: lo que flota sobre el suelo. lineStepMin: un
+		desnivel menor que esto no cambia la altura dibujada (la estela no se
+		corta ni da un saltito; la línea pasa por encima); solo los escalones
+		de verdad la mueven.
+	]]
+	lineHover = 0.15,
+	lineStepMin = 0.5,
+	--[[
 		Los personajes 3D (LineSkins) se ven MÁS GRANDES que la línea: a su
 		ancho se veían diminutos. El choque sigue siendo el de la línea (su
 		cubo); una huella cuadrada en el suelo, del ancho de la línea, dice

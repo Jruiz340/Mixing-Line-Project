@@ -1434,7 +1434,7 @@ end
 
 -- El centro de la línea, a la altura del suelo `y` en el que va apoyada.
 local function headY(y)
-	return (y or 0) + Config.lineHeight / 2
+	return (y or 0) + Config.lineHeight / 2 + Config.lineHover
 end
 
 --[[
@@ -1537,16 +1537,22 @@ local function syncTrail(s, quiet)
 	local path = s.path
 	for k = play.drawn + 1, #path do
 		local p = path[k]
+		-- (12/11/2026) un desnivel pequeño no cambia la altura dibujada
+		-- (Config.lineStepMin): la línea sigue a la que llevaba
+		local y = p.y
+		if play.trail and math.abs((y or 0) - play.trail.y) < Config.lineStepMin then
+			y = play.trail.y
+		end
 		if p.kind == "turn" then
 			growTrail(p.pos)
-			newTrail(p.pos, p.dir, p.y, false)
+			newTrail(p.pos, p.dir, y, false)
 			if not quiet then
 				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), turnBurstColor(), Config.turnBurstCount)
 			end
-		elseif p.kind == "step" then
+		elseif p.kind == "step" and y ~= (play.trail and play.trail.y) then
 			-- (11/11/2026) un escalón: la estela sigue a la altura nueva
 			growTrail(p.pos)
-			newTrail(p.pos, p.dir, p.y, false)
+			newTrail(p.pos, p.dir, y, false)
 		elseif p.kind == "air" then
 			growTrail(p.pos)
 			play.trail = nil
@@ -3619,7 +3625,8 @@ local function step()
 			syncPickups()
 			updateGhost(t)
 
-			headPos = Vector3.new(s.pos.X, headY(s.y), s.pos.Z)
+			-- (la altura DIBUJADA: un desnivel pequeño no mueve cámara ni personaje)
+			headPos = Vector3.new(s.pos.X, headY((not s.air and play.trail) and play.trail.y or s.y), s.pos.Z)
 			headPart.Position = headPos
 			home.updateFx(headPos, s.dir, s.air)
 			hud.showHint(t)

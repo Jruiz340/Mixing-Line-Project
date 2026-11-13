@@ -56,7 +56,7 @@ function Playtest.isRunning()
 end
 
 local function headY(y)
-	return (y or 0) + Config.lineHeight / 2
+	return (y or 0) + Config.lineHeight / 2 + Config.lineHover
 end
 
 ----------------------------------------------------------------------
@@ -99,15 +99,20 @@ end
 local function syncTrail(s)
 	for k = run.drawn + 1, #s.path do
 		local p = s.path[k]
+		-- (12/11/2026) un desnivel pequeño no cambia la altura dibujada (ver LineClient)
+		local y = p.y
+		if run.trail and math.abs((y or 0) - run.trail.y) < Config.lineStepMin then
+			y = run.trail.y
+		end
 		if p.kind == "turn" then
 			growTrail(p.pos)
-			newTrail(p.pos, p.dir, p.y, false)
+			newTrail(p.pos, p.dir, y, false)
 			if p.source == "tap" then
 				table.insert(run.turns, p.t)
 			end
-		elseif p.kind == "step" then
+		elseif p.kind == "step" and y ~= (run.trail and run.trail.y) then
 			growTrail(p.pos)
-			newTrail(p.pos, p.dir, p.y, false)
+			newTrail(p.pos, p.dir, y, false)
 		elseif p.kind == "air" then
 			growTrail(p.pos)
 			run.trail = nil
