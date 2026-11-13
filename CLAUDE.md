@@ -27,7 +27,10 @@ Lo primero al abrir aquí:
    en `main`). Remoto `origin` = GitHub `Jruiz340/Mixing-Line-Project`; el
    13/11 la rama local iba 154 commits por delante del GitHub (y 1 por
    detrás: "Icono y miniatura", 01/10, solo imágenes de `assets/branding`).
-   No hacer push sin que el dueño lo pida.
+   El 13/11, a petición del dueño, se subió TODO (también lo que estaba en
+   `.gitignore`) a esa rama y `main` quedó igual que ella: el repositorio
+   privado de GitHub es la copia de seguridad completa. En la laptop nueva
+   se puede clonar de ahí. Desde entonces, subir (push) cuando el dueño lo pida.
 5. **El place**: "Línea de mezcla™ (ALFA)", placeId 105820298530886,
    universo 10766271409. Lo que vive SOLO en el place (no en git):
    `ReplicatedStorage.Prefabs` (18 modelos del desierto, corona y diamante
