@@ -2534,6 +2534,30 @@ UI.text(lobbyUI.music, { text = "Escucha un trozo de cada canción", size = 13, 
 lobbyUI.musicRows = {}
 lobbyUI.previewing = nil
 
+-- (12/11/2026) Las OFERTAS por tiempo, a la derecha (OffersUI + Offers).
+pcall(function()
+	lobbyUI.offers = require(script.Parent:WaitForChild("OffersUI")).start(lobbyUI.frame, {
+		UI = UI,
+		Skins = home.Skins,
+		Offers = require(Modules:WaitForChild("Offers")),
+		owns = function(skin)
+			return home.Skins.owns(home.wallet, skin, nil, player.UserId)
+		end,
+		bought = function(result)
+			if typeof(result.skins) == "table" then
+				home.wallet.skins = result.skins
+			end
+			if typeof(result.notas) == "number" then
+				home.wallet.notas = result.notas
+			end
+		end,
+		toast = function(text)
+			lobbyUI.lobbyToast(text)
+		end,
+		avoid = { lobbyUI.music },
+	})
+end)
+
 --[[
 	PRUEBA TU CANCIÓN (06/10/2026): en el escenario, cualquiera pega el
 	numero de un audio de Roblox y lo escucha entero (con su barra y su

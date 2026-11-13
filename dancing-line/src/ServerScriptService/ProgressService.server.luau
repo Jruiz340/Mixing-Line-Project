@@ -24,6 +24,7 @@ local Lobby = require(Modules:WaitForChild("Lobby"))
 local Minigames = require(Modules:WaitForChild("Minigames"))
 local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
 local Premium = require(Modules:WaitForChild("Premium"))
+local Offers = require(Modules:WaitForChild("Offers"))
 local Titles = require(Modules:WaitForChild("Titles"))
 
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
@@ -504,6 +505,13 @@ MarketplaceService.ProcessReceipt = function(info)
 		-- Ya estaba dado (un reintento de Roblox).
 		return Enum.ProductPurchaseDecision.PurchaseGranted
 	end
+	-- (12/11/2026) el extra de la oferta, si el producto está de oferta ahora
+	local bonus, kind = Offers.robuxBonus(product.key, os.time())
+	if bonus and kind == "notas" and notas > 0 then
+		notas += math.floor(notas * bonus + 0.5)
+	elseif bonus and kind == "time" and product.boost then
+		Premium.addBoost(rec, product.boost, math.floor((product.seconds or 0) * bonus), os.time())
+	end
 	wallet.notas += notas
 	if not save(player) then
 		rec.boosts, rec.receipts, wallet.notas = before.boosts, before.receipts, before.notas
@@ -782,7 +790,8 @@ buySkin.OnServerInvoke = function(player, id)
 		return { ok = false, error = "no existe" }
 	end
 	local wallet, data = walletOf(player)
-	local after, why = Skins.buy(wallet, id, skinStats(data))
+	-- (12/11/2026) si está de oferta ahora, al precio de la oferta
+	local after, why = Skins.buy(wallet, id, skinStats(data), Offers.notasPrice(id, os.time()))
 	if not after then
 		return { ok = false, error = why }
 	end

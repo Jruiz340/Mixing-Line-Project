@@ -545,7 +545,9 @@ end
 	la usa solo para saber que boton mostrar. Lo de Robux no se compra
 	aqui: lo da el servidor al ver el GamePass (ProgressService).
 ]]
-function Skins.buy(wallet, id, stats)
+-- `price` (12/11/2026): el precio de oferta, si lo hay (Offers.notasPrice;
+-- lo pasa el servidor, nunca el cliente).
+function Skins.buy(wallet, id, stats, price)
 	local skin = byId[id]
 	if not skin then
 		return nil, "no existe"
@@ -567,10 +569,11 @@ function Skins.buy(wallet, id, stats)
 			return nil, skin.desc
 		end
 	elseif skin.price then
-		if wallet.notas < skin.price then
+		local cost = price or skin.price
+		if wallet.notas < cost then
 			return nil, "te faltan notas"
 		end
-		out.notas -= skin.price
+		out.notas -= cost
 	else
 		return nil, "no se vende"
 	end
