@@ -765,3 +765,25 @@ lee las piezas movidas. Construir el mundo primero, con todo en su sitio.
 - **Bien**: el campamento (losas en la noche lila, hilera de fardos,
   brasa), el rastro (huellas en la senda, muralla) y el final (los
   camellos con mantas rojas junto a las vías).
+
+### "La persecución", arreglos tras verla en Studio (12/11/2026)
+
+- **El vado**: las tablas "salían del agua" al acercarse (`form = float`) y
+  las de delante se veían sumergidas. Ahora el vado ya está hecho
+  (`form = none`) y el agua queda 2,6 por debajo y más opaca.
+- **La cresta**: la caravana iba a 33 de lado y 9 más abajo, sobre un
+  bloque de 14: salía grande en primer plano. Ahora a 58 y 26 más abajo,
+  sobre una duna fina (el rellano mide 3,5, no 14).
+- **El % en el aire** (kit, `L.percentLabels`): si al lado de la senda no
+  hay suelo (losas sueltas, pasarelas), se pinta en la propia senda.
+- **Lo lavado**: cuerpos de las mesetas y fardos más oscuros (176,112,78;
+  150,112,86) y losas de la ladera de arenisca rojiza (la del kit por
+  defecto, casi blanca, se perdía contra la arena). Con eso se lee.
+- Vista en Studio después de arreglar: vado, cresta y ladera bien.
+  `claude_check`: PASS.
+- **Rojo se cae a veces** (se cayó al reiniciar Studio). Si el dueño dice
+  que no conecta: ver si el proceso existe y si responde
+  `http://localhost:34872/api/rojo`; si no, `rojo serve
+  default.project.json` en una pestaña de terminal, y que él pulse
+  Connect. Y Rojo no siempre borra en Studio una carpeta que se borra del
+  disco: comprobar y quitarla a mano.

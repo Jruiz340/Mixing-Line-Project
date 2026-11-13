@@ -36,34 +36,34 @@ local SECTIONS = {
 		-- vida: ritmo=latido heroe=ninguno suceso=ninguno | La brasa late con el golpe; los fardos están quietos (duermen)
 	},
 	{ -- 2. cresta — La cresta
-		id = "cresta", pal = { sky = { 250, 208, 176 }, cap = { 236, 198, 142 }, body = { 198, 148, 104 } }, b0 = 14, b1 = 28, form = "side",
+		id = "cresta", pal = { sky = { 250, 208, 176 }, cap = { 236, 198, 142 }, body = { 176, 112, 78 } }, b0 = 14, b1 = 28, form = "side",
 		route = { style = "none", color = { 248, 234, 208 } },
-		mesa = { style = "pillars", cap = { 236, 198, 142 }, body = { 198, 148, 104 }, width = 5 },
+		mesa = { style = "pillars", cap = { 236, 198, 142 }, body = { 176, 112, 78 }, width = 5 },
 		-- se_mira: La fila de la caravana, muy lejos, caminando
 		-- momento: Amanece: el cielo pasa a melocotón
 		-- vocabulario: duna, fardo
 		-- vida: ritmo=ninguno heroe=bob suceso=ninguno | La fila lejana se mece al andar; nada más se mueve
 	},
 	{ -- 3. hueco — El hueco entre dunas
-		id = "hueco", pal = { sky = { 252, 218, 186 }, cap = { 236, 198, 142 }, body = { 198, 148, 104 } }, b0 = 28, b1 = 42, form = "float",
+		id = "hueco", pal = { sky = { 252, 218, 186 }, cap = { 236, 198, 142 }, body = { 176, 112, 78 } }, b0 = 28, b1 = 42, form = "float",
 		route = { style = "walkway", color = { 248, 234, 208 } },
-		mesa = { style = "island", cap = { 236, 198, 142 }, body = { 198, 148, 104 }, width = 5 },
+		mesa = { style = "island", cap = { 236, 198, 142 }, body = { 176, 112, 78 }, width = 5 },
 		-- se_mira: Nada: la senda sola
 		-- momento: La caravana ya no se ve
 		-- vocabulario: tabla
 		-- vida: ritmo=losas_al_golpe heroe=ninguno suceso=ninguno | Solo el camino formándose al pulso; el vacío del guion
 	},
 	{ -- 4. rastro — El rastro
-		id = "rastro", pal = { sky = { 252, 222, 190 }, cap = { 236, 198, 142 }, body = { 198, 148, 104 } }, b0 = 42, b1 = 58, form = "side",
+		id = "rastro", pal = { sky = { 252, 222, 190 }, cap = { 236, 198, 142 }, body = { 176, 112, 78 } }, b0 = 42, b1 = 58, form = "side",
 		route = { style = "path", color = { 248, 234, 208 } },
-		mesa = { style = "wall", cap = { 236, 198, 142 }, body = { 198, 148, 104 }, width = 8 },
+		mesa = { style = "wall", cap = { 236, 198, 142 }, body = { 176, 112, 78 }, width = 8 },
 		-- se_mira: Huellas en la arena y un fardo que se les cayó
 		-- momento: El fardo caído, solo, junto a la senda
 		-- vocabulario: huella, fardo
 		-- vida: ritmo=ola_stagger heroe=ninguno suceso=ninguno | Las huellas aparecen una tras otra, por delante, como si alguien acabara de pasar
 	},
 	{ -- 5. vado — El vado
-		id = "vado", pal = { sky = { 252, 226, 194 }, cap = { 236, 198, 142 }, body = { 198, 148, 104 } }, b0 = 58, b1 = 74, form = "float",
+		id = "vado", pal = { sky = { 252, 226, 194 }, cap = { 236, 198, 142 }, body = { 176, 112, 78 } }, b0 = 58, b1 = 74, form = "none",
 		route = { style = "planks", tile = { { 214, 170, 122 }, { 236, 198, 142 } }, mat = "WoodPlanks", thick = 0.8 },
 		mesa = { style = "lake" },
 		-- se_mira: La caravana, entera, al otro lado del agua
@@ -72,18 +72,20 @@ local SECTIONS = {
 		-- vida: ritmo=ninguno heroe=bob suceso=ninguno | El agua quieta; la caravana se mece al andar al otro lado
 	},
 	{ -- 6. ladera — La ladera
-		id = "ladera", pal = { sky = { 253, 230, 198 }, cap = { 236, 198, 142 }, body = { 198, 148, 104 } }, b0 = 74, b1 = 90, form = "rise",
-		route = { style = "stones", color = { 248, 234, 208 } },
-		mesa = { style = "island", cap = { 236, 198, 142 }, body = { 198, 148, 104 }, width = 6 },
+		id = "ladera", pal = { sky = { 253, 230, 198 }, cap = { 236, 198, 142 }, body = { 176, 112, 78 } }, b0 = 74, b1 = 90, form = "rise",
+		-- (Studio, 12/11: con el color claro por defecto las losas se perdían
+		-- contra la arena; ahora de arenisca rojiza, con raíz oscura)
+		route = { style = "stones", color = { 248, 234, 208 }, tile = { { 214, 146, 102 }, { 198, 130, 90 } }, root = { 150, 96, 70 } },
+		mesa = { style = "island", cap = { 236, 198, 142 }, body = { 176, 112, 78 }, width = 6 },
 		-- se_mira: La caravana abajo, cada escalón más cerca
 		-- momento: La senda baja cuatro escalones hacia ella
 		-- vocabulario: escalón, fardo
 		-- vida: ritmo=metro_cubos heroe=ninguno suceso=ninguno | Un mojón de piedra a cada golpe, alternando lados, marca la bajada
 	},
 	{ -- 7. alcance — La alcanzas
-		id = "alcance", pal = { sky = { 253, 232, 200 }, cap = { 236, 198, 142 }, body = { 198, 148, 104 } }, b0 = 90, b1 = 112, form = "rise",
+		id = "alcance", pal = { sky = { 253, 232, 200 }, cap = { 236, 198, 142 }, body = { 176, 112, 78 } }, b0 = 90, b1 = 112, form = "rise",
 		route = { style = "rails", color = { 248, 234, 208 } },
-		mesa = { style = "wall", cap = { 236, 198, 142 }, body = { 198, 148, 104 }, width = 8 },
+		mesa = { style = "wall", cap = { 236, 198, 142 }, body = { 176, 112, 78 }, width = 8 },
 		-- se_mira: La caravana al lado, con sus mantas rojas
 		-- momento: Los fardos, apilados en el alto, con una manta roja encima
 		-- vocabulario: fardo, manta
@@ -162,7 +164,7 @@ L.ambientAnim = nil
 	luego al lado) y apilado (el alto). El rojo de las mantas se guarda para
 	el final.
 ]]
-local FARDO, FARDO2 = { 176, 150, 128 }, { 152, 128, 112 }
+local FARDO, FARDO2 = { 150, 112, 86 }, { 120, 88, 70 } -- (más oscuros: en Studio se perdían contra la arena)
 local ROJO = { 206, 70, 62 }
 local function side(dir)
 	return V(-dir.Z, 0, dir.X)
@@ -184,7 +186,7 @@ end
 -- un rellano junto a la senda, para apoyar lo que cuenta (no se pisa: es decorado)
 local function rellano(base, dir, n, a0, a1, s0, s1, top, pal)
 	part(box(base, dir, n, (a0 + a1) / 2, (s0 + s1) / 2, top - 0.5, a1 - a0, 0.5, s1 - s0, pal.cap))
-	part(box(base, dir, n, (a0 + a1) / 2, (s0 + s1) / 2, top - 14, a1 - a0 - 0.6, 13.5, s1 - s0 - 0.6, pal.body))
+	part(box(base, dir, n, (a0 + a1) / 2, (s0 + s1) / 2, top - 4, a1 - a0 - 0.6, 3.5, s1 - s0 - 0.6, pal.body))
 end
 -- un camello de cubos: cuerpo-fardo, cuatro patas, cuello y cabeza; con manta si se pide
 local function camello(base, dir, n, a, s, y, manta)
@@ -305,7 +307,10 @@ do
 	local pos, dir = at(beat(19))
 	local n = farOf(dir)
 	local y = levelAt(beat(19)) - 9
-	fila("CaravanaLejos", pos, dir, n, 33.5, y, pal, 6, function(i)
+	-- (Studio, 12/11: a 33 de lado y 9 más abajo salía grande y en primer
+	-- plano; ahora a 58 y 26 más abajo)
+	y = levelAt(beat(19)) - 26
+	fila("CaravanaLejos", pos, dir, n, 58, y, pal, 6, function(i)
 		return { Anim = "bob", Amplitude = 0.35, Speed = 2 + (i % 2) * 0.4 }
 	end, false)
 end
@@ -348,7 +353,10 @@ do
 	local pos, dir = at(beat(66))
 	local n = farOf(dir)
 	local y = levelAt(beat(66))
-	part({ n = "Agua", p = V(pos.X, y - 1.6, pos.Z), s = V(120, 0.4, 120), c = { 150, 196, 190 }, tr = 0.25 })
+	-- (Studio, 12/11: las tablas "salían del agua" al acercarse y las de
+	-- delante se veían sumergidas; ahora el vado ya está hecho y el agua
+	-- queda 2,6 por debajo, más opaca)
+	part({ n = "Agua", p = V(pos.X, y - 2.8, pos.Z), s = V(120, 0.4, 120), c = { 112, 168, 170 }, tr = 0.08 })
 	fila("CaravanaVado", pos, dir, n, 25.5, y - 0.6, pal, 5, function(i)
 		return { Anim = "bob", Amplitude = 0.3, Speed = 2 + (i % 2) * 0.5 }
 	end, false)

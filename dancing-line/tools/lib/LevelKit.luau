@@ -2438,6 +2438,12 @@ function Kit.begin(spec)
 				if L.clearOfRoad(p.X, p.Z, -0.5) then
 					p = pos - normal * (HALF - 2.6)
 				end
+				-- (12/11/2026) sin suelo debajo (losas sueltas, pasarelas sobre el
+				-- vacío), el % flotaba: entonces va pintado en la propia senda
+				local under = L.groundTop and L.groundTop(p)
+				if not under or math.abs(under - levelAt(t)) > 1.6 then
+					p = pos
+				end
 				L.part({ n = "Porcentaje", p = V(p.X, levelAt(t) + 0.03, p.Z), r = { 0, readYaw(L.headAt(t)), 0 }, s = V(3, 0.06, 6), c = { 200, 190, 170 }, tr = 1,
 					a = { Label = text, LabelColor = { 120, 112, 130 }, LabelFace = "Top" } })
 			end

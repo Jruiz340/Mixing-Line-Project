@@ -111,9 +111,9 @@
       "momento": "Amanece: el cielo pasa a melocotón",
       "paleta": {
         "body": [
-          198,
-          148,
-          104
+          176,
+          112,
+          78
         ],
         "cap": [
           236,
@@ -171,9 +171,9 @@
       "momento": "La caravana ya no se ve",
       "paleta": {
         "body": [
-          198,
-          148,
-          104
+          176,
+          112,
+          78
         ],
         "cap": [
           236,
@@ -230,9 +230,9 @@
       "momento": "El fardo caído, solo, junto a la senda",
       "paleta": {
         "body": [
-          198,
-          148,
-          104
+          176,
+          112,
+          78
         ],
         "cap": [
           236,
@@ -281,7 +281,7 @@
         "raw": true,
         "roll": 0
       },
-      "form": "float",
+      "form": "none",
       "id": "vado",
       "mesa": {
         "style": "lake",
@@ -290,9 +290,9 @@
       "momento": "Se ve por primera vez de cuerpo entero, pero el agua está en medio",
       "paleta": {
         "body": [
-          198,
-          148,
-          104
+          176,
+          112,
+          78
         ],
         "cap": [
           236,
@@ -323,7 +323,7 @@
       "vacio": false,
       "vida": {
         "heroe": "bob",
-        "llegada": "float",
+        "llegada": "none",
         "nota": "El agua quieta; la caravana se mece al andar al otro lado",
         "ritmo": "ninguno",
         "suceso": "ninguno"
@@ -355,9 +355,9 @@
       "momento": "La senda baja cuatro escalones hacia ella",
       "paleta": {
         "body": [
-          198,
-          148,
-          104
+          176,
+          112,
+          78
         ],
         "cap": [
           236,
@@ -415,9 +415,9 @@
       "momento": "Los fardos, apilados en el alto, con una manta roja encima",
       "paleta": {
         "body": [
-          198,
-          148,
-          104
+          176,
+          112,
+          78
         ],
         "cap": [
           236,
