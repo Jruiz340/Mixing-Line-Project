@@ -42,6 +42,7 @@ local Palette = require(script.Parent:WaitForChild("Palette"))
 local Outline = require(script.Parent:WaitForChild("Outline"))
 local Inspector = require(script.Parent:WaitForChild("Inspector"))
 local Tools = require(script.Parent:WaitForChild("Tools"))
+local Pie = require(script.Parent:WaitForChild("Pie"))
 local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
@@ -502,7 +503,7 @@ local function buildUI()
 
 	-- Esc (Input) y Probar cierran lo que flota encima. true si cerro algo.
 	S.closePanels = function()
-		local any = S.closePalette and S.closePalette() or false
+		local any = (S.closePie and S.closePie()) or (S.closePalette and S.closePalette()) or false
 		local outline = S.gui:FindFirstChild("Outline")
 		if not any and outline and outline.Visible and S.toggleOutline then
 			S.toggleOutline(false)
@@ -2696,6 +2697,23 @@ local function buildUI()
 			end
 			if on and S.toggleTools then
 				S.toggleTools(false)
+			end
+		end,
+	})
+	-- (13/11/2026) el menú circular del clic derecho (Editor/Pie)
+	Pie.build(S, UI, {
+		copy = copySelection, paste = paste, delete = deleteSelection, undo = undo, redo = redo, frameLevel = frameLevel,
+		duplicate = function()
+			copySelection()
+			paste()
+		end,
+		rotate = function()
+			rotateSelection("y", 90)
+		end,
+		focus = function()
+			local list = selectedList()
+			if #list > 0 then
+				focusOn(pivotOf(list[1]).Position)
 			end
 		end,
 	})

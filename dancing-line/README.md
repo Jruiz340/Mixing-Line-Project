@@ -5011,3 +5011,7 @@ Visto en Studio en modo edición con piezas de ejemplo (el editor entero solo se
 ### El editor, fase 5 (y parte de la 6): la LÍNEA DE TIEMPO profesional (13/11/2026)
 
 Sobre la pista de la línea de tiempo (`S.drawTicks`, en Interface), además de los golpes y los giros de la última prueba: arriba, un puntito por cada ANIMACIÓN del nivel (cuándo empieza) y, en azul, las claves de CÁMARA y CIELO; abajo, el MAPA DE DIFICULTAD de la última prueba (rojo si dos toques van a menos de 0,22 s, naranja a menos de 0,35 s); y el BUCLE A–B (botón nuevo junto a "ir a"): un toque pone el principio en el cursor, otro el final, y al reproducir el tramo se repite solo; un tercero lo quita; se ve en latón. Se redibuja sola cuando cambia el nivel (cada 1,5 s mira si cambió). Sin ver aún (la línea de tiempo solo se ve con el editor abierto, jugando).
+
+### El editor, fase 7: el MENÚ CIRCULAR (13/11/2026)
+
+`Editor/Pie.luau` (los "pie menus" de Blender): un clic derecho RÁPIDO y quieto (menos de 0,28 s y menos de 6 px: arrastrar sigue girando la cámara; `Input` lo decide al soltar) abre alrededor del ratón un anillo de ocho botones redondos. Con algo elegido: Copiar, Pegar, Duplicar, Borrar, Girar 90°, Centrar, Propiedades, Esquema. Sin nada: Pegar, Deshacer, Rehacer, Buscar, Ver todo, Esquema, Herramientas, Propiedades. Entra con un saltito; se cierra al elegir, con Esc o tocando fuera. Visto en Studio.

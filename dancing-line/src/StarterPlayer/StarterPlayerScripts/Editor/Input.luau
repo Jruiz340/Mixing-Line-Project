@@ -732,6 +732,11 @@ local function onInputBegan(input, processed)
 	end
 	S.overUI = isOverUI()
 
+	-- (13/11/2026) un clic derecho RÁPIDO abre el menú circular (Editor/Pie):
+	-- se apunta cuándo y dónde empezó; al soltar se decide.
+	if input.UserInputType == Enum.UserInputType.MouseButton2 and not S.overUI then
+		S.rightDown = { at = UserInputService:GetMouseLocation(), t = os.clock() }
+	end
 	-- Con tu personaje, el clic derecho y la rueda son de la camara de
 	-- Roblox (girar alrededor de ti y alejar), no de la camara libre.
 	if Walk.isBody() and (input.UserInputType == Enum.UserInputType.MouseButton2
@@ -1011,6 +1016,15 @@ local function onInputEnded(input)
 		touchEnded(input)
 	elseif input.UserInputType == Enum.UserInputType.MouseButton2 then
 		S.orbiting = false
+		-- (13/11/2026) clic derecho rápido y quieto: el menú circular
+		local down = S.rightDown
+		S.rightDown = nil
+		if down and S.openPie and os.clock() - down.t < 0.28 then
+			local now = UserInputService:GetMouseLocation()
+			if (now - down.at).Magnitude < 6 then
+				S.openPie(now)
+			end
+		end
 	elseif input.UserInputType == Enum.UserInputType.MouseButton3 then
 		S.panning = false
 	elseif input.UserInputType == Enum.UserInputType.MouseButton1 then
