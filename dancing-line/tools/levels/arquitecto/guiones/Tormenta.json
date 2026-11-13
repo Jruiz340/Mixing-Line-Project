@@ -1,0 +1,380 @@
+{
+  "audio": {
+    "audioId": "95869931651984",
+    "bpm": 113.35,
+    "offset": 0.518,
+    "songName": "Arabian Night Caravan (solo para medir el pulso)",
+    "spb": 15
+  },
+  "color_guardado": {
+    "cuando": "despues",
+    "que": "El cielo azul limpio"
+  },
+  "contraste": {
+    "donde": "ojo",
+    "que": "El ojo de la tormenta: silencio, sin bloques, cielo pálido"
+  },
+  "escala": "winter",
+  "forma_musical": "Escalada: el mismo bloque crece y se acerca con cada frase; luego el ojo (nada) y la salida",
+  "forma_unica": "El bloque de arenisca: piedra pequeña al lado, muro en cada esquina, torre en cada esquina",
+  "id": "Tormenta",
+  "name": "Práctica: la tormenta",
+  "preguntas": {
+    "1_viaje": "Cruzar una tormenta de arena que crece, aguantar en su ojo y salir al cielo limpio",
+    "2_forma": "El bloque de arenisca, cada vez más grande: piedra, muro, torre",
+    "3_musical": "Escalada: cada frase el bloque crece y sale más pegado al golpe; después el ojo y la salida",
+    "4_contraste": "El ojo: nada se mueve ni aparece; solo la senda",
+    "5_color": "Todo el nivel es arena y polvo; el azul solo al salir",
+    "6_mirar": "Cómo se cierra el mundo en cada esquina, justo cuando giras",
+    "7_camara": "Normal en la calma; se acerca y tiembla en la tormenta; muy alta y quieta en el ojo; se abre al salir"
+  },
+  "secciones": [
+    {
+      "b0": -4,
+      "b1": 16,
+      "camara": {
+        "fov": 52,
+        "offset": [
+          -17,
+          26,
+          -17
+        ],
+        "raw": true,
+        "roll": 2
+      },
+      "form": "rise",
+      "id": "calma",
+      "mesa": {
+        "style": "plane",
+        "width": 7
+      },
+      "momento": "El viento empieza a levantar arena al fondo",
+      "paleta": {
+        "body": [
+          176,
+          112,
+          78
+        ],
+        "cap": [
+          236,
+          196,
+          140
+        ],
+        "path": [
+          250,
+          236,
+          210
+        ],
+        "sky": [
+          250,
+          214,
+          170
+        ]
+      },
+      "route": {
+        "style": "path"
+      },
+      "se_mira": "Piedras que asoman al golpe a los lados",
+      "titulo": "La calma",
+      "vacio": false,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "rise",
+        "nota": "Piedras pequeñas que asoman a cada golpe",
+        "ritmo": "metro_cubos",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "bloque"
+      ]
+    },
+    {
+      "b0": 16,
+      "b1": 36,
+      "camara": {
+        "fov": 50,
+        "offset": [
+          -15,
+          24,
+          -15
+        ],
+        "raw": true,
+        "roll": 4
+      },
+      "form": "side",
+      "id": "viento",
+      "mesa": {
+        "style": "pillars",
+        "width": 5
+      },
+      "momento": "El primer muro que cierra el paso recto",
+      "paleta": {
+        "body": [
+          176,
+          112,
+          78
+        ],
+        "cap": [
+          236,
+          196,
+          140
+        ],
+        "path": [
+          250,
+          236,
+          210
+        ],
+        "sky": [
+          236,
+          190,
+          150
+        ]
+      },
+      "route": {
+        "style": "none"
+      },
+      "se_mira": "En cada esquina, un muro sube justo al girar",
+      "titulo": "El viento",
+      "vacio": false,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "side",
+        "nota": "Muros al golpe en las esquinas: el mundo te dice dónde girar",
+        "ritmo": "ninguno",
+        "suceso": "pilares_tension"
+      },
+      "vocabulario": [
+        "bloque",
+        "muro"
+      ]
+    },
+    {
+      "b0": 36,
+      "b1": 56,
+      "camara": {
+        "fov": 48,
+        "offset": [
+          -12,
+          19,
+          -12
+        ],
+        "raw": true,
+        "roll": 9,
+        "shake": 0.35
+      },
+      "form": "float",
+      "id": "tormenta",
+      "mesa": {
+        "style": "island",
+        "width": 5
+      },
+      "momento": "El polvo lo cubre todo; las torres casi rozan",
+      "paleta": {
+        "body": [
+          176,
+          112,
+          78
+        ],
+        "cap": [
+          236,
+          196,
+          140
+        ],
+        "path": [
+          226,
+          200,
+          170
+        ],
+        "sky": [
+          206,
+          160,
+          124
+        ]
+      },
+      "route": {
+        "style": "stones"
+      },
+      "se_mira": "Torres que se levantan en cada esquina entre el polvo",
+      "titulo": "La tormenta",
+      "vacio": false,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "float",
+        "nota": "Torres al golpe + polvo; cámara cerca y temblando",
+        "ritmo": "ola_stagger",
+        "suceso": "pilares_tension"
+      },
+      "vocabulario": [
+        "torre",
+        "polvo"
+      ]
+    },
+    {
+      "b0": 56,
+      "b1": 70,
+      "camara": {
+        "fov": 50,
+        "offset": [
+          -9,
+          36,
+          -9
+        ],
+        "raw": true,
+        "roll": 0
+      },
+      "form": "none",
+      "id": "ojo",
+      "mesa": {
+        "style": "plane",
+        "width": 6
+      },
+      "momento": "Silencio: el viento se para",
+      "paleta": {
+        "body": [
+          176,
+          112,
+          78
+        ],
+        "cap": [
+          236,
+          196,
+          140
+        ],
+        "path": [
+          250,
+          236,
+          210
+        ],
+        "sky": [
+          244,
+          226,
+          204
+        ]
+      },
+      "route": {
+        "style": "walkway"
+      },
+      "se_mira": "Nada más que la senda, que se forma a cada golpe",
+      "titulo": "El ojo",
+      "vacio": true,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "none",
+        "nota": "Solo el camino formándose; nada más",
+        "ritmo": "losas_al_golpe",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "tabla"
+      ]
+    },
+    {
+      "b0": 70,
+      "b1": 88,
+      "camara": {
+        "fov": 54,
+        "offset": [
+          -19,
+          27,
+          -19
+        ],
+        "raw": true,
+        "roll": -2
+      },
+      "form": "rise",
+      "id": "despues",
+      "mesa": {
+        "style": "wall",
+        "width": 8
+      },
+      "momento": "Sale el azul",
+      "paleta": {
+        "body": [
+          176,
+          112,
+          78
+        ],
+        "cap": [
+          236,
+          196,
+          140
+        ],
+        "path": [
+          250,
+          236,
+          210
+        ],
+        "sky": [
+          186,
+          214,
+          236
+        ]
+      },
+      "route": {
+        "style": "path"
+      },
+      "se_mira": "El cielo azul y los bloques caídos",
+      "titulo": "Después",
+      "vacio": false,
+      "vida": {
+        "heroe": "ninguno",
+        "llegada": "rise",
+        "nota": "Bloques derribados por la tormenta; el azul",
+        "ritmo": "estandartes",
+        "suceso": "ninguno"
+      },
+      "vocabulario": [
+        "bloque"
+      ]
+    }
+  ],
+  "subtitle": "Práctica de obstáculos al ritmo (NO es un nivel del juego)",
+  "taps": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    14,
+    16,
+    18,
+    19,
+    20,
+    22,
+    24,
+    25,
+    26,
+    28,
+    30,
+    31,
+    32,
+    34,
+    36,
+    37,
+    38,
+    39,
+    40,
+    42,
+    43,
+    44,
+    45,
+    46,
+    48,
+    49,
+    50,
+    51,
+    52,
+    54,
+    58,
+    62,
+    66,
+    70,
+    72,
+    74,
+    76,
+    78,
+    80,
+    82
+  ],
+  "viaje": "Cruzar una tormenta de arena que crece, aguantar en su ojo y salir al cielo limpio"
+}

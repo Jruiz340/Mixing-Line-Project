@@ -787,3 +787,36 @@ lee las piezas movidas. Construir el mundo primero, con todo en su sitio.
   default.project.json` en una pestaña de terminal, y que él pulse
   Connect. Y Rojo no siempre borra en Studio una carpeta que se borra del
   disco: comprobar y quitarla a mano.
+
+### "La tormenta": obstáculos al ritmo y tapar la vista un instante (12/11/2026)
+
+Práctica (`arquitecto/guiones/Tormenta.json` + `borradores/Tormenta.luau`,
+47 s, 45 toques, PASS 98,5; NO es un nivel). Lo que se practica:
+
+- **Obstáculos que salen con el ritmo**: en cada toque, justo detrás de la
+  esquina (en la dirección por la que venías) sube un bloque medio golpe
+  antes del giro (`cornerBlock`): el mundo cierra el paso recto al girar.
+  Va fuera del suelo, así que no cambia el juego, solo lo cuenta.
+- **Escalada con una sola forma**: calma (piedras pequeñas) → viento
+  (muros de 3 en cada esquina) → tormenta (torres de 5 a 11 que salen
+  cada vez más pegadas al golpe, polvo) → el ojo (nada, solo la senda) →
+  después (bloques derribados y el azul, el color guardado).
+- **Tapar un instante y jugar con la cámara** (idea del dueño: "en el
+  original algunos objetos de la interfaz tapan un momento la pantalla o
+  la línea; juegan mucho con la cámara para aumentar la dificultad sin
+  toques con pocos ms de distancia"): tres RÁFAGAS de polvo (claves de
+  cielo con `blur`, `tint`, `bright`, `contrast`, que el kit ya pasa en
+  `L.skyKeys`) en los golpes sin toque de la tormenta (41, 47, 53); cada
+  una tapa el toque de detrás, que se hace de oído; cada vez más fuerte,
+  nunca más de golpe y medio. La segunda esconde un TIRÓN de cámara (baja
+  y de lado, fov 56): al aclarar se mira desde otro sitio, y una torre
+  cruza un momento por delante. Vuelve en el hueco del 53.
+- Regla matizada: tapar SIN QUERER está mal (L.viewClear lo evita);
+  tapar A PROPÓSITO, breve, en un golpe que se oye claro y como parte de
+  la escena, es una herramienta de dificultad.
+- Fallo aprendido: `L.viewClear` descartaba todos los bloques de esquina
+  (mira la vista de la cabeza al pasar por esa esquina). Para lo que va
+  detrás de la esquina basta con comprobar que queda del lado lejano
+  (`(c - corner):Dot(L.diag) >= 0`) y limitar la altura.
+- La tira no dibuja el desenfoque: las ráfagas solo se ven en Studio. SIN
+  VER aún en Studio.

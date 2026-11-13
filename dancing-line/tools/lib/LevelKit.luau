@@ -2087,7 +2087,12 @@ function Kit.begin(spec)
 	end
 	function L.skyKeys(SKY)
 		for _, s in ipairs(SKY) do
-			L.marker("Cielo", s.b, s.fog, { SkyKey = true, At = r3(beat(s.b)), Fog = s.fog, Ambient = s.ambient, Blend = r3(s.blend), Bloom = s.bloom, Saturation = s.sat, Clock = s.clock })
+			-- (12/11/2026) también blur/tint/bright/contrast: una RÁFAGA que tapa
+			-- la vista un instante es una clave con blur alto y otra que lo
+			-- devuelve a 0 (el dueño: en el original la interfaz y la cámara
+			-- tapan un momento la línea; es dificultad sin toques apretados)
+			L.marker("Cielo", s.b, s.fog or s.tint, { SkyKey = true, At = r3(beat(s.b)), Fog = s.fog, Ambient = s.ambient, Blend = r3(s.blend), Bloom = s.bloom, Saturation = s.sat, Clock = s.clock,
+				Blur = s.blur, Tint = s.tint, Brightness = s.bright, Contrast = s.contrast })
 		end
 	end
 	function L.texts(TEXTS)
