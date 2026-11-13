@@ -158,19 +158,32 @@ end
 	de Theme Park Tycoon 2): se lee bien, no compite con el rojo de la
 	linea ni con el dorado de los diamantes, y lo activo salta a la vista.
 ]]
+--[[
+	(12/11/2026) LA PIEL DEL TALLER. El dueño: "haz una mejora gigantesca al
+	modo editor, mejora la UI y sus colores y composición, quiero algo
+	completo, profesional y agradable de usar". La noche violeta con
+	turquesa era de otro juego. Ahora el editor es el TALLER del campamento
+	de noche: carbón cálido (nogal casi negro) en tres alturas, letra crema,
+	y UN solo acento, el latón (lo elegido, la acción principal, los
+	bordes finos); verde para lo bueno y rojo teja para lo malo. Sobrio
+	como una herramienta y de la misma familia que el resto del juego.
+	Las piezas (panel, botón, caja, sección) se ven más finas con esta piel:
+	borde de latón de un pelo, sin rebotes de juguete (ver UI.panel,
+	UI.button, UI.textBox y UI.section).
+]]
 UI.editorPalette = {
-	bg = Color3.fromRGB(17, 15, 34),
-	ink = Color3.fromRGB(246, 243, 255),
-	inkSoft = Color3.fromRGB(200, 192, 232),
-	inkDim = Color3.fromRGB(150, 142, 190),
-	panel = Color3.fromRGB(32, 28, 60),
-	panelSoft = Color3.fromRGB(47, 42, 86),
-	panelHover = Color3.fromRGB(66, 59, 118),
-	accent = Color3.fromRGB(58, 214, 196),
-	accentInk = Color3.fromRGB(8, 30, 34),
-	accentHover = Color3.fromRGB(122, 238, 222),
-	success = Color3.fromRGB(124, 232, 150),
-	danger = Color3.fromRGB(255, 104, 124),
+	bg = Color3.fromRGB(18, 16, 15),
+	ink = Color3.fromRGB(242, 234, 216),
+	inkSoft = Color3.fromRGB(206, 194, 174),
+	inkDim = Color3.fromRGB(146, 134, 118),
+	panel = Color3.fromRGB(33, 29, 27),
+	panelSoft = Color3.fromRGB(48, 42, 38),
+	panelHover = Color3.fromRGB(66, 58, 51),
+	accent = Color3.fromRGB(217, 164, 65),
+	accentInk = Color3.fromRGB(36, 24, 10),
+	accentHover = Color3.fromRGB(240, 192, 98),
+	success = Color3.fromRGB(132, 204, 146),
+	danger = Color3.fromRGB(232, 104, 88),
 }
 
 local function repaint()
@@ -312,12 +325,21 @@ function UI.panel(parent, props)
 	f.LayoutOrder = props.order or 0
 	f.Parent = parent
 	UI.corner(f, props.radius)
-	UI.stroke(f)
+	if UI.editorSkin then
+		-- el taller: un borde de latón de un pelo y una luz cálida arriba
+		local edge = UI.stroke(f, nil, 1, 0.72)
+		UI.bind(edge, function(p)
+			edge.Color = p.accent
+		end)
+	else
+		UI.stroke(f)
+	end
 	if props.flat ~= true then
 		local shade = Instance.new("UIGradient")
 		shade.Name = "Shade"
 		shade.Rotation = 90
-		shade.Color = ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(230, 230, 238))
+		shade.Color = UI.editorSkin and ColorSequence.new(Color3.fromRGB(255, 246, 232), Color3.fromRGB(206, 198, 190))
+			or ColorSequence.new(Color3.new(1, 1, 1), Color3.fromRGB(230, 230, 238))
 		shade.Parent = f
 	end
 	if props.padding then
@@ -343,6 +365,10 @@ end
 	                    solo texto; se cambia con UI.setActive)
 	  o bien fill / color / hover fijos, que no siguen al tema.
 ]]
+-- (12/11/2026) lo que hace cada botón, para el buscador de acciones del
+-- editor (Editor/Palette): { [botón] = onClick }, claves débiles.
+UI.actions = setmetatable({}, { __mode = "k" })
+
 function UI.button(parent, props)
 	local b = Instance.new("TextButton")
 	b.Name = props.name or "Button"
@@ -355,7 +381,8 @@ function UI.button(parent, props)
 	b.LayoutOrder = props.order or 0
 	b.Parent = parent
 	UI.corner(b, props.radius or 12)
-	UI.stroke(b, nil, 1, 0.9)
+	local edge = UI.stroke(b, nil, 1, UI.editorSkin and 0.94 or 0.9)
+	local skin = UI.editorSkin
 
 	local base, hover
 	local quick = TweenInfo.new(0.12, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
@@ -396,6 +423,11 @@ function UI.button(parent, props)
 				base = active and p.accent or p.panelSoft
 				hover = active and p.accentHover or p.panelHover
 				b.TextColor3 = active and p.accentInk or p.ink
+				if skin then
+					-- (taller) lo elegido, además, con su filo claro
+					edge.Color = active and p.accentHover or p.ink
+					edge.Transparency = active and 0.2 or 0.94
+				end
 			else
 				base, hover = p.panelSoft, p.panelHover
 				b.TextColor3 = p.ink
@@ -414,13 +446,57 @@ function UI.button(parent, props)
 		TweenService:Create(b, quick, { BackgroundColor3 = base }):Play()
 	end)
 	-- Se hunde al apretar y rebota al soltar (UI.juice), con sonido.
-	UI.juice(b, { hover = props.hoverScale or 1.04, press = 0.94 })
+	-- (en el taller, más sobrio: una herramienta no rebota como un juguete)
+	UI.juice(b, { hover = props.hoverScale or (skin and 1.015 or 1.04), press = skin and 0.97 or 0.94 })
 	b.MouseButton1Click:Connect(UI.click)
 
 	if props.onClick then
 		b.MouseButton1Click:Connect(props.onClick)
+		UI.actions[b] = props.onClick
 	end
 	return b
+end
+
+--[[
+	(12/11/2026) Una CABECERA DE SECCIÓN, como en las herramientas serias:
+	el título en versalitas espaciadas y, a su lado, un filo de latón que
+	llena el ancho. props: text, order, height (18).
+]]
+function UI.section(parent, props)
+	local row = Instance.new("Frame")
+	row.Name = props.name or "Section"
+	row.BackgroundTransparency = 1
+	row.Size = UDim2.new(1, 0, 0, props.height or 18)
+	row.LayoutOrder = props.order or 0
+	row.Parent = parent
+	local spaced = {}
+	local upper = string.upper(props.text or "")
+	for a, b in pairs({ ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ" }) do
+		upper = string.gsub(upper, a, b)
+	end
+	for _, cp in utf8.codes(upper) do
+		table.insert(spaced, utf8.char(cp))
+	end
+	local label = UI.text(row, { text = table.concat(spaced, " "), size = 10, font = UI.font.bold, tone = "accent", align = "Left", width = UDim2.new(0, 0, 1, 0) })
+	label.AutomaticSize = Enum.AutomaticSize.X
+	local line = Instance.new("Frame")
+	line.Name = "Rule"
+	line.BorderSizePixel = 0
+	line.AnchorPoint = Vector2.new(1, 0.5)
+	line.Position = UDim2.new(1, 0, 0.5, 0)
+	line.Size = UDim2.new(1, -8, 0, 1)
+	line.Parent = row
+	UI.bind(line, function(p)
+		line.BackgroundColor3 = p.accent
+		line.BackgroundTransparency = 0.7
+	end)
+	-- el filo empieza donde acaba el título (TextBounds: sin la escala)
+	local function fit()
+		line.Size = UDim2.new(1, -(label.TextBounds.X + 8), 0, 1)
+	end
+	label:GetPropertyChangedSignal("TextBounds"):Connect(fit)
+	fit()
+	return row, label
 end
 
 function UI.textBox(parent, props)
@@ -440,7 +516,7 @@ function UI.textBox(parent, props)
 	t.LayoutOrder = props.order or 0
 	t.Parent = parent
 	UI.corner(t, props.radius or 12)
-	local stroke = UI.stroke(t, Color3.new(), 1, 0.6)
+	local stroke = UI.stroke(t, Color3.new(), 1, UI.editorSkin and 0.75 or 0.6)
 	-- La caja se hunde un paso mas que el panel: es un hueco donde escribir.
 	UI.bind(t, function(p)
 		t.BackgroundColor3 = props.fill or p.bg:Lerp(p.panel, 0.5)

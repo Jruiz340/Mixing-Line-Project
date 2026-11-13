@@ -639,6 +639,7 @@ local function save(status)
 		S.id = result.id
 		S.data = data
 		S.dirty = false
+		S.savedAt = os.time()
 		if status then
 			status("Guardado.", "success")
 		end

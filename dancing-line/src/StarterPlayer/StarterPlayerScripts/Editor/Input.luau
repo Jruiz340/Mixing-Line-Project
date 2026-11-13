@@ -874,6 +874,11 @@ local function onInputBegan(input, processed)
 		else
 			S.status(string.format("No hay cámara %d: Ctrl+Shift+%d guarda la de ahora.", slot, slot), "inkSoft")
 		end
+	elseif ctrl and key == Enum.KeyCode.K then
+		-- (12/11/2026) el buscador de acciones (Editor/Palette)
+		if S.openPalette then
+			S.openPalette()
+		end
 	elseif ctrl and key == Enum.KeyCode.D then
 		copySelection()
 		paste()

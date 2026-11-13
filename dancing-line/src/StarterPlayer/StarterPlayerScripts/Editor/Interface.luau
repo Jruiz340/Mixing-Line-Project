@@ -38,6 +38,7 @@ local Thumbs = require(script.Parent:WaitForChild("Thumbs"))
 local QuickBar = require(script.Parent:WaitForChild("QuickBar"))
 local Tour = require(script.Parent:WaitForChild("Tour"))
 local Playtest = require(script.Parent:WaitForChild("Playtest"))
+local Palette = require(script.Parent:WaitForChild("Palette"))
 local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
@@ -160,7 +161,10 @@ local function buildUI()
 		local w = ui.tooltip.AbsoluteSize.X / k
 		ui.tooltip.Position = UDim2.new(0, math.min(mouse.X + 14, screen.X - w - 8), 0, math.min(mouse.Y + 18, screen.Y - 34))
 	end
+	-- (12/11/2026) las descripciones, también para el buscador (Palette)
+	S.tips = setmetatable({}, { __mode = "k" })
 	local function tip(obj, text)
+		S.tips[obj] = text
 		obj.MouseEnter:Connect(function()
 			if Tour.isRunning() then
 				return
@@ -228,7 +232,8 @@ local function buildUI()
 	local function column(parent, order, width, title)
 		local c = box(parent, order, UDim2.new(0, width, 1, 0), false, 4)
 		if title then
-			UI.text(c, { text = title, size = 11, tone = "inkDim", order = 0, height = 14, align = "Left" })
+			-- (12/11/2026) cabecera de sección del taller (UI.section)
+			UI.section(c, { text = title, order = 0, height = 16 })
 		end
 		return c
 	end
@@ -269,8 +274,8 @@ local function buildUI()
 		ver como quitarlo.
 	]]
 	local function panelHeader(panel, title, onClose)
-		local row = box(panel, 1, UDim2.new(1, 0, 0, 26), true, 6)
-		UI.text(row, { text = title, size = 15, font = UI.font.bold, order = 1, width = UDim2.new(1, -38, 1, 0), align = "Left" })
+		local row = box(panel, 1, UDim2.new(1, 0, 0, 28), true, 6)
+		UI.text(row, { text = title, size = 16, font = UI.font.display, tone = "accent", order = 1, width = UDim2.new(1, -38, 1, 0), align = "Left" })
 		local close = UI.button(row, { name = "Close", text = "✕", size = 14, order = 2, width = UDim2.new(0, 30, 1, 0), radius = 9, role = "ghost", onClick = onClose })
 		tip(close, "Cerrar (Esc)")
 		return row
@@ -294,14 +299,21 @@ local function buildUI()
 	-- izquierda y el editor ignora el inset: lo nuestro empieza despues de
 	-- ellos para que no quede nada debajo.
 	local robloxBar = game:GetService("GuiService"):GetGuiInset().Y > 0 and 200 or 0
-	local topLeft = box(ui.top, 1, UDim2.new(0, 288, 1, 0), true, 5)
+	local topLeft = box(ui.top, 1, UDim2.new(0, 390, 1, 0), true, 5)
 	topLeft.Position = UDim2.new(0, robloxBar, 0, 0)
 	topLeft.Position = UDim2.new(0, 0, 0, 0)
 	local topRight = box(ui.top, 2, UDim2.new(0, 392, 1, 0), true, 5)
 	topRight.AnchorPoint = Vector2.new(1, 0)
 	topRight.Position = UDim2.new(1, 0, 0, 0)
-	tip(UI.button(topLeft, { name = "Undo", text = "Deshacer", size = 12, order = 1, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = undo }), "Deshacer el último paso (Ctrl+Z)")
-	tip(UI.button(topLeft, { name = "Redo", text = "Rehacer", size = 12, order = 2, width = UDim2.new(0, 90, 1, 0), radius = 9, onClick = redo }), "Rehacer (Ctrl+Y)")
+	tip(UI.button(topLeft, { name = "Undo", text = "« Deshacer", size = 12, order = 1, width = UDim2.new(0, 84, 1, 0), radius = 9, onClick = undo }), "Deshacer el último paso (Ctrl+Z)")
+	tip(UI.button(topLeft, { name = "Redo", text = "Rehacer »", size = 12, order = 2, width = UDim2.new(0, 80, 1, 0), radius = 9, onClick = redo }), "Rehacer (Ctrl+Y)")
+	-- (12/11/2026) el buscador de acciones (Editor/Palette, Ctrl+K)
+	-- (⌘: la fuente no tiene lupa ni las flechas curvas; esto sí se ve)
+	tip(UI.button(topLeft, { name = "PaletteButton", text = "⌘", size = 15, order = 2.5, width = UDim2.new(0, 31, 1, 0), radius = 9, onClick = function()
+		if S.openPalette then
+			S.openPalette()
+		end
+	end }), "Buscar una acción: escribe lo que quieres hacer (Ctrl+K)")
 	-- La ayuda (Editor/Help): primeros pasos y todos los controles.
 	tip(UI.button(topLeft, { name = "HelpButton", text = "?", size = 13, order = 3, width = UDim2.new(0, 31, 1, 0), radius = 9, onClick = function()
 		ui.review.Visible = false
@@ -487,7 +499,7 @@ local function buildUI()
 
 	-- Esc (Input) y Probar cierran lo que flota encima. true si cerro algo.
 	S.closePanels = function()
-		local any = false
+		local any = S.closePalette and S.closePalette() or false
 		for _, panel in ipairs({ ui.review, ui.help, ui.backups }) do
 			if panel and panel.Visible then
 				panel.Visible = false
@@ -509,6 +521,13 @@ local function buildUI()
 	ui.nameBox.AnchorPoint = Vector2.new(0.5, 0)
 	ui.nameBox.Position = UDim2.new(0.5, 0, 0, 0)
 	ui.nameBox.TextXAlignment = Enum.TextXAlignment.Center
+	-- (12/11/2026) la marca del taller, a la izquierda del nombre del nivel
+	do
+		local brand = UI.text(ui.top, { text = "◆  E D I T O R", size = 11, font = UI.font.bold, tone = "accent", align = "Right", width = UDim2.new(0, 120, 1, 0) })
+		brand.AnchorPoint = Vector2.new(1, 0)
+		brand.Position = UDim2.new(0.5, -122, 0, 0)
+		brand.Name = "Brand"
+	end
 	ui.nameBox.FocusLost:Connect(function()
 		if #ui.nameBox.Text > 0 then
 			S.data.meta.name = ui.nameBox.Text:sub(1, LevelData.MAX_NAME)
@@ -523,14 +542,25 @@ local function buildUI()
 	ui.textPreviewLabel = UI.text(ui.textPreview, { size = 18, font = UI.font.display, height = 44, width = UDim2.new(0, 0, 1, 0) })
 	ui.textPreviewLabel.AutomaticSize = Enum.AutomaticSize.X
 
+	-- (12/11/2026) la barra de estado, una pastilla del taller que se lee
+	-- sobre cualquier cielo (antes, texto suelto con borde)
 	ui.status = UI.text(gui, {
 		size = 12, font = UI.font.bold, tone = "inkSoft", align = "Left",
-		position = UDim2.new(0, MARGIN + COL_W + 12, 0, MARGIN + TOP_H + 4), width = UDim2.new(0, 600, 0, 18),
+		position = UDim2.new(0, MARGIN + COL_W + 12, 0, MARGIN + TOP_H + 6), width = UDim2.new(0, 0, 0, 24),
 	})
-	ui.status.TextStrokeTransparency = 0.7
+	ui.status.AutomaticSize = Enum.AutomaticSize.X
+	UI.pad(ui.status, 0, 10)
+	UI.corner(ui.status, 12)
+
+	ui.status.BackgroundTransparency = 0.12
+	ui.status.BackgroundColor3 = UI.color.panel
 	local function status(text, tone)
 		ui.status.Text = text or ""
-		UI.bind(ui.status, function(p) ui.status.TextColor3 = p[tone or "inkSoft"] end)
+		ui.status.Visible = (text or "") ~= ""
+		UI.bind(ui.status, function(p)
+			ui.status.TextColor3 = p[tone or "inkSoft"]
+			ui.status.BackgroundColor3 = p.panel
+		end)
 	end
 	S.status = status
 
@@ -543,7 +573,25 @@ local function buildUI()
 		return true
 	end
 
-	tip(UI.button(topRight, { name = "Save", text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end }), "Guardar el nivel (Ctrl+S)")
+	ui.saveButton = tip(UI.button(topRight, { name = "Save", text = "Guardar", size = 12, order = 1, width = UDim2.new(0, 78, 1, 0), radius = 9, role = "primary", onClick = function() save(status) end }), "Guardar el nivel (Ctrl+S)")
+	--[[
+		(12/11/2026) LO SIN GUARDAR, A LA VISTA: el botón dice "Guardar •"
+		cuando hay cambios sin guardar y "✓ Guardado" cuando no; su
+		descripción dice hace cuánto se guardó.
+	]]
+	task.spawn(function()
+		while ui.saveButton and ui.saveButton.Parent do
+			-- (un nivel nuevo, sin id, todavía no está guardado)
+			ui.saveButton.Text = (S.dirty or not S.id) and "Guardar •" or "✓ Guardado"
+			if S.tips then
+				local ago = S.savedAt and math.floor((os.time() - S.savedAt) / 60)
+				S.tips[ui.saveButton] = (S.dirty and "Hay cambios sin guardar. " or "")
+					.. (ago and (ago < 1 and "Guardado hace un momento" or string.format("Guardado hace %d min", ago)) or "Sin guardar en esta sesión")
+					.. " (Ctrl+S)"
+			end
+			task.wait(0.5)
+		end
+	end)
 	--[[
 		Probar guarda antes. Si no se puede guardar (por ejemplo, la espera
 		entre guardados de un jugador) pero el nivel ya existe, se prueba
@@ -577,7 +625,9 @@ local function buildUI()
 	end
 	-- Lo usa la guia (Tour) y quien quiera probar en el juego de verdad.
 	S.playTest = playTest
-	tip(UI.button(topRight, { name = "Play", text = "Probar", size = 12, order = 2, width = UDim2.new(0, 66, 1, 0), radius = 9, onClick = function()
+	-- (12/11/2026) Probar, en verde: la otra acción grande, distinta de Guardar
+	tip(UI.button(topRight, { name = "Play", text = "▶ Probar", size = 12, order = 2, width = UDim2.new(0, 76, 1, 0), radius = 9,
+		fill = Color3.fromRGB(64, 122, 86), hover = Color3.fromRGB(82, 148, 106), color = Color3.fromRGB(242, 234, 216), onClick = function()
 		playTest()
 	end }), "Jugar desde el principio (guarda antes)")
 	-- Probar aqui: dentro del editor, sin salir (Editor/Playtest), desde la
@@ -628,6 +678,7 @@ local function buildUI()
 		hueco que ocupaban los cuatro botones de modo.
 	]]
 	ui.modeButtons = {}
+	UI.section(ui.left, { text = "Herramientas", order = 0.5, height = 16 })
 	local toolGrid = grid(ui.left, 1, 2, 3, 42)
 	for i, tool in ipairs(QuickBar.TOOLS) do
 		local b = tile(toolGrid, tool[2] .. "\n" .. tool[3], i, function() S.setMode(tool[1]) end)
@@ -648,7 +699,7 @@ local function buildUI()
 	ui.hint = UI.text(ui.left, { size = 11, tone = "inkDim", order = 6, height = 72, wrap = true, align = "Left" })
 	ui.hint.TextYAlignment = Enum.TextYAlignment.Top
 	ui.hint.LineHeight = 1.25
-	UI.text(ui.left, { text = "Vista", size = 11, tone = "inkDim", order = 7, height = 14, align = "Left" }).Name = "ViewLabel"
+	UI.section(ui.left, { name = "ViewLabel", text = "Vista", order = 7, height = 16 })
 	tip(ui.turnPieceButton, "Girar la pieza antes de colocarla (Q / E)")
 	-- Cuanto sube o baja la capa de una vez: nunca menos de medio stud,
 	-- aunque la rejilla este en 0.1 para rematar detalles.
@@ -773,7 +824,7 @@ local function buildUI()
 		anchor = Vector2.new(1, 0), padding = 8, paddingX = 8, radius = 12,
 	})
 	UI.list(ui.right, 6)
-	UI.text(ui.right, { text = "Selección", size = 11, tone = "inkDim", order = 0, height = 14, align = "Left" })
+	UI.section(ui.right, { text = "Selección", order = 0, height = 16 })
 	for i, action in ipairs({
 		{ "Copiar", copySelection },
 		{ "Pegar", paste },
@@ -2482,6 +2533,8 @@ local function buildUI()
 	end
 	-- La barra junto a la pieza (↻ ▼ ▲ altura pasos Se pisa ✕ ✓).
 	QuickBar.build(ui, gui, tip)
+	-- (12/11/2026) el buscador de acciones (Ctrl+K)
+	Palette.build(S, UI)
 	setMode(S.mode or "build")
 	S.onRhythmChanged()
 	S.onTimeChanged()

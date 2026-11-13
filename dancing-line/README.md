@@ -4984,3 +4984,14 @@ Vistos en Studio en modo edición (sin Play). Pruebas del lobby 38/38.
 - **Adornos**: rehechos con más detalle el sombrero de copa (ala de dos pisos, copa que se abre, cinta con hebilla, reflejo de seda), el vaquero (ala que sube en escalera, pellizco, hendidura, tres tachuelas, costura), las gafas (montura de latón, cristales ahumados de dos tonos, reflejo) y la estrella (con volumen); y en la tienda cada adorno se ve en 3D de verdad sobre la cabeza de la línea (un `ViewportFrame` por ficha; los que flotan, por encima).
 - **Ofertas, tercera versión** ("mejora aún más, diseña algo único"): LAS OFERTAS SON UN NIVEL. Un escenario de noche con estrellas y un camino en zigzag; en las esquinas, CORONAS de latón (Robux, con su cintita de precio) y DIAMANTES (notas, con la línea en zigzag o la foto y su descuento); una LÍNEA recorre el camino al pulso y, al llegar a cada oferta, la hace saltar con chispas y la enseña abajo en grande con su botón; la cuenta atrás es la BARRA DE LA CANCIÓN ("NIVEL: EL MERCADILLO").
 Todo visto en Studio en modo edición salvo la tienda (solo jugando). Pruebas 355/355.
+
+### El editor, primera tanda de la gran mejora (12-13/11/2026)
+
+El dueño: "haz una mejora gigantesca al modo editor: UI, colores y composición, completo, profesional y agradable" y "mejora las funciones, botones, funcionalidad, crea cosas nuevas".
+- **La piel del taller** (`UI.editorPalette`): carbón cálido en tres alturas, letra crema y un solo acento, el latón; verde para lo bueno, rojo teja para lo malo (antes noche violeta con turquesa).
+- **Piezas más finas con esa piel**: `UI.panel` con borde de latón de un pelo y luz cálida arriba; `UI.button` sin rebotes de juguete (1,015 / 0,97) y la opción elegida con su filo claro; `UI.textBox` hundida; y `UI.section`, cabecera de sección en versalitas espaciadas con un filo de latón (en Herramientas, Vista, Selección, las columnas del dock y los paneles).
+- **Composición**: marca "◆ EDITOR" junto al nombre del nivel, "▶ Probar" en verde (la otra acción grande, distinta de Guardar), la barra de estado como pastilla legible sobre cualquier cielo.
+- **Nuevo: el buscador de acciones** (`Editor/Palette.luau`, Ctrl+K o el botón ⌘): escribes lo que quieres hacer y sale cualquier botón del editor que encaje (por su nombre o su descripción), con las últimas usadas arriba; flechas, Enter y Esc. No hay lista aparte: recorre `UI.actions` (lo rellena `UI.button`) y `S.tips` (lo rellena `tip`).
+- **Nuevo: lo sin guardar a la vista**: el botón dice "Guardar •" o "✓ Guardado" y su descripción, hace cuánto (`S.savedAt`).
+- Símbolos: la fuente no tiene ⌕ ni ↶ ↷ (salen cuadrados); sí ⌘ « » ✓ • ◆.
+Visto en Studio en modo edición con piezas de ejemplo (el editor entero solo se ve jugando). Pruebas 355/355.
