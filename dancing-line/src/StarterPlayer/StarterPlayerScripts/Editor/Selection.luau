@@ -98,6 +98,12 @@ local function selectObject(obj, add)
 		S.selected = {}
 	end
 	if obj then
+		-- (13/11/2026) la PRIMERA elegida se recuerda: la selección es un
+		-- conjunto sin orden, y Rellenar (Editor/Tools) usa la primera de
+		-- baldosa
+		if not add or not S.firstPicked or not S.selected[S.firstPicked] then
+			S.firstPicked = obj
+		end
 		S.selected[obj] = true
 	end
 	refreshHighlights()

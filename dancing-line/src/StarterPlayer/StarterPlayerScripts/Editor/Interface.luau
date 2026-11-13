@@ -41,6 +41,7 @@ local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local Palette = require(script.Parent:WaitForChild("Palette"))
 local Outline = require(script.Parent:WaitForChild("Outline"))
 local Inspector = require(script.Parent:WaitForChild("Inspector"))
+local Tools = require(script.Parent:WaitForChild("Tools"))
 local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
@@ -512,6 +513,11 @@ local function buildUI()
 			S.toggleInspector(false)
 			any = true
 		end
+		local tools = S.gui:FindFirstChild("Tools")
+		if not any and tools and tools.Visible and S.toggleTools then
+			S.toggleTools(false)
+			any = true
+		end
 		for _, panel in ipairs({ ui.review, ui.help, ui.backups }) do
 			if panel and panel.Visible then
 				panel.Visible = false
@@ -849,6 +855,12 @@ local function buildUI()
 			S.toggleInspector()
 		end
 	end }), "Propiedades de lo elegido: posición, tamaño, giro, color, material, grupo")
+	-- (13/11/2026) las HERRAMIENTAS DE ZONA (Editor/Tools), como WorldEdit
+	ui.toolsButton = tip(UI.button(ui.right, { name = "ToolsButton", text = "Herramientas", size = 12, order = 0.7, height = 28, radius = 9, role = "choice", onClick = function()
+		if S.toggleTools then
+			S.toggleTools()
+		end
+	end }), "Reemplazar colores y materiales, apilar, rellenar áreas y dispersar decorado")
 	for i, action in ipairs({
 		{ "Copiar", copySelection },
 		{ "Pegar", paste },
@@ -2569,6 +2581,9 @@ local function buildUI()
 			if on and S.toggleInspector then
 				S.toggleInspector(false)
 			end
+			if on and S.toggleTools then
+				S.toggleTools(false)
+			end
 		end,
 	})
 	-- (13/11/2026) el inspector, en el mismo hueco (abrir uno cierra el otro)
@@ -2580,6 +2595,24 @@ local function buildUI()
 			UI.setActive(ui.inspectorButton, on)
 			if on and S.toggleOutline then
 				S.toggleOutline(false)
+			end
+			if on and S.toggleTools then
+				S.toggleTools(false)
+			end
+		end,
+	})
+	-- (13/11/2026) las herramientas de zona, en el mismo hueco
+	Tools.build(S, UI, {
+		Selection = Selection, History = History, Arrange = Arrange, Catalog = Catalog,
+		size = UDim2.new(0, 280, 1, -(MARGIN * 5 + TOP_H + DOCK_H + TIMELINE_H)),
+		position = UDim2.new(1, -(MARGIN * 2 + COL_W), 0, MARGIN * 2 + TOP_H),
+		onToggle = function(on)
+			UI.setActive(ui.toolsButton, on)
+			if on and S.toggleOutline then
+				S.toggleOutline(false)
+			end
+			if on and S.toggleInspector then
+				S.toggleInspector(false)
 			end
 		end,
 	})
