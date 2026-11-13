@@ -4950,3 +4950,7 @@ y `diamondHeight` 0,5 más alto para que no rocen la línea.
 Pruebas 352/352, compila. Vista en Studio solo en modo edición (sin Play).
 
 Donaciones (12/11/2026, el dueño): 15 cantidades, 25, 50, 100, 250, 500, 750, 1.000, 1.500, 2.000, 5.000, 10.000, 50.000, 100.000, 500.000 y 1.000.000 R$ (`Config.donations`); el menú del atril es una rejilla de tres que se desliza. Los productos aún no existen: el MCP de Studio no tiene el permiso `developer-product:write` (lo da el dueño en Assistant → MCP Permissions); con él, se crean por Open Cloud (`POST /developer-products/v2/universes/10766271409/developer-products`) y sus números van a `Config.donations`.
+
+Corona y diamante v2 EN EL JUEGO (12/11/2026): subidos por Open Cloud (assets 99420141938628 y 139322795376108) e insertados como `ReplicatedStorage.Prefabs.corona` y `.diamante` (los de antes quedan como `corona_v1`/`diamante_v1`; solo en el place: el dueño tiene que GUARDAR). `fromPrefab` mide una malla sola por su tamaño (la caja del modelo salía más ancha). Diamante 4,5 de ancho, tumbado como viene; corona 4,35. Ids en `tools/levels/modelos/modelos.json`.
+
+Los 15 productos de donación CREADOS por Open Cloud (en venta, icono = foto de la cabaña) y sus números en `Config.donations`. Se pueden comprar las veces que se quiera; cada compra suma (solo se descartan los reintentos de una misma compra, por su PurchaseId).

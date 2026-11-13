@@ -136,6 +136,17 @@ local function fromPrefab(name, width, lightColor, range)
 			end
 		end
 		local cf, size = clone:GetBoundingBox()
+		-- (12/11/2026) una sola malla (la corona y el diamante v2): su propio
+		-- tamaño; la caja del modelo sale más ancha si la malla va girada
+		local only = nil
+		for _, d in ipairs(clone:GetDescendants()) do
+			if d:IsA("BasePart") then
+				only = (only == nil) and d or false
+			end
+		end
+		if only then
+			size = only.Size
+		end
 		clone:ScaleTo(width / math.max(size.X, size.Z, 0.01))
 		cf = clone:GetBoundingBox()
 		local core = Instance.new("Part")

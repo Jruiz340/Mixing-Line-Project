@@ -17,6 +17,8 @@
 	"templo": { "size": [24.72, 25.84, 20.00], "mesh": "rbxassetid://78299133767902", "texture": "rbxassetid://131720785465188" },
 	"campamento": { "size": [20.02, 8.02, 20.00], "mesh": "rbxassetid://116395497710156", "texture": "rbxassetid://100764708386643" },
 	"globo": { "size": [19.55, 29.64, 20.00], "mesh": "rbxassetid://129877601019044", "texture": "rbxassetid://116397139490392" },
-	"corona": { "size": [3.20, 2.60, 3.20], "mesh": "rbxassetid://97597273780522", "texture": "rbxassetid://134872190059619" },
-	"diamante": { "size": [2.00, 1.94, 1.94], "mesh": "rbxassetid://72602028207249", "texture": "rbxassetid://84476980583376" }
+	"corona": { "size": [3.29, 2.78, 3.31], "mesh": "rbxassetid://112965842458163", "texture": "rbxassetid://100150504260378", "asset": 99420141938628, "nota": "v2 del dueño (12/11/2026); la de antes es corona_v1" },
+	"corona_v1": { "size": [3.20, 2.60, 3.20], "mesh": "rbxassetid://97597273780522", "texture": "rbxassetid://134872190059619" },
+	"diamante": { "size": [2.63, 1.20, 2.28], "mesh": "rbxassetid://85026418014593", "texture": "rbxassetid://96363446809088", "asset": 139322795376108, "nota": "v2 del dueño (12/11/2026); el de antes es diamante_v1" },
+	"diamante_v1": { "size": [2.00, 1.94, 1.94], "mesh": "rbxassetid://72602028207249", "texture": "rbxassetid://84476980583376" }
 }
