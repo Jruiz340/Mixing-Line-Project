@@ -926,9 +926,17 @@ function SkinShop.build(gui, ctx)
 	local function makeCard(parent, skin, order, size)
 		local rarity = rarityOf(skin)
 		local big = size ~= nil and size.X.Scale > 0.5
+		--[[
+			(12/11/2026) El dueño: "las imágenes tienen un fondo negro que se ve
+			mal, y los colores hacen cierto desorden visual". Todas las fichas
+			con el mismo marco de madera; la foto, en una VITRINA oscura del
+			mismo tono que el fondo de las fotos (así no queda un recuadro
+			negro sobre un color), y la rareza solo en una franja fina y en
+			su nombre.
+		]]
 		local b, f = tile(UI, parent, {
 			name = skin.id, size = size or UDim2.new(0, 150, 0, 204), order = order, radius = 20,
-			color = C.face, lip = darken(rarity.color, 0.15), grow = big and 1.02 or 1.05,
+			color = C.face, lip = C.lip, grow = big and 1.02 or 1.05,
 			onClick = function()
 				choose(skin)
 			end,
@@ -938,10 +946,11 @@ function SkinShop.build(gui, ctx)
 		pick.Enabled = false
 		-- La foto, sobre el color de su rareza.
 		local photoH = 112
-		local photo = frame(f, { name = "Photo", size = big and UDim2.new(0, 190, 1, -16) or UDim2.new(1, -14, 0, photoH), pos = UDim2.new(0, 7, 0, 7), color = lighten(rarity.color, 0.55), radius = 16 })
-		gradient(photo, lighten(rarity.color, 0.78), lighten(rarity.color, 0.35), 90)
+		local photo = frame(f, { name = "Photo", size = big and UDim2.new(0, 190, 1, -16) or UDim2.new(1, -14, 0, photoH), pos = UDim2.new(0, 7, 0, 7), color = rgb(18, 19, 28), radius = 16 })
+		gradient(photo, rgb(46, 46, 64), rgb(18, 19, 28), 90)
 		photo.ClipsDescendants = true
 		picture(photo, skin, big)
+		frame(photo, { name = "RarityStrip", size = UDim2.new(1, 0, 0, 4), pos = UDim2.new(0, 0, 1, -4), color = rarity.color })
 		local badge = frame(f, { name = "Equipped", size = UDim2.new(0, 30, 0, 30), pos = big and UDim2.new(0, 166, 0, 12) or UDim2.new(1, -12, 0, 12), anchor = big and Vector2.zero or Vector2.new(1, 0), color = C.mint, radius = 15 })
 		stroke(badge, C.white, 2, 0)
 		label(badge, "✓", { font = FONT.display, textSize = 17, color = C.white, size = UDim2.new(1, 0, 1, 0) })
@@ -1142,15 +1151,18 @@ function SkinShop.build(gui, ctx)
 	-- Secciones, temas y orden
 	------------------------------------------------------------------
 
+	-- (12/11/2026) todas las pestañas de nogal, sin un color por sección
+	-- (eran seis colores distintos: el "desorden visual" que vio el dueño)
+	local WOOD_TAB = { fill = rgb(118, 78, 48), lip = rgb(74, 46, 28), top = rgb(140, 96, 62), ink = rgb(242, 234, 216) }
 	for i, cat in ipairs(CATS) do
-		local t = UI.pastel[cat.tint] or UI.pastel.cloud
+		local t = WOOD_TAB
 		local b, f = tile(UI, tabs, { name = cat.id, size = UDim2.new(0, 89, 1, 0), order = i, radius = 16, color = t.fill, lip = t.lip, top = t.top,
 			onClick = function()
 				setCat(cat.id)
 			end })
 		label(f, cat.icon, { font = FONT.display, textSize = 22, size = UDim2.new(1, 0, 0, 30), pos = UDim2.new(0, 0, 0, 4) })
 		label(f, cat.label, { font = FONT.display, textSize = 13, color = t.ink, size = UDim2.new(1, -4, 0, 18), pos = UDim2.new(0, 2, 0, 36) })
-		local active = stroke(f, C.accent, 4, 0)
+		local active = stroke(f, rgb(217, 164, 65), 4, 0)
 		active.Enabled = false
 		tabTiles[cat.id] = { button = b, active = active }
 	end
