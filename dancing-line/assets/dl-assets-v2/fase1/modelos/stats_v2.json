@@ -1,0 +1,254 @@
+{
+ "DL_Tile_Straight_8": {
+  "categoria": "Jugabilidad",
+  "tema": "comun",
+  "tris": 1064,
+  "colores": 14,
+  "fbx": "modelos/Jugabilidad/DL_Tile_Straight_8.fbx",
+  "size_studs": [
+   4.12,
+   8.0,
+   1.63
+  ]
+ },
+ "DL_Tile_Corner": {
+  "categoria": "Jugabilidad",
+  "tema": "comun",
+  "tris": 732,
+  "colores": 12,
+  "fbx": "modelos/Jugabilidad/DL_Tile_Corner.fbx",
+  "size_studs": [
+   4.06,
+   4.06,
+   1.63
+  ]
+ },
+ "DL_Gem": {
+  "categoria": "Jugabilidad",
+  "tema": "comun",
+  "tris": 238,
+  "colores": 23,
+  "fbx": "modelos/Jugabilidad/DL_Gem.fbx",
+  "size_studs": [
+   2.63,
+   2.28,
+   1.2
+  ]
+ },
+ "DL_Crown": {
+  "categoria": "Jugabilidad",
+  "tema": "comun",
+  "tris": 2126,
+  "colores": 97,
+  "fbx": "modelos/Jugabilidad/DL_Crown.fbx",
+  "size_studs": [
+   3.29,
+   3.31,
+   2.78
+  ]
+ },
+ "DL_Gate_Start": {
+  "categoria": "Jugabilidad",
+  "tema": "comun",
+  "tris": 1636,
+  "colores": 15,
+  "fbx": "modelos/Jugabilidad/DL_Gate_Start.fbx",
+  "size_studs": [
+   11.6,
+   2.6,
+   9.55
+  ]
+ },
+ "Templo_Pagoda": {
+  "categoria": "Estructuras",
+  "tema": "templo",
+  "tris": 4142,
+  "colores": 42,
+  "fbx": "modelos/Estructuras/Templo_Pagoda.fbx",
+  "size_studs": [
+   13.0,
+   14.5,
+   16.3
+  ]
+ },
+ "Voxel_Tower": {
+  "categoria": "Estructuras",
+  "tema": "voxel",
+  "tris": 4152,
+  "colores": 23,
+  "fbx": "modelos/Estructuras/Voxel_Tower.fbx",
+  "size_studs": [
+   7.0,
+   8.4,
+   23.33
+  ]
+ },
+ "Bosque_Windmill": {
+  "categoria": "Estructuras",
+  "tema": "bosque",
+  "tris": 2614,
+  "colores": 90,
+  "fbx": "modelos/Estructuras/Bosque_Windmill.fbx",
+  "size_studs": [
+   10.79,
+   6.79,
+   13.54
+  ]
+ },
+ "Bosque_Wood_Bridge": {
+  "categoria": "Estructuras",
+  "tema": "bosque",
+  "tris": 3412,
+  "colores": 219,
+  "fbx": "modelos/Estructuras/Bosque_Wood_Bridge.fbx",
+  "size_studs": [
+   6.0,
+   18.49,
+   5.67
+  ]
+ },
+ "Bosque_Round_Tree": {
+  "categoria": "Naturaleza",
+  "tema": "bosque",
+  "tris": 952,
+  "colores": 132,
+  "fbx": "modelos/Naturaleza/Bosque_Round_Tree.fbx",
+  "size_studs": [
+   6.93,
+   6.34,
+   9.28
+  ]
+ },
+ "Invierno_Pine_Snow": {
+  "categoria": "Naturaleza",
+  "tema": "invierno",
+  "tris": 656,
+  "colores": 77,
+  "fbx": "modelos/Naturaleza/Invierno_Pine_Snow.fbx",
+  "size_studs": [
+   6.55,
+   6.78,
+   9.99
+  ]
+ },
+ "Comun_Rock": {
+  "categoria": "Naturaleza",
+  "tema": "comun",
+  "tris": 652,
+  "colores": 110,
+  "fbx": "modelos/Naturaleza/Comun_Rock.fbx",
+  "size_studs": [
+   5.8,
+   4.98,
+   2.55
+  ]
+ },
+ "Espacio_Crystals": {
+  "categoria": "Naturaleza",
+  "tema": "espacio",
+  "tris": 620,
+  "colores": 13,
+  "fbx": "modelos/Naturaleza/Espacio_Crystals.fbx",
+  "size_studs": [
+   4.08,
+   4.55,
+   5.09
+  ]
+ },
+ "Animal_Whale": {
+  "categoria": "Animales",
+  "tema": "oceano",
+  "tris": 1300,
+  "colores": 11,
+  "fbx": "modelos/Animales/Animal_Whale.fbx",
+  "size_studs": [
+   7.54,
+   14.78,
+   5.53
+  ]
+ },
+ "Animal_Deer": {
+  "categoria": "Animales",
+  "tema": "bosque",
+  "tris": 1358,
+  "colores": 14,
+  "fbx": "modelos/Animales/Animal_Deer.fbx",
+  "size_studs": [
+   1.93,
+   5.51,
+   6.41
+  ]
+ },
+ "Animal_Fox": {
+  "categoria": "Animales",
+  "tema": "bosque",
+  "tris": 1338,
+  "colores": 8,
+  "fbx": "modelos/Animales/Animal_Fox.fbx",
+  "size_studs": [
+   1.39,
+   5.81,
+   3.1
+  ]
+ },
+ "Animal_Bird": {
+  "categoria": "Animales",
+  "tema": "bosque",
+  "tris": 1374,
+  "colores": 29,
+  "fbx": "modelos/Animales/Animal_Bird.fbx",
+  "size_studs": [
+   4.14,
+   3.08,
+   2.85
+  ]
+ },
+ "Music_Speaker_Cube": {
+  "categoria": "Musica",
+  "tema": "neon",
+  "tris": 1804,
+  "colores": 12,
+  "fbx": "modelos/Musica/Music_Speaker_Cube.fbx",
+  "size_studs": [
+   4.2,
+   3.6,
+   5.68
+  ]
+ },
+ "Music_EQ_Bars_Row": {
+  "categoria": "Musica",
+  "tema": "neon",
+  "tris": 4092,
+  "colores": 17,
+  "fbx": "modelos/Musica/Music_EQ_Bars_Row.fbx",
+  "size_studs": [
+   10.58,
+   2.84,
+   5.33
+  ]
+ },
+ "Music_Piston": {
+  "categoria": "Musica",
+  "tema": "neon",
+  "tris": 2036,
+  "colores": 8,
+  "fbx": "modelos/Musica/Music_Piston.fbx",
+  "size_studs": [
+   3.62,
+   3.62,
+   4.05
+  ]
+ },
+ "Music_Beat_Pillar": {
+  "categoria": "Musica",
+  "tema": "neon",
+  "tris": 1668,
+  "colores": 31,
+  "fbx": "modelos/Musica/Music_Beat_Pillar.fbx",
+  "size_studs": [
+   3.51,
+   3.51,
+   8.75
+  ]
+ }
+}

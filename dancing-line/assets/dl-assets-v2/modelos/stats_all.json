@@ -1,0 +1,5702 @@
+{
+ "DL_Tile_Straight_4": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 572,
+  "tris_glow": 136,
+  "tris_total": 708,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/comun/DL_Tile_Straight_4.fbx",
+  "tamano_studs": {
+   "X": 4.12,
+   "Y": 1.63,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Straight_8": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 624,
+  "tris_glow": 184,
+  "tris_total": 808,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/comun/DL_Tile_Straight_8.fbx",
+  "tamano_studs": {
+   "X": 4.12,
+   "Y": 1.63,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Straight_16": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 728,
+  "tris_glow": 280,
+  "tris_total": 1008,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/comun/DL_Tile_Straight_16.fbx",
+  "tamano_studs": {
+   "X": 4.12,
+   "Y": 1.63,
+   "Z": 16.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Corner": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 564,
+  "tris_glow": 168,
+  "tris_total": 732,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.06,
+   "Y": 1.63,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_T": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 104,
+  "tris_glow": 0,
+  "tris_total": 104,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Tile_T.fbx",
+  "tamano_studs": {
+   "X": 12.0,
+   "Y": 1.0,
+   "Z": 12.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Cross": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 156,
+  "tris_glow": 0,
+  "tris_total": 156,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Tile_Cross.fbx",
+  "tamano_studs": {
+   "X": 12.0,
+   "Y": 1.0,
+   "Z": 12.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Narrow": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 624,
+  "tris_glow": 184,
+  "tris_total": 808,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/comun/DL_Tile_Narrow.fbx",
+  "tamano_studs": {
+   "X": 2.52,
+   "Y": 1.63,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Wide": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 624,
+  "tris_glow": 184,
+  "tris_total": 808,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/comun/DL_Tile_Wide.fbx",
+  "tamano_studs": {
+   "X": 12.12,
+   "Y": 1.63,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Ramp": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 32,
+  "tris_glow": 0,
+  "tris_total": 32,
+  "glow": false,
+  "colores": 3,
+  "fbx": "modelos/comun/DL_Tile_Ramp.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 3.97,
+   "Z": 7.95
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Stairs": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Tile_Stairs.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 4.0,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Falling": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Trampa",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 176,
+  "tris_glow": 44,
+  "tris_total": 220,
+  "glow": true,
+  "colores": 11,
+  "fbx": "modelos/comun/DL_Tile_Falling.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 1.0,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Cracked": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Trampa",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 208,
+  "tris_glow": 0,
+  "tris_total": 208,
+  "glow": false,
+  "colores": 6,
+  "fbx": "modelos/comun/DL_Tile_Cracked.fbx",
+  "tamano_studs": {
+   "X": 4.03,
+   "Y": 1.12,
+   "Z": 3.99
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_Moving_Platform": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Mecánica",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 104,
+  "tris_glow": 88,
+  "tris_total": 192,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/comun/DL_Tile_Moving_Platform.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 1.8,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Teleporter_Pad": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Mecánica",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 312,
+  "tris_glow": 448,
+  "tris_total": 760,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Teleporter_Pad.fbx",
+  "tamano_studs": {
+   "X": 4.8,
+   "Y": 0.95,
+   "Z": 4.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Teleporter_Exit": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Mecánica",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 312,
+  "tris_glow": 448,
+  "tris_total": 760,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Teleporter_Exit.fbx",
+  "tamano_studs": {
+   "X": 4.8,
+   "Y": 0.95,
+   "Z": 4.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Jump_Pad": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Mecánica",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 52,
+  "tris_glow": 32,
+  "tris_total": 84,
+  "glow": true,
+  "colores": 11,
+  "fbx": "modelos/comun/DL_Jump_Pad.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 0.8,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Speed_Pad": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Mecánica",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 188,
+  "tris_glow": 0,
+  "tris_total": 188,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/DL_Speed_Pad.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 0.8,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tile_End_Cap": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 96,
+  "tris_glow": 0,
+  "tris_total": 96,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/DL_Tile_End_Cap.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 2.0,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Bridge_Planks": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Camino",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 440,
+  "tris_glow": 0,
+  "tris_total": 440,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/comun/DL_Bridge_Planks.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 0.75,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Line_Head": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Línea",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 52,
+  "tris_glow": 132,
+  "tris_total": 184,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/comun/DL_Line_Head.fbx",
+  "tamano_studs": {
+   "X": 2.2,
+   "Y": 2.0,
+   "Z": 2.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Line_Trail_Segment": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Línea",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 132,
+  "tris_glow": 0,
+  "tris_total": 132,
+  "glow": true,
+  "colores": 6,
+  "fbx": "modelos/comun/DL_Line_Trail_Segment.fbx",
+  "tamano_studs": {
+   "X": 2.0,
+   "Y": 2.0,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Line_Trail_Corner": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Línea",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 396,
+  "tris_glow": 0,
+  "tris_total": 396,
+  "glow": true,
+  "colores": 6,
+  "fbx": "modelos/comun/DL_Line_Trail_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 2.0,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Gem": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Colección",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 238,
+  "tris_glow": 0,
+  "tris_total": 238,
+  "glow": true,
+  "colores": 23,
+  "fbx": "modelos/comun/DL_Gem.fbx",
+  "tamano_studs": {
+   "X": 2.63,
+   "Y": 1.2,
+   "Z": 2.28
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Gem_Large": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Colección",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 278,
+  "tris_glow": 0,
+  "tris_total": 278,
+  "glow": true,
+  "colores": 23,
+  "fbx": "modelos/comun/DL_Gem_Large.fbx",
+  "tamano_studs": {
+   "X": 4.38,
+   "Y": 2.16,
+   "Z": 4.37
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Gem_Blue": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Colección",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 238,
+  "tris_glow": 0,
+  "tris_total": 238,
+  "glow": true,
+  "colores": 24,
+  "fbx": "modelos/comun/DL_Gem_Blue.fbx",
+  "tamano_studs": {
+   "X": 2.63,
+   "Y": 1.2,
+   "Z": 2.28
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Crown": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Colección",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1736,
+  "tris_glow": 390,
+  "tris_total": 2126,
+  "glow": true,
+  "colores": 97,
+  "fbx": "modelos/comun/DL_Crown.fbx",
+  "tamano_studs": {
+   "X": 3.29,
+   "Y": 2.78,
+   "Z": 3.31
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "DL_Crown_Hollow": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Colección",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 176,
+  "tris_glow": 0,
+  "tris_total": 176,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/DL_Crown_Hollow.fbx",
+  "tamano_studs": {
+   "X": 3.0,
+   "Y": 1.56,
+   "Z": 0.52
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Checkpoint_Pedestal": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Colección",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 2190,
+  "tris_glow": 582,
+  "tris_total": 2772,
+  "glow": true,
+  "colores": 102,
+  "fbx": "modelos/comun/DL_Checkpoint_Pedestal.fbx",
+  "tamano_studs": {
+   "X": 3.6,
+   "Y": 4.64,
+   "Z": 3.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Gate_Start": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Inicio/Fin",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1044,
+  "tris_glow": 592,
+  "tris_total": 1636,
+  "glow": true,
+  "colores": 15,
+  "fbx": "modelos/comun/DL_Gate_Start.fbx",
+  "tamano_studs": {
+   "X": 11.6,
+   "Y": 9.55,
+   "Z": 2.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Gate_Finish": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Inicio/Fin",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 896,
+  "tris_glow": 0,
+  "tris_total": 896,
+  "glow": false,
+  "colores": 19,
+  "fbx": "modelos/comun/DL_Gate_Finish.fbx",
+  "tamano_studs": {
+   "X": 8.6,
+   "Y": 8.9,
+   "Z": 1.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Percent_Marker_25": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Marcador %",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 1328,
+  "tris_glow": 0,
+  "tris_total": 1328,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/comun/DL_Percent_Marker_25.fbx",
+  "tamano_studs": {
+   "X": 6.8,
+   "Y": 3.3,
+   "Z": 1.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Percent_Marker_50": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Marcador %",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 1372,
+  "tris_glow": 0,
+  "tris_total": 1372,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/comun/DL_Percent_Marker_50.fbx",
+  "tamano_studs": {
+   "X": 6.8,
+   "Y": 3.3,
+   "Z": 1.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Percent_Marker_75": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Marcador %",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 1152,
+  "tris_glow": 0,
+  "tris_total": 1152,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/comun/DL_Percent_Marker_75.fbx",
+  "tamano_studs": {
+   "X": 6.8,
+   "Y": 3.3,
+   "Z": 1.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Percent_Marker_100": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Marcador %",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 1768,
+  "tris_glow": 0,
+  "tris_total": 1768,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/DL_Percent_Marker_100.fbx",
+  "tamano_studs": {
+   "X": 9.2,
+   "Y": 3.3,
+   "Z": 1.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Arrow_Sign": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Señal",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 44,
+  "tris_glow": 80,
+  "tris_total": 124,
+  "glow": true,
+  "colores": 9,
+  "fbx": "modelos/comun/DL_Arrow_Sign.fbx",
+  "tamano_studs": {
+   "X": 3.06,
+   "Y": 4.16,
+   "Z": 0.7
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "DL_Tap_Ring_Marker": {
+  "categoria": "Jugabilidad",
+  "subcategoria": "Señal",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/DL_Tap_Ring_Marker.fbx",
+  "tamano_studs": {
+   "X": 3.1,
+   "Y": 0.3,
+   "Z": 3.1
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Invierno_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 972,
+  "tris_glow": 0,
+  "tris_total": 972,
+  "glow": false,
+  "colores": 51,
+  "fbx": "modelos/invierno/Invierno_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.41,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 352,
+  "tris_glow": 0,
+  "tris_total": 352,
+  "glow": false,
+  "colores": 43,
+  "fbx": "modelos/invierno/Invierno_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.75,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 376,
+  "tris_glow": 0,
+  "tris_total": 376,
+  "glow": false,
+  "colores": 38,
+  "fbx": "modelos/invierno/Invierno_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.17,
+   "Y": 4.45,
+   "Z": 8.13
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1028,
+  "tris_glow": 0,
+  "tris_total": 1028,
+  "glow": false,
+  "colores": 60,
+  "fbx": "modelos/desierto/Desierto_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.33,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 380,
+  "tris_glow": 0,
+  "tris_total": 380,
+  "glow": false,
+  "colores": 50,
+  "fbx": "modelos/desierto/Desierto_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.74,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 616,
+  "tris_glow": 0,
+  "tris_total": 616,
+  "glow": false,
+  "colores": 107,
+  "fbx": "modelos/desierto/Desierto_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.07,
+   "Y": 4.75,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 964,
+  "tris_glow": 0,
+  "tris_total": 964,
+  "glow": false,
+  "colores": 38,
+  "fbx": "modelos/bosque/Bosque_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.1,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 348,
+  "tris_glow": 0,
+  "tris_total": 348,
+  "glow": false,
+  "colores": 32,
+  "fbx": "modelos/bosque/Bosque_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.53,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 572,
+  "tris_glow": 0,
+  "tris_total": 572,
+  "glow": false,
+  "colores": 69,
+  "fbx": "modelos/bosque/Bosque_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.1,
+   "Y": 4.82,
+   "Z": 8.1
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "oceano",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1332,
+  "tris_glow": 0,
+  "tris_total": 1332,
+  "glow": false,
+  "colores": 39,
+  "fbx": "modelos/oceano/Oceano_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 4.97,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "oceano",
+  "origen": "v2_hecho_a_mano",
+  "tris": 532,
+  "tris_glow": 0,
+  "tris_total": 532,
+  "glow": false,
+  "colores": 33,
+  "fbx": "modelos/oceano/Oceano_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.45,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "oceano",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1012,
+  "tris_glow": 0,
+  "tris_total": 1012,
+  "glow": false,
+  "colores": 68,
+  "fbx": "modelos/oceano/Oceano_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.0,
+   "Y": 4.39,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "espacio",
+  "origen": "v2_hecho_a_mano",
+  "tris": 668,
+  "tris_glow": 352,
+  "tris_total": 1020,
+  "glow": true,
+  "colores": 35,
+  "fbx": "modelos/espacio/Espacio_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.01,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "espacio",
+  "origen": "v2_hecho_a_mano",
+  "tris": 204,
+  "tris_glow": 172,
+  "tris_total": 376,
+  "glow": true,
+  "colores": 30,
+  "fbx": "modelos/espacio/Espacio_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.42,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "espacio",
+  "origen": "v2_hecho_a_mano",
+  "tris": 372,
+  "tris_glow": 224,
+  "tris_total": 596,
+  "glow": true,
+  "colores": 61,
+  "fbx": "modelos/espacio/Espacio_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.0,
+   "Y": 4.45,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "voxel",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1116,
+  "tris_glow": 0,
+  "tris_total": 1116,
+  "glow": false,
+  "colores": 33,
+  "fbx": "modelos/voxel/Voxel_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.4,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "voxel",
+  "origen": "v2_hecho_a_mano",
+  "tris": 424,
+  "tris_glow": 0,
+  "tris_total": 424,
+  "glow": false,
+  "colores": 28,
+  "fbx": "modelos/voxel/Voxel_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.2,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "voxel",
+  "origen": "v2_hecho_a_mano",
+  "tris": 724,
+  "tris_glow": 0,
+  "tris_total": 724,
+  "glow": false,
+  "colores": 64,
+  "fbx": "modelos/voxel/Voxel_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.0,
+   "Y": 4.65,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1188,
+  "tris_glow": 0,
+  "tris_total": 1188,
+  "glow": false,
+  "colores": 39,
+  "fbx": "modelos/templo/Templo_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.23,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 460,
+  "tris_glow": 0,
+  "tris_total": 460,
+  "glow": false,
+  "colores": 34,
+  "fbx": "modelos/templo/Templo_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.62,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 820,
+  "tris_glow": 0,
+  "tris_total": 820,
+  "glow": false,
+  "colores": 69,
+  "fbx": "modelos/templo/Templo_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.0,
+   "Y": 4.97,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Neon_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "neon",
+  "origen": "v2_hecho_a_mano",
+  "tris": 668,
+  "tris_glow": 256,
+  "tris_total": 924,
+  "glow": true,
+  "colores": 36,
+  "fbx": "modelos/neon/Neon_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 4.81,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Neon_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "neon",
+  "origen": "v2_hecho_a_mano",
+  "tris": 204,
+  "tris_glow": 124,
+  "tris_total": 328,
+  "glow": true,
+  "colores": 31,
+  "fbx": "modelos/neon/Neon_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.43,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Neon_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "neon",
+  "origen": "v2_hecho_a_mano",
+  "tris": 240,
+  "tris_glow": 228,
+  "tris_total": 468,
+  "glow": true,
+  "colores": 72,
+  "fbx": "modelos/neon/Neon_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.0,
+   "Y": 4.35,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1068,
+  "tris_glow": 0,
+  "tris_total": 1068,
+  "glow": false,
+  "colores": 40,
+  "fbx": "modelos/otono/Otono_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.3,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 400,
+  "tris_glow": 0,
+  "tris_total": 400,
+  "glow": false,
+  "colores": 35,
+  "fbx": "modelos/otono/Otono_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.53,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 704,
+  "tris_glow": 0,
+  "tris_total": 704,
+  "glow": false,
+  "colores": 68,
+  "fbx": "modelos/otono/Otono_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.1,
+   "Y": 4.34,
+   "Z": 8.1
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Tile_Straight": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 788,
+  "tris_glow": 280,
+  "tris_total": 1068,
+  "glow": true,
+  "colores": 61,
+  "fbx": "modelos/volcan/Volcan_Tile_Straight.fbx",
+  "tamano_studs": {
+   "X": 5.17,
+   "Y": 3.58,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Tile_Corner": {
+  "categoria": "Camino temático",
+  "subcategoria": "Camino",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 264,
+  "tris_glow": 128,
+  "tris_total": 392,
+  "glow": true,
+  "colores": 49,
+  "fbx": "modelos/volcan/Volcan_Tile_Corner.fbx",
+  "tamano_studs": {
+   "X": 4.58,
+   "Y": 3.58,
+   "Z": 4.06
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Ground_Block": {
+  "categoria": "Camino temático",
+  "subcategoria": "Suelo",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 400,
+  "tris_glow": 212,
+  "tris_total": 612,
+  "glow": true,
+  "colores": 95,
+  "fbx": "modelos/volcan/Volcan_Ground_Block.fbx",
+  "tamano_studs": {
+   "X": 8.0,
+   "Y": 4.51,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Igloo": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 748,
+  "tris_glow": 0,
+  "tris_total": 748,
+  "glow": false,
+  "colores": 19,
+  "fbx": "modelos/invierno/Invierno_Igloo.fbx",
+  "tamano_studs": {
+   "X": 7.0,
+   "Y": 5.55,
+   "Z": 7.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Ice_Pillar": {
+  "categoria": "Estructuras",
+  "subcategoria": "Pilar",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 172,
+  "tris_glow": 0,
+  "tris_total": 172,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/invierno/Invierno_Ice_Pillar.fbx",
+  "tamano_studs": {
+   "X": 2.6,
+   "Y": 10.0,
+   "Z": 2.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Ice_Arch": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 676,
+  "tris_glow": 0,
+  "tris_total": 676,
+  "glow": false,
+  "colores": 15,
+  "fbx": "modelos/invierno/Invierno_Ice_Arch.fbx",
+  "tamano_studs": {
+   "X": 9.54,
+   "Y": 10.61,
+   "Z": 1.54
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Snowman": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 1334,
+  "tris_glow": 0,
+  "tris_total": 1334,
+  "glow": false,
+  "colores": 17,
+  "fbx": "modelos/invierno/Invierno_Snowman.fbx",
+  "tamano_studs": {
+   "X": 2.8,
+   "Y": 6.3,
+   "Z": 2.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Cabin": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 340,
+  "tris_glow": 0,
+  "tris_total": 340,
+  "glow": false,
+  "colores": 19,
+  "fbx": "modelos/invierno/Invierno_Cabin.fbx",
+  "tamano_studs": {
+   "X": 6.71,
+   "Y": 7.4,
+   "Z": 5.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Lamp_Post": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 166,
+  "tris_glow": 0,
+  "tris_total": 166,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/invierno/Invierno_Lamp_Post.fbx",
+  "tamano_studs": {
+   "X": 0.99,
+   "Y": 7.45,
+   "Z": 0.99
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Invierno_Fence": {
+  "categoria": "Estructuras",
+  "subcategoria": "Valla",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 308,
+  "tris_glow": 0,
+  "tris_total": 308,
+  "glow": false,
+  "colores": 9,
+  "fbx": "modelos/invierno/Invierno_Fence.fbx",
+  "tamano_studs": {
+   "X": 0.4,
+   "Y": 2.0,
+   "Z": 8.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Ice_Wall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Muro",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 624,
+  "tris_glow": 0,
+  "tris_total": 624,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/invierno/Invierno_Ice_Wall.fbx",
+  "tamano_studs": {
+   "X": 1.5,
+   "Y": 4.4,
+   "Z": 8.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Pyramid": {
+  "categoria": "Estructuras",
+  "subcategoria": "Monumento",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 364,
+  "tris_glow": 0,
+  "tris_total": 364,
+  "glow": false,
+  "colores": 19,
+  "fbx": "modelos/desierto/Desierto_Pyramid.fbx",
+  "tamano_studs": {
+   "X": 12.0,
+   "Y": 8.0,
+   "Z": 12.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Obelisk": {
+  "categoria": "Estructuras",
+  "subcategoria": "Monumento",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 102,
+  "tris_glow": 0,
+  "tris_total": 102,
+  "glow": false,
+  "colores": 13,
+  "fbx": "modelos/desierto/Desierto_Obelisk.fbx",
+  "tamano_studs": {
+   "X": 3.0,
+   "Y": 11.2,
+   "Z": 3.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Sandstone_Arch": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 676,
+  "tris_glow": 0,
+  "tris_total": 676,
+  "glow": false,
+  "colores": 17,
+  "fbx": "modelos/desierto/Desierto_Sandstone_Arch.fbx",
+  "tamano_studs": {
+   "X": 9.79,
+   "Y": 9.71,
+   "Z": 1.79
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Ruin_Column": {
+  "categoria": "Estructuras",
+  "subcategoria": "Ruina",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 312,
+  "tris_glow": 0,
+  "tris_total": 312,
+  "glow": false,
+  "colores": 14,
+  "fbx": "modelos/desierto/Desierto_Ruin_Column.fbx",
+  "tamano_studs": {
+   "X": 3.63,
+   "Y": 5.0,
+   "Z": 3.07
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Mud_House": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 624,
+  "tris_glow": 0,
+  "tris_total": 624,
+  "glow": false,
+  "colores": 18,
+  "fbx": "modelos/desierto/Desierto_Mud_House.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 5.6,
+   "Z": 5.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Market_Stall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/desierto/Desierto_Market_Stall.fbx",
+  "tamano_studs": {
+   "X": 5.0,
+   "Y": 3.56,
+   "Z": 3.78
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Wall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Muro",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 228,
+  "tris_glow": 0,
+  "tris_total": 228,
+  "glow": false,
+  "colores": 6,
+  "fbx": "modelos/desierto/Desierto_Wall.fbx",
+  "tamano_studs": {
+   "X": 1.5,
+   "Y": 4.8,
+   "Z": 8.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Sphinx_Block": {
+  "categoria": "Estructuras",
+  "subcategoria": "Monumento",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 404,
+  "tris_glow": 0,
+  "tris_total": 404,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/desierto/Desierto_Sphinx_Block.fbx",
+  "tamano_studs": {
+   "X": 3.2,
+   "Y": 4.9,
+   "Z": 8.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Wood_Bridge": {
+  "categoria": "Estructuras",
+  "subcategoria": "Puente",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 3400,
+  "tris_glow": 12,
+  "tris_total": 3412,
+  "glow": true,
+  "colores": 219,
+  "fbx": "modelos/bosque/Bosque_Wood_Bridge.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 5.67,
+   "Z": 18.49
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Windmill": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 2598,
+  "tris_glow": 16,
+  "tris_total": 2614,
+  "glow": true,
+  "colores": 90,
+  "fbx": "modelos/bosque/Bosque_Windmill.fbx",
+  "tamano_studs": {
+   "X": 10.79,
+   "Y": 13.54,
+   "Z": 6.79
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Stone_Well": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 432,
+  "tris_glow": 0,
+  "tris_total": 432,
+  "glow": false,
+  "colores": 17,
+  "fbx": "modelos/bosque/Bosque_Stone_Well.fbx",
+  "tamano_studs": {
+   "X": 3.9,
+   "Y": 4.27,
+   "Z": 3.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Log_Cabin_Small": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 296,
+  "tris_glow": 0,
+  "tris_total": 296,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/bosque/Bosque_Log_Cabin_Small.fbx",
+  "tamano_studs": {
+   "X": 5.71,
+   "Y": 5.61,
+   "Z": 4.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Fence": {
+  "categoria": "Estructuras",
+  "subcategoria": "Valla",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 308,
+  "tris_glow": 0,
+  "tris_total": 308,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/bosque/Bosque_Fence.fbx",
+  "tamano_studs": {
+   "X": 0.4,
+   "Y": 2.0,
+   "Z": 8.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Log_Pile": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 960,
+  "tris_glow": 0,
+  "tris_total": 960,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/bosque/Bosque_Log_Pile.fbx",
+  "tamano_studs": {
+   "X": 2.97,
+   "Y": 2.7,
+   "Z": 3.05
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Mushroom_House": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 980,
+  "tris_glow": 0,
+  "tris_total": 980,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/bosque/Bosque_Mushroom_House.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 5.25,
+   "Z": 6.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Signpost": {
+  "categoria": "Estructuras",
+  "subcategoria": "Señal",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 132,
+  "tris_glow": 0,
+  "tris_total": 132,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/bosque/Bosque_Signpost.fbx",
+  "tamano_studs": {
+   "X": 2.96,
+   "Y": 4.0,
+   "Z": 0.79
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Lighthouse": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 780,
+  "tris_glow": 350,
+  "tris_total": 1130,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/oceano/Oceano_Lighthouse.fbx",
+  "tamano_studs": {
+   "X": 4.8,
+   "Y": 14.4,
+   "Z": 4.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Oceano_Pier": {
+  "categoria": "Estructuras",
+  "subcategoria": "Puente",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 1088,
+  "tris_glow": 0,
+  "tris_total": 1088,
+  "glow": false,
+  "colores": 9,
+  "fbx": "modelos/oceano/Oceano_Pier.fbx",
+  "tamano_studs": {
+   "X": 4.18,
+   "Y": 2.2,
+   "Z": 9.9
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Buoy": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 372,
+  "tris_glow": 0,
+  "tris_total": 372,
+  "glow": false,
+  "colores": 9,
+  "fbx": "modelos/oceano/Oceano_Buoy.fbx",
+  "tamano_studs": {
+   "X": 2.0,
+   "Y": 3.3,
+   "Z": 2.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Sailboat": {
+  "categoria": "Estructuras",
+  "subcategoria": "Vehículo",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 120,
+  "tris_glow": 0,
+  "tris_total": 120,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/oceano/Oceano_Sailboat.fbx",
+  "tamano_studs": {
+   "X": 5.0,
+   "Y": 7.0,
+   "Z": 4.76
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Beach_Hut": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 314,
+  "tris_glow": 0,
+  "tris_total": 314,
+  "glow": false,
+  "colores": 14,
+  "fbx": "modelos/oceano/Oceano_Beach_Hut.fbx",
+  "tamano_studs": {
+   "X": 5.09,
+   "Y": 6.8,
+   "Z": 5.09
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Coral_Arch": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 676,
+  "tris_glow": 0,
+  "tris_total": 676,
+  "glow": false,
+  "colores": 16,
+  "fbx": "modelos/oceano/Oceano_Coral_Arch.fbx",
+  "tamano_studs": {
+   "X": 8.54,
+   "Y": 8.11,
+   "Z": 1.54
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Shipwreck": {
+  "categoria": "Estructuras",
+  "subcategoria": "Ruina",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 88,
+  "tris_glow": 0,
+  "tris_total": 88,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/oceano/Oceano_Shipwreck.fbx",
+  "tamano_studs": {
+   "X": 10.01,
+   "Y": 6.41,
+   "Z": 7.66
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Treasure_Chest": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 204,
+  "tris_glow": 0,
+  "tris_total": 204,
+  "glow": false,
+  "colores": 17,
+  "fbx": "modelos/oceano/Oceano_Treasure_Chest.fbx",
+  "tamano_studs": {
+   "X": 2.5,
+   "Y": 1.98,
+   "Z": 1.67
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Rocket": {
+  "categoria": "Estructuras",
+  "subcategoria": "Vehículo",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 506,
+  "tris_glow": 0,
+  "tris_total": 506,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/espacio/Espacio_Rocket.fbx",
+  "tamano_studs": {
+   "X": 3.78,
+   "Y": 9.1,
+   "Z": 4.35
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Satellite": {
+  "categoria": "Estructuras",
+  "subcategoria": "Vehículo",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 302,
+  "tris_glow": 0,
+  "tris_total": 302,
+  "glow": false,
+  "colores": 15,
+  "fbx": "modelos/espacio/Espacio_Satellite.fbx",
+  "tamano_studs": {
+   "X": 8.2,
+   "Y": 2.7,
+   "Z": 1.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Planet_Ringed": {
+  "categoria": "Estructuras",
+  "subcategoria": "Planeta",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 1168,
+  "tris_glow": 0,
+  "tris_total": 1168,
+  "glow": false,
+  "colores": 9,
+  "fbx": "modelos/espacio/Espacio_Planet_Ringed.fbx",
+  "tamano_studs": {
+   "X": 9.5,
+   "Y": 6.0,
+   "Z": 9.04
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Station_Module": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 208,
+  "tris_glow": 896,
+  "tris_total": 1104,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/espacio/Espacio_Station_Module.fbx",
+  "tamano_studs": {
+   "X": 3.6,
+   "Y": 3.6,
+   "Z": 6.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Espacio_Antenna_Tower": {
+  "categoria": "Estructuras",
+  "subcategoria": "Torre",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 494,
+  "tris_glow": 0,
+  "tris_total": 494,
+  "glow": false,
+  "colores": 17,
+  "fbx": "modelos/espacio/Espacio_Antenna_Tower.fbx",
+  "tamano_studs": {
+   "X": 3.0,
+   "Y": 10.15,
+   "Z": 3.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Espacio_UFO": {
+  "categoria": "Estructuras",
+  "subcategoria": "Vehículo",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 1792,
+  "tris_glow": 440,
+  "tris_total": 2232,
+  "glow": true,
+  "colores": 15,
+  "fbx": "modelos/espacio/Espacio_UFO.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 2.39,
+   "Z": 6.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Espacio_Moon_Base_Dome": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 736,
+  "tris_glow": 0,
+  "tris_total": 736,
+  "glow": false,
+  "colores": 14,
+  "fbx": "modelos/espacio/Espacio_Moon_Base_Dome.fbx",
+  "tamano_studs": {
+   "X": 6.8,
+   "Y": 4.8,
+   "Z": 7.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Portal_Ring": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 52,
+  "tris_glow": 448,
+  "tris_total": 500,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/espacio/Espacio_Portal_Ring.fbx",
+  "tamano_studs": {
+   "X": 7.8,
+   "Y": 7.9,
+   "Z": 2.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Building_01": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 176,
+  "tris_total": 624,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/voxel/Voxel_Building_01.fbx",
+  "tamano_studs": {
+   "X": 4.4,
+   "Y": 6.5,
+   "Z": 4.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Building_02": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 316,
+  "tris_glow": 836,
+  "tris_total": 1152,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/voxel/Voxel_Building_02.fbx",
+  "tamano_studs": {
+   "X": 6.4,
+   "Y": 10.5,
+   "Z": 4.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Building_03": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 1108,
+  "tris_glow": 572,
+  "tris_total": 1680,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/voxel/Voxel_Building_03.fbx",
+  "tamano_studs": {
+   "X": 4.4,
+   "Y": 16.5,
+   "Z": 6.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Building_04": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 316,
+  "tris_glow": 792,
+  "tris_total": 1108,
+  "glow": true,
+  "colores": 18,
+  "fbx": "modelos/voxel/Voxel_Building_04.fbx",
+  "tamano_studs": {
+   "X": 8.4,
+   "Y": 8.5,
+   "Z": 6.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Building_05": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 1372,
+  "tris_glow": 836,
+  "tris_total": 2208,
+  "glow": true,
+  "colores": 18,
+  "fbx": "modelos/voxel/Voxel_Building_05.fbx",
+  "tamano_studs": {
+   "X": 6.4,
+   "Y": 20.5,
+   "Z": 6.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Gold_Pyramid": {
+  "categoria": "Estructuras",
+  "subcategoria": "Monumento",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 7260,
+  "tris_glow": 0,
+  "tris_total": 7260,
+  "glow": false,
+  "colores": 14,
+  "fbx": "modelos/voxel/Voxel_Gold_Pyramid.fbx",
+  "tamano_studs": {
+   "X": 9.9,
+   "Y": 9.9,
+   "Z": 9.9
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Wireframe_Cube": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 528,
+  "tris_glow": 0,
+  "tris_total": 528,
+  "glow": true,
+  "colores": 6,
+  "fbx": "modelos/voxel/Voxel_Wireframe_Cube.fbx",
+  "tamano_studs": {
+   "X": 4.3,
+   "Y": 4.3,
+   "Z": 4.3
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Tower": {
+  "categoria": "Estructuras",
+  "subcategoria": "Torre",
+  "tema": "voxel",
+  "origen": "v2_hecho_a_mano",
+  "tris": 2812,
+  "tris_glow": 1340,
+  "tris_total": 4152,
+  "glow": true,
+  "colores": 23,
+  "fbx": "modelos/voxel/Voxel_Tower.fbx",
+  "tamano_studs": {
+   "X": 7.0,
+   "Y": 23.33,
+   "Z": 8.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Bridge": {
+  "categoria": "Estructuras",
+  "subcategoria": "Puente",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 576,
+  "tris_glow": 0,
+  "tris_total": 576,
+  "glow": false,
+  "colores": 16,
+  "fbx": "modelos/voxel/Voxel_Bridge.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 2.5,
+   "Z": 12.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Tree": {
+  "categoria": "Estructuras",
+  "subcategoria": "Árbol vóxel",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 548,
+  "tris_glow": 0,
+  "tris_total": 548,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/voxel/Voxel_Tree.fbx",
+  "tamano_studs": {
+   "X": 3.4,
+   "Y": 5.7,
+   "Z": 3.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Glitch_Cluster": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 552,
+  "tris_glow": 0,
+  "tris_total": 552,
+  "glow": true,
+  "colores": 24,
+  "fbx": "modelos/voxel/Voxel_Glitch_Cluster.fbx",
+  "tamano_studs": {
+   "X": 4.11,
+   "Y": 4.42,
+   "Z": 3.04
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Voxel_Sun": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 396,
+  "tris_glow": 528,
+  "tris_total": 924,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/voxel/Voxel_Sun.fbx",
+  "tamano_studs": {
+   "X": 5.0,
+   "Y": 5.0,
+   "Z": 1.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Templo_Pillar": {
+  "categoria": "Estructuras",
+  "subcategoria": "Pilar",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 260,
+  "tris_glow": 0,
+  "tris_total": 260,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/templo/Templo_Pillar.fbx",
+  "tamano_studs": {
+   "X": 2.6,
+   "Y": 10.0,
+   "Z": 2.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Pillar_Broken": {
+  "categoria": "Estructuras",
+  "subcategoria": "Ruina",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 416,
+  "tris_glow": 0,
+  "tris_total": 416,
+  "glow": false,
+  "colores": 13,
+  "fbx": "modelos/templo/Templo_Pillar_Broken.fbx",
+  "tamano_studs": {
+   "X": 4.55,
+   "Y": 4.5,
+   "Z": 3.3
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Gate": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 348,
+  "tris_glow": 0,
+  "tris_total": 348,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/templo/Templo_Gate.fbx",
+  "tamano_studs": {
+   "X": 9.6,
+   "Y": 7.5,
+   "Z": 1.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Stairs": {
+  "categoria": "Estructuras",
+  "subcategoria": "Escalera",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 264,
+  "tris_glow": 0,
+  "tris_total": 264,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/templo/Templo_Stairs.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 4.2,
+   "Z": 6.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Pagoda": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 4126,
+  "tris_glow": 16,
+  "tris_total": 4142,
+  "glow": true,
+  "colores": 42,
+  "fbx": "modelos/templo/Templo_Pagoda.fbx",
+  "tamano_studs": {
+   "X": 13.0,
+   "Y": 16.3,
+   "Z": 14.5
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Stone_Lantern": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 178,
+  "tris_glow": 0,
+  "tris_total": 178,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/templo/Templo_Stone_Lantern.fbx",
+  "tamano_studs": {
+   "X": 1.7,
+   "Y": 3.85,
+   "Z": 1.7
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Templo_Ruined_Wall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Ruina",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 468,
+  "tris_glow": 0,
+  "tris_total": 468,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/templo/Templo_Ruined_Wall.fbx",
+  "tamano_studs": {
+   "X": 1.4,
+   "Y": 4.75,
+   "Z": 9.95
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Altar": {
+  "categoria": "Estructuras",
+  "subcategoria": "Monumento",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 234,
+  "tris_glow": 0,
+  "tris_total": 234,
+  "glow": false,
+  "colores": 22,
+  "fbx": "modelos/templo/Templo_Altar.fbx",
+  "tamano_studs": {
+   "X": 5.0,
+   "Y": 4.42,
+   "Z": 5.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Bell": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 288,
+  "tris_glow": 0,
+  "tris_total": 288,
+  "glow": false,
+  "colores": 10,
+  "fbx": "modelos/templo/Templo_Bell.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 5.4,
+   "Z": 1.97
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Neon_Arch": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 176,
+  "tris_glow": 484,
+  "tris_total": 660,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/neon/Neon_Arch.fbx",
+  "tamano_studs": {
+   "X": 8.77,
+   "Y": 10.32,
+   "Z": 0.77
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Ring_Gate": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 896,
+  "tris_glow": 0,
+  "tris_total": 896,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/neon/Neon_Ring_Gate.fbx",
+  "tamano_studs": {
+   "X": 7.6,
+   "Y": 7.6,
+   "Z": 0.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Pillar": {
+  "categoria": "Estructuras",
+  "subcategoria": "Pilar",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 220,
+  "tris_glow": 176,
+  "tris_total": 396,
+  "glow": true,
+  "colores": 16,
+  "fbx": "modelos/neon/Neon_Pillar.fbx",
+  "tamano_studs": {
+   "X": 2.05,
+   "Y": 10.0,
+   "Z": 2.05
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Grid_Tower": {
+  "categoria": "Estructuras",
+  "subcategoria": "Torre",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 712,
+  "tris_glow": 264,
+  "tris_total": 976,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/neon/Neon_Grid_Tower.fbx",
+  "tamano_studs": {
+   "X": 3.1,
+   "Y": 13.18,
+   "Z": 3.1
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Holo_Cube": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 264,
+  "tris_glow": 0,
+  "tris_total": 264,
+  "glow": true,
+  "colores": 9,
+  "fbx": "modelos/neon/Neon_Holo_Cube.fbx",
+  "tamano_studs": {
+   "X": 4.17,
+   "Y": 4.17,
+   "Z": 3.49
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Triangle_Frame": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 132,
+  "tris_glow": 0,
+  "tris_total": 132,
+  "glow": true,
+  "colores": 7,
+  "fbx": "modelos/neon/Neon_Triangle_Frame.fbx",
+  "tamano_studs": {
+   "X": 7.46,
+   "Y": 6.36,
+   "Z": 0.35
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Billboard": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 88,
+  "tris_glow": 72,
+  "tris_total": 160,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/neon/Neon_Billboard.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 8.5,
+   "Z": 0.49
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Neon_Speaker_Wall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Muro",
+  "tema": "neon",
+  "origen": "v2_adaptado",
+  "tris": 792,
+  "tris_glow": 936,
+  "tris_total": 1728,
+  "glow": true,
+  "colores": 18,
+  "fbx": "modelos/neon/Neon_Speaker_Wall.fbx",
+  "tamano_studs": {
+   "X": 8.9,
+   "Y": 5.9,
+   "Z": 2.07
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Otono_Barn": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 296,
+  "tris_glow": 0,
+  "tris_total": 296,
+  "glow": false,
+  "colores": 14,
+  "fbx": "modelos/otono/Otono_Barn.fbx",
+  "tamano_studs": {
+   "X": 7.71,
+   "Y": 7.61,
+   "Z": 6.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Haystack": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 194,
+  "tris_glow": 0,
+  "tris_total": 194,
+  "glow": false,
+  "colores": 5,
+  "fbx": "modelos/otono/Otono_Haystack.fbx",
+  "tamano_studs": {
+   "X": 3.58,
+   "Y": 3.6,
+   "Z": 3.58
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Hay_Bale": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 156,
+  "tris_glow": 0,
+  "tris_total": 156,
+  "glow": false,
+  "colores": 6,
+  "fbx": "modelos/otono/Otono_Hay_Bale.fbx",
+  "tamano_studs": {
+   "X": 2.2,
+   "Y": 2.0,
+   "Z": 2.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Scarecrow": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 458,
+  "tris_glow": 0,
+  "tris_total": 458,
+  "glow": false,
+  "colores": 17,
+  "fbx": "modelos/otono/Otono_Scarecrow.fbx",
+  "tamano_studs": {
+   "X": 3.6,
+   "Y": 6.1,
+   "Z": 1.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Wooden_Gate": {
+  "categoria": "Estructuras",
+  "subcategoria": "Valla",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 396,
+  "tris_glow": 0,
+  "tris_total": 396,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/otono/Otono_Wooden_Gate.fbx",
+  "tamano_studs": {
+   "X": 5.64,
+   "Y": 3.0,
+   "Z": 0.64
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Lantern_Post": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 88,
+  "tris_glow": 44,
+  "tris_total": 132,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/otono/Otono_Lantern_Post.fbx",
+  "tamano_studs": {
+   "X": 1.95,
+   "Y": 5.0,
+   "Z": 0.7
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Otono_Well": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 276,
+  "tris_glow": 0,
+  "tris_total": 276,
+  "glow": false,
+  "colores": 13,
+  "fbx": "modelos/otono/Otono_Well.fbx",
+  "tamano_studs": {
+   "X": 3.7,
+   "Y": 4.07,
+   "Z": 3.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Cart": {
+  "categoria": "Estructuras",
+  "subcategoria": "Vehículo",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 1228,
+  "tris_glow": 0,
+  "tris_total": 1228,
+  "glow": false,
+  "colores": 18,
+  "fbx": "modelos/otono/Otono_Cart.fbx",
+  "tamano_studs": {
+   "X": 3.0,
+   "Y": 2.65,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Basalt_Columns": {
+  "categoria": "Estructuras",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 476,
+  "tris_glow": 0,
+  "tris_total": 476,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/volcan/Volcan_Basalt_Columns.fbx",
+  "tamano_studs": {
+   "X": 3.21,
+   "Y": 5.67,
+   "Z": 3.84
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Lava_Bridge": {
+  "categoria": "Estructuras",
+  "subcategoria": "Puente",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 260,
+  "tris_glow": 52,
+  "tris_total": 312,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/volcan/Volcan_Lava_Bridge.fbx",
+  "tamano_studs": {
+   "X": 4.4,
+   "Y": 2.0,
+   "Z": 10.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Volcan_Obsidian_Spire": {
+  "categoria": "Estructuras",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 72,
+  "tris_glow": 0,
+  "tris_total": 72,
+  "glow": false,
+  "colores": 9,
+  "fbx": "modelos/volcan/Volcan_Obsidian_Spire.fbx",
+  "tamano_studs": {
+   "X": 3.79,
+   "Y": 9.16,
+   "Z": 2.88
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Ruined_Tower": {
+  "categoria": "Estructuras",
+  "subcategoria": "Ruina",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 376,
+  "tris_glow": 44,
+  "tris_total": 420,
+  "glow": true,
+  "colores": 11,
+  "fbx": "modelos/volcan/Volcan_Ruined_Tower.fbx",
+  "tamano_studs": {
+   "X": 4.7,
+   "Y": 7.0,
+   "Z": 4.85
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Fire_Brazier": {
+  "categoria": "Estructuras",
+  "subcategoria": "Decoración",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 224,
+  "tris_glow": 20,
+  "tris_total": 244,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/volcan/Volcan_Fire_Brazier.fbx",
+  "tamano_studs": {
+   "X": 2.75,
+   "Y": 4.8,
+   "Z": 2.75
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Volcan_Small_Volcano": {
+  "categoria": "Estructuras",
+  "subcategoria": "Monumento",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 156,
+  "tris_glow": 156,
+  "tris_total": 312,
+  "glow": true,
+  "colores": 8,
+  "fbx": "modelos/volcan/Volcan_Small_Volcano.fbx",
+  "tamano_studs": {
+   "X": 11.84,
+   "Y": 5.1,
+   "Z": 11.84
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Volcan_Lava_Pool": {
+  "categoria": "Estructuras",
+  "subcategoria": "Trampa",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 156,
+  "tris_glow": 176,
+  "tris_total": 332,
+  "glow": true,
+  "colores": 26,
+  "fbx": "modelos/volcan/Volcan_Lava_Pool.fbx",
+  "tamano_studs": {
+   "X": 6.8,
+   "Y": 1.0,
+   "Z": 6.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Volcan_Skull_Rock": {
+  "categoria": "Estructuras",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 614,
+  "tris_glow": 0,
+  "tris_total": 614,
+  "glow": false,
+  "colores": 82,
+  "fbx": "modelos/volcan/Volcan_Skull_Rock.fbx",
+  "tamano_studs": {
+   "X": 4.26,
+   "Y": 3.8,
+   "Z": 4.09
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Castle_Tower": {
+  "categoria": "Estructuras",
+  "subcategoria": "Castillo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 370,
+  "tris_glow": 0,
+  "tris_total": 370,
+  "glow": false,
+  "colores": 7,
+  "fbx": "modelos/comun/Castle_Tower.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 14.0,
+   "Z": 6.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Castle_Wall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Castillo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 352,
+  "tris_glow": 0,
+  "tris_total": 352,
+  "glow": false,
+  "colores": 6,
+  "fbx": "modelos/comun/Castle_Wall.fbx",
+  "tamano_studs": {
+   "X": 2.0,
+   "Y": 7.0,
+   "Z": 10.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Castle_Gate": {
+  "categoria": "Estructuras",
+  "subcategoria": "Castillo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 616,
+  "tris_glow": 0,
+  "tris_total": 616,
+  "glow": false,
+  "colores": 18,
+  "fbx": "modelos/comun/Castle_Gate.fbx",
+  "tamano_studs": {
+   "X": 11.84,
+   "Y": 8.0,
+   "Z": 3.84
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Column_Classic": {
+  "categoria": "Estructuras",
+  "subcategoria": "Pilar",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 260,
+  "tris_glow": 0,
+  "tris_total": 260,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/Column_Classic.fbx",
+  "tamano_studs": {
+   "X": 2.6,
+   "Y": 9.0,
+   "Z": 2.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Arch_Round": {
+  "categoria": "Estructuras",
+  "subcategoria": "Arco",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 676,
+  "tris_glow": 0,
+  "tris_total": 676,
+  "glow": false,
+  "colores": 16,
+  "fbx": "modelos/comun/Arch_Round.fbx",
+  "tamano_studs": {
+   "X": 9.54,
+   "Y": 10.61,
+   "Z": 1.54
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Stairs_Block": {
+  "categoria": "Estructuras",
+  "subcategoria": "Escalera",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 580,
+  "tris_glow": 0,
+  "tris_total": 580,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/comun/Stairs_Block.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 5.0,
+   "Z": 10.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bridge_Arch": {
+  "categoria": "Estructuras",
+  "subcategoria": "Puente",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 732,
+  "tris_glow": 0,
+  "tris_total": 732,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/Bridge_Arch.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 5.0,
+   "Z": 18.05
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Wall_Brick": {
+  "categoria": "Estructuras",
+  "subcategoria": "Muro",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 1100,
+  "tris_glow": 0,
+  "tris_total": 1100,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/comun/Wall_Brick.fbx",
+  "tamano_studs": {
+   "X": 1.0,
+   "Y": 4.95,
+   "Z": 10.95
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Fence_Generic": {
+  "categoria": "Estructuras",
+  "subcategoria": "Valla",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 308,
+  "tris_glow": 0,
+  "tris_total": 308,
+  "glow": false,
+  "colores": 5,
+  "fbx": "modelos/comun/Fence_Generic.fbx",
+  "tamano_studs": {
+   "X": 0.4,
+   "Y": 2.0,
+   "Z": 8.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "House_Simple": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 296,
+  "tris_glow": 0,
+  "tris_total": 296,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/comun/House_Simple.fbx",
+  "tamano_studs": {
+   "X": 6.71,
+   "Y": 6.66,
+   "Z": 5.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "House_Tall": {
+  "categoria": "Estructuras",
+  "subcategoria": "Edificio",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 296,
+  "tris_glow": 0,
+  "tris_total": 296,
+  "glow": false,
+  "colores": 20,
+  "fbx": "modelos/comun/House_Tall.fbx",
+  "tamano_studs": {
+   "X": 5.71,
+   "Y": 10.21,
+   "Z": 5.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Ruins_Corner": {
+  "categoria": "Estructuras",
+  "subcategoria": "Ruina",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 452,
+  "tris_glow": 0,
+  "tris_total": 452,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/Ruins_Corner.fbx",
+  "tamano_studs": {
+   "X": 7.91,
+   "Y": 6.2,
+   "Z": 8.17
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Pine_Snow": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 578,
+  "tris_glow": 78,
+  "tris_total": 656,
+  "glow": true,
+  "colores": 77,
+  "fbx": "modelos/invierno/Invierno_Pine_Snow.fbx",
+  "tamano_studs": {
+   "X": 6.55,
+   "Y": 9.99,
+   "Z": 6.78
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Pine_Snow_Tall": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 678,
+  "tris_glow": 78,
+  "tris_total": 756,
+  "glow": true,
+  "colores": 80,
+  "fbx": "modelos/invierno/Invierno_Pine_Snow_Tall.fbx",
+  "tamano_studs": {
+   "X": 6.15,
+   "Y": 10.31,
+   "Z": 6.3
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Pine_Frozen": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 390,
+  "tris_glow": 188,
+  "tris_total": 578,
+  "glow": true,
+  "colores": 37,
+  "fbx": "modelos/invierno/Invierno_Pine_Frozen.fbx",
+  "tamano_studs": {
+   "X": 6.23,
+   "Y": 8.56,
+   "Z": 6.29
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Bare_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1008,
+  "tris_glow": 0,
+  "tris_total": 1008,
+  "glow": false,
+  "colores": 51,
+  "fbx": "modelos/invierno/Invierno_Bare_Tree.fbx",
+  "tamano_studs": {
+   "X": 3.46,
+   "Y": 6.6,
+   "Z": 3.56
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Pine": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 212,
+  "tris_glow": 0,
+  "tris_total": 212,
+  "glow": false,
+  "colores": 15,
+  "fbx": "modelos/bosque/Bosque_Pine.fbx",
+  "tamano_studs": {
+   "X": 6.15,
+   "Y": 7.34,
+   "Z": 6.33
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Pine_Tall": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 288,
+  "tris_glow": 0,
+  "tris_total": 288,
+  "glow": false,
+  "colores": 15,
+  "fbx": "modelos/bosque/Bosque_Pine_Tall.fbx",
+  "tamano_studs": {
+   "X": 6.22,
+   "Y": 8.96,
+   "Z": 6.34
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Round_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 952,
+  "tris_glow": 0,
+  "tris_total": 952,
+  "glow": false,
+  "colores": 132,
+  "fbx": "modelos/bosque/Bosque_Round_Tree.fbx",
+  "tamano_studs": {
+   "X": 6.93,
+   "Y": 9.28,
+   "Z": 6.34
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Round_Tree_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 740,
+  "tris_glow": 0,
+  "tris_total": 740,
+  "glow": false,
+  "colores": 131,
+  "fbx": "modelos/bosque/Bosque_Round_Tree_Big.fbx",
+  "tamano_studs": {
+   "X": 5.96,
+   "Y": 9.27,
+   "Z": 6.14
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Birch": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 776,
+  "tris_glow": 0,
+  "tris_total": 776,
+  "glow": false,
+  "colores": 121,
+  "fbx": "modelos/bosque/Bosque_Birch.fbx",
+  "tamano_studs": {
+   "X": 6.02,
+   "Y": 9.09,
+   "Z": 5.87
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Fruit_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 920,
+  "tris_glow": 0,
+  "tris_total": 920,
+  "glow": false,
+  "colores": 129,
+  "fbx": "modelos/bosque/Bosque_Fruit_Tree.fbx",
+  "tamano_studs": {
+   "X": 6.12,
+   "Y": 8.06,
+   "Z": 5.64
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Round_Tree_Orange": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 740,
+  "tris_glow": 0,
+  "tris_total": 740,
+  "glow": false,
+  "colores": 124,
+  "fbx": "modelos/otono/Otono_Round_Tree_Orange.fbx",
+  "tamano_studs": {
+   "X": 6.09,
+   "Y": 8.12,
+   "Z": 5.91
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Round_Tree_Red": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 740,
+  "tris_glow": 0,
+  "tris_total": 740,
+  "glow": false,
+  "colores": 127,
+  "fbx": "modelos/otono/Otono_Round_Tree_Red.fbx",
+  "tamano_studs": {
+   "X": 5.7,
+   "Y": 8.06,
+   "Z": 5.63
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Pine_Gold": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 248,
+  "tris_glow": 0,
+  "tris_total": 248,
+  "glow": false,
+  "colores": 15,
+  "fbx": "modelos/otono/Otono_Pine_Gold.fbx",
+  "tamano_studs": {
+   "X": 6.18,
+   "Y": 8.23,
+   "Z": 6.25
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Tall_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 740,
+  "tris_glow": 0,
+  "tris_total": 740,
+  "glow": false,
+  "colores": 125,
+  "fbx": "modelos/otono/Otono_Tall_Tree.fbx",
+  "tamano_studs": {
+   "X": 5.58,
+   "Y": 9.95,
+   "Z": 6.03
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Palm": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1884,
+  "tris_glow": 0,
+  "tris_total": 1884,
+  "glow": false,
+  "colores": 35,
+  "fbx": "modelos/desierto/Desierto_Palm.fbx",
+  "tamano_studs": {
+   "X": 6.47,
+   "Y": 6.52,
+   "Z": 6.47
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Palm_Bent": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1884,
+  "tris_glow": 0,
+  "tris_total": 1884,
+  "glow": false,
+  "colores": 35,
+  "fbx": "modelos/desierto/Desierto_Palm_Bent.fbx",
+  "tamano_studs": {
+   "X": 6.95,
+   "Y": 6.52,
+   "Z": 6.47
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Cactus_Tall": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 558,
+  "tris_glow": 0,
+  "tris_total": 558,
+  "glow": false,
+  "colores": 32,
+  "fbx": "modelos/desierto/Desierto_Cactus_Tall.fbx",
+  "tamano_studs": {
+   "X": 3.19,
+   "Y": 5.44,
+   "Z": 2.52
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Cactus_Round": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 350,
+  "tris_glow": 0,
+  "tris_total": 350,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/desierto/Desierto_Cactus_Round.fbx",
+  "tamano_studs": {
+   "X": 2.8,
+   "Y": 2.58,
+   "Z": 2.73
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Cactus_Small": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 380,
+  "tris_glow": 0,
+  "tris_total": 380,
+  "glow": false,
+  "colores": 32,
+  "fbx": "modelos/desierto/Desierto_Cactus_Small.fbx",
+  "tamano_studs": {
+   "X": 2.52,
+   "Y": 3.04,
+   "Z": 2.44
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Blossom_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 848,
+  "tris_glow": 0,
+  "tris_total": 848,
+  "glow": false,
+  "colores": 119,
+  "fbx": "modelos/templo/Templo_Blossom_Tree.fbx",
+  "tamano_studs": {
+   "X": 6.09,
+   "Y": 8.03,
+   "Z": 6.03
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Bonsai": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 620,
+  "tris_glow": 0,
+  "tris_total": 620,
+  "glow": false,
+  "colores": 89,
+  "fbx": "modelos/templo/Templo_Bonsai.fbx",
+  "tamano_studs": {
+   "X": 3.74,
+   "Y": 3.42,
+   "Z": 3.3
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Dead_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 588,
+  "tris_glow": 240,
+  "tris_total": 828,
+  "glow": true,
+  "colores": 40,
+  "fbx": "modelos/volcan/Volcan_Dead_Tree.fbx",
+  "tamano_studs": {
+   "X": 3.24,
+   "Y": 6.44,
+   "Z": 3.77
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Crystal_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 402,
+  "tris_glow": 0,
+  "tris_total": 402,
+  "glow": false,
+  "colores": 136,
+  "fbx": "modelos/espacio/Espacio_Crystal_Tree.fbx",
+  "tamano_studs": {
+   "X": 3.45,
+   "Y": 6.5,
+   "Z": 3.55
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Neon_Tree": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "neon",
+  "origen": "v2_hecho_a_mano",
+  "tris": 260,
+  "tris_glow": 480,
+  "tris_total": 740,
+  "glow": true,
+  "colores": 37,
+  "fbx": "modelos/neon/Neon_Tree.fbx",
+  "tamano_studs": {
+   "X": 5.9,
+   "Y": 8.16,
+   "Z": 5.74
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Voxel_Pine": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Árbol",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 244,
+  "tris_glow": 0,
+  "tris_total": 244,
+  "glow": false,
+  "colores": 115,
+  "fbx": "modelos/voxel/Voxel_Pine.fbx",
+  "tamano_studs": {
+   "X": 5.0,
+   "Y": 6.7,
+   "Z": 5.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Bush": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Arbusto",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 540,
+  "tris_glow": 0,
+  "tris_total": 540,
+  "glow": false,
+  "colores": 67,
+  "fbx": "modelos/bosque/Bosque_Bush.fbx",
+  "tamano_studs": {
+   "X": 3.48,
+   "Y": 1.95,
+   "Z": 2.46
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Bush": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Arbusto",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 400,
+  "tris_glow": 0,
+  "tris_total": 400,
+  "glow": false,
+  "colores": 71,
+  "fbx": "modelos/otono/Otono_Bush.fbx",
+  "tamano_studs": {
+   "X": 3.38,
+   "Y": 1.84,
+   "Z": 2.46
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Bush": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Arbusto",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 780,
+  "tris_glow": 0,
+  "tris_total": 780,
+  "glow": false,
+  "colores": 85,
+  "fbx": "modelos/invierno/Invierno_Bush.fbx",
+  "tamano_studs": {
+   "X": 3.38,
+   "Y": 1.86,
+   "Z": 2.45
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Bush": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Arbusto",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 540,
+  "tris_glow": 0,
+  "tris_total": 540,
+  "glow": false,
+  "colores": 71,
+  "fbx": "modelos/desierto/Desierto_Bush.fbx",
+  "tamano_studs": {
+   "X": 3.34,
+   "Y": 1.84,
+   "Z": 2.44
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Bush": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Arbusto",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 540,
+  "tris_glow": 0,
+  "tris_total": 540,
+  "glow": false,
+  "colores": 70,
+  "fbx": "modelos/templo/Templo_Bush.fbx",
+  "tamano_studs": {
+   "X": 3.48,
+   "Y": 1.83,
+   "Z": 2.53
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Comun_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 652,
+  "tris_glow": 0,
+  "tris_total": 652,
+  "glow": false,
+  "colores": 110,
+  "fbx": "modelos/comun/Comun_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.8,
+   "Y": 2.55,
+   "Z": 4.98
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Comun_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 836,
+  "tris_glow": 0,
+  "tris_total": 836,
+  "glow": false,
+  "colores": 110,
+  "fbx": "modelos/comun/Comun_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 6.04,
+   "Y": 3.06,
+   "Z": 5.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 604,
+  "tris_glow": 0,
+  "tris_total": 604,
+  "glow": false,
+  "colores": 125,
+  "fbx": "modelos/desierto/Desierto_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.27,
+   "Y": 2.56,
+   "Z": 5.23
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "desierto",
+  "origen": "v2_hecho_a_mano",
+  "tris": 836,
+  "tris_glow": 0,
+  "tris_total": 836,
+  "glow": false,
+  "colores": 127,
+  "fbx": "modelos/desierto/Desierto_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.49,
+   "Y": 2.97,
+   "Z": 5.44
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 604,
+  "tris_glow": 0,
+  "tris_total": 604,
+  "glow": false,
+  "colores": 122,
+  "fbx": "modelos/invierno/Invierno_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.27,
+   "Y": 2.56,
+   "Z": 5.23
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 836,
+  "tris_glow": 0,
+  "tris_total": 836,
+  "glow": false,
+  "colores": 127,
+  "fbx": "modelos/invierno/Invierno_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.49,
+   "Y": 2.97,
+   "Z": 5.44
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 396,
+  "tris_glow": 208,
+  "tris_total": 604,
+  "glow": true,
+  "colores": 79,
+  "fbx": "modelos/volcan/Volcan_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.53,
+   "Y": 2.52,
+   "Z": 5.12
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 523,
+  "tris_glow": 313,
+  "tris_total": 836,
+  "glow": true,
+  "colores": 83,
+  "fbx": "modelos/volcan/Volcan_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.53,
+   "Y": 2.97,
+   "Z": 5.08
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 604,
+  "tris_glow": 0,
+  "tris_total": 604,
+  "glow": false,
+  "colores": 102,
+  "fbx": "modelos/bosque/Bosque_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.53,
+   "Y": 2.52,
+   "Z": 5.12
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 836,
+  "tris_glow": 0,
+  "tris_total": 836,
+  "glow": false,
+  "colores": 108,
+  "fbx": "modelos/bosque/Bosque_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.53,
+   "Y": 2.97,
+   "Z": 5.08
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "oceano",
+  "origen": "v2_hecho_a_mano",
+  "tris": 796,
+  "tris_glow": 0,
+  "tris_total": 796,
+  "glow": false,
+  "colores": 113,
+  "fbx": "modelos/oceano/Oceano_Rock.fbx",
+  "tamano_studs": {
+   "X": 4.93,
+   "Y": 2.52,
+   "Z": 4.56
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "oceano",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1028,
+  "tris_glow": 0,
+  "tris_total": 1028,
+  "glow": false,
+  "colores": 118,
+  "fbx": "modelos/oceano/Oceano_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.63,
+   "Y": 2.97,
+   "Z": 5.45
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "espacio",
+  "origen": "v2_hecho_a_mano",
+  "tris": 604,
+  "tris_glow": 160,
+  "tris_total": 764,
+  "glow": true,
+  "colores": 124,
+  "fbx": "modelos/espacio/Espacio_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.2,
+   "Y": 2.69,
+   "Z": 4.65
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "espacio",
+  "origen": "v2_hecho_a_mano",
+  "tris": 836,
+  "tris_glow": 160,
+  "tris_total": 996,
+  "glow": true,
+  "colores": 129,
+  "fbx": "modelos/espacio/Espacio_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.87,
+   "Y": 3.06,
+   "Z": 4.41
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 652,
+  "tris_glow": 0,
+  "tris_total": 652,
+  "glow": false,
+  "colores": 131,
+  "fbx": "modelos/templo/Templo_Rock.fbx",
+  "tamano_studs": {
+   "X": 5.53,
+   "Y": 2.52,
+   "Z": 5.12
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Rock_Big": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 884,
+  "tris_glow": 0,
+  "tris_total": 884,
+  "glow": false,
+  "colores": 140,
+  "fbx": "modelos/templo/Templo_Rock_Big.fbx",
+  "tamano_studs": {
+   "X": 5.53,
+   "Y": 2.97,
+   "Z": 5.08
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Crystals": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Cristal",
+  "tema": "espacio",
+  "origen": "v2_hecho_a_mano",
+  "tris": 20,
+  "tris_glow": 600,
+  "tris_total": 620,
+  "glow": true,
+  "colores": 13,
+  "fbx": "modelos/espacio/Espacio_Crystals.fbx",
+  "tamano_studs": {
+   "X": 4.08,
+   "Y": 5.09,
+   "Z": 4.55
+  },
+  "material_roblox": "Glass",
+  "emisivo": true
+ },
+ "Invierno_Crystals": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Cristal",
+  "tema": "invierno",
+  "origen": "v2_hecho_a_mano",
+  "tris": 20,
+  "tris_glow": 480,
+  "tris_total": 500,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/invierno/Invierno_Crystals.fbx",
+  "tamano_studs": {
+   "X": 3.79,
+   "Y": 5.09,
+   "Z": 4.55
+  },
+  "material_roblox": "Glass",
+  "emisivo": true
+ },
+ "Volcan_Crystals": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Cristal",
+  "tema": "volcan",
+  "origen": "v2_hecho_a_mano",
+  "tris": 20,
+  "tris_glow": 480,
+  "tris_total": 500,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/volcan/Volcan_Crystals.fbx",
+  "tamano_studs": {
+   "X": 3.79,
+   "Y": 5.09,
+   "Z": 4.55
+  },
+  "material_roblox": "Glass",
+  "emisivo": true
+ },
+ "Neon_Crystals": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Cristal",
+  "tema": "neon",
+  "origen": "v2_hecho_a_mano",
+  "tris": 20,
+  "tris_glow": 480,
+  "tris_total": 500,
+  "glow": true,
+  "colores": 13,
+  "fbx": "modelos/neon/Neon_Crystals.fbx",
+  "tamano_studs": {
+   "X": 3.79,
+   "Y": 5.09,
+   "Z": 4.55
+  },
+  "material_roblox": "Glass",
+  "emisivo": true
+ },
+ "Templo_Crystals": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Cristal",
+  "tema": "templo",
+  "origen": "v2_hecho_a_mano",
+  "tris": 20,
+  "tris_glow": 480,
+  "tris_total": 500,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/templo/Templo_Crystals.fbx",
+  "tamano_studs": {
+   "X": 3.79,
+   "Y": 5.09,
+   "Z": 4.55
+  },
+  "material_roblox": "Glass",
+  "emisivo": true
+ },
+ "Bosque_Flowers_Patch": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Flor",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 6116,
+  "tris_glow": 0,
+  "tris_total": 6116,
+  "glow": false,
+  "colores": 256,
+  "fbx": "modelos/bosque/Bosque_Flowers_Patch.fbx",
+  "tamano_studs": {
+   "X": 3.2,
+   "Y": 1.5,
+   "Z": 3.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Templo_Lotus": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Flor",
+  "tema": "templo",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 86,
+  "fbx": "modelos/templo/Templo_Lotus.fbx",
+  "tamano_studs": {
+   "X": 3.0,
+   "Y": 1.17,
+   "Z": 3.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Desierto_Flower": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Flor",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 1192,
+  "tris_glow": 0,
+  "tris_total": 1192,
+  "glow": false,
+  "colores": 129,
+  "fbx": "modelos/desierto/Desierto_Flower.fbx",
+  "tamano_studs": {
+   "X": 0.97,
+   "Y": 1.4,
+   "Z": 1.01
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Mushroom_Red": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Hongo",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 776,
+  "tris_glow": 0,
+  "tris_total": 776,
+  "glow": false,
+  "colores": 74,
+  "fbx": "modelos/bosque/Bosque_Mushroom_Red.fbx",
+  "tamano_studs": {
+   "X": 1.98,
+   "Y": 1.76,
+   "Z": 1.99
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Mushroom_Cluster": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Hongo",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 732,
+  "tris_glow": 0,
+  "tris_total": 732,
+  "glow": false,
+  "colores": 144,
+  "fbx": "modelos/bosque/Bosque_Mushroom_Cluster.fbx",
+  "tamano_studs": {
+   "X": 2.24,
+   "Y": 1.32,
+   "Z": 1.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Glow_Mushroom": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Hongo",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 108,
+  "tris_glow": 80,
+  "tris_total": 188,
+  "glow": true,
+  "colores": 70,
+  "fbx": "modelos/espacio/Espacio_Glow_Mushroom.fbx",
+  "tamano_studs": {
+   "X": 2.18,
+   "Y": 2.15,
+   "Z": 2.18
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Cloud_01": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Nube",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 560,
+  "tris_glow": 0,
+  "tris_total": 560,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/Cloud_01.fbx",
+  "tamano_studs": {
+   "X": 6.04,
+   "Y": 2.67,
+   "Z": 2.76
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Cloud_02": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Nube",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 560,
+  "tris_glow": 0,
+  "tris_total": 560,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/Cloud_02.fbx",
+  "tamano_studs": {
+   "X": 6.06,
+   "Y": 2.67,
+   "Z": 2.86
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Cloud_03": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Nube",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 560,
+  "tris_glow": 0,
+  "tris_total": 560,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/Cloud_03.fbx",
+  "tamano_studs": {
+   "X": 6.06,
+   "Y": 2.71,
+   "Z": 2.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Cloud_Sunset": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Nube",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 560,
+  "tris_glow": 0,
+  "tris_total": 560,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/otono/Otono_Cloud_Sunset.fbx",
+  "tamano_studs": {
+   "X": 6.06,
+   "Y": 2.7,
+   "Z": 2.85
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Neon_Cloud": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Nube",
+  "tema": "neon",
+  "origen": "v2_hecho_a_mano",
+  "tris": 560,
+  "tris_glow": 0,
+  "tris_total": 560,
+  "glow": true,
+  "colores": 4,
+  "fbx": "modelos/neon/Neon_Cloud.fbx",
+  "tamano_studs": {
+   "X": 6.05,
+   "Y": 2.74,
+   "Z": 2.81
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Invierno_Iceberg": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Hielo",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 656,
+  "tris_glow": 0,
+  "tris_total": 656,
+  "glow": false,
+  "colores": 151,
+  "fbx": "modelos/invierno/Invierno_Iceberg.fbx",
+  "tamano_studs": {
+   "X": 8.8,
+   "Y": 6.36,
+   "Z": 8.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Iceberg_Tall": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Hielo",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 124,
+  "tris_glow": 0,
+  "tris_total": 124,
+  "glow": false,
+  "colores": 42,
+  "fbx": "modelos/invierno/Invierno_Iceberg_Tall.fbx",
+  "tamano_studs": {
+   "X": 5.15,
+   "Y": 7.0,
+   "Z": 5.09
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Invierno_Snow_Mound": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Hielo",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 80,
+  "tris_glow": 0,
+  "tris_total": 80,
+  "glow": false,
+  "colores": 21,
+  "fbx": "modelos/invierno/Invierno_Snow_Mound.fbx",
+  "tamano_studs": {
+   "X": 5.46,
+   "Y": 1.82,
+   "Z": 4.1
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Coral_01": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 456,
+  "tris_glow": 0,
+  "tris_total": 456,
+  "glow": false,
+  "colores": 85,
+  "fbx": "modelos/oceano/Oceano_Coral_01.fbx",
+  "tamano_studs": {
+   "X": 2.12,
+   "Y": 3.3,
+   "Z": 1.44
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Coral_02": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 87,
+  "fbx": "modelos/oceano/Oceano_Coral_02.fbx",
+  "tamano_studs": {
+   "X": 2.32,
+   "Y": 3.22,
+   "Z": 1.5
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Coral_03": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 456,
+  "tris_glow": 0,
+  "tris_total": 456,
+  "glow": false,
+  "colores": 83,
+  "fbx": "modelos/oceano/Oceano_Coral_03.fbx",
+  "tamano_studs": {
+   "X": 2.1,
+   "Y": 2.95,
+   "Z": 2.68
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Seaweed": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 660,
+  "tris_glow": 0,
+  "tris_total": 660,
+  "glow": false,
+  "colores": 178,
+  "fbx": "modelos/oceano/Oceano_Seaweed.fbx",
+  "tamano_studs": {
+   "X": 2.02,
+   "Y": 4.83,
+   "Z": 0.15
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Shell": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 224,
+  "tris_glow": 0,
+  "tris_total": 224,
+  "glow": false,
+  "colores": 8,
+  "fbx": "modelos/oceano/Oceano_Shell.fbx",
+  "tamano_studs": {
+   "X": 2.38,
+   "Y": 0.38,
+   "Z": 1.22
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Starfish": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 116,
+  "tris_glow": 0,
+  "tris_total": 116,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/oceano/Oceano_Starfish.fbx",
+  "tamano_studs": {
+   "X": 1.81,
+   "Y": 0.3,
+   "Z": 1.72
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Oceano_Lily_Pad": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Coral",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 104,
+  "tris_glow": 0,
+  "tris_total": 104,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/oceano/Oceano_Lily_Pad.fbx",
+  "tamano_studs": {
+   "X": 2.39,
+   "Y": 0.1,
+   "Z": 2.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Otono_Pumpkin": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Decoración natural",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 136,
+  "tris_glow": 0,
+  "tris_total": 136,
+  "glow": false,
+  "colores": 74,
+  "fbx": "modelos/otono/Otono_Pumpkin.fbx",
+  "tamano_studs": {
+   "X": 2.15,
+   "Y": 2.2,
+   "Z": 2.25
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Log": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Decoración natural",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 160,
+  "tris_glow": 0,
+  "tris_total": 160,
+  "glow": false,
+  "colores": 46,
+  "fbx": "modelos/bosque/Bosque_Log.fbx",
+  "tamano_studs": {
+   "X": 4.02,
+   "Y": 1.17,
+   "Z": 1.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Stump": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Decoración natural",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 160,
+  "tris_glow": 0,
+  "tris_total": 160,
+  "glow": false,
+  "colores": 47,
+  "fbx": "modelos/bosque/Bosque_Stump.fbx",
+  "tamano_studs": {
+   "X": 1.56,
+   "Y": 1.02,
+   "Z": 1.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Bosque_Grass_Tuft": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Decoración natural",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 36,
+  "tris_glow": 0,
+  "tris_total": 36,
+  "glow": false,
+  "colores": 6,
+  "fbx": "modelos/bosque/Bosque_Grass_Tuft.fbx",
+  "tamano_studs": {
+   "X": 0.9,
+   "Y": 1.31,
+   "Z": 0.86
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Asteroid": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 268,
+  "tris_glow": 0,
+  "tris_total": 268,
+  "glow": false,
+  "colores": 86,
+  "fbx": "modelos/espacio/Espacio_Asteroid.fbx",
+  "tamano_studs": {
+   "X": 3.91,
+   "Y": 3.87,
+   "Z": 3.75
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Asteroid_Small": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 108,
+  "tris_glow": 0,
+  "tris_total": 108,
+  "glow": false,
+  "colores": 44,
+  "fbx": "modelos/espacio/Espacio_Asteroid_Small.fbx",
+  "tamano_studs": {
+   "X": 1.46,
+   "Y": 1.51,
+   "Z": 1.46
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Espacio_Planet_Small": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Planeta",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 528,
+  "tris_glow": 0,
+  "tris_total": 528,
+  "glow": false,
+  "colores": 47,
+  "fbx": "modelos/espacio/Espacio_Planet_Small.fbx",
+  "tamano_studs": {
+   "X": 4.44,
+   "Y": 4.17,
+   "Z": 4.1
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Volcan_Lava_Rock": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 244,
+  "tris_glow": 108,
+  "tris_total": 352,
+  "glow": true,
+  "colores": 93,
+  "fbx": "modelos/volcan/Volcan_Lava_Rock.fbx",
+  "tamano_studs": {
+   "X": 3.01,
+   "Y": 2.87,
+   "Z": 2.74
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": true
+ },
+ "Volcan_Smoke_Vent": {
+  "categoria": "Naturaleza",
+  "subcategoria": "Roca",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 484,
+  "tris_glow": 0,
+  "tris_total": 484,
+  "glow": false,
+  "colores": 132,
+  "fbx": "modelos/volcan/Volcan_Smoke_Vent.fbx",
+  "tamano_studs": {
+   "X": 3.09,
+   "Y": 4.44,
+   "Z": 3.09
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Bird": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1302,
+  "tris_glow": 72,
+  "tris_total": 1374,
+  "glow": true,
+  "colores": 29,
+  "fbx": "modelos/bosque/Animal_Bird.fbx",
+  "tamano_studs": {
+   "X": 4.14,
+   "Y": 2.85,
+   "Z": 3.08
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Bird_Flying": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 310,
+  "tris_glow": 0,
+  "tris_total": 310,
+  "glow": false,
+  "colores": 33,
+  "fbx": "modelos/comun/Animal_Bird_Flying.fbx",
+  "tamano_studs": {
+   "X": 4.4,
+   "Y": 0.72,
+   "Z": 2.09
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Seagull": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 382,
+  "tris_glow": 0,
+  "tris_total": 382,
+  "glow": false,
+  "colores": 67,
+  "fbx": "modelos/oceano/Animal_Seagull.fbx",
+  "tamano_studs": {
+   "X": 4.49,
+   "Y": 1.09,
+   "Z": 1.97
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Fish": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 504,
+  "tris_glow": 0,
+  "tris_total": 504,
+  "glow": false,
+  "colores": 68,
+  "fbx": "modelos/oceano/Animal_Fish.fbx",
+  "tamano_studs": {
+   "X": 0.85,
+   "Y": 1.45,
+   "Z": 3.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Fish_Tropical": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 592,
+  "tris_glow": 0,
+  "tris_total": 592,
+  "glow": false,
+  "colores": 103,
+  "fbx": "modelos/oceano/Animal_Fish_Tropical.fbx",
+  "tamano_studs": {
+   "X": 0.82,
+   "Y": 2.22,
+   "Z": 2.72
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Whale": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1168,
+  "tris_glow": 132,
+  "tris_total": 1300,
+  "glow": true,
+  "colores": 11,
+  "fbx": "modelos/oceano/Animal_Whale.fbx",
+  "tamano_studs": {
+   "X": 7.54,
+   "Y": 5.53,
+   "Z": 14.78
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Dolphin": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 558,
+  "tris_glow": 0,
+  "tris_total": 558,
+  "glow": false,
+  "colores": 95,
+  "fbx": "modelos/oceano/Animal_Dolphin.fbx",
+  "tamano_studs": {
+   "X": 1.6,
+   "Y": 2.15,
+   "Z": 5.75
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Jellyfish": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 152,
+  "tris_glow": 0,
+  "tris_total": 152,
+  "glow": false,
+  "colores": 45,
+  "fbx": "modelos/oceano/Animal_Jellyfish.fbx",
+  "tamano_studs": {
+   "X": 1.95,
+   "Y": 2.7,
+   "Z": 2.05
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Turtle": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 480,
+  "tris_glow": 0,
+  "tris_total": 480,
+  "glow": false,
+  "colores": 167,
+  "fbx": "modelos/oceano/Animal_Turtle.fbx",
+  "tamano_studs": {
+   "X": 2.98,
+   "Y": 1.44,
+   "Z": 3.65
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Crab": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "oceano",
+  "origen": "v2_adaptado",
+  "tris": 1152,
+  "tris_glow": 0,
+  "tris_total": 1152,
+  "glow": false,
+  "colores": 172,
+  "fbx": "modelos/oceano/Animal_Crab.fbx",
+  "tamano_studs": {
+   "X": 3.28,
+   "Y": 1.49,
+   "Z": 1.88
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Deer": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "bosque",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1286,
+  "tris_glow": 72,
+  "tris_total": 1358,
+  "glow": true,
+  "colores": 14,
+  "fbx": "modelos/bosque/Animal_Deer.fbx",
+  "tamano_studs": {
+   "X": 1.93,
+   "Y": 6.41,
+   "Z": 5.51
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Rabbit": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 1544,
+  "tris_glow": 0,
+  "tris_total": 1544,
+  "glow": false,
+  "colores": 96,
+  "fbx": "modelos/bosque/Animal_Rabbit.fbx",
+  "tamano_studs": {
+   "X": 1.4,
+   "Y": 2.76,
+   "Z": 2.5
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Fox": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "otono",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1266,
+  "tris_glow": 72,
+  "tris_total": 1338,
+  "glow": true,
+  "colores": 8,
+  "fbx": "modelos/otono/Animal_Fox.fbx",
+  "tamano_studs": {
+   "X": 1.39,
+   "Y": 3.1,
+   "Z": 5.81
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Penguin": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 1022,
+  "tris_glow": 0,
+  "tris_total": 1022,
+  "glow": false,
+  "colores": 179,
+  "fbx": "modelos/invierno/Animal_Penguin.fbx",
+  "tamano_studs": {
+   "X": 2.22,
+   "Y": 3.33,
+   "Z": 1.77
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Polar_Bear": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "invierno",
+  "origen": "v2_adaptado",
+  "tris": 920,
+  "tris_glow": 0,
+  "tris_total": 920,
+  "glow": false,
+  "colores": 93,
+  "fbx": "modelos/invierno/Animal_Polar_Bear.fbx",
+  "tamano_studs": {
+   "X": 1.8,
+   "Y": 3.05,
+   "Z": 4.52
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Butterfly": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 44,
+  "tris_glow": 0,
+  "tris_total": 44,
+  "glow": false,
+  "colores": 12,
+  "fbx": "modelos/bosque/Animal_Butterfly.fbx",
+  "tamano_studs": {
+   "X": 2.0,
+   "Y": 0.16,
+   "Z": 1.25
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Owl": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "otono",
+  "origen": "v2_adaptado",
+  "tris": 786,
+  "tris_glow": 0,
+  "tris_total": 786,
+  "glow": false,
+  "colores": 130,
+  "fbx": "modelos/otono/Animal_Owl.fbx",
+  "tamano_studs": {
+   "X": 1.95,
+   "Y": 3.03,
+   "Z": 1.87
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Bat": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "volcan",
+  "origen": "v2_adaptado",
+  "tris": 332,
+  "tris_glow": 392,
+  "tris_total": 724,
+  "glow": true,
+  "colores": 130,
+  "fbx": "modelos/volcan/Animal_Bat.fbx",
+  "tamano_studs": {
+   "X": 4.2,
+   "Y": 1.2,
+   "Z": 1.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Camel": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "desierto",
+  "origen": "v2_adaptado",
+  "tris": 1156,
+  "tris_glow": 0,
+  "tris_total": 1156,
+  "glow": false,
+  "colores": 207,
+  "fbx": "modelos/desierto/Animal_Camel.fbx",
+  "tamano_studs": {
+   "X": 1.2,
+   "Y": 4.25,
+   "Z": 4.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Snail": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "bosque",
+  "origen": "v2_adaptado",
+  "tris": 516,
+  "tris_glow": 0,
+  "tris_total": 516,
+  "glow": false,
+  "colores": 34,
+  "fbx": "modelos/bosque/Animal_Snail.fbx",
+  "tamano_studs": {
+   "X": 0.7,
+   "Y": 1.8,
+   "Z": 2.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Cat_Voxel": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "voxel",
+  "origen": "v2_adaptado",
+  "tris": 428,
+  "tris_glow": 0,
+  "tris_total": 428,
+  "glow": false,
+  "colores": 136,
+  "fbx": "modelos/voxel/Animal_Cat_Voxel.fbx",
+  "tamano_studs": {
+   "X": 1.2,
+   "Y": 2.65,
+   "Z": 3.48
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Animal_Space_Jelly": {
+  "categoria": "Animales",
+  "subcategoria": "Animal",
+  "tema": "espacio",
+  "origen": "v2_adaptado",
+  "tris": 588,
+  "tris_glow": 0,
+  "tris_total": 588,
+  "glow": false,
+  "colores": 54,
+  "fbx": "modelos/espacio/Animal_Space_Jelly.fbx",
+  "tamano_studs": {
+   "X": 2.24,
+   "Y": 2.6,
+   "Z": 2.24
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Speaker_Cube": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1220,
+  "tris_glow": 584,
+  "tris_total": 1804,
+  "glow": true,
+  "colores": 12,
+  "fbx": "modelos/comun/Music_Speaker_Cube.fbx",
+  "tamano_studs": {
+   "X": 4.2,
+   "Y": 5.68,
+   "Z": 3.6
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Speaker_Tall": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 552,
+  "tris_glow": 332,
+  "tris_total": 884,
+  "glow": true,
+  "colores": 18,
+  "fbx": "modelos/comun/Music_Speaker_Tall.fbx",
+  "tamano_studs": {
+   "X": 3.0,
+   "Y": 8.0,
+   "Z": 3.13
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_EQ_Bar": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 52,
+  "tris_glow": 44,
+  "tris_total": 96,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/comun/Music_EQ_Bar.fbx",
+  "tamano_studs": {
+   "X": 1.2,
+   "Y": 4.0,
+   "Z": 1.2
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_EQ_Bars_Row": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 592,
+  "tris_glow": 3500,
+  "tris_total": 4092,
+  "glow": true,
+  "colores": 17,
+  "fbx": "modelos/comun/Music_EQ_Bars_Row.fbx",
+  "tamano_studs": {
+   "X": 10.58,
+   "Y": 5.33,
+   "Z": 2.84
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_EQ_Segment_Bar": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 104,
+  "tris_glow": 312,
+  "tris_total": 416,
+  "glow": true,
+  "colores": 16,
+  "fbx": "modelos/comun/Music_EQ_Segment_Bar.fbx",
+  "tamano_studs": {
+   "X": 1.2,
+   "Y": 6.25,
+   "Z": 1.2
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_Piston": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 1876,
+  "tris_glow": 400,
+  "tris_total": 2276,
+  "glow": true,
+  "colores": 9,
+  "fbx": "modelos/comun/Music_Piston.fbx",
+  "tamano_studs": {
+   "X": 3.62,
+   "Y": 4.12,
+   "Z": 3.62
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Ring_Pulse": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": true,
+  "colores": 5,
+  "fbx": "modelos/comun/Music_Ring_Pulse.fbx",
+  "tamano_studs": {
+   "X": 6.6,
+   "Y": 0.6,
+   "Z": 6.6
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_Ring_Double": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 448,
+  "tris_total": 896,
+  "glow": true,
+  "colores": 10,
+  "fbx": "modelos/comun/Music_Ring_Double.fbx",
+  "tamano_studs": {
+   "X": 6.5,
+   "Y": 0.5,
+   "Z": 6.5
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_Ring_Vertical": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 5,
+  "fbx": "modelos/comun/Music_Ring_Vertical.fbx",
+  "tamano_studs": {
+   "X": 6.6,
+   "Y": 6.6,
+   "Z": 0.6
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_Drum_Pad": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 760,
+  "tris_glow": 0,
+  "tris_total": 760,
+  "glow": false,
+  "colores": 13,
+  "fbx": "modelos/comun/Music_Drum_Pad.fbx",
+  "tamano_studs": {
+   "X": 3.8,
+   "Y": 1.3,
+   "Z": 3.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Beat_Pillar": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_hecho_a_mano",
+  "tris": 520,
+  "tris_glow": 1148,
+  "tris_total": 1668,
+  "glow": true,
+  "colores": 31,
+  "fbx": "modelos/comun/Music_Beat_Pillar.fbx",
+  "tamano_studs": {
+   "X": 3.51,
+   "Y": 8.75,
+   "Z": 3.51
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_Note_Eighth": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 528,
+  "tris_glow": 0,
+  "tris_total": 528,
+  "glow": false,
+  "colores": 14,
+  "fbx": "modelos/comun/Music_Note_Eighth.fbx",
+  "tamano_studs": {
+   "X": 3.3,
+   "Y": 4.81,
+   "Z": 0.9
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Note_Double": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 1012,
+  "tris_glow": 0,
+  "tris_total": 1012,
+  "glow": true,
+  "colores": 11,
+  "fbx": "modelos/comun/Music_Note_Double.fbx",
+  "tamano_studs": {
+   "X": 4.26,
+   "Y": 4.63,
+   "Z": 0.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Bass_Cone": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 312,
+  "tris_glow": 288,
+  "tris_total": 600,
+  "glow": true,
+  "colores": 13,
+  "fbx": "modelos/comun/Music_Bass_Cone.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 2.1,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Disco_Ball": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 732,
+  "tris_glow": 0,
+  "tris_total": 732,
+  "glow": false,
+  "colores": 8,
+  "fbx": "modelos/comun/Music_Disco_Ball.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 6.0,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Metronome": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 132,
+  "tris_glow": 0,
+  "tris_total": 132,
+  "glow": false,
+  "colores": 11,
+  "fbx": "modelos/comun/Music_Metronome.fbx",
+  "tamano_studs": {
+   "X": 2.24,
+   "Y": 5.0,
+   "Z": 2.24
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Piano_Keys": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 572,
+  "tris_glow": 0,
+  "tris_total": 572,
+  "glow": false,
+  "colores": 9,
+  "fbx": "modelos/comun/Music_Piano_Keys.fbx",
+  "tamano_studs": {
+   "X": 7.95,
+   "Y": 1.5,
+   "Z": 4.0
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "Music_Vinyl": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 636,
+  "tris_glow": 76,
+  "tris_total": 712,
+  "glow": true,
+  "colores": 11,
+  "fbx": "modelos/comun/Music_Vinyl.fbx",
+  "tamano_studs": {
+   "X": 6.0,
+   "Y": 0.25,
+   "Z": 6.0
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "Music_Pulse_Pyramid": {
+  "categoria": "Música",
+  "subcategoria": "Reactivo",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 44,
+  "tris_glow": 156,
+  "tris_total": 200,
+  "glow": true,
+  "colores": 22,
+  "fbx": "modelos/comun/Music_Pulse_Pyramid.fbx",
+  "tamano_studs": {
+   "X": 4.0,
+   "Y": 3.2,
+   "Z": 4.0
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Shard_Triangle": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 32,
+  "tris_glow": 0,
+  "tris_total": 32,
+  "glow": false,
+  "colores": 3,
+  "fbx": "modelos/comun/FX_Shard_Triangle.fbx",
+  "tamano_studs": {
+   "X": 0.98,
+   "Y": 0.1,
+   "Z": 0.88
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Cube_Debris": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 44,
+  "tris_glow": 0,
+  "tris_total": 44,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/FX_Cube_Debris.fbx",
+  "tamano_studs": {
+   "X": 0.5,
+   "Y": 0.5,
+   "Z": 0.5
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Star_3D": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 116,
+  "tris_glow": 0,
+  "tris_total": 116,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/FX_Star_3D.fbx",
+  "tamano_studs": {
+   "X": 1.43,
+   "Y": 0.3,
+   "Z": 1.36
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Sparkle_4Point": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 92,
+  "tris_glow": 0,
+  "tris_total": 92,
+  "glow": false,
+  "colores": 3,
+  "fbx": "modelos/comun/FX_Sparkle_4Point.fbx",
+  "tamano_studs": {
+   "X": 1.71,
+   "Y": 0.2,
+   "Z": 1.71
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Confetti_Quad": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 12,
+  "tris_glow": 0,
+  "tris_total": 12,
+  "glow": false,
+  "colores": 3,
+  "fbx": "modelos/comun/FX_Confetti_Quad.fbx",
+  "tamano_studs": {
+   "X": 0.6,
+   "Y": 0.06,
+   "Z": 0.35
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Snowflake": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 660,
+  "tris_glow": 0,
+  "tris_total": 660,
+  "glow": false,
+  "colores": 5,
+  "fbx": "modelos/comun/FX_Snowflake.fbx",
+  "tamano_studs": {
+   "X": 1.45,
+   "Y": 0.1,
+   "Z": 1.6
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Leaf": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 20,
+  "tris_glow": 0,
+  "tris_total": 20,
+  "glow": false,
+  "colores": 3,
+  "fbx": "modelos/comun/FX_Leaf.fbx",
+  "tamano_studs": {
+   "X": 0.7,
+   "Y": 0.05,
+   "Z": 1.2
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Petal": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 196,
+  "tris_glow": 0,
+  "tris_total": 196,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/FX_Petal.fbx",
+  "tamano_studs": {
+   "X": 0.47,
+   "Y": 0.1,
+   "Z": 0.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Ember": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 20,
+  "tris_glow": 0,
+  "tris_total": 20,
+  "glow": true,
+  "colores": 18,
+  "fbx": "modelos/comun/FX_Ember.fbx",
+  "tamano_studs": {
+   "X": 0.35,
+   "Y": 0.4,
+   "Z": 0.34
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Bubble": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 440,
+  "tris_glow": 0,
+  "tris_total": 440,
+  "glow": false,
+  "colores": 5,
+  "fbx": "modelos/comun/FX_Bubble.fbx",
+  "tamano_studs": {
+   "X": 0.8,
+   "Y": 0.8,
+   "Z": 0.8
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Raindrop": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 206,
+  "tris_glow": 0,
+  "tris_total": 206,
+  "glow": false,
+  "colores": 7,
+  "fbx": "modelos/comun/FX_Raindrop.fbx",
+  "tamano_studs": {
+   "X": 0.39,
+   "Y": 0.7,
+   "Z": 0.4
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Diamond_Small": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 78,
+  "tris_glow": 0,
+  "tris_total": 78,
+  "glow": true,
+  "colores": 4,
+  "fbx": "modelos/comun/FX_Diamond_Small.fbx",
+  "tamano_studs": {
+   "X": 0.62,
+   "Y": 0.44,
+   "Z": 0.72
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Ring_Small": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 448,
+  "tris_glow": 0,
+  "tris_total": 448,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/FX_Ring_Small.fbx",
+  "tamano_studs": {
+   "X": 1.16,
+   "Y": 0.16,
+   "Z": 1.16
+  },
+  "material_roblox": "Neon",
+  "emisivo": true
+ },
+ "FX_Heart": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 152,
+  "tris_glow": 0,
+  "tris_total": 152,
+  "glow": false,
+  "colores": 4,
+  "fbx": "modelos/comun/FX_Heart.fbx",
+  "tamano_studs": {
+   "X": 1.89,
+   "Y": 0.2,
+   "Z": 1.48
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ },
+ "FX_Music_Note_Flat": {
+  "categoria": "Partículas",
+  "subcategoria": "Malla partícula",
+  "tema": "comun",
+  "origen": "v2_adaptado",
+  "tris": 196,
+  "tris_glow": 0,
+  "tris_total": 196,
+  "glow": false,
+  "colores": 5,
+  "fbx": "modelos/comun/FX_Music_Note_Flat.fbx",
+  "tamano_studs": {
+   "X": 1.09,
+   "Y": 0.1,
+   "Z": 1.95
+  },
+  "material_roblox": "SmoothPlastic",
+  "emisivo": false
+ }
+}
