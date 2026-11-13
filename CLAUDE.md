@@ -68,8 +68,8 @@ El 13/11 ya se jugó con Play en la laptop nueva (README: "Primer Play en la
 laptop nueva", "El editor no abría", "Fase 9"): lobby revisado y arreglado,
 tienda/Premium/donar vistos, el editor volvía a no abrir (arreglado), y la
 fase 9 (menú en nogal y latón, `MenuArt.luau`) primera tanda hecha.
-1. **Fase 9, terminar**: la tienda Premium (aún morada) al estilo nogal y
-   latón; más arte en la pestaña Editor del menú; que el dueño lo vea.
+1. **Fase 9, terminar** (Premium ya hecha, vitrina de latón):
+   más arte en la pestaña Editor del menú; que el dueño lo vea.
    El dueño: "además de encontrar fallos, es rediseñar o mejorar
    notablemente el arte de cada interfaz".
 2. **Probar los NIVELES con Play** (el dueño: "lo de probar los niveles lo
