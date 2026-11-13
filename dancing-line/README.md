@@ -4872,3 +4872,19 @@ no siempre por un camino elevado.
   suceso del nivel. No hay toques dentro.
 
 Sin ver en Studio: el visor se quedó en blanco durante toda esta tanda.
+
+### Las tres prácticas, en el juego para probarlas (12/11/2026)
+
+El dueño pidió poder jugar en Roblox lo hecho en las prácticas ("hazlo como
+dijiste, lo reviso y ya luego te digo si van para el nivel original"). Se
+promovieron con el candado del arquitecto (`promover.luau ...
+--dueño-dijo-promover`; puerta abierta y score ≥ 70 en las tres) a
+`Levels/`: `EscenaCaravana` (orden 91), `Persecucion` (92) y `Tormenta`
+(93), del mundo **desierto**, con la canción de Ruta de Ámbar y "Práctica
+N" en el subtítulo. Son de PRUEBA: sin diamantes ni coronas. Ruta de Ámbar
+y los demás niveles, sin tocar. Antes de promover se les cambió en
+`tools/ver/salida/` el mundo (primavera → desierto), el orden, el subtítulo
+y los créditos (OJO: si se regenera un borrador, vuelve a "primavera" y
+orden 90). Pruebas 352/352, compila. Llegaron a Studio por Rojo; sin jugar
+aún. Si el dueño no las quiere en el juego, basta con borrar esos tres
+archivos de `Levels/`.
