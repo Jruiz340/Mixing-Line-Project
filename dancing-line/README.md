@@ -5022,3 +5022,12 @@ Sobre la pista de la línea de tiempo (`S.drawTicks`, en Interface), además de 
 - **Ayuda** (`Editor/Help.luau`): sección "El taller pro (lo nuevo)" con todo lo nuevo.
 - **Guía paso a paso** (`Editor/Tour.luau`): pasos nuevos que señalan Esquema, Propiedades, Herramientas, el buscador (⌘) y el bucle A–B.
 Vistos en Studio los dibujos nuevos. Pruebas 355/355.
+
+
+### Icono y miniatura de la experiencia
+
+En `assets/branding/`: `icono_512.png` (icono, 512×512) y
+`miniatura_1920x1080.png` (miniatura horizontal). Mismo estilo que la
+pantalla de carga: el logo con Fredoka One, el cielo en degradado, el
+camino isométrico con la línea, diamantes y la corona. Se suben en
+Creator Hub → la experiencia → Places/Basic info → Icon y Thumbnails.
