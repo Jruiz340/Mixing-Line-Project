@@ -2108,7 +2108,8 @@ local function buildUI()
 	-- El ancho que queda tras los botones fijos y sus separaciones: si se
 	-- añade uno nuevo hay que descontarlo aqui, o el ultimo se sale del
 	-- panel y queda debajo de la columna derecha (no se puede pulsar).
-	ui.timeSlider.frame.Size = UDim2.new(1, -(36 + 30 + 30 + 110 + 60 + 88 + 30 + 6 * 7), 1, 0)
+	-- (13/11/2026: + el botón del bucle A–B, 44)
+	ui.timeSlider.frame.Size = UDim2.new(1, -(36 + 30 + 30 + 110 + 60 + 44 + 88 + 30 + 6 * 8), 1, 0)
 	ui.timeSlider.frame.LayoutOrder = 5
 	-- Dos marcas sobre la pista: donde empieza y termina lo seleccionado.
 	local track = ui.timeSlider.frame:FindFirstChild("Track")
@@ -2147,6 +2148,38 @@ local function buildUI()
 		end
 		ui.timeBox.Text = ""
 	end)
+	--[[
+		(13/11/2026) EL BUCLE A–B (fase 5 de PLAN_EDITOR.md): un toque pone el
+		principio en el cursor, otro el final, y al reproducir ese tramo se
+		repite solo (para afinar una parte sin volver al inicio cada vez); un
+		tercero lo quita. El tramo se ve sobre la pista en latón.
+	]]
+	ui.loopButton = UI.button(ui.timeline, { name = "LoopAB", text = "A–B", size = 11, order = 6.5, width = UDim2.new(0, 44, 1, 0), radius = 9, role = "choice", onClick = function()
+		if not S.loopA then
+			S.loopA, S.loopB = S.time, nil
+			status(string.format("Bucle: empieza en %.2f s. Lleva el cursor al final y pulsa otra vez.", S.time), "inkSoft")
+		elseif not S.loopB then
+			if S.time > S.loopA + 0.2 then
+				S.loopB = S.time
+				status(string.format("Bucle de %.2f s a %.2f s: al reproducir se repite.", S.loopA, S.loopB), "success")
+			else
+				status("El final del bucle tiene que ir después del principio.", "inkSoft")
+			end
+		else
+			S.loopA, S.loopB = nil, nil
+			status("Bucle quitado.", "inkSoft")
+		end
+		UI.setActive(ui.loopButton, S.loopA ~= nil)
+		if S.drawTicks then
+			S.drawTicks()
+		end
+	end })
+	tip(ui.loopButton, "Bucle de un tramo: principio, final y se repite al reproducir (otra vez lo quita)")
+	table.insert(S.connections, game:GetService("RunService").Heartbeat:Connect(function()
+		if S.playing and S.loopA and S.loopB and S.time >= S.loopB then
+			setTime(S.loopA)
+		end
+	end))
 	ui.gameCamButton = UI.button(ui.timeline, { name = "GameCam", text = "Cám. juego", size = 11, order = 7, width = UDim2.new(0, 88, 1, 0), radius = 9, role = "choice", onClick = function()
 		S.gameCam = not S.gameCam
 		UI.setActive(ui.gameCamButton, S.gameCam)
@@ -2187,17 +2220,37 @@ local function buildUI()
 	ticks.Size = UDim2.new(1, 0, 1, 0)
 	ticks.ZIndex = 2
 	ticks.Parent = track
-	local function tick(at, width, height, transparency, tone)
+	local function tick(at, width, height, transparency, tone, y, color)
 		local duration = math.max(S.duration or 0, 0.01)
 		local f = Instance.new("Frame")
 		f.AnchorPoint = Vector2.new(0.5, 0.5)
-		f.Position = UDim2.new(math.clamp(at / duration, 0, 1), 0, 0.5, 0)
+		f.Position = UDim2.new(math.clamp(at / duration, 0, 1), 0, y or 0.5, 0)
 		f.Size = UDim2.new(0, width, height, 0)
 		f.BorderSizePixel = 0
 		f.BackgroundTransparency = transparency
 		f.ZIndex = 2
 		f.Parent = ticks
-		UI.bind(f, function(p) f.BackgroundColor3 = p[tone] end)
+		if color then
+			f.BackgroundColor3 = color
+		else
+			UI.bind(f, function(p) f.BackgroundColor3 = p[tone] end)
+		end
+		return f
+	end
+	-- Un tramo de `a` a `b` sobre la pista (el bucle, el mapa de dificultad).
+	local function span(a, b, y, height, color, transparency)
+		local duration = math.max(S.duration or 0, 0.01)
+		local x0, x1 = math.clamp(a / duration, 0, 1), math.clamp(b / duration, 0, 1)
+		local f = Instance.new("Frame")
+		f.AnchorPoint = Vector2.new(0, 0.5)
+		f.Position = UDim2.new(x0, 0, y, 0)
+		f.Size = UDim2.new(math.max(x1 - x0, 0.002), 0, height, 0)
+		f.BorderSizePixel = 0
+		f.BackgroundColor3 = color
+		f.BackgroundTransparency = transparency or 0
+		f.ZIndex = 1
+		f.Parent = ticks
+		return f
 	end
 	S.drawTicks = function()
 		ticks:ClearAllChildren()
@@ -2219,7 +2272,52 @@ local function buildUI()
 		for i = 1, #turns, every do
 			tick(turns[i], 2, 0.7, 0, "accent")
 		end
+		--[[
+			(13/11/2026) Lo que tienen las líneas de tiempo profesionales:
+			  - arriba, un puntito por cada ANIMACIÓN del nivel (cuándo empieza)
+			    y, en azul, las claves de CÁMARA y de CIELO;
+			  - abajo, el MAPA DE DIFICULTAD de la última prueba: rojo donde
+			    dos toques van a menos de 0,22 s, naranja a menos de 0,35 s;
+			  - el tramo del BUCLE A–B en latón.
+		]]
+		if S.scene then
+			local n = 0
+			for _, obj in ipairs(S.scene:GetChildren()) do
+				local at = tonumber(obj:GetAttribute("At"))
+				if at and n < 500 then
+					n += 1
+					if obj:GetAttribute("CameraKey") or obj:GetAttribute("SkyKey") then
+						tick(at, 3, 0.26, 0, nil, 0.14, Color3.fromRGB(92, 150, 230))
+					else
+						tick(at, 2, 0.2, 0.15, "inkSoft", 0.14)
+					end
+				end
+			end
+		end
+		for i = 1, #turns - 1 do
+			local gap = turns[i + 1] - turns[i]
+			if gap < 0.35 then
+				span(turns[i], turns[i + 1], 0.9, 0.18, gap < 0.22 and Color3.fromRGB(232, 104, 88) or Color3.fromRGB(232, 160, 70))
+			end
+		end
+		if S.loopA then
+			span(S.loopA, S.loopB or S.loopA + 0.05, 0.5, 1, Color3.fromRGB(217, 164, 65), 0.7)
+		end
 	end
+	-- Las animaciones cambian al editar: se redibuja si cambia el nivel.
+	task.spawn(function()
+		local last = ""
+		while gui.Parent do
+			local sig = tostring(S.scene) .. "|" .. tostring(S.scene and #S.scene:GetChildren() or 0) .. "|" .. tostring(S.undo and #S.undo or 0)
+			if sig ~= last then
+				last = sig
+				if S.drawTicks then
+					pcall(S.drawTicks)
+				end
+			end
+			task.wait(1.5)
+		end
+	end)
 
 	-- Cuando cambia el ritmo: las cajas, la informacion y las marcas.
 	S.onRhythmChanged = function()
