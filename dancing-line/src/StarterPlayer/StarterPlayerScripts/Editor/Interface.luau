@@ -40,6 +40,7 @@ local Tour = require(script.Parent:WaitForChild("Tour"))
 local Playtest = require(script.Parent:WaitForChild("Playtest"))
 local Palette = require(script.Parent:WaitForChild("Palette"))
 local Outline = require(script.Parent:WaitForChild("Outline"))
+local Inspector = require(script.Parent:WaitForChild("Inspector"))
 local UserInputService = game:GetService("UserInputService")
 local COL_W = Common.COL_W
 local DOCK_H = Common.DOCK_H
@@ -506,6 +507,11 @@ local function buildUI()
 			S.toggleOutline(false)
 			any = true
 		end
+		local inspector = S.gui:FindFirstChild("Inspector")
+		if not any and inspector and inspector.Visible and S.toggleInspector then
+			S.toggleInspector(false)
+			any = true
+		end
 		for _, panel in ipairs({ ui.review, ui.help, ui.backups }) do
 			if panel and panel.Visible then
 				panel.Visible = false
@@ -837,6 +843,12 @@ local function buildUI()
 			S.toggleOutline()
 		end
 	end }), "El esquema: todo lo que hay en el nivel, con buscador, ojo y candado")
+	-- (13/11/2026) el INSPECTOR (Editor/Inspector): todas las propiedades
+	ui.inspectorButton = tip(UI.button(ui.right, { name = "InspectorButton", text = "Propiedades", size = 12, order = 0.6, height = 28, radius = 9, role = "choice", onClick = function()
+		if S.toggleInspector then
+			S.toggleInspector()
+		end
+	end }), "Propiedades de lo elegido: posición, tamaño, giro, color, material, grupo")
 	for i, action in ipairs({
 		{ "Copiar", copySelection },
 		{ "Pegar", paste },
@@ -2554,6 +2566,21 @@ local function buildUI()
 		position = UDim2.new(1, -(MARGIN * 2 + COL_W), 0, MARGIN * 2 + TOP_H),
 		onToggle = function(on)
 			UI.setActive(ui.outlineButton, on)
+			if on and S.toggleInspector then
+				S.toggleInspector(false)
+			end
+		end,
+	})
+	-- (13/11/2026) el inspector, en el mismo hueco (abrir uno cierra el otro)
+	Inspector.build(S, UI, {
+		Actions = Actions, Selection = Selection, Catalog = Catalog,
+		size = UDim2.new(0, 280, 1, -(MARGIN * 5 + TOP_H + DOCK_H + TIMELINE_H)),
+		position = UDim2.new(1, -(MARGIN * 2 + COL_W), 0, MARGIN * 2 + TOP_H),
+		onToggle = function(on)
+			UI.setActive(ui.inspectorButton, on)
+			if on and S.toggleOutline then
+				S.toggleOutline(false)
+			end
 		end,
 	})
 	setMode(S.mode or "build")
