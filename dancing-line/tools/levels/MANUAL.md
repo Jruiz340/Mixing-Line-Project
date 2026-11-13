@@ -836,3 +836,5 @@ y los créditos (OJO: si se regenera un borrador, vuelve a "primavera" y
 orden 90). Pruebas 352/352, compila. Llegaron a Studio por Rojo; sin jugar
 aún. Si el dueño no las quiere en el juego, basta con borrar esos tres
 archivos de `Levels/`.
+
+Arreglo (12/11/2026, el dueño: "no puedo jugarlos, el audio no se puede reproducir"): las prácticas guardaban `audioId` con solo el número y el juego lo pone tal cual en `Sound.SoundId`. Arreglado en los tres niveles (`rbxassetid://...`), en `L.write` del kit (pone el prefijo si falta) y en `LineClient` (al jugar y en la vista previa del menú).

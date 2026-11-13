@@ -2529,6 +2529,11 @@ function Kit.begin(spec)
 		for _, t in ipairs(tapTimes) do
 			table.insert(solution, r3(t))
 		end
+		-- (12/11/2026) el juego pone audioId tal cual en Sound.SoundId: solo
+		-- el número no suena (pasó con las prácticas promovidas)
+		if type(info.audio) == "string" and string.match(info.audio, "^%d+$") then
+			info.audio = "rbxassetid://" .. info.audio
+		end
 		local meta = { audioId = info.audio, bpm = BPM, firstBeatOffset = OFFSET, length = info.length, name = info.name, studsPerBeat = SPB, theme = info.theme, updated = 0 }
 		local lines = { "--[[" }
 		for _, h in ipairs(info.header or {}) do

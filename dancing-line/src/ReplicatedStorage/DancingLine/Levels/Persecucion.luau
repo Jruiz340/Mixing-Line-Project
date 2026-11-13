@@ -5,7 +5,7 @@
 ]]
 
 return {
-	audioId = "95869931651984",
+	audioId = "rbxassetid://95869931651984",
 	bpm = 113.35,
 	difficulty = 1,
 	firstBeatOffset = 0.518,
@@ -21,7 +21,7 @@ return {
 	world = "desierto",
 	scene = {
 		version = 1,
-		meta = { audioId = "95869931651984", bpm = 113.35, firstBeatOffset = 0.518, length = 59.717, name = "Práctica: la persecución de la caravana", studsPerBeat = 15, theme = "default", updated = 0 },
+		meta = { audioId = "rbxassetid://95869931651984", bpm = 113.35, firstBeatOffset = 0.518, length = 59.717, name = "Práctica: la persecución de la caravana", studsPerBeat = 15, theme = "default", updated = 0 },
 		turns = {},
 		objects = {
 			{ a = { Floor = true }, c = { 253, 242, 224 }, m = "SmoothPlastic", n = "Pisada", p = { 1.481, -0.3, 0 }, r = { 0, 0, 0 }, s = { 7.962, 0.6, 5 }, shape = "Block", t = "part", tr = 1 },

@@ -2279,7 +2279,8 @@ local function loadLevel(id)
 	setPresence:FireServer("playing")
 	sfx.lobbyMusic(false)
 
-	sound.SoundId = level.audioId
+	-- (12/11/2026) un audioId con solo el número no sonaba: se le pone el prefijo
+	sound.SoundId = string.match(level.audioId or "", "^%d+$") and "rbxassetid://" .. level.audioId or level.audioId
 
 	task.spawn(function()
 		-- El telon baja del color del nivel, se cambia de mundo detras, y
@@ -2646,7 +2647,7 @@ function lobbyUI.previewSong(levelId)
 	lobbyUI.stopPreview()
 	lobbyUI.previewing = levelId
 	sfx.lobbyMusic(false)
-	sound.SoundId = lvl.audioId
+	sound.SoundId = string.match(lvl.audioId or "", "^%d+$") and "rbxassetid://" .. lvl.audioId or lvl.audioId
 	sound.Volume = sfx.musicVolume()
 	-- Un trozo del medio, que es donde la cancion ya arranco.
 	sound.PlaybackSpeed = 1
