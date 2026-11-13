@@ -286,7 +286,9 @@ function PremiumShop.build(gui, ctx)
 		UI.shine(band, 4, 24)
 		local icon = text(band, { text = props.icon or "", size = props.iconSize or 60, sizeU = UDim2.new(1, 0, 1, 0), color = tint.ink })
 		icon.Name = "Icon"
-		text(f, { text = props.title or "", size = 22, color = tint.ink, position = UDim2.new(0, 12, 0, (props.band or 120) + 8), sizeU = UDim2.new(1, -24, 0, 28) })
+		-- Tinta oscura: la ficha es clara (13/11/2026: con la tinta crema de
+		-- UI.pastel, "Pack Premium" no se veia).
+		text(f, { text = props.title or "", size = 22, color = Color3.fromRGB(58, 38, 24), position = UDim2.new(0, 12, 0, (props.band or 120) + 8), sizeU = UDim2.new(1, -24, 0, 28) })
 		local desc = text(f, {
 			text = props.desc or "", size = 14, font = UI.font.bold, color = Color3.fromRGB(110, 104, 140), wrap = true, valign = "Top",
 			position = UDim2.new(0, 14, 0, (props.band or 120) + 40), sizeU = UDim2.new(1, -28, 0, 52),
@@ -392,7 +394,8 @@ function PremiumShop.build(gui, ctx)
 		local strip = Instance.new("Frame")
 		strip.BackgroundColor3 = Color3.new(1, 1, 1)
 		strip.BackgroundTransparency = 0.88
-		strip.Size = UDim2.new(1, -4, 0, 76)
+		-- (13/11/2026: con -4 el boton se salia del panel por la derecha)
+		strip.Size = UDim2.new(1, -24, 0, 76)
 		strip.Position = UDim2.new(0, 0, 0, 350)
 		strip.Parent = content
 		UI.corner(strip, 20)
@@ -418,7 +421,7 @@ function PremiumShop.build(gui, ctx)
 		end)
 		local go = UI.tile(strip, { name = "ToBoosts", icon = "⚡", text = "Potenciadores", tint = "mint", layout = "row", textSize = 18, iconSize = 20, width = UDim2.new(0, 220, 0, 52), radius = 18 })
 		go.AnchorPoint = Vector2.new(1, 0.5)
-		go.Position = UDim2.new(1, -16, 0.5, 0)
+		go.Position = UDim2.new(1, -20, 0.5, 0)
 		go.MouseButton1Click:Connect(function()
 			render("boosts")
 		end)

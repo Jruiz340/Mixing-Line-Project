@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: feedback
   originSessionId: bd675346-1605-4586-b083-ec067c27bcfb
-  modified: 2026-11-13T06:32:00.930Z
+  modified: 2026-11-13T21:43:37.527Z
 ---
 
 El dueño de Mixing Line (juego de Roblox) quiere que el juego deje de verse infantil:
@@ -21,6 +21,7 @@ El dueño de Mixing Line (juego de Roblox) quiere que el juego deje de verse inf
 
 - (12/11/2026) Lo que vende (ofertas, tienda): "llamativo, único, animado"; un panel plano de tarjetas le pareció poco. Funcionó: animación al pulso de la música, brillo que cruza, carrusel, cinta, sellos, metáforas del juego (línea en zigzag, entradas de concierto, ecualizador), siempre en nogal y latón. La tienda: un solo marco para todo y sin un color por sección ("desorden visual").
 - (12/11/2026) Lobby: el tocadiscos del centro "no convence"; ahora una fogata de piedra. Setos de matas de cubos, no cajas.
+- (13/11/2026, primer Play en la laptop nueva) Al revisar interfaces: "además de encontrar fallos, es rediseñar o mejorar notablemente el arte de cada interfaz". No basta con arreglar bugs: cada pantalla que se toque (menú principal, Premium, tienda, niveles, perfil, récords, logros, editor) tiene que salir con un salto visible de calidad y con UN estilo común (nogal y latón, como Ofertas y el menú de Donar, que sí le gustan). La tienda Premium morada y el menú gris con círculos desentonan.
 - EXCEPCIÓN, LOS NIVELES (05/11/2026): ahí el dueño SÍ quiere "colores vivos y bien contrastados", "pastel o suaves", sin caos visual, como las capturas del informe de Grok: una familia de color por escena, fondo liso del color del cielo, pocas formas grandes facetadas. Lo apagado/oscuro en los niveles lo llamó "estéticamente horrible". Reglas en `dancing-line/tools/levels/MANUAL.md` ("La dirección de arte").
 
 **Why:** lo dijo el 03/11/2026 al pedir el gran rediseño (plan en `PLAN_DE_TRABAJO.md` de la raíz); lo de los niveles, el 05/11/2026.

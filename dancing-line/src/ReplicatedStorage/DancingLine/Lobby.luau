@@ -1289,6 +1289,14 @@ local function headerSign(part, text, color, face)
 	gui.PixelsPerStud = 40
 	gui.MaxDistance = 300
 	gui.Parent = part
+	-- Margen a los lados: los postes y faroles de los arcos tapaban la
+	-- primera y la ultima letra ("CLUB DE JUEGOS", 13/11/2026).
+	local pad = Instance.new("UIPadding")
+	pad.PaddingLeft = UDim.new(0.08, 0)
+	pad.PaddingRight = UDim.new(0.08, 0)
+	pad.PaddingTop = UDim.new(0.1, 0)
+	pad.PaddingBottom = UDim.new(0.1, 0)
+	pad.Parent = gui
 	local label = Instance.new("TextLabel")
 	label.BackgroundTransparency = 1
 	label.Size = UDim2.fromScale(1, 1)

@@ -822,6 +822,7 @@ function SkinShop.build(gui, ctx)
 		view.crashing = false
 		view.dist = 24
 		view.pitch = math.rad(16)
+		view.focusZ = 0
 		view.steady = Skins.FIGURE_STEADY ~= nil and Skins.FIGURE_STEADY[skin.figure or ""] == true
 		controls.Visible = true
 		turnTile.Visible = not view.steady
@@ -835,8 +836,11 @@ function SkinShop.build(gui, ctx)
 			for i = 0, 4 do
 				Skins.apply(pedLine[i], line, ctx.theme(), i + 1)
 			end
-			view.dist = kind == "head" and 14 or 17
-			view.pitch = math.rad(kind == "head" and 22 or 28)
+			-- La linea mide ~13 de largo: se mira su centro, desde mas lejos
+			-- (13/11/2026: de cerca solo se veia un bloque cortado).
+			view.dist = kind == "head" and 14 or 25
+			view.pitch = math.rad(kind == "head" and 22 or 30)
+			view.focusZ = kind == "head" and 0 or 6
 			local ok, look = pcall(function()
 				return LineLook.new(world, {
 					line = line, head = head, theme = ctx.theme(), viewport = true,
@@ -918,7 +922,7 @@ function SkinShop.build(gui, ctx)
 		if view.figure then
 			pcall(view.figure.update, view.figure, dt, head, { direction = dir, speed = view.running and 8 * FIG or 0 })
 		end
-		local target = Vector3.new(0, view.look and FIG * 0.7 or FIG * 0.45, 0)
+		local target = (head * CFrame.new(0, view.look and FIG * 0.7 or FIG * 0.45, view.focusZ or 0)).Position
 		local offset = Vector3.new(math.sin(view.yaw) * math.cos(view.pitch), math.sin(view.pitch), math.cos(view.yaw) * math.cos(view.pitch)) * view.dist
 		vcam.CFrame = CFrame.lookAt(target + offset, target)
 		runLabel.Text = view.running and "🧍 Quieto" or "🏃 Correr"
@@ -1139,19 +1143,21 @@ function SkinShop.build(gui, ctx)
 			end
 			local _, bannerFace = tile(UI, content, {
 				name = "NewFigures", size = UDim2.new(1, -8, 0, 92), order = 2, radius = 20,
-				color = rgb(180, 150, 255), lip = rgb(120, 88, 214), top = rgb(220, 200, 255), grow = 1.02,
+				-- Nogal y laton, como el resto (13/11/2026: era lila y la del
+				-- avatar naranja; el dueño: "un solo marco, sin un color por sección").
+				color = rgb(74, 48, 30), lip = rgb(40, 26, 18), top = rgb(104, 68, 42), grow = 1.02,
 				onClick = function()
 					setCat("figuras")
 				end,
 			})
-			label(bannerFace, "🧸 36 PERSONAJES", { font = FONT.display, textSize = 24, color = C.white, align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, 20, 0, 14) })
-			label(bannerFace, "Animales, astronautas, dragones… ¡corren EN LUGAR de tu línea!", { font = FONT.bold, textSize = 13, color = rgb(250, 246, 255), align = "Left", wrap = true, size = UDim2.new(1, -150, 0, 34), pos = UDim2.new(0, 20, 0, 46) })
-			label(bannerFace, "Ver todos →", { font = FONT.display, textSize = 18, color = C.white, size = UDim2.new(0, 130, 1, 0), pos = UDim2.new(1, -140, 0, 0) })
+			label(bannerFace, "🧸 36 PERSONAJES", { font = FONT.display, textSize = 24, color = rgb(255, 214, 120), align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, 20, 0, 14) })
+			label(bannerFace, "Animales, astronautas, dragones… ¡corren EN LUGAR de tu línea!", { font = FONT.bold, textSize = 13, color = rgb(242, 234, 216), align = "Left", wrap = true, size = UDim2.new(1, -150, 0, 34), pos = UDim2.new(0, 20, 0, 46) })
+			label(bannerFace, "Ver todos →", { font = FONT.display, textSize = 18, color = rgb(217, 164, 65), size = UDim2.new(0, 130, 1, 0), pos = UDim2.new(1, -140, 0, 0) })
 			local avatar = Skins.byId("avatar")
 			if avatar then
 				local _, avatarFace = tile(UI, content, {
 					name = "AvatarBanner", size = UDim2.new(1, -8, 0, 92), order = 3, radius = 20,
-					color = rgb(255, 176, 120), lip = rgb(220, 120, 70), top = rgb(255, 214, 160), grow = 1.02,
+					color = rgb(74, 48, 30), lip = rgb(40, 26, 18), top = rgb(104, 68, 42), grow = 1.02,
 					onClick = function()
 						choose(avatar)
 					end,
@@ -1163,10 +1169,10 @@ function SkinShop.build(gui, ctx)
 					img.AnchorPoint = Vector2.new(0, 0.5)
 					img.Parent = avatarFace
 				end
-				label(avatarFace, "TU AVATAR ES LA LÍNEA", { font = FONT.display, textSize = 22, color = C.white, align = "Left", size = UDim2.new(1, -230, 0, 28), pos = UDim2.new(0, 96, 0, 14) })
-				label(avatarFace, "En vez de la línea corre tu personaje de Roblox", { font = FONT.bold, textSize = 13, color = rgb(255, 248, 240), align = "Left", wrap = true, size = UDim2.new(1, -230, 0, 34), pos = UDim2.new(0, 96, 0, 44) })
+				label(avatarFace, "TU AVATAR ES LA LÍNEA", { font = FONT.display, textSize = 22, color = rgb(255, 214, 120), align = "Left", size = UDim2.new(1, -230, 0, 28), pos = UDim2.new(0, 96, 0, 14) })
+				label(avatarFace, "En vez de la línea corre tu personaje de Roblox", { font = FONT.bold, textSize = 13, color = rgb(242, 234, 216), align = "Left", wrap = true, size = UDim2.new(1, -230, 0, 34), pos = UDim2.new(0, 96, 0, 44) })
 				local st, stText = stateOf(avatar)
-				label(avatarFace, st == "robux" and stText or (st == "equipped" and "✓ Puesto" or "Tuyo"), { font = FONT.display, textSize = 20, color = C.white, size = UDim2.new(0, 120, 1, 0), pos = UDim2.new(1, -130, 0, 0) })
+				label(avatarFace, st == "robux" and stText or (st == "equipped" and "✓ Puesto" or "Tuyo"), { font = FONT.display, textSize = 20, color = rgb(217, 164, 65), size = UDim2.new(0, 120, 1, 0), pos = UDim2.new(1, -130, 0, 0) })
 			end
 			label(content, "MÁS PARA TI HOY", { font = FONT.display, textSize = 16, color = C.inkSoft, align = "Left", size = UDim2.new(1, 0, 0, 20), order = 4 })
 			local grid = newGrid(5)
@@ -1263,7 +1269,7 @@ function SkinShop.build(gui, ctx)
 	local function refreshSort()
 		for _, s in ipairs(SORTS) do
 			if s[1] == self.sort then
-				sortLabel.Text = "Ordenar: " .. s[2] .. " ▾"
+				sortLabel.Text = "Ordenar: " .. s[2] .. " ▼"
 			end
 		end
 	end
@@ -1371,7 +1377,8 @@ function SkinShop.build(gui, ctx)
 				setAction("Comprar", C.mint, C.mintLip)
 			end
 		else
-			priceLabel.Text = state == "equipped" and "✓ Puesto" or "Tuyo"
+			-- (13/11/2026: "✓ Puesto" salia dos veces, aqui y en el boton)
+			priceLabel.Text = state == "equipped" and "Lo llevas" or "Tuyo"
 			priceLabel.TextColor3 = state == "equipped" and C.good or C.skyLip
 			if self.mode == "pick" then
 				setAction("▶  Jugar", C.mint, C.mintLip)

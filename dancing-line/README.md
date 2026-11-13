@@ -5027,8 +5027,18 @@ Vistos en Studio los dibujos nuevos. Pruebas 355/355.
 
 Primer Play de verdad (MCP de Studio en la laptop nueva). Todo arranca sin errores de nuestros scripts (en Studio `[Pruebas] 356/356 bien`); los avisos de animaciones `1113752682` / `203785492` vienen de los avatares de Roblox, no del juego. Dos fallos vistos y arreglados:
 - **La rejilla de pastillas tapaba la tarjeta del jugador** (el dueño: también en el celular). Iba centrada en un marco fijo de 4 filas; el dueño tiene 10 pastillas (5 filas) y en pantallas bajas (móvil apaisado, ventana de Studio) se salía por arriba. Ahora (`lobbyUI.layoutNav`, LineClient) va justo debajo de la tarjeta, mide sus filas reales y encoge si no cabe hasta abajo; se recoloca al añadir pastillas o cambiar el tamaño de pantalla.
-- **Cuadros blancos enormes en la plaza**: eran las bombillas de la guirnalda (`PlazaBulb`), que cuelgan a la altura de la cámara (7,5 frente a 8) y pasaban a 4 studs delante de ella. `LobbyLife` desvanece en tu pantalla (`LocalTransparencyModifier`) bombillas y cable a menos de 9 studs de la cámara (a 4, no se ven); vuelve a buscarlas cada 5 s por StreamingEnabled.
-Pendiente de mirar: en Ofertas, la tarjeta de "Notas x2" salió una vez con el cuadro del icono vacío; y el nombre en la tarjeta del jugador se lee poco (claro sobre blanco).
+- **Cuadros blancos enormes en la plaza**: eran las bombillas de la guirnalda (`PlazaBulb`), que cuelgan a la altura de la cámara (7,5 frente a 8) y pasaban a 4 studs delante de ella. `LobbyLife` desvanece en tu pantalla (`LocalTransparencyModifier`) bombillas y cable a menos de 16 studs de la cámara (a 7, no se ven); vuelve a buscarlas cada 5 s por StreamingEnabled.
+Pendiente de mirar: en Ofertas, la tarjeta de "Notas x2" salió una vez con el cuadro del icono vacío.
+
+**Segunda vuelta, paseando por el lobby (13/11/2026)** — con permiso del dueño para arreglar lo que se vea mal:
+- **Tarjeta del jugador** en nogal con filo de latón (era blanca y, desde que la tinta de `UI.pastel` es crema, tu nombre no se leía).
+- **Tu propio título** (TitleTags) ya no lo ves tú (`PlayerToHideFrom`): en el centro de la pantalla tapaba letreros y tableros (p. ej. el top de donadores). Los demás sí lo ven.
+- **Letreros de los arcos** (`headerSign` en Lobby: "CLUB DE JUEGOS", "BALDOSAS LOCAS"…): margen interior del 8 %; los postes y faroles tapaban la primera y la última letra.
+- **Error del servidor** al salir un jugador: `ProgressService` usaba `lastAnimalTask` antes de declararla ("attempt to index nil"). Declarada antes. Pasado `luau-lsp analyze` a todo `src`: no quedan globales desconocidas.
+- **Tienda**: la vista 3D de una línea mira su centro desde más lejos (se veía un bloque cortado); franjas "36 personajes" y "Tu avatar" en nogal y latón (eran lila y naranja); "Ordenar ▼" (el ▾ no existe en la fuente y salía un cuadrito); ya no dice "✓ Puesto" dos veces.
+- **Tienda Premium**: títulos de las fichas en tinta oscura (no se veían), el botón Potenciadores ya no se sale del panel, "VIP ★" (el ✦ tampoco existe en la fuente).
+- Visto bien: menú de Donar (nogal y latón), salón de la fama, taller, torre (cabe en la cúpula), zona de los mundos, Club de juegos.
+- Queda para el rediseño de la fase 9 (un solo estilo): el menú principal (fondo gris con círculos; el Perfil se mete debajo de la barra en pantallas bajas), la tienda Premium (morada) y la pantalla de niveles.
 
 
 ### Icono y miniatura de la experiencia

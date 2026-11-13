@@ -366,9 +366,9 @@ function LobbyLife.start(lobbyModel)
 			findGarland()
 		end
 		for _, p in ipairs(garland) do
-			-- de 9 studs para dentro empieza a irse; a 4, no se ve
+			-- de 16 studs para dentro empieza a irse; a 7, no se ve
 			local d = (p.Position - eye).Magnitude
-			p.LocalTransparencyModifier = d < 9 and math.clamp((9 - d) / 5, 0, 1) or 0
+			p.LocalTransparencyModifier = d < 16 and math.clamp((16 - d) / 9, 0, 1) or 0
 		end
 
 

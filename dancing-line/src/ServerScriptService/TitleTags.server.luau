@@ -37,6 +37,9 @@ local function refresh(player)
 	tag.MaxDistance = 90
 	tag.LightInfluence = 0
 	tag.ResetOnSpawn = false
+	-- Tu propio titulo no lo ves tu (como el nombre de Roblox): en el centro
+	-- de la pantalla tapaba letreros y tableros (13/11/2026). Los demas si.
+	tag.PlayerToHideFrom = player
 	tag.Parent = head
 
 	local function line(text, y, height, size, color, gradient)

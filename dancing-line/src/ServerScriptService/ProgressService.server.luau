@@ -1086,12 +1086,14 @@ end
 ]]
 local animalStarts = {}
 local lastAnimalPet = {}
+-- (13/11/2026: declarada ANTES de usarla; si no, al salir un jugador
+-- daba "attempt to index nil" en esta funcion.)
+local lastAnimalTask = {}
 Players.PlayerRemoving:Connect(function(player)
 	animalStarts[player.UserId] = nil
 	lastAnimalPet[player.UserId] = nil
 	lastAnimalTask[player.UserId] = nil
 end)
-local lastAnimalTask = {}
 animalEvent.OnServerInvoke = function(player, action, arg, kind)
 	if action == "task" then
 		local now = os.clock()

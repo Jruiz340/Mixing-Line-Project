@@ -2367,21 +2367,23 @@ lobbyUI.hint.TextStrokeTransparency = 0.55
 ]]
 lobbyUI.card = Instance.new("Frame")
 lobbyUI.card.Name = "PlayerCard"
-lobbyUI.card.BackgroundColor3 = Color3.new(1, 1, 1)
-lobbyUI.card.BackgroundTransparency = 0.15
+-- Nogal con filo de laton, como Ofertas (13/11/2026: era blanca y, desde
+-- que la tinta de UI.pastel es crema, tu nombre no se leia).
+lobbyUI.card.BackgroundColor3 = Color3.fromRGB(66, 42, 26)
+lobbyUI.card.BackgroundTransparency = 0.04
 lobbyUI.card.BorderSizePixel = 0
 lobbyUI.card.Size = UDim2.new(0, 268, 0, 82)
 lobbyUI.card.Position = UDim2.new(0, 16, 0, 62)
 lobbyUI.card.Parent = lobbyUI.frame
 UI.corner(lobbyUI.card, 41)
-UI.stroke(lobbyUI.card, Color3.new(1, 1, 1), 3, 0.2)
+UI.stroke(lobbyUI.card, Color3.fromRGB(217, 164, 65), 2, 0)
 -- UIScale encoge hacia el punto de anclaje: la tarjeta queda pegada a su
 -- esquina en cualquier pantalla.
 UI.fit(lobbyUI.card, 1280, 720, 0.6, 1)
 do
 	local g = Instance.new("UIGradient")
 	g.Rotation = 90
-	g.Color = ColorSequence.new(Color3.fromRGB(255, 255, 255), Color3.fromRGB(236, 232, 255))
+	g.Color = ColorSequence.new(Color3.fromRGB(255, 236, 214), Color3.fromRGB(150, 130, 120))
 	g.Parent = lobbyUI.card
 end
 lobbyUI.face = home.avatar:Clone()
@@ -2397,18 +2399,18 @@ home.avatar:GetPropertyChangedSignal("Image"):Connect(function()
 end)
 UI.text(lobbyUI.card, {
 	text = player.DisplayName, size = 19, font = UI.font.display, align = "Left",
-	color = UI.pastel.cloud.ink, position = UDim2.new(0, 76, 0, 5), width = UDim2.new(1, -86, 0, 24),
+	color = Color3.fromRGB(246, 238, 222), position = UDim2.new(0, 76, 0, 5), width = UDim2.new(1, -86, 0, 24),
 }).TextTruncate = Enum.TextTruncate.AtEnd
 -- Tu titulo (Titles), pequeno y de su color, debajo del nombre.
 lobbyUI.titleLabel = UI.text(lobbyUI.card, {
-	text = "", size = 13, font = UI.font.display, align = "Left", color = UI.pastel.lilac.lip,
+	text = "", size = 13, font = UI.font.display, align = "Left", color = Color3.fromRGB(255, 214, 120),
 	position = UDim2.new(0, 77, 0, 27), width = UDim2.new(1, -90, 0, 15),
 })
 function lobbyUI.refreshTitle()
 	local Titles = require(Modules:WaitForChild("Titles"))
 	local title = Titles.byId(player:GetAttribute("Title") or "")
 	lobbyUI.titleLabel.Text = title and title.text or "sin título · tienda Premium"
-	lobbyUI.titleLabel.TextColor3 = title and (title.color or title.gradient[1]) or UI.pastel.cloud.lip
+	lobbyUI.titleLabel.TextColor3 = title and (title.color or title.gradient[1]) or Color3.fromRGB(190, 170, 140)
 end
 lobbyUI.refreshTitle()
 player:GetAttributeChangedSignal("Title"):Connect(lobbyUI.refreshTitle)
@@ -2438,7 +2440,7 @@ lobbyUI.notasPlus = UI.tile(lobbyUI.notasPill, {
 lobbyUI.notasPlus.AnchorPoint = Vector2.new(1, 0.5)
 lobbyUI.notasPlus.Position = UDim2.new(1, -1, 0.5, 0)
 lobbyUI.players = UI.text(lobbyUI.card, {
-	size = 12, font = UI.font.bold, align = "Left", color = UI.pastel.cloud.ink:Lerp(Color3.new(1, 1, 1), 0.35),
+	size = 12, font = UI.font.bold, align = "Left", color = Color3.fromRGB(214, 196, 168),
 	position = UDim2.new(0, 192, 0, 48), width = UDim2.new(1, -198, 0, 24),
 })
 lobbyUI.players.TextWrapped = true

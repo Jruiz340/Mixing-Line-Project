@@ -32,7 +32,7 @@ Titles.LIST = {
 	{ id = "estrellaparque", text = "Estrella del Parque", color = rgb(255, 214, 80), how = "notas", price = 2500 },
 	{ id = "leyenda", text = "Leyenda del Ritmo", how = "notas", price = 6000,
 		gradient = { rgb(255, 120, 170), rgb(255, 214, 90), rgb(120, 220, 200), rgb(140, 160, 255) } },
-	{ id = "vip", text = "VIP ✦", color = rgb(255, 206, 70), how = "pass", pass = "vip",
+	{ id = "vip", text = "VIP ★", color = rgb(255, 206, 70), how = "pass", pass = "vip",
 		gradient = { rgb(255, 236, 140), rgb(255, 180, 50) } },
 	{ id = "superestrella", text = "★ Superestrella ★", how = "pass", pass = "pack",
 		gradient = { rgb(200, 150, 255), rgb(255, 150, 210), rgb(120, 210, 255) } },
