@@ -12,8 +12,9 @@ local Help = require(StarterScripts:WaitForChild("Editor"):WaitForChild("Help"))
 local GESTURES = { idle = true, talk = true, wave = true, point = true, think = true, jump = true, clap = true, thumbs = true, stretch = true, scratch = true }
 
 return function(t)
-	t.test("siete capitulos, y el ultimo paso es el diploma", function()
-		t.eq(#EditorTutor.CHAPTERS, 7)
+	t.test("ocho capitulos, y el ultimo paso es el diploma", function()
+		-- (13/11/2026: + "El taller pro", lo nuevo del editor)
+		t.eq(#EditorTutor.CHAPTERS, 8)
 		local last = EditorTutor.STEPS[#EditorTutor.STEPS].step
 		t.ok(last.final, "el diploma al final")
 		t.ok(#EditorTutor.STEPS >= 20, "a fondo: " .. #EditorTutor.STEPS .. " pasos")

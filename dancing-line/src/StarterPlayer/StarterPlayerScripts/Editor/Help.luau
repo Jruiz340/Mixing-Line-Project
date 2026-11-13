@@ -20,6 +20,19 @@ return {
 		},
 	},
 	{
+		-- (13/11/2026) lo nuevo del editor (PLAN_EDITOR.md, fases 1 a 7)
+		title = "El taller pro (lo nuevo)",
+		lines = {
+			"Ctrl+K (o el botón ⌘ de arriba): buscar una acción. Escribe lo que quieres hacer (duplicar, rejilla, cámara…) y pulsa Enter. Las últimas que usaste salen primero.",
+			"Esquema (derecha): todo lo que hay en el nivel, ordenado, con buscador y filtros. El ojo oculta una pieza en el editor y el candado evita elegirla sin querer. Doble clic la encuadra.",
+			"Propiedades (derecha): posición, tamaño y giro de lo elegido (escribe el número o arrastra la letra del eje), el color con su código (#d9a441) y los colores del nivel, el material, Sólido, Suelo y grupo.",
+			"Herramientas (derecha): reemplazar un color o un material (en lo elegido o en todo), apilar copias desplazadas, rellenar un área desde la primera pieza elegida y dispersar decorado con una semilla.",
+			"Clic derecho rápido (sin arrastrar): el menú circular con copiar, pegar, duplicar, borrar, girar, centrar y más.",
+			"A–B (línea de tiempo): un toque marca el principio, otro el final, y ese tramo se repite al reproducir; otro toque lo quita. La franja roja o naranja bajo la línea de tiempo: toques muy seguidos en tu última prueba.",
+			"El botón Guardar dice «Guardar •» si hay cambios sin guardar y «✓ Guardado» si no.",
+		},
+	},
+	{
 		title = "Moverte (arriba: Caminar · Volar · Cámara)",
 		lines = {
 			"Caminar (así se abre): vas con tu personaje por tu nivel, como en Theme Park Tycoon 2. W A S D o la palanca del móvil; Espacio salta; Shift corre; las piezas se pisan.",

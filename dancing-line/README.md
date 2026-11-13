@@ -5015,3 +5015,10 @@ Sobre la pista de la línea de tiempo (`S.drawTicks`, en Interface), además de 
 ### El editor, fase 7: el MENÚ CIRCULAR (13/11/2026)
 
 `Editor/Pie.luau` (los "pie menus" de Blender): un clic derecho RÁPIDO y quieto (menos de 0,28 s y menos de 6 px: arrastrar sigue girando la cámara; `Input` lo decide al soltar) abre alrededor del ratón un anillo de ocho botones redondos. Con algo elegido: Copiar, Pegar, Duplicar, Borrar, Girar 90°, Centrar, Propiedades, Esquema. Sin nada: Pegar, Deshacer, Rehacer, Buscar, Ver todo, Esquema, Herramientas, Propiedades. Entra con un saltito; se cierra al elegir, con Esc o tocando fuera. Visto en Studio.
+
+### El editor, fase 8: la ACADEMIA y la GUÍA al día (13/11/2026)
+
+- **Academia del editor** (`EditorTutor.luau`, el Profe Noob): capítulo nuevo **"El taller pro"** (8 capítulos ahora) con seis pasos y sus dibujos animados en el estilo del taller (carbón y latón): Buscar acciones (Ctrl+K escribiendo "dupl" y saltando a Duplicar), El esquema (el ojo que se apaga), Propiedades (la X de la posición que sube al arrastrar), Herramientas de zona (un suelo que se rellena y una escalera que se apila), Menú circular (el anillo que aparece) y Bucle y dificultad (el cursor que recorre el tramo A–B y las franjas rojas y naranjas). Los Atajos añaden Ctrl+K; la línea de tiempo explica los puntitos de animación. Prueba `EditorTutor.spec` a 8 capítulos (5/5).
+- **Ayuda** (`Editor/Help.luau`): sección "El taller pro (lo nuevo)" con todo lo nuevo.
+- **Guía paso a paso** (`Editor/Tour.luau`): pasos nuevos que señalan Esquema, Propiedades, Herramientas, el buscador (⌘) y el bucle A–B.
+Vistos en Studio los dibujos nuevos. Pruebas 355/355.

@@ -105,7 +105,7 @@ EditorTutor.CHAPTERS = {
 		{ title = "La música", art = "ritmo", gesture = "talk",
 			say = "En <b>Ritmo</b> pones la canción (el número del audio). Dale a <b>Espacio</b> y marca los golpes con <b>M</b> o con clic: son tu guía para que todo pase justo al ritmo. También hay <b>BPM</b>, metrónomo y detectar golpes solos." },
 		{ title = "La línea de tiempo", art = "timeline", gesture = "point",
-			say = "La <b>línea de tiempo</b> de abajo es la canción, y el cursor dice en qué segundo estás. Verde: tus golpes. De color: los giros de tu última prueba. <b>,</b> y <b>.</b> saltan de marca en marca." },
+			say = "La <b>línea de tiempo</b> de abajo es la canción, y el cursor dice en qué segundo estás. Verde: tus golpes. De color: los giros de tu última prueba. Arriba, un puntito por cada animación (azul: cámara y cielo). <b>,</b> y <b>.</b> saltan de marca en marca." },
 		{ title = "Animar", art = "animar", gesture = "jump",
 			say = "Para <b>Animar</b>: elige una pieza, pon el cursor en un golpe y elige qué hace: aparecer, caer, subir, girar, latir, moverse, cambiar de color… ¡Así el nivel baila con la música!" },
 		{ title = "Grupos y triggers", art = "grupos", gesture = "clap",
@@ -120,6 +120,24 @@ EditorTutor.CHAPTERS = {
 			say = "<b>Revisar</b> (arriba a la izquierda) te dice todo lo que está mal: si falta el INICIO o la META, giros en el aire, si te pasas de piezas… Cada problema es un botón que te lleva al sitio." },
 		{ title = "Guardar y compartir", art = "guardar", gesture = "thumbs",
 			say = "<b>Ctrl+S</b> guarda en tu cuenta, y <b>Copias</b> guarda las versiones de antes. Si completas tu nivel con <b>Probar</b> desde el inicio, queda <b>verificado</b>. Y con <b>Código</b> lo compartes con tus amigos." },
+	} },
+	--[[
+		(13/11/2026) EL TALLER PRO: lo nuevo del editor (PLAN_EDITOR.md,
+		fases 1 a 7), en seis pasos con sus dibujos.
+	]]
+	{ title = "El taller pro", icon = "🛠️", steps = {
+		{ title = "Buscar acciones", art = "buscar", gesture = "point",
+			say = "¿No encuentras un botón? Pulsa <b>Ctrl+K</b> (o el botón <b>⌘</b> de arriba) y escribe lo que quieres hacer: <b>duplicar</b>, <b>rejilla</b>, <b>cámara</b>… Sale la acción y con <b>Enter</b> se hace. ¡Las últimas que usaste salen primero!" },
+		{ title = "El esquema", art = "esquema", gesture = "talk",
+			say = "El botón <b>Esquema</b> (a la derecha) enseña <b>todo lo que hay</b> en tu nivel, ordenado: inicio y meta, marcadores, suelo, sólidos y decorado. Tiene buscador, y cada pieza un <b>ojo</b> para ocultarla y un <b>candado</b> para no elegirla sin querer." },
+		{ title = "Propiedades", art = "propiedades", gesture = "think",
+			say = "<b>Propiedades</b> lo enseña todo de lo elegido: <b>posición, tamaño y giro</b> (escribe el número o <b>arrastra la letra</b> del eje), el <b>color</b> con su código y los colores que ya usa tu nivel, el material, si es sólido o suelo, y su grupo." },
+		{ title = "Herramientas de zona", art = "zona", gesture = "clap",
+			say = "En <b>Herramientas</b>: <b>Reemplazar</b> un color o un material en todo el nivel, <b>Apilar</b> copias (¡escaleras en un segundo!), <b>Rellenar</b> un suelo entero entre dos piezas y <b>Dispersar</b> decorado con una semilla." },
+		{ title = "Menú circular", art = "circular", gesture = "point",
+			say = "Un <b>clic derecho rápido</b> abre un <b>menú en círculo</b> donde está tu ratón, con lo de siempre: copiar, pegar, duplicar, borrar, girar… (arrastrar con el clic derecho sigue girando la cámara)." },
+		{ title = "Bucle y dificultad", art = "bucle", gesture = "jump",
+			say = "En la línea de tiempo, el botón <b>A–B</b> marca un tramo que se <b>repite solo</b> al reproducir. Después de probar, una franja <b>roja o naranja</b> te avisa de dónde los toques van muy seguidos: ¡ahí está lo difícil!" },
 	} },
 	{ title = "Trucos", icon = "⌨️", steps = {
 		{ title = "Atajos", art = "atajos", gesture = "talk",
@@ -1392,7 +1410,7 @@ ART.atajos = function(c, alive)
 	local keys = {
 		{ "W", 40 }, { "A", 40 }, { "S", 40 }, { "D", 40 }, { "Q", 40 }, { "E", 40 },
 		{ "F", 40 }, { "G", 40 }, { "V", 40 }, { "H", 40 }, { "L", 40 }, { "P", 40 },
-		{ "Ctrl+Z", 84 }, { "Ctrl+D", 84 }, { "Supr", 70 }, { "Espacio", 120 },
+		{ "Ctrl+Z", 84 }, { "Ctrl+D", 84 }, { "Ctrl+K", 84 }, { "Supr", 70 }, { "Espacio", 120 },
 	}
 	local caps = {}
 	local x, y = 60, 70
@@ -1409,7 +1427,7 @@ ART.atajos = function(c, alive)
 		W = "mover la cámara", A = "mover la cámara", S = "mover la cámara", D = "mover la cámara",
 		Q = "girar 45°", E = "girar 45°", F = "encuadrar lo elegido", G = "ver todo el nivel",
 		V = "ver lo que verá el jugador", H = "plegar el panel", L = "la cámara sigue a la línea",
-		P = "probar aquí", ["Ctrl+Z"] = "deshacer", ["Ctrl+D"] = "duplicar", Supr = "borrar", Espacio = "reproducir",
+		P = "probar aquí", ["Ctrl+Z"] = "deshacer", ["Ctrl+D"] = "duplicar", ["Ctrl+K"] = "buscar una acción", Supr = "borrar", Espacio = "reproducir",
 	}
 	task.spawn(function()
 		while alive() do
@@ -1418,6 +1436,230 @@ ART.atajos = function(c, alive)
 			caption.Text = keys[i][1] .. ": " .. what[keys[i][1]]
 			if not hold(alive, 0.9) then
 				return
+			end
+		end
+	end)
+end
+
+--[[
+	(13/11/2026) Los dibujos de "El taller pro": un panel del taller (carbón y
+	latón, como el editor de verdad) con lo que se aprende en cada paso.
+]]
+local TALLER, TALLER_SOFT, LATON, CREMA = rgb(33, 29, 27), rgb(48, 42, 38), rgb(217, 164, 65), rgb(242, 234, 216)
+local function tallerPanel(c, x, y, w, h)
+	local p = A.rect(c, x, y, w, h, TALLER, 14)
+	UI.stroke(p, LATON, 1.5, 0.4)
+	return p
+end
+
+ART.buscar = function(c, alive)
+	local key = A.keycap(c, 80, 60, "Ctrl+K", 90)
+	local p = tallerPanel(c, 340, 160, 380, 230)
+	A.label(p, 190, 22, 340, 18, "BUSCAR UNA ACCIÓN", 12, LATON, UI.font.bold)
+	local box = A.rect(p, 190, 58, 350, 34, rgb(18, 16, 15), 8)
+	local typed = A.label(box, 175, 17, 330, 26, "", 16, CREMA, UI.font.bold)
+	typed.TextXAlignment = Enum.TextXAlignment.Left
+	local rows = {}
+	for i, t in ipairs({ "Duplicar", "Duplicar fila", "Pegar estado" }) do
+		local r = A.rect(p, 190, 98 + i * 36, 350, 30, TALLER_SOFT, 8)
+		local l = A.label(r, 175, 15, 330, 24, t, 15, CREMA, UI.font.bold)
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		rows[i] = { r = r, l = l }
+	end
+	task.spawn(function()
+		while alive() do
+			A.press(key)
+			for _, row in ipairs(rows) do
+				row.r.BackgroundColor3 = TALLER_SOFT
+				row.l.TextColor3 = CREMA
+			end
+			for k = 1, 4 do
+				typed.Text = "  " .. string.sub("dupl", 1, k)
+				if not hold(alive, 0.25) then
+					return
+				end
+			end
+			rows[1].r.BackgroundColor3 = LATON
+			rows[1].l.TextColor3 = rgb(36, 24, 10)
+			A.pop(rows[1].r, 0, 0.85)
+			if not hold(alive, 1.6) then
+				return
+			end
+		end
+	end)
+end
+
+ART.esquema = function(c, alive)
+	local p = tallerPanel(c, 300, 155, 420, 270)
+	A.label(p, 210, 20, 380, 18, "ESQUEMA", 12, LATON, UI.font.bold)
+	local items = {
+		{ "Inicio y meta", nil }, { "Inicio", rgb(120, 230, 160) }, { "Marcadores", nil }, { "Giro", rgb(255, 255, 255) },
+		{ "Suelo", nil }, { "Losa ancha", rgb(214, 196, 166) }, { "Decorado", nil }, { "Pino", rgb(60, 110, 70) },
+	}
+	local eyes = {}
+	for i, it in ipairs(items) do
+		local y = 26 + i * 28
+		if it[2] == nil then
+			local h = A.label(p, 210, y, 380, 20, "–  " .. it[1], 13, LATON, UI.font.bold)
+			h.TextXAlignment = Enum.TextXAlignment.Left
+		else
+			local r = A.rect(p, 210, y, 380, 24, TALLER_SOFT, 6)
+			A.rect(r, 16, 12, 12, 12, it[2], 3)
+			local l = A.label(r, 170, 12, 260, 20, it[1], 13, CREMA, UI.font.bold)
+			l.TextXAlignment = Enum.TextXAlignment.Left
+			local eye = A.rect(r, 330, 12, 22, 12, CREMA, 6)
+			A.rect(eye, 11, 6, 6, 6, TALLER, 3)
+			A.rect(r, 360, 14, 12, 9, CREMA, 2)
+			table.insert(eyes, eye)
+		end
+	end
+	task.spawn(function()
+		while alive() do
+			local eye = eyes[4]
+			eye.BackgroundTransparency = 0.6
+			if not hold(alive, 1.2) then
+				return
+			end
+			eye.BackgroundTransparency = 0
+			if not hold(alive, 1.2) then
+				return
+			end
+		end
+	end)
+end
+
+ART.propiedades = function(c, alive)
+	local p = tallerPanel(c, 300, 150, 420, 250)
+	A.label(p, 210, 20, 380, 18, "PROPIEDADES", 12, LATON, UI.font.bold)
+	local colors = { rgb(226, 98, 82), rgb(122, 196, 110), rgb(92, 150, 230) }
+	local values = {}
+	for row, title in ipairs({ "POSICIÓN", "TAMAÑO", "GIRO" }) do
+		local y = 30 + row * 58
+		local t = A.label(p, 210, y - 22, 380, 14, title, 11, LATON, UI.font.bold)
+		t.TextXAlignment = Enum.TextXAlignment.Left
+		for i, axis in ipairs({ "X", "Y", "Z" }) do
+			local x = 30 + (i - 1) * 126
+			local grip = A.rect(p, x + 10, y, 20, 26, colors[i], 6)
+			A.label(grip, 10, 13, 20, 20, axis, 12, rgb(255, 255, 255))
+			local box = A.rect(p, x + 66, y, 88, 26, rgb(18, 16, 15), 6)
+			values[#values + 1] = A.label(box, 44, 13, 80, 20, tostring(({ { 12, 3, -6 }, { 8, 1, 4 }, { 0, 90, 0 } })[row][i]), 14, CREMA, UI.font.bold)
+		end
+	end
+	task.spawn(function()
+		local v = 12
+		while alive() do
+			for _ = 1, 5 do
+				v += 1
+				values[1].Text = tostring(v)
+				if not hold(alive, 0.18) then
+					return
+				end
+			end
+			if not hold(alive, 0.8) then
+				return
+			end
+			v = 12
+			values[1].Text = "12"
+			if not hold(alive, 0.6) then
+				return
+			end
+		end
+	end)
+end
+
+ART.zona = function(c, alive)
+	local tiles = {}
+	for i = 0, 4 do
+		for k = 0, 2 do
+			local t = A.rect(c, 110 + i * 46, 140 + k * 46, 42, 42, (i + k) % 2 == 0 and rgb(214, 196, 166) or rgb(200, 180, 150), 6)
+			t.Visible = false
+			table.insert(tiles, t)
+		end
+	end
+	A.label(c, 200, 270, 260, 22, "Rellenar", 16, INK_SOFT, UI.font.bold)
+	local steps = {}
+	for i = 0, 4 do
+		local s = A.rect(c, 400 + i * 36, 210 - i * 26, 34, 24, rgb(176, 112, 78), 5)
+		s.Visible = false
+		steps[i + 1] = s
+	end
+	A.label(c, 470, 270, 220, 22, "Apilar", 16, INK_SOFT, UI.font.bold)
+	task.spawn(function()
+		while alive() do
+			for _, t in ipairs(tiles) do
+				t.Visible = false
+			end
+			for _, s in ipairs(steps) do
+				s.Visible = false
+			end
+			for i, t in ipairs(tiles) do
+				t.Visible = true
+				A.pop(t, 0, 0.4)
+				if i % 3 == 0 and not hold(alive, 0.08) then
+					return
+				end
+			end
+			for _, s in ipairs(steps) do
+				s.Visible = true
+				A.pop(s, 0, 0.4)
+				if not hold(alive, 0.18) then
+					return
+				end
+			end
+			if not hold(alive, 1.6) then
+				return
+			end
+		end
+	end)
+end
+
+ART.circular = function(c, alive)
+	local cx, cy = 300, 150
+	local ring = A.rect(c, cx, cy, 190, 190, rgb(18, 16, 15), 95)
+	ring.BackgroundTransparency = 0.6
+	local labels = { "Copiar", "Pegar", "Duplicar", "Borrar", "Girar", "Centrar", "Propie-\ndades", "Esquema" }
+	local bubbles = {}
+	for i, t in ipairs(labels) do
+		local a = -math.pi / 2 + (i - 1) / #labels * math.pi * 2
+		local b = A.rect(c, cx + math.cos(a) * 92, cy + math.sin(a) * 92, 62, 62, TALLER, 31)
+		A.label(b, 31, 31, 58, 40, t, 11, CREMA, UI.font.bold)
+		bubbles[i] = b
+	end
+	A.rect(c, cx, cy, 10, 10, LATON, 5)
+	task.spawn(function()
+		while alive() do
+			for i, b in ipairs(bubbles) do
+				A.pop(b, i * 0.03, 0.4)
+			end
+			if not hold(alive, 1.2) then
+				return
+			end
+			bubbles[3].BackgroundColor3 = LATON
+			if not hold(alive, 1.2) then
+				return
+			end
+			bubbles[3].BackgroundColor3 = TALLER
+		end
+	end)
+end
+
+ART.bucle = function(c, alive)
+	local bar = A.rect(c, 300, 140, 500, 16, rgb(48, 42, 38), 8)
+	local loop = A.rect(bar, 250, 8, 140, 26, LATON, 6)
+	loop.BackgroundTransparency = 0.6
+	for _, s in ipairs({ { 120, 30, rgb(232, 160, 70) }, { 330, 22, rgb(232, 104, 88) }, { 400, 34, rgb(232, 160, 70) } }) do
+		A.rect(bar, s[1], 22, s[2], 5, s[3], 2)
+	end
+	local cursor = A.rect(bar, 180, 8, 4, 30, CREMA, 2)
+	A.label(c, 300, 200, 420, 22, "A–B: el tramo se repite al reproducir", 15, INK_SOFT, UI.font.bold)
+	A.label(c, 300, 236, 460, 22, "rojo y naranja: toques muy seguidos (lo difícil)", 15, INK_SOFT, UI.font.bold)
+	task.spawn(function()
+		while alive() do
+			for x = 180, 320, 4 do
+				cursor.Position = UDim2.new(0, x, 0, 8)
+				if not hold(alive, 0.03) then
+					return
+				end
 			end
 		end
 	end)
