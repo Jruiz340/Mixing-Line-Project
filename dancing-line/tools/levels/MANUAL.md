@@ -739,3 +739,29 @@ El dueño vio la escena de 32 s: "va bien, sigue". Ampliada a siete tramos
   plantilla no sobrescriba un borrador que ya tiene decorado.
 - Sin ver en Studio. La pila del final queda del lado de la cámara en un
   fotograma (no tapa la línea, pero hay que vigilarlo).
+
+### "La persecución" vista en Studio (12/11/2026)
+
+El dueño: "hazlo" (pasarla a Studio) y preguntó si es para Ruta de Ámbar:
+sí, es el camino hacia rehacerla, pero sigue siendo práctica.
+
+**Cómo se ve en Studio una práctica que no es nivel:** Studio no puede
+leer archivos del PC (HttpService no deja `localhost`). Se copia un rato
+por Rojo a una carpeta aparte (`DancingLine/ZzVistaPrevia/`, NO a
+`Levels/`), se hace `require` del clon en ServerStorage y se BORRA al
+acabar. Ojo con la vista previa: `Stage.find` de un nivel con `scene` en
+datos devuelve SIEMPRE el mismo modelo; si se mueve, el juez (World.forRun)
+lee las piezas movidas. Construir el mundo primero, con todo en su sitio.
+
+**Lo que enseñó Studio que la tira no:**
+- **Todo lavado**: la bruma y el brillo de Studio dejan la ladera y el
+  rastro casi del mismo beige; la tira de cajas tenía más contraste. Hay
+  que mirar los colores en Studio, no en la tira.
+- **El vado está mal**: la lámina de agua queda por ENCIMA de las tablas
+  y la senda se ve sumergida.
+- **La caravana de la cresta no se ve lejos**: su repisa es un bloque
+  enorme y la caravana sale grande en primer plano.
+- **El 70 % flota** sobre las losas de la ladera.
+- **Bien**: el campamento (losas en la noche lila, hilera de fardos,
+  brasa), el rastro (huellas en la senda, muralla) y el final (los
+  camellos con mantas rojas junto a las vías).
