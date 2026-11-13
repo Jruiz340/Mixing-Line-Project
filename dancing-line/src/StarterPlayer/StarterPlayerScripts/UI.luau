@@ -90,26 +90,41 @@ function UI.paletteFor(theme)
 		"muy infantil"). Siempre oscuros y calidos, con el tono del mundo, y
 		el acento es la linea tal cual (sin aclarar a pastel).
 	]]
-	local bg = theme.fog:Lerp(UI.NIGHT, UI.dark and 0.9 or 0.8)
+	--[[
+		FASE 9 (13/11/2026): UN SOLO ESTILO, NOGAL Y LATÓN. El dueño, al
+		revisar las interfaces con Play: "además de encontrar fallos, es
+		rediseñar o mejorar notablemente el arte de cada interfaz"; lo que le
+		gusta (Ofertas, Donar, la tarjeta del lobby) es nogal y latón. Los
+		menús ya no salen del gris lila del nivel: son nogal de noche con un
+		toque (8 %) del color del mundo elegido, tinta crema y el LATÓN de
+		acento (lo elegido, la acción principal, los filos).
+	]]
+	local walnut = Color3.fromRGB(30, 21, 16)
+	local bg = walnut:Lerp(theme.fog, UI.dark and 0.04 or 0.08)
+	if UI.dark then
+		bg = bg:Lerp(Color3.new(0, 0, 0), 0.25)
+	end
 	local light = false
 	local white = Color3.new(1, 1, 1)
-	local ink, inkSoft = Color3.fromRGB(242, 234, 216), Color3.fromRGB(200, 190, 172)
-	local pastelAccent = theme.trail:Lerp(Color3.fromRGB(232, 87, 74), 0.25)
-	local accentInk = UI.inkFor(pastelAccent)
+	local ink, inkSoft = Color3.fromRGB(242, 234, 216), Color3.fromRGB(206, 194, 174)
+	local pastelAccent = Color3.fromRGB(217, 164, 65)
+	local accentInk = Color3.fromRGB(36, 24, 10)
 
 	return {
 		bg = bg,
 		ink = ink,
 		inkSoft = inkSoft,
-		inkDim = ink:Lerp(bg, light and 0.45 or 0.5),
-		panel = bg:Lerp(white, light and 0.5 or 0.1),
-		panelSoft = bg:Lerp(white, light and 0.32 or 0.17),
-		panelHover = bg:Lerp(white, light and 0.72 or 0.27),
+		inkDim = ink:Lerp(bg, light and 0.45 or 0.42),
+		-- Los paneles son nogal un poco mas claro (no gris): se aclara hacia
+		-- la madera, no hacia el blanco.
+		panel = bg:Lerp(Color3.fromRGB(92, 64, 44), 0.42),
+		panelSoft = bg:Lerp(Color3.fromRGB(112, 80, 54), 0.5),
+		panelHover = bg:Lerp(Color3.fromRGB(140, 100, 66), 0.6),
 		-- El acento es la linea, pero en PASTEL: aclarado hacia blanco para
 		-- que los menus se vean suaves y alegres, no chillones.
 		accent = pastelAccent,
 		accentInk = accentInk,
-		accentHover = pastelAccent:Lerp(white, 0.2),
+		accentHover = Color3.fromRGB(240, 192, 98),
 		-- Sobre claro, verde y rojo profundos; sobre oscuro, luminosos.
 		success = light and Color3.fromRGB(30, 140, 78) or Color3.fromRGB(120, 235, 160),
 		danger = light and Color3.fromRGB(196, 40, 52) or Color3.fromRGB(255, 96, 110),
@@ -593,6 +608,8 @@ UI.pastel = {
 	lilac = { fill = rgb(96, 72, 140), top = rgb(120, 96, 166), lip = rgb(58, 40, 94), ink = CREAM },
 	coral = { fill = rgb(214, 80, 66), top = rgb(232, 108, 92), lip = rgb(140, 40, 32), ink = CREAM },
 	cloud = { fill = rgb(56, 52, 64), top = rgb(74, 70, 84), lip = rgb(30, 28, 36), ink = CREAM },
+	-- (13/11/2026, fase 9) nogal: las teclas apagadas del menú principal
+	walnut = { fill = rgb(62, 43, 30), top = rgb(84, 59, 41), lip = rgb(34, 23, 16), ink = rgb(222, 208, 184) },
 }
 
 -- Solo con raton (o mando) se "pasa por encima": en una pantalla tactil el

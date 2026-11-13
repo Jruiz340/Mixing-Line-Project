@@ -63,14 +63,26 @@ Lo primero al abrir aquí:
   tiempo con bucle A–B y mapa de dificultad, menú circular (clic derecho
   rápido), Academia con el capítulo "El taller pro".
 
-### Qué toca ahora (en orden)
-1. **Probar con Play** todo lo nuevo que nunca se vio jugando: editor
-   (fases 1-8), ofertas, donaciones (compra de prueba), lobby, prácticas
-   91-93, Senda de Escarcha, y la lista `PRUEBAS_STUDIO.md`. Arreglar lo que falle.
-2. **Fase 9 de `PLAN_EDITOR.md`: rediseñar el menú principal** (perfil,
-   niveles...). El dueño: "mejora brutalmente y rediseña el menú... algo
-   llamativo, bonito y bien trabajado". Estaba esperando su sí.
-3. Rehacer Ruta de Ámbar cuando él lo diga ("llévalo a Ámbar").
+### Qué toca ahora (en orden) — al día el 13/11/2026 (noche)
+El 13/11 ya se jugó con Play en la laptop nueva (README: "Primer Play en la
+laptop nueva", "El editor no abría", "Fase 9"): lobby revisado y arreglado,
+tienda/Premium/donar vistos, el editor volvía a no abrir (arreglado), y la
+fase 9 (menú en nogal y latón, `MenuArt.luau`) primera tanda hecha.
+1. **Fase 9, terminar**: la tienda Premium (aún morada) al estilo nogal y
+   latón; más arte en la pestaña Editor del menú; que el dueño lo vea.
+   El dueño: "además de encontrar fallos, es rediseñar o mejorar
+   notablemente el arte de cada interfaz".
+2. **Probar los NIVELES con Play** (el dueño: "lo de probar los niveles lo
+   hacemos después, anótalo"): 1-4, prácticas 91-93, Senda de Escarcha y la
+   lista `PRUEBAS_STUDIO.md`. Y el resto del editor (línea de tiempo, menú
+   circular, herramientas de zona) jugando.
+3. **El gran pedido futuro del dueño**: `PEDIDO_FUTURO_DUENO.md` (economía
+   notas/corazones/cubos, modo historia, 3 niveles para publicar...). Hacer
+   el estudio y el plan `PLAN_HISTORIA_Y_ECONOMIA.md` cuando él lo diga.
+4. Rehacer Ruta de Ámbar cuando él lo diga ("llévalo a Ámbar").
+Truco del MCP: los clics por coordenadas van desplazados por la barra de
+Roblox; pulsar botones con `instance_path` (si el nombre se repite, como
+"Frame", falla: buscar otra ruta o reiniciar el Play).
 
 ## Tarjeta rápida (niveles) — 11/11/2026
 

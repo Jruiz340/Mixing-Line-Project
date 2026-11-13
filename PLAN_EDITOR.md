@@ -67,3 +67,4 @@ Fuentes: [Guía del editor de RobTop](https://www.robtopgames.com/files/GDEditor
 [reseña de Mario Maker 2](https://www.usgamer.net/articles/super-mario-maker-2-review).
 
 9. **El MENÚ PRINCIPAL rediseñado** (pedido el 13/11: "mejora brutalmente y rediseña el menú donde sale perfil, niveles y eso; algo llamativo, bonito y bien trabajado"), después de la Academia.
+   **PRIMERA TANDA HECHA (13/11, vista con Play):** `MenuArt.luau` + paleta de nogal y latón en `UI.paletteFor` (ver README, "Fase 9"). Falta: la tienda Premium (morada) al mismo estilo, la pestaña Editor del menú con más arte, la isla de vista previa como portada ilustrada (pedido futuro) y que el dueño lo vea.

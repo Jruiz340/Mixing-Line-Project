@@ -5050,3 +5050,18 @@ camino isométrico con la línea, diamantes y la corona. Se suben en
 Creator Hub → la experiencia → Places/Basic info → Icon y Thumbnails.
 
 **El editor no abría ningún nivel (arreglado, 13/11/2026).** Al pulsar Editar salía `[Editor] no pudo abrir: Editor.Interface:2429: attempt to index nil with 'Text'`. Desde la fase 1 del editor (12/11) las cabeceras de columna son un `UI.section` (un marco con la etiqueta dentro), pero 13 sitios seguían buscando la etiqueta con `col:FindFirstChildOfClass("TextLabel")` y recibían nil. Ahora usan `heading(col)` (Interface): `.Visible` esconde la fila de la cabecera y `.Text` la reescribe en versalitas (`UI.sectionCaps`, sacado de `UI.section`). Visto con Play: abre, Ctrl+K busca ("dupl" → Duplicar), Esquema y Propiedades se abren. También: "Girar pieza (Q/E)" y "Girar 90° / 15° / −15°" sin las flechas ↻ ↺, que la fuente no tiene.
+
+### Fase 9: el MENÚ PRINCIPAL en nogal y latón (13/11/2026, primera tanda, vista con Play)
+
+El dueño: "mejora brutalmente y rediseña el menú… algo llamativo, bonito y bien trabajado", y al revisar con Play: "además de encontrar fallos, es rediseñar o mejorar notablemente el arte de cada interfaz". Antes: fondo gris lila con discos flotando, pestañas de colores sueltos, el Perfil debajo de la barra.
+- **Una paleta** (`UI.paletteFor`): todos los menús son nogal de noche con un 8 % del color del mundo elegido, tinta crema y **latón** de acento (antes el gris lila del nivel con el color de la línea). Nueva pastilla `UI.pastel.walnut` (teclas apagadas).
+- **`MenuArt.luau`** (cliente, `MenuArt.dress(home, {UI, back})` desde LineClient tras crear "Plaza"):
+  - Fondo vivo: pared de tablas con juntas y vetas, la luz de una lámpara, **la línea del juego** que se dibuja en zigzag a 45° sobre su camino oscuro, llega, se apaga y vuelve; **chispas de latón** que suben; **ecualizador** al pie. Solo anima con el menú a la vista.
+  - Tu **placa** (cara con aro de latón, nombre) que mide su texto y se coloca a la derecha de los botones de Roblox (`GuiService.TopbarInset`); **Plaza** en latón.
+  - La **consola de pestañas**: teclas de nogal, la elegida en latón con su **piloto** (`home.paintNav`, lo llama `showTab`).
+  - **El escenario** mide el hueco exacto entre la placa y la consola: nada queda debajo de la barra.
+  - **Perfil a dos columnas** (quién eres | tus cifras en 4 columnas + ajustes, con cabeceras) y se desplaza si no cabe.
+  - **Récords** como **entradas de concierto** (talón de latón numerado, corte de puntos, cara con aro, precisión en latón; lo hace `refreshRecords` en LineClient). Paneles más anchos (hasta 640) y opacos.
+  - **Comunidad**: en vez del panel vacío, la sala que espera (tres carteles de nivel con su camino en zigzag, el del centro encendido "TU NIVEL AQUÍ") y el botón **Crear en el Editor**.
+- **Niveles** (`LevelSelect`): ficha y fichas de nivel en nogal (era carbón), nombres de las fichas en Gotham (la serifa a 14 px no se leía), Guía/Línea en nogal (la guía encendida sigue en verde).
+- Falta: la tienda Premium (aún morada), más arte en la pestaña Editor del menú, la isla de vista previa como portada ilustrada (pedido futuro), y que el dueño lo vea.

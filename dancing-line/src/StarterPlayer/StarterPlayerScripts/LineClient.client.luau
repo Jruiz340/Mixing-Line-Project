@@ -694,7 +694,8 @@ home.levelSelect = require(script.Parent:WaitForChild("LevelSelect")).build(home
 	onTheme = function(levelTheme)
 		-- El fondo se tine con el nivel elegido (oscurecido: la ficha es de
 		-- cabana de noche y tiene que leerse).
-		home.homeFrame.BackgroundColor3 = levelTheme.fog:Lerp(Color3.fromRGB(16, 14, 16), 0.55)
+		-- (fase 9) Nogal de noche con un toque del mundo elegido.
+		home.homeFrame.BackgroundColor3 = levelTheme.fog:Lerp(Color3.fromRGB(26, 18, 13), 0.86)
 		UI.setTheme(levelTheme)
 	end,
 	isActive = function()
@@ -791,28 +792,58 @@ function home.refreshRecords()
 	for i, levelId in ipairs(levelOrder) do
 		local lvl = Chart.getLevel(levelId)
 		local row = UI.panel(home.recordsList, {
-			name = levelId, size = UDim2.new(1, 0, 0, 52), order = i + 1,
+			name = levelId, size = UDim2.new(1, 0, 0, 54), order = i + 1,
 			tone = "panelSoft", transparency = 0, radius = 12,
 			anchor = Vector2.new(0, 0), position = UDim2.new(),
 		})
 		local run = bestRuns[levelId]
 
+		-- (fase 9, 13/11/2026) Cada fila es una ENTRADA DE CONCIERTO: el
+		-- talón de latón con el número, la línea de puntos del corte, la cara
+		-- de quien tiene el récord, el nivel y su precisión en latón.
+		home.recordStub = home.recordStub or function(parent, n)
+			local stub = Instance.new("Frame")
+			stub.Name = "Stub"
+			stub.BorderSizePixel = 0
+			stub.BackgroundColor3 = Color3.fromRGB(217, 164, 65)
+			stub.Size = UDim2.new(0, 48, 1, 0)
+			stub.Parent = parent
+			UI.corner(stub, 12)
+			local g = Instance.new("UIGradient")
+			g.Rotation = 90
+			g.Color = ColorSequence.new(Color3.fromRGB(255, 226, 150), Color3.fromRGB(200, 146, 52))
+			g.Parent = stub
+			UI.text(stub, { text = string.format("%02d", n), size = 19, font = UI.font.display, color = Color3.fromRGB(48, 32, 12), width = UDim2.new(1, 0, 1, 0) })
+			for d = 0, 5 do
+				local dot = Instance.new("Frame")
+				dot.Name = "Cut"
+				dot.BorderSizePixel = 0
+				dot.BackgroundColor3 = Color3.fromRGB(217, 164, 65)
+				dot.BackgroundTransparency = 0.45
+				dot.Size = UDim2.new(0, 2, 0, 4)
+				dot.Position = UDim2.new(0, 55, 0, 5 + d * 8)
+				dot.Parent = parent
+			end
+		end
+		home.recordStub(row, i)
+
 		local face = Instance.new("ImageLabel")
 		face.BackgroundTransparency = 1
-		face.Size = UDim2.new(0, 30, 0, 30)
-		face.Position = UDim2.new(0, 11, 0.5, -15)
+		face.Size = UDim2.new(0, 32, 0, 32)
+		face.Position = UDim2.new(0, 66, 0.5, -16)
 		face.Parent = row
-		UI.corner(face, 15)
+		UI.corner(face, 16)
+		UI.stroke(face, Color3.fromRGB(217, 164, 65), 1.5, 0.3)
 		home.faceFor(run and run.userId, face)
 
 		UI.text(row, {
-			text = lvl.name, size = 16, font = UI.font.bold, align = "Left",
-			width = UDim2.new(0.5, 0, 1, 0), position = UDim2.new(0, 52, 0, 0),
-		})
+			text = lvl.name, size = 16, font = UI.font.display, align = "Left",
+			width = UDim2.new(0.42, -110, 1, 0), position = UDim2.new(0, 110, 0, 0),
+		}).TextTruncate = Enum.TextTruncate.AtEnd
 		local right = UI.text(row, {
-			text = run and string.format("%s  ·  %.0f ms", run.name, run.accuracy * 1000) or "—",
-			size = 14, tone = run and "ink" or "inkDim", align = "Right",
-			width = UDim2.new(0.5, -16, 1, 0), position = UDim2.new(0.5, 0, 0, 0),
+			text = run and string.format('%s   <font color="#D9A441"><b>%.0f ms</b></font>', run.name, run.accuracy * 1000) or "Sin récord todavía",
+			size = 14, tone = run and "inkSoft" or "inkDim", align = "Right", rich = true,
+			width = UDim2.new(0.58, -18, 1, 0), position = UDim2.new(0.42, 0, 0, 0),
 		})
 		right.TextTruncate = Enum.TextTruncate.AtEnd
 
@@ -977,8 +1008,13 @@ function home.showTab(name)
 		end
 		panel.Visible = show
 	end
-	for tabName, button in pairs(home.navButtons) do
-		UI.retint(button, tabName == name and home.TAB_TINT[tabName] or "cloud")
+	-- (fase 9) MenuArt enciende la tecla elegida de la consola en latón.
+	if home.paintNav then
+		home.paintNav(name)
+	else
+		for tabName, button in pairs(home.navButtons) do
+			UI.retint(button, tabName == name and home.TAB_TINT[tabName] or "cloud")
+		end
 	end
 	if name == "records" then
 		home.refreshRecords()
@@ -1377,7 +1413,7 @@ local function refreshGuideButton()
 	pauseUI.guide.Text = (settings.guide and "Guía de giros: activada" or "Guía de giros: apagada")
 		.. "   ·   se cambia antes de empezar (botón Guía)"
 	UI.setTileText(home.guideButton, settings.guide and "Guía: sí" or "Guía: no")
-	UI.retint(home.guideButton, settings.guide and "mint" or "cloud")
+	UI.retint(home.guideButton, settings.guide and "mint" or "walnut")
 	if hud.intro then
 		hud.intro.setGuide(settings.guide)
 	end
@@ -2513,6 +2549,11 @@ lobbyUI.back = UI.tile(home.topBar, {
 lobbyUI.back.AnchorPoint = Vector2.new(1, 0)
 lobbyUI.back.Position = UDim2.new(1, 0, 0, 8)
 
+-- FASE 9 (13/11/2026): el menú principal en nogal y latón, con fondo vivo
+-- (MenuArt: la línea en zigzag, chispas, ecualizador), placa, consola de
+-- pestañas y el escenario medido entre la placa y la consola.
+require(script.Parent:WaitForChild("MenuArt")).dress(home, { UI = UI, back = lobbyUI.back })
+
 function lobbyUI.lobbyToast(text)
 	lobbyUI.toastLabel.Text = text
 	lobbyUI.toast.Visible = true
@@ -3603,7 +3644,7 @@ local function buildMenu()
 		text = "COMUNIDAD", size = 26, font = UI.font.display, tone = "accent", order = 0, height = 34,
 	})
 	UI.text(home.menuFrame, {
-		text = "Muy pronto: aquí estarán los niveles que hagan los jugadores con el editor.",
+		text = "La sala de los niveles de los jugadores abre pronto.",
 		size = 14, tone = "inkSoft", order = 1, height = 44, wrap = true,
 	})
 end

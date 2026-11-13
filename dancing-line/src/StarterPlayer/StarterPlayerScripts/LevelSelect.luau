@@ -66,7 +66,8 @@ local BRASS = rgb(217, 164, 65)
 local BRASS_DIM = rgb(120, 96, 56)
 local WALNUT = rgb(74, 50, 34)
 local WALNUT_D = rgb(52, 36, 26)
-local CARD = rgb(30, 26, 26)
+-- (fase 9, 13/11/2026) nogal de noche, no carbón: como todo el menú
+local CARD = rgb(44, 30, 22)
 
 local SERIF = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 local SERIF_ITALIC = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular, Enum.FontStyle.Italic)
@@ -381,11 +382,11 @@ function LevelSelect.build(parent, ctx)
 	-- Derecha: la ficha
 	------------------------------------------------------------------
 	local card = frame(canvas, { name = "Card", size = UDim2.new(0, 450, 0, 600), pos = UDim2.new(1, 0, 0, 0), anchor = Vector2.new(1, 0), color = CARD, transparency = 0.12, radius = 18 })
-	stroke(card, BRASS, 1.2, 0.6)
+	stroke(card, BRASS, 1.5, 0.3)
 	do
 		local g = Instance.new("UIGradient")
 		g.Rotation = 90
-		g.Color = ColorSequence.new(rgb(255, 255, 255), rgb(200, 196, 190))
+		g.Color = ColorSequence.new(rgb(255, 236, 214), rgb(170, 150, 136))
 		g.Parent = card
 	end
 	local pad = Instance.new("UIPadding")
@@ -470,12 +471,12 @@ function LevelSelect.build(parent, ctx)
 	})
 	play.Position = UDim2.new(0, 0, 1, -128)
 	local guide = UI.tile(card, {
-		name = "Guide", icon = "🧭", text = "Guía: no", tint = "cloud", layout = "row",
+		name = "Guide", icon = "🧭", text = "Guía: no", tint = "walnut", layout = "row",
 		width = UDim2.new(0.5, -6, 0, 50), radius = 14, textSize = 17, iconSize = 20, shine = false,
 	})
 	guide.Position = UDim2.new(0, 0, 1, -50)
 	local line = UI.tile(card, {
-		name = "Line", icon = "🎨", text = "Línea", tint = "cloud", layout = "row",
+		name = "Line", icon = "🎨", text = "Línea", tint = "walnut", layout = "row",
 		width = UDim2.new(0.5, -6, 0, 50), radius = 14, textSize = 17, iconSize = 20, shine = false,
 	})
 	line.Position = UDim2.new(0.5, 6, 1, -50)
@@ -491,7 +492,7 @@ function LevelSelect.build(parent, ctx)
 		b.AutoButtonColor = false
 		b.LayoutOrder = order
 		b.Size = UDim2.new(0, 168, 0, 78)
-		b.BackgroundColor3 = selected and rgb(56, 44, 34) or CARD
+		b.BackgroundColor3 = selected and rgb(74, 50, 34) or CARD
 		b.BackgroundTransparency = selected and 0.05 or 0.25
 		b.Parent = strip
 		local c = Instance.new("UICorner")
@@ -501,7 +502,8 @@ function LevelSelect.build(parent, ctx)
 		if id then
 			local lvl = Chart.getLevel(id)
 			text(b, { text = string.format("%02d", n), textSize = 24, font = Enum.Font.GothamBlack, color = selected and BRASS or INK_DIM, size = UDim2.new(0, 44, 1, 0), pos = UDim2.new(0, 12, 0, 0) })
-			local name = text(b, { text = lvl.name or id, face = SERIF, textSize = 14, color = INK, wrap = true, size = UDim2.new(1, -66, 0, 36), pos = UDim2.new(0, 58, 0, 12), valign = Enum.TextYAlignment.Top })
+			-- (en Gotham: a 14 px la serifa no se leía)
+			local name = text(b, { text = lvl.name or id, textSize = 14, font = Enum.Font.GothamBold, color = INK, wrap = true, size = UDim2.new(1, -66, 0, 36), pos = UDim2.new(0, 58, 0, 12), valign = Enum.TextYAlignment.Top })
 			name.TextTruncate = Enum.TextTruncate.AtEnd
 			local entry = ctx.progressOf(id)
 			local status = entry.done and "Completado" or (entry.best > 0 and string.format("%d %%", math.floor(entry.best * 100)) or "Nuevo")
