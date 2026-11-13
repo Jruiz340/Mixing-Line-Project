@@ -5,7 +5,7 @@ metadata:
   node_type: memory
   type: project
   originSessionId: 60707f8a-b895-4073-b59b-2a6afbf1c4dd
-  modified: 2026-11-13T21:39:20.802Z
+  modified: 2026-11-13T23:50:11.480Z
 ---
 
 El 13/11/2026 el dueño dejó un pedido largo "para un futuro" y pidió guardarlo. Está entero en `PEDIDO_FUTURO_DUENO.md` (raíz del repo). Resumen:
@@ -15,6 +15,8 @@ El 13/11/2026 el dueño dejó un pedido largo "para un futuro" y pidió guardarl
 - Meta de primera publicación: mínimo 3 niveles bien hechos, siguiendo el plan de aprendizaje de niveles.
 - Futuro: modos de juego en el editor sin salir de la mecánica de un botón (dos líneas espejo con caminos distintos, y otros que Claude proponga).
 - Bug visto por él: montando una vaca, los demás te ven montando en el aire.
+
+**Estado (13/11/2026, noche):** HECHO el estudio y el plan: `PLAN_HISTORIA_Y_ECONOMIA.md` (raíz). Economía leída del código (repetir niveles paga igual siempre ≈ 2.000 notas/h; todo cuesta ≈ 206.800; no hay sumideros fuera de la tienda), reglas propuestas (pagar por progresar, desbloquear por completar y el perfecto para lo extra, Robux sin ventaja: tope 10 corazones y revivir no cuenta para récords), corazones 60, guía 10/partida o 150 por nivel, cubos 300, métricas con AnalyticsService:LogEconomyEvent; historia "La Gran Mezcla" (canales de la mesa, el Silencio, la Afinadora, ecos = skins); fases A-G. Quedan 5 preguntas al dueño (sección 7) antes de construir nada. También HECHAS las portadas de nivel (`LevelCovers`).
 
 **Why:** quiere un plan "muy fuerte para nunca perder el hilo" y calidad alta desde el primer intento (sin primeras versiones mediocres de UI o modelos).
 **How to apply:** no empezar hasta acabar el plan actual (Play + fase 9). Entonces: leer el archivo, hacer el estudio de economía/progresión, y escribir `PLAN_HISTORIA_Y_ECONOMIA.md` ordenando lo pendiente. Ver [[estilo-visual-mixing-line]], [[indicaciones-niveles-dueno]].

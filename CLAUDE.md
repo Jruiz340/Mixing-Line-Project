@@ -76,9 +76,11 @@ fase 9 (menú en nogal y latón, `MenuArt.luau`) primera tanda hecha.
    hacemos después, anótalo"): 1-4, prácticas 91-93, Senda de Escarcha y la
    lista `PRUEBAS_STUDIO.md`. Y el resto del editor (línea de tiempo, menú
    circular, herramientas de zona) jugando.
-3. **El gran pedido futuro del dueño**: `PEDIDO_FUTURO_DUENO.md` (economía
-   notas/corazones/cubos, modo historia, 3 niveles para publicar...). Hacer
-   el estudio y el plan `PLAN_HISTORIA_Y_ECONOMIA.md` cuando él lo diga.
+3. **El gran pedido futuro del dueño**: `PEDIDO_FUTURO_DUENO.md` (su
+   texto). El estudio y el plan YA ESTÁN (13/11): `PLAN_HISTORIA_Y_ECONOMIA.md`
+   (economía con números del código, historia "La Gran Mezcla", fases A-G).
+   Esperan las respuestas del dueño a la sección 7 antes de construir.
+   Las portadas de nivel (`LevelCovers`) ya están hechas.
 4. Rehacer Ruta de Ámbar cuando él lo diga ("llévalo a Ámbar").
 Truco del MCP: los clics por coordenadas van desplazados por la barra de
 Roblox; pulsar botones con `instance_path` (si el nombre se repite, como
