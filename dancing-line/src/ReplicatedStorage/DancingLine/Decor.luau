@@ -1415,17 +1415,41 @@ local function arbustoFacetas(c, o)
 	end
 end
 
--- Seto recortado: caja verde con el lomo redondo. opts: length
+--[[
+	Seto (rehecho el 12/11/2026; el dueño: "mejora esos arbustos feos que
+	solo son un rectángulo"). Antes, una caja verde con el lomo redondo.
+	Ahora, voxel como el campamento: un alma oscura sin huecos, un zócalo de
+	tierra y encima MATAS de cubos de varios verdes, cada una con su alto,
+	un pelín girada y a veces con un brote encima; flores de cubitos.
+	opts: length, flowers
+]]
 local function seto(c, o)
 	local len = o.length or c:n(6, 10)
 	local leaf = c:col("leafDark", 0.03)
-	c:block(CFrame.new(0, 1.1, 0), Vector3.new(len, 2.2, 1.9), leaf)
-	c:part("Part", CFrame.new(0, 2.2, 0), Vector3.new(len, 1.9, 1.9), shade(leaf, 0.06), nil, Enum.PartType.Cylinder)
+	c:block(CFrame.new(0, 1, 0), Vector3.new(math.max(len - 0.4, 0.5), 2, 1.5), shade(leaf, -0.1))
+	c:block(CFrame.new(0, 0.15, 0), Vector3.new(len, 0.3, 2.2), c:col("dirt", 0.03))
+	local n = math.max(2, math.floor(len / 1.7 + 0.5))
+	local step = len / n
+	local tops = {}
+	for i = 1, n do
+		local x = -len / 2 + step * (i - 0.5) + c:n(-0.15, 0.15)
+		local h = c:n(2.2, 2.9)
+		local w = math.min(step * c:n(1.05, 1.3), len)
+		c:block(CFrame.new(x, h / 2 + 0.1, c:n(-0.1, 0.1)) * CFrame.Angles(0, math.rad(c:n(-7, 7)), 0),
+			Vector3.new(w, h, c:n(1.95, 2.3)), vary(shade(leaf, c:n(-0.07, 0.09)), c.rng, 0.04))
+		table.insert(tops, { x = x, h = h })
+		if c.detail >= 2 and c:chance(0.5) then
+			local s = c:n(0.9, 1.3)
+			c:block(CFrame.new(x + c:n(-0.4, 0.4), h + s * 0.3, c:n(-0.3, 0.3)) * CFrame.Angles(0, math.rad(c:n(0, 45)), 0),
+				Vector3.new(s, s * 0.7, s), vary(shade(leaf, 0.11), c.rng, 0.04))
+		end
+	end
 	if c.detail >= 2 and (o.flowers or c:chance(0.4)) then
 		local col = c:col("flower", 0.02)
 		for _ = 1, c:i(4, 8) do
 			local side = c:pick({ -1, 1 })
-			c:ball(Vector3.new(c:n(-len / 2 + 0.4, len / 2 - 0.4), c:n(0.8, 2.6), side * 0.95), 0.32, col)
+			local t = tops[c:i(1, #tops)]
+			c:block(CFrame.new(t.x + c:n(-0.6, 0.6), c:n(1, t.h - 0.3), side * 1.12) * CFrame.Angles(0, math.rad(45), 0), Vector3.new(0.34, 0.34, 0.34), col)
 		end
 	end
 end
