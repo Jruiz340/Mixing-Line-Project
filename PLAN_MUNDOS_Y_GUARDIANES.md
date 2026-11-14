@@ -503,6 +503,12 @@ cualquier escena nueva.
 
 Cada fase termina en algo que el dueño puede ver con Play y aprobar.
 
+> **El dueño, 14/11/2026**: los niveles que hay ahora son **casi todos de
+> prueba** (para probar mecánicas). El **primer nivel de verdad será lo
+> ÚLTIMO**, cuando todo lo demás esté pulido, y es lo que más tardará. Los
+> **modos de juego** (los del pedido del 13/11) también van más adelante.
+> Por eso H5 y H6 van al final, y ahora se trabaja en H2, H3 y H4.
+
 1. **Fase H1 — Aprobar esta propuesta** (las preguntas de la sección 10) y
    pasarla a `LORE.md` y a las fichas de las skins.
 2. **Fase H2 — El reloj del ritmo** y que el lobby lata con la música
