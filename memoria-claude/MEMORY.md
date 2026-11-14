@@ -10,3 +10,4 @@
 - [Cine y detalle](cine-y-detalle.md) — cinemáticas con animaciones vivas, nada flotando, nunca "terminado" a un borrador; Ofertas parece estrobosa; lobby dañado que se restaura
 - [Montar el proyecto en un PC nuevo](montar-pc-nuevo.md) — receta probada 13/11/2026: memoria, aftman (Rojo/Lune), Git por winget, .mcp.json de Studio
 - [Paquete de assets v2](paquete-assets-v2.md) — modelos/texturas/cielos del dueño en assets/; cómo subirlos por Open Cloud sin que importe a mano
+- [Mundos y guardianes](mundos-y-guardianes.md) — visión del dueño 14/11: Pistas (planetas) con guardianes = skins, Fast Pass justo; propuesta en PLAN_MUNDOS_Y_GUARDIANES.md, esperar respuestas

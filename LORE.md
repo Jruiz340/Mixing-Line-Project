@@ -6,6 +6,13 @@ a la historia". Este documento manda sobre cualquier texto del juego: el
 prólogo (`Story.luau`), los diálogos, las fichas de los ecos y los capítulos
 salen de aquí. Si algo cambia, se cambia aquí primero.
 
+> **14/11/2026 — PROPUESTA PENDIENTE**: el dueño pidió rehacer la estructura
+> (planetas con guardianes que son las skins, la Línea como un ser que cayó,
+> todo apagado al empezar, Fast Pass). La propuesta está en
+> `PLAN_MUNDOS_Y_GUARDIANES.md`: los cuatro canales pasan a ser siete
+> **Pistas** y el **Núcleo**, y Coda pasa a ser el **Guardián del Núcleo**.
+> Cuando el dueño responda sus preguntas (sección 10), se pasa aquí.
+
 Tono: melancólico y cálido, nunca infantil. Habla de pérdida, de memoria y
 de que las cosas terminan; la respuesta no es negar el final, sino seguir
 tocando. Se cuenta con imágenes y frases cortas, nunca con párrafos.

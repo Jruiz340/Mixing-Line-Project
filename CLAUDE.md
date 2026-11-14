@@ -68,6 +68,16 @@ Lo primero al abrir aquí:
 - Prólogo rehecho con Coda y Lira y revisado plano a plano con Play; **no está "terminado"** hasta que el dueño lo diga.
 - Ofertas = escaparate quieto (nada parpadea). Campamento herido que se cura con los 4 canales (`CampRestore`, `Story.campStage`, remoto `CampSeen`).
 
+### LO MÁS NUEVO (14/11/2026): la estructura de mundos y guardianes
+El dueño dio su visión de la historia (planetas = "Pistas" con 3-4 niveles y
+guardianes que son las skins; la Línea es un ser que cayó; todo apagado al
+empezar, se empieza por la Primavera; jefe por mundo; Fast Pass que adelanta
+y nunca da ventaja) y pidió cinemáticas que enganchen. Propuesta completa en
+**`PLAN_MUNDOS_Y_GUARDIANES.md`** (raíz), con 4 preguntas para él en la
+sección 10. **Esperar sus respuestas antes de construir.** Su orden de
+fases (H1-H7) va por delante de lo de abajo cuando lo apruebe. El 14/11 se
+guardó y publicó el place en Roblox a petición suya (versión 726).
+
 ### Qué toca ahora (en orden) — al día el 13/11/2026 (noche)
 El 13/11 ya se jugó con Play en la laptop nueva (README: "Primer Play en la
 laptop nueva", "El editor no abría", "Fase 9"): lobby revisado y arreglado,
