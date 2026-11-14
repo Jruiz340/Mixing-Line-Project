@@ -5183,3 +5183,29 @@ más adelante, con el plan de Ruta de Ámbar.
 - **Pendiente** (anotado por el dueño): hacer **más accesorios para la
   línea**. Y lo que sigue del plan: el reloj del ritmo (H2), el prólogo
   nuevo (H3) y el mapa del Pentagrama con el Fast Pass (H4).
+
+### Fase H2: EL RELOJ DEL RITMO y el Campamento que late (14/11/2026, visto con Play)
+
+"Todo se mueve por la música" (PLAN_MUNDOS_Y_GUARDIANES.md, 8.5): un solo
+reloj sabe en qué golpe va la canción que suena.
+
+- **`Beat.luau`** (compartido): `Beat.TRACKS` con el tempo MEDIDO de las 6
+  canciones de la plaza (tools/levels/tempo, sin darle a Probar: Slow
+  Mornings 108,90; Coffee and Strings 93,72, que mide 187,4 y va a la
+  mitad; September Jazz 81,10; Wooden Strings 77,40; Quiet Jazz Affair
+  80,00; Late Afternoon 97,02; cada una con su primer golpe).
+  `Beat.at`, `Beat.envelope` (el latido sube en el 6 % del golpe, sin
+  destellar, se apaga antes del siguiente y el primero del compás pesa
+  más), `Beat.register` (para una canción de nivel), `Beat.follow(sound)`
+  y `Beat.state()` (`beat`, `pulse`, `strength`: 0 si no suena o la música
+  está apagada en Perfil). Prueba `Beat.spec`.
+- **`LobbyPulse.luau`** (cliente): las luces del Campamento suben hasta un
+  35 % y los fuegos un 22 % en el golpe fuerte; solo lo que está a menos de
+  160 studs de la cámara; lo lejano vuelve a su brillo. Late más cuanto más
+  curado está el Campamento (Story.campStage: del 35 % herido al 100 %), y
+  no toca lo que CampRestore tiene herido. Lo arranca `lobbyUI.campUpdate`
+  (LineClient); `Beat.follow(lobbyTrack)` al crear la música de la plaza.
+- Visto con Play: reloj a 80 BPM con Quiet Jazz Affair, farolas de 0,90 a
+  ~1,1 y fogata de 10 a 11,5 en los golpes fuertes (253 luces y 25 fuegos
+  en el Campamento).
+- Lo usarán después el prólogo nuevo (H3: cortes en compás) y los menús.

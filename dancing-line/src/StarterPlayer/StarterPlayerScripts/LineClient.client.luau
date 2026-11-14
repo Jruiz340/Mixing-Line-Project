@@ -3062,6 +3062,11 @@ function lobbyUI.campUpdate()
 	end
 	local story = typeof(progress._story) == "table" and progress._story or {}
 	local stage = Story.campStage(progress)
+	-- (14/11/2026) el Campamento late con la música; más cuanto más curado
+	if not lobbyUI.pulse then
+		lobbyUI.pulse = require(script.Parent:WaitForChild("LobbyPulse")).start(lobbyUI.model)
+	end
+	lobbyUI.pulse.setLife(stage)
 	local seen = math.clamp(tonumber(story.camp) or 0, 0, stage)
 	lobbyUI.campCalls = (lobbyUI.campCalls or 0) + 1
 	if stage > seen and story.prologue == true and not lobbyUI.campBusy then
@@ -4096,6 +4101,9 @@ do
 		lobbyTrack.Looped = #orden == 1
 		lobbyTrack.Volume = 0
 		lobbyTrack.Parent = camera
+		-- (14/11/2026) el reloj del ritmo sigue la música de la plaza: el
+		-- Campamento late con ella (LobbyPulse)
+		require(Modules:WaitForChild("Beat")).follow(lobbyTrack)
 		if #orden > 1 then
 			lobbyTrack.Ended:Connect(function()
 				siguiente += 1
