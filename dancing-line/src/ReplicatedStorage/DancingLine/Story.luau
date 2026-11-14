@@ -37,7 +37,7 @@ Story.CHANNELS = {
 --[[
 	LA CINEMÁTICA DEL PRÓLOGO: planos con su duración y su frase (una por
 	plano, nunca más: "mostrar, no explicar"). `beat` dice qué pasa en la
-	escena; StoryClient lo interpreta. Total ≈ 75 s, y se puede saltar.
+	escena; StoryClient lo interpreta. Total ≈ 85 s, y se puede saltar.
 	(13/11/2026, segunda versión: el dueño pidió un lore "denso y heavy",
 	con razón para el Silencio. Ver LORE.md: Coda, el Gran Mezclador, perdió
 	a su hija Lira y bajó el fader maestro para que nada más terminara; de su
@@ -49,6 +49,8 @@ Story.PROLOGUE = {
 	-- antinatural". Las frases sugieren; las reglas las enseña el juego.
 	{ beat = "open", seconds = 7, text = "Antes de todo hubo una canción. El mundo duraba lo que ella sonara." },
 	{ beat = "channels", seconds = 9, text = "Los Mezcladores velaban la Mesa Mayor, para que ningún mundo callara a otro." },
+	-- (tercera vuelta) el maestro y el alumno: así pesa la última frase de Aria
+	{ beat = "mentor", seconds = 8, text = "Aria le enseñó el oficio. Pronto, el alumno mezclaba mejor que la maestra." },
 	{ beat = "coda", seconds = 10, text = "Coda sabía escuchar cada silencio. Menos uno: el de su hija, Lira." },
 	{ beat = "fade", seconds = 10, speaker = Story.VILLAIN_NAME, text = "Si nada termina… nada se pierde." },
 	{ beat = "silence", seconds = 9, text = "Y el mundo se quedó quieto. Sin sonido. Sin color. Sin recuerdo." },

@@ -110,6 +110,36 @@ local SOUND = {
 	-- (swoosh.wav no está aprobado en Roblox: la caída, grave)
 	whoosh = Config.sounds and Config.sounds.fall,
 }
+--[[
+	(13/11/2026, tercera vuelta: "hay que mejorar los sonidos") EL DISEÑO DE
+	SONIDO del prólogo: efectos de las librerías gratuitas oficiales de
+	Roblox (Pro Sound Effects y APM Music), comprobados en Studio.
+	  bed      zumbido grave del vacío bajo la Mesa (bucle)
+	  choir    coro oscuro: Coda y el Silencio
+	  musicbox la canción de Lira: una caja de música (que se frena al morir)
+	  chimes   campanillas: un canal que se enciende
+	  slide    el fader arrastrado sobre la madera
+	  boom     el golpe del fader maestro al fondo; sub, el temblor
+	  inhale   un soplo al revés: el Silencio toma aire
+	  wind     el viento del Silencio (bucle)
+	  heart    el latido de la chispa (bucle, 96 por minuto)
+	  step     un paso sobre la madera
+	  whoosh   el corte de cámara
+]]
+local AUDIO = {
+	bed = "rbxassetid://9112795463",
+	choir = "rbxassetid://9125602882",
+	musicbox = "rbxassetid://9043210085",
+	chimes = "rbxassetid://9119447936",
+	slide = "rbxassetid://9119199370",
+	boom = "rbxassetid://9125404320",
+	sub = "rbxassetid://9126009571",
+	inhale = "rbxassetid://9120699200",
+	wind = "rbxassetid://9119462099",
+	heart = "rbxassetid://9043365842",
+	step = "rbxassetid://9120880067",
+	whoosh = "rbxassetid://9126228631",
+}
 
 local function lerp(a, b, k)
 	return a + (b - a) * k
@@ -129,40 +159,74 @@ local Rig = {}
 Rig.__index = Rig
 
 --[[
-	CODA, el Gran Mezclador (LORE.md): el mismo esqueleto, pero alto en su
-	abrigo largo gris de bruma, la capucha caída sobre la cara, los ojos
-	apagados y una batuta de director partida en la mano.
+	(13/11/2026, tercera vuelta: "hay que mejorar la calidad de animación")
+	EL ESQUELETO, ahora con RODILLAS y CODOS:
+	  raíz ─ cintura ─ cuello
+	       │         ├ hombro ─ codo        (brazo y antebrazo + mano)
+	       │         └ falda               (el faldón del abrigo / el delantal)
+	       └ cadera ─ rodilla               (muslo y espinilla + bota)
+	Las medidas: cadera a 2 del suelo; muslo 0,8; espinilla con bota 1,2.
+	Al andar la rodilla se dobla en el paso, la cadera gira contra los
+	hombros, los codos se doblan con el balanceo y el faldón se queda atrás;
+	quieto, respira y reparte el peso; arrodillado, una rodilla en el suelo.
 ]]
-local function buildCoda(self, m, add)
-	local coat, coatD, shadow = rgb(66, 68, 80), rgb(44, 46, 56), rgb(70, 66, 72)
-	for _, side in ipairs({ { "L", "hipL" }, { "R", "hipR" } }) do
-		add(side[2], "Leg" .. side[1], Vector3.new(0.7, 1.5, 0.7), { 0, -0.75, 0 }, rgb(36, 36, 44))
-		add(side[2], "Boot" .. side[1], Vector3.new(0.8, 0.5, 1.05), { 0, -1.75, -0.05 }, rgb(24, 24, 30))
+local THIGH = 0.8
+
+-- Las piernas y los brazos (comunes a los dos personajes).
+local function limbs(add, cloth, boots, sleeve, skin, armW)
+	for _, side in ipairs({ { "L", "hipL", "kneeL" }, { "R", "hipR", "kneeR" } }) do
+		add(side[2], "Thigh" .. side[1], Vector3.new(0.74, 0.86, 0.74), { 0, -0.42, 0 }, cloth)
+		add(side[3], "Shin" .. side[1], Vector3.new(0.7, 0.8, 0.7), { 0, -0.38, 0 }, cloth)
+		add(side[3], "Boot" .. side[1], Vector3.new(0.84, 0.44, 1.08), { 0, -0.98, -0.08 }, boots)
 	end
+	for _, side in ipairs({ { "L", "shL", "elbowL" }, { "R", "shR", "elbowR" } }) do
+		add(side[2], "Arm" .. side[1], Vector3.new(armW, 1.02, armW), { 0, -0.45, 0 }, sleeve)
+		add(side[3], "Forearm" .. side[1], Vector3.new(armW - 0.04, 0.92, armW - 0.04), { 0, -0.42, 0 }, sleeve)
+		add(side[3], "Hand" .. side[1], Vector3.new(0.56, 0.5, 0.56), { 0, -1.04, 0 }, skin)
+	end
+end
+
+--[[
+	CODA, el Gran Mezclador (LORE.md): el mismo esqueleto, pero alto en su
+	abrigo largo gris, la batuta de director partida y la CAPUCHA: subida
+	(después del Fundido: cara en sombra, ojos que brillan pálidos) o bajada
+	(antes: su cara, su pelo, la capucha caída sobre los hombros).
+]]
+local CODA_SKIN, CODA_SHADOW = rgb(198, 162, 138), rgb(70, 66, 72)
+local CODA_HOOD = { "HoodTop", "HoodL", "HoodR", "HoodBack", "HoodBrim" }
+local CODA_BARE = { "HairTop", "HairBack", "HairSide", "HoodDown" }
+local function buildCoda(self, m, add)
+	local coat, coatD = rgb(66, 68, 80), rgb(44, 46, 56)
+	limbs(add, rgb(36, 36, 44), rgb(24, 24, 30), coat, rgb(200, 186, 176), 0.68)
 	add("waist", "Torso", Vector3.new(2.1, 2.2, 1.15), { 0, 1.05, 0 }, coat)
-	add("waist", "CoatSkirt", Vector3.new(2.2, 1.7, 1.25), { 0, -0.75, 0.05 }, coatD)
+	add("skirt", "CoatSkirt", Vector3.new(2.2, 1.7, 1.25), { 0, -1.15, 0.05 }, coatD)
+	add("skirt", "CoatHem", Vector3.new(2.26, 0.22, 1.3), { 0, -1.92, 0.05 }, rgb(36, 38, 46))
 	add("waist", "Collar", Vector3.new(2.3, 0.5, 1.3), { 0, 2.0, 0.05 }, coatD)
 	add("waist", "Clasp", Vector3.new(0.35, 0.35, 0.08), { 0, 1.7, -0.62 }, BRASS, Enum.Material.Metal)
-	for _, side in ipairs({ { "L", "shL" }, { "R", "shR" } }) do
-		add(side[2], "Arm" .. side[1], Vector3.new(0.7, 2.0, 0.7), { 0, -0.9, 0 }, coat)
-		add(side[2], "Hand" .. side[1], Vector3.new(0.55, 0.5, 0.55), { 0, -2.05, 0 }, rgb(200, 186, 176))
-	end
+	add("waist", "Belt", Vector3.new(2.16, 0.2, 1.2), { 0, 0.15, 0 }, rgb(30, 28, 32))
 	-- la batuta partida, en la mano derecha
-	add("shR", "Baton", Vector3.new(0.12, 0.12, 1.6), { 0, -2.15, -0.75 }, rgb(230, 224, 210))
-	add("shR", "BatonTip", Vector3.new(0.14, 0.14, 0.5), { 0.15, -2.3, -1.75 }, rgb(230, 224, 210), nil, CFrame.Angles(math.rad(20), math.rad(25), 0))
-	add("neck", "Head", Vector3.new(1.55, 1.55, 1.45), { 0, 0.8, 0 }, shadow)
+	add("elbowR", "Baton", Vector3.new(0.12, 0.12, 1.6), { 0, -1.12, -0.75 }, rgb(230, 224, 210))
+	add("elbowR", "BatonTip", Vector3.new(0.14, 0.14, 0.5), { 0.15, -1.27, -1.75 }, rgb(230, 224, 210), nil, CFrame.Angles(math.rad(20), math.rad(25), 0))
+	self.head = add("neck", "Head", Vector3.new(1.55, 1.55, 1.45), { 0, 0.8, 0 }, CODA_SHADOW)
 	self.eyes = {
 		add("neck", "EyeL", Vector3.new(0.22, 0.12, 0.05), { -0.34, 0.85, -0.74 }, rgb(170, 180, 200), Enum.Material.Neon),
 		add("neck", "EyeR", Vector3.new(0.22, 0.12, 0.05), { 0.34, 0.85, -0.74 }, rgb(170, 180, 200), Enum.Material.Neon),
 	}
 	self.eyeOpen = Vector3.new(0.22, 0.12, 0.05)
 	self.mouth = add("neck", "Mouth", Vector3.new(0.45, 0.06, 0.05), { 0, 0.4, -0.74 }, rgb(40, 38, 46))
-	-- la capucha: arriba, a los lados y detrás, un pelo por delante de la cara
+	add("neck", "Brows", Vector3.new(1.0, 0.1, 0.05), { 0, 1.08, -0.74 }, rgb(52, 46, 44))
+	-- la capucha: arriba, a los lados y detrás, y un ala por delante
 	add("neck", "HoodTop", Vector3.new(1.9, 0.45, 1.8), { 0, 1.75, 0.02 }, coatD)
 	add("neck", "HoodL", Vector3.new(0.25, 1.7, 1.8), { -0.92, 0.85, 0.02 }, coatD)
 	add("neck", "HoodR", Vector3.new(0.25, 1.7, 1.8), { 0.92, 0.85, 0.02 }, coatD)
 	add("neck", "HoodBack", Vector3.new(1.9, 1.7, 0.3), { 0, 0.85, 0.85 }, coatD)
 	add("neck", "HoodBrim", Vector3.new(1.9, 0.3, 0.35), { 0, 1.5, -0.85 }, coat)
+	-- sin capucha: el pelo oscuro y la capucha caída en la espalda
+	add("neck", "HairTop", Vector3.new(1.66, 0.42, 1.55), { 0, 1.68, 0.03 }, rgb(54, 44, 40))
+	add("neck", "HairBack", Vector3.new(1.66, 1.0, 0.36), { 0, 1.15, 0.6 }, rgb(54, 44, 40))
+	add("neck", "HairSide", Vector3.new(1.7, 0.55, 1.1), { 0, 1.3, 0.2 }, rgb(60, 50, 46))
+	add("waist", "HoodDown", Vector3.new(1.9, 0.6, 0.7), { 0, 2.1, 0.62 }, coatD)
+	self.kind = "coda"
 end
 
 function StoryClient.newAfinadora(parent, kind)
@@ -170,8 +234,6 @@ function StoryClient.newAfinadora(parent, kind)
 	local m = new("Model", { Name = kind == "coda" and "Coda" or "Afinadora" })
 	self.model = m
 	self.parts = {}
-	local skin, hair = rgb(232, 190, 160), rgb(206, 202, 198)
-	local sweater, trousers, boots = rgb(146, 52, 66), rgb(70, 58, 64), rgb(52, 36, 28)
 	local function add(joint, name, size, off, color, material, rot)
 		local p = box(m, size, CFrame.new(), color, material)
 		p.Name = name
@@ -183,75 +245,83 @@ function StoryClient.newAfinadora(parent, kind)
 	m.PrimaryPart = root
 	if kind == "coda" then
 		buildCoda(self, m, add)
-		self.root = CFrame.new()
-		self.pose = {
-			legL = 0, legR = 0, bob = 0, torso = 0, crouch = 0,
-			armL = CFrame.identity, armR = CFrame.identity, headYaw = 0, headPitch = 0,
-		}
 		self.speed = 4
-		self.phase = 0
-		self.talking = false
-		self.blinkAt = os.clock() + 3
-		self.mouthAt = 0
-		self.crouch = 0
-		m.Parent = parent
-		self:apply()
-		return self
+	else
+		local skin, hair = rgb(226, 184, 156), rgb(184, 178, 174)
+		local sweater, trousers, boots = rgb(146, 52, 66), rgb(70, 58, 64), rgb(52, 36, 28)
+		limbs(add, trousers, boots, sweater, skin, 0.64)
+		-- cuerpo y delantal: el peto en la cintura, el faldón cuelga y ondea
+		add("waist", "Torso", Vector3.new(2, 2, 1.1), { 0, 1, 0 }, sweater)
+		add("waist", "Apron", Vector3.new(1.6, 1.3, 0.12), { 0, 1.1, -0.6 }, WALNUT_L, Enum.Material.WoodPlanks)
+		add("skirt", "ApronSkirt", Vector3.new(1.6, 1.25, 0.12), { 0, -0.37, -0.6 }, WALNUT_L, Enum.Material.WoodPlanks)
+		add("waist", "ApronStrap", Vector3.new(1.7, 0.18, 1.15), { 0, 1.75, 0 }, WALNUT)
+		add("skirt", "Pocket", Vector3.new(0.7, 0.45, 0.06), { 0, -0.25, -0.68 }, BRASS, Enum.Material.Metal)
+		add("skirt", "Tuner", Vector3.new(0.18, 0.55, 0.1), { 0.25, -0.05, -0.7 }, BRASS_L, Enum.Material.Metal)
+		-- cabeza (del cuello)
+		self.head = add("neck", "Head", Vector3.new(1.6, 1.6, 1.5), { 0, 0.8, 0 }, skin)
+		add("neck", "Hair", Vector3.new(1.72, 0.55, 1.62), { 0, 1.67, 0.02 }, hair)
+		add("neck", "HairBack", Vector3.new(1.72, 1.1, 0.4), { 0, 1.1, 0.68 }, hair)
+		add("neck", "Bun", Vector3.new(0.75, 0.7, 0.75), { 0, 2.15, 0.45 }, hair)
+		self.eyes = {
+			add("neck", "EyeL", Vector3.new(0.2, 0.22, 0.05), { -0.36, 0.9, -0.76 }, rgb(40, 30, 30)),
+			add("neck", "EyeR", Vector3.new(0.2, 0.22, 0.05), { 0.36, 0.9, -0.76 }, rgb(40, 30, 30)),
+		}
+		for _, x in ipairs({ -0.36, 0.36 }) do
+			local ring = add("neck", "Glass", Vector3.new(0.06, 0.55, 0.55), { x, 0.9, -0.79 }, BRASS, Enum.Material.Metal, CFrame.Angles(0, math.rad(90), 0))
+			ring.Shape = Enum.PartType.Cylinder
+			ring.Transparency = 0.15
+		end
+		add("neck", "Bridge", Vector3.new(0.2, 0.06, 0.05), { 0, 0.93, -0.8 }, BRASS, Enum.Material.Metal)
+		add("neck", "Brows", Vector3.new(0.95, 0.08, 0.05), { 0, 1.2, -0.76 }, rgb(170, 160, 156))
+		self.mouth = add("neck", "Mouth", Vector3.new(0.5, 0.08, 0.05), { 0, 0.42, -0.76 }, rgb(150, 70, 70))
+		add("neck", "PhonesBand", Vector3.new(1.9, 0.2, 0.3), { 0, 1.95, -0.05 }, BRASS, Enum.Material.Metal)
+		add("neck", "PhonesSideL", Vector3.new(0.2, 0.7, 0.3), { -0.95, 1.55, -0.05 }, BRASS, Enum.Material.Metal)
+		add("neck", "PhonesSideR", Vector3.new(0.2, 0.7, 0.3), { 0.95, 1.55, -0.05 }, BRASS, Enum.Material.Metal)
+		add("neck", "CupL", Vector3.new(0.35, 0.8, 0.8), { -0.95, 0.95, 0 }, WALNUT, Enum.Material.WoodPlanks)
+		add("neck", "CupR", Vector3.new(0.35, 0.8, 0.8), { 0.95, 0.95, 0 }, WALNUT, Enum.Material.WoodPlanks)
+		self.speed = 6
 	end
-	-- piernas (de la cadera hacia abajo) y botas
-	for _, side in ipairs({ { "L", "hipL" }, { "R", "hipR" } }) do
-		add(side[2], "Leg" .. side[1], Vector3.new(0.75, 1.5, 0.75), { 0, -0.75, 0 }, trousers)
-		add(side[2], "Boot" .. side[1], Vector3.new(0.85, 0.5, 1.1), { 0, -1.75, -0.05 }, boots)
-	end
-	-- cuerpo y delantal (de la cintura)
-	add("waist", "Torso", Vector3.new(2, 2, 1.1), { 0, 1, 0 }, sweater)
-	add("waist", "Apron", Vector3.new(1.6, 2.4, 0.12), { 0, 0.55, -0.6 }, WALNUT_L, Enum.Material.WoodPlanks)
-	add("waist", "ApronStrap", Vector3.new(1.7, 0.18, 1.15), { 0, 1.75, 0 }, WALNUT)
-	add("waist", "Pocket", Vector3.new(0.7, 0.45, 0.06), { 0, 0.2, -0.68 }, BRASS, Enum.Material.Metal)
-	-- brazos (del hombro) y manos
-	for _, side in ipairs({ { "L", "shL" }, { "R", "shR" } }) do
-		add(side[2], "Arm" .. side[1], Vector3.new(0.65, 1.9, 0.65), { 0, -0.85, 0 }, sweater)
-		add(side[2], "Hand" .. side[1], Vector3.new(0.6, 0.5, 0.6), { 0, -2.0, 0 }, skin)
-	end
-	-- cabeza (del cuello)
-	add("neck", "Head", Vector3.new(1.6, 1.6, 1.5), { 0, 0.8, 0 }, skin)
-	add("neck", "Hair", Vector3.new(1.72, 0.55, 1.62), { 0, 1.67, 0.02 }, hair)
-	add("neck", "HairBack", Vector3.new(1.72, 1.1, 0.4), { 0, 1.1, 0.68 }, hair)
-	add("neck", "Bun", Vector3.new(0.75, 0.7, 0.75), { 0, 2.15, 0.45 }, hair)
-	self.eyes = {
-		add("neck", "EyeL", Vector3.new(0.2, 0.22, 0.05), { -0.36, 0.9, -0.76 }, rgb(40, 30, 30)),
-		add("neck", "EyeR", Vector3.new(0.2, 0.22, 0.05), { 0.36, 0.9, -0.76 }, rgb(40, 30, 30)),
-	}
-	for _, x in ipairs({ -0.36, 0.36 }) do
-		local ring = add("neck", "Glass", Vector3.new(0.06, 0.55, 0.55), { x, 0.9, -0.79 }, BRASS, Enum.Material.Metal, CFrame.Angles(0, math.rad(90), 0))
-		ring.Shape = Enum.PartType.Cylinder
-		ring.Transparency = 0.15
-	end
-	add("neck", "Bridge", Vector3.new(0.2, 0.06, 0.05), { 0, 0.93, -0.8 }, BRASS, Enum.Material.Metal)
-	self.mouth = add("neck", "Mouth", Vector3.new(0.5, 0.08, 0.05), { 0, 0.42, -0.76 }, rgb(150, 70, 70))
-	add("neck", "PhonesBand", Vector3.new(1.9, 0.2, 0.3), { 0, 1.95, -0.05 }, BRASS, Enum.Material.Metal)
-	add("neck", "PhonesSideL", Vector3.new(0.2, 0.7, 0.3), { -0.95, 1.55, -0.05 }, BRASS, Enum.Material.Metal)
-	add("neck", "PhonesSideR", Vector3.new(0.2, 0.7, 0.3), { 0.95, 1.55, -0.05 }, BRASS, Enum.Material.Metal)
-	add("neck", "CupL", Vector3.new(0.35, 0.8, 0.8), { -0.95, 0.95, 0 }, WALNUT, Enum.Material.WoodPlanks)
-	add("neck", "CupR", Vector3.new(0.35, 0.8, 0.8), { 0.95, 0.95, 0 }, WALNUT, Enum.Material.WoodPlanks)
-
 	self.root = CFrame.new()
 	self.pose = {
-		legL = 0, legR = 0, bob = 0, torso = 0, crouch = 0,
-		armL = CFrame.identity, armR = CFrame.identity, headYaw = 0, headPitch = 0,
+		legL = 0, legR = 0, kneeL = 0, kneeR = 0, bob = 0, torso = 0, twist = 0, roll = 0, crouch = 0, skirt = 0,
+		armL = CFrame.identity, armR = CFrame.identity, elbowL = 0.15, elbowR = 0.15, headYaw = 0, headPitch = 0, headRoll = 0,
 	}
-	self.speed = 6
 	self.phase = 0
+	self.lastFoot = 0
 	self.talking = false
 	self.blinkAt = os.clock() + 2
 	self.mouthAt = 0
 	self.crouch = 0
 	m.Parent = parent
+	if kind == "coda" then
+		self:setHood(true)
+	end
 	self:apply()
 	return self
 end
 
--- Coloca a la Afinadora (pies en `cf`).
+-- Coda: capucha subida (el Silencio) o bajada (antes del Fundido).
+function Rig:setHood(up)
+	if self.kind ~= "coda" then
+		return
+	end
+	self.hood = up
+	for _, e in ipairs(self.parts) do
+		local name = e.part.Name
+		if table.find(CODA_HOOD, name) then
+			e.part.Transparency = up and 0 or 1
+		elseif table.find(CODA_BARE, name) then
+			e.part.Transparency = up and 1 or 0
+		end
+	end
+	self.head.Color = up and CODA_SHADOW or CODA_SKIN
+	for _, eye in ipairs(self.eyes) do
+		eye.Material = up and Enum.Material.Neon or Enum.Material.SmoothPlastic
+		eye.Color = up and rgb(170, 180, 200) or rgb(44, 36, 34)
+	end
+end
+
+-- Coloca al personaje (pies en `cf`).
 function Rig:place(cf)
 	self.root = cf
 	self:apply()
@@ -267,10 +337,12 @@ function Rig:face(pos)
 	self.faceTarget = pos
 end
 
+-- Mira a un punto o a una pieza (que puede moverse).
 function Rig:lookAt(pos)
 	self.lookTarget = pos
 end
 
+-- Señala (o agarra, con `bothHands`) un punto o una pieza.
 function Rig:pointAt(pos)
 	self.pointTarget = pos
 end
@@ -279,8 +351,16 @@ function Rig:talk(on)
 	self.talking = on
 end
 
+-- 0 de pie, 1 de rodillas (una rodilla en el suelo).
 function Rig:setCrouch(k)
 	self.crouch = k
+end
+
+local function targetOf(t, offset)
+	if typeof(t) == "Instance" then
+		return t.Parent and (t :: BasePart).Position + (offset or Vector3.zero) or nil
+	end
+	return t
 end
 
 function Rig:update(dt)
@@ -299,7 +379,9 @@ function Rig:update(dt)
 			end
 		else
 			local dir = to.Unit
-			local stepLen = math.min(to.Magnitude, self.speed * dt)
+			-- arranca y frena con suavidad (los primeros y últimos pasos)
+			self.walkSpeed = math.min(self.speed, (self.walkSpeed or 0) + dt * self.speed * 2.5, to.Magnitude * 2.2 + 0.6)
+			local stepLen = math.min(to.Magnitude, self.walkSpeed * dt)
 			-- `backwards`: anda de espaldas (tirando de algo que tiene delante)
 			local look = self.root.LookVector:Lerp(self.backwards and -dir or dir, math.min(1, dt * 7))
 			local p = pos + dir * stepLen
@@ -313,64 +395,95 @@ function Rig:update(dt)
 			self.root = CFrame.lookAt(self.root.Position, self.root.Position + Vector3.new(look.X, 0, look.Z))
 		end
 	end
+	if not walking then
+		self.walkSpeed = 0
+	end
+	local pace = walking and math.clamp(self.walkSpeed / math.max(self.speed, 0.1), 0.35, 1) or 0
 	if walking then
-		self.phase += dt * self.speed * 1.5
+		self.phase += dt * self.walkSpeed * 1.5
+		-- un paso cada vez que el seno cambia de signo: suena
+		local foot = math.sin(self.phase) >= 0 and 1 or -1
+		if foot ~= self.lastFoot then
+			self.lastFoot = foot
+			if self.onStep then
+				task.spawn(self.onStep, self, foot)
+			end
+		end
 	end
 	local k = math.min(1, dt * 10)
-	local swing = walking and math.sin(self.phase) * 0.6 or 0
-	P.legL = lerp(P.legL, swing + self.crouch * 0.9, k)
-	P.legR = lerp(P.legR, -swing + self.crouch * 0.5, k)
-	P.bob = walking and math.abs(math.sin(self.phase)) * 0.14 or math.sin(t * 1.6) * 0.03
-	P.crouch = lerp(P.crouch, self.crouch, math.min(1, dt * 4))
-	P.torso = lerp(P.torso, self.crouch * 0.45 + (self.talking and math.sin(t * 2.2) * 0.04 or 0), k)
+	local c = self.crouch
+	local swing = walking and math.sin(self.phase) * 0.55 * pace or 0
+	local lift = walking and math.cos(self.phase) * pace or 0
 
-	-- los brazos: al andar se balancean; al hablar, la derecha gesticula;
-	-- al señalar, apunta; agachada, alcanza
-	local armL = CFrame.Angles(-swing * 0.7, 0, math.rad(-5))
-	local armR = CFrame.Angles(swing * 0.7, 0, math.rad(5))
+	-- las piernas: la que avanza dobla la rodilla; de rodillas, la izquierda
+	-- planta el pie y la derecha apoya la rodilla en el suelo
+	P.legL = lerp(P.legL, swing + c * 1.57, k)
+	P.legR = lerp(P.legR, -swing + c * 0.2, k)
+	P.kneeL = lerp(P.kneeL, -math.max(0, lift) * 0.8 - c * 1.57, k)
+	P.kneeR = lerp(P.kneeR, -math.max(0, -lift) * 0.8 - c * 1.4, k)
+	P.bob = walking and (math.abs(math.sin(self.phase)) * 0.1 * pace) or math.sin(t * 1.6) * 0.025
+	P.crouch = lerp(P.crouch, c, math.min(1, dt * 4))
+	-- el tronco: respira, se inclina al agacharse, gira contra las piernas
+	-- y reparte el peso de un pie a otro cuando está quieto
+	local breathe = math.sin(t * 1.7) * 0.018
+	P.torso = lerp(P.torso, c * 0.32 + breathe + (walking and 0.05 * pace or 0) + (self.talking and math.sin(t * 2.2) * 0.035 or 0), k)
+	P.twist = lerp(P.twist, swing * 0.18, k)
+	P.roll = lerp(P.roll, walking and math.sin(self.phase) * 0.03 * pace or math.sin(t * 0.8) * 0.025, math.min(1, dt * 4))
+	-- el faldón: se queda atrás al andar y cae sobre los muslos al agacharse
+	local skirt = walking and (-0.14 * pace + math.sin(self.phase * 2) * 0.05) or math.sin(t * 1.3) * 0.02
+	P.skirt = lerp(P.skirt, skirt + c * 0.75, math.min(1, dt * 5))
+
+	-- los brazos (hombro + codo): balanceo al andar, gestos al hablar,
+	-- alcanzar al agacharse, señalar o agarrar con el brazo recto
+	local armL = CFrame.Angles(-swing * 0.85 + breathe, 0, math.rad(-6))
+	local armR = CFrame.Angles(swing * 0.85 + breathe, 0, math.rad(6))
+	local elbowL = 0.18 + math.max(0, swing) * 0.7
+	local elbowR = 0.18 + math.max(0, -swing) * 0.7
 	if self.talking and not walking then
-		armR = CFrame.Angles(math.rad(55 + math.sin(t * 3.1) * 14), 0, math.rad(14 + math.sin(t * 2.3) * 10))
-		armL = CFrame.Angles(math.rad(18 + math.sin(t * 2.6 + 1) * 8), 0, math.rad(-8))
+		armR = CFrame.Angles(math.rad(42 + math.sin(t * 3.1) * 14), 0, math.rad(16 + math.sin(t * 2.3) * 9))
+		elbowR = 0.95 + math.sin(t * 2.7) * 0.3
+		armL = CFrame.Angles(math.rad(14 + math.sin(t * 2.6 + 1) * 7), 0, math.rad(-10))
+		elbowL = 0.75 + math.sin(t * 2.1 + 2) * 0.15
 	end
-	if self.crouch > 0.3 then
-		armR = CFrame.Angles(math.rad(70), 0, math.rad(6))
+	if c > 0.3 then
+		armR = CFrame.Angles(math.rad(62), 0, math.rad(8))
+		elbowR = 0.35
+		armL = CFrame.Angles(math.rad(25), 0, math.rad(-12))
+		elbowL = 0.9
 	end
-	-- señalar o agarrar: el blanco puede ser un punto o una pieza que se
-	-- mueve; con `bothHands`, las dos manos (para tirar del fader)
-	local pointAt = self.pointTarget
-	if typeof(pointAt) == "Instance" then
-		pointAt = pointAt.Parent and (pointAt :: BasePart).Position + (self.gripOffset or Vector3.zero) or nil
-	end
+	local pointAt = targetOf(self.pointTarget, self.gripOffset)
 	if pointAt then
-		local shoulder = (self.root * CFrame.new(1.33, 3.85 - P.crouch * 0.7, 0)).Position
-		local dir = self.root:VectorToObjectSpace((pointAt - shoulder).Unit)
-		armR = CFrame.fromRotationBetweenVectors(Vector3.new(0, -1, 0), dir)
+		local drop = P.crouch * 0.8
+		local shoulder = (self.root * CFrame.new(1.33, 3.85 - drop, 0)).Position
+		armR = CFrame.fromRotationBetweenVectors(Vector3.new(0, -1, 0), self.root:VectorToObjectSpace((pointAt - shoulder).Unit))
+		elbowR = 0.05
 		if self.bothHands then
-			local shoulderL = (self.root * CFrame.new(-1.33, 3.85 - P.crouch * 0.7, 0)).Position
-			local dirL = self.root:VectorToObjectSpace((pointAt - shoulderL).Unit)
-			armL = CFrame.fromRotationBetweenVectors(Vector3.new(0, -1, 0), dirL)
+			local shoulderL = (self.root * CFrame.new(-1.33, 3.85 - drop, 0)).Position
+			armL = CFrame.fromRotationBetweenVectors(Vector3.new(0, -1, 0), self.root:VectorToObjectSpace((pointAt - shoulderL).Unit))
+			elbowL = 0.05
 		end
 	end
 	P.armL = P.armL:Lerp(armL, k)
 	P.armR = P.armR:Lerp(armR, math.min(1, dt * 6))
+	P.elbowL = lerp(P.elbowL, elbowL, k)
+	P.elbowR = lerp(P.elbowR, elbowR, math.min(1, dt * 6))
 
-	-- la cabeza mira a lo que le interesa; al hablar asiente un poco
-	local yaw, pitch = math.sin(t * 0.45) * 0.12, 0
-	local lookAt = self.lookTarget
-	if typeof(lookAt) == "Instance" then
-		lookAt = lookAt.Parent and (lookAt :: BasePart).Position or nil
-	end
+	-- la cabeza mira a lo que le interesa (con algo de retraso, como un
+	-- cuello de verdad); al hablar asiente y la ladea un poco
+	local yaw, pitch = math.sin(t * 0.45) * 0.1, 0
+	local lookAt = targetOf(self.lookTarget)
 	if lookAt then
 		local headAt = (self.root * CFrame.new(0, 4.9, 0)).Position
 		local d = self.root:VectorToObjectSpace((lookAt - headAt).Unit)
 		yaw = math.clamp(math.atan2(-d.X, -d.Z), -0.9, 0.9)
-		pitch = math.clamp(math.asin(math.clamp(d.Y, -1, 1)), -0.5, 0.45)
+		pitch = math.clamp(math.asin(math.clamp(d.Y, -1, 1)), -0.6, 0.45)
 	end
 	if self.talking then
 		pitch += math.sin(t * 6.5) * 0.04
 	end
-	P.headYaw = lerp(P.headYaw, yaw, math.min(1, dt * 5))
-	P.headPitch = lerp(P.headPitch, pitch, math.min(1, dt * 5))
+	P.headYaw = lerp(P.headYaw, yaw - P.twist * 0.6, math.min(1, dt * 4))
+	P.headPitch = lerp(P.headPitch, pitch - P.torso * 0.5, math.min(1, dt * 4))
+	P.headRoll = lerp(P.headRoll, self.talking and math.sin(t * 1.9) * 0.05 or 0, math.min(1, dt * 3))
 
 	-- parpadear
 	if t >= self.blinkAt then
@@ -399,16 +512,25 @@ end
 
 function Rig:apply()
 	local P = self.pose
-	local root = self.root * CFrame.new(0, P.bob - P.crouch * 0.7, 0)
-	local waist = root * CFrame.new(0, 2, 0) * CFrame.Angles(-P.torso, 0, 0)
+	local lowered = self.root * CFrame.new(0, P.bob - P.crouch * 0.8, 0)
+	local waist = lowered * CFrame.new(0, 2, 0) * CFrame.Angles(-P.torso, P.twist, P.roll)
+	local hipL = lowered * CFrame.new(-0.48, 2, 0) * CFrame.Angles(P.legL, 0, 0)
+	local hipR = lowered * CFrame.new(0.48, 2, 0) * CFrame.Angles(P.legR, 0, 0)
+	local shL = waist * CFrame.new(-1.33, 1.85, 0) * P.armL
+	local shR = waist * CFrame.new(1.33, 1.85, 0) * P.armR
 	local joints = {
 		root = self.root,
 		waist = waist,
-		hipL = root * CFrame.new(-0.48, 2, 0) * CFrame.Angles(P.legL, 0, 0),
-		hipR = root * CFrame.new(0.48, 2, 0) * CFrame.Angles(P.legR, 0, 0),
-		shL = waist * CFrame.new(-1.33, 1.85, 0) * P.armL,
-		shR = waist * CFrame.new(1.33, 1.85, 0) * P.armR,
-		neck = waist * CFrame.new(0, 2.05, 0) * CFrame.Angles(P.headPitch, P.headYaw, 0),
+		skirt = waist * CFrame.new(0, 0.45, 0) * CFrame.Angles(P.skirt, 0, 0),
+		hipL = hipL,
+		hipR = hipR,
+		kneeL = hipL * CFrame.new(0, -THIGH, 0) * CFrame.Angles(P.kneeL, 0, 0),
+		kneeR = hipR * CFrame.new(0, -THIGH, 0) * CFrame.Angles(P.kneeR, 0, 0),
+		shL = shL,
+		shR = shR,
+		elbowL = shL * CFrame.new(0, -0.95, 0) * CFrame.Angles(P.elbowL, 0, 0),
+		elbowR = shR * CFrame.new(0, -0.95, 0) * CFrame.Angles(P.elbowR, 0, 0),
+		neck = waist * CFrame.new(0, 2.05, 0) * CFrame.Angles(P.headPitch, P.headYaw, P.headRoll),
 	}
 	for _, e in ipairs(self.parts) do
 		e.part.CFrame = joints[e.joint] * e.off
@@ -557,6 +679,133 @@ local TOP = 0.35 -- la cara de arriba de la consola (sobre ORIGIN)
 
 local function emitter(parent, props)
 	return new("ParticleEmitter", props, parent)
+end
+
+--[[
+	EL MUNDO ALREDEDOR DE LA MESA (13/11/2026, tercera vuelta: "mejorar el
+	entorno"). Todo vive en el bucle de la cinemática:
+	  - LA PARTITURA: un pentagrama gigante que cruza el cielo detrás de las
+	    islas, con notas que fluyen por él (la canción del mundo). El
+	    Silencio la congela: las notas se paran, se vuelven grises y caen.
+	  - polvo en el aire, que brilla bajo las lámparas, y un HAZ de luz bajo
+	    cada lámpara (cuelgan de varillas que se pierden en la oscuridad);
+	  - un VÚMETRO de aguja por canal, en el borde de la mesa;
+	  - CABLES que cuelgan bajo la consola hacia el vacío;
+	  - dos ALTAVOCES enormes en la penumbra, cuyo cono late con la música.
+]]
+local function staffPoint(x, line)
+	-- detrás de las islas, visto desde la cámara (que mira hacia +Z)
+	return ORIGIN + Vector3.new(x, 46 + math.sin(x / 45) * 6 + line * 1.5, 95 + math.cos(x / 60) * 10)
+end
+
+local function decorate(s, folder)
+	local O = ORIGIN
+	local rng = Random.new(21)
+	-- la Partitura
+	s.staff = {}
+	for line = 0, 4 do
+		local x = -180
+		while x < 220 do
+			local a, b = staffPoint(x, line), staffPoint(x + 10, line)
+			local seg = box(folder, Vector3.new(0.2, 0.2, (b - a).Magnitude + 0.2), CFrame.lookAt((a + b) / 2, b), rgb(255, 238, 200), Enum.Material.Neon, { Transparency = 0.45 })
+			table.insert(s.staff, { part = seg, x = x })
+			x += 10
+		end
+	end
+	s.notes = {}
+	for k = 1, 30 do
+		local color = rgb(255, 226, 160)
+		local head = box(folder, Vector3.new(1.6, 1.1, 0.5), CFrame.new(), color, Enum.Material.Neon, { Transparency = 0.1 })
+		local stem = box(folder, Vector3.new(0.22, 3.4, 0.22), CFrame.new(), color, Enum.Material.Neon, { Transparency = 0.1 })
+		local flag = k % 3 == 0 and box(folder, Vector3.new(0.9, 0.3, 0.2), CFrame.new(), color, Enum.Material.Neon, { Transparency = 0.1 }) or nil
+		table.insert(s.notes, {
+			head = head, stem = stem, flag = flag, u = rng:NextNumber(), line = rng:NextInteger(-1, 9) * 0.5,
+			phase = rng:NextNumber(0, 6), fall = nil,
+		})
+	end
+	s.scoreSpeed = 11
+	-- el polvo en el aire
+	local dust = box(folder, Vector3.new(W + 20, 26, D + 20), O + Vector3.new(0, 13, 0), rgb(0, 0, 0), nil, { Transparency = 1 })
+	s.dust = new("ParticleEmitter", {
+		Texture = SPARKLE, Color = ColorSequence.new(rgb(255, 230, 190)), Rate = 26, Lifetime = NumberRange.new(6, 10),
+		Speed = NumberRange.new(0.1, 0.5), SpreadAngle = Vector2.new(180, 180), LightEmission = 0.5, LightInfluence = 0.6,
+		Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.2, 0.16), NumberSequenceKeypoint.new(1, 0) }),
+		Transparency = NumberSequence.new(0.25), Shape = Enum.ParticleEmitterShape.Box, ShapeStyle = Enum.ParticleEmitterShapeStyle.Volume,
+		Acceleration = Vector3.new(0.2, 0.05, 0),
+	}, dust)
+	-- lámparas colgantes con su haz de luz
+	s.beams = {}
+	for k = -2, 2 do
+		local at = O + Vector3.new(k * 30, 9, 12)
+		box(folder, Vector3.new(0.2, 40, 0.2), at + Vector3.new(0, 20.6, 0), rgb(40, 30, 24), Enum.Material.Metal)
+		box(folder, Vector3.new(2.6, 0.5, 2.6), at + Vector3.new(0, 0.7, 0), BRASS, Enum.Material.Metal)
+		box(folder, Vector3.new(1.6, 0.6, 1.6), at + Vector3.new(0, 1.2, 0), BRASS_L, Enum.Material.Metal)
+		box(folder, Vector3.new(1.2, 0.2, 1.2), at + Vector3.new(0, 0.38, 0), rgb(255, 230, 180), Enum.Material.Neon)
+		local holder = box(folder, Vector3.new(0.2, 0.2, 0.2), at, rgb(0, 0, 0), nil, { Transparency = 1 })
+		local a0 = new("Attachment", { Position = Vector3.new(0, 0.2, 0), Orientation = Vector3.new(0, 0, 90) }, holder)
+		local a1 = new("Attachment", { Position = Vector3.new(0, -8.6, 0), Orientation = Vector3.new(0, 0, 90) }, holder)
+		local beam = new("Beam", {
+			Attachment0 = a0, Attachment1 = a1, Width0 = 1.4, Width1 = 10, FaceCamera = true, LightEmission = 1, LightInfluence = 0,
+			Color = ColorSequence.new(rgb(255, 222, 170)), Segments = 1,
+			Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.78), NumberSequenceKeypoint.new(1, 0.97) }),
+		}, holder)
+		table.insert(s.beams, beam)
+	end
+	-- un vúmetro de aguja por canal, en el borde de la mesa (mirando a -Z)
+	for i, c in ipairs(s.channels) do
+		local x = channelX(i)
+		-- (la cara -Z mira a la cámara, que está a -Z; inclinado hacia atrás;
+		-- la derecha del que mira es -X: allí la zona roja)
+		local tilt = CFrame.new(O + Vector3.new(x - 6, TOP + 1.7, -D / 2 + 2.6)) * CFrame.Angles(math.rad(18), 0, 0)
+		box(folder, Vector3.new(5.2, 3.2, 0.6), tilt * CFrame.new(0, 0, 0.25), WALNUT_D, Enum.Material.WoodPlanks)
+		box(folder, Vector3.new(5.4, 0.25, 0.7), tilt * CFrame.new(0, 1.6, 0.2), BRASS, Enum.Material.Metal)
+		local face = box(folder, Vector3.new(4.5, 2.5, 0.1), tilt * CFrame.new(0, 0, -0.08), rgb(236, 222, 186), Enum.Material.SmoothPlastic)
+		-- la zona roja del final de la escala
+		box(folder, Vector3.new(1.1, 0.25, 0.04), tilt * CFrame.new(-1.45, 0.75, -0.15) * CFrame.Angles(0, 0, math.rad(28)), rgb(196, 70, 58))
+		local needle = box(folder, Vector3.new(0.1, 2.0, 0.05), CFrame.new(), rgb(40, 30, 26))
+		c.vu = { needle = needle, pivot = tilt * CFrame.new(0, -1.15, -0.18), angle = -0.95 }
+		new("PointLight", { Color = rgb(255, 214, 160), Range = 5, Brightness = 0.5, Shadows = false }, face)
+	end
+	-- cables que cuelgan bajo la consola
+	for _ = 1, 9 do
+		local z = rng:NextNumber() < 0.5 and -D / 2 + 3 or D / 2 - 3
+		local x1 = rng:NextNumber(-W / 2 + 4, W / 2 - 20)
+		local a = O + Vector3.new(x1, -5.4, z)
+		local b = O + Vector3.new(x1 + rng:NextNumber(8, 22), -5.4, z + rng:NextNumber(-4, 4))
+		local sag = rng:NextNumber(5, 14)
+		local color = ({ rgb(28, 24, 22), rgb(60, 26, 24), rgb(30, 34, 44) })[rng:NextInteger(1, 3)]
+		local prev = a
+		for n = 1, 12 do
+			local t = n / 12
+			local p = a:Lerp(b, t) - Vector3.new(0, sag * 4 * t * (1 - t), 0)
+			box(folder, Vector3.new(0.35, 0.35, (p - prev).Magnitude + 0.3), CFrame.lookAt((p + prev) / 2, p), color)
+			prev = p
+		end
+	end
+	-- dos altavoces enormes en la penumbra, mirando a la mesa
+	s.woofers = {}
+	for _, side in ipairs({ -1, 1 }) do
+		local at = O + Vector3.new(side * (W / 2 + 34), 6, -30)
+		local cf = CFrame.lookAt(at, O + Vector3.new(0, 6, 10))
+		box(folder, Vector3.new(15, 30, 10), cf, WALNUT_D, Enum.Material.WoodPlanks)
+		box(folder, Vector3.new(15.6, 0.8, 10.6), cf * CFrame.new(0, 15.2, 0), BRASS, Enum.Material.Metal)
+		for _, y in ipairs({ 7.5, -5 }) do
+			local size = y > 0 and 7 or 10
+			local ring = new("Part", {
+				Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false,
+				Size = Vector3.new(0.5, size + 1, size + 1), Color = BRASS, Material = Enum.Material.Metal,
+				CFrame = cf * CFrame.new(0, y, -5.1) * CFrame.Angles(0, math.rad(90), 0),
+			}, folder)
+			local cone = new("Part", {
+				Shape = Enum.PartType.Cylinder, Anchored = true, CanCollide = false, CanQuery = false, CastShadow = false,
+				Size = Vector3.new(0.6, size, size), Color = rgb(34, 30, 30), Material = Enum.Material.SmoothPlastic,
+				CFrame = ring.CFrame * CFrame.new(-0.2, 0, 0),
+			}, folder)
+			box(folder, Vector3.new(0.7, size * 0.3, size * 0.3), cone.CFrame * CFrame.new(-0.2, 0, 0), rgb(60, 52, 48))
+			table.insert(s.woofers, { part = cone, base = cone.CFrame })
+		end
+		new("PointLight", { Color = rgb(255, 196, 140), Range = 34, Brightness = 0.7, Shadows = false }, box(folder, Vector3.one, cf * CFrame.new(0, 0, -12), rgb(0, 0, 0), nil, { Transparency = 1 }))
+	end
 end
 
 local function buildScene()
@@ -718,11 +967,12 @@ local function buildScene()
 		Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.6), NumberSequenceKeypoint.new(1, 1) }),
 		EmissionDirection = Enum.NormalId.Left,
 	})
+	decorate(s, folder)
 	-- LA AFINADORA, a oscuras en el borde izquierdo de la consola (encima)
 	s.guide = StoryClient.newAfinadora(folder)
 	s.guideStart = O + Vector3.new(-64, TOP, -20)
 	s.guide:place(CFrame.lookAt(s.guideStart, s.guideStart + Vector3.new(1, 0, 0.6)))
-	new("PointLight", { Color = rgb(255, 222, 180), Range = 14, Brightness = 0.9, Shadows = false }, s.guide.model:FindFirstChild("HandL"))
+	new("PointLight", { Color = rgb(255, 222, 180), Range = 12, Brightness = 0.55, Shadows = false }, s.guide.model:FindFirstChild("HandL"))
 	s.guide.model.Parent = nil
 	return s
 end
@@ -828,9 +1078,42 @@ local function cinematic(o, deps, skipped)
 		greyIsland(c, 0.85)
 		setLeds(c, 0)
 	end
-	local music = new("Sound", { SoundId = "rbxassetid://9045830879", Volume = 0, Looped = false }, workspace)
-	music:Play()
-	tween(music, 3, { Volume = 0.45 }, Enum.EasingStyle.Linear)
+	-- Lira y Coda no salen hasta su plano
+	s.lira.Transparency, s.liraHalo.Transparency, s.liraLight.Brightness, s.liraFx.Rate = 1, 1, 0, 0
+	s.coda.model.Parent = nil
+
+	------------------------------------------------------------------
+	-- EL SONIDO (tercera vuelta): todo pasa por una "sala" con reverberación;
+	-- la música tiene un ecualizador para AHOGARLA cuando llega el Silencio.
+	------------------------------------------------------------------
+	local group = new("SoundGroup", { Name = "StoryMix", Volume = 1 }, game:GetService("SoundService"))
+	new("ReverbSoundEffect", { DecayTime = 2.4, Density = 0.85, Diffusion = 0.9, WetLevel = -9, DryLevel = 0 }, group)
+	local sounds = {}
+	-- `keep`: no se borra solo (bucles y la música)
+	local function play(id, volume, speed, looped, keep)
+		local snd = new("Sound", { SoundId = id, Volume = volume or 0.5, PlaybackSpeed = speed or 1, Looped = looped == true, SoundGroup = group }, workspace)
+		table.insert(sounds, snd)
+		snd:Play()
+		if not keep then
+			task.delay(12, function()
+				if snd.Parent then
+					snd:Destroy()
+				end
+			end)
+		end
+		return snd
+	end
+	local function fadeTo(snd, seconds, volume)
+		if snd and snd.Parent then
+			tween(snd, seconds, { Volume = volume }, Enum.EasingStyle.Linear)
+		end
+	end
+	local music = play("rbxassetid://9045830879", 0, 1, false, true)
+	local eq = new("EqualizerSoundEffect", { HighGain = 0, MidGain = 0, LowGain = 0, Priority = 1 }, music)
+	tween(music, 3, { Volume = 0.42 }, Enum.EasingStyle.Linear)
+	local bed = play(AUDIO.bed, 0, 1, true, true)
+	fadeTo(bed, 4, 0.22)
+	local choir, wind, heart, musicbox = nil, nil, nil, nil
 
 	-- LA CÁMARA: una base (que tweenean los planos o sigue algo) más el
 	-- vaivén de cámara en mano y los temblores.
@@ -847,8 +1130,18 @@ local function cinematic(o, deps, skipped)
 	local function look(from, at)
 		return CFrame.lookAt(from, at)
 	end
+	-- el latido de la chispa: lo marca el SONIDO del latido (su volumen
+	-- real en cada momento), así la imagen late exactamente con él
+	local peak, beatHigh = 1, false
+	local function pulse()
+		s.spark.Size = Vector3.one * 2.2
+		tween(s.spark, 0.45, { Size = Vector3.one * (s.pulseSize or 1.4) }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+		s.sparkFx:Emit(10)
+		s.sparkLight.Brightness = 4.5
+		tween(s.sparkLight, 0.45, { Brightness = 2.6 })
+		shake = math.max(shake, 0.005)
+	end
 	local fogT = -1
-	local t0 = os.clock()
 	local loop = RunService.RenderStepped:Connect(function(dt)
 		local t = os.clock()
 		-- la cámara
@@ -864,13 +1157,19 @@ local function cinematic(o, deps, skipped)
 		for _, st in ipairs(s.stars) do
 			st.part.Transparency = 0.2 + 0.6 * (0.5 + 0.5 * math.sin(t * 1.7 + st.phase))
 		end
-		-- las islas flotan y se mecen; los pilotos de los canales vivos bailan
+		-- las islas flotan y se mecen; los pilotos y las agujas de los
+		-- vúmetros de los canales vivos bailan con la música
 		for i, c in ipairs(s.channels) do
 			local bobY = math.sin(t * 0.7 + i * 1.3) * 0.7
 			c.island:PivotTo(CFrame.new(c.islandAt + Vector3.new(0, bobY, 0)) * CFrame.Angles(0, math.sin(t * 0.25 + i) * 0.08, math.sin(t * 0.4 + i) * 0.02))
+			local level = 0.5 + 0.5 * math.noise(t * 2.4, i * 3.1)
 			if c.lit then
-				local level = 3 + math.floor(5 * (0.5 + 0.5 * math.noise(t * 2.4, i * 3.1)) + 0.5)
-				setLeds(c, level)
+				setLeds(c, 3 + math.floor(5 * level + 0.5))
+			end
+			if c.vu then
+				local goal = c.lit and (-0.55 + level * 1.4) or -0.95
+				c.vu.angle = lerp(c.vu.angle, goal, math.min(1, dt * (c.lit and 9 or 3)))
+				c.vu.needle.CFrame = c.vu.pivot * CFrame.Angles(0, 0, c.vu.angle) * CFrame.new(0, 1.0, 0)
 			end
 		end
 		-- las perillas del fondo giran despacio
@@ -878,6 +1177,31 @@ local function cinematic(o, deps, skipped)
 			local a = math.sin(t * kb.speed + kb.phase) * 1.2
 			kb.knob.CFrame = kb.base * CFrame.Angles(a, 0, 0)
 			kb.mark.CFrame = kb.knob.CFrame * CFrame.new(0.55, 0, 0.6)
+		end
+		-- LA PARTITURA: las notas fluyen por el pentagrama (o caen)
+		for _, n in ipairs(s.notes) do
+			local p
+			if n.fall then
+				n.vy -= dt * 14
+				n.pos += Vector3.new(0, n.vy * dt, 0)
+				n.spin += dt * n.spinSpeed
+				p = n.pos
+			else
+				n.u = (n.u + dt * s.scoreSpeed / 400) % 1
+				p = staffPoint(-180 + n.u * 400, n.line) + Vector3.new(0, math.sin(t * 1.3 + n.phase) * 0.15, 0)
+				n.pos, n.spin = p, 0
+			end
+			local cfN = CFrame.new(p) * CFrame.Angles(n.spin, 0, math.rad(22) + n.spin * 0.6)
+			n.head.CFrame = cfN
+			n.stem.CFrame = cfN * CFrame.new(0.72, 1.75, 0)
+			if n.flag then
+				n.flag.CFrame = cfN * CFrame.new(1.15, 3.1, 0) * CFrame.Angles(0, 0, math.rad(-30))
+			end
+		end
+		-- los altavoces: el cono late con la música
+		local loud = math.clamp(music.PlaybackLoudness / 500, 0, 1)
+		for _, w in ipairs(s.woofers) do
+			w.part.CFrame = w.base * CFrame.new(loud * 0.5, 0, 0)
 		end
 		-- el Silencio nace en el maestro (donde se deshizo Coda) y rueda
 		-- hacia la izquierda, tragándose los canales
@@ -898,6 +1222,16 @@ local function cinematic(o, deps, skipped)
 			s.sparkHalo.Position = s.spark.Position
 			s.sparkHalo.Size = Vector3.one * (2.6 + math.sin(t * 3.4) * 0.35)
 		end
+		if heart and heart.Parent and s.pulseOn then
+			local L = heart.PlaybackLoudness
+			peak = math.max(peak * 0.995, L, 1)
+			if not beatHigh and L > peak * 0.55 then
+				beatHigh = true
+				pulse()
+			elseif beatHigh and L < peak * 0.3 then
+				beatHigh = false
+			end
+		end
 		for _, trim in ipairs(s.masterTrim) do
 			trim.part.CFrame = s.masterKnob.CFrame * trim.off
 		end
@@ -915,7 +1249,7 @@ local function cinematic(o, deps, skipped)
 
 	local beats = {}
 	beats.open = function(sec)
-		shot(look(O + Vector3.new(-26, 66, -100), O + Vector3.new(0, 14, 0)), look(O + Vector3.new(-8, 36, -66), O + Vector3.new(0, 16, 0)), sec)
+		shot(look(O + Vector3.new(-30, 70, -110), O + Vector3.new(0, 18, 20)), look(O + Vector3.new(-8, 36, -66), O + Vector3.new(0, 18, 10)), sec)
 		tween(o.fade, 2.5, { BackgroundTransparency = 1 })
 	end
 	beats.channels = function(sec)
@@ -925,24 +1259,112 @@ local function cinematic(o, deps, skipped)
 		for i, c in ipairs(s.channels) do
 			task.delay((i - 1) * (sec / 4.6) + 0.4, function()
 				lightChannel(c, true)
+				play(AUDIO.chimes, 0.22, 0.8 + i * 0.1)
 			end)
 		end
-		tween(music, sec, { Volume = 0.55 }, Enum.EasingStyle.Linear)
+		tween(music, sec, { Volume = 0.5 }, Enum.EasingStyle.Linear)
+	end
+	-- EL MAESTRO Y EL ALUMNO (plano nuevo, tercera vuelta): un recuerdo
+	-- cálido. Coda, joven y sin capucha, ajusta el fader de los graves; Aria
+	-- se lo señala, él lo baja y lo vuelve a subir en su sitio, la isla
+	-- brilla, y ella le pone la mano en el hombro. Él la mira.
+	beats.mentor = function(sec)
+		local c = s.channels[4]
+		local knob = c.knob
+		local g, a = s.coda, s.guide
+		g.model.Parent, a.model.Parent = s.folder, s.folder
+		g:setHood(false)
+		if not o.codaStop then
+			o.codaStop = g:run()
+		end
+		o.ariaStop = a:run()
+		local kx, ky, kz = knob.Position.X, knob.Position.Y, knob.Position.Z
+		-- de pie a 3,4 del fader, que solo se mueve ±1,5 (un ajuste fino):
+		-- así nunca se le mete debajo
+		local cp = Vector3.new(kx, O.Y + TOP, kz + 3.4)
+		g:place(CFrame.lookAt(cp, cp - Vector3.new(0, 0, 1)))
+		g.crouch, g.pose.crouch = 0.3, 0.3
+		g.gripOffset = Vector3.new(0, 0.9, 1.0)
+		g:pointAt(knob)
+		g:lookAt(knob)
+		local ap = cp + Vector3.new(3.4, 0, 1.4)
+		a:place(CFrame.lookAt(ap, Vector3.new(kx, ap.Y, kz)))
+		a:lookAt(knob)
+		a.gripOffset = nil
+		a:pointAt(knob.Position + Vector3.new(0, 1, 0))
+		local mid = cp + Vector3.new(1.7, 4.4, 0)
+		shot(look(mid + Vector3.new(3, 1.8, -15), mid + Vector3.new(0, 0.4, 0)), look(mid + Vector3.new(1.4, 1.2, -10.5), mid + Vector3.new(0, 0.2, 0)), sec, Enum.EasingStyle.Sine)
+		focusOn = mid
+		tween(dof, 1.2, { FarIntensity = 0.45, NearIntensity = 0.15 })
+		-- el color cálido del recuerdo
+		tween(cc, 1.5, { TintColor = rgb(255, 226, 192), Saturation = -0.06 })
+		task.delay(sec * 0.16, function()
+			play(AUDIO.slide, 0.22, 1.15)
+			tween(knob, 1.0, { Position = Vector3.new(kx, ky, kz + 1.5) }, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
+		end)
+		task.delay(sec * 0.34, function()
+			a:pointAt(nil)
+			a:lookAt(g.head)
+		end)
+		task.delay(sec * 0.42, function()
+			play(AUDIO.slide, 0.22, 0.95)
+			tween(knob, 1.3, { Position = Vector3.new(kx, ky, kz - 1.5) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+			task.delay(1.2, function()
+				-- la isla de los graves brilla: lo ha hecho bien
+				tween(c.light, 0.3, { Brightness = 2.2 })
+				task.delay(0.6, function()
+					tween(c.light, 1.2, { Brightness = 0.9 })
+				end)
+				c.motes:Emit(40)
+				play(AUDIO.chimes, 0.35, 1)
+			end)
+		end)
+		task.delay(sec * 0.68, function()
+			-- la mano de ella en su hombro; él la mira
+			g:pointAt(nil)
+			g.crouch = 0
+			a.gripOffset = Vector3.new(0, 0.35, 0)
+			a:pointAt(g.model:FindFirstChild("ArmR"))
+			a:lookAt(g.head)
+			g:lookAt(a.head)
+		end)
 	end
 	-- CODA Y LIRA: de perfil, él a la izquierda y la luz que canta delante;
-	-- cada nota suelta un anillo. Él tiende la mano, la luz se apaga y Coda
-	-- cae de rodillas con la mano todavía tendida.
+	-- su canción es una caja de música y cada nota suelta un anillo. Él
+	-- tiende la mano, la canción se frena y se apaga, y Coda cae de rodillas.
 	beats.coda = function(sec)
-		local g = s.coda
-		local stop = g:run()
-		o.codaStop = stop
+		local g, a = s.coda, s.guide
+		if o.ariaStop then
+			o.ariaStop()
+			o.ariaStop = nil
+		end
+		a:pointAt(nil)
+		a:lookAt(nil)
+		a.gripOffset = nil
+		a.model.Parent = nil
+		g.model.Parent = s.folder
+		if not o.codaStop then
+			o.codaStop = g:run()
+		end
+		g:setHood(false)
+		g:pointAt(nil)
+		g.gripOffset = nil
+		g.crouch, g.pose.crouch = 0, 0
+		g:place(CFrame.lookAt(s.codaAt, s.codaAt + Vector3.new(1, 0, 0)))
 		g:lookAt(s.lira)
+		-- aparece ella
+		tween(s.lira, 1.2, { Transparency = 0 })
+		tween(s.liraHalo, 1.2, { Transparency = 0.86 })
+		tween(s.liraLight, 1.2, { Brightness = 1.6 })
+		s.liraFx.Rate = 7
 		-- tres cuartos de frente: se le ve la cara y la luz entre los dos
 		local mid = s.codaAt + Vector3.new(1.8, 4.5, 0)
 		shot(look(s.codaAt + Vector3.new(8.5, 5.6, 11), mid), look(s.codaAt + Vector3.new(6.2, 5, 7.6), mid + Vector3.new(0, -0.2, 0)), sec, Enum.EasingStyle.Quad)
 		focusOn = mid
 		tween(dof, 1.5, { FarIntensity = 0.5, NearIntensity = 0.2 })
-		tween(music, sec, { Volume = 0.3 }, Enum.EasingStyle.Linear)
+		fadeTo(music, 2, 0.1)
+		musicbox = play(AUDIO.musicbox, 0, 1, true, true)
+		fadeTo(musicbox, 1.5, 0.6)
 		-- canta: la luz late y cada nota suelta un anillo de voz
 		local singing = true
 		task.spawn(function()
@@ -956,7 +1378,6 @@ local function cinematic(o, deps, skipped)
 					CFrame = CFrame.new(s.liraAt) * CFrame.Angles(0, math.rad(90 * (k % 2)), 0),
 				}, s.folder)
 				tween(ring, 1.4, { Size = Vector3.new(0.08, 7, 7), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-				sfx(SOUND.ping, 0.12, 1.1 + ({ 0, 0.12, 0.25, 0.12 })[k % 4 + 1])
 				task.wait(0.45)
 				tween(s.liraLight, 0.45, { Brightness = 1.3 }, Enum.EasingStyle.Sine)
 				task.wait(0.45)
@@ -966,28 +1387,37 @@ local function cinematic(o, deps, skipped)
 			g:pointAt(s.liraAt)
 		end)
 		task.delay(sec * 0.55, function()
-			-- se apaga: la última nota se queda colgando y se va
+			-- se apaga: la caja de música se frena como si se le acabara la
+			-- cuerda, y la luz se encoge y se va
 			singing = false
 			s.liraFx:Emit(30)
 			s.liraFx.Rate = 0
-			tween(s.lira, 2.4, { Transparency = 1, Size = Vector3.one * 0.25 }, Enum.EasingStyle.Sine)
-			tween(s.liraHalo, 1.6, { Transparency = 1 }, Enum.EasingStyle.Sine)
-			tween(s.liraLight, 2.4, { Brightness = 0 })
-			tween(music, 2.4, { Volume = 0.12 }, Enum.EasingStyle.Linear)
-			sfx(SOUND.ping, 0.25, 0.55)
+			tween(s.lira, 2.6, { Transparency = 1, Size = Vector3.one * 0.25 }, Enum.EasingStyle.Sine)
+			tween(s.liraHalo, 1.8, { Transparency = 1 }, Enum.EasingStyle.Sine)
+			tween(s.liraLight, 2.6, { Brightness = 0 })
+			if musicbox then
+				tween(musicbox, 2.8, { PlaybackSpeed = 0.32, Volume = 0 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+			end
+			fadeTo(music, 2.6, 0.04)
 		end)
 		task.delay(sec * 0.72, function()
 			-- de rodillas, la mano aún tendida hacia donde estaba
 			g:pointAt(nil)
 			g:setCrouch(1)
 			g:lookAt(s.liraAt - Vector3.new(0, 3.5, 0))
-			sfx(SOUND.thump, 0.35, 0.5)
+			play(AUDIO.step, 0.7, 0.7)
+			task.delay(0.25, function()
+				play(AUDIO.sub, 0.35, 0.7)
+			end)
+			choir = play(AUDIO.choir, 0, 1, true, true)
+			fadeTo(choir, 3, 0.16)
 		end)
 	end
-	-- EL FUNDIDO, en tres planos: (1) de frente, tras el fader maestro, dice
-	-- su frase con las manos en él; (2) lo arrastra hacia sí en dos tirones,
-	-- andando de espaldas, y a cada tirón los canales se apagan; (3) se
-	-- deshace en bruma gris, y de ella nace el Silencio.
+	-- EL FUNDIDO, en tres planos: (1) de frente, tras el fader maestro, con
+	-- la capucha ya puesta, dice su frase con las manos en él; (2) lo
+	-- arrastra hacia sí en dos tirones, andando de espaldas: a cada tirón los
+	-- canales caen y la Partitura se frena; (3) se deshace en bruma gris, y
+	-- de ella nace el Silencio.
 	beats.fade = function(sec)
 		local g = s.coda
 		local knob = s.masterKnob
@@ -995,7 +1425,13 @@ local function cinematic(o, deps, skipped)
 		local function standAt(z)
 			return Vector3.new(knob.Position.X, s.codaAt.Y, z + GRIP)
 		end
-		-- (1) corte: de pie tras el fader, mirándolo
+		play(AUDIO.whoosh, 0.25, 0.8)
+		if musicbox then
+			musicbox:Stop()
+		end
+		-- (1) corte: de pie tras el fader, mirándolo, la capucha puesta
+		g:setHood(true)
+		tween(cc, 0.8, { TintColor = rgb(226, 232, 255), Saturation = -0.12 })
 		g.crouch, g.pose.crouch = 0.45, 0.45
 		local p0 = standAt(knob.Position.Z)
 		g:place(CFrame.lookAt(p0, p0 - Vector3.new(0, 0, 1)))
@@ -1011,7 +1447,7 @@ local function cinematic(o, deps, skipped)
 		shot(look(h0 + Vector3.new(4.5, -1.2, -9), h0), look(h0 + Vector3.new(3, -0.9, -6.5), h0), sec * 0.28, Enum.EasingStyle.Sine)
 		focusOn = h0
 		tween(dof, 1, { FarIntensity = 0.45, NearIntensity = 0.25 })
-		tween(music, sec * 0.3, { Volume = 0.1 }, Enum.EasingStyle.Linear)
+		fadeTo(choir, 2, 0.3)
 		g:talk(true)
 		task.delay(sec * 0.22, function()
 			g:talk(false)
@@ -1023,10 +1459,16 @@ local function cinematic(o, deps, skipped)
 			g.backwards = true
 			g:walkTo(standAt(toZ))
 			tween(knob, seconds, { Position = goal }, Enum.EasingStyle.Quad, Enum.EasingDirection.InOut)
-			sfx(SOUND.whoosh, 0.35, 0.5)
+			play(AUDIO.slide, final and 0.7 or 0.55, final and 0.6 or 0.75)
 			task.delay(seconds, function()
-				sfx(SOUND.thump, final and 0.9 or 0.6, final and 0.32 or 0.42)
 				shake = final and 0.045 or 0.02
+				s.scoreSpeed = final and 0 or 4
+				if final then
+					play(AUDIO.boom, 0.8, 0.85)
+					play(AUDIO.sub, 0.8, 0.6)
+				else
+					play(AUDIO.sub, 0.55, 0.85)
+				end
 				for i, c in ipairs(s.channels) do
 					if final then
 						c.lit = false
@@ -1044,7 +1486,8 @@ local function cinematic(o, deps, skipped)
 					end
 				end
 				if final then
-					tween(music, 0.5, { Volume = 0.015 })
+					tween(music, 0.5, { Volume = 0.012 })
+					tween(eq, 0.5, { HighGain = -30, MidGain = -10 })
 					for _, e in ipairs(g.eyes) do
 						tween(e, 0.8, { Color = rgb(60, 62, 72) })
 					end
@@ -1064,6 +1507,7 @@ local function cinematic(o, deps, skipped)
 		end)
 		task.delay(sec * 0.74, function()
 			-- (3) se deshace: su cuerpo se vuelve bruma de cubos que se esparce
+			play(AUDIO.inhale, 0.55, 0.9)
 			local h = head()
 			shot(look(h + Vector3.new(3.2, -0.6, -7.2), h), look(h + Vector3.new(7, 3, -16), h), sec * 0.26, Enum.EasingStyle.Quad)
 			g:pointAt(nil)
@@ -1086,8 +1530,12 @@ local function cinematic(o, deps, skipped)
 		end)
 	end
 	beats.silence = function(sec)
-		shot(look(O + Vector3.new(-86, 26, -52), O + Vector3.new(0, 14, 0)) * CFrame.Angles(0, 0, math.rad(-6)), look(O + Vector3.new(-46, 32, -76), O + Vector3.new(10, 14, 0)) * CFrame.Angles(0, 0, math.rad(4)), sec)
-		sfx(SOUND.whoosh, 0.8, 0.6)
+		shot(look(O + Vector3.new(-86, 26, -52), O + Vector3.new(0, 18, 10)) * CFrame.Angles(0, 0, math.rad(-6)), look(O + Vector3.new(-46, 32, -76), O + Vector3.new(10, 18, 10)) * CFrame.Angles(0, 0, math.rad(4)), sec)
+		play(AUDIO.whoosh, 0.3, 0.6)
+		wind = play(AUDIO.wind, 0, 0.7, true, true)
+		fadeTo(wind, 2, 0.45)
+		fadeTo(choir, sec, 0.45)
+		fadeTo(bed, sec, 0.4)
 		focusOn = nil
 		dof.FarIntensity, dof.NearIntensity, dof.FocusDistance = 0.08, 0, 70
 		for _, f in ipairs(s.fog) do
@@ -1100,18 +1548,47 @@ local function cinematic(o, deps, skipped)
 			fogT = x
 		end)
 		tween(v, sec, { Value = 1.2 }, Enum.EasingStyle.Linear)
-		tween(cc, sec, { Saturation = -0.35 }, Enum.EasingStyle.Linear)
-		-- cada canal se apaga justo cuando la bruma le llega (del maestro
-		-- hacia la izquierda: los graves primero, la melodía al final)
+		tween(cc, sec, { Saturation = -0.4 }, Enum.EasingStyle.Linear)
+		-- cada cosa se apaga justo cuando la bruma le llega (del maestro
+		-- hacia la izquierda): los canales, los haces de luz, el pentagrama
+		-- y sus notas, que se vuelven grises y caen al vacío
 		local fogSpeed = 280 * 1.2 / sec
+		local function reachOf(x)
+			return math.max(0, (s.masterX + 10 - x) / fogSpeed)
+		end
 		for _, c in ipairs(s.channels) do
-			local reach = (s.masterX + 10 - channelX(c.index)) / fogSpeed
-			task.delay(reach, function()
+			task.delay(reachOf(channelX(c.index)), function()
 				lightChannel(c, false)
+				play(AUDIO.sub, 0.35, 0.75)
 				shake = 0.012
 			end)
 		end
-		tween(music, sec, { Volume = 0.06 }, Enum.EasingStyle.Linear)
+		for _, seg in ipairs(s.staff) do
+			task.delay(reachOf(seg.x), function()
+				tween(seg.part, 1.2, { Color = rgb(110, 110, 120), Transparency = 0.88 })
+			end)
+		end
+		for _, n in ipairs(s.notes) do
+			task.delay(reachOf(-180 + n.u * 400) + math.random() * 0.4, function()
+				if n.fall then
+					return
+				end
+				n.fall, n.vy, n.spinSpeed = true, math.random() * 2, (math.random() - 0.5) * 3
+				for _, p in ipairs({ n.head, n.stem, n.flag }) do
+					p.Material = Enum.Material.SmoothPlastic
+					tween(p, 0.6, { Color = rgb(120, 120, 130) })
+					tween(p, 2.8, { Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+				end
+			end)
+		end
+		for k, beam in ipairs(s.beams) do
+			task.delay(reachOf((k - 3) * 30), function()
+				beam.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.93), NumberSequenceKeypoint.new(1, 1) })
+			end)
+		end
+		s.dust.Color = ColorSequence.new(rgb(150, 150, 160))
+		s.dust.Rate = 6
+		tween(music, sec, { Volume = 0.03 }, Enum.EasingStyle.Linear)
 	end
 	beats.spark = function(sec)
 		local at = s.sparkRest
@@ -1122,29 +1599,32 @@ local function cinematic(o, deps, skipped)
 			tween(f.part, 2.5, { Transparency = 1 })
 		end
 		s.smoke.Rate = 0
+		fadeTo(wind, 3, 0)
+		fadeTo(choir, 3, 0.06)
+		fadeTo(bed, 3, 0.18)
 		task.delay(1.1, function()
-			-- la última nota de Lira, roja, cae despacio sobre la mesa
+			-- la última nota de Lira, roja, cae despacio sobre la mesa... y late
 			s.spark.Position = s.liraAt
 			s.spark.Transparency = 0
 			tween(s.sparkHalo, 0.8, { Transparency = 0.86 })
 			tween(s.spark, 1.2, { Position = s.sparkRest }, Enum.EasingStyle.Bounce, Enum.EasingDirection.Out)
-			tween(s.sparkLight, 0.6, { Brightness = 3 })
-			for k = 1, 5 do
-				task.delay(k * 1.05, function()
-					-- el latido: crece, suelta chispas y suena sordo
-					s.spark.Size = Vector3.one * 2.1
-					tween(s.spark, 0.5, { Size = Vector3.one * 1.4 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-					s.sparkFx:Emit(12)
-					sfx(SOUND.thump, 0.5, 0.45)
-					shake = 0.006
-				end)
-			end
+			tween(s.sparkLight, 0.6, { Brightness = 2.6 })
+			task.delay(1.0, function()
+				play(AUDIO.chimes, 0.16, 1.6)
+			end)
+			heart = play(AUDIO.heart, 0, 1, true, true)
+			fadeTo(heart, 1.5, 0.75)
+			s.pulseOn = true
 		end)
-		tween(music, sec, { Volume = 0.35 }, Enum.EasingStyle.Linear)
+		tween(eq, sec, { HighGain = -12, MidGain = -4 })
+		tween(music, sec, { Volume = 0.2 }, Enum.EasingStyle.Linear)
 	end
 	beats.line = function(sec)
-		tween(cc, sec * 0.7, { Saturation = 0 }, Enum.EasingStyle.Linear)
+		tween(cc, sec * 0.7, { Saturation = 0, TintColor = rgb(255, 246, 236) }, Enum.EasingStyle.Linear)
 		tween(dof, 1, { FarIntensity = 0.25, NearIntensity = 0 })
+		tween(eq, 2, { HighGain = 0, MidGain = 0 })
+		fadeTo(heart, 3, 0.3)
+		fadeTo(choir, 2, 0)
 		local y = 1.4
 		local points = {}
 		local x, z = s.sparkRest.X - O.X, s.sparkRest.Z - O.Z
@@ -1163,6 +1643,7 @@ local function cinematic(o, deps, skipped)
 		local speed = total / (sec - 1.5)
 		local head = s.spark
 		head.Size = Vector3.one * 1.6
+		s.pulseSize = 1.6
 		s.sparkFx.Rate = 20
 		local segs = {}
 		for k = 1, #points - 1 do
@@ -1192,7 +1673,7 @@ local function cinematic(o, deps, skipped)
 					segs[k].Size = Vector3.new(1.6, 1.6, shown + 1.6)
 					at = tip
 				end
-				-- cada giro: anillo de luz, clic y un golpe de cámara
+				-- cada giro: anillo de luz, una campanilla y un golpe de cámara
 				if d >= acc + len and k >= turned and k < #points - 1 then
 					turned = k + 1
 					local ring = new("Part", {
@@ -1201,7 +1682,8 @@ local function cinematic(o, deps, skipped)
 						CFrame = CFrame.new(b) * CFrame.Angles(0, 0, math.rad(90)),
 					}, s.folder)
 					tween(ring, 0.6, { Size = Vector3.new(0.2, 9, 9), Transparency = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
-					sfx(SOUND.ping, 0.35, 0.8 + (k % 3) * 0.1)
+					sfx(SOUND.ping, 0.18, 0.8 + (k % 3) * 0.1)
+					play(AUDIO.chimes, 0.08, 1.2 + (k % 4) * 0.08)
 					shake = 0.008
 				end
 				acc += len
@@ -1210,6 +1692,27 @@ local function cinematic(o, deps, skipped)
 			if not springDone and at.X < O.X + channelX(1) + 8 then
 				springDone = true
 				lightChannel(s.channels[1], true, 1.5)
+				play(AUDIO.chimes, 0.4, 1)
+				-- la Partitura vuelve a sonar, un poco: un tramo del pentagrama
+				-- se enciende y unas pocas notas rojas echan a andar
+				for _, seg in ipairs(s.staff) do
+					if seg.x < channelX(1) + 30 then
+						tween(seg.part, 1.5, { Color = rgb(255, 214, 190), Transparency = 0.55 })
+					end
+				end
+				for k = 1, 6 do
+					local n = s.notes[k]
+					n.fall = nil
+					n.u = (channelX(1) - 40 + k * 9 + 180) / 400
+					for _, p in ipairs({ n.head, n.stem, n.flag }) do
+						p.Material = Enum.Material.Neon
+						p.Color = rgb(255, 150, 130)
+						tween(p, 1.2, { Transparency = 0.15 })
+					end
+				end
+				s.scoreSpeed = 3
+				s.dust.Color = ColorSequence.new(rgb(255, 230, 190))
+				s.dust.Rate = 16
 			end
 			if d >= total or skipped() then
 				s.sparkFx.Rate = 4
@@ -1223,22 +1726,34 @@ local function cinematic(o, deps, skipped)
 		-- la Línea, se agacha a mirarla, se levanta y habla a cámara
 		local g = s.guide
 		g.model.Parent = s.folder
+		g:place(CFrame.lookAt(s.guideStart, s.guideStart + Vector3.new(1, 0, 0.6)))
+		g:pointAt(nil)
+		g.gripOffset = nil
 		local stop = g:run()
 		local lineAt = s.lineEnd or (O + Vector3.new(-45, 1.4, 2))
 		-- (la Línea acaba a la izquierda del canal 1: nada tapa el primer plano)
 		local stand = Vector3.new(lineAt.X - 4, O.Y + TOP, lineAt.Z - 6)
 		g.speed = 5
+		g.onStep = function()
+			play(AUDIO.step, 0.22, 0.95 + math.random() * 0.2)
+		end
+		-- hacia dónde hablará: hacia donde está ahora la cámara que la sigue
+		-- (el primer plano se pone justo ahí, así nunca sale de espaldas)
+		local talkDir = nil
 		g:lookAt(lineAt)
 		g:walkTo(stand, function()
+			g.onStep = nil
 			g:face(lineAt)
 			g:setCrouch(1)
+			play(AUDIO.step, 0.3, 0.8)
 			task.wait(1.6)
 			g:setCrouch(0)
 			task.wait(0.4)
 			-- a cámara
-			local cam = workspace.CurrentCamera.CFrame.Position
+			local p = g.root.Position
+			local cam = talkDir and (p + talkDir * 20) or workspace.CurrentCamera.CFrame.Position
 			g:face(cam)
-			g:lookAt(cam)
+			g:lookAt(Vector3.new(cam.X, p.Y + 4.6, cam.Z))
 		end)
 		follow = function()
 			local p = g.root.Position
@@ -1246,11 +1761,15 @@ local function cinematic(o, deps, skipped)
 		end
 		focusOn = g.root.Position
 		tween(dof, 1, { FarIntensity = 0.6, NearIntensity = 0.3 })
+		fadeTo(heart, 4, 0.12)
 		task.delay(sec * 0.45, function()
-			-- primer plano: la cara mientras habla
+			-- primer plano: la cara mientras habla (se gira hacia aquí)
 			local headAt = (g.root * CFrame.new(0, 4.9, 0)).Position
-			local front = (g.root.LookVector * Vector3.new(1, 0, 1))
+			local front = (workspace.CurrentCamera.CFrame.Position - g.root.Position) * Vector3.new(1, 0, 1)
 			front = front.Magnitude > 0 and front.Unit or Vector3.new(0, 0, -1)
+			talkDir = front
+			g:face(g.root.Position + front * 20)
+			g:lookAt(headAt + front * 20)
 			local fromCF = look(headAt + front * 13 + Vector3.new(3, 1.5, 0), headAt)
 			local toCF = look(headAt + front * 8 + Vector3.new(1.6, 0.6, 0), headAt)
 			shot(fromCF, toCF, sec * 0.55, Enum.EasingStyle.Quad)
@@ -1261,7 +1780,9 @@ local function cinematic(o, deps, skipped)
 	end
 	beats.close = function(sec)
 		tween(o.fade, sec * 0.8, { BackgroundTransparency = 0 })
-		tween(music, sec, { Volume = 0 })
+		for _, snd in ipairs({ music, bed, heart, choir, wind }) do
+			fadeTo(snd, sec, 0)
+		end
 	end
 
 	o.fade.BackgroundTransparency = 0
@@ -1276,6 +1797,8 @@ local function cinematic(o, deps, skipped)
 			deps.funnel(step, "prologo-" .. shotDef.beat)
 		end
 		step += 1
+		-- (para revisarla: en qué plano va, como atributo del jugador)
+		player:SetAttribute("StoryBeat", shotDef.beat)
 		local ok, err = pcall(beats[shotDef.beat], shotDef.seconds)
 		if not ok then
 			warn("[StoryClient] plano " .. shotDef.beat .. ": " .. tostring(err))
@@ -1299,7 +1822,10 @@ local function cinematic(o, deps, skipped)
 	end
 	o.fade.BackgroundTransparency = 0
 	loop:Disconnect()
-	music:Destroy()
+	for _, snd in ipairs(sounds) do
+		snd:Destroy()
+	end
+	group:Destroy()
 	cc:Destroy()
 	bloom:Destroy()
 	dof:Destroy()
