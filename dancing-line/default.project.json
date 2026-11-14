@@ -67,7 +67,9 @@
           "UseHeart": { "$className": "RemoteFunction" },
           "BuyHearts": { "$className": "RemoteFunction" },
           "UseGuide": { "$className": "RemoteFunction" },
-          "BuyGuide": { "$className": "RemoteFunction" }
+          "BuyGuide": { "$className": "RemoteFunction" },
+          "StoryDone": { "$className": "RemoteFunction" },
+          "StoryStep": { "$className": "RemoteEvent" }
         }
       }
     },

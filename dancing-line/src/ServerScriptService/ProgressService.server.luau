@@ -28,6 +28,8 @@ local Offers = require(Modules:WaitForChild("Offers"))
 local Titles = require(Modules:WaitForChild("Titles"))
 -- (13/11/2026) La economía: premios por progresar, corazones, guía (ver Economy).
 local Economy = require(Modules:WaitForChild("Economy"))
+-- (13/11/2026) La historia: el prólogo y su premio (ver Story).
+local Story = require(Modules:WaitForChild("Story"))
 local AnalyticsService = game:GetService("AnalyticsService")
 
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
@@ -75,6 +77,8 @@ local useHeart = remote("UseHeart", "RemoteFunction")
 local buyHearts = remote("BuyHearts", "RemoteFunction")
 local useGuide = remote("UseGuide", "RemoteFunction")
 local buyGuide = remote("BuyGuide", "RemoteFunction")
+local storyDone = remote("StoryDone", "RemoteFunction")
+local storyStep = remote("StoryStep", "RemoteEvent")
 -- Los permisos para continuar (UseHeart los deja; ReportRun los gasta).
 -- Declarada aquí arriba: la usa ReportRun, que va antes que UseHeart.
 local continueTokens = {}
@@ -1029,6 +1033,51 @@ end
 Players.PlayerRemoving:Connect(function(player)
 	continueTokens[player.UserId] = nil
 	guidePasses[player.UserId] = nil
+end)
+
+--[[
+	EL PRÓLOGO (13/11/2026, Story): al acabarlo (o saltarlo) se marca en
+	_story y, la primera vez, el premio para el viaje (100 notas y un
+	corazón). Y el EMBUDO del tutorial: cada paso que ve el jugador va a
+	Roblox (LogOnboardingFunnelStepEvent), para saber dónde se pierde gente.
+]]
+storyDone.OnServerInvoke = function(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	local after, reward = Story.finish(data._story)
+	data._story = after
+	if reward then
+		local wallet = walletOf(player)
+		wallet.notas += reward.notas
+		logEconomy(player, true, "Notas", reward.notas, wallet.notas, ECO.onboarding, "prologo")
+		local hearts = heartsOf(player)
+		local more, added = Economy.addHearts(hearts, reward.hearts)
+		setHearts(player, more)
+		logEconomy(player, true, "Corazones", added, more.hearts, ECO.onboarding, "prologo")
+		syncWallet(player)
+	end
+	queueSave(player)
+	return { ok = true, reward = reward }
+end
+
+local funnelSeen = {}
+storyStep.OnServerEvent:Connect(function(player, step, name)
+	if typeof(step) ~= "number" or typeof(name) ~= "string" or step < 1 or step > 40 then
+		return
+	end
+	step = math.floor(step)
+	local seen = funnelSeen[player.UserId] or {}
+	funnelSeen[player.UserId] = seen
+	if seen[step] then
+		return
+	end
+	seen[step] = true
+	pcall(function()
+		AnalyticsService:LogOnboardingFunnelStepEvent(player, step, string.sub(name, 1, 40))
+	end)
+end)
+Players.PlayerRemoving:Connect(function(player)
+	funnelSeen[player.UserId] = nil
 end)
 
 --[[

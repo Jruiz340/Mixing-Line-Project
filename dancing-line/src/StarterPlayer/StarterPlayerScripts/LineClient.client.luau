@@ -3501,6 +3501,50 @@ lobbyUI.back.MouseButton1Click:Connect(function()
 	end
 end)
 
+--[[
+	(13/11/2026) EL PRÓLOGO DE LA HISTORIA (StoryClient, fase D): la
+	cinemática de la mesa de mezclas y el recorrido con la Afinadora. La
+	primera vez sale solo (en vez de la bienvenida); luego, desde Perfil
+	("Ver el prólogo") o hablándole a la Afinadora en la plaza (solo el
+	recorrido).
+]]
+function lobbyUI.playStory(tourOnly)
+	if state ~= "lobby" then
+		return
+	end
+	task.spawn(function()
+		require(script.Parent:WaitForChild("StoryClient")).play({
+			UI = UI,
+			tourOnly = tourOnly,
+			setHud = function(on)
+				lobbyUI.frame.Visible = on
+			end,
+			music = sfx.lobbyMusic,
+			restoreLobby = function()
+				Theme.apply(Lobby.themeFor(settings.dark))
+			end,
+			uiTarget = function(name)
+				return name == "Play" and lobbyUI.play or nil
+			end,
+			funnel = function(step, name)
+				Remotes:WaitForChild("StoryStep"):FireServer(step, name)
+			end,
+			replay = function()
+				lobbyUI.playStory(true)
+			end,
+			onDone = function(reward, failed)
+				if failed then
+					return
+				end
+				progress._story = { prologue = true, rewarded = true }
+				if reward and lobbyUI.hearts then
+					lobbyUI.hearts.flash(string.format("Para el viaje: +%d notas y +%d corazón", reward.notas or 0, reward.hearts or 0))
+				end
+			end,
+		})
+	end)
+end
+
 -- Cada frame en la plaza: si el avatar esta en el umbral de un portal,
 -- se abre ese mundo. El toast de "proximamente" se apaga solo.
 local function stepLobby()
@@ -4116,6 +4160,22 @@ home.calibrate = require(script.Parent:WaitForChild("Calibrate")).build(gui, {
 		setSettings:FireServer(settings)
 	end,
 })
+-- (13/11/2026) Ver otra vez el prólogo de la historia: a la plaza y empieza.
+home.profileStoryButton = UI.button(home.profileCard, {
+	name = "StoryReplay", text = "Ver el prólogo de la historia", size = 15, order = 9, height = 44,
+})
+home.profileStoryButton.MouseButton1Click:Connect(function()
+	if state == "menu" then
+		local world = worldFilter
+		lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, function()
+			enterLobby(world)
+			task.delay(0.8, function()
+				lobbyUI.playStory(false)
+			end)
+		end)
+	end
+end)
+
 home.profileCalibrateButton.MouseButton1Click:Connect(function()
 	home.calibrate.open()
 end)
@@ -4743,7 +4803,14 @@ task.spawn(function()
 			waited += task.wait(0.2)
 		end
 		if state == "lobby" then
-			require(script.Parent:WaitForChild("Welcome")).show(player:WaitForChild("PlayerGui"), { welcome = sfx.welcome })
+			-- (13/11/2026) La primera vez, el prólogo de la historia en vez de
+			-- la bienvenida (ver lobbyUI.playStory).
+			local story = typeof(progress._story) == "table" and progress._story or nil
+			if not (story and story.prologue == true) then
+				lobbyUI.playStory(false)
+			else
+				require(script.Parent:WaitForChild("Welcome")).show(player:WaitForChild("PlayerGui"), { welcome = sfx.welcome })
+			end
 		end
 	end)
 end)
