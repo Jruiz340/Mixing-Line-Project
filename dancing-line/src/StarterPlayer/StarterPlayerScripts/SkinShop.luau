@@ -36,6 +36,8 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Config = require(Modules:WaitForChild("Config"))
 local Premium = require(Modules:WaitForChild("Premium"))
+-- (14/11/2026) los personajes son los GUARDIANES de las Pistas
+local Pistas = require(Modules:WaitForChild("Pistas"))
 local LineLook = require(script.Parent:WaitForChild("LineLook"))
 
 local LineSkins = nil
@@ -106,14 +108,36 @@ local ICONS = {
 }
 SkinShop.ICONS = ICONS
 
+--[[
+	(14/11/2026) Lo de la LÍNEA delante (líneas y adornos; el dueño: "en la
+	tienda solo salen skins") y los personajes pasan a ser los GUARDIANES de
+	las Pistas, en silueta gris hasta liberarlos (PLAN_MUNDOS_Y_GUARDIANES.md).
+	Las estelas siguen quitadas (03/11/2026).
+]]
 local CATS = {
 	{ id = "destacados", icon = "⭐", label = "Destacado", tint = "butter" },
-	{ id = "figuras", icon = "🧸", label = "Personajes", tint = "lilac" },
 	{ id = "lineas", icon = "〰️", label = "Líneas", tint = "sky" },
 	{ id = "cabezas", icon = "🎩", label = "Adornos", tint = "peach" },
+	{ id = "figuras", icon = "🧸", label = "Guardianes", tint = "lilac" },
 	{ id = "especiales", icon = "💎", label = "Especiales", tint = "pink" },
 	{ id = "mio", icon = "🎒", label = "Lo mío", tint = "cloud" },
 }
+
+-- La Pista de un personaje ("campamento" para la familia del Campamento).
+local function pistaKey(id)
+	local g = Pistas.guardianOf(id)
+	if g then
+		return g.pista.id
+	end
+	return table.find(Pistas.CAMP, id) and "campamento" or nil
+end
+local function pistaOrder(id)
+	local g = Pistas.guardianOf(id)
+	if not g then
+		return table.find(Pistas.CAMP, id) and 90 or 0, 0
+	end
+	return (g.pista.n or 80) * 10, g.role == "mayor" and 0 or (g.index or 5)
+end
 
 local THEME_ICON = {
 	Animales = "🐾", Personajes = "🧑", Naturaleza = "🌸", ["Fantasía"] = "🐉", ["Sci-Fi"] = "🚀", Abstractas = "🌀",
@@ -362,6 +386,9 @@ function SkinShop.build(gui, ctx)
 			return "robux", string.format("R$ %d", skin.robux)
 		elseif skin.unlock then
 			return "locked", "🔒"
+		elseif Skins.guardianLocked(skin, stats) then
+			-- un guardián que el Silencio aún tiene: silueta gris, no se vende
+			return "muted", "Enmudecido"
 		end
 		return "price", "♪ " .. thousands(skin.price or 0)
 	end
@@ -620,7 +647,20 @@ function SkinShop.build(gui, ctx)
 	local sortTile, sortFace = tile(UI, right, { name = "Sort", size = UDim2.new(0, 190, 0, 46), pos = UDim2.new(1, 0, 0, 78), anchor = Vector2.new(1, 0), radius = 18, color = C.white, lip = C.lip })
 	local sortLabel = label(sortFace, "", { font = FONT.display, textSize = 15, size = UDim2.new(1, 0, 1, 0) })
 
-	local themeRow = frame(right, { name = "Themes", size = UDim2.new(1, 0, 0, 38), pos = UDim2.new(0, 0, 0, 132), alpha = 1, visible = false })
+	-- (14/11/2026) las Pistas no caben en una fila: se desliza de lado
+	local themeRow = Instance.new("ScrollingFrame")
+	themeRow.Name = "Themes"
+	themeRow.BackgroundTransparency = 1
+	themeRow.BorderSizePixel = 0
+	themeRow.Size = UDim2.new(1, 0, 0, 40)
+	themeRow.Position = UDim2.new(0, 0, 0, 132)
+	themeRow.ScrollingDirection = Enum.ScrollingDirection.X
+	themeRow.AutomaticCanvasSize = Enum.AutomaticSize.X
+	themeRow.CanvasSize = UDim2.new()
+	themeRow.ScrollBarThickness = 4
+	themeRow.ScrollBarImageColor3 = C.accent
+	themeRow.Visible = false
+	themeRow.Parent = right
 	local themeLayout = Instance.new("UIListLayout")
 	themeLayout.FillDirection = Enum.FillDirection.Horizontal
 	themeLayout.Padding = UDim.new(0, 6)
@@ -863,6 +903,29 @@ function SkinShop.build(gui, ctx)
 		end)
 		if ok then
 			view.figure = inst
+			-- (14/11/2026) un guardián enmudecido: una ESTATUA GRIS (el
+			-- Silencio le quitó el color), con sus sombras para que se lea
+			if (stateOf(skin)) == "muted" and inst and inst.model then
+				for _, d in ipairs(inst.model:GetDescendants()) do
+					if d:IsA("BasePart") then
+						local c = d.Color
+						local lum = 0.3 * c.R + 0.59 * c.G + 0.11 * c.B
+						local g = 0.34 + lum * 0.42
+						d.Color = Color3.new(g, g, g * 1.04)
+						d.Material = Enum.Material.SmoothPlastic
+						d.Reflectance = 0
+						if d:IsA("MeshPart") then
+							d.TextureID = ""
+						end
+					elseif d:IsA("SurfaceAppearance") then
+						d:Destroy()
+					elseif d:IsA("Decal") or d:IsA("Texture") then
+						d.Transparency = 1
+					elseif d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") or d:IsA("Light") then
+						d.Enabled = false
+					end
+				end
+			end
 		else
 			warn("[SkinShop] no se pudo armar " .. tostring(skin.figure) .. ": " .. tostring(inst))
 		end
@@ -949,6 +1012,8 @@ function SkinShop.build(gui, ctx)
 			return text, C.butter, C.butterLip, rgb(90, 60, 0)
 		elseif state == "locked" then
 			return "🔒 " .. (skin.desc or ""), C.grey, C.greyLip, C.inkSoft
+		elseif state == "muted" then
+			return text, rgb(92, 90, 96), rgb(56, 54, 60), rgb(214, 210, 216)
 		end
 		-- Con precio: en ROJO si no te alcanza (guía de UI de Roblox).
 		local afford = (skin.price or 0) <= notas()
@@ -996,6 +1061,19 @@ function SkinShop.build(gui, ctx)
 		gradient(photo, rgb(46, 46, 64), rgb(18, 19, 28), 90)
 		photo.ClipsDescendants = true
 		picture(photo, skin, big)
+		-- Enmudecido: su silueta gris (el Silencio le quitó el color)
+		if (stateOf(skin)) == "muted" then
+			local pic = photo:FindFirstChild("Picture")
+			if pic and pic:IsA("ImageLabel") then
+				pic.ImageColor3 = rgb(150, 150, 158)
+				-- un velo gris encima: casi sin color, como la estatua
+				local veil = frame(photo, { name = "Veil", size = UDim2.new(1, 0, 1, 0), color = rgb(116, 114, 122), radius = 16 })
+				veil.BackgroundTransparency = 0.32
+				veil.ZIndex = pic.ZIndex + 1
+			elseif pic and pic:IsA("TextLabel") then
+				pic.TextTransparency = 0.7
+			end
+		end
 		frame(photo, { name = "RarityStrip", size = UDim2.new(1, 0, 0, 4), pos = UDim2.new(0, 0, 1, -4), color = rarity.color })
 		local badge = frame(f, { name = "Equipped", size = UDim2.new(0, 30, 0, 30), pos = big and UDim2.new(0, 166, 0, 12) or UDim2.new(1, -12, 0, 12), anchor = big and Vector2.zero or Vector2.new(1, 0), color = C.mint, radius = 15 })
 		stroke(badge, C.white, 2, 0)
@@ -1020,35 +1098,50 @@ function SkinShop.build(gui, ctx)
 	end
 
 	-- Lo que sale en cada sección.
+	--[[
+		(14/11/2026) La portada destaca lo de la LÍNEA: el destacado del día
+		es una línea o un adorno de los caros, y "más para tu línea" mezcla
+		las dos (4 líneas y 4 adornos), cambiando cada día. Los guardianes
+		tienen su propio cartel.
+	]]
 	local function featured()
-		local legends, epic = {}, {}
+		local byKind = { line = {}, head = {} }
 		for _, s in ipairs(Skins.LIST) do
-			if s.figure and s.figureRarity == "Legendaria" then
-				table.insert(legends, s)
-			elseif s.figure and s.figureRarity == "Épica" then
-				table.insert(epic, s)
+			local kind = Skins.kindOf(s)
+			-- (las casi invisibles no lucen en la portada)
+			if byKind[kind] and Skins.visible(s) and s.price and not s.robux and not s.unlock and not s.avatar and (s.transparency or 0) < 0.5 then
+				table.insert(byKind[kind], s)
 			end
 		end
 		local day = Skins.today()
-		-- El mismo que gira en la plataforma de la tienda del lobby.
-		local hero = Skins.featuredFigure(day)
-		local list, seen = {}, { [hero and hero.id or ""] = true }
-		local pool = table.clone(legends)
-		for _, s in ipairs(epic) do
-			table.insert(pool, s)
-		end
-		for k = 1, 5 do
-			local s = pool[(day * 11 + k * 7) % math.max(#pool, 1) + 1]
-			if s and not seen[s.id] then
-				seen[s.id] = true
-				table.insert(list, s)
+		local stars = {}
+		for _, list in pairs(byKind) do
+			table.sort(list, function(a, b)
+				if a.price ~= b.price then
+					return a.price > b.price
+				end
+				return a.id < b.id
+			end)
+			for k = 1, math.min(4, #list) do
+				table.insert(stars, list[k])
 			end
 		end
-		for _, id in ipairs({ "arcoiris", "estelaarcoiris", "alas", "galaxia", "fuego", "corona" }) do
-			local s = Skins.byId(id)
-			if s and not seen[id] and #list < 8 then
-				seen[id] = true
-				table.insert(list, s)
+		table.sort(stars, function(a, b)
+			return a.id < b.id
+		end)
+		local hero = stars[(day * 7) % math.max(#stars, 1) + 1]
+		local list, seen = {}, { [hero and hero.id or ""] = true }
+		for _, want in ipairs({ { "line", 4 }, { "head", 4 } }) do
+			local pool = byKind[want[1]]
+			local got, k = 0, 0
+			while got < want[2] and k < #pool * 2 do
+				k += 1
+				local s = pool[(day * 11 + k * 7) % math.max(#pool, 1) + 1]
+				if s and not seen[s.id] then
+					seen[s.id] = true
+					got += 1
+					table.insert(list, s)
+				end
 			end
 		end
 		return hero, list
@@ -1070,7 +1163,7 @@ function SkinShop.build(gui, ctx)
 			if not Skins.visible(s) then
 				ok = false -- retirados (03/11/2026): ni en "Lo mío"
 			elseif cat == "figuras" then
-				ok = Skins.kindOf(s) == "figure" and (self.theme == nil or s.theme == self.theme or s.id == "sinfigura")
+				ok = Skins.kindOf(s) == "figure" and (self.theme == nil or pistaKey(s.id) == self.theme or s.id == "sinfigura")
 			elseif cat == "mio" then
 				ok = owns(s)
 			else
@@ -1092,6 +1185,17 @@ function SkinShop.build(gui, ctx)
 			local fa, fb = (a.price or a.robux or a.unlock) == nil, (b.price or b.robux or b.unlock) == nil
 			if fa ~= fb then
 				return fa
+			end
+			-- Los guardianes, por Pista (en el orden en que se juegan) y el
+			-- Mayor delante de sus Menores.
+			if self.cat == "figuras" and self.sort == "rareza" then
+				local pa, ra = pistaOrder(a.id)
+				local pb, rb = pistaOrder(b.id)
+				if pa ~= pb then
+					return pa < pb
+				elseif ra ~= rb then
+					return ra < rb
+				end
 			end
 			-- Las líneas, por familia (Skins.LINE_FAMILIES) y luego precio.
 			if self.sort == "rareza" and a.family and b.family and a.family ~= b.family then
@@ -1141,8 +1245,46 @@ function SkinShop.build(gui, ctx)
 			if hero then
 				makeCard(content, hero, 1, UDim2.new(1, -8, 0, 186))
 			end
+			-- PARA TU LÍNEA: las tres partes, cada una a su sección
+			local trio = frame(content, { name = "ForTheLine", size = UDim2.new(1, -8, 0, 96), order = 2, alpha = 1 })
+			local trioLayout = Instance.new("UIListLayout")
+			trioLayout.FillDirection = Enum.FillDirection.Horizontal
+			trioLayout.Padding = UDim.new(0, 10)
+			trioLayout.SortOrder = Enum.SortOrder.LayoutOrder
+			trioLayout.Parent = trio
+			local counts = { lineas = 0, cabezas = 0 }
+			for _, s in ipairs(Skins.LIST) do
+				if Skins.visible(s) and counts[s.tab or ""] and Skins.kindOf(s) ~= "figure" then
+					counts[s.tab] += 1
+				end
+			end
+			for k, part in ipairs({
+				{ "lineas", "LÍNEAS", "El color, el brillo y el dibujo" },
+				{ "cabezas", "ADORNOS", "Lo que lleva encima" },
+			}) do
+				local _, pf = tile(UI, trio, {
+					name = part[1], size = UDim2.new(0.5, -5, 1, 0), order = k, radius = 18,
+					color = rgb(74, 48, 30), lip = rgb(40, 26, 18), top = rgb(104, 68, 42), grow = 1.04,
+					onClick = function()
+						setCat(part[1])
+					end,
+				})
+				label(pf, part[2], { font = FONT.display, textSize = 20, color = rgb(255, 214, 120), align = "Left", size = UDim2.new(1, -24, 0, 26), pos = UDim2.new(0, 14, 0, 12) })
+				label(pf, part[3], { font = FONT.bold, textSize = 12, color = rgb(242, 234, 216), align = "Left", size = UDim2.new(1, -24, 0, 16), pos = UDim2.new(0, 14, 0, 40) })
+				label(pf, counts[part[1]] .. " diseños  →", { font = FONT.display, textSize = 14, color = rgb(217, 164, 65), align = "Left", size = UDim2.new(1, -24, 0, 18), pos = UDim2.new(0, 14, 0, 62) })
+			end
+			-- LOS GUARDIANES: su cartel, con la historia
+			local freed, total = 0, 0
+			for _, s in ipairs(Skins.LIST) do
+				if Skins.kindOf(s) == "figure" and Pistas.guardianOf(s.id) then
+					total += 1
+					if not Skins.guardianLocked(s, ctx.stats()) or owns(s) then
+						freed += 1
+					end
+				end
+			end
 			local _, bannerFace = tile(UI, content, {
-				name = "NewFigures", size = UDim2.new(1, -8, 0, 92), order = 2, radius = 20,
+				name = "Guardians", size = UDim2.new(1, -8, 0, 92), order = 4, radius = 20,
 				-- Nogal y laton, como el resto (13/11/2026: era lila y la del
 				-- avatar naranja; el dueño: "un solo marco, sin un color por sección").
 				color = rgb(74, 48, 30), lip = rgb(40, 26, 18), top = rgb(104, 68, 42), grow = 1.02,
@@ -1150,13 +1292,14 @@ function SkinShop.build(gui, ctx)
 					setCat("figuras")
 				end,
 			})
-			label(bannerFace, "🧸 36 PERSONAJES", { font = FONT.display, textSize = 24, color = rgb(255, 214, 120), align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, 20, 0, 14) })
-			label(bannerFace, "Animales, astronautas, dragones… ¡corren EN LUGAR de tu línea!", { font = FONT.bold, textSize = 13, color = rgb(242, 234, 216), align = "Left", wrap = true, size = UDim2.new(1, -150, 0, 34), pos = UDim2.new(0, 20, 0, 46) })
-			label(bannerFace, "Ver todos →", { font = FONT.display, textSize = 18, color = rgb(217, 164, 65), size = UDim2.new(0, 130, 1, 0), pos = UDim2.new(1, -140, 0, 0) })
+			label(bannerFace, "LOS GUARDIANES DE LAS PISTAS", { font = FONT.display, textSize = 22, color = rgb(255, 214, 120), align = "Left", size = UDim2.new(1, -150, 0, 30), pos = UDim2.new(0, 20, 0, 14) })
+			label(bannerFace, string.format("El Silencio los enmudeció. Libéralos jugando y corren en lugar de tu línea · %d de %d despiertos", freed, total), { font = FONT.bold, textSize = 13, color = rgb(242, 234, 216), align = "Left", wrap = true, size = UDim2.new(1, -150, 0, 34), pos = UDim2.new(0, 20, 0, 46) })
+			label(bannerFace, "Verlos →", { font = FONT.display, textSize = 18, color = rgb(217, 164, 65), size = UDim2.new(0, 130, 1, 0), pos = UDim2.new(1, -140, 0, 0) })
 			local avatar = Skins.byId("avatar")
 			if avatar then
 				local _, avatarFace = tile(UI, content, {
 					name = "AvatarBanner", size = UDim2.new(1, -8, 0, 92), order = 3, radius = 20,
+					-- (14/11/2026: detrás de "para tu línea", antes que los guardianes)
 					color = rgb(74, 48, 30), lip = rgb(40, 26, 18), top = rgb(104, 68, 42), grow = 1.02,
 					onClick = function()
 						choose(avatar)
@@ -1174,8 +1317,8 @@ function SkinShop.build(gui, ctx)
 				local st, stText = stateOf(avatar)
 				label(avatarFace, st == "robux" and stText or (st == "equipped" and "✓ Puesto" or "Tuyo"), { font = FONT.display, textSize = 20, color = rgb(217, 164, 65), size = UDim2.new(0, 120, 1, 0), pos = UDim2.new(1, -130, 0, 0) })
 			end
-			label(content, "MÁS PARA TI HOY", { font = FONT.display, textSize = 16, color = C.inkSoft, align = "Left", size = UDim2.new(1, 0, 0, 20), order = 4 })
-			local grid = newGrid(5)
+			label(content, "MÁS PARA TU LÍNEA HOY", { font = FONT.display, textSize = 16, color = C.inkSoft, align = "Left", size = UDim2.new(1, 0, 0, 20), order = 5 })
+			local grid = newGrid(6)
 			for i, skin in ipairs(list) do
 				makeCard(grid, skin, i)
 			end
@@ -1228,10 +1371,13 @@ function SkinShop.build(gui, ctx)
 			t:Destroy()
 		end
 		themeTiles = {}
+		-- (14/11/2026) por Pista, en el orden en que se juegan
 		local list = { { nil, "Todos" } }
-		for _, theme in ipairs(Skins.FIGURE_THEMES) do
-			table.insert(list, { theme, (THEME_ICON[theme] or "") .. " " .. theme })
+		for _, p in ipairs(Pistas.LIST) do
+			table.insert(list, { p.id, (p.name:gsub("^El ", ""):gsub("^La ", "")) })
 		end
+		table.insert(list, { "nucleo", "Núcleo" })
+		table.insert(list, { "campamento", "Campamento" })
 		for i, entry in ipairs(list) do
 			local key = entry[1] or "todos"
 			local on = (self.theme or "todos") == key
@@ -1311,12 +1457,21 @@ function SkinShop.build(gui, ctx)
 		local kind = Skins.kindOf(skin)
 		-- Todo se ve de cerca en el pedestal (el zigzag de lejos se quitó).
 		showFigure(skin)
+		-- enmudecido: el guardián es una estatua gris (showFigure) y el
+		-- fondo de la vitrina, gris
+		local muted = (stateOf(skin)) == "muted"
 		local rarity = rarityOf(skin)
 		rarityChip.BackgroundColor3 = rarity.color
 		rarityLabel.Text = string.upper(rarity.label)
-		stageGradient.Color = ColorSequence.new(lighten(rarity.color, 0.82), lighten(rarity.color, 0.55))
+		local stageTint = muted and rgb(150, 148, 156) or rarity.color
+		stageGradient.Color = ColorSequence.new(lighten(stageTint, 0.82), lighten(stageTint, 0.55))
 		local kindText = KIND[kind].icon .. "  " .. KIND[kind].label
-		if skin.theme then
+		local g = Pistas.guardianOf(skin.id)
+		if g then
+			kindText = (g.role == "mayor" and "Guardián Mayor" or "Guardián") .. "  ·  " .. g.pista.name
+		elseif table.find(Pistas.CAMP, skin.id) then
+			kindText = "Familia del Campamento"
+		elseif skin.theme then
 			kindText ..= "  ·  " .. (THEME_ICON[skin.theme] or "") .. " " .. skin.theme
 		end
 		kindLabel.Text = kindText
@@ -1361,6 +1516,12 @@ function SkinShop.build(gui, ctx)
 			priceLabel.TextColor3 = C.inkDim
 			setAction("Bloqueado", C.grey, C.greyLip, C.inkSoft)
 			noteLabel.Text = skin.desc or ""
+		elseif state == "muted" then
+			local lock = Pistas.lockText(skin.id)
+			priceLabel.Text = "Enmudecido"
+			priceLabel.TextColor3 = C.inkDim
+			setAction("Aún en silencio", C.grey, C.greyLip, C.inkSoft)
+			noteLabel.Text = lock and lock.how or ""
 		elseif state == "claim" then
 			priceLabel.Text = "¡Ganado!"
 			priceLabel.TextColor3 = C.gold
@@ -1630,7 +1791,7 @@ function SkinShop.build(gui, ctx)
 		right.Position = UDim2.new(0, 596, 0, 88)
 		right.Size = UDim2.new(0, 666, 0, 626)
 		title.Text = mode == "shop" and "TIENDA" or "ELIGE TU LOOK"
-		subtitle.Text = opts.subtitle or (mode == "shop" and "Personajes, líneas y adornos · se compran con notas que ganas jugando" or "")
+		subtitle.Text = opts.subtitle or (mode == "shop" and "Líneas, adornos y guardianes · se compran con notas que ganas jugando" or "")
 		self.query = ""
 		searchBox.Text = ""
 		local figure = worn("figure")

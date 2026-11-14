@@ -1,16 +1,18 @@
 ---
 name: mundos-y-guardianes
-description: "La visión del dueño (14/11/2026) para la historia: planetas con guardianes que son las skins, la Línea cayó, todo apagado al empezar, Fast Pass justo; propuesta en PLAN_MUNDOS_Y_GUARDIANES.md"
+description: "La estructura de la historia APROBADA por el dueño (14/11/2026): Pistas (planetas) con guardianes = skins, completar abre/perfecto da extra, Fast Pass justo, publicar solo con la Primavera; PLAN_MUNDOS_Y_GUARDIANES.md"
 metadata:
   node_type: memory
   type: project
   originSessionId: 60707f8a-b895-4073-b59b-2a6afbf1c4dd
-  modified: 2026-11-14T21:47:01.397Z
+  modified: 2026-11-14T22:12:30.546Z
 ---
 
-El 14/11/2026 el dueño dio su visión de la estructura del juego: un universo donde todo se mueve por la música; los biomas son PLANETAS (con otro nombre; propuesto "Pistas", unidos por "el Pentagrama" al "Núcleo") como las zonas del lobby, con 3-4 niveles cada uno; GUARDIANES por planeta que son las skins que ya existen; algo los ataca, su mundo se vuelve gris y deja de dar ritmo a la rama central; la Línea es un ser del reino que cayó; al empezar todo está apagado y se empieza por la Primavera; un jefe por mundo (el guardián, con animaciones dentro de un nivel normal); FAST PASS para adelantar mundos, nunca para jugar mejor ("las mismas condiciones para todos; lo demás, cosmético").
+El 14/11/2026 el dueño dio su visión y aprobó `PLAN_MUNDOS_Y_GUARDIANES.md` (raíz), que manda sobre la estructura (LORE.md lo dice): un universo que existe mientras suena; 7 **Pistas** (planetas, como las zonas del lobby) unidas por **el Pentagrama** (la rama central) al **Núcleo**; 4 guardianes por Pista que son las skins (Mayor = jefe; Menores, uno por nivel); Coda = Guardián del Núcleo que rompió el pacto; la Línea = una Nota que cayó a la Primavera; todo apagado al empezar.
 
-Propuesta escrita en `PLAN_MUNDOS_Y_GUARDIANES.md` (raíz): 7 Pistas + Núcleo, 36 skins repartidas (4 por Pista, 6 en el Núcleo, Morita y Pareja de Gala en el Campamento), Coda = Guardián del Núcleo, prólogo nuevo de ~50 s que se juega al final, reloj del ritmo, fases H1-H7.
+Respuestas del dueño (14/11): **completar** abre la Pista siguiente y el **perfecto** da lo extra; sí a los nombres; sí a los guardianes en **silueta gris** en la tienda; **promocionar más lo de la línea** (líneas y adornos; las estelas siguen quitadas desde el 03/11); **anotar para el futuro: más accesorios para la línea**; **primera publicación solo con la Primavera**; los niveles, más adelante, con el plan de Ruta de Ámbar.
 
-**Why:** dijo que la última cinemática "me deja sin sabor, no veo tanto ambiente, no me siento enganchado"; quiere historia, mecánicas y monetización combinadas.
-**How to apply:** no construir nada de esto hasta que responda las 4 preguntas de la sección 10 (sobre todo: pidió desbloquear con "perfecto" y se le propuso "completar"). Al aprobarse, pasarlo a `LORE.md`. Relacionado: [[pedido-futuro-historia-economia]], [[cine-y-detalle]].
+Hecho el 14/11: `Pistas.luau` + tienda con guardianes (estatua gris en la vitrina, "Enmudecido") y portada que destaca líneas y adornos.
+
+**Why:** quiere historia, mecánicas y monetización combinadas; "las mismas condiciones para todos, lo demás cosmético"; la cinemática anterior "me deja sin sabor".
+**How to apply:** seguir las fases H2 (reloj del ritmo), H3 (prólogo nuevo jugable ~50 s), H4 (mapa del Pentagrama, desbloqueos, Fast Pass) del documento; nada que dé ventaja por pagar. Relacionado: [[pedido-futuro-historia-economia]], [[cine-y-detalle]].

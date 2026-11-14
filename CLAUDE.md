@@ -68,15 +68,22 @@ Lo primero al abrir aquí:
 - Prólogo rehecho con Coda y Lira y revisado plano a plano con Play; **no está "terminado"** hasta que el dueño lo diga.
 - Ofertas = escaparate quieto (nada parpadea). Campamento herido que se cura con los 4 canales (`CampRestore`, `Story.campStage`, remoto `CampSeen`).
 
-### LO MÁS NUEVO (14/11/2026): la estructura de mundos y guardianes
-El dueño dio su visión de la historia (planetas = "Pistas" con 3-4 niveles y
-guardianes que son las skins; la Línea es un ser que cayó; todo apagado al
-empezar, se empieza por la Primavera; jefe por mundo; Fast Pass que adelanta
-y nunca da ventaja) y pidió cinemáticas que enganchen. Propuesta completa en
-**`PLAN_MUNDOS_Y_GUARDIANES.md`** (raíz), con 4 preguntas para él en la
-sección 10. **Esperar sus respuestas antes de construir.** Su orden de
-fases (H1-H7) va por delante de lo de abajo cuando lo apruebe. El 14/11 se
-guardó y publicó el place en Roblox a petición suya (versión 726).
+### LO MÁS NUEVO (14/11/2026): la estructura de mundos y guardianes, APROBADA
+El dueño dio su visión de la historia y aprobó la propuesta
+**`PLAN_MUNDOS_Y_GUARDIANES.md`** (raíz; manda sobre la estructura, LORE.md
+lo dice): 7 Pistas + el Núcleo, guardianes = skins, completar abre la
+siguiente y el perfecto da lo extra, Fast Pass sin ventaja, **primera
+publicación solo con la Primavera**, niveles más adelante con el plan de
+Ámbar. HECHO el 14/11: `Pistas.luau` y la tienda con guardianes en silueta
+gris (estatua en la vitrina) y lo de la línea delante (README, "Las PISTAS
+y sus GUARDIANES"). **Anotado por el dueño para el futuro: más accesorios
+para la línea.** Lo siguiente del plan: H2 (reloj del ritmo), H3 (prólogo
+nuevo), H4 (mapa del Pentagrama, desbloqueos, Fast Pass). El 14/11 se guardó
+y publicó el place en Roblox a petición suya (versión 726).
+Truco de prueba: para ver la tienda como un jugador normal, meter con el MCP
+un LocalScript en PlayerGui que haga `Config.editors[uid] = nil` (el
+`require` del MCP es otra copia del módulo). OJO: no capturar la pantalla
+entera de Windows ni traer Studio al frente si el dueño está usando el PC.
 
 ### Qué toca ahora (en orden) — al día el 13/11/2026 (noche)
 El 13/11 ya se jugó con Play en la laptop nueva (README: "Primer Play en la

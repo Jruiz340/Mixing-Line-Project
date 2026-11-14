@@ -5144,3 +5144,42 @@ El dueño: "todavía tenemos que hacer una optimización y una mejoría en el gu
 - **Ambientación por escena**: cálido en el recuerdo, frío al perderla, gris en el Silencio, rojo la nota; tiempo en las islas (arena, ventisca, humo); la Línea sale del canal de Lira y cruza la Mesa hacia el Gran Fader sin pisar ningún fader; al final, detrás de Aria se ven el Gran Fader y el fantasma de Coda ("Yo le enseñé a usar ese fader…").
 - **Optimización**: las islas van soldadas a una sola pieza (mecerlas mueve una pieza, no cientos), los pilotos solo se repintan si cambian, fuera las cuatro luces de los vúmetros, menos ceniza por segundo. Medido en Studio: 33-58 fps según el plano (con las capturas del MCP encima; lo más caro son los primeros planos con desenfoque).
 - Para revisarla: el atributo `StoryBeat` del jugador dice el plano actual.
+
+### Las PISTAS y sus GUARDIANES; la tienda con guardianes (14/11/2026, vista con Play)
+
+El dueño dio su visión de la historia y la aprobó el mismo día:
+`PLAN_MUNDOS_Y_GUARDIANES.md` (raíz). Siete planetas, las **Pistas**, unidos
+por **el Pentagrama** al **Núcleo**; cada Pista tiene 4 guardianes que son
+**skins de la tienda** (1 Mayor, el jefe, y 3 Menores); completar abre la
+Pista siguiente y el perfecto da lo extra; **Fast Pass** que adelanta y
+nunca da ventaja; primera publicación **solo con la Primavera**; los niveles,
+más adelante, con el plan de Ruta de Ámbar.
+
+- **`Pistas.luau`** (nuevo, compartido): las 7 Pistas (id, nombre, qué
+  toca, color, zonas del lobby, Mayor, Menores, niveles y nivel del
+  Guardián), el Núcleo (6 guardianes) y el Campamento (Morita y la Pareja de
+  Gala, siempre a la venta). `Pistas.freed(progress)`: cada nivel completado
+  libera a su Menor (el 1.º al 1.º…), el nivel del Guardián al Mayor; los
+  del Núcleo, en el final. `Pistas.locked`, `Pistas.lockText`. Prueba
+  `Pistas.spec` (las 36 skins, cada una en un solo sitio; niveles y zonas
+  que existen; liberar; el servidor no vende un guardián enmudecido).
+- **`Skins`**: `stats.freed` y `Skins.guardianLocked`; `Skins.buy` rechaza
+  un guardián enmudecido ("Sigue enmudecido: libéralo en su Pista"). Lo ya
+  comprado sigue siendo tuyo; las cuentas de prueba lo tienen todo.
+- **`Offers`**: ya no pone guardianes de oferta.
+- **La tienda (`SkinShop`)**: pestañas Destacado, **Líneas**, **Adornos**,
+  **Guardianes**, Especiales, Lo mío (las estelas siguen quitadas desde el
+  03/11). La portada destaca lo de la LÍNEA: el destacado del día es una
+  línea o un adorno (no las casi invisibles), dos carteles "LÍNEAS" y
+  "ADORNOS" con cuántos hay, y "MÁS PARA TU LÍNEA HOY" (4 líneas y 4
+  adornos que cambian cada día); el cartel de los guardianes dice cuántos
+  tienes despiertos. En Guardianes, el filtro es por Pista (fila que se
+  desliza) y el orden, por Pista con el Mayor delante. Un guardián
+  enmudecido: ficha con velo gris y "Enmudecido"; en la vitrina, una
+  **estatua gris** (colores a gris, sin texturas ni luces); el botón dice
+  "Aún en silencio" y debajo cómo liberarlo.
+- Visto con Play como un jugador normal (quitando la cuenta de prueba solo en
+  ese cliente). Pruebas 376/376 con Lune (377 en Studio), compila 257.
+- **Pendiente** (anotado por el dueño): hacer **más accesorios para la
+  línea**. Y lo que sigue del plan: el reloj del ritmo (H2), el prólogo
+  nuevo (H3) y el mapa del Pentagrama con el Fast Pass (H4).

@@ -29,6 +29,9 @@
 ]]
 
 local Config = require(script.Parent.Config)
+-- (14/11/2026) los personajes 3D son los GUARDIANES de las Pistas: hasta
+-- liberarlos no se venden (PLAN_MUNDOS_Y_GUARDIANES.md)
+local Pistas = require(script.Parent.Pistas)
 
 local Skins = {}
 
@@ -482,7 +485,8 @@ end
 	{ crowns = total de coronas, worlds = { [mundo] = true si completo todos } }
 ]]
 function Skins.stats(progress, levelsByWorld)
-	local stats = { crowns = 0, worlds = {}, achievements = {} }
+	-- freed: los guardianes liberados (Pistas.freed)
+	local stats = { crowns = 0, worlds = {}, achievements = {}, freed = Pistas.freed(progress) }
 	if progress and typeof(progress._achievements) == "table" then
 		stats.achievements = progress._achievements
 	end
@@ -518,6 +522,12 @@ function Skins.unlocked(skin, stats)
 		return stats.achievements ~= nil and stats.achievements[u.id] == true
 	end
 	return false
+end
+
+-- (14/11/2026) Si es un guardián que el Silencio aún tiene enmudecido: en la
+-- tienda sale en silueta gris y no se vende. Lo que ya era tuyo no cambia.
+function Skins.guardianLocked(skin, stats)
+	return skin ~= nil and Pistas.locked(skin.id, stats and stats.freed)
 end
 
 -- Si el diseño es del jugador (para usarlo). userId: para las cuentas que
@@ -561,6 +571,9 @@ function Skins.buy(wallet, id, stats, price)
 	local slot = Skins.SLOTS[Skins.kindOf(skin)]
 	if wallet.skins[id] or id == Skins.DEFAULT or (slot and id == slot.default) then
 		return nil, "ya es tuya"
+	end
+	if Skins.guardianLocked(skin, stats) then
+		return nil, "Sigue enmudecido: libéralo en su Pista"
 	end
 	local out = table.clone(wallet)
 	out.skins = table.clone(wallet.skins)

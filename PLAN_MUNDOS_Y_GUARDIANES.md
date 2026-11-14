@@ -1,9 +1,8 @@
 # Las Pistas y sus Guardianes — historia, estructura, economía y cine
 
 Propuesta del 14/11/2026 a partir de la idea del dueño (su texto, resumido
-en la sección 1). **Es una propuesta**: cuando el dueño responda las
-preguntas de la sección 10, lo aprobado pasa a `LORE.md` (que manda sobre
-todo texto) y a `PLAN_HISTORIA_Y_ECONOMIA.md`.
+en la sección 1). **APROBADA el mismo día** (respuestas en la sección 10):
+manda sobre la estructura del mundo (`LORE.md` lo dice en su cabecera).
 
 Se lee en el celular: secciones cortas, una idea por párrafo.
 
@@ -519,8 +518,10 @@ Cada fase termina en algo que el dueño puede ver con Play y aprobar.
    `claude_check` en PASS y la aprobación del dueño.
 6. **Fase H6 — Pista 2, el Desierto**: Caravana, Persecución y La tormenta
    ordenadas, y Ruta de Ámbar rehecha como nivel del T-Rex.
-7. **Fase H7 — Primera publicación**: con dos Pistas completas (8 niveles),
-   y las demás en gris en el mapa ("se están despertando").
+7. **Fase H7 — Primera publicación** (el dueño, 14/11: **solo con la
+   Primavera**): sus cuatro niveles, y las demás Pistas en gris en el mapa
+   ("se están despertando"). El Desierto llega en la primera
+   actualización.
 8. **Después**: el Invierno, el Volcán, la Selva, el Bosque y la Órbita, una
    por actualización, y el final en el Núcleo.
 
@@ -530,7 +531,23 @@ fase.
 
 ---
 
-## 10. Preguntas para el dueño
+## 10. Preguntas para el dueño — RESPONDIDAS el 14/11/2026
+
+1. **Completar** abre la Pista siguiente; el **perfecto** da lo extra (la
+   skin del Mayor, el nivel oculto y el 100 % del color).
+2. **Sí** a los nombres: Pistas, Pentagrama y Núcleo.
+3. **Sí** a los guardianes en **silueta gris** en la tienda. Y además:
+   **promocionar más lo de la propia línea** (líneas y adornos), porque "en
+   la tienda solo salen skins". HECHO el 14/11 (ver el README, "La tienda
+   con guardianes"). **Pendiente para el futuro: hacer más accesorios para
+   la línea.**
+4. **La primera publicación, solo con la Primavera.** La fase H7 queda así:
+   publicar con la Primavera completa (sus tres niveles y el del Colibrí);
+   el Desierto, en la primera actualización.
+5. **Los niveles, más adelante**, con el plan de niveles que iba avanzando
+   para Ruta de Ámbar (H5 y H6 esperan a eso).
+
+Las preguntas tal como se hicieron:
 
 1. **¿Perfecto o completar para abrir la Pista siguiente?** Pediste
    "perfecto". Propongo **completar** (los cuatro niveles), y que el

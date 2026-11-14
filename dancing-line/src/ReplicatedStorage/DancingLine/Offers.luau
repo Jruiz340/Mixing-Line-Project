@@ -21,6 +21,7 @@
 
 local Skins = require(script.Parent:WaitForChild("Skins"))
 local Premium = require(script.Parent:WaitForChild("Premium"))
+local Pistas = require(script.Parent:WaitForChild("Pistas"))
 
 local Offers = {}
 
@@ -65,7 +66,8 @@ end
 local function sellable()
 	local list = {}
 	for _, skin in ipairs(Skins.LIST) do
-		if skin.price and not skin.robux and not skin.unlock and not skin.retired then
+		-- (14/11/2026) sin guardianes: cada jugador los libera a su ritmo
+		if skin.price and not skin.robux and not skin.unlock and not skin.retired and not Pistas.guardianOf(skin.id) then
 			table.insert(list, skin)
 		end
 	end
