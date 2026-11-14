@@ -1393,17 +1393,56 @@ local function refreshGuide()
 	if not (settings.guide and play.world and level and level.solution) then
 		return
 	end
-	local ok, s = pcall(Run.play, play.world, level.solution, (play.length or 600) + 5)
-	if not ok then
+	local world, lvl = play.world, level
+	local function build()
+		if play.world ~= world or level ~= lvl or not settings.guide or guideModel then
+			return
+		end
+		local ok, s = pcall(Run.play, play.world, level.solution, (play.length or 600) + 5)
+		if not ok then
+			return
+		end
+		local points = {}
+		for _, p in ipairs(s.path) do
+			if p.kind == "turn" and p.source == "tap" then
+				table.insert(points, p)
+			end
+		end
+		guideModel = PathBuilder.buildArrows(workspace, points, theme)
+	end
+	--[[
+		(13/11/2026) LA GUÍA CUESTA (Economy): en los niveles del juego se
+		pide al servidor. Gratis en el de aprender y en tus 3 primeros intentos
+		de cada nivel; luego un pase de 10 min por ♪10 (o tenerla siempre por
+		♪150). Si no alcanza, esta partida va sin guía. Las pruebas del editor
+		no pagan.
+	]]
+	local official = currentLevelId and table.find(levelOrder, currentLevelId) and not results.editorReturn
+	if not (official and lobbyUI.economy) then
+		build()
 		return
 	end
-	local points = {}
-	for _, p in ipairs(s.path) do
-		if p.kind == "turn" and p.source == "tap" then
-			table.insert(points, p)
+	local levelId = currentLevelId
+	task.spawn(function()
+		local ok, r = pcall(function()
+			return Remotes:WaitForChild("UseGuide"):InvokeServer(levelId)
+		end)
+		if not (ok and typeof(r) == "table") then
+			build()
+			return
 		end
-	end
-	guideModel = PathBuilder.buildArrows(workspace, points, theme)
+		if r.ok then
+			build()
+			if r.how == "paid" then
+				lobbyUI.hearts.flash(string.format("Guía: pase de 10 min en este nivel · ♪%d", r.price or 0))
+			elseif r.how == "free" and r.freeLeft then
+				lobbyUI.hearts.flash(r.freeLeft > 0 and string.format("Guía gratis · te quedan %d intentos así", r.freeLeft)
+					or "Guía gratis (la última): luego ♪10 cada 10 min")
+			end
+		else
+			lobbyUI.hearts.flash(string.format("Sin guía esta vez: cuesta ♪%d y te faltan notas", r.need or 10))
+		end
+	end)
 end
 
 local function refreshGuideButton()
@@ -1774,6 +1813,13 @@ local function showResults(finished, fraction, diamonds, reason)
 	results.toEditor.Visible = testing
 	local canContinue = not finished and results.checkpoint ~= nil
 	results.continue.Visible = canContinue
+	-- (13/11/2026) Continuar cuesta un corazón (gratis en el nivel de
+	-- aprender): el botón lo dice antes de tocarlo.
+	if canContinue and lobbyUI.economy then
+		local left = player:GetAttribute("Hearts") or lobbyUI.economy.HEART_START
+		results.continue.Text = lobbyUI.economy.isLearning(currentLevelId) and "Continuar (gratis)"
+			or (left > 0 and string.format("Continuar (te quedan %d)", left) or "Continuar")
+	end
 	results.retry.Text = play.from and "Desde el inicio" or "Reintentar"
 	-- Botones cuadrados de contorno, del mismo tamaño (los centra la fila).
 	local w = UDim2.fromOffset(96, 84)
@@ -2480,6 +2526,16 @@ lobbyUI.players = UI.text(lobbyUI.card, {
 	position = UDim2.new(0, 192, 0, 48), width = UDim2.new(1, -198, 0, 24),
 })
 lobbyUI.players.TextWrapped = true
+-- (13/11/2026) LOS CORAZONES (Economy): su pastilla en tu tarjeta, junto a
+-- las notas (ocupa el sitio de "cuántos hay en la plaza", que ya dice el
+-- menú). Tocarla abre el puesto de corazones (HeartsUI).
+lobbyUI.economy = require(Modules:WaitForChild("Economy"))
+lobbyUI.hearts = require(script.Parent:WaitForChild("HeartsUI"))
+lobbyUI.hearts.setup({ UI = UI, gui = gui })
+lobbyUI.players.Visible = false
+lobbyUI.heartsPill = lobbyUI.hearts.pill(lobbyUI.card, {
+	position = UDim2.new(0, 192, 0, 46), size = UDim2.fromOffset(66, 28),
+})
 
 -- La rejilla de pastillas, a la izquierda.
 lobbyUI.nav = Instance.new("Frame")
@@ -3984,7 +4040,8 @@ results.menu.MouseButton1Click:Connect(function()
 		showMenu()
 	end
 end)
-results.continue.MouseButton1Click:Connect(function()
+-- Seguir desde el checkpoint, ya con el permiso del servidor (UseHeart).
+function lobbyUI.continueRun()
 	local c = results.checkpoint
 	if state ~= "dead" or not c then
 		return
@@ -4005,6 +4062,41 @@ results.continue.MouseButton1Click:Connect(function()
 	results.resume = { snap = c.snap, taps = prefix }
 	hud.levelName.Text = level.name .. "   ·   desde checkpoint"
 	startRun()
+end
+
+--[[
+	(13/11/2026) CONTINUAR CUESTA UN CORAZÓN (Economy). Se pide al servidor:
+	gratis en el nivel de aprender, un corazón si hay, o el de cortesía del
+	día si no hay ni corazones ni notas para uno. Si hace falta comprar,
+	se abre el puesto de corazones y, al comprar, sigue solo.
+]]
+function lobbyUI.askContinue()
+	if state ~= "dead" or not results.checkpoint then
+		return
+	end
+	local ok, result = pcall(function()
+		return Remotes:WaitForChild("UseHeart"):InvokeServer(currentLevelId)
+	end)
+	if ok and typeof(result) == "table" and result.ok then
+		lobbyUI.pendingContinue = false
+		if result.how == "heart" then
+			lobbyUI.hearts.flash(string.format("Un corazón menos · te quedan %d", result.hearts or 0))
+		elseif result.how == "courtesy" then
+			lobbyUI.hearts.flash("Este va de regalo: vuelve mañana por más corazones")
+		end
+		lobbyUI.continueRun()
+		return
+	end
+	lobbyUI.pendingContinue = true
+	lobbyUI.hearts.open("No te quedan corazones. Compra uno y sigues desde el checkpoint, o reintenta desde el inicio.")
+end
+results.continue.MouseButton1Click:Connect(lobbyUI.askContinue)
+lobbyUI.hearts.onBought(function()
+	if lobbyUI.pendingContinue and state == "dead" then
+		lobbyUI.pendingContinue = false
+		lobbyUI.hearts.close()
+		lobbyUI.askContinue()
+	end
 end)
 results.toEditor.MouseButton1Click:Connect(function()
 	local back = results.editorReturn

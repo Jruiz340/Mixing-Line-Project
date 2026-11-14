@@ -152,7 +152,7 @@ protocolo antes de enseñarse:
   gratis). Una vez por checkpoint.
 - **Cómo se ganan**: cofre (1/día, 3 en el 7º), primer completado de un
   nivel (1), logros, el desafío diario (1), y comprados.
-- **Precio**: **60 notas** uno (≈ un nivel completado), **250** el paquete
+- **Precio** (corregido por el dueño, 13/11: "un costo considerable"): **150 notas** uno, **650** el paquete
   de 5; con Robux, paquetes pequeños (respetando el tope de 10).
 - **Tope**: 10 guardados.
 - **Lo que NO hacen**: no cuentan para récords ni "perfecto" (ver 2.3.4).
@@ -383,7 +383,20 @@ paréntesis, lo pendiente de antes que se absorbe en ella.
 
 ---
 
-## 7. Preguntas para el dueño (deciden el rumbo)
+## 7. Preguntas para el dueño — RESPONDIDAS el 13/11/2026
+
+1. **Sí** a "La Gran Mezcla". (No eligió Afinadora/Afinador: se usa **la
+   Afinadora** hasta que diga otra cosa.)
+2. **Sí** a desbloquear por completar y el perfecto para lo extra, **pero
+   también se puede COMPRAR el nivel con notas** ("a lo mejor hay gente que
+   no logra progresar"): un desbloqueo permanente, caro pero alcanzable.
+3. **Sí** a corazones con Robux con tope y sin contar para récords, **pero
+   con notas deben costar un precio considerable** → corazón **150 notas**,
+   paquete de 5 **650** (antes se proponía 60 / 250).
+4. **Sí**: diamantes y coronas pagan solo la primera vez.
+5. **Primero C (economía) y D (prólogo)**: A y B (niveles) llevan semanas.
+
+Las preguntas tal como se hicieron:
 
 1. **La historia**: ¿te sirve "La Gran Mezcla" (los mundos son canales
    de una mesa de mezclas, el Silencio los apagó, la Línea los devuelve), o

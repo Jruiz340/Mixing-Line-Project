@@ -26,6 +26,9 @@ local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
 local Premium = require(Modules:WaitForChild("Premium"))
 local Offers = require(Modules:WaitForChild("Offers"))
 local Titles = require(Modules:WaitForChild("Titles"))
+-- (13/11/2026) La economía: premios por progresar, corazones, guía (ver Economy).
+local Economy = require(Modules:WaitForChild("Economy"))
+local AnalyticsService = game:GetService("AnalyticsService")
 
 local EditorStore = require(script.Parent:WaitForChild("EditorStore"))
 
@@ -67,6 +70,14 @@ local fishReel = remote("FishReel", "RemoteFunction")
 local claimTutor = remote("ClaimTutor", "RemoteFunction")
 local claimMinigame = remote("ClaimMinigame", "RemoteFunction")
 local animalEvent = remote("AnimalEvent", "RemoteFunction")
+-- (13/11/2026) Corazones y guía (Economy).
+local useHeart = remote("UseHeart", "RemoteFunction")
+local buyHearts = remote("BuyHearts", "RemoteFunction")
+local useGuide = remote("UseGuide", "RemoteFunction")
+local buyGuide = remote("BuyGuide", "RemoteFunction")
+-- Los permisos para continuar (UseHeart los deja; ReportRun los gasta).
+-- Declarada aquí arriba: la usa ReportRun, que va antes que UseHeart.
+local continueTokens = {}
 
 local progressStore = DataStoreService:GetDataStore("DancingLine_Progress_v1")
 local ghostStore = DataStoreService:GetDataStore("DancingLine_Ghosts_v1")
@@ -248,12 +259,59 @@ local function skinStats(data)
 end
 
 local function syncWallet(player)
-	local wallet = walletOf(player)
+	local wallet, data = walletOf(player)
 	player:SetAttribute("Notas", wallet.notas)
 	for _, slot in pairs(Skins.SLOTS) do
 		player:SetAttribute(slot.attribute, wallet[slot.field])
 	end
+	-- (13/11/2026) los corazones también se ven en la interfaz
+	player:SetAttribute("Hearts", Economy.heartsRecord(data._hearts).hearts)
 end
+
+-- Los corazones del jugador (Economy.heartsRecord), siempre al día.
+local function heartsOf(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._hearts = Economy.heartsRecord(data._hearts)
+	return data._hearts, data
+end
+
+local function setHearts(player, record)
+	local data = cache[player.UserId]
+	data._hearts = record
+	player:SetAttribute("Hearts", record.hearts)
+end
+
+--[[
+	LAS MÉTRICAS DE LA ECONOMÍA (13/11/2026): cada entrada o salida de notas
+	y corazones se apunta en Roblox (AnalyticsService), que la enseña en el
+	panel de la experiencia. Así se ajustan los precios con datos, no a ojo
+	(PLAN_HISTORIA_Y_ECONOMIA.md, 2.9). source = true si entra.
+]]
+local function logEconomy(player, source, currency, amount, balance, kind, sku)
+	if not amount or amount <= 0 then
+		return
+	end
+	pcall(function()
+		AnalyticsService:LogEconomyEvent(
+			player,
+			source and Enum.AnalyticsEconomyFlowType.Source or Enum.AnalyticsEconomyFlowType.Sink,
+			currency,
+			amount,
+			balance or 0,
+			kind,
+			sku
+		)
+	end)
+end
+local ECO = {
+	gameplay = Enum.AnalyticsEconomyTransactionType.Gameplay.Name,
+	shop = Enum.AnalyticsEconomyTransactionType.Shop.Name,
+	iap = Enum.AnalyticsEconomyTransactionType.IAP.Name,
+	timed = Enum.AnalyticsEconomyTransactionType.TimedReward.Name,
+	onboarding = Enum.AnalyticsEconomyTransactionType.Onboarding.Name,
+	contextual = Enum.AnalyticsEconomyTransactionType.ContextualPurchase.Name,
+}
 
 --[[
 	Logros (ver Achievements): contadores en _stats y lo cumplido en
@@ -560,6 +618,9 @@ local function entryOf(data, levelId)
 			crowns = typeof(raw.crowns) == "number" and raw.crowns or 0,
 			-- Cuantos diamantes tiene el nivel (para saber si es perfecto).
 			of = typeof(raw.of) == "number" and raw.of or nil,
+			-- (13/11/2026) el último día que lo completó (Economy: +20 el
+			-- primero de cada día)
+			clearDay = typeof(raw.clearDay) == "number" and raw.clearDay or nil,
 		}
 	end
 	return { done = false, best = 0, diamonds = 0, crowns = 0 }
@@ -658,6 +719,15 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 	if draft then
 		return
 	end
+	-- (13/11/2026) Continuar cuesta un corazón: solo vale si se pidió antes
+	-- (UseHeart dejó el permiso para este nivel). Sin permiso, no cuenta.
+	if from then
+		local token = continueTokens[player.UserId]
+		if not token or token.levelId ~= levelId or os.clock() - token.at > 900 then
+			return
+		end
+		continueTokens[player.UserId] = nil
+	end
 
 	-- Hasta donde llego: completado es 1; si no, lo que recorrio de lo que
 	-- dura el nivel (sin saberlo, nada: no se puede inventar un porcentaje).
@@ -668,6 +738,8 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 	ensureLoaded(player)
 	local data = cache[player.UserId]
 	local entry = entryOf(data, levelId)
+	-- Como estaba ANTES de esta corrida: la economía paga lo nuevo.
+	local before = { done = entry.done, diamonds = entry.diamonds, crowns = entry.crowns, clearDay = entry.clearDay }
 	local changed = data[levelId] == true or data[levelId] == nil
 	if finished and not entry.done then
 		entry.done = true
@@ -717,6 +789,12 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 			local wallet = walletOf(player)
 			wallet.notas += challenge.reward
 			player:SetAttribute("Notas", wallet.notas)
+			logEconomy(player, true, "Notas", challenge.reward, wallet.notas, ECO.timed, "desafio")
+			-- y un corazón (Economy)
+			local hearts = heartsOf(player)
+			local more, added = Economy.addHearts(hearts, Economy.HEARTS_CHALLENGE)
+			setHearts(player, more)
+			logEconomy(player, true, "Corazones", added, more.hearts, ECO.timed, "desafio")
 			achievementUnlocked:FireClient(player, { id = "daily", daily = true, name = "Desafío diario", reward = challenge.reward })
 		end
 		-- A la tabla del dia, si mejora lo suyo. Cuenta cada vez que se
@@ -737,16 +815,34 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		boardCache.at = -math.huge
 	end
 
-	-- Notas por la corrida (ya aceptada), tambien al continuar.
-	local earned = Skins.reward(finished, fraction, diamonds, crowns)
-	-- Con el VIP o el potenciador x2, mas (ver Premium).
-	earned = boosted(player, earned)
+	-- Notas por la corrida (ya aceptada), tambien al continuar. Desde el
+	-- 13/11/2026 se paga por PROGRESAR (Economy.runReward): la primera vez
+	-- mucho, repetir poco, y solo los diamantes y coronas nuevos.
+	local earned, parts, clearDay = Economy.runReward(before, {
+		finished = finished, fraction = fraction, diamonds = diamonds, crowns = crowns,
+	}, Daily.day())
+	if clearDay ~= before.clearDay then
+		entry.clearDay = clearDay
+		data[levelId] = entry
+		changed = true
+	end
+	-- El VIP y el x2 multiplican lo de jugar, no el premio de la primera vez.
+	local first = parts.firstClear or 0
+	earned = boosted(player, earned - first) + first
 	stats.notasEarned += earned
 	if earned > 0 then
 		local wallet = walletOf(player)
 		wallet.notas += earned
 		player:SetAttribute("Notas", wallet.notas)
+		logEconomy(player, true, "Notas", earned, wallet.notas, ECO.gameplay, first > 0 and "primera-vez" or "partida")
 		changed = true
+	end
+	-- Completar un nivel por primera vez regala un corazón.
+	if first > 0 then
+		local hearts = heartsOf(player)
+		local more, added = Economy.addHearts(hearts, Economy.HEARTS_FIRST_CLEAR)
+		setHearts(player, more)
+		logEconomy(player, true, "Corazones", added, more.hearts, ECO.gameplay, "primera-vez")
 	end
 	if changed then
 		queueSave(player)
@@ -828,10 +924,112 @@ claimChest.OnServerInvoke = function(player)
 	data._daily = after
 	local wallet = walletOf(player)
 	wallet.notas += notas
+	logEconomy(player, true, "Notas", notas, wallet.notas, ECO.timed, "cofre")
+	-- y corazones: uno, o tres el séptimo día de racha (Economy)
+	local hearts = heartsOf(player)
+	local more, added = Economy.addHearts(hearts, Economy.chestHearts(after.streak))
+	setHearts(player, more)
+	logEconomy(player, true, "Corazones", added, more.hearts, ECO.timed, "cofre")
 	queueSave(player)
 	syncWallet(player)
-	return { ok = true, reward = notas, streak = after.streak }
+	return { ok = true, reward = notas, streak = after.streak, hearts = added }
 end
+
+--[[
+	CORAZONES Y GUÍA (13/11/2026, Economy). Los permisos para continuar y los
+	pases de guía viven en memoria: duran la sesión.
+]]
+
+local guidePasses = {}
+
+-- Revivir en el checkpoint: gratis al aprender, un corazón, o la cortesía.
+useHeart.OnServerInvoke = function(player, levelId)
+	if typeof(levelId) ~= "string" then
+		return { ok = false }
+	end
+	local hearts = heartsOf(player)
+	local wallet = walletOf(player)
+	local after, how = Economy.revive(hearts, levelId, wallet.notas, Daily.day())
+	if not after then
+		return { ok = false, need = Economy.HEART_PRICE, notas = wallet.notas, hearts = hearts.hearts }
+	end
+	setHearts(player, after)
+	if how == "heart" then
+		logEconomy(player, false, "Corazones", 1, after.hearts, ECO.gameplay, "revivir")
+	end
+	continueTokens[player.UserId] = { levelId = levelId, at = os.clock() }
+	queueSave(player)
+	return { ok = true, how = how, hearts = after.hearts }
+end
+
+-- Comprar corazones con notas (1 o 5).
+buyHearts.OnServerInvoke = function(player, count)
+	if typeof(count) ~= "number" then
+		return { ok = false }
+	end
+	local hearts = heartsOf(player)
+	local wallet = walletOf(player)
+	local after, leftOrWhy, price = Economy.buyHearts(hearts, wallet.notas, count)
+	if not after then
+		return { ok = false, why = leftOrWhy }
+	end
+	wallet.notas = leftOrWhy
+	setHearts(player, after)
+	logEconomy(player, false, "Notas", price, wallet.notas, ECO.shop, "corazones-" .. count)
+	logEconomy(player, true, "Corazones", count, after.hearts, ECO.shop, "corazones-" .. count)
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, hearts = after.hearts, notas = wallet.notas }
+end
+
+-- Pedir la guía al empezar un nivel con ella puesta.
+useGuide.OnServerInvoke = function(player, levelId)
+	if typeof(levelId) ~= "string" then
+		return { ok = false }
+	end
+	local wallet, data = walletOf(player)
+	local passes = guidePasses[player.UserId] or {}
+	guidePasses[player.UserId] = passes
+	local now = os.time()
+	local record = Economy.guideRecord(data._guide)
+	local after, how, price = Economy.useGuide(record, levelId, wallet.notas, now, passes[levelId])
+	if not after then
+		return { ok = false, need = price, notas = wallet.notas }
+	end
+	data._guide = after
+	if how == "paid" then
+		wallet.notas -= price
+		passes[levelId] = now + Economy.GUIDE_PASS_SECONDS
+		logEconomy(player, false, "Notas", price, wallet.notas, ECO.contextual, "guia-pase")
+		syncWallet(player)
+	end
+	queueSave(player)
+	local left = how == "free" and (Economy.GUIDE_FREE_TRIES - (after.tries[levelId] or 0)) or nil
+	return { ok = true, how = how, price = price, freeLeft = left, passUntil = passes[levelId] }
+end
+
+-- Tener la guía siempre en un nivel.
+buyGuide.OnServerInvoke = function(player, levelId)
+	if typeof(levelId) ~= "string" then
+		return { ok = false }
+	end
+	local wallet, data = walletOf(player)
+	local after, leftOrWhy = Economy.buyGuide(Economy.guideRecord(data._guide), levelId, wallet.notas)
+	if not after then
+		return { ok = false, why = leftOrWhy }
+	end
+	data._guide = after
+	wallet.notas = leftOrWhy
+	logEconomy(player, false, "Notas", Economy.GUIDE_LEVEL_PRICE, wallet.notas, ECO.shop, "guia-nivel")
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, notas = wallet.notas }
+end
+
+Players.PlayerRemoving:Connect(function(player)
+	continueTokens[player.UserId] = nil
+	guidePasses[player.UserId] = nil
+end)
 
 --[[
 	La cima de la Torre del Ritmo. El cliente avisa al llegar, pero el
@@ -979,8 +1177,16 @@ fishReel.OnServerInvoke = function(player, token, success)
 		end
 	end
 	notas = boosted(player, notas)
+	-- (13/11/2026) la pesca, con tope diario como los demás (Economy)
+	local fishPay
+	data._fishPay, fishPay = Economy.fishPay(data._fishPay, notas, Daily.day())
+	if fishPay < notas then
+		out.capped = true
+	end
+	notas = fishPay
 	wallet.notas += notas
 	out.notas = notas
+	logEconomy(player, true, "Notas", notas, wallet.notas, ECO.gameplay, "pesca")
 	queueSave(player)
 	syncWallet(player)
 	syncPremium(player)
