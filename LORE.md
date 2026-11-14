@@ -75,6 +75,38 @@ Coda desapareció dentro de la bruma. Hoy es el **corazón del Silencio**: no
 un villano que quiere el mal, sino un padre que no quiere que nada más se
 acabe. Mientras él no suelte el fader, el Silencio crece.
 
+### Coda, más a fondo (14/11/2026)
+
+- **Su nombre** es la sección con la que termina una pieza musical: el que
+  mejor sabía cerrar canciones fue el que no pudo aceptar un final.
+- **De niño** se escondía bajo la Mesa Mayor a escuchar los faders. Aria lo
+  encontró allí y le enseñó el oficio; le regaló unos **auriculares de
+  latón** como los suyos. Su lema de joven: "El silencio también es parte de
+  la canción". Hoy el silencio es lo único que queda.
+- **Antes del Fundido**: abrigo azul noche de faldones, chaleco verde
+  azulado, pañuelo granate, barba corta, batuta de director. Cálido, risueño
+  cuando dirige a su hija.
+- **Su caída, en tres pasos** (cada uno peor que el anterior):
+  1. Cuando la voz de Lira empezó a apagarse, **subió su fader** noche tras
+     noche, por encima del tope, robándole sonido a los demás canales. El
+     desierto perdió el ritmo (tormentas), la nieve la armonía (ventiscas),
+     el volcán los graves (temblores).
+  2. Aria le pidió: **"Ninguna canción es eterna, Coda. Déjala terminar."**
+     Él se apartó de ella. (La culpa de Aria es doble: le enseñó el fader y
+     fue ella quien le dijo que la soltara.)
+  3. La noche de la última nota de Lira bajó el **Gran Fader**, la palanca
+     de latón al final de la Mesa, para que ese instante no acabara nunca.
+     Todo se congeló… menos esa nota.
+- **Después**: el mismo cuerpo, sin color; la capucha subida, la cara en
+  sombra y dos ojos pálidos; los auriculares rotos; la batuta partida; y de
+  los hombros se le caen cubos grises, como ceniza: el Silencio sale de él.
+- **Lo que quiere ahora** (objetivo): que nada se mueva, porque moverse es
+  acercarse a un final. Por eso **persigue a la Línea** (que avanza y
+  devuelve el tiempo al mundo)… sin saber que persigue la voz de su hija.
+- **Regla**: su pena explica lo que hace, pero no lo excusa. Sus actos son
+  malos y tienen víctimas (los mundos, los Enmudecidos). El final le
+  devuelve la paz, no a Lira.
+
 ## 4. La Línea
 
 En el instante del Fundido, una sola cosa no se detuvo: **la última nota

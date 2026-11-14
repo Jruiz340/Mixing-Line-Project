@@ -8,9 +8,9 @@ local Story = require(Modules:WaitForChild("Story"))
 local LevelCovers = require(Modules:WaitForChild("LevelCovers"))
 
 return function(t)
-	t.test("la cinemática dura entre 45 y 90 s, una frase por plano", function()
+	t.test("la cinemática dura entre 45 y 110 s, una frase por plano", function()
 		local s = Story.prologueSeconds()
-		t.ok(s >= 45 and s <= 90, "dura " .. s)
+		t.ok(s >= 45 and s <= 110, "dura " .. s)
 		for _, shot in ipairs(Story.PROLOGUE) do
 			t.ok(#shot.text <= 110, "frase corta: " .. shot.text)
 			t.ok(shot.seconds >= 2, "cada plano se deja ver")

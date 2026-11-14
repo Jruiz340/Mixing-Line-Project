@@ -37,7 +37,8 @@ Story.CHANNELS = {
 --[[
 	LA CINEMÁTICA DEL PRÓLOGO: planos con su duración y su frase (una por
 	plano, nunca más: "mostrar, no explicar"). `beat` dice qué pasa en la
-	escena; StoryClient lo interpreta. Total ≈ 85 s, y se puede saltar.
+	escena; StoryClient lo interpreta. Total ≈ 97 s, y se puede saltar.
+	El guion plano a plano está en GUION_PROLOGO.md (raíz).
 	(13/11/2026, segunda versión: el dueño pidió un lore "denso y heavy",
 	con razón para el Silencio. Ver LORE.md: Coda, el Gran Mezclador, perdió
 	a su hija Lira y bajó el fader maestro para que nada más terminara; de su
@@ -51,9 +52,13 @@ Story.PROLOGUE = {
 	{ beat = "channels", seconds = 9, text = "Los Mezcladores velaban la Mesa Mayor, para que ningún mundo callara a otro." },
 	-- (tercera vuelta) el maestro y el alumno: así pesa la última frase de Aria
 	{ beat = "mentor", seconds = 8, text = "Aria le enseñó el oficio. Pronto, el alumno mezclaba mejor que la maestra." },
-	{ beat = "coda", seconds = 10, text = "Coda sabía escuchar cada silencio. Menos uno: el de su hija, Lira." },
+	-- (14/11, GUION_PROLOGO.md) la caída de Coda en tres planos: la hija, la
+	-- voz que se apaga (y él que no la suelta), la súplica de Aria
+	{ beat = "lira", seconds = 8, text = "Y cada noche, en el canal de la Melodía, cantaba Lira. Su hija." },
+	{ beat = "fading", seconds = 9, text = "Cuando su voz empezó a apagarse, Coda la subió. Noche tras noche. Aunque el mundo se rompiera." },
+	{ beat = "plea", seconds = 7, speaker = Story.GUIDE_NAME, text = "Ninguna canción es eterna, Coda. Déjala terminar." },
 	{ beat = "fade", seconds = 10, speaker = Story.VILLAIN_NAME, text = "Si nada termina… nada se pierde." },
-	{ beat = "silence", seconds = 9, text = "Y el mundo se quedó quieto. Sin sonido. Sin color. Sin recuerdo." },
+	{ beat = "silence", seconds = 9, text = "El mundo se detuvo. Y de su pena nació el Silencio: borra el sonido, el color… y el recuerdo." },
 	{ beat = "spark", seconds = 6, text = "Pero una nota no quiso callar." },
 	{ beat = "line", seconds = 10, text = "Nadie sabe de dónde vino. Solo que, por donde pasa, el mundo recuerda." },
 	{ beat = "guide", seconds = 13, speaker = Story.GUIDE_NAME, text = "Yo le enseñé a usar ese fader… Ven. Aún podemos devolverle la voz al mundo. Y a él." },
