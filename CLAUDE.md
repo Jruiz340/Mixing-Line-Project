@@ -63,6 +63,11 @@ Lo primero al abrir aquí:
   tiempo con bucle A–B y mapa de dificultad, menú circular (clic derecho
   rápido), Academia con el capítulo "El taller pro".
 
+### Lo último (13/11/2026, madrugada; README: "Fase D, segunda vuelta", "Las OFERTAS, cuarta versión", "El CAMPAMENTO HERIDO")
+- La historia vive en **`LORE.md`** (raíz): Coda, Lira, el Fundido. Manda sobre todo texto. Regla nueva del dueño: **los diálogos no explican reglas de juego** (LORE §9, regla 6).
+- Prólogo rehecho con Coda y Lira y revisado plano a plano con Play; **no está "terminado"** hasta que el dueño lo diga.
+- Ofertas = escaparate quieto (nada parpadea). Campamento herido que se cura con los 4 canales (`CampRestore`, `Story.campStage`, remoto `CampSeen`).
+
 ### Qué toca ahora (en orden) — al día el 13/11/2026 (noche)
 El 13/11 ya se jugó con Play en la laptop nueva (README: "Primer Play en la
 laptop nueva", "El editor no abría", "Fase 9"): lobby revisado y arreglado,

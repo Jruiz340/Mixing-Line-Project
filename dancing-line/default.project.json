@@ -69,7 +69,8 @@
           "UseGuide": { "$className": "RemoteFunction" },
           "BuyGuide": { "$className": "RemoteFunction" },
           "StoryDone": { "$className": "RemoteFunction" },
-          "StoryStep": { "$className": "RemoteEvent" }
+          "StoryStep": { "$className": "RemoteEvent" },
+          "CampSeen": { "$className": "RemoteEvent" }
         }
       }
     },

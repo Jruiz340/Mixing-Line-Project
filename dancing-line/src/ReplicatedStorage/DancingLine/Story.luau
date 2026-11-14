@@ -19,7 +19,9 @@
 
 local Story = {}
 
-Story.GUIDE_NAME = "La Afinadora"
+-- (13/11/2026) La historia entera está en LORE.md (raíz): manda sobre esto.
+Story.GUIDE_NAME = "Aria, la Afinadora"
+Story.VILLAIN_NAME = "Coda"
 
 -- El premio del prólogo, una sola vez: para el viaje.
 Story.REWARD = { notas = 100, hearts = 1 }
@@ -35,15 +37,24 @@ Story.CHANNELS = {
 --[[
 	LA CINEMÁTICA DEL PRÓLOGO: planos con su duración y su frase (una por
 	plano, nunca más: "mostrar, no explicar"). `beat` dice qué pasa en la
-	escena; StoryClient lo interpreta. Total ≈ 62 s, y se puede saltar.
+	escena; StoryClient lo interpreta. Total ≈ 75 s, y se puede saltar.
+	(13/11/2026, segunda versión: el dueño pidió un lore "denso y heavy",
+	con razón para el Silencio. Ver LORE.md: Coda, el Gran Mezclador, perdió
+	a su hija Lira y bajó el fader maestro para que nada más terminara; de su
+	pena nació el Silencio; la última nota de Lira es la Línea.)
 ]]
 Story.PROLOGUE = {
-	{ beat = "open", seconds = 7, text = "Al principio, el mundo era una canción." },
-	{ beat = "channels", seconds = 10, text = "Cada mundo sonaba en su canal: la melodía, el ritmo, la armonía y los graves." },
-	{ beat = "silence", seconds = 10, text = "Hasta que llegó el Silencio, y los apagó uno a uno." },
-	{ beat = "spark", seconds = 7, text = "Solo quedó una chispa…" },
-	{ beat = "line", seconds = 11, text = "…la Línea. No puede detenerse: solo gira con el pulso." },
-	{ beat = "guide", seconds = 10, speaker = Story.GUIDE_NAME, text = "Si la Línea recorre los mundos, su música volverá. Ven: te enseño el campamento." },
+	-- (13/11/2026, tercera vuelta) El dueño: "algunos diálogos son demasiado
+	-- literales, como cuando explica lo que hace la línea; se siente
+	-- antinatural". Las frases sugieren; las reglas las enseña el juego.
+	{ beat = "open", seconds = 7, text = "Antes de todo hubo una canción. El mundo duraba lo que ella sonara." },
+	{ beat = "channels", seconds = 9, text = "Los Mezcladores velaban la Mesa Mayor, para que ningún mundo callara a otro." },
+	{ beat = "coda", seconds = 10, text = "Coda sabía escuchar cada silencio. Menos uno: el de su hija, Lira." },
+	{ beat = "fade", seconds = 10, speaker = Story.VILLAIN_NAME, text = "Si nada termina… nada se pierde." },
+	{ beat = "silence", seconds = 9, text = "Y el mundo se quedó quieto. Sin sonido. Sin color. Sin recuerdo." },
+	{ beat = "spark", seconds = 6, text = "Pero una nota no quiso callar." },
+	{ beat = "line", seconds = 10, text = "Nadie sabe de dónde vino. Solo que, por donde pasa, el mundo recuerda." },
+	{ beat = "guide", seconds = 13, speaker = Story.GUIDE_NAME, text = "Yo le enseñé a usar ese fader… Ven. Aún podemos devolverle la voz al mundo. Y a él." },
 	{ beat = "close", seconds = 3, text = "" },
 }
 
@@ -61,23 +72,67 @@ end
 	para mirar hacia allí; `ui` señala un botón de la interfaz.
 ]]
 Story.TOUR = {
-	{ id = "plaza", find = "Plaza", text = "Este es el Campamento de los Mezcladores. Aquí vuelve todo lo que la Línea recupera." },
-	{ id = "jugar", find = "Plaza", ui = "Play", text = "Con JUGAR eliges un tramo de canción. Empieza por Primera Luz: allí revivir y la guía son gratis." },
-	{ id = "tienda", find = "Room_tienda", text = "En la tienda viven los ecos: personajes que la Línea despertó. Con tus notas puedes llevarlos." },
-	{ id = "cofre", find = "ChestLid", text = "Cada día, el cofre: notas y corazones. Un corazón te devuelve al último checkpoint." },
-	{ id = "taller", find = "Room_taller", text = "El taller del Profe Noob: aquí se construyen caminos nuevos. Cualquiera puede hacer niveles." },
-	{ id = "portales", find = "WorldZone", text = "Los portales llevan a los mundos. El Silencio aún los cubre: se abrirán al recuperar cada canal." },
-	{ id = "fin", find = "Plaza", ui = "Play", text = "Toma: 100 notas y un corazón para el viaje. Cuando quieras, toca JUGAR." },
+	{ id = "plaza", find = "Plaza", text = "Esto es lo que queda del Campamento. El Silencio también llegó aquí… pero aún podemos arreglarlo." },
+	{ id = "jugar", find = "Plaza", ui = "Play", text = "Cuando quieras salir, toca JUGAR. Empieza por Primera Luz: allí caer no cuesta nada." },
+	{ id = "tienda", find = "Room_tienda", text = "Ahí viven los ecos: lo que la Línea despierta por el camino. Algunos querrán correr contigo." },
+	{ id = "cofre", find = "ChestLid", text = "Pásate por el cofre cada día. Guarda latidos: te devuelven al último lugar seguro." },
+	{ id = "taller", find = "Room_taller", text = "El taller del Profe Noob. Dice que cualquiera puede trazar un camino… y tiene razón." },
+	{ id = "portales", find = "WorldZone", text = "Esos portales llevan a los mundos. El Silencio aún los cubre. Ya se abrirán." },
+	{ id = "fin", find = "Plaza", ui = "Play", text = "Toma, para el viaje: 100 notas y un latido. Escucha bien… la canción te dirá cuándo girar." },
 }
 
--- Lo que guarda el jugador: { prologue = true cuando lo terminó o lo saltó, rewarded }.
+--[[
+	EL CAMPAMENTO HERIDO (13/11/2026, idea del dueño; LORE.md §6): al
+	principio el Silencio también alcanzó el Campamento, y cada canal que la
+	Línea recupera le devuelve algo. Un canal se recupera al COMPLETAR su
+	nivel (el primero de cada mundo, por ahora). La "etapa" es cuántos hay
+	(0 a 4); CampRestore (cliente) pinta lo que toca y, al subir, lo cura.
+]]
+Story.CAMP_LEVELS = { "PrimeraLuz", "RutaDeAmbar", "SendaDeEscarcha", "LaFragua" }
+Story.CAMP_STEPS = {
+	"Algo vuelve a sonar en el Campamento: la fogata arde otra vez.",
+	"Se oye un tambor a lo lejos. El Campamento se pone en pie.",
+	"La fuente vuelve a cantar.",
+	"El Silencio se retira del Campamento.",
+}
+
+-- Cuántos canales ha recuperado: `progress` es la tabla de progreso
+-- (cada nivel es `true` o { done = true, ... }), igual en cliente y servidor.
+function Story.campStage(progress)
+	local n = 0
+	if typeof(progress) ~= "table" then
+		return 0
+	end
+	for _, id in ipairs(Story.CAMP_LEVELS) do
+		local raw = progress[id]
+		if raw == true or (typeof(raw) == "table" and raw.done == true) then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- Lo que guarda el jugador: { prologue = true cuando lo terminó o lo saltó,
+-- rewarded, camp = la última etapa del Campamento que ya vio curarse }.
 function Story.record(raw)
-	local r = { prologue = false, rewarded = false }
+	local r = { prologue = false, rewarded = false, camp = 0 }
 	if typeof(raw) == "table" then
 		r.prologue = raw.prologue == true
 		r.rewarded = raw.rewarded == true
+		r.camp = typeof(raw.camp) == "number" and math.clamp(math.floor(raw.camp), 0, #Story.CAMP_LEVELS) or 0
 	end
 	return r
+end
+
+-- Ya vio el Campamento curarse hasta `stage` (nunca más de lo que de
+-- verdad ha recuperado, ni hacia atrás).
+function Story.seeCamp(record, stage, progress)
+	local out = Story.record(record)
+	if typeof(stage) ~= "number" or stage ~= stage then
+		return out
+	end
+	out.camp = math.max(out.camp, math.clamp(math.floor(stage), 0, Story.campStage(progress)))
+	return out
 end
 
 -- Acabar el prólogo (verlo entero o saltarlo): el premio, una sola vez.

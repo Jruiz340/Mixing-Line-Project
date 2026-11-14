@@ -371,7 +371,7 @@ paréntesis, lo pendiente de antes que se absorbe en ella.
 - **Fase C — La economía base** (HECHA 13/11: Economy + HeartsUI, ver README; faltan corazones con Robux): corazones (latidos), coste de
   la guía, las métricas de la economía y el reajuste de premios de
   minijuegos. Sin cubos todavía.
-- **Fase D — El prólogo** (BORRADOR 13/11, el dueño: "falta demasiado a nivel de detalle y cine… haz todo mejor"): la cinemática, el primer nivel guiado y las 5
+- **Fase D — El prólogo** (SEGUNDA VUELTA 13/11, sin dar por terminada: lore denso en LORE.md con Coda y Lira, planos rehechos, diálogos menos literales; y el Campamento herido que se cura, CampRestore. Ver README): la cinemática, el primer nivel guiado y las 5
   paradas del campamento (3.4). Personajes: la Afinadora y el Silencio.
 - **Fase E — Capítulos y cubos**: el mapa de capítulos, desbloquear mundos
   al completar, los cubos (fragmentos) y los portales de los biomas con su

@@ -32,6 +32,22 @@ return function(t)
 		end
 	end)
 
+	t.test("el Campamento se cura con los canales recuperados", function()
+		t.eq(Story.campStage(nil), 0)
+		t.eq(Story.campStage({}), 0)
+		local progress = { PrimeraLuz = { done = true }, RutaDeAmbar = { done = false, best = 0.5 }, LaFragua = true }
+		t.eq(Story.campStage(progress), 2)
+		t.eq(#Story.CAMP_STEPS, #Story.CAMP_LEVELS)
+		-- no se puede "ver" más de lo recuperado, ni ir hacia atrás
+		local seen = Story.seeCamp(nil, 4, progress)
+		t.eq(seen.camp, 2)
+		t.eq(Story.seeCamp(seen, 1, progress).camp, 2)
+		t.eq(Story.seeCamp(seen, "x", progress).camp, 2)
+		-- acabar el prólogo no borra lo visto
+		local done = Story.finish(seen)
+		t.eq(done.camp, 2)
+	end)
+
 	t.test("acabar el prólogo da el premio una sola vez", function()
 		local r = Story.record(nil)
 		t.eq(r.prologue, false)

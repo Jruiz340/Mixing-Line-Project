@@ -1060,6 +1060,21 @@ storyDone.OnServerInvoke = function(player)
 	return { ok = true, reward = reward }
 end
 
+-- (13/11/2026) El Campamento herido: el cliente avisa de que ya vio curarse
+-- hasta `stage`; Story.seeCamp no deja pasar de lo recuperado de verdad.
+remote("CampSeen", "RemoteEvent").OnServerEvent:Connect(function(player, stage)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	if not data then
+		return
+	end
+	local before = Story.record(data._story).camp
+	data._story = Story.seeCamp(data._story, stage, data)
+	if data._story.camp ~= before then
+		queueSave(player)
+	end
+end)
+
 local funnelSeen = {}
 storyStep.OnServerEvent:Connect(function(player, step, name)
 	if typeof(step) ~= "number" or typeof(name) ~= "string" or step < 1 or step > 40 then

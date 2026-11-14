@@ -3046,6 +3046,50 @@ function lobbyUI.withCurtain(color, fn)
 end
 
 -- Entrar (o volver) a la plaza. worldId dice de que portal se vuelve.
+--[[
+	(13/11/2026) EL CAMPAMENTO HERIDO (CampRestore, Story.campStage, LORE.md
+	§6): el lobby se ve como lo dejó el Silencio y se cura con cada canal
+	recuperado. Si desde la última vez recuperaste alguno, se cura delante
+	de ti (después del prólogo, nunca durante).
+]]
+function lobbyUI.campUpdate()
+	if not lobbyUI.model or state ~= "lobby" then
+		return
+	end
+	local Story = require(Modules:WaitForChild("Story"))
+	if not lobbyUI.camp then
+		lobbyUI.camp = require(script.Parent:WaitForChild("CampRestore")).start(lobbyUI.model)
+	end
+	local story = typeof(progress._story) == "table" and progress._story or {}
+	local stage = Story.campStage(progress)
+	local seen = math.clamp(tonumber(story.camp) or 0, 0, stage)
+	lobbyUI.campCalls = (lobbyUI.campCalls or 0) + 1
+	if stage > seen and story.prologue == true and not lobbyUI.campBusy then
+		lobbyUI.campBusy = true
+		lobbyUI.camp.set(seen)
+		task.spawn(function()
+			-- que se vea: después de la carga y del letrero de bienvenida
+			local waited = 0
+			while player:GetAttribute("LoadingDone") ~= true and waited < 900 do
+				waited += task.wait(0.5)
+			end
+			task.wait(lobbyUI.campCalls <= 1 and 8 or 2.5)
+			if state ~= "lobby" then
+				lobbyUI.campBusy = false
+				return
+			end
+			-- solo cuenta como visto cuando de verdad se cura delante de ti
+			story.camp = stage
+			progress._story = story
+			Remotes:WaitForChild("CampSeen"):FireServer(stage)
+			lobbyUI.camp.celebrate(seen, stage, { toast = lobbyUI.lobbyToast, sound = sfx.reward, steps = Story.CAMP_STEPS })
+			lobbyUI.campBusy = false
+		end)
+	elseif not lobbyUI.campBusy then
+		lobbyUI.camp.set(stage)
+	end
+end
+
 local function enterLobby(worldId)
 	clearScene()
 	-- Los amigos vuelven a pasear (se quitaron al ir a jugar), y la vida.
@@ -3094,6 +3138,11 @@ local function enterLobby(worldId)
 		end
 		if lobbyUI.model and not lobbyUI.life then
 			lobbyUI.life = Lobby.buildLife(workspace, lobbyUI.model)
+		end
+		-- (13/11/2026) el Campamento herido que se cura
+		local okCamp, whyCamp = pcall(lobbyUI.campUpdate)
+		if not okCamp then
+			warn("CampRestore: " .. tostring(whyCamp))
 		end
 		-- (12/11/2026) los faroles de la racha del cofre
 		if lobbyUI.model then
@@ -3536,7 +3585,9 @@ function lobbyUI.playStory(tourOnly)
 				if failed then
 					return
 				end
-				progress._story = { prologue = true, rewarded = true }
+				local camp = typeof(progress._story) == "table" and progress._story.camp or 0
+				progress._story = { prologue = true, rewarded = true, camp = camp }
+				pcall(lobbyUI.campUpdate)
 				if reward and lobbyUI.hearts then
 					lobbyUI.hearts.flash(string.format("Para el viaje: +%d notas y +%d corazón", reward.notas or 0, reward.hearts or 0))
 				end
@@ -3565,6 +3616,11 @@ local function stepLobby()
 		tenia el muelle de pescar ni la torre (la pesca "no servia"). Se
 		apunta cada disparador que llega y se quita el que se va.
 	]]
+	-- (13/11/2026) sin lobby armado todavía, nada que mirar (daba "pairs nil"
+	-- en cada fotograma si se llegaba aquí sin modelo)
+	if not lobbyUI.model then
+		return
+	end
 	if lobbyUI.triggersFor ~= lobbyUI.model then
 		lobbyUI.triggersFor = lobbyUI.model
 		lobbyUI.triggerMap = {}
