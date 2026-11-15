@@ -60,6 +60,14 @@ local function cambiarTexto(root, viejo, nuevo)
 	return nil
 end
 
+local function mayus(t)
+	t = string.upper(tostring(t or ""))
+	for a, b in pairs({ ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ", ["ü"] = "Ü" }) do
+		t = t:gsub(a, b)
+	end
+	return t
+end
+
 local function miles(n)
 	local s = tostring(math.floor(tonumber(n) or 0))
 	local out = s:reverse():gsub("(%d%d%d)", "%1 "):reverse()
@@ -267,8 +275,8 @@ function MenusV3.build(deps)
 		return {
 			lvl = lvl,
 			nombre = lvl.name or id,
-			zona = author and ("COMUNIDAD · DE " .. string.upper(author))
-				or string.format("NIVEL %d%s", i, world and (" · " .. string.upper(world)) or ""),
+			zona = author and ("COMUNIDAD · DE " .. mayus(author))
+				or string.format("NIVEL %d%s", i, world and (" · " .. mayus(world)) or ""),
 			desc = lvl.subtitle or "",
 			dif = math.clamp(math.floor(d + 0.5), 0, 5),
 			dur = seconds and string.format("%d:%02d", math.floor(seconds / 60), math.floor(seconds % 60)) or "—",
@@ -617,6 +625,15 @@ function MenusV3.build(deps)
 				if ok and img and av.Parent then
 					av.Image = img
 					av.ScaleType = Enum.ScaleType.Fit
+					-- la foto es cuadrada: más grande y con los pies sobre el pedestal
+					if not av:GetAttribute("V3Ajustado") then
+						av:SetAttribute("V3Ajustado", true)
+						local bottom = av.Position.Y.Offset + av.Size.Y.Offset
+						local cx = av.Position.X.Offset + av.Size.X.Offset / 2
+						local lado = 420
+						av.Size = UDim2.fromOffset(lado, lado)
+						av.Position = UDim2.fromOffset(cx - lado / 2, bottom - lado + 70)
+					end
 				end
 			end)
 		end
@@ -659,7 +676,7 @@ function MenusV3.build(deps)
 				end
 				K.alPulsar(b, function()
 					if TAB_TO[tab] ~= actual then
-						deps.setTab(tab)
+						if deps.setTab then deps.setTab(tab) end
 						mostrar(TAB_TO[tab])
 					end
 				end)
@@ -669,6 +686,16 @@ function MenusV3.build(deps)
 			deps.plaza()
 		end)
 
+		if fuente == "RecordsVacio" then
+			local id = deps.levels()[deps.index()]
+			local nom = id and (Chart.getLevel(id).name or id) or ""
+			cambiarTexto(capa, "La Fragua todavía", nom .. " todavía")
+			for _, d in ipairs(capa:GetDescendants()) do
+				if d:IsA("TextLabel") and d.Text == "Primera Luz" and d:FindFirstAncestor("Postal_Records") then
+					d.Text = nom
+				end
+			end
+		end
 		if nombre == "Niveles" then
 			local list = deps.levels()
 			pagina = math.floor((math.max(deps.index(), 1) - 1) / 4)
@@ -738,7 +765,7 @@ function MenusV3.build(deps)
 		elseif nombre == "Comunidad" then
 			K.alPulsar(mapa.Boton_IrEditor, function()
 				if deps.isEditor then
-					deps.setTab("editor")
+					if deps.setTab then deps.setTab("editor") end
 					mostrar("Editor")
 				end
 			end)

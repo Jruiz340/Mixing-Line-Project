@@ -4005,6 +4005,10 @@ local function metronome(t)
 end
 
 local function step()
+	-- (16/11/2026) el estado del cliente, a la vista (para depurar: "lobby", "menu"...)
+	if player:GetAttribute("UIState") ~= state then
+		player:SetAttribute("UIState", state)
+	end
 	if headPart then
 		local headPos = headPart.Position
 		local s = play.s
@@ -5157,7 +5161,18 @@ task.spawn(function()
 			end,
 			bestRun = function(id, onLoaded)
 				local cached = bestRuns[id]
-				if cached == nil and not home.ghostAsked[id] then
+				if cached == nil and home.ghostAsked[id] and onLoaded then
+					-- ya lo está pidiendo el menú de siempre: avisar cuando llegue
+					task.spawn(function()
+						local t0 = os.clock()
+						while bestRuns[id] == nil and os.clock() - t0 < 15 do
+							task.wait(0.25)
+						end
+						if bestRuns[id] ~= nil then
+							onLoaded()
+						end
+					end)
+				elseif cached == nil and not home.ghostAsked[id] then
 					home.ghostAsked[id] = true
 					task.spawn(function()
 						local ok, run = pcall(function()

@@ -5643,3 +5643,33 @@ Pruebas 382/382, compila 292.
   sueltos "FAROLILLO / Evento" se ocultan sin evento (y con evento llevan
   su nombre); en el resultado del minijuego se oculta la cuerda de "Tu
   mejor" cuando no hay marca. Sin ver aún: las celebraciones.
+
+### Los menús v3 del dueño (16/11/2026, vistos con Play)
+
+`MenusV3.luau` (cliente) monta las cinco pantallas del paquete
+`ui-juego-v3` (`UIv3/JuegoConfig`, `C.Pantallas` y `C.Capas`) ENCIMA del
+menú de siempre, con nuestros datos: `home.showTab` las abre y se cierran
+al salir del menú (jugar, la plaza, el editor).
+- **Niveles**: el diorama del mundo del nivel (primavera, ámbar,
+  escarcha, fragua) en el escenario; nombre, zona, descripción, estrellas
+  de dificultad, duración, BPM, diamantes, coronas, sello con el % y el
+  récord de verdad; postales de 4 en 4 con flechas; JUGAR (si la Pista
+  está cerrada lleva al de siempre, que lo explica); Guías y Línea.
+- **Récords**: el podio con el récord que guarda el servidor (el mejor de
+  cada nivel); los puestos 2 y 3 quedan vacíos porque no hay más datos.
+  "TU MEJOR": tu precisión si el récord es tuyo; si no, hasta dónde
+  llegaste. Sin récord: "Sé el primero" con el nombre del nivel.
+- **Comunidad**: las vitrinas "Pronto" y "Ir al Editor".
+- **Editor**: los 3 niveles guardados más recientes como planos (Editar,
+  ▶, ⋯ con Hacer oficial / Enviar a revisión, Ver código y Borrar con
+  confirmación), y Crear nivel. El banco se resubió (el id viejo salía en
+  blanco).
+- **Perfil**: tu avatar de verdad en el pedestal, logros, coronas,
+  diamantes, fama, partidas, completadas, caídas, notas, racha; Guía y
+  Música (de 25 en 25).
+- Lo que estas pantallas no tienen sigue en el menú de siempre, con un
+  chip: "Las Pistas", "Abrir un código", "Ver todos (N)" y "Más ajustes".
+- `player:GetAttribute("UIState")` dice el estado del cliente ("lobby",
+  "menu"...), para depurar: el dueño vio botones de la plaza que no
+  respondían y aquí salió una vez (la plaza a la vista con otro estado),
+  sin repetirse.
