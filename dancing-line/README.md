@@ -5519,3 +5519,16 @@ demás no había nada. Ahora:
   giran, cinta roja `cinta_roja` subida; golpe de sello) y D caja musical
   (se aplasta y estira al pulso; salen corcheas). El elegido queda en el
   atributo `Concept` del botón. Vistos los cuatro con Play.
+
+### La cueva, rehecha (15/11/2026, vista con Play)
+
+El dueño: "no quites la cueva, la usaremos para después; si podemos mejorar
+su estilo, mejor". La roca de la puerta de los amigos (`friendDoor` en
+`Lobby.luau`) era un montón de bloques grises girados al azar. Ahora es una
+colina de piedra ESCALONADA en bloques ordenados (voxel, como el resto del
+lobby; piedra cálida en tres tonos), con musgo en cada escalón y en las
+esquinas, un borde de musgo y lianas que cuelgan por el frente, piedras
+sueltas al pie y una ENTRADA DE MADERA (postes con sus pies, dintel,
+alero y riostras) que enmarca la puerta redonda de siempre (`FriendDoor`
+con su bisagra, que sigue igual para cuando se use). El farolito pasa al
+lado de la entrada. Pruebas 382/382.

@@ -37,7 +37,7 @@ verdad, al FINAL; los modos de juego, más adelante.
 - (DESCARTADO 15/11: "no más accesorios para la línea")
 
 ## 5. Lobby
-- La cueva (la roca con su puerta): mejorar su estilo, "pero después".
+- HECHO 15/11: la cueva rehecha (colina escalonada, entrada de madera).
 - Fase 8, segunda tanda: los peñascos del borde, la Selva algo vacía,
   granero/templo/saloon/pirámide/cerezos.
 - Los animales, nuevo diseño: LO HACE GROK (15/11). Encargo listo en
@@ -47,7 +47,6 @@ verdad, al FINAL; los modos de juego, más adelante.
   falta verlo con dos jugadores de verdad).
 - Juegos de mesa con identidad (faltan las imágenes de Grok,
   `ENCARGO_GROK.md`).
-- El fallo de la vaca: montando, los demás te ven montado en el aire.
 
 ## 6. Probar con Play (lo dijiste: "lo hacemos después")
 - Los niveles 1-4, las prácticas 91-93 y Senda de Escarcha.

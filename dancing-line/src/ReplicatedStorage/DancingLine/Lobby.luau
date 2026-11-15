@@ -4087,31 +4087,68 @@ local function friendDoor(model)
 	local wood = rgb(118, 78, 48)
 	local rng = Random.new(91)
 
-	-- La roca: un bloque grande y otros girados alrededor y encima.
-	k.box("Rock", Vector3.new(11, 8.5, 9), 0, 4.1, -0.5, rock, STONE, true)
-	local lumps = {
-		{ -5.2, 3, -1, 5, 6, 6, 10, 25, 8 },
-		{ 5, 2.6, -1.5, 5.5, 5, 6, -8, -20, -6 },
-		{ 0, 8.4, -1.2, 8, 3.2, 7, 6, 15, 4 },
-		{ -2.5, 6.6, -4, 6, 5, 4, 12, 30, -10 },
-		{ 4.2, 1.3, 2.8, 3, 2.6, 2.4, 10, 40, 15 },
-		{ -4.6, 0.9, 3, 2.2, 1.8, 2, -12, 20, 10 },
-		-- Las esquinas de arriba, giradas: que se lea piedra y no caja.
-		{ -4.7, 7, 1.2, 4.2, 4.2, 4.2, 30, 15, 40 },
-		{ 4.7, 6.8, 1, 4.2, 4.2, 4.2, -25, -10, -35 },
-		{ -4.4, 7.2, -4.2, 4.6, 4.6, 4.6, 20, 35, 25 },
-		{ 4.6, 7, -4.4, 4.4, 4.4, 4.4, -30, 20, -20 },
+	--[[
+		(15/11/2026) LA CUEVA, rehecha. El dueño: "no quites la cueva, la
+		usaremos después; si podemos mejorar su estilo, mejor". Antes era un
+		montón de bloques grises girados al azar que no casaba con el
+		campamento. Ahora es una COLINA DE PIEDRA ESCALONADA en bloques
+		ordenados (voxel, como el resto del lobby), de piedra cálida en tres
+		tonos, con musgo en cada escalón, matas y lianas que cuelgan por el
+		frente, y una ENTRADA DE MADERA (dos postes, dintel y alero, como la
+		boca de una mina pequeña) que enmarca la puerta redonda.
+	]]
+	local stoneA, stoneB, stoneC = rgb(150, 140, 126), rgb(132, 123, 112), rgb(164, 154, 138)
+	local mossDark = rgb(70, 96, 54)
+	-- los escalones (el frente de los dos primeros queda en z = 4, donde va la puerta)
+	local tiers = {
+		{ 14, 3.1, 9, 0, 1.55, -0.5, stoneA },
+		{ 12.4, 3, 9.2, 0, 4.6, -0.6, stoneB },
+		{ 10.2, 2.6, 8.2, 0, 7.4, -1.1, stoneA },
+		{ 7, 2, 6.2, 0.4, 9.7, -1.7, stoneC },
 	}
-	for i, l in ipairs(lumps) do
-		local part = k.box("Rock", Vector3.new(l[4], l[5], l[6]), l[1], l[2], l[3], i % 2 == 0 and rockDark or rock, STONE, true)
-		part.CFrame = k.at(l[1], l[2], l[3]) * CFrame.Angles(math.rad(l[7]), math.rad(l[8]), math.rad(l[9]))
+	for i, t in ipairs(tiers) do
+		k.box("Rock", Vector3.new(t[1], t[2], t[3]), t[4], t[5], t[6], t[7], STONE, true)
+		-- su capa de musgo encima (un poco más pequeña) y un borde que asoma
+		local cap = k.box("Moss", Vector3.new(t[1] - 0.8, 0.5, t[3] - 0.8), t[4], t[5] + t[2] / 2 + 0.2, t[6], i % 2 == 0 and mossDark or moss, Enum.Material.Grass)
+		local _ = cap
 	end
-	-- El musgo de arriba, y unas matas que cuelgan por los lados.
-	local top = k.box("Moss", Vector3.new(9.6, 1, 8.2), 0, 10.1, -1.2, moss, Enum.Material.Grass)
-	top.CFrame = k.at(0, 10.2, -1.2) * CFrame.Angles(math.rad(6), math.rad(15), math.rad(4))
-	for _, m in ipairs({ { -5.4, 6.2, -1, 3.5 }, { 5.2, 5.4, -1.5, 3 }, { -2.5, 9.2, -4, 3.8 } }) do
-		local patch = k.box("Moss", Vector3.new(m[4], 0.6, m[4] * 0.8), m[1], m[2], m[3], moss, Enum.Material.Grass)
-		patch.CFrame = k.at(m[1], m[2], m[3]) * CFrame.Angles(math.rad(rng:NextNumber(-12, 12)), math.rad(rng:NextNumber(0, 90)), math.rad(rng:NextNumber(-12, 12)))
+	-- bloques sueltos en las esquinas: que se lea colina y no tarta
+	local chunks = {
+		{ -7.6, 1.6, 1.2, 2.6, 3.2, 3.4, stoneB }, { -7.2, 4.2, -1.8, 2.4, 2.2, 3.6, stoneC },
+		{ 7.6, 1.3, 0.6, 2.8, 2.6, 4.2, stoneC }, { 7.0, 3.9, -2.2, 2.2, 2.4, 3.2, stoneA },
+		{ -5.4, 7.6, -3.2, 2.4, 2.4, 2.6, stoneB }, { 5.6, 7.2, -2.6, 2.6, 2.2, 2.8, stoneB },
+		{ -2.6, 10.9, -2.4, 2.2, 1.6, 2.2, stoneA }, { 3.2, 10.6, -0.8, 1.6, 1.4, 1.8, stoneB },
+		{ 0, 2, -5.6, 9, 3.4, 2.4, stoneB },
+	}
+	for _, c in ipairs(chunks) do
+		k.box("Rock", Vector3.new(c[4], c[5], c[6]), c[1], c[2], c[3], c[7], STONE, true)
+		k.box("Moss", Vector3.new(c[4] - 0.4, 0.4, c[6] - 0.4), c[1], c[2] + c[5] / 2 + 0.15, c[3], moss, Enum.Material.Grass)
+	end
+	-- el musgo que asoma por los bordes del frente y las lianas que cuelgan
+	for _, m in ipairs({ { 0, 6.25, 4.05, 11.6 }, { 0, 8.85, 3.05, 9.4 }, { 0.4, 10.85, 1.45, 6.2 } }) do
+		k.box("MossEdge", Vector3.new(m[4], 0.45, 0.5), m[1], m[2], m[3], mossDark, Enum.Material.Grass)
+	end
+	for _, v in ipairs({ { -5.6, 2.2 }, { -4.9, 1.4 }, { -1.9, 0.9 }, { 4.7, 1.8 }, { 5.6, 2.6 }, { 2.2, 1.1 } }) do
+		local vine = k.box("Vine", Vector3.new(0.25, v[2], 0.25), v[1], 6.25 - v[2] / 2, 4.2, mossDark, Enum.Material.Grass)
+		local _ = vine
+		k.box("VineLeaf", Vector3.new(0.6, 0.35, 0.3), v[1], 6.25 - v[2] + 0.2, 4.25, moss, Enum.Material.Grass)
+	end
+	-- la entrada de madera: postes, dintel y alero
+	local timber, timberDark = rgb(104, 68, 42), rgb(78, 50, 32)
+	for _, x in ipairs({ -3.95, 3.95 }) do
+		k.box("CavePost", Vector3.new(0.8, 6.8, 0.8), x, 3.4, 4.5, timber, Enum.Material.WoodPlanks, true)
+		k.box("CavePostFoot", Vector3.new(1.2, 0.5, 1.2), x, 0.25, 4.5, timberDark, Enum.Material.WoodPlanks, true)
+	end
+	k.box("CaveLintel", Vector3.new(9.4, 0.9, 1), 0, 7.1, 4.5, timber, Enum.Material.WoodPlanks, true)
+	k.box("CaveEave", Vector3.new(10.4, 0.35, 2), 0, 7.72, 4.9, timberDark, Enum.Material.WoodPlanks)
+	for _, x in ipairs({ -3.2, 3.2 }) do
+		-- las riostras en diagonal de las esquinas
+		local brace = k.box("CaveBrace", Vector3.new(0.4, 1.8, 0.4), x, 6.2, 4.55, timberDark, Enum.Material.WoodPlanks)
+		brace.CFrame = k.at(x, 6.2, 4.55) * CFrame.Angles(0, 0, math.rad(x < 0 and -40 or 40))
+	end
+	-- piedras sueltas al pie
+	for _, s in ipairs({ { -6.2, 6.4, 1.2 }, { -7.4, 4.6, 0.9 }, { 6.8, 6.2, 1 }, { 4.6, 7.2, 0.7 } }) do
+		k.box("Pebble", Vector3.new(s[3], s[3] * 0.6, s[3] * 0.8), s[1], s[3] * 0.3, s[2], stoneB, STONE)
 	end
 
 	-- El marco de piedra y el hueco oscuro (lo que se ve con la puerta abierta).
@@ -4145,15 +4182,16 @@ local function friendDoor(model)
 
 	-- El escalon, el farolito y lo que crece al pie.
 	k.box("DoorStep", Vector3.new(5, 0.4, 2), 0, 0.2, 5.6, rockDark, STONE, true)
-	k.box("LanternPost", Vector3.new(0.3, 3.4, 0.3), 3.9, 1.7, 5.4, rgb(46, 42, 44), Enum.Material.Metal)
-	local lamp = k.box("Lantern", Vector3.new(0.8, 0.9, 0.8), 3.9, 3.8, 5.4, rgb(255, 226, 170), Enum.Material.Neon)
+	-- (15/11/2026) el farolito, al lado de la entrada de madera
+	k.box("LanternPost", Vector3.new(0.3, 3.4, 0.3), 5.6, 1.7, 5.8, rgb(46, 42, 44), Enum.Material.Metal)
+	local lamp = k.box("Lantern", Vector3.new(0.8, 0.9, 0.8), 5.6, 3.8, 5.8, rgb(255, 226, 170), Enum.Material.Neon)
 	lamp.CastShadow = false
 	local light = Instance.new("PointLight")
 	light.Color = rgb(255, 214, 160)
 	light.Range = 10
 	light.Brightness = 0.9
 	light.Parent = lamp
-	k.box("LanternCap", Vector3.new(1.1, 0.25, 1.1), 3.9, 4.37, 5.4, rgb(46, 42, 44), Enum.Material.Metal)
+	k.box("LanternCap", Vector3.new(1.1, 0.25, 1.1), 5.6, 4.37, 5.8, rgb(46, 42, 44), Enum.Material.Metal)
 	meadow(group, k.at(-4.6, 0, 6).Position, rng)
 	meadow(group, k.at(6.2, 0, 5).Position, rng)
 	decor("hongos", group, k.at(-6.4, 0, 3.4), { palette = "bosque", scale = 1.6, tint = rgb(140, 110, 84), tintAmount = 0.45 })
