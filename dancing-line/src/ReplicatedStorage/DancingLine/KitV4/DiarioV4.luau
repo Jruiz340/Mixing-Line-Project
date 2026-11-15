@@ -47,6 +47,12 @@ function Diario.abrir(gui: ScreenGui, d: any, cb: any)
 	P.texto(h, "Desafio_Rotulo", "DESAFÍO DE HOY · " .. string.upper(de.n or ""))
 	P.texto(h, "Desafio_Nivel", de.nivel or "")
 	P.texto(h, "Regla_Texto", de.regla or "")
+	-- (Mixing Line) la regla cabe en el sello aunque sea más larga que "SIN GUÍA"
+	local rt = h.mapa.Regla_Texto
+	if rt and rt:IsA("TextLabel") then
+		rt.TextScaled = true
+		rt.TextWrapped = true
+	end
 	P.texto(h, "Desafio_Premio", "+" .. tostring(de.premio or 0))
 	P.texto(h, "Desafio_Mejor", de.mejor or "—")
 	for i = 1, 5 do
@@ -80,7 +86,7 @@ function Diario.abrir(gui: ScreenGui, d: any, cb: any)
 		if d7 then
 			for _, t in d7:GetDescendants() do
 				if t:IsA("TextLabel") and t.Text:find("corazones") then
-					t.Text = string.format("+%d y 3 corazones", d.regalos[7] or 0)
+					t.Text = string.format("+%d", d.regalos[7] or 0) -- los 3 corazones ya van dibujados
 				end
 			end
 		end

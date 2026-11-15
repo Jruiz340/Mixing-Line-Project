@@ -5622,3 +5622,9 @@ Regla de siempre: datos reales; lo que no tenemos, no sale.
 - OJO con `tools/edit/patch.luau`: cada bloque `<<<` necesita su propia
   línea `@@@ ruta` delante; sin ella, el bloque se ignora sin avisar.
 Pruebas 382/382, compila 292.
+- Visto con Play (16/11): la carga v4 y el diario v4 funcionan con datos
+  reales. Arreglos: la regla del desafío va CORTA en el sello rojo
+  (`lobbyUI.shortRule`: "SIN CONTINUAR", "14 DIAMANTES"...) y se ajusta en
+  dos líneas; el día 7 dice "+500" (los corazones ya van dibujados); y el
+  HUD v3 de la plaza se aparta mientras haya una pantalla v4 con velo
+  (`HudV3`, mira la capa `PantallasV4`), porque el JUGAR grande asomaba.

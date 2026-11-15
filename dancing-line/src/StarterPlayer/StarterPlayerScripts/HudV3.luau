@@ -242,6 +242,23 @@ function HudV3.start(lobbyUI, deps)
 		end
 	end)
 	enter()
+	-- (16/11/2026) Mientras haya una pantalla v4 con velo abierta (diario,
+	-- celebraciones, minijuegos...), el HUD de la plaza se aparta: si no,
+	-- el JUGAR grande asomaba por debajo.
+	task.spawn(function()
+		local layerV4 = player:WaitForChild("PlayerGui"):WaitForChild("PantallasV4", 30)
+		if not layerV4 then
+			return
+		end
+		local function check()
+			local modal = layerV4:FindFirstChild("Velo") ~= nil
+			left.Visible = not modal
+			center.Visible = not modal
+		end
+		layerV4.ChildAdded:Connect(check)
+		layerV4.ChildRemoved:Connect(check)
+		check()
+	end)
 	return { left = left, center = center }
 end
 

@@ -4856,6 +4856,24 @@ function lobbyUI.openChest()
 	end
 end
 
+-- (16/11/2026) La regla del desafío, corta, para el sello rojo del diario v4
+-- (las frases de Daily.RULES no caben): "SIN CONTINUAR", "14 DIAMANTES",
+-- "3 CORONAS", "7+ DIAMANTES".
+function lobbyUI.shortRule(rule)
+	rule = tostring(rule or "")
+	local n = rule:match("(%d+) diamantes")
+	if rule:find("sin continuar") then
+		return "SIN CONTINUAR"
+	elseif rule:find("al menos") and n then
+		return n .. "+ DIAMANTES"
+	elseif n then
+		return n .. " DIAMANTES"
+	elseif rule:find("coronas") then
+		return (rule:match("(%d+) coronas") or "3") .. " CORONAS"
+	end
+	return string.upper(rule)
+end
+
 function lobbyUI.openDaily()
 	local ok, info = pcall(function()
 		return Remotes:WaitForChild("GetDaily"):InvokeServer()
@@ -4879,7 +4897,7 @@ function lobbyUI.openDaily()
 		pcall(lobbyUI.chestStreak, info.streak, info.chestReady)
 		Diario.abrir(layer, {
 			desafio = {
-				nivel = info.levelName or "", n = "", regla = string.upper(info.rule or ""),
+				nivel = info.levelName or "", n = "", regla = lobbyUI.shortRule(info.rule),
 				premio = info.done and 0 or (info.reward or 0),
 				mejor = info.myBest and string.format("%d pts", info.myBest) or nil,
 			},
