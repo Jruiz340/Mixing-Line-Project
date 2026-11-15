@@ -5116,6 +5116,174 @@ task.spawn(function()
 		})
 	end
 
+	--[[
+		(16/11/2026) LOS MENÚS v3 del dueño (MenusV3: Niveles, Récords,
+		Comunidad, Perfil y Editor como escenario ilustrado), ENCIMA del
+		menú de siempre: home.showTab los abre; al irse del menú (jugar, la
+		plaza, el editor) se cierran. Lo que no tienen (Pistas, abrir un
+		código, enviar a revisión, calibrar...) lleva al de siempre en esa
+		pestaña (home.v3Off hasta que se sale del menú).
+	]]
+	pcall(function()
+		home.v3 = require(script.Parent:WaitForChild("MenusV3")).build({
+			Chart = Chart, LevelData = LevelData, remotes = editorRemotes,
+			ShareCode = require(Modules:WaitForChild("ShareCode")),
+			isEditor = home.editorTab ~= nil,
+			canMarkOfficial = require(Modules:WaitForChild("EditorAccess")).canMarkOfficial(Players.LocalPlayer.UserId),
+			levels = function()
+				return shown()
+			end,
+			index = function()
+				return selectedIndex
+			end,
+			setIndex = function(i)
+				selectedIndex = i
+				pcall(home.levelSelect.refresh)
+			end,
+			progressOf = progressOf,
+			lengthOf = function(lvl)
+				return World.lengthOf(lvl)
+			end,
+			authorOf = function(id)
+				return levelAuthors[id]
+			end,
+			worldLabel = function(worldId)
+				for _, w in ipairs(Lobby.WORLDS) do
+					if w.id == worldId then
+						return w.label
+					end
+				end
+				return nil
+			end,
+			bestRun = function(id, onLoaded)
+				local cached = bestRuns[id]
+				if cached == nil and not home.ghostAsked[id] then
+					home.ghostAsked[id] = true
+					task.spawn(function()
+						local ok, run = pcall(function()
+							return getGhost:InvokeServer(id)
+						end)
+						home.ghostAsked[id] = nil
+						bestRuns[id] = (ok and run) or false
+						if onLoaded then
+							onLoaded()
+						end
+					end)
+				end
+				return cached
+			end,
+			locked = function(id)
+				if shown()[selectedIndex] ~= id then
+					return false
+				end
+				pcall(home.levelSelect.refresh)
+				return home.levelSelect.locked == true
+			end,
+			play = function()
+				home.onPlay()
+			end,
+			guideOn = function()
+				return settings.guide == true
+			end,
+			toggleGuide = function()
+				toggleGuide()
+			end,
+			music = function()
+				return settings.music or 0
+			end,
+			setMusic = function(v)
+				onMusicChanged(v)
+				pcall(function()
+					pauseUI.music:Set(v)
+				end)
+				pcall(function()
+					home.profileMusic:Set(v)
+				end)
+			end,
+			openLine = function(g)
+				g.Enabled = false
+				home.openPicker()
+				task.spawn(function()
+					task.wait(0.4)
+					while home.picker and home.picker.isOpen() do
+						task.wait(0.25)
+					end
+					if home.homeFrame.Visible and not home.v3Off then
+						g.Enabled = true
+					end
+				end)
+			end,
+			plaza = function()
+				if state == "menu" then
+					local world = worldFilter
+					lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, function()
+						enterLobby(world)
+					end)
+				end
+			end,
+			openOld = function(tab)
+				home.v3Off = true
+				home.showTab(tab)
+			end,
+			edit = openLevelEditor,
+			playEditor = home.playEditorLevel,
+			onOfficialsChanged = refreshOfficials,
+			refreshProgress = function()
+				local ok, result = pcall(function()
+					return getProgress:InvokeServer()
+				end)
+				if ok and typeof(result) == "table" then
+					progress = result
+				end
+			end,
+			profile = function()
+				local Achievements = require(Modules:WaitForChild("Achievements"))
+				local data = table.clone(progress)
+				data._wallet = home.wallet
+				local st = Achievements.stats(data, Config.currentLevel)
+				local unlocked = 0
+				for _, def in ipairs(Achievements.LIST) do
+					if typeof(progress._achievements) == "table" and progress._achievements[def.id] == true then
+						unlocked += 1
+					end
+				end
+				local done, gems = 0, 0
+				for _, levelId in ipairs(levelOrder) do
+					local entry = progressOf(levelId)
+					if entry.done then
+						done += 1
+					end
+					gems += entry.diamonds
+				end
+				local daily = typeof(progress._daily) == "table" and progress._daily or {}
+				local t = require(Modules:WaitForChild("Titles")).byId(player:GetAttribute("Title") or "")
+				local titulo = t and t.text or "Sin título"
+				titulo = titulo:gsub("[^%w%sáéíóúñÁÉÍÓÚÑ]", ""):gsub("^%s+", ""):gsub("%s+$", "")
+				return {
+					logros = string.format("%d/%d", unlocked, #Achievements.LIST),
+					coronas = st.crowns or 0, diamantes = gems, fama = Achievements.fame(st),
+					partidas = st.runs or 0, completadas = st.finishes or 0, caidas = st.deaths or 0,
+					notas = st.notasEarned or 0, titulo = titulo,
+					hechos = done, total = #levelOrder,
+					racha = typeof(daily.streak) == "number" and daily.streak or 0,
+				}
+			end,
+		})
+		home.showTabOld = home.showTab
+		function home.showTab(name)
+			home.showTabOld(name)
+			if home.v3 and not home.v3Off and home.homeFrame.Visible then
+				home.v3.open(name)
+			end
+		end
+		home.homeFrame:GetPropertyChangedSignal("Visible"):Connect(function()
+			if not home.homeFrame.Visible then
+				home.v3Off = false
+				home.v3.close()
+			end
+		end)
+	end)
+
 	-- Siempre se empieza en la plaza. (Aqui habia dos atajos de desarrollo
 	-- del modelo viejo: abrir el editor de toques con un nivel, y la vista
 	-- previa que pedia el plugin de Studio desde un segundo de la ruta. Los
