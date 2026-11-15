@@ -396,6 +396,7 @@ function AnimalTasksClient.start(ctx)
 			especie = especie,
 			nombre = AnimalEvents.NAMES[a.kind] or especie,
 			evento = have.event ~= nil,
+			eventoTexto = have.event and have.event.label or nil,
 			ocultas = ocultas,
 		}, function(name)
 			local act = have[V4_ACTION[name]]

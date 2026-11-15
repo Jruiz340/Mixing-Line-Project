@@ -83,6 +83,17 @@ function Menu.abrir(gui: ScreenGui, d: any, alElegir: (string) -> (), alCerrar: 
 			alElegir(a)
 		end)
 	end
+	-- (Mixing Line) los rótulos sueltos del evento ("FAROLILLO" / "Evento"):
+	-- fuera si no hay evento; si lo hay, con su nombre de verdad
+	for _, o in h.marco:GetDescendants() do
+		if o:IsA("TextLabel") and (o.Text == "FAROLILLO" or o.Text == "Evento") then
+			if not d.evento then
+				o.Visible = false
+			elseif o.Text == "FAROLILLO" and d.eventoTexto then
+				o.Text = string.upper(d.eventoTexto)
+			end
+		end
+	end
 	P.alPulsar(h, "Cerrar", function()
 		Menu.cerrar()
 		if alCerrar then alCerrar() end

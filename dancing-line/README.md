@@ -5634,3 +5634,12 @@ Pruebas 382/382, compila 292.
   HUD y se comía los toques de Logros, Récords, Comunidad, Perfil...
   `DancingLineHUD` pasa a `DisplayOrder = 1`. Falta que el dueño lo
   confirme en el móvil.
+- Vistos con Play (16/11, segunda vuelta): fin de nivel (¡Casi!, Reintentar,
+  Continuar, Menú), pausa (Continuar reanuda), menú de animales (perro:
+  comer, acariciar, traer pelota; acariciar funciona), minijuego (tarjeta,
+  cuenta y resultado) y la caja de diálogo del recorrido. Arreglos: el
+  fin de nivel ya no enseña el "récord 30 ms" de la maqueta (pone
+  "precisión" si no hay récord previo); en el menú de animales los rótulos
+  sueltos "FAROLILLO / Evento" se ocultan sin evento (y con evento llevan
+  su nombre); en el resultado del minijuego se oculta la cuerda de "Tu
+  mejor" cuando no hay marca. Sin ver aún: las celebraciones.

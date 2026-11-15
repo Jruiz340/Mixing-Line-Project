@@ -866,7 +866,7 @@ C.Ganar = {
 	{ t = "txt", s = "Simón · llegaste a la ronda 12", r = { 774, 776, 372, 35 }, tam = 28, fuente = "texto", col = "#F4E6CC", alin = "centro", borde = "#120C08", grosor = 3, id = "Resumen" },
 	{ t = "img", p = "viga", r = { 0, 0, 1920, 56 } },
 	{ t = "linea", r = { 470, 52, 0, 204 }, grosor = 3, col = "#C9A46A" },
-	{ t = "linea", r = { 1450, 52, 0, 204 }, grosor = 3, col = "#C9A46A" },
+	{ t = "linea", r = { 1450, 52, 0, 204 }, grosor = 3, col = "#C9A46A", id = "Mejor_Cuerda" },
 	{
 		t = "grupo",
 		r = { 365, 250, 210, 235 },
@@ -935,7 +935,7 @@ C.Perder = {
 	{ t = "txt", s = "Simón · te faltó un paso en la ronda 6", r = { 724, 776, 473, 35 }, tam = 28, fuente = "texto", col = "#F4E6CC", alin = "centro", borde = "#120C08", grosor = 3, id = "Resumen" },
 	{ t = "img", p = "viga", r = { 0, 0, 1920, 56 } },
 	{ t = "linea", r = { 470, 52, 0, 204 }, grosor = 3, col = "#C9A46A" },
-	{ t = "linea", r = { 1450, 52, 0, 204 }, grosor = 3, col = "#C9A46A" },
+	{ t = "linea", r = { 1450, 52, 0, 204 }, grosor = 3, col = "#C9A46A", id = "Mejor_Cuerda" },
 	{
 		t = "grupo",
 		r = { 365, 250, 210, 235 },

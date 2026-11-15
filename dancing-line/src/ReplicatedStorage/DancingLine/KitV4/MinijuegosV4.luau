@@ -167,7 +167,7 @@ function MJ.resultado(gui: ScreenGui, juego: string, d: any, cb: any)
 	P.texto(h, "Resumen", d.resumen or (NOMBRE[juego] or juego))
 	P.texto(h, "Puntos_Rotulo", string.upper(d.rotulo or "Puntos"))
 	P.texto(h, "Puntos_Valor", tostring(d.valor or ""))
-	if d.mejor then P.texto(h, "Mejor_Valor", tostring(d.mejor)) else P.visible(h, "Mejor", false) end
+	if d.mejor then P.texto(h, "Mejor_Valor", tostring(d.mejor)) else P.visible(h, "Mejor", false); P.visible(h, "Mejor_Cuerda", false) end
 	P.visible(h, "Sello_Record", d.record == true)
 	if d.premio and d.premio > 0 then P.texto(h, "Premio_Valor", "+" .. tostring(d.premio)) else P.visible(h, "Premio", false) end
 	P.alPulsar(h, "Boton_OtraVez", function()

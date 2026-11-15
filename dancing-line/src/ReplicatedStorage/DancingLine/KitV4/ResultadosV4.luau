@@ -43,8 +43,11 @@ function R.mostrar(gui: ScreenGui, d: any, alElegir: (string) -> ())
 	for i = 1, 3 do P.imagen(h, "Corona_" .. i, i <= (d.coronas or 0) and "corona" or "corona_vacia") end
 	P.texto(h, "Dato_Diamantes_Valor", string.format("%d/%d", d.diamantes or 0, total))
 	P.texto(h, "Dato_Precision_Valor", d.ms and string.format("%d ms", d.ms) or "—")
-	if d.recordPrevio and h.mapa.Dato_Precision_Rotulo and not d.record then
+	-- (Mixing Line) sin récord previo de verdad no se deja el "récord 30 ms" de la maqueta
+	if d.recordPrevio and not d.record then
 		P.texto(h, "Dato_Precision_Rotulo", "récord " .. d.recordPrevio)
+	else
+		P.texto(h, "Dato_Precision_Rotulo", d.record and "¡récord!" or "precisión")
 	end
 	P.texto(h, "Dato_Notas_Valor", "+" .. tostring(d.notas or 0))
 	-- Continuar con corazón: solo si murió, hay punto de control y le alcanza
