@@ -4423,6 +4423,12 @@ home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
 			lobbyUI.openPremium("titulos")
 		end
 	end,
+	-- (14/11/2026) el "+" de las notas de la tienda (la cabaña)
+	openNotas = function()
+		if lobbyUI.openPremium then
+			lobbyUI.openPremium("notas")
+		end
+	end,
 	wallet = function()
 		return home.wallet
 	end,

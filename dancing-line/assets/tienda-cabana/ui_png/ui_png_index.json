@@ -1,0 +1,344 @@
+{
+ "titulo_cartel": {
+  "archivo": "ui_png/titulo_cartel.png",
+  "tamano_px": [
+   1573,
+   376
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "titulo_cartel_sin_texto": {
+  "archivo": "ui_png/titulo_cartel_sin_texto.png",
+  "tamano_px": [
+   1573,
+   376
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "pestana": {
+  "archivo": "ui_png/pestana.png",
+  "tamano_px": [
+   538,
+   210
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   510,
+   182
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,510,182)"
+ },
+ "pestana_presionado": {
+  "archivo": "ui_png/pestana_presionado.png",
+  "tamano_px": [
+   538,
+   210
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   510,
+   182
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,510,182)"
+ },
+ "pestana_seleccion_brillo": {
+  "archivo": "ui_png/pestana_seleccion_brillo.png",
+  "tamano_px": [
+   574,
+   246
+  ],
+  "nota_9slice": "Capa de brillo dorado para poner detrás de la pieza seleccionada (18 px de margen extra por lado); ScaleType=Fit"
+ },
+ "pestana_seleccionada": {
+  "archivo": "ui_png/pestana_seleccionada.png",
+  "tamano_px": [
+   538,
+   210
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   510,
+   182
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,510,182)"
+ },
+ "pestana_seleccionada_presionado": {
+  "archivo": "ui_png/pestana_seleccionada_presionado.png",
+  "tamano_px": [
+   538,
+   210
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   510,
+   182
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,510,182)"
+ },
+ "tarjeta_item": {
+  "archivo": "ui_png/tarjeta_item.png",
+  "tamano_px": [
+   602,
+   434
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   574,
+   406
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,574,406)"
+ },
+ "tarjeta_item_presionado": {
+  "archivo": "ui_png/tarjeta_item_presionado.png",
+  "tamano_px": [
+   602,
+   434
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   574,
+   406
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,574,406)"
+ },
+ "tarjeta_item_seleccion_brillo": {
+  "archivo": "ui_png/tarjeta_item_seleccion_brillo.png",
+  "tamano_px": [
+   638,
+   470
+  ],
+  "nota_9slice": "Capa de brillo dorado para poner detrás de la pieza seleccionada (18 px de margen extra por lado); ScaleType=Fit"
+ },
+ "boton": {
+  "archivo": "ui_png/boton.png",
+  "tamano_px": [
+   570,
+   298
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   542,
+   270
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,542,270)"
+ },
+ "boton_presionado": {
+  "archivo": "ui_png/boton_presionado.png",
+  "tamano_px": [
+   570,
+   298
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   542,
+   270
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,542,270)"
+ },
+ "boton_principal": {
+  "archivo": "ui_png/boton_principal.png",
+  "tamano_px": [
+   1130,
+   314
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   1102,
+   286
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,1102,286)"
+ },
+ "boton_principal_presionado": {
+  "archivo": "ui_png/boton_principal_presionado.png",
+  "tamano_px": [
+   1130,
+   314
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   1102,
+   286
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,1102,286)"
+ },
+ "boton_volver": {
+  "archivo": "ui_png/boton_volver.png",
+  "tamano_px": [
+   378,
+   234
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   350,
+   206
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,350,206)"
+ },
+ "boton_volver_presionado": {
+  "archivo": "ui_png/boton_volver_presionado.png",
+  "tamano_px": [
+   378,
+   234
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   350,
+   206
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,350,206)"
+ },
+ "panel_monedas": {
+  "archivo": "ui_png/panel_monedas.png",
+  "tamano_px": [
+   570,
+   234
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "panel_info": {
+  "archivo": "ui_png/panel_info.png",
+  "tamano_px": [
+   1194,
+   298
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   1166,
+   270
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,1166,270)"
+ },
+ "placa_nombre": {
+  "archivo": "ui_png/placa_nombre.png",
+  "tamano_px": [
+   794,
+   186
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   766,
+   158
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,766,158)"
+ },
+ "cabecera_estante": {
+  "archivo": "ui_png/cabecera_estante.png",
+  "tamano_px": [
+   714,
+   143
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   28,
+   28,
+   686,
+   115
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(28,28,686,115)"
+ },
+ "arco_preview": {
+  "archivo": "ui_png/arco_preview.png",
+  "tamano_px": [
+   1154,
+   1102
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "barra_inferior": {
+  "archivo": "ui_png/barra_inferior.png",
+  "tamano_px": [
+   3730,
+   395
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   56,
+   56,
+   3674,
+   339
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(56,56,3674,339)"
+ },
+ "estante_fondo": {
+  "archivo": "ui_png/estante_fondo.png",
+  "tamano_px": [
+   2274,
+   1098
+  ],
+  "px_por_stud": 80,
+  "slice_center": [
+   64,
+   64,
+   2210,
+   1034
+  ],
+  "nota_9slice": "ScaleType=Slice, SliceCenter=Rect.new(64,64,2210,1034)"
+ },
+ "linterna": {
+  "archivo": "ui_png/linterna.png",
+  "tamano_px": [
+   165,
+   439
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "moneda_icono": {
+  "archivo": "ui_png/moneda_icono.png",
+  "tamano_px": [
+   154,
+   154
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "boton_mas": {
+  "archivo": "ui_png/boton_mas.png",
+  "tamano_px": [
+   162,
+   162
+  ],
+  "px_por_stud": 80,
+  "nota_9slice": "Sin 9-slice: usar ScaleType=Fit (tiene detalles que no deben estirarse)"
+ },
+ "fondo_tienda": {
+  "archivo": "ui_png/fondo_tienda_1920x1080.png",
+  "tamano_px": [
+   1920,
+   1080
+  ],
+  "nota_9slice": "Fondo completo sin placas, renderizado con la cámara UI: los rectángulos de ui_rects aplican directo. ScaleType=Fit en un contenedor 16:9"
+ }
+}

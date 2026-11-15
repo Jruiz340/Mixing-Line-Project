@@ -1,0 +1,209 @@
+{
+ "Sign_Title": {
+  "x": 0.3308,
+  "y": 0.0789,
+  "w": 0.3384,
+  "h": 0.1196,
+  "kind": "title",
+  "ui": "TextLabel",
+  "text": "TIENDA"
+ },
+ "Btn_Back": {
+  "x": 0.0551,
+  "y": 0.0793,
+  "w": 0.0853,
+  "h": 0.0867,
+  "kind": "button_icon",
+  "ui": "TextButton",
+  "text": "←"
+ },
+ "Coin_Display": {
+  "x": 0.8108,
+  "y": 0.0793,
+  "w": 0.1341,
+  "h": 0.0867,
+  "kind": "coins",
+  "ui": "TextLabel",
+  "text": "2,450"
+ },
+ "Coin_AddButton": {
+  "x": 0.9093,
+  "y": 0.0834,
+  "w": 0.0409,
+  "h": 0.0728,
+  "kind": "plus",
+  "ui": "TextButton",
+  "text": "+"
+ },
+ "Tab_01": {
+  "x": 0.0869,
+  "y": 0.2268,
+  "w": 0.1214,
+  "h": 0.0731,
+  "kind": "tab",
+  "ui": "TextButton",
+  "text": "Destacado"
+ },
+ "Tab_02": {
+  "x": 0.2279,
+  "y": 0.2268,
+  "w": 0.1214,
+  "h": 0.0731,
+  "kind": "tab",
+  "ui": "TextButton",
+  "text": "Personajes"
+ },
+ "Tab_03": {
+  "x": 0.3688,
+  "y": 0.2268,
+  "w": 0.1214,
+  "h": 0.0731,
+  "kind": "tab",
+  "ui": "TextButton",
+  "text": "Líneas"
+ },
+ "Tab_04": {
+  "x": 0.5098,
+  "y": 0.2268,
+  "w": 0.1214,
+  "h": 0.0731,
+  "kind": "tab",
+  "ui": "TextButton",
+  "text": "Adornos"
+ },
+ "Tab_05": {
+  "x": 0.6507,
+  "y": 0.2268,
+  "w": 0.1214,
+  "h": 0.0731,
+  "kind": "tab",
+  "ui": "TextButton",
+  "text": "Mascotas"
+ },
+ "Tab_06": {
+  "x": 0.7917,
+  "y": 0.2268,
+  "w": 0.1214,
+  "h": 0.0731,
+  "kind": "tab",
+  "ui": "TextButton",
+  "text": "Emotes"
+ },
+ "Preview_Screen": {
+  "x": 0.1249,
+  "y": 0.3537,
+  "w": 0.2296,
+  "h": 0.4287,
+  "kind": "screen",
+  "ui": "ViewportFrame",
+  "text": ""
+ },
+ "Preview_NamePlate": {
+  "x": 0.1275,
+  "y": 0.7207,
+  "w": 0.1913,
+  "h": 0.0651,
+  "kind": "nameplate",
+  "ui": "TextLabel",
+  "text": "Zorro Veloz"
+ },
+ "Shelf_Header": {
+  "x": 0.4961,
+  "y": 0.3373,
+  "w": 0.1618,
+  "h": 0.0411,
+  "kind": "header",
+  "ui": "TextLabel",
+  "text": "Personajes"
+ },
+ "Card_01": {
+  "x": 0.4292,
+  "y": 0.389,
+  "w": 0.1376,
+  "h": 0.1697,
+  "kind": "card",
+  "ui": "ImageButton",
+  "text": "Zorro Veloz"
+ },
+ "Card_02": {
+  "x": 0.5995,
+  "y": 0.389,
+  "w": 0.1384,
+  "h": 0.1697,
+  "kind": "card",
+  "ui": "ImageButton",
+  "text": "Búho Sabio"
+ },
+ "Card_03": {
+  "x": 0.7691,
+  "y": 0.389,
+  "w": 0.1398,
+  "h": 0.1697,
+  "kind": "card",
+  "ui": "ImageButton",
+  "text": "Ciervo del Bosque"
+ },
+ "Card_04": {
+  "x": 0.4292,
+  "y": 0.5936,
+  "w": 0.1376,
+  "h": 0.1714,
+  "kind": "card",
+  "ui": "ImageButton",
+  "text": "Conejo Saltarín"
+ },
+ "Card_05": {
+  "x": 0.5995,
+  "y": 0.5936,
+  "w": 0.1384,
+  "h": 0.1714,
+  "kind": "card",
+  "ui": "ImageButton",
+  "text": "Pingüino Polar"
+ },
+ "Card_06": {
+  "x": 0.7691,
+  "y": 0.5936,
+  "w": 0.1398,
+  "h": 0.1714,
+  "kind": "card",
+  "ui": "ImageButton",
+  "text": "Tortuga del Río"
+ },
+ "Info_Panel": {
+  "x": 0.0403,
+  "y": 0.8399,
+  "w": 0.2929,
+  "h": 0.1157,
+  "kind": "info",
+  "ui": "TextLabel",
+  "text": "¡Los objetos desbloqueados aparecerán en tu aldea!"
+ },
+ "Btn_Detalles": {
+  "x": 0.3556,
+  "y": 0.8399,
+  "w": 0.1342,
+  "h": 0.1157,
+  "kind": "button",
+  "ui": "TextButton",
+  "text": "DETALLES"
+ },
+ "Btn_Equipar": {
+  "x": 0.5142,
+  "y": 0.8399,
+  "w": 0.1342,
+  "h": 0.1157,
+  "kind": "button",
+  "ui": "TextButton",
+  "text": "EQUIPAR"
+ },
+ "Btn_Comprar": {
+  "x": 0.6749,
+  "y": 0.8363,
+  "w": 0.2766,
+  "h": 0.1229,
+  "kind": "button_main",
+  "ui": "TextButton",
+  "text": "COMPRAR"
+ }
+}

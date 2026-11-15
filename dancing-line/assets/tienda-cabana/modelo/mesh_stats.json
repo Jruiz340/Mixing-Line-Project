@@ -1,0 +1,2139 @@
+{
+ "Wall_Back_A": {
+  "tris": 1728,
+  "size_studs": [
+   44.91,
+   26.34,
+   0.45
+  ],
+  "center_roblox": [
+   0.73,
+   13.17,
+   2.34
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "Estructura",
+  "uso": "Fondo de tablas (impares). Sin parte trasera: es un diorama frontal"
+ },
+ "Wall_Back_B": {
+  "tris": 1728,
+  "size_studs": [
+   44.91,
+   26.35,
+   0.46
+  ],
+  "center_roblox": [
+   -0.73,
+   13.17,
+   2.35
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Estructura",
+  "uso": "Fondo de tablas (pares, tono claro)"
+ },
+ "Frame_Posts": {
+  "tris": 216,
+  "size_studs": [
+   49.0,
+   26.6,
+   3.4
+  ],
+  "center_roblox": [
+   0.0,
+   13.3,
+   0.6
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estructura"
+ },
+ "Frame_PostFeet": {
+  "tris": 216,
+  "size_studs": [
+   49.5,
+   0.9,
+   3.8
+  ],
+  "center_roblox": [
+   0.0,
+   0.45,
+   0.6
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Estructura"
+ },
+ "Frame_Sill": {
+  "tris": 108,
+  "size_studs": [
+   49.0,
+   0.7,
+   3.8
+  ],
+  "center_roblox": [
+   0.0,
+   0.35,
+   0.5
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estructura"
+ },
+ "Frame_TopBeam": {
+  "tris": 108,
+  "size_studs": [
+   49.0,
+   0.9,
+   2.5
+  ],
+  "center_roblox": [
+   0.0,
+   22.55,
+   0.25
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estructura"
+ },
+ "Frame_Braces": {
+  "tris": 216,
+  "size_studs": [
+   46.81,
+   2.21,
+   1.0
+  ],
+  "center_roblox": [
+   -0.0,
+   20.9,
+   0.4
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estructura"
+ },
+ "Frame_TabRail": {
+  "tris": 108,
+  "size_studs": [
+   45.8,
+   2.4,
+   0.5
+  ],
+  "center_roblox": [
+   0.0,
+   20.7,
+   1.3
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "Estructura"
+ },
+ "Awning_Crema": {
+  "tris": 1728,
+  "size_studs": [
+   48.07,
+   1.11,
+   4.62
+  ],
+  "center_roblox": [
+   0.77,
+   27.1,
+   -0.0
+  ],
+  "material": "Lona_Crema",
+  "materials": [
+   "Lona_Crema"
+  ],
+  "material_roblox": "Fabric",
+  "textura": "Tex_Lona_Crema.png",
+  "color": "#E6D7B4",
+  "coleccion": "Toldo",
+  "uso": "Toldo corto a rayas (crema)"
+ },
+ "Awning_Valance_Crema": {
+  "tris": 256,
+  "size_studs": [
+   48.05,
+   0.81,
+   0.1
+  ],
+  "center_roblox": [
+   0.77,
+   26.26,
+   -2.33
+  ],
+  "material": "Lona_Crema",
+  "materials": [
+   "Lona_Crema"
+  ],
+  "material_roblox": "Fabric",
+  "textura": "Tex_Lona_Crema.png",
+  "color": "#E6D7B4",
+  "coleccion": "Toldo"
+ },
+ "Awning_Verde": {
+  "tris": 1728,
+  "size_studs": [
+   48.07,
+   1.11,
+   4.62
+  ],
+  "center_roblox": [
+   -0.77,
+   27.04,
+   -0.0
+  ],
+  "material": "Lona_Verde",
+  "materials": [
+   "Lona_Verde"
+  ],
+  "material_roblox": "Fabric",
+  "textura": "Tex_Lona_Verde.png",
+  "color": "#4E7A3E",
+  "coleccion": "Toldo",
+  "uso": "Toldo corto a rayas (verde)"
+ },
+ "Awning_Valance_Verde": {
+  "tris": 256,
+  "size_studs": [
+   48.05,
+   0.81,
+   0.1
+  ],
+  "center_roblox": [
+   -0.77,
+   26.26,
+   -2.33
+  ],
+  "material": "Lona_Verde",
+  "materials": [
+   "Lona_Verde"
+  ],
+  "material_roblox": "Fabric",
+  "textura": "Tex_Lona_Verde.png",
+  "color": "#4E7A3E",
+  "coleccion": "Toldo"
+ },
+ "Frame_AwningBeam": {
+  "tris": 108,
+  "size_studs": [
+   49.6,
+   0.5,
+   0.7
+  ],
+  "center_roblox": [
+   0.0,
+   26.45,
+   -1.6
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estructura"
+ },
+ "Sign_Title": {
+  "tris": 324,
+  "size_studs": [
+   16.6,
+   3.32,
+   0.5
+  ],
+  "center_roblox": [
+   0.0,
+   23.87,
+   -1.25
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "Cartel",
+  "surfacegui": {
+   "w": 16.6,
+   "h": 3.3,
+   "kind": "title",
+   "ui": "TextLabel",
+   "text": "TIENDA"
+  }
+ },
+ "Sign_Title_Frame": {
+  "tris": 432,
+  "size_studs": [
+   17.55,
+   4.05,
+   0.75
+  ],
+  "center_roblox": [
+   0.0,
+   23.87,
+   -1.3
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Cartel"
+ },
+ "Sign_Studs": {
+  "tris": 144,
+  "size_studs": [
+   17.34,
+   3.91,
+   0.12
+  ],
+  "center_roblox": [
+   0.0,
+   23.88,
+   -1.72
+  ],
+  "material": "Oro",
+  "materials": [
+   "Oro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#D9A441",
+  "coleccion": "Cartel"
+ },
+ "Sign_Title_Text": {
+  "tris": 2180,
+  "size_studs": [
+   7.86,
+   1.43,
+   0.3
+  ],
+  "center_roblox": [
+   -0.0,
+   23.87,
+   -1.62
+  ],
+  "material": "Crema_Talla",
+  "materials": [
+   "Crema_Talla"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#F3E2B8",
+  "coleccion": "Cartel",
+  "uso": "Letras talladas en 3D. Si prefieres texto editable, bórralo y usa el SurfaceGui de Sign_Title"
+ },
+ "Sign_Leaves_Claras": {
+  "tris": 280,
+  "size_studs": [
+   19.29,
+   4.53,
+   1.17
+  ],
+  "center_roblox": [
+   0.06,
+   23.82,
+   -1.79
+  ],
+  "material": "Hoja_Clara",
+  "materials": [
+   "Hoja_Clara"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#78A84A",
+  "coleccion": "Cartel"
+ },
+ "Sign_Leaves": {
+  "tris": 200,
+  "size_studs": [
+   19.64,
+   4.14,
+   0.91
+  ],
+  "center_roblox": [
+   -0.1,
+   24.17,
+   -1.81
+  ],
+  "material": "Hoja",
+  "materials": [
+   "Hoja"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#3F6B35",
+  "coleccion": "Cartel"
+ },
+ "Btn_Back_Frame": {
+  "tris": 108,
+  "size_studs": [
+   4.7,
+   2.9,
+   0.22
+  ],
+  "center_roblox": [
+   19.8,
+   24.35,
+   -1.1
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Botones"
+ },
+ "Btn_Back": {
+  "tris": 108,
+  "size_studs": [
+   4.2,
+   2.4,
+   0.12
+  ],
+  "center_roblox": [
+   19.8,
+   24.35,
+   -1.27
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Botones",
+  "surfacegui": {
+   "w": 4.2,
+   "h": 2.4,
+   "kind": "button_icon",
+   "ui": "TextButton",
+   "text": "←"
+  }
+ },
+ "Detail_Nails": {
+  "tris": 1068,
+  "size_studs": [
+   45.18,
+   24.73,
+   3.02
+  ],
+  "center_roblox": [
+   0.2,
+   13.38,
+   0.11
+  ],
+  "material": "Hierro",
+  "materials": [
+   "Hierro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#2E2A26",
+  "coleccion": "Decor"
+ },
+ "Coin_Display_Frame": {
+  "tris": 108,
+  "size_studs": [
+   7.1,
+   2.9,
+   0.22
+  ],
+  "center_roblox": [
+   -18.6,
+   24.35,
+   -1.1
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Monedas"
+ },
+ "Coin_Display": {
+  "tris": 108,
+  "size_studs": [
+   6.6,
+   2.4,
+   0.12
+  ],
+  "center_roblox": [
+   -18.6,
+   24.35,
+   -1.27
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Monedas",
+  "uso": "Saldo: número a la derecha de la moneda 3D",
+  "surfacegui": {
+   "w": 6.6,
+   "h": 2.4,
+   "kind": "coins",
+   "ui": "TextLabel",
+   "text": "2,450"
+  }
+ },
+ "Top_PlaqueLegs": {
+  "tris": 432,
+  "size_studs": [
+   42.9,
+   0.5,
+   0.4
+  ],
+  "center_roblox": [
+   0.05,
+   23.1,
+   -1.1
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Monedas"
+ },
+ "Coin_Icon": {
+  "tris": 280,
+  "size_studs": [
+   1.9,
+   1.9,
+   0.37
+  ],
+  "center_roblox": [
+   -16.2,
+   24.35,
+   -1.58
+  ],
+  "material": "Oro",
+  "materials": [
+   "Oro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#D9A441",
+  "coleccion": "UI_Monedas"
+ },
+ "Coin_AddButton": {
+  "tris": 156,
+  "size_studs": [
+   2.0,
+   2.0,
+   0.3
+  ],
+  "center_roblox": [
+   -21.0,
+   24.35,
+   -1.55
+  ],
+  "material": "Boton_Verde",
+  "materials": [
+   "Boton_Verde"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#4F7F3A",
+  "coleccion": "UI_Monedas",
+  "uso": "Botón + para comprar monedas",
+  "surfacegui": {
+   "w": 2.0,
+   "h": 2.0,
+   "kind": "plus",
+   "ui": "TextButton",
+   "text": "+"
+  }
+ },
+ "Coin_AddButton_Plus": {
+  "tris": 216,
+  "size_studs": [
+   1.2,
+   1.2,
+   0.13
+  ],
+  "center_roblox": [
+   -21.0,
+   24.35,
+   -1.76
+  ],
+  "material": "Crema_Talla",
+  "materials": [
+   "Crema_Talla"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#F3E2B8",
+  "coleccion": "UI_Monedas"
+ },
+ "Decor_Leaves_Claras": {
+  "tris": 640,
+  "size_studs": [
+   48.99,
+   19.76,
+   1.26
+  ],
+  "center_roblox": [
+   0.07,
+   16.85,
+   -1.44
+  ],
+  "material": "Hoja_Clara",
+  "materials": [
+   "Hoja_Clara"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#78A84A",
+  "coleccion": "Decor"
+ },
+ "Decor_Leaves": {
+  "tris": 440,
+  "size_studs": [
+   49.38,
+   19.33,
+   1.23
+  ],
+  "center_roblox": [
+   -0.24,
+   17.1,
+   -1.43
+  ],
+  "material": "Hoja",
+  "materials": [
+   "Hoja"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#3F6B35",
+  "coleccion": "Decor"
+ },
+ "Tab_Frames": {
+  "tris": 648,
+  "size_studs": [
+   42.7,
+   2.6,
+   0.22
+  ],
+  "center_roblox": [
+   0.0,
+   20.7,
+   0.85
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Pestanas"
+ },
+ "Tab_01": {
+  "tris": 108,
+  "size_studs": [
+   6.2,
+   2.1,
+   0.12
+  ],
+  "center_roblox": [
+   18.0,
+   20.7,
+   0.68
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Pestanas",
+  "uso": "Pestaña de categoría: Destacado",
+  "surfacegui": {
+   "w": 6.2,
+   "h": 2.1,
+   "kind": "tab",
+   "ui": "TextButton",
+   "text": "Destacado",
+   "selected": false
+  }
+ },
+ "Tab_02": {
+  "tris": 108,
+  "size_studs": [
+   6.2,
+   2.1,
+   0.12
+  ],
+  "center_roblox": [
+   10.8,
+   20.7,
+   0.68
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Pestanas",
+  "uso": "Pestaña de categoría: Personajes",
+  "surfacegui": {
+   "w": 6.2,
+   "h": 2.1,
+   "kind": "tab",
+   "ui": "TextButton",
+   "text": "Personajes",
+   "selected": true
+  }
+ },
+ "Tab_03": {
+  "tris": 108,
+  "size_studs": [
+   6.2,
+   2.1,
+   0.12
+  ],
+  "center_roblox": [
+   3.6,
+   20.7,
+   0.68
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Pestanas",
+  "uso": "Pestaña de categoría: Líneas",
+  "surfacegui": {
+   "w": 6.2,
+   "h": 2.1,
+   "kind": "tab",
+   "ui": "TextButton",
+   "text": "Líneas",
+   "selected": false
+  }
+ },
+ "Tab_04": {
+  "tris": 108,
+  "size_studs": [
+   6.2,
+   2.1,
+   0.12
+  ],
+  "center_roblox": [
+   -3.6,
+   20.7,
+   0.68
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Pestanas",
+  "uso": "Pestaña de categoría: Adornos",
+  "surfacegui": {
+   "w": 6.2,
+   "h": 2.1,
+   "kind": "tab",
+   "ui": "TextButton",
+   "text": "Adornos",
+   "selected": false
+  }
+ },
+ "Tab_05": {
+  "tris": 108,
+  "size_studs": [
+   6.2,
+   2.1,
+   0.12
+  ],
+  "center_roblox": [
+   -10.8,
+   20.7,
+   0.68
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Pestanas",
+  "uso": "Pestaña de categoría: Mascotas",
+  "surfacegui": {
+   "w": 6.2,
+   "h": 2.1,
+   "kind": "tab",
+   "ui": "TextButton",
+   "text": "Mascotas",
+   "selected": false
+  }
+ },
+ "Tab_06": {
+  "tris": 108,
+  "size_studs": [
+   6.2,
+   2.1,
+   0.12
+  ],
+  "center_roblox": [
+   -18.0,
+   20.7,
+   0.68
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Pestanas",
+  "uso": "Pestaña de categoría: Emotes",
+  "surfacegui": {
+   "w": 6.2,
+   "h": 2.1,
+   "kind": "tab",
+   "ui": "TextButton",
+   "text": "Emotes",
+   "selected": false
+  }
+ },
+ "Arch_Frame": {
+  "tris": 1944,
+  "size_studs": [
+   14.4,
+   13.57,
+   1.4
+  ],
+  "center_roblox": [
+   13.6,
+   12.39,
+   -0.4
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Arco"
+ },
+ "Arch_Reveal": {
+  "tris": 1620,
+  "size_studs": [
+   12.41,
+   12.76,
+   1.7
+  ],
+  "center_roblox": [
+   13.6,
+   11.98,
+   1.05
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Arco"
+ },
+ "Arch_Keystone": {
+  "tris": 108,
+  "size_studs": [
+   2.16,
+   1.3,
+   1.5
+  ],
+  "center_roblox": [
+   13.6,
+   18.7,
+   -0.4
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Arco"
+ },
+ "Arch_Spandrel": {
+  "tris": 72,
+  "size_studs": [
+   14.0,
+   7.0,
+   1.2
+  ],
+  "center_roblox": [
+   13.6,
+   15.7,
+   -0.4
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "Arco"
+ },
+ "Arch_Leaves_Claras": {
+  "tris": 120,
+  "size_studs": [
+   11.71,
+   1.27,
+   1.01
+  ],
+  "center_roblox": [
+   13.82,
+   16.67,
+   -1.16
+  ],
+  "material": "Hoja_Clara",
+  "materials": [
+   "Hoja_Clara"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#78A84A",
+  "coleccion": "Arco"
+ },
+ "Arch_Leaves": {
+  "tris": 120,
+  "size_studs": [
+   11.89,
+   1.4,
+   0.91
+  ],
+  "center_roblox": [
+   13.51,
+   16.92,
+   -1.21
+  ],
+  "material": "Hoja",
+  "materials": [
+   "Hoja"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#3F6B35",
+  "coleccion": "Arco"
+ },
+ "Preview_Screen": {
+  "tris": 108,
+  "size_studs": [
+   12.0,
+   12.6,
+   0.2
+  ],
+  "center_roblox": [
+   13.6,
+   11.9,
+   1.95
+  ],
+  "material": "Pantalla",
+  "materials": [
+   "Pantalla"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#1C2B22",
+  "coleccion": "UI_Preview",
+  "uso": "Pantalla del arco: aquí va el personaje corriendo en su línea (ViewportFrame/ImageLabel). El arco tapa las esquinas superiores",
+  "surfacegui": {
+   "w": 12.0,
+   "h": 12.6,
+   "kind": "screen",
+   "ui": "ViewportFrame"
+  }
+ },
+ "Preview_Stump": {
+  "tris": 124,
+  "size_studs": [
+   3.38,
+   1.5,
+   1.08
+  ],
+  "center_roblox": [
+   13.6,
+   6.35,
+   0.9
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "UI_Preview"
+ },
+ "Preview_Pedestal": {
+  "tris": 252,
+  "size_studs": [
+   5.8,
+   0.45,
+   1.86
+  ],
+  "center_roblox": [
+   13.6,
+   7.7,
+   0.9
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "UI_Preview"
+ },
+ "Preview_PedestalTrim": {
+  "tris": 124,
+  "size_studs": [
+   5.4,
+   0.12,
+   1.73
+  ],
+  "center_roblox": [
+   13.6,
+   7.98,
+   0.9
+  ],
+  "material": "Oro",
+  "materials": [
+   "Oro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#D9A441",
+  "coleccion": "UI_Preview"
+ },
+ "Preview_CharacterSpot": {
+  "tris": 108,
+  "size_studs": [
+   2.4,
+   0.1,
+   0.9
+  ],
+  "center_roblox": [
+   13.6,
+   8.1,
+   0.9
+  ],
+  "material": "Marcador",
+  "materials": [
+   "Marcador"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#3DDC84",
+  "coleccion": "UI_Preview",
+  "uso": "Dónde pararía un modelo 3D real del personaje (si no usas la pantalla). Y=8.05"
+ },
+ "Preview_NamePlate_Frame": {
+  "tris": 108,
+  "size_studs": [
+   9.9,
+   2.3,
+   0.22
+  ],
+  "center_roblox": [
+   13.6,
+   6.9,
+   -1.2
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Preview"
+ },
+ "Preview_NamePlate": {
+  "tris": 108,
+  "size_studs": [
+   9.4,
+   1.8,
+   0.12
+  ],
+  "center_roblox": [
+   13.6,
+   6.9,
+   -1.37
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Preview",
+  "surfacegui": {
+   "w": 9.4,
+   "h": 1.8,
+   "kind": "nameplate",
+   "ui": "TextLabel",
+   "text": "Zorro Veloz",
+   "sub": "¡Listo para la aventura!"
+  }
+ },
+ "Lantern_Arm": {
+  "tris": 216,
+  "size_studs": [
+   1.4,
+   0.51,
+   1.4
+  ],
+  "center_roblox": [
+   22.8,
+   18.95,
+   -0.4
+  ],
+  "material": "Hierro",
+  "materials": [
+   "Hierro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#2E2A26",
+  "coleccion": "Luces"
+ },
+ "Lantern_Chain": {
+  "tris": 80,
+  "size_studs": [
+   0.1,
+   1.58,
+   0.12
+  ],
+  "center_roblox": [
+   22.2,
+   17.95,
+   -1.0
+  ],
+  "material": "Hierro",
+  "materials": [
+   "Hierro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#2E2A26",
+  "coleccion": "Luces"
+ },
+ "Lantern_Frame": {
+  "tris": 720,
+  "size_studs": [
+   1.45,
+   3.77,
+   1.45
+  ],
+  "center_roblox": [
+   22.2,
+   15.64,
+   -1.0
+  ],
+  "material": "Hierro",
+  "materials": [
+   "Hierro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#2E2A26",
+  "coleccion": "Luces"
+ },
+ "Lantern_Glow": {
+  "tris": 108,
+  "size_studs": [
+   1.0,
+   2.0,
+   1.0
+  ],
+  "center_roblox": [
+   22.2,
+   15.08,
+   -1.0
+  ],
+  "material": "Luz_Calida",
+  "materials": [
+   "Luz_Calida"
+  ],
+  "material_roblox": "Neon",
+  "textura": "",
+  "color": "#FFB347",
+  "coleccion": "Luces",
+  "uso": "Vidrio de la linterna: Material Neon + PointLight cálido"
+ },
+ "Shelf_Backboard": {
+  "tris": 108,
+  "size_studs": [
+   27.2,
+   13.5,
+   0.3
+  ],
+  "center_roblox": [
+   -8.6,
+   12.35,
+   1.95
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "Estante"
+ },
+ "Shelf_Sides": {
+  "tris": 324,
+  "size_studs": [
+   28.4,
+   13.7,
+   2.8
+  ],
+  "center_roblox": [
+   -8.6,
+   12.45,
+   0.7
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "Estante"
+ },
+ "Shelf_Board_1": {
+  "tris": 108,
+  "size_studs": [
+   27.2,
+   0.4,
+   2.6
+  ],
+  "center_roblox": [
+   -8.6,
+   5.8,
+   0.7
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Estante"
+ },
+ "Shelf_Board_2": {
+  "tris": 108,
+  "size_studs": [
+   27.2,
+   0.4,
+   2.5
+  ],
+  "center_roblox": [
+   -8.6,
+   11.7,
+   0.75
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Estante"
+ },
+ "Shelf_Lip": {
+  "tris": 108,
+  "size_studs": [
+   27.2,
+   0.6,
+   0.25
+  ],
+  "center_roblox": [
+   -8.6,
+   11.75,
+   -0.55
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estante"
+ },
+ "Shelf_Brackets": {
+  "tris": 324,
+  "size_studs": [
+   17.6,
+   1.29,
+   1.29
+  ],
+  "center_roblox": [
+   -8.6,
+   10.95,
+   1.55
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estante"
+ },
+ "Shelf_Header_Frame": {
+  "tris": 108,
+  "size_studs": [
+   8.9,
+   1.7,
+   0.22
+  ],
+  "center_roblox": [
+   -4.0,
+   18.05,
+   1.72
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Tarjetas"
+ },
+ "Shelf_Header": {
+  "tris": 108,
+  "size_studs": [
+   8.4,
+   1.2,
+   0.12
+  ],
+  "center_roblox": [
+   -4.0,
+   18.05,
+   1.55
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Título de la categoría activa",
+  "surfacegui": {
+   "w": 8.4,
+   "h": 1.2,
+   "kind": "header",
+   "ui": "TextLabel",
+   "text": "Personajes"
+  }
+ },
+ "Card_Frames": {
+  "tris": 648,
+  "size_studs": [
+   24.9,
+   11.29,
+   0.68
+  ],
+  "center_roblox": [
+   -8.6,
+   11.69,
+   0.84
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Tarjetas"
+ },
+ "Card_01": {
+  "tris": 108,
+  "size_studs": [
+   7.0,
+   4.89,
+   0.54
+  ],
+  "center_roblox": [
+   0.1,
+   14.65,
+   0.67
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Tarjeta de ítem 1: icono + nombre + precio. Ejemplo: Zorro Veloz",
+  "surfacegui": {
+   "w": 7.0,
+   "h": 4.9,
+   "kind": "card",
+   "ui": "ImageButton",
+   "text": "Zorro Veloz",
+   "price": 1200,
+   "icon": "Animal_Fox"
+  }
+ },
+ "Shelf_CardStops": {
+  "tris": 648,
+  "size_studs": [
+   22.4,
+   6.1,
+   0.3
+  ],
+  "center_roblox": [
+   -8.6,
+   9.1,
+   0.1
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estante"
+ },
+ "Card_02": {
+  "tris": 108,
+  "size_studs": [
+   7.0,
+   4.89,
+   0.54
+  ],
+  "center_roblox": [
+   -8.6,
+   14.65,
+   0.67
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Tarjeta de ítem 2: icono + nombre + precio. Ejemplo: Búho Sabio",
+  "surfacegui": {
+   "w": 7.0,
+   "h": 4.9,
+   "kind": "card",
+   "ui": "ImageButton",
+   "text": "Búho Sabio",
+   "price": 950,
+   "icon": "Animal_Owl"
+  }
+ },
+ "Card_03": {
+  "tris": 108,
+  "size_studs": [
+   7.0,
+   4.89,
+   0.54
+  ],
+  "center_roblox": [
+   -17.3,
+   14.65,
+   0.67
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Tarjeta de ítem 3: icono + nombre + precio. Ejemplo: Ciervo del Bosque",
+  "surfacegui": {
+   "w": 7.0,
+   "h": 4.9,
+   "kind": "card",
+   "ui": "ImageButton",
+   "text": "Ciervo del Bosque",
+   "price": 1100,
+   "icon": "Animal_Deer"
+  }
+ },
+ "Card_04": {
+  "tris": 108,
+  "size_studs": [
+   7.0,
+   4.89,
+   0.54
+  ],
+  "center_roblox": [
+   0.1,
+   8.75,
+   0.67
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Tarjeta de ítem 4: icono + nombre + precio. Ejemplo: Conejo Saltarín",
+  "surfacegui": {
+   "w": 7.0,
+   "h": 4.9,
+   "kind": "card",
+   "ui": "ImageButton",
+   "text": "Conejo Saltarín",
+   "price": 900,
+   "icon": "Animal_Rabbit"
+  }
+ },
+ "Card_05": {
+  "tris": 108,
+  "size_studs": [
+   7.0,
+   4.89,
+   0.54
+  ],
+  "center_roblox": [
+   -8.6,
+   8.75,
+   0.67
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Tarjeta de ítem 5: icono + nombre + precio. Ejemplo: Pingüino Polar",
+  "surfacegui": {
+   "w": 7.0,
+   "h": 4.9,
+   "kind": "card",
+   "ui": "ImageButton",
+   "text": "Pingüino Polar",
+   "price": 800,
+   "icon": "Animal_Penguin"
+  }
+ },
+ "Card_06": {
+  "tris": 108,
+  "size_studs": [
+   7.0,
+   4.89,
+   0.54
+  ],
+  "center_roblox": [
+   -17.3,
+   8.75,
+   0.67
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Tarjetas",
+  "uso": "Tarjeta de ítem 6: icono + nombre + precio. Ejemplo: Tortuga del Río",
+  "surfacegui": {
+   "w": 7.0,
+   "h": 4.9,
+   "kind": "card",
+   "ui": "ImageButton",
+   "text": "Tortuga del Río",
+   "price": 1300,
+   "icon": "Animal_Turtle"
+  }
+ },
+ "Shelf_Leaves_Claras": {
+  "tris": 140,
+  "size_studs": [
+   29.35,
+   1.76,
+   0.86
+  ],
+  "center_roblox": [
+   -8.4,
+   18.37,
+   -0.69
+  ],
+  "material": "Hoja_Clara",
+  "materials": [
+   "Hoja_Clara"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#78A84A",
+  "coleccion": "Estante"
+ },
+ "Shelf_Leaves": {
+  "tris": 100,
+  "size_studs": [
+   29.3,
+   1.49,
+   1.08
+  ],
+  "center_roblox": [
+   -8.74,
+   18.55,
+   -0.51
+  ],
+  "material": "Hoja",
+  "materials": [
+   "Hoja"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#3F6B35",
+  "coleccion": "Estante"
+ },
+ "Counter_Front": {
+  "tris": 432,
+  "size_studs": [
+   46.1,
+   4.38,
+   0.4
+  ],
+  "center_roblox": [
+   0.01,
+   2.9,
+   -0.85
+  ],
+  "material": "Madera_Media",
+  "materials": [
+   "Madera_Media"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Media.png",
+  "color": "#6B4F3A",
+  "coleccion": "Estructura"
+ },
+ "Counter_Top": {
+  "tris": 108,
+  "size_studs": [
+   46.6,
+   0.5,
+   2.6
+  ],
+  "center_roblox": [
+   0.0,
+   5.35,
+   -0.55
+  ],
+  "material": "Madera_Clara",
+  "materials": [
+   "Madera_Clara"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Clara.png",
+  "color": "#8B5E3C",
+  "coleccion": "Estructura",
+  "uso": "Mostrador inferior (barra de acciones)"
+ },
+ "Counter_Trim": {
+  "tris": 108,
+  "size_studs": [
+   46.4,
+   0.35,
+   0.35
+  ],
+  "center_roblox": [
+   0.0,
+   4.95,
+   -1.75
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "Estructura"
+ },
+ "Bottom_Frames": {
+  "tris": 432,
+  "size_studs": [
+   45.3,
+   3.9,
+   0.22
+  ],
+  "center_roblox": [
+   0.2,
+   2.9,
+   -1.16
+  ],
+  "material": "Madera_Oscura",
+  "materials": [
+   "Madera_Oscura"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Oscura.png",
+  "color": "#3E2A1F",
+  "coleccion": "UI_Botones"
+ },
+ "Info_Panel": {
+  "tris": 108,
+  "size_studs": [
+   14.4,
+   3.2,
+   0.12
+  ],
+  "center_roblox": [
+   15.4,
+   2.9,
+   -1.33
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "UI_Botones",
+  "uso": "Ayuda / descripción del ítem seleccionado",
+  "surfacegui": {
+   "w": 14.4,
+   "h": 3.2,
+   "kind": "info",
+   "ui": "TextLabel",
+   "text": "¡Los objetos desbloqueados aparecerán en tu aldea!"
+  }
+ },
+ "Btn_Detalles": {
+  "tris": 108,
+  "size_studs": [
+   6.6,
+   3.2,
+   0.12
+  ],
+  "center_roblox": [
+   3.8,
+   2.9,
+   -1.33
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Botones",
+  "surfacegui": {
+   "w": 6.6,
+   "h": 3.2,
+   "kind": "button",
+   "ui": "TextButton",
+   "text": "DETALLES"
+  }
+ },
+ "Btn_Equipar": {
+  "tris": 108,
+  "size_studs": [
+   6.6,
+   3.2,
+   0.12
+  ],
+  "center_roblox": [
+   -4.0,
+   2.9,
+   -1.33
+  ],
+  "material": "Madera_Corte",
+  "materials": [
+   "Madera_Corte"
+  ],
+  "material_roblox": "Wood",
+  "textura": "Tex_Madera_Corte.png",
+  "color": "#C4965F",
+  "coleccion": "UI_Botones",
+  "surfacegui": {
+   "w": 6.6,
+   "h": 3.2,
+   "kind": "button",
+   "ui": "TextButton",
+   "text": "EQUIPAR"
+  }
+ },
+ "Btn_Comprar": {
+  "tris": 108,
+  "size_studs": [
+   13.6,
+   3.4,
+   0.12
+  ],
+  "center_roblox": [
+   -15.4,
+   2.9,
+   -1.33
+  ],
+  "material": "Boton_Verde",
+  "materials": [
+   "Boton_Verde"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#4F7F3A",
+  "coleccion": "UI_Botones",
+  "uso": "Botón principal: comprar el ítem seleccionado",
+  "surfacegui": {
+   "w": 13.6,
+   "h": 3.4,
+   "kind": "button_main",
+   "ui": "TextButton",
+   "text": "COMPRAR"
+  }
+ },
+ "Decor_Compass": {
+  "tris": 128,
+  "size_studs": [
+   1.3,
+   0.28,
+   1.41
+  ],
+  "center_roblox": [
+   6.0,
+   5.68,
+   -1.15
+  ],
+  "material": "Oro",
+  "materials": [
+   "Oro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#D9A441",
+  "coleccion": "Decor"
+ },
+ "Decor_Compass_Face": {
+  "tris": 92,
+  "size_studs": [
+   1.1,
+   0.03,
+   1.1
+  ],
+  "center_roblox": [
+   6.0,
+   5.77,
+   -1.1
+  ],
+  "material": "Pergamino",
+  "materials": [
+   "Pergamino"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "Tex_Pergamino.png",
+  "color": "#EAD9B5",
+  "coleccion": "Decor"
+ },
+ "Decor_Compass_Needle": {
+  "tris": 12,
+  "size_studs": [
+   0.12,
+   0.04,
+   0.45
+  ],
+  "center_roblox": [
+   6.0,
+   5.81,
+   -1.3
+  ],
+  "material": "Rojo_Aguja",
+  "materials": [
+   "Rojo_Aguja"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#C0392B",
+  "coleccion": "Decor"
+ },
+ "Decor_Compass_Needle_S": {
+  "tris": 12,
+  "size_studs": [
+   0.12,
+   0.04,
+   0.45
+  ],
+  "center_roblox": [
+   6.0,
+   5.81,
+   -0.9
+  ],
+  "material": "Hierro",
+  "materials": [
+   "Hierro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#2E2A26",
+  "coleccion": "Decor"
+ },
+ "Decor_Sack": {
+  "tris": 156,
+  "size_studs": [
+   1.35,
+   1.68,
+   1.33
+  ],
+  "center_roblox": [
+   21.99,
+   6.46,
+   -0.6
+  ],
+  "material": "Cuerda",
+  "materials": [
+   "Cuerda"
+  ],
+  "material_roblox": "Fabric",
+  "textura": "",
+  "color": "#B89A6A",
+  "coleccion": "Decor"
+ },
+ "Decor_Sack_Tie": {
+  "tris": 36,
+  "size_studs": [
+   0.59,
+   0.15,
+   0.62
+  ],
+  "center_roblox": [
+   22.0,
+   6.95,
+   -0.6
+  ],
+  "material": "Cuero",
+  "materials": [
+   "Cuero"
+  ],
+  "material_roblox": "Leather",
+  "textura": "",
+  "color": "#7A4B2E",
+  "coleccion": "Decor"
+ },
+ "Decor_Coins": {
+  "tris": 520,
+  "size_studs": [
+   14.45,
+   0.59,
+   1.24
+  ],
+  "center_roblox": [
+   14.06,
+   5.9,
+   -1.12
+  ],
+  "material": "Oro",
+  "materials": [
+   "Oro"
+  ],
+  "material_roblox": "Metal",
+  "textura": "",
+  "color": "#D9A441",
+  "coleccion": "Decor"
+ },
+ "Decor_Vines": {
+  "tris": 320,
+  "size_studs": [
+   48.84,
+   16.1,
+   0.11
+  ],
+  "center_roblox": [
+   0.0,
+   14.8,
+   -1.16
+  ],
+  "material": "Hoja",
+  "materials": [
+   "Hoja"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#3F6B35",
+  "coleccion": "Decor"
+ },
+ "Ropes": {
+  "tris": 304,
+  "size_studs": [
+   49.22,
+   18.9,
+   3.91
+  ],
+  "center_roblox": [
+   0.0,
+   12.4,
+   0.6
+  ],
+  "material": "Cuerda",
+  "materials": [
+   "Cuerda"
+  ],
+  "material_roblox": "Fabric",
+  "textura": "",
+  "color": "#B89A6A",
+  "coleccion": "Decor"
+ },
+ "Decor_Mushrooms": {
+  "tris": 84,
+  "size_studs": [
+   46.3,
+   0.5,
+   0.6
+  ],
+  "center_roblox": [
+   -0.05,
+   0.95,
+   -1.6
+  ],
+  "material": "Crema_Talla",
+  "materials": [
+   "Crema_Talla"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#F3E2B8",
+  "coleccion": "Decor"
+ },
+ "Decor_Mushrooms_Caps": {
+  "tris": 60,
+  "size_studs": [
+   46.57,
+   0.29,
+   0.9
+  ],
+  "center_roblox": [
+   -0.05,
+   1.22,
+   -1.6
+  ],
+  "material": "Rojo_Aguja",
+  "materials": [
+   "Rojo_Aguja"
+  ],
+  "material_roblox": "SmoothPlastic",
+  "textura": "",
+  "color": "#C0392B",
+  "coleccion": "Decor"
+ },
+ "Decor_Moss": {
+  "tris": 120,
+  "size_studs": [
+   45.55,
+   0.37,
+   1.99
+  ],
+  "center_roblox": [
+   -0.21,
+   0.74,
+   -0.86
+  ],
+  "material": "Musgo",
+  "materials": [
+   "Musgo"
+  ],
+  "material_roblox": "Grass",
+  "textura": "",
+  "color": "#5E7F35",
+  "coleccion": "Decor"
+ }
+}

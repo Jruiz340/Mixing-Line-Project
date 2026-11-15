@@ -319,6 +319,8 @@ function SkinShop.build(gui, ctx)
 		selected = nil, onPlay = nil, onClose = nil,
 	}
 	local sheet = Config.figureSheet
+	-- (14/11/2026) LA CABAÑA: el diseño del dueño; se arma más abajo
+	local cabin = nil
 
 	local overlay = frame(gui, { name = "SkinShop", color = rgb(92, 60, 38), visible = false, z = 20 })
 	local bg = Instance.new("UIGradient")
@@ -493,26 +495,76 @@ function SkinShop.build(gui, ctx)
 			end
 			return
 		end
+		--[[
+			(14/11/2026) LAS LÍNEAS, EN 3D DE VERDAD. El dueño: "las portadas de
+			las líneas como cristal, plata, etc. se ven mal" (eran tres
+			rectángulos planos). Ahora: la línea corriendo en zigzag sobre su
+			camino blanco, hecha de cubos con su material de verdad
+			(Skins.apply: cristal, metal, rayas, degradados, colores por tramo),
+			vista desde arriba y de lado como en el juego.
+		]]
 		local theme = ctx.theme()
-		local w = big and 26 or 18
-		local pieces = {
-			{ UDim2.new(0.12, 0, 0.62, 0), UDim2.new(0.44, 0, 0, w) },
-			{ UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0, w, 0.58, 0) },
-			{ UDim2.new(0.5, 0, 0.18, 0), UDim2.new(0.36, 0, 0, w) },
-		}
-		for i, p in ipairs(pieces) do
-			local f = frame(holder, { pos = p[1], size = p[2], color = Skins.lineColor(skin, theme, i), alpha = math.min(skin.transparency or 0, 0.5), radius = 5 })
-			stroke(f, darken(Skins.lineColor(skin, theme, i), 0.35), 2, 0.2)
-			if skin.rainbow then
-				local keys = {}
-				for k, c in ipairs(Skins.RAINBOW) do
-					table.insert(keys, ColorSequenceKeypoint.new((k - 1) / (#Skins.RAINBOW - 1), c))
-				end
-				local g = Instance.new("UIGradient")
-				g.Color = ColorSequence.new(keys)
-				g.Parent = f
+		local vf = Instance.new("ViewportFrame")
+		vf.Name = "Picture"
+		vf.BackgroundTransparency = 1
+		vf.Size = UDim2.new(1, 0, 1, 0)
+		vf.Ambient = rgb(190, 182, 176)
+		vf.LightColor = rgb(255, 248, 236)
+		vf.LightDirection = Vector3.new(-0.45, -1, 0.3)
+		vf.Parent = holder
+		local model = Instance.new("Model")
+		local LW = 1.4
+		-- (de izquierda a derecha: la foto de la tarjeta es ancha y baja)
+		local PATHL = { Vector3.new(-9, 0, 2.5), Vector3.new(-4, 0, 2.5), Vector3.new(-4, 0, -0.5), Vector3.new(2, 0, -0.5), Vector3.new(2, 0, -3.5), Vector3.new(8, 0, -3.5) }
+		local idx = 0
+		for i = 1, #PATHL - 1 do
+			local a, b = PATHL[i], PATHL[i + 1]
+			local dir = (b - a).Unit
+			local len = (b - a).Magnitude
+			-- el camino: losa blanca con canto lila (como en el juego)
+			local mid = (a + b) / 2
+			local along = math.abs(dir.X) > 0
+			local slab = Instance.new("Part")
+			slab.Anchored = true
+			slab.Size = along and Vector3.new(len + LW + 1, 0.5, LW + 1) or Vector3.new(LW + 1, 0.5, len + LW + 1)
+			slab.CFrame = CFrame.new(mid - Vector3.new(0, LW / 2 + 0.25, 0))
+			slab.Color = rgb(246, 242, 238)
+			slab.Material = Enum.Material.SmoothPlastic
+			slab.Parent = model
+			local side = slab:Clone()
+			side.Size = slab.Size + Vector3.new(0, 0.6, 0)
+			side.CFrame = slab.CFrame * CFrame.new(0, -0.55, 0)
+			side.Color = rgb(170, 152, 214)
+			side.Parent = model
+			-- la línea: un cubo por paso (así se ven las rayas y los degradados)
+			local steps = math.max(1, math.floor(len / LW + 0.5))
+			for k = 0, steps - 1 do
+				idx += 1
+				local cube = Instance.new("Part")
+				cube.Anchored = true
+				cube.Size = Vector3.one * LW
+				cube.CFrame = CFrame.new(a + dir * (k * len / steps))
+				Skins.apply(cube, skin, theme, idx)
+				cube.Parent = model
 			end
 		end
+		do
+			-- la punta, al final
+			idx += 1
+			local tip = Instance.new("Part")
+			tip.Anchored = true
+			tip.Size = Vector3.one * LW
+			tip.CFrame = CFrame.new(PATHL[#PATHL])
+			Skins.apply(tip, skin, theme, idx)
+			tip.Parent = model
+		end
+		model.Parent = vf
+		local cam = Instance.new("Camera")
+		cam.FieldOfView = 30
+		cam.Parent = vf
+		vf.CurrentCamera = cam
+		local center = Vector3.new(-0.5, -0.4, -0.5)
+		cam.CFrame = CFrame.lookAt(center + Vector3.new(0, 14.5, 12.5), center)
 	end
 
 	------------------------------------------------------------------
@@ -548,7 +600,8 @@ function SkinShop.build(gui, ctx)
 	label(testerChip, "🔓  Cuenta de prueba: todo tuyo", { textSize = 12, color = rgb(90, 60, 0), size = UDim2.new(1, 0, 1, 0) })
 
 	local function refreshNotas()
-		notasLabel.Text = "♪ " .. thousands(notas())
+		-- (en la cabaña ya hay una moneda dibujada al lado: solo el número)
+		notasLabel.Text = cabin and thousands(notas()) or ("♪ " .. thousands(notas()))
 	end
 	player:GetAttributeChangedSignal("Notas"):Connect(function()
 		if overlay.Visible then
@@ -980,7 +1033,8 @@ function SkinShop.build(gui, ctx)
 		for i, s in ipairs(stripes) do
 			local z = ((i * 3.4 + view.stripeShift) % 20.4) - 10.2
 			s.CFrame = head * CFrame.new(0, floorY + 0.03, z)
-			s.Transparency = 0.5 + math.abs(z) / 22
+			-- (en la cabaña no se ven: el pedestal es el del dibujo)
+			s.Transparency = (cabin and cabin.on) and 1 or (0.5 + math.abs(z) / 22)
 		end
 		if view.figure then
 			pcall(view.figure.update, view.figure, dt, head, { direction = dir, speed = view.running and 8 * FIG or 0 })
@@ -1233,6 +1287,11 @@ function SkinShop.build(gui, ctx)
 	end
 
 	local function buildContent()
+		-- (la cabaña: las tarjetas van en el estante, 6 por página)
+		if cabin and cabin.on and self.mode ~= "logros" then
+			cabin.buildShelf()
+			return
+		end
 		for _, child in ipairs(content:GetChildren()) do
 			if child:IsA("GuiObject") then
 				child:Destroy()
@@ -1410,6 +1469,9 @@ function SkinShop.build(gui, ctx)
 		buildThemes()
 		placeContent()
 		buildContent()
+		if cabin then
+			cabin.tabs(id)
+		end
 	end
 
 	local function refreshSort()
@@ -1457,6 +1519,11 @@ function SkinShop.build(gui, ctx)
 		local kind = Skins.kindOf(skin)
 		-- Todo se ve de cerca en el pedestal (el zigzag de lejos se quitó).
 		showFigure(skin)
+		-- (en la cabaña, el zoom según lo que se enseña: el personaje de cerca,
+		-- la línea y el adorno más abiertos)
+		if cabin and cabin.on then
+			vcam.FieldOfView = skin.figure and 22 or (kind == "head" and 30 or 46)
+		end
 		-- enmudecido: el guardián es una estatua gris (showFigure) y el
 		-- fondo de la vitrina, gris
 		local muted = (stateOf(skin)) == "muted"
@@ -1553,6 +1620,9 @@ function SkinShop.build(gui, ctx)
 		local figureOn = worn("figure")
 		if Skins.kindOf(skin) ~= "figure" and figureOn and figureOn.figure and noteLabel.Text == "" then
 			noteLabel.Text = string.format("Llevas a %s: él es tu línea. Quítalo para ver esto al jugar.", figureOn.name)
+		end
+		if cabin then
+			cabin.afterRefresh()
 		end
 	end
 
@@ -1750,6 +1820,550 @@ function SkinShop.build(gui, ctx)
 		end
 	end)
 
+	--[[
+		LA CABAÑA (14/11/2026): el diseño que mandó el dueño
+		(assets/tienda-cabana, diseno-tienda.md, "piezas 2D"). El fondo es el
+		puesto de madera entero (toldo, arco con pedestal, estante de dos
+		baldas, mostrador y linterna) y encima van sus placas, en los
+		rectángulos del diseño (pantalla 16:9 = el lienzo de 1280 x 720):
+		  arriba   volver · cartel · notas (+)
+		  pestañas las seis secciones
+		  izquierda el arco con la vitrina 3D y la placa con el nombre
+		  derecha  el estante: 6 tarjetas por página (‹ ›), su cabecera
+		  abajo    ayuda · DETALLES · EQUIPAR · COMPRAR
+		La lógica de siempre (comprar, ponerse, guardianes en silueta, buscar)
+		no cambia: solo se viste y se recoloca. En "logros", solo el marco.
+	]]
+	cabin = { on = true, page = 1, slots = {}, tabsUI = {}, shop = {}, common = {} }
+	do
+		local IMG = {
+			fondo = "rbxassetid://85413474270569", cartel = "rbxassetid://80516380784989",
+			volver = "rbxassetid://106602622641037", volverP = "rbxassetid://109943866230826",
+			monedas = "rbxassetid://123803830161323", moneda = "rbxassetid://119603482198329", mas = "rbxassetid://77477070696970",
+			tab = "rbxassetid://91320996292676", tabP = "rbxassetid://74778764043852", tabSel = "rbxassetid://90233715779558",
+			tabGlow = "rbxassetid://110014123337699",
+			card = "rbxassetid://77887542924340", cardP = "rbxassetid://72229361841798",
+			btn = "rbxassetid://119410187852940", btnP = "rbxassetid://134455430424856",
+			main = "rbxassetid://115516969159728", mainP = "rbxassetid://83000197138750",
+			info = "rbxassetid://96440679301599", placa = "rbxassetid://123113892114269", cabecera = "rbxassetid://100523402665999",
+		}
+		local CF = Enum.Font.FredokaOne
+		local INK = rgb(62, 42, 31)
+		local CREAM_T = rgb(244, 232, 204)
+		-- (apagado: bien marcado, que se note sobre el verde)
+		local GREYED = rgb(104, 100, 96)
+		-- mayúsculas que respetan las tildes (string.upper no las cambia)
+		local ACCENTS = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ", ["ü"] = "Ü" }
+		local function upper(s)
+			s = string.upper(s)
+			for low, up in pairs(ACCENTS) do
+				s = s:gsub(low, up)
+			end
+			return s
+		end
+		-- un rectángulo del diseño (0-1) en el lienzo
+		local function r(x, y, w, h)
+			return UDim2.new(0, math.floor(x * W + 0.5), 0, math.floor(y * H + 0.5)), UDim2.new(0, math.floor(w * W + 0.5), 0, math.floor(h * H + 0.5))
+		end
+		local function into(list, inst)
+			table.insert(list, inst)
+			return inst
+		end
+		local function pic(list, name, id, x, y, w, h, slice)
+			local i = Instance.new("ImageLabel")
+			i.Name = name
+			i.BackgroundTransparency = 1
+			i.Image = id
+			i.Position, i.Size = r(x, y, w, h)
+			if slice then
+				i.ScaleType = Enum.ScaleType.Slice
+				i.SliceCenter = slice
+				i.SliceScale = 0.5
+			else
+				i.ScaleType = Enum.ScaleType.Fit
+			end
+			i.Parent = canvas
+			return into(list, i)
+		end
+		local function text(parent, value, ink, strokeColor, props)
+			local l = Instance.new("TextLabel")
+			l.BackgroundTransparency = 1
+			l.Font = CF
+			l.Text = value or ""
+			l.TextScaled = true
+			l.TextColor3 = ink or INK
+			l.Size = (props and props.size) or UDim2.fromScale(0.84, 0.6)
+			l.Position = (props and props.pos) or UDim2.fromScale(0.5, 0.5)
+			l.AnchorPoint = (props and props.anchor) or Vector2.new(0.5, 0.5)
+			l.TextXAlignment = (props and props.align) or Enum.TextXAlignment.Center
+			l.Parent = parent
+			if strokeColor then
+				local s = Instance.new("UIStroke")
+				s.Color = strokeColor
+				s.Thickness = 2
+				s.Parent = l
+			end
+			return l
+		end
+		local function btn(list, name, id, pressed, x, y, w, h, slice, value, ink, strokeColor, onClick)
+			local b = Instance.new("ImageButton")
+			b.Name = name
+			b.BackgroundTransparency = 1
+			b.AutoButtonColor = false
+			b.Image = id
+			b.PressedImage = pressed or ""
+			if slice then
+				b.ScaleType = Enum.ScaleType.Slice
+				b.SliceCenter = slice
+				b.SliceScale = 0.5
+			else
+				b.ScaleType = Enum.ScaleType.Fit
+			end
+			b.Position, b.Size = r(x, y, w, h)
+			b.Parent = canvas
+			local sc = Instance.new("UIScale")
+			sc.Parent = b
+			local quick = TweenInfo.new(0.1, Enum.EasingStyle.Quad, Enum.EasingDirection.Out)
+			b.MouseEnter:Connect(function()
+				TweenService:Create(sc, quick, { Scale = 1.04 }):Play()
+				pcall(UI.hover)
+			end)
+			b.MouseLeave:Connect(function()
+				TweenService:Create(sc, quick, { Scale = 1 }):Play()
+			end)
+			if onClick then
+				b.MouseButton1Click:Connect(function()
+					pcall(UI.click)
+					onClick()
+				end)
+			end
+			local l = text(b, value, ink, strokeColor)
+			into(list, b)
+			return b, l
+		end
+
+		-- EL MARCO (siempre): fondo, cartel, volver, notas
+		local bg = pic(cabin.common, "CabinBG", IMG.fondo, 0, 0, 1, 1)
+		bg.ScaleType = Enum.ScaleType.Stretch
+		bg.ZIndex = 0
+		local sign = pic(cabin.common, "CabinSign", IMG.cartel, 0.3308, 0.0789, 0.3384, 0.1196)
+		cabin.titleLabel = text(sign, "TIENDA", CREAM_T, INK, { size = UDim2.fromScale(0.62, 0.5) })
+		btn(cabin.common, "CabinBack", IMG.volver, IMG.volverP, 0.0551, 0.0793, 0.0853, 0.0867, Rect.new(28, 28, 350, 206), "‹", CREAM_T, INK, function()
+			self.close()
+		end)
+		pic(cabin.common, "CabinCoins", IMG.monedas, 0.8108, 0.0793, 0.1341, 0.0867)
+		pic(cabin.common, "CabinCoin", IMG.moneda, 0.8195, 0.0925, 0.0275, 0.06)
+		notasLabel.Parent = canvas
+		notasLabel.Font = CF
+		notasLabel.TextScaled = true
+		notasLabel.TextColor3 = INK
+		notasLabel.TextXAlignment = Enum.TextXAlignment.Left
+		notasLabel.AnchorPoint = Vector2.zero
+		notasLabel.Position, notasLabel.Size = r(0.849, 0.1, 0.052, 0.045)
+		into(cabin.common, notasLabel)
+		if ctx.openNotas then
+			btn(cabin.common, "CabinPlus", IMG.mas, nil, 0.912, 0.0885, 0.033, 0.062, nil, "", nil, nil, function()
+				self.close()
+				ctx.openNotas()
+			end)
+		end
+		if ctx.openTitles then
+			btn(cabin.common, "CabinTitles", IMG.btn, IMG.btnP, 0.69, 0.088, 0.105, 0.07, Rect.new(28, 28, 542, 270), "Títulos", INK, nil, function()
+				self.close()
+				ctx.openTitles()
+			end)
+		end
+		testerChip.Position, testerChip.Size = r(0.15, 0.1, 0.16, 0.034)
+
+		-- LAS PESTAÑAS
+		local TAB_X = { 0.0869, 0.2279, 0.3688, 0.5098, 0.6507, 0.7917 }
+		for i, cat in ipairs(CATS) do
+			if TAB_X[i] then
+				local glow = pic(cabin.shop, "TabGlow_" .. cat.id, IMG.tabGlow, TAB_X[i] - 0.006, 0.2163, 0.1334, 0.0941)
+				local b = btn(cabin.shop, "Tab_" .. cat.id, IMG.tab, IMG.tabP, TAB_X[i], 0.2268, 0.1214, 0.0731, Rect.new(28, 28, 510, 182), cat.label, INK, nil, function()
+					setCat(cat.id)
+				end)
+				cabin.tabsUI[cat.id] = { button = b, glow = glow }
+			end
+		end
+		function cabin.tabs(id)
+			for cid, t in pairs(cabin.tabsUI) do
+				local on = cid == id
+				t.button.Image = on and IMG.tabSel or IMG.tab
+				t.glow.Visible = on and cabin.on
+			end
+		end
+
+		-- EL ARCO: la vitrina 3D de siempre, sin su pedestal (el del dibujo
+		-- hace de pedestal), y la placa con el nombre
+		stageBack.Parent = canvas
+		stageBack.BackgroundTransparency = 1
+		-- (más abajo y con el zoom cerrado: el personaje, de pie sobre el
+		-- pedestal dibujado, y no pequeño en medio del arco)
+		stageBack.Position, stageBack.Size = r(0.1249, 0.395, 0.2296, 0.36)
+		vcam.FieldOfView = 22
+		stageGradient.Enabled = false
+		hintLabel.Visible = false
+		for _, p in ipairs({ disc, rim, base }) do
+			p.Transparency = 1
+		end
+		for _, p in ipairs(stripes) do
+			p.Transparency = 1
+		end
+		into(cabin.shop, stageBack)
+		local plate = pic(cabin.shop, "CabinNamePlate", IMG.placa, 0.1275, 0.7207, 0.1913, 0.0651, Rect.new(28, 28, 766, 158))
+		nameLabel.Parent = plate
+		nameLabel.Font = CF
+		nameLabel.TextScaled = true
+		nameLabel.TextColor3 = CREAM_T
+		nameLabel.TextXAlignment = Enum.TextXAlignment.Center
+		nameLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+		nameLabel.Position, nameLabel.Size = UDim2.fromScale(0.5, 0.5), UDim2.fromScale(0.86, 0.62)
+
+		-- EL MOSTRADOR: la ayuda (rareza, tipo, descripción y nota) y los botones
+		local info = pic(cabin.shop, "CabinInfo", IMG.info, 0.0403, 0.8399, 0.2929, 0.1157, Rect.new(24, 24, 1000, 232))
+		rarityChip.Parent = info
+		rarityChip.Position, rarityChip.Size = UDim2.fromScale(0.04, 0.12), UDim2.fromScale(0.24, 0.24)
+		rarityLabel.TextScaled = true
+		kindLabel.Parent = info
+		kindLabel.TextScaled = true
+		kindLabel.Position, kindLabel.Size = UDim2.fromScale(0.31, 0.12), UDim2.fromScale(0.65, 0.24)
+		descLabel.Parent = info
+		descLabel.TextScaled = true
+		descLabel.Position, descLabel.Size = UDim2.fromScale(0.04, 0.4), UDim2.fromScale(0.92, 0.28)
+		noteLabel.Parent = info
+		noteLabel.TextScaled = true
+		noteLabel.Position, noteLabel.Size = UDim2.fromScale(0.04, 0.7), UDim2.fromScale(0.92, 0.22)
+		for _, l in ipairs({ rarityLabel, kindLabel, descLabel, noteLabel }) do
+			local cap = Instance.new("UITextSizeConstraint")
+			cap.MaxTextSize = 15
+			cap.Parent = l
+		end
+		priceLabel.Visible = false
+		secondary.Visible = false
+		-- COMPRAR: el botón de siempre (su lógica), vestido de verde
+		action.Parent = canvas
+		action.Position, action.Size = r(0.6749, 0.8363, 0.2766, 0.1229)
+		action.AnchorPoint = Vector2.zero
+		action.BackgroundTransparency = 1
+		actionFace.BackgroundTransparency = 1
+		local mainImg = Instance.new("ImageLabel")
+		mainImg.Name = "Wood"
+		mainImg.BackgroundTransparency = 1
+		mainImg.Image = IMG.main
+		mainImg.ScaleType = Enum.ScaleType.Slice
+		mainImg.SliceCenter = Rect.new(25, 25, 999, 259)
+		mainImg.SliceScale = 0.5
+		mainImg.Size = UDim2.fromScale(1, 1)
+		mainImg.ZIndex = 0
+		mainImg.Parent = action
+		cabin.actionImg = mainImg
+		actionLabel.Font = CF
+		actionLabel.TextScaled = true
+		actionLabel.Size, actionLabel.Position = UDim2.fromScale(0.86, 0.56), UDim2.fromScale(0.07, 0.2)
+		do
+			local s = Instance.new("UIStroke")
+			s.Color = INK
+			s.Thickness = 2
+			s.Parent = actionLabel
+		end
+		into(cabin.shop, action)
+		-- EQUIPAR: ponérselo (o quitarse el personaje)
+		cabin.equipBtn, cabin.equipLabel = btn(cabin.shop, "CabinEquip", IMG.btn, IMG.btnP, 0.5142, 0.8399, 0.1342, 0.1157, Rect.new(28, 28, 542, 270), "EQUIPAR", INK, nil, function()
+			local skin = self.selected
+			if not skin then
+				return
+			end
+			local st = stateOf(skin)
+			if st == "owned" then
+				ctx.equip(skin.id)
+				task.delay(0.15, function()
+					afterChange(skin)
+				end)
+			elseif st == "equipped" and Skins.kindOf(skin) == "figure" and skin.id ~= "sinfigura" then
+				ctx.equip("sinfigura")
+				task.delay(0.15, function()
+					afterChange(Skins.byId("sinfigura"))
+				end)
+			else
+				UI.pop(cabin.equipBtn, 0.9)
+			end
+		end)
+		-- DETALLES: una ficha grande sobre el estante (y los mandos de la vitrina)
+		local details = frame(canvas, { name = "CabinDetails", size = UDim2.new(), alpha = 1, visible = false, z = 6 })
+		details.Position, details.Size = r(0.405, 0.32, 0.53, 0.47)
+		local dBg = Instance.new("ImageLabel")
+		dBg.BackgroundTransparency = 1
+		dBg.Image = IMG.info
+		dBg.ScaleType = Enum.ScaleType.Slice
+		dBg.SliceCenter = Rect.new(24, 24, 1000, 232)
+		dBg.SliceScale = 0.6
+		dBg.Size = UDim2.fromScale(1, 1)
+		dBg.ZIndex = 6
+		dBg.Parent = details
+		local dName = text(details, "", INK, nil, { size = UDim2.fromScale(0.86, 0.14), pos = UDim2.fromScale(0.5, 0.13) })
+		local dKind = text(details, "", rgb(120, 86, 60), nil, { size = UDim2.fromScale(0.86, 0.08), pos = UDim2.fromScale(0.5, 0.26) })
+		local dDesc = text(details, "", INK, nil, { size = UDim2.fromScale(0.86, 0.3), pos = UDim2.fromScale(0.5, 0.48) })
+		dDesc.TextWrapped = true
+		dDesc.Font = FONT.bold
+		for _, l in ipairs({ dName, dKind, dDesc }) do
+			l.ZIndex = 7
+		end
+		controls.Parent = details
+		controls.AnchorPoint = Vector2.new(0.5, 1)
+		controls.Position, controls.Size = UDim2.new(0.5, 0, 1, -14), UDim2.new(1, -40, 0, 44)
+		controls.ZIndex = 7
+		local dClose = text(details, "✕", INK, nil, { size = UDim2.fromScale(0.06, 0.1), pos = UDim2.fromScale(0.95, 0.09) })
+		dClose.ZIndex = 8
+		local dCloseBtn = Instance.new("TextButton")
+		dCloseBtn.BackgroundTransparency = 1
+		dCloseBtn.Text = ""
+		dCloseBtn.Size = UDim2.fromScale(1, 1)
+		dCloseBtn.ZIndex = 9
+		dCloseBtn.Parent = dClose
+		dCloseBtn.MouseButton1Click:Connect(function()
+			details.Visible = false
+		end)
+		function cabin.fillDetails()
+			local skin = self.selected
+			if not skin then
+				return
+			end
+			dName.Text = skin.name
+			dKind.Text = upper(rarityOf(skin).label) .. "  ·  " .. kindLabel.Text
+			local lock = Pistas.lockText(skin.id)
+			local more = noteLabel.Text ~= "" and ("\n" .. noteLabel.Text) or ""
+			dDesc.Text = (skin.desc or "") .. ((lock and (stateOf(skin)) == "muted") and ("\n" .. lock.how) or more)
+		end
+		btn(cabin.shop, "CabinDetailsBtn", IMG.btn, IMG.btnP, 0.3556, 0.8399, 0.1342, 0.1157, Rect.new(28, 28, 542, 270), "DETALLES", INK, nil, function()
+			details.Visible = not details.Visible
+			cabin.fillDetails()
+		end)
+		cabin.details = details
+
+		-- EL ESTANTE: cabecera, flechas, buscador y las 6 tarjetas
+		local CARD = {
+			{ 0.4292, 0.389, 0.1376, 0.1697 }, { 0.5995, 0.389, 0.1384, 0.1697 }, { 0.7691, 0.389, 0.1398, 0.1697 },
+			{ 0.4292, 0.5936, 0.1376, 0.1714 }, { 0.5995, 0.5936, 0.1384, 0.1714 }, { 0.7691, 0.5936, 0.1398, 0.1714 },
+		}
+		local THEMES = { nil, "primavera", "desierto", "invierno", "volcan", "selva", "bosque", "orbita", "nucleo", "campamento" }
+		local function themeName(id)
+			if id == "campamento" then
+				return "Campamento"
+			end
+			local p = id and Pistas.byId(id)
+			return p and (p.name:gsub("^El ", ""):gsub("^La ", "")) or "Todos"
+		end
+		local head
+		head, cabin.headLabel = btn(cabin.shop, "CabinShelfHead", IMG.cabecera, nil, 0.4961, 0.3373, 0.1618, 0.0411, Rect.new(28, 28, 686, 115), "", CREAM_T, INK, function()
+			-- en Guardianes, la cabecera cambia de Pista
+			if self.cat == "figuras" then
+				local i = 1
+				for k = 1, #THEMES + 1 do
+					if THEMES[k] == self.theme then
+						i = k
+					end
+				end
+				self.theme = THEMES[i % (#THEMES + 1) + 1]
+				cabin.buildShelf()
+			end
+		end)
+		cabin.headLabel.Size = UDim2.fromScale(0.9, 0.7)
+		cabin.prev = btn(cabin.shop, "CabinPrev", IMG.btn, IMG.btnP, 0.399, 0.53, 0.026, 0.08, Rect.new(28, 28, 542, 270), "‹", INK, nil, function()
+			cabin.page -= 1
+			cabin.buildShelf()
+		end)
+		cabin.next = btn(cabin.shop, "CabinNext", IMG.btn, IMG.btnP, 0.9125, 0.53, 0.026, 0.08, Rect.new(28, 28, 542, 270), "›", INK, nil, function()
+			cabin.page += 1
+			cabin.buildShelf()
+		end)
+		searchOuter.Parent = canvas
+		searchOuter.Position, searchOuter.Size = r(0.705, 0.333, 0.19, 0.047)
+		into(cabin.shop, searchOuter)
+		emptyLabel.Parent = canvas
+		emptyLabel.AnchorPoint = Vector2.new(0.5, 0.5)
+		emptyLabel.Position, emptyLabel.Size = r(0.668, 0.57, 0.42, 0.1)
+		emptyLabel.TextColor3 = INK
+
+		local function cabinCard(skin, k)
+			local c = CARD[k]
+			local rarity = rarityOf(skin)
+			local b = Instance.new("ImageButton")
+			b.Name = skin.id
+			b.BackgroundTransparency = 1
+			b.AutoButtonColor = false
+			b.Image, b.PressedImage = IMG.card, IMG.cardP
+			b.ScaleType = Enum.ScaleType.Slice
+			b.SliceCenter = Rect.new(28, 28, 574, 406)
+			b.SliceScale = 0.5
+			b.Position, b.Size = r(c[1], c[2], c[3], c[4])
+			b.Parent = canvas
+			local photo = frame(b, { name = "Photo", size = UDim2.new(1, -16, 0.55, 0), pos = UDim2.new(0, 8, 0, 8), color = rgb(30, 24, 22), radius = 6 })
+			gradient(photo, rgb(58, 48, 42), rgb(26, 20, 18), 90)
+			photo.ClipsDescendants = true
+			picture(photo, skin, false)
+			if (stateOf(skin)) == "muted" then
+				local p = photo:FindFirstChild("Picture")
+				if p and p:IsA("ImageLabel") then
+					p.ImageColor3 = rgb(150, 150, 158)
+					local veil = frame(photo, { name = "Veil", color = rgb(116, 114, 122), radius = 6 })
+					veil.BackgroundTransparency = 0.32
+					veil.ZIndex = p.ZIndex + 1
+				elseif p and p:IsA("TextLabel") then
+					p.TextTransparency = 0.7
+				end
+			end
+			frame(photo, { name = "RarityStrip", size = UDim2.new(1, 0, 0, 3), pos = UDim2.new(0, 0, 1, -3), color = rarity.color })
+			text(b, skin.name, INK, nil, { size = UDim2.new(1, -14, 0.15, 0), pos = UDim2.fromScale(0.5, 0.67) })
+			local tag = frame(b, { name = "Tag", size = UDim2.new(1, -20, 0.19, 0), pos = UDim2.new(0, 10, 0.76, 0), color = C.lip, radius = 7 })
+			local tagFace = frame(tag, { name = "Face", size = UDim2.new(1, 0, 1, -2), color = C.white, radius = 7 })
+			local tagLabel = text(tagFace, "", INK, nil, { size = UDim2.fromScale(0.92, 0.78) })
+			local badge = frame(b, { name = "Equipped", size = UDim2.new(0, 22, 0, 22), pos = UDim2.new(1, -6, 0, 6), anchor = Vector2.new(1, 0), color = C.mint, radius = 11 })
+			label(badge, "✓", { font = FONT.display, textSize = 14, color = C.white, size = UDim2.new(1, 0, 1, 0) })
+			local pick = Instance.new("UIStroke")
+			pick.Color = rgb(217, 164, 65)
+			pick.Thickness = 3
+			pick.Enabled = false
+			pick.Parent = b
+			b.MouseButton1Click:Connect(function()
+				pcall(UI.click)
+				choose(skin)
+			end)
+			cards[skin.id] = { button = b, face = b, tag = tag, tagFace = tagFace, tagLabel = tagLabel, badge = badge, pick = pick }
+			updateCard(skin)
+			table.insert(cabin.slots, b)
+		end
+
+		function cabin.buildShelf()
+			for _, s in ipairs(cabin.slots) do
+				s:Destroy()
+			end
+			cabin.slots = {}
+			cards = {}
+			local key = self.cat .. "|" .. tostring(self.theme) .. "|" .. plain(self.query)
+			if key ~= cabin.lastKey then
+				cabin.lastKey = key
+				cabin.page = 1
+			end
+			local searching = #plain(self.query) >= 2
+			local items
+			if self.cat == "destacados" and not searching then
+				local hero, list = featured()
+				items = {}
+				if hero then
+					table.insert(items, hero)
+				end
+				local avatar = Skins.byId("avatar")
+				if avatar then
+					table.insert(items, avatar)
+				end
+				for _, s in ipairs(list) do
+					table.insert(items, s)
+				end
+			else
+				items = sortItems(itemsFor(self.cat))
+			end
+			local pages = math.max(1, math.ceil(#items / 6))
+			cabin.page = math.clamp(cabin.page, 1, pages)
+			local catLabel = "Destacado"
+			for _, cat in ipairs(CATS) do
+				if cat.id == self.cat then
+					catLabel = cat.label
+				end
+			end
+			if searching then
+				catLabel = "Buscar"
+			elseif self.cat == "figuras" then
+				catLabel ..= " · " .. themeName(self.theme)
+			end
+			cabin.headLabel.Text = upper(catLabel) .. (pages > 1 and ("  " .. cabin.page .. "/" .. pages) or "")
+			cabin.prev.Visible = cabin.on and cabin.page > 1
+			cabin.next.Visible = cabin.on and cabin.page < pages
+			for k = 1, 6 do
+				local skin = items[(cabin.page - 1) * 6 + k]
+				if skin then
+					cabinCard(skin, k)
+				end
+			end
+			emptyLabel.Visible = #items == 0
+			emptyLabel.Text = searching and "No hay nada que se llame así. Prueba con otra palabra." or (self.cat == "mio" and "Aún no tienes diseños: ¡las notas se ganan jugando!" or "")
+			if self.selected and cards[self.selected.id] then
+				cards[self.selected.id].pick.Enabled = true
+			end
+		end
+
+		-- COMPRAR / EQUIPAR: textos y tono según el estado
+		function cabin.afterRefresh()
+			local skin = self.selected
+			if not skin then
+				return
+			end
+			local st = stateOf(skin)
+			local word = ({
+				price = "COMPRAR  " .. priceLabel.Text, robux = "COMPRAR  " .. priceLabel.Text, claim = "RECLAMAR",
+				muted = "AÚN EN SILENCIO", locked = "BLOQUEADO",
+			})[st]
+			actionLabel.Text = word or upper(actionLabel.Text)
+			local missing = st == "price" and (skin.price or 0) > notas()
+			local dim = st == "muted" or st == "locked" or missing or (st == "equipped" and self.mode ~= "pick")
+			cabin.actionImg.ImageColor3 = dim and GREYED or (st == "robux" and rgb(255, 214, 140) or Color3.new(1, 1, 1))
+			actionLabel.TextColor3 = dim and rgb(206, 198, 186) or CREAM_T
+			if st == "owned" then
+				cabin.equipLabel.Text = "EQUIPAR"
+				cabin.equipBtn.ImageColor3 = Color3.new(1, 1, 1)
+			elseif st == "equipped" then
+				local removable = Skins.kindOf(skin) == "figure" and skin.id ~= "sinfigura"
+				cabin.equipLabel.Text = removable and "QUITAR" or "PUESTO"
+				cabin.equipBtn.ImageColor3 = removable and Color3.new(1, 1, 1) or GREYED
+			else
+				cabin.equipLabel.Text = "EQUIPAR"
+				cabin.equipBtn.ImageColor3 = GREYED
+			end
+			if cabin.details.Visible then
+				cabin.fillDetails()
+			end
+		end
+
+		function cabin.show(shopMode, titleText)
+			cabin.on = shopMode
+			cabin.titleLabel.Text = titleText or "TIENDA"
+			title.Visible, subtitle.Visible, close.Visible = false, false, false
+			heroOuter.Visible = false
+			local oldNotas = canvas:FindFirstChild("Notas")
+			if oldNotas then
+				oldNotas.Visible = false
+			end
+			local oldTitles = canvas:FindFirstChild("Titles")
+			if oldTitles then
+				oldTitles.Visible = false
+			end
+			for _, p in ipairs(cabin.common) do
+				p.Visible = true
+			end
+			for _, p in ipairs(cabin.shop) do
+				p.Visible = shopMode
+			end
+			for _, s in ipairs(cabin.slots) do
+				s.Visible = shopMode
+			end
+			cabin.details.Visible = false
+			emptyLabel.Visible = false
+			if shopMode then
+				right.Visible = false
+				cabin.tabs(self.cat)
+			else
+				-- logros: la lista, sobre el estante y el arco
+				right.Visible = true
+				right.Position, right.Size = r(0.045, 0.31, 0.91, 0.5)
+				cabin.prev.Visible, cabin.next.Visible = false, false
+				for _, t in pairs(cabin.tabsUI) do
+					t.glow.Visible = false
+				end
+			end
+			refreshNotas()
+		end
+	end
+
 	function self.open(mode, opts)
 		opts = opts or {}
 		self.mode = mode
@@ -1786,12 +2400,18 @@ function SkinShop.build(gui, ctx)
 			clearScenes()
 			view.scene = nil
 			buildAchievements()
+			if cabin then
+				cabin.show(false, "LOGROS")
+			end
 			return
 		end
 		right.Position = UDim2.new(0, 596, 0, 88)
 		right.Size = UDim2.new(0, 666, 0, 626)
 		title.Text = mode == "shop" and "TIENDA" or "ELIGE TU LOOK"
 		subtitle.Text = opts.subtitle or (mode == "shop" and "Líneas, adornos y guardianes · se compran con notas que ganas jugando" or "")
+		if cabin then
+			cabin.show(true, mode == "shop" and "TIENDA" or "ELIGE TU LOOK")
+		end
 		self.query = ""
 		searchBox.Text = ""
 		local figure = worn("figure")

@@ -5260,3 +5260,37 @@ no me gustó". Ahora (≈ 74 s + la espera del toque), casi sin frases:
   de la escena), el primer plano de Coda se metía en el atril.
 - Pruebas 380/380, compila 262. **No se da por terminado**: falta que lo vea
   el dueño.
+
+### La TIENDA DE CABAÑA, el diseño del dueño; y las líneas en 3D (14/11/2026, vista con Play)
+
+El dueño mandó un paquete de diseño (`assets/tienda-cabana/`: documento
+`diseno-tienda.md`, fondo y piezas en PNG con 9-slice, maqueta, modelo 3D).
+Se usó la forma "piezas 2D": las 23 imágenes se redujeron a 1024 px como
+máximo (lo que admite Roblox) y se subieron (`upload_image` del MCP con un
+servidor local); sus ids están en `assets/tienda-cabana/ids_roblox.json`.
+
+- **`SkinShop`, la capa `cabin`**: la tienda de siempre (comprar, ponerse,
+  guardianes en silueta, buscar, vitrina 3D) vestida y recolocada en los
+  rectángulos del diseño sobre el lienzo de 1280 x 720:
+  arriba volver (`‹`), el cartel (sin letras, con "TIENDA" / "ELIGE TU LOOK"
+  / "LOGROS" escrito encima), Títulos y las notas con su moneda y el `+`
+  (abre la compra de notas: `ctx.openNotas`, nuevo en LineClient); las seis
+  pestañas de madera (la elegida, de pergamino con brillo); a la izquierda el
+  ARCO con la vitrina 3D de siempre sin su pedestal (el personaje, de pie
+  sobre el pedestal dibujado; zoom según lo que se enseña) y la placa con el
+  nombre; a la derecha el ESTANTE con 6 tarjetas por página (‹ ›), la
+  cabecera con la sección y la página (en Guardianes, tocarla cambia de
+  Pista) y el buscador; abajo la ayuda (rareza, tipo, descripción, nota),
+  DETALLES (ficha grande con cómo liberarlo y los mandos de la vitrina),
+  EQUIPAR (ponerse / QUITAR el personaje) y COMPRAR (verde; con el precio;
+  apagado si no se puede). Mayúsculas que respetan las tildes. Los LOGROS se
+  ven dentro del mismo marco.
+- **Las portadas de las LÍNEAS** (el dueño: "cristal, plata, etc. se ven
+  mal"): ya no son tres rectángulos planos; cada tarjeta lleva un
+  ViewportFrame con la línea en 3D corriendo en zigzag sobre su camino
+  blanco, un cubo por paso con `Skins.apply` (su material, sus rayas y sus
+  degradados de verdad).
+- Visto con Play (como jugador normal y con la cuenta de prueba). Compila.
+- `TAREA_PARA_OTRO_CLAUDE.md` (raíz): encargo para el otro Claude del dueño
+  (12 adornos nuevos con el formato exacto de `LineLook.DECOS` y las fichas
+  de historia de los 36 guardianes y las 7 Pistas). Pendiente de que vuelva.

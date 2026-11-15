@@ -14,3 +14,6 @@ metadata:
 - No sabe encontrar el panel Assistant de Studio: no pedirle ajustes ahí; probar primero.
 
 Ver [[estilo-visual-mixing-line]] y [[niveles-profesionales-modelos]].
+
+- **Tienda de cabaña (14/11/2026)**: paquete `dancing-line/assets/tienda-cabana/` (diseño del dueño para la UI de la tienda). Aplicado como "piezas 2D" en `SkinShop` (capa `cabin`); ids subidos en `ids_roblox.json`. Subir PNG: reducir a ≤1024 px, servidor local (HttpListener en el scratchpad) + `upload_image` del MCP (devuelve rbxassetid directo). Los modelos públicos de la Creator Store pueden traer scripts: mirar antes y quedarse solo con imágenes.
+- **Otro Claude del dueño**: le delega tareas sin acceso al proyecto con un archivo de instrucciones (`TAREA_PARA_OTRO_CLAUDE.md`: 12 adornos `LineLook.DECOS` + fichas de lore de los 36 guardianes). Al volver, integrar y probar con Play.
