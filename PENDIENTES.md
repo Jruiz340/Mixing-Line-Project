@@ -26,7 +26,7 @@ verdad, al FINAL; los modos de juego, más adelante.
 - HECHO 15/11: Ofertas v5 (cofre y pantalla, 4 conceptos al azar), tienda Premium v3 y HUD v3 de la plaza.
 - FALTA del paquete ui-juego-v3: los MENÚS v3 (Niveles con diorama y postales, Récords con podio, Comunidad con vitrinas, Editor con banco y planos, Perfil sala de trofeos) con nuestros datos.
 - Productos nuevos para lo que está de escaparate en la Premium v3 ("Pronto").
-- ENCARGO A GROK (15/11): `ENCARGO_GROK_UI.md` con el análisis franco de lo que falta por rediseñar (resultados y pausa, celebraciones, minijuegos, menú de animales, diario, carga, diálogos, juegos de mesa, iconos). Esperar a que el dueño pase lo que haga.
+- HECHO 16/11 (sin ver con Play): los paquetes v4 de Grok (fin de nivel y pausa, celebraciones, diario, carga, menú de animales, minijuegos, diálogos, iconos). Ver README "Las pantallas v4 de Grok". FALTA: probarlo todo con Play (Rojo tiene que estar conectado), la barra en juego de los minijuegos y la Pesca v4, y cambiar los iconos viejos por los v4.
 - Mando de consola en el editor y en la tienda (navegar con el mando).
 
 ## 4. Historia y estructura (plan de las Pistas)

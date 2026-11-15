@@ -50,7 +50,8 @@ function Menu.abrir(gui: ScreenGui, d: any, alElegir: (string) -> (), alCerrar: 
 	local yo = vivo
 	for _, a in todas do
 		local id = "Accion_" .. a
-		if a == "Evento" and not d.evento then
+		-- (Mixing Line) d.ocultas: lo que este animal no tiene de verdad
+		if (a == "Evento" and not d.evento) or (d.ocultas or {})[a] then
 			for _, k in { id, "Arte_" .. a, "Texto_" .. a } do P.visible(h, k, false) end
 			continue
 		end

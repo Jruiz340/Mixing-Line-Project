@@ -706,6 +706,57 @@ local function buildOverlay(UI)
 		Size = UDim2.fromOffset(200, 16), ZIndex = 31,
 	}, dlg)
 	o.dialog = dlg
+	--[[
+		(16/11/2026) LOS DIÁLOGOS v4 (diseño de Grok, dialogos-v4): solo se
+		VISTE lo de siempre (el prólogo está aprobado y no se toca su
+		lógica): la caja es el pergamino enmarcado, el nombre va en la placa
+		de latón, las franjas de cine llevan su textura y los subtítulos una
+		sombra suave detrás. El retrato sigue siendo Coda en 3D que habla.
+	]]
+	pcall(function()
+		local IMG = {
+			caja = "rbxassetid://112334353101153", placa = "rbxassetid://87721814191988",
+			franja = "rbxassetid://121899885026804", sombra = "rbxassetid://71509163409728",
+		}
+		for i, bar in ipairs({ o.top, o.bottom }) do
+			bar.BackgroundTransparency = 1
+			new("ImageLabel", {
+				Name = "Franja", BackgroundTransparency = 1, Image = IMG.franja, ScaleType = Enum.ScaleType.Stretch,
+				Size = UDim2.fromScale(1, 1), Rotation = i == 2 and 180 or 0, ZIndex = 20,
+			}, bar)
+		end
+		local shade = new("ImageLabel", {
+			Name = "SubtitleShade", BackgroundTransparency = 1, Image = IMG.sombra, ImageTransparency = 0.2,
+			ScaleType = Enum.ScaleType.Stretch, AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, 0),
+			Size = UDim2.new(1, 0, 0, 170), ZIndex = 21, Visible = false,
+		}, gui)
+		o.subtitle:GetPropertyChangedSignal("Text"):Connect(function()
+			shade.Visible = o.subtitle.Text ~= ""
+		end)
+		for _, c in ipairs(dlg:GetChildren()) do
+			if c:IsA("UICorner") or c:IsA("UIStroke") or c:IsA("UIGradient") then
+				c:Destroy()
+			end
+		end
+		dlg.BackgroundTransparency = 1
+		new("ImageLabel", {
+			Name = "Caja", BackgroundTransparency = 1, Image = IMG.caja, ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(37, 37, 987, 198), SliceScale = 0.6, Size = UDim2.fromScale(1, 1), ZIndex = 30,
+		}, dlg)
+		new("ImageLabel", {
+			Name = "Placa", BackgroundTransparency = 1, Image = IMG.placa, ScaleType = Enum.ScaleType.Slice,
+			SliceCenter = Rect.new(30, 30, 334, 70), SliceScale = 0.45, Position = UDim2.fromOffset(144, 10),
+			Size = UDim2.fromOffset(180, 32), ZIndex = 31,
+		}, dlg)
+		o.dlgName.Position = UDim2.fromOffset(144, 10)
+		o.dlgName.Size = UDim2.fromOffset(180, 32)
+		o.dlgName.TextXAlignment = Enum.TextXAlignment.Center
+		o.dlgName.TextColor3 = rgb(42, 29, 21)
+		o.dlgName.ZIndex = 32
+		o.dlgText.Position = UDim2.fromOffset(152, 48)
+		o.dlgText.TextColor3 = rgb(58, 36, 20)
+		o.dlgStep.TextColor3 = rgb(122, 84, 50)
+	end)
 	o.ring = new("Frame", { Name = "Ring", BackgroundTransparency = 1, Visible = false, ZIndex = 29 }, gui)
 	new("UICorner", { CornerRadius = UDim.new(0, 26) }, o.ring)
 	new("UIStroke", { Color = BRASS_L, Thickness = 4 }, o.ring)

@@ -72,6 +72,7 @@ function MJ.comoJugar(gui: ScreenGui, juego: string, d: any, cb: any)
 		MJ.cerrar()
 		if cb.cerrar then cb.cerrar() end
 	end)
+	return h
 end
 
 -- 2 -------------------------------------------------------------- CUENTA 3-2-1
@@ -177,6 +178,7 @@ function MJ.resultado(gui: ScreenGui, juego: string, d: any, cb: any)
 		MJ.cerrar()
 		if cb.salir then cb.salir() end
 	end)
+	return h
 end
 
 return MJ

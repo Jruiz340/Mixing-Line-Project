@@ -522,6 +522,152 @@ end)
 -- El bucle: anima el valle y la línea, y sigue la carga
 ----------------------------------------------------------------------
 
+----------------------------------------------------------------------
+-- (16/11/2026) LA CARGA v4 (diseño de Grok, paquete carga-v4): el
+-- campamento de noche pintado a pantalla completa (recortado, como Crop),
+-- el logo "MIXING LINE" tallado en oro, la barra de madera y latón con la
+-- cabeza de la línea, y al final el único botón dorado ENTRAR. Encima de
+-- lo de arriba, que queda de respaldo si KitV4 no llega. El fondo y el
+-- logo pesaban más de 1024 px: van en piezas (3x2 y 2).
+-- Los consejos son los de TIPS (los del paquete hablaban de notas largas
+-- y de «Perfecto», que este juego no tiene).
+----------------------------------------------------------------------
+
+local V4_BG = {
+	{ "rbxassetid://73616932978832", "rbxassetid://105141021807067", "rbxassetid://131268041208465" },
+	{ "rbxassetid://115275455843198", "rbxassetid://75915868799894", "rbxassetid://104608974660897" },
+}
+local V4_LOGO = { "rbxassetid://78440486560453", "rbxassetid://124556265022875" }
+local v4 = nil
+task.spawn(function()
+	local ok, err = pcall(function()
+		local RS = game:GetService("ReplicatedStorage")
+		local dl = RS:WaitForChild("DancingLine", 25)
+		local kit = dl and dl:WaitForChild("KitV4", 10)
+		if not kit then
+			return
+		end
+		local C = require(kit:WaitForChild("CargaV4Config"))
+		local P = require(kit:WaitForChild("PantallaV4"))
+		local pre = {}
+		for _, row in ipairs(V4_BG) do
+			for _, id in ipairs(row) do
+				table.insert(pre, id)
+			end
+		end
+		for _, id in ipairs(V4_LOGO) do
+			table.insert(pre, id)
+		end
+		for _, k in ipairs({ "barra_pista", "barra_relleno", "cabeza_linea", "boton_primario", "boton_halo", "charco_luz" }) do
+			if C.Imagenes[k] and C.Imagenes[k] ~= "" then
+				table.insert(pre, C.Imagenes[k])
+			end
+		end
+		pcall(function()
+			ContentProvider:PreloadAsync(pre)
+		end)
+
+		local layer = Instance.new("Frame")
+		layer.Name = "V4"
+		layer.BackgroundColor3 = rgb(14, 20, 38)
+		layer.BorderSizePixel = 0
+		layer.Size = UDim2.fromScale(1, 1)
+		layer.ZIndex = 30
+		layer.ClipsDescendants = true
+		layer.Parent = gui
+		-- el fondo en 3x2 piezas, que siempre cubre la pantalla
+		local bg = Instance.new("Frame")
+		bg.Name = "Fondo"
+		bg.BackgroundTransparency = 1
+		bg.AnchorPoint = Vector2.new(0.5, 0.5)
+		bg.Position = UDim2.fromScale(0.5, 0.5)
+		bg.Parent = layer
+		for r, row in ipairs(V4_BG) do
+			for c, id in ipairs(row) do
+				local im = Instance.new("ImageLabel")
+				im.Name = string.format("Pieza_%d%d", r - 1, c - 1)
+				im.BackgroundTransparency = 1
+				im.Image = id
+				im.Size = UDim2.new(1 / 3, 1, 1 / 2, 1)
+				im.Position = UDim2.fromScale((c - 1) / 3, (r - 1) / 2)
+				im.Parent = bg
+			end
+		end
+		local function cover()
+			local s = layer.AbsoluteSize
+			if s.X <= 0 then
+				return
+			end
+			local k = math.max(s.X / 2376, s.Y / 1080)
+			bg.Size = UDim2.fromOffset(math.ceil(2376 * k), math.ceil(1080 * k))
+		end
+		layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(cover)
+		cover()
+
+		local function sinLogo(list)
+			local out = {}
+			for _, e in ipairs(list) do
+				if e.id ~= "Logo" then
+					table.insert(out, e)
+				end
+			end
+			return out
+		end
+		local function logo(h)
+			local f = Instance.new("Frame")
+			f.Name = "Logo"
+			f.BackgroundTransparency = 1
+			f.Position = UDim2.fromOffset(602.5, 24)
+			f.Size = UDim2.fromOffset(715, 370)
+			f.Parent = h.marco
+			for i, id in ipairs(V4_LOGO) do
+				local im = Instance.new("ImageLabel")
+				im.BackgroundTransparency = 1
+				im.Image = id
+				im.Size = UDim2.fromScale(0.5, 1)
+				im.Position = UDim2.fromScale((i - 1) * 0.5, 0)
+				im.Parent = f
+			end
+		end
+
+		local h = P.abrir(layer, C, sinLogo(C.Cargando), { nombre = "Carga" })
+		logo(h)
+		local api = {}
+		function api.set(frac, paso, consejo)
+			if not h then
+				return
+			end
+			frac = math.clamp(frac, 0, 1)
+			P.barra(h, "Progreso", frac)
+			P.texto(h, "Porcentaje", string.format("%d %%", math.floor(frac * 100)))
+			P.texto(h, "Paso", paso)
+			P.texto(h, "Consejo", consejo)
+			local pista, cabeza = h.mapa.Progreso, h.mapa.Cabeza
+			if pista and cabeza then
+				local ins = math.max(6, math.floor(pista.Size.Y.Offset * 0.2))
+				local x = pista.Position.X.Offset + ins + (pista.Size.X.Offset - 2 * ins) * frac
+				cabeza.Position = UDim2.fromOffset(x - cabeza.Size.X.Offset / 2, cabeza.Position.Y.Offset)
+			end
+		end
+		function api.ready(consejo, onEnter)
+			if h then
+				P.cerrar(h)
+				h = nil
+			end
+			local h2 = P.abrir(layer, C, sinLogo(C.Listo), { nombre = "CargaLista" })
+			logo(h2)
+			P.texto(h2, "Consejo", consejo)
+			P.alPulsar(h2, "Boton_Entrar", onEnter)
+		end
+		api.layer = layer
+		root.Visible = false
+		v4 = api
+	end)
+	if not ok then
+		warn("[Carga v4] " .. tostring(err))
+	end
+end)
+
 local t0 = os.clock()
 local initialQueue = math.max(ContentProvider.RequestQueueSize, 1)
 local shown = 0
@@ -617,6 +763,9 @@ while true do
 	local elapsed = os.clock() - t0
 	local ready = player:GetAttribute("DancingLineReady") == true
 	doing.Text = statusText(elapsed, ready)
+	if v4 then
+		pcall(v4.set, shown, doing.Text, tip.Text)
+	end
 	if (ready and game:IsLoaded() and elapsed >= MIN_SECONDS) or elapsed >= MAX_SECONDS then
 		break
 	end
@@ -626,6 +775,9 @@ fill.Size = UDim2.new(1, 0, 1, 0)
 percent.Text = "100%"
 doing.Text = "Todo listo"
 loaded = true
+if v4 then
+	pcall(v4.set, 1, "Todo listo", tip.Text)
+end
 task.wait(0.4)
 
 -- La barra se va y entra el botón.
@@ -647,6 +799,9 @@ end
 local function go()
 	entered = true
 end
+if v4 then
+	pcall(v4.ready, tip.Text, go)
+end
 enter.Activated:Connect(go)
 local inputConn = UserInputService.InputBegan:Connect(function(input)
 	local kind = input.UserInputType
@@ -667,6 +822,9 @@ local veil = frame(gui, { name = "Veil", color = NIGHT_DEEP, alpha = 1, z = 60 }
 tween(veil, 0.45, { BackgroundTransparency = 0 }).Completed:Wait()
 conn:Disconnect()
 root:Destroy()
+if v4 and v4.layer then
+	v4.layer:Destroy()
+end
 tween(veil, 0.8, { BackgroundTransparency = 1 }).Completed:Wait()
 gui:Destroy()
 -- La bienvenida (Welcome, en LineClient) espera esta señal para salir.

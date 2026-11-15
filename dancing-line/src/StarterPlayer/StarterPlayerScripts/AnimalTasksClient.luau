@@ -354,7 +354,86 @@ function AnimalTasksClient.start(ctx)
 		return out
 	end
 
+	-- (16/11/2026) EL MENÚ DE ANIMALES v4 (diseño de Grok, AnimalesMenuV4):
+	-- el retrato y el abanico de acciones bajo el pulgar, para el caballo,
+	-- la vaca, la oveja y el perro. Solo salen las acciones que ese animal
+	-- tiene de verdad (las demás se ocultan); si le falta la acción dorada
+	-- (la principal), sigue el menú de antes. Sin esperas ni "hecho hoy"
+	-- inventados: el servidor no los manda todavía.
+	local V4_SPECIES = { caballo = "Caballo", vaca = "Vaca", oveja = "Oveja", perro = "Perro" }
+	local V4_ACTION = {
+		Acariciar = "pet", Comer = "feed", Cepillar = "brush", Montar = "ride",
+		Ordenar = "milk", Esquilar = "shear", Traer = "fetch", Evento = "event",
+	}
+	local MenuV4, MenuV4Config = nil, nil
+	pcall(function()
+		local kit = Modules:WaitForChild("KitV4", 5)
+		MenuV4 = require(kit:WaitForChild("AnimalesMenuV4"))
+		MenuV4Config = require(kit:WaitForChild("AnimalesMenuV4Config"))
+	end)
+	self.v4open = false
+	local function openV4(a)
+		local especie = V4_SPECIES[a.kind]
+		local info = especie and MenuV4 and MenuV4Config and MenuV4Config.Datos.Animales[especie]
+		if not info then
+			return false
+		end
+		local have = {}
+		for _, act in ipairs(actionsFor(a)) do
+			have[act.id] = act
+		end
+		if not have[V4_ACTION[info.principal]] then
+			return false
+		end
+		local ocultas = {}
+		for _, name in ipairs(info.acciones) do
+			if name ~= "Evento" and not have[V4_ACTION[name]] then
+				ocultas[name] = true
+			end
+		end
+		local layer = require(script.Parent:WaitForChild("LobbyGames")).v4Layer()
+		local ok = pcall(MenuV4.abrir, layer, {
+			especie = especie,
+			nombre = AnimalEvents.NAMES[a.kind] or especie,
+			evento = have.event ~= nil,
+			ocultas = ocultas,
+		}, function(name)
+			local act = have[V4_ACTION[name]]
+			pcall(MenuV4.cerrar)
+			self.v4open = false
+			self.open = nil
+			if not act then
+				return
+			end
+			if act.run then
+				act.run()
+			else
+				TASKS[act.id].run(a)
+			end
+		end, function()
+			self.v4open = false
+			self.open = nil
+		end)
+		if ok then
+			self.v4open = true
+			self.open = a
+		end
+		return ok
+	end
+	local oldClose = close
+	close = function()
+		oldClose()
+		if self.v4open then
+			self.v4open = false
+			pcall(MenuV4.cerrar)
+		end
+	end
+	self.close = close
+
 	local function openFor(a)
+		if openV4(a) then
+			return
+		end
 		for _, b in ipairs(buttons) do
 			b:Destroy()
 		end
@@ -385,7 +464,7 @@ function AnimalTasksClient.start(ctx)
 		if self.riding then
 			return
 		end
-		if self.open == a and panel.Visible then
+		if self.open == a and (panel.Visible or self.v4open) then
 			close()
 			return
 		end
@@ -410,7 +489,7 @@ function AnimalTasksClient.start(ctx)
 		if processed then
 			return
 		end
-		if panel.Visible and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB) then
+		if (panel.Visible or self.v4open) and (input.KeyCode == Enum.KeyCode.Escape or input.KeyCode == Enum.KeyCode.ButtonB) then
 			close()
 		end
 	end)

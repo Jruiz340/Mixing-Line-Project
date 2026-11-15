@@ -5575,3 +5575,50 @@ tienes) y JUGAR de héroe (emblema, halo, rayos lentos, late cada 4 s). Lo
 de antes se esconde pero sigue debajo: cada botón nuevo llama a lo que
 hacía su pastilla (`UI.tile` guarda su `onClick` en `UI.actions`). El
 Cofre de las Ofertas sigue igual. Pruebas 382/382.
+
+### Las pantallas v4 de Grok (16/11/2026, sin ver aún con Play)
+
+El dueño pasó los 10 paquetes v4 que respondían a `ENCARGO_GROK_UI.md`
+(kit universal, resultados, celebraciones, diario, carga, minijuegos,
+animales, iconos, diálogos). 266 imágenes subidas (ids en los configs de
+`DancingLine/KitV4`). El kit: `Kit3` (con el arreglo de textos de v3),
+`BitmapText` + `FuenteMaderaOro` (títulos tallados en oro o crema),
+`PantallaV4` (abrir, texto, imagen, barra, cerrar). Todas comparten la capa
+`PantallasV4` (DisplayOrder 25; la crea LineClient o `LobbyGames.v4Layer`).
+Regla de siempre: datos reales; lo que no tenemos, no sale.
+- **Fin de nivel y pausa** (`ResultadosV4`): mismos botones que antes
+  (Reintentar, Continuar con corazón, Siguiente nivel, Menú; Reanudar,
+  Reiniciar, Salir, Guía, Música). Perfecto solo si el nivel tiene diamantes
+  y los cogiste todos; sin tiempo, "—".
+- **Celebraciones** (`CelebracionesV4`): logros, el cofre con su racha, el
+  desafío y los premios de los minijuegos; si falla, la tarjeta de antes.
+- **Diario** (`DiarioV4` en `lobbyUI.openDaily`): el desafío de hoy, el top 5
+  de hoy en puntos, la racha y el calendario del cofre con lo que de verdad
+  da (`Daily.CHEST`: 50…500 notas; el 7.º, +3 corazones), no "+25" de la
+  maqueta.
+- **Carga** (`Loading.client.luau`): encima de la de antes (que queda de
+  respaldo) el campamento pintado a pantalla completa (3x2 piezas, se
+  recorta como Crop), el logo tallado (2 piezas), la barra de madera con la
+  cabeza de la línea y el único botón dorado ENTRAR. Mismo aviso de
+  fotosensibilidad, mismo progreso y `LoadingDone`. Los consejos son los
+  nuestros (los del paquete hablaban de notas largas y "Perfecto").
+- **Menú de animales** (`AnimalesMenuV4` en `AnimalTasksClient`): caballo,
+  vaca, oveja y perro, con solo las acciones que ese animal tiene (nuevo
+  `ocultas`); si le falta la acción dorada, el menú de antes. Sin esperas
+  ni "hecho hoy" (el servidor aún no los manda).
+- **Minijuegos** (`MinijuegosV4` en `LobbyMinigames`): tarjeta "Cómo se
+  juega" (Eco del ritmo y Baldosas locas, con nuestro título y premio), la
+  cuenta 3-2-1 y ganar/perder (también el laberinto) con lo que hiciste y el
+  premio del servidor. Al salir a un nivel no se abre (`self.quiet`).
+  FALTA: la barra superior en juego (`MJ.hud`) y la Pesca (está en
+  LobbyGames); la lluvia de notas no tiene diseño v4.
+- **Diálogos** (`StoryClient.buildOverlay`): el prólogo está aprobado, así
+  que solo se viste: caja de pergamino, placa de latón para el nombre,
+  franjas de cine y sombra tras los subtítulos. Coda sigue en 3D.
+  `DialogosV4` (secuencia, cine, capítulo) queda listo para lo nuevo.
+- **Iconos** (`IconosV4Config`): 105 iconos blancos que se tiñen; ya los usan
+  las pantallas v4. Cambiar con ellos los iconos viejos (`Icons`) queda para
+  otra tanda.
+- OJO con `tools/edit/patch.luau`: cada bloque `<<<` necesita su propia
+  línea `@@@ ruta` delante; sin ella, el bloque se ignora sin avisar.
+Pruebas 382/382, compila 292.

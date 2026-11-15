@@ -161,17 +161,66 @@ function LobbyMinigames.start(ctx)
 		return lobby and lobby:FindFirstChild(name, true)
 	end
 
-	-- Cobrar al servidor y celebrar.
-	local function claim(id, score, label)
+	--[[
+		(16/11/2026) LOS MINIJUEGOS v4 (diseño de Grok, MinijuegosV4): la
+		tarjeta "Cómo se juega" de madera, la cuenta 3-2-1 y la pantalla de
+		ganar/perder, para el Eco del ritmo (Simon), las Baldosas locas y el
+		laberinto. Los números son los de verdad: lo que hiciste y el premio
+		que da el servidor (si no da, no sale). La lluvia de notas sigue con
+		lo de antes (no tiene diseño v4). Si KitV4 falla, todo sigue como antes.
+	]]
+	local MJ, MJP = nil, nil
+	pcall(function()
+		local kit = Modules:WaitForChild("KitV4", 5)
+		MJ = require(kit:WaitForChild("MinijuegosV4"))
+		MJP = require(kit:WaitForChild("PantallaV4"))
+	end)
+	local V4GAME = { simon = "Simon", tiles = "Baldosas", maze = "Laberinto" }
+	local function v4layer()
+		return require(script.Parent:WaitForChild("LobbyGames")).v4Layer()
+	end
+	local games -- (se llena más abajo)
+
+	-- Cobrar al servidor y celebrar. `v4`: lo que dice la pantalla de
+	-- resultado (rotulo, valor, gana, mejor, record).
+	local function claim(id, score, label, v4)
 		if not claimRemote then
 			return
 		end
+		local quiet = self.quiet
+		self.quiet = false
 		task.spawn(function()
 			local ok, result = pcall(function()
 				return claimRemote:InvokeServer(id, score)
 			end)
 			if not ok or typeof(result) ~= "table" then
 				return
+			end
+			if MJ and V4GAME[id] and v4 and not quiet then
+				local shown = pcall(MJ.resultado, v4layer(), V4GAME[id], {
+					gana = v4.gana ~= false,
+					resumen = label,
+					rotulo = v4.rotulo,
+					valor = v4.valor,
+					mejor = v4.mejor,
+					record = v4.record,
+					premio = result.ok and (result.reward or 0) or 0,
+				}, {
+					otraVez = function()
+						if id ~= "maze" and self.current == nil and games and games[id] then
+							games[id].start()
+						end
+					end,
+					salir = function() end,
+				})
+				if shown then
+					if result.why == "espera" and result.wait then
+						ctx.toast("El próximo premio de este juego, en " .. Minigames.clock(result.wait))
+					elseif result.why == "tope" then
+						ctx.toast("Hoy ya ganaste el máximo en los minijuegos. ¡Mañana más!")
+					end
+					return
+				end
 			end
 			if result.ok and (result.reward or 0) > 0 then
 				ctx.celebrate({ icon = "🎮", title = label, subtitle = string.format("%d puntos", score), notas = result.reward, tint = "lilac" })
@@ -188,6 +237,17 @@ function LobbyMinigames.start(ctx)
 	-- 3, 2, 1, ¡YA! y luego `fn` (si nadie lo cancelo).
 	local function countdown(id, fn)
 		self.current = id
+		if MJ and V4GAME[id] then
+			local ok = pcall(MJ.cuenta, v4layer(), V4GAME[id], function()
+				ping(1.6)
+				if self.current == id then
+					fn()
+				end
+			end)
+			if ok then
+				return
+			end
+		end
 		task.spawn(function()
 			for _, s in ipairs({ "3", "2", "1", "¡YA!" }) do
 				if self.current ~= id then
@@ -266,7 +326,7 @@ function LobbyMinigames.start(ctx)
 			lightPad(i, false)
 		end
 		screen("SimonScreen", string.format("RÉCORD: %d", score))
-		claim("simon", score, "ECO DEL RITMO")
+		claim("simon", score, "Eco del ritmo", { gana = score > 0, rotulo = "Rondas", valor = tostring(score) })
 	end
 	function simon.step(pos)
 		if (flat(pos) - flat(Lobby.minigameAt("simon"))).Magnitude > Lobby.GAME_SIZE.simon.leave then
@@ -357,7 +417,7 @@ function LobbyMinigames.start(ctx)
 		self.current = nil
 		hide()
 		screen("TilesScreen", string.format("ACIERTOS: %d", tiles.hits or 0))
-		claim("tiles", tiles.hits or 0, "BALDOSAS LOCAS")
+		claim("tiles", tiles.hits or 0, "Baldosas locas", { gana = (tiles.hits or 0) > 0, rotulo = "Aciertos", valor = string.format("%d / 20", tiles.hits or 0) })
 	end
 	function tiles.step(pos)
 		if (flat(pos) - flat(Lobby.minigameAt("tiles"))).Magnitude > Lobby.GAME_SIZE.tiles.leave then
@@ -447,13 +507,16 @@ function LobbyMinigames.start(ctx)
 		self.current = nil
 		maze.lockCamera(false)
 		hide()
+		local v4 = { gana = true, rotulo = "Tiempo", valor = time and clockOf(time) or "—" }
 		if time then
 			local best = player:GetAttribute("MazeBest")
 			if not best or time < best then
 				player:SetAttribute("MazeBest", time)
+				v4.record = best ~= nil
 			end
+			v4.mejor = clockOf(player:GetAttribute("MazeBest"))
 		end
-		claim("maze", 1, "LABERINTO" .. (time and (" · " .. clockOf(time)) or ""))
+		claim("maze", 1, "LABERINTO" .. (time and (" · " .. clockOf(time)) or ""), v4)
 		-- Y fuera: a la entrada, mirando al sendero.
 		task.delay(2.5, function()
 			local character = player.Character
@@ -640,11 +703,50 @@ function LobbyMinigames.start(ctx)
 	nope.AnchorPoint = Vector2.new(1, 1)
 	nope.Position = UDim2.new(1, -18, 1, -14)
 
-	local games = { simon = simon, tiles = tiles, maze = maze, notes = notes }
+	games = { simon = simon, tiles = tiles, maze = maze, notes = notes }
 
+	local begin
 	local function closeCard()
 		card.Visible = false
 		self.offer = nil
+		if self.v4card then
+			self.v4card = false
+			pcall(MJ.cerrar)
+		end
+	end
+	-- La tarjeta v4: el título y la nota de abajo, con lo nuestro.
+	local function openCardV4(id, data)
+		if not (MJ and MJP and V4GAME[id] and id ~= "maze") then
+			return false
+		end
+		local ok, h = pcall(MJ.comoJugar, v4layer(), V4GAME[id], {}, {
+			empezar = function()
+				self.v4card = false
+				begin()
+			end,
+			cerrar = function()
+				self.v4card = false
+				closeCard()
+			end,
+		})
+		if not ok or not h then
+			return false
+		end
+		pcall(function()
+			-- el título nuestro es más largo que "Simón": más ancho permitido
+			local o = h.mapa.Titulo
+			local BT = require(Modules.KitV4.BitmapText)
+			if o then
+				BT.cambiar(o, data.title, { alto = 62, estilo = "oro", alin = "centro", maxAncho = 560, pos = o.Position })
+			end
+			for _, o in ipairs(h.marco:GetDescendants()) do
+				if o:IsA("TextLabel") and (o.Text:find("^Cada pad") or o.Text:find("^Encendida")) then
+					o.Text = data.prize
+				end
+			end
+		end)
+		self.v4card = true
+		return true
 	end
 	local function openCard(id)
 		local data = LobbyMinigames.INFO[id]
@@ -652,6 +754,9 @@ function LobbyMinigames.start(ctx)
 			return
 		end
 		self.offer = id
+		if openCardV4(id, data) then
+			return
+		end
 		local t = UI.pastel[data.tint]
 		cardTitle.Text = data.icon .. "  " .. data.title
 		-- (12/11/2026) la tarjeta es blanca: letra oscura (lip), no la crema
@@ -664,7 +769,7 @@ function LobbyMinigames.start(ctx)
 		card.Visible = true
 		UI.pop(card, 0.85)
 	end
-	local function begin()
+	begin = function()
 		local id = self.offer
 		closeCard()
 		if id and self.current == nil and games[id] then
@@ -727,6 +832,10 @@ function LobbyMinigames.start(ctx)
 	function self.stop()
 		closeCard()
 		big.Visible = false
+		self.quiet = true
+		if MJ then
+			pcall(MJ.cerrar)
+		end
 		if self.current == "simon" then
 			simon.finish()
 		elseif self.current == "tiles" then
@@ -738,6 +847,7 @@ function LobbyMinigames.start(ctx)
 			maze.lockCamera(false)
 			hide()
 		end
+		self.quiet = false
 	end
 	quit.MouseButton1Click:Connect(self.stop)
 
