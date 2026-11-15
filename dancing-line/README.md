@@ -5335,3 +5335,47 @@ los adornos que hizo".
 - (H4, después de reconectar Rojo) la fila del Pentagrama ya sale centrada y
   entera; el Desierto enseña sus 4 niveles (Caravana, Persecución, La
   tormenta, Ruta de Ámbar).
+
+### El PAQUETE "ui-juego" del dueño en el menú, y la bienvenida nueva (14-15/11/2026, visto con Play)
+
+El dueño mandó un sistema de diseño entero (zip `ui-juego`, copiado en
+`assets/ui-juego/`: `diseno-ui-juego.md`, 57 piezas PNG, 53 iconos de línea
+y las maquetas de cada pantalla) "para mejorar algunas que tenemos.
+Adaptarlas lo mejor posible".
+- Las 109 imágenes están subidas a Roblox: ids en
+  `assets/ui-juego/ids_roblox.json`. `panel_principal`, `fila_lista` y
+  `fondo_menu` se encogieron a 1024 px para subirlas (sus recortes 9-slice
+  escalados están en `UISkin`).
+- **`UISkin.luau`** (cliente): ids, recortes y sombras de cada pieza, los
+  colores del paquete (`UISkin.C`) y Fredoka para los títulos.
+  `UISkin.image` (una pieza con su sombra por fuera), `UISkin.icon`,
+  `UISkin.skinTile` (viste una pastilla de `UI.tile` con un botón del
+  paquete: primario/secundario/fantasma/destructivo, con su icono y su
+  pieza "presionado"; `UI.retint` ya no la toca) y `UISkin.frame` (una
+  pieza DETRÁS de un panel que ya existe, siguiéndolo; para listas que se
+  desplazan y la barra con UIListLayout). Las piezas van a la mitad de la
+  maqueta (`UISkin.K = 0.5`).
+- **El menú** (`MenuArt`, rehecho por fuera, misma API): fondo
+  `fondo_menu` con luz y chispas de oro; tu chip ARRIBA AL CENTRO
+  (`hud_pildora`, cara con aro de oro, "Solo tú en el servidor"); "Plaza"
+  secundario con su casa; Comunidad, Récords y Perfil dentro del PANEL
+  PRINCIPAL (filete dorado y tachuelas); la barra de pestañas
+  `barra_pestanas` con iconos de línea, la elegida con
+  `pestana_seleccionada`, texto en oro e indicador. El chip y Plaza se
+  encogen en pantallas bajas (`UI.fit`).
+- **Niveles** (`LevelSelect`): el lienzo dentro del panel principal; JUGAR
+  es el único botón dorado (con su ▶ y el aro de "tócame" en oro); Guía y
+  Línea, fantasmas con sus iconos. El lienzo puede encogerse hasta 0,3
+  para no salirse del panel en pantallas muy bajas.
+- La paleta del menú (`UI.paletteFor`) usa el crema y el oro del paquete.
+- **La bienvenida** (`Welcome.luau`, 15/11): el dueño: "cuando sale tu
+  nombre grande en la pantalla se me hace innecesario, no agrega nada;
+  mejor un efecto en pantalla no tan abusivo para cuando ya entres". Ya no
+  hay franjas de cine ni nombre: una luz de oro en los bordes y la línea
+  coral que traza un zigzag corto encima de JUGAR, late y se apaga (2 s,
+  no tapa nada ni pide tocar).
+- Visto con Play: Niveles, Perfil y Récords con el diseño nuevo; la
+  bienvenida nueva. Pendiente para otra vuelta: la Comunidad y el Editor
+  con más piezas del paquete (filas, tarjetas de dato, interruptores), el
+  HUD del lobby (`hud_panel`) y los iconos del paquete en las cifras del
+  Perfil.

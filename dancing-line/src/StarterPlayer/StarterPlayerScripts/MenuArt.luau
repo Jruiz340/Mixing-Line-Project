@@ -4,30 +4,32 @@
 	El dueño: "mejora brutalmente y rediseña el menú donde sale perfil,
 	niveles y eso; algo llamativo, bonito y bien trabajado", y al revisar
 	con Play: "además de encontrar fallos, es rediseñar o mejorar
-	notablemente el arte de cada interfaz". Antes: fondo gris lila con
-	discos que flotaban, pestañas de colores sueltos, y el Perfil se metía
-	debajo de la barra en pantallas bajas.
+	notablemente el arte de cada interfaz".
 
-	Ahora el menú es la SALA DE MEZCLAS de la cabaña, de noche, en nogal y
-	latón (lo que le gusta: Ofertas, Donar, la tarjeta del lobby):
-	- Fondo vivo: pared de tablas de nogal con vetas, una luz cálida que cae
-	  de arriba, LA LÍNEA del juego trazando su zigzag sobre su camino (se
-	  dibuja, llega, se apaga y vuelve), chispas de latón que suben como
-	  luciérnagas y un ecualizador que late al pie. Todo tenue: el contenido
-	  manda. Solo se anima con el menú a la vista.
-	- Tu placa arriba a la izquierda (cara con aro de latón, nombre) y
-	  "Plaza" en latón.
-	- La barra de pestañas es una consola: teclas de nogal, la elegida
-	  encendida en latón con su piloto.
-	- El escenario mide justo el hueco entre la placa y la consola: nada
-	  queda debajo de la barra (el Perfil, además, se desplaza).
+	(14/11/2026) EL PAQUETE "ui-juego" DEL DUEÑO: mandó el diseño de cada
+	pantalla del menú (assets/ui-juego/mockups) con sus piezas, y aquí se
+	adapta con UISkin:
+	- Fondo: su `fondo_menu` (cálido y oscuro), una luz que cae de arriba y
+	  chispas de oro que suben despacio. El contenido manda.
+	- Arriba al CENTRO, tu chip (cara con aro de oro, nombre, cuántos hay);
+	  a la derecha "Plaza", botón secundario con su casa.
+	- Cada pestaña dentro del PANEL PRINCIPAL (el único con filete dorado
+	  y tachuelas).
+	- Abajo, la BARRA DE PESTAÑAS con iconos de línea: la elegida, en su
+	  pieza clara con el texto en oro y su indicador debajo.
+	- El escenario mide justo el hueco entre el chip y la barra (el Perfil,
+	  además, se desplaza).
 
 	MenuArt.dress(home, deps) se llama una vez desde LineClient, cuando ya
 	existen la barra de arriba, las pestañas y el botón Plaza. Deja
-	home.paintNav(tab) para que showTab encienda la tecla elegida.
+	home.paintNav(tab) para que showTab encienda la pestaña elegida.
 ]]
 
 local RunService = game:GetService("RunService")
+local GuiService = game:GetService("GuiService")
+
+local UISkin = require(script.Parent:WaitForChild("UISkin"))
+local C = UISkin.C
 
 local MenuArt = {}
 
@@ -35,10 +37,8 @@ local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 
-local WALNUT, WALNUT_D = rgb(66, 45, 31), rgb(36, 24, 17)
-local BRASS, BRASS_L = rgb(217, 164, 65), rgb(255, 214, 120)
-local CREAM, LINE, ROAD = rgb(242, 234, 216), rgb(232, 87, 74), rgb(12, 8, 6)
-local BASE = rgb(30, 21, 16)
+local GOLD, GOLD_L = C.oro, rgb(255, 214, 120)
+local LINE = rgb(232, 87, 74)
 
 local function new(class, props, parent)
 	local i = Instance.new(class)
@@ -55,23 +55,34 @@ local function corner(p, r)
 	return new("UICorner", { CornerRadius = UDim.new(0, r) }, p)
 end
 
-local function fadeY(p, top, bottom)
-	return new("UIGradient", {
-		Rotation = 90,
-		Transparency = NumberSequence.new(top, bottom),
-	}, p)
-end
-
 -- Fija el color de un trazo aunque estuviera atado al tema (UI.bind).
-local function brassStroke(UI, s, transparency, thickness)
+local function goldStroke(UI, s, transparency, thickness)
 	if not s then
 		return
 	end
 	UI.bind(s, function()
-		s.Color = BRASS
+		s.Color = GOLD
 		s.Transparency = transparency or 0.4
 		s.Thickness = thickness or s.Thickness
 	end)
+end
+
+-- Quita a un panel su fondo, su trazo y su degradado (lo viste una pieza).
+local function bare(UI, panel)
+	UI.bind(panel, function(p)
+		panel.BackgroundTransparency = 1
+		if panel:IsA("ScrollingFrame") then
+			panel.ScrollBarImageColor3 = GOLD
+		end
+		local _ = p
+	end)
+	for _, c in ipairs(panel:GetChildren()) do
+		if c:IsA("UIStroke") then
+			c.Enabled = false
+		elseif c:IsA("UIGradient") then
+			c:Destroy()
+		end
+	end
 end
 
 ----------------------------------------------------------------------
@@ -80,323 +91,148 @@ end
 
 local function buildBackdrop(home)
 	local root = home.homeFrame
-	-- Lo de antes (discos que flotaban) se apaga; el color de fondo lo
-	-- sigue poniendo el nivel elegido (tenido hacia el nogal, ver onTheme).
 	home.backdrop.Visible = false
-	root.BackgroundColor3 = BASE
+	root.BackgroundColor3 = C.fondo
 	home.homeShade.Color = ColorSequence.new(rgb(255, 255, 255), rgb(120, 120, 120))
 
 	local art = new("Frame", {
 		Name = "MenuArt", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1),
 		ZIndex = 0, ClipsDescendants = true,
 	}, root)
+	-- El fondo del paquete (cálido, con su viñeta).
+	local bg = new("ImageLabel", { Name = "Fondo", Size = UDim2.fromScale(1, 1), ZIndex = 0 }, art)
+	UISkin.apply(bg, "fondo_menu")
 
-	-- La luz cálida que cae de arriba (una lámpara sobre la mesa).
+	-- Una luz que cae de arriba, sobre el panel.
 	local lamp = new("Frame", {
 		Name = "Lamp", BorderSizePixel = 0, BackgroundColor3 = rgb(255, 196, 120),
-		BackgroundTransparency = 0, Size = UDim2.new(1, 0, 0.55, 0), ZIndex = 0,
+		Size = UDim2.new(1, 0, 0.6, 0), ZIndex = 0,
 	}, art)
 	new("UIGradient", {
 		Rotation = 90,
 		Transparency = NumberSequence.new({
-			NumberSequenceKeypoint.new(0, 0.86),
-			NumberSequenceKeypoint.new(0.5, 0.95),
+			NumberSequenceKeypoint.new(0, 0.9),
+			NumberSequenceKeypoint.new(0.5, 0.96),
 			NumberSequenceKeypoint.new(1, 1),
 		}),
 	}, lamp)
 
-	-- Las tablas: juntas horizontales con su filo de luz, y vetas sueltas.
-	local planks = new("Frame", { Name = "Planks", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, art)
-	for i = 1, 7 do
-		local y = i / 8
-		new("Frame", {
-			Name = "Seam", BorderSizePixel = 0, BackgroundColor3 = rgb(0, 0, 0), BackgroundTransparency = 0.55,
-			Position = UDim2.new(0, 0, y, 0), Size = UDim2.new(1, 0, 0, 2), ZIndex = 0,
-		}, planks)
-		new("Frame", {
-			Name = "Edge", BorderSizePixel = 0, BackgroundColor3 = rgb(255, 222, 180), BackgroundTransparency = 0.93,
-			Position = UDim2.new(0, 0, y, 2), Size = UDim2.new(1, 0, 0, 1), ZIndex = 0,
-		}, planks)
-	end
-	local grain = Random.new(13)
-	for _ = 1, 26 do
-		local streak = new("Frame", {
-			Name = "Grain", BorderSizePixel = 0, BackgroundColor3 = rgb(255, 222, 180),
-			BackgroundTransparency = grain:NextNumber(0.95, 0.975),
-			Position = UDim2.new(grain:NextNumber(-0.1, 0.9), 0, grain:NextNumber(0, 1), 0),
-			Size = UDim2.new(grain:NextNumber(0.08, 0.3), 0, 0, 1), ZIndex = 0,
-		}, planks)
-		new("UIGradient", {
-			Transparency = NumberSequence.new({
-				NumberSequenceKeypoint.new(0, 1),
-				NumberSequenceKeypoint.new(0.5, 0),
-				NumberSequenceKeypoint.new(1, 1),
-			}),
-		}, streak)
-	end
-
-	-- La línea y su camino, en su capa (se rehacen al cambiar el tamaño).
-	local track = new("Frame", { Name = "Track", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, art)
-	-- El ecualizador al pie.
-	local eq = new("Frame", { Name = "Equalizer", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, art)
-	-- Las chispas.
+	-- Las chispas de oro (luciérnagas), muy tenues.
 	local sparksLayer = new("Frame", { Name = "Sparks", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 0 }, art)
-
-	-- Viñeta: los bordes más oscuros, para centrar la mirada.
-	for _, v in ipairs({
-		{ UDim2.new(0, 0, 0, 0), UDim2.new(0.22, 0, 1, 0), 0 },
-		{ UDim2.new(0.78, 0, 0, 0), UDim2.new(0.22, 0, 1, 0), 180 },
-		{ UDim2.new(0, 0, 0.8, 0), UDim2.new(1, 0, 0.2, 0), 270 },
-	}) do
-		local f = new("Frame", {
-			Name = "Vignette", BorderSizePixel = 0, BackgroundColor3 = rgb(0, 0, 0),
-			Position = v[1], Size = v[2], ZIndex = 0,
-		}, art)
-		new("UIGradient", { Rotation = v[3], Transparency = NumberSequence.new(0.45, 1) }, f)
-	end
-
-	------------------------------------------------------------------
-	-- La línea: puntos en zigzag a 45°, de borde a borde
-	------------------------------------------------------------------
-	local line = { segs = {}, road = {}, points = {}, lengths = {}, total = 0, t = 0 }
-	local head = new("Frame", {
-		Name = "Head", BorderSizePixel = 0, BackgroundColor3 = LINE, AnchorPoint = Vector2.new(0.5, 0.5),
-		Size = UDim2.fromOffset(13, 13), ZIndex = 0,
-	}, track)
-	new("UIStroke", { Color = rgb(255, 196, 160), Thickness = 1, Transparency = 0.5 }, head)
-
-	local function layoutLine()
-		for _, f in ipairs(line.segs) do
-			f:Destroy()
-		end
-		for _, f in ipairs(line.road) do
-			f:Destroy()
-		end
-		table.clear(line.segs)
-		table.clear(line.road)
-		table.clear(line.points)
-		table.clear(line.lengths)
-		local size = art.AbsoluteSize
-		if size.X < 10 or size.Y < 10 then
-			return
-		end
-		-- Escalones de 45°: cada tramo avanza `step` en x y sube o baja lo
-		-- mismo; la altura sale de la pantalla (cabe en un móvil apaisado).
-		local amp = math.clamp(size.Y * 0.09, 26, 70)
-		local baseY = size.Y * 0.66
-		local x, up = -amp * 2, true
-		local y = baseY + amp / 2
-		table.insert(line.points, Vector2.new(x, y))
-		local rng = Random.new(5)
-		while x < size.X + amp * 2 do
-			-- cuánto cabe hacia donde va, sin salir de su franja; si cabe
-			-- poco, gira antes (siempre a 45°, como la línea del juego)
-			local room = up and (y - (baseY - amp)) or ((baseY + amp) - y)
-			if room < amp * 0.6 then
-				up = not up
-				room = up and (y - (baseY - amp)) or ((baseY + amp) - y)
-			end
-			local run = room * rng:NextNumber(0.55, 1)
-			x += run
-			y += up and -run or run
-			table.insert(line.points, Vector2.new(x, y))
-			up = not up
-		end
-		line.total = 0
-		for i = 1, #line.points - 1 do
-			local a, b = line.points[i], line.points[i + 1]
-			local d = b - a
-			local len = d.Magnitude
-			line.lengths[i] = len
-			line.total += len
-			local mid = (a + b) / 2
-			local angle = math.deg(math.atan2(d.Y, d.X))
-			-- El camino: una franja oscura y ancha bajo la línea.
-			local road = new("Frame", {
-				Name = "Road", BorderSizePixel = 0, BackgroundColor3 = ROAD, BackgroundTransparency = 0.86,
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(mid.X, mid.Y),
-				Size = UDim2.fromOffset(len + 18, 18), Rotation = angle, ZIndex = 0,
-			}, track)
-			table.insert(line.road, road)
-			local seg = new("Frame", {
-				Name = "Seg", BorderSizePixel = 0, BackgroundColor3 = LINE, BackgroundTransparency = 0.25,
-				AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(0, 9), Rotation = angle, ZIndex = 0,
-			}, track)
-			table.insert(line.segs, seg)
-		end
-		line.t = 0
-	end
-	art:GetPropertyChangedSignal("AbsoluteSize"):Connect(layoutLine)
-	task.defer(layoutLine)
-
-	-- Avanza la línea: se dibuja tramo a tramo; al llegar, espera y se
-	-- desvanece, y vuelve a empezar.
-	local SPEED, HOLD, FADE = 90, 1.6, 1.2
-	local function stepLine(dt)
-		if line.total <= 0 then
-			return
-		end
-		line.t += dt
-		local drawTime = line.total / SPEED
-		local alpha = 0
-		local dist = line.t * SPEED
-		if line.t > drawTime + HOLD then
-			alpha = math.clamp((line.t - drawTime - HOLD) / FADE, 0, 1)
-			if alpha >= 1 then
-				line.t = 0
-				dist = 0
-				alpha = 0
-			end
-		end
-		dist = math.min(dist, line.total)
-		local acc = 0
-		local headAt = line.points[1]
-		for i, seg in ipairs(line.segs) do
-			local a, b = line.points[i], line.points[i + 1]
-			local len = line.lengths[i]
-			local shown = math.clamp(dist - acc, 0, len)
-			if shown > 0 then
-				local dir = (b - a) / len
-				local tip = a + dir * shown
-				local mid = (a + tip) / 2
-				seg.Position = UDim2.fromOffset(mid.X, mid.Y)
-				-- +9: el tramo pisa la esquina, como la línea del juego
-				seg.Size = UDim2.fromOffset(shown + 9, 9)
-				seg.Visible = true
-				if shown < len then
-					headAt = tip
-				else
-					headAt = b
-				end
-			else
-				seg.Visible = false
-			end
-			seg.BackgroundTransparency = 0.25 + 0.75 * alpha
-			acc += len
-		end
-		head.Position = UDim2.fromOffset(headAt.X, headAt.Y)
-		head.BackgroundTransparency = alpha
-		head.Visible = dist > 0
-	end
-
-	------------------------------------------------------------------
-	-- El ecualizador
-	------------------------------------------------------------------
-	local bars = {}
-	local BARS = 34
-	for i = 1, BARS do
-		local b = new("Frame", {
-			Name = "Bar", BorderSizePixel = 0, BackgroundColor3 = BRASS, BackgroundTransparency = 0.68,
-			AnchorPoint = Vector2.new(0, 1), ZIndex = 0,
-		}, eq)
-		fadeY(b, 1, 0.1)
-		bars[i] = { frame = b, h = 0, goal = 0 }
-	end
-	local beatAt, nextGoal = 0, 0
-	local eqRng = Random.new(21)
-	local function stepEq(dt, now)
-		local size = art.AbsoluteSize
-		local w = size.X / BARS
-		local maxH = math.clamp(size.Y * 0.16, 40, 130)
-		if now >= nextGoal then
-			nextGoal = now + 0.16
-			local beat = now - beatAt > 0.5
-			if beat then
-				beatAt = now
-			end
-			for i, bar in ipairs(bars) do
-				-- más alto en el centro, como una canción con graves
-				local shape = 0.55 + 0.45 * math.sin(math.pi * i / (BARS + 1))
-				bar.goal = (eqRng:NextNumber(0.15, beat and 1 or 0.7)) * shape
-			end
-		end
-		for i, bar in ipairs(bars) do
-			bar.h += (bar.goal - bar.h) * math.min(1, dt * 9)
-			bar.frame.Position = UDim2.fromOffset((i - 1) * w + 2, size.Y)
-			bar.frame.Size = UDim2.fromOffset(math.max(2, w - 4), math.floor(bar.h * maxH))
-		end
-	end
-
-	------------------------------------------------------------------
-	-- Las chispas (luciérnagas de latón)
-	------------------------------------------------------------------
 	local sparks = {}
-	local sparkRng = Random.new(3)
+	local rng = Random.new(3)
 	local function resetSpark(s, anywhere)
-		s.x = sparkRng:NextNumber(0, 1)
-		s.y = anywhere and sparkRng:NextNumber(0, 1) or 1.05
-		s.speed = sparkRng:NextNumber(0.025, 0.06)
-		s.sway = sparkRng:NextNumber(0, math.pi * 2)
-		s.flicker = sparkRng:NextNumber(1.5, 3.5)
-		local side = sparkRng:NextInteger(2, 4)
+		s.x = rng:NextNumber(0, 1)
+		s.y = anywhere and rng:NextNumber(0, 1) or 1.05
+		s.speed = rng:NextNumber(0.02, 0.05)
+		s.sway = rng:NextNumber(0, math.pi * 2)
+		s.flicker = rng:NextNumber(1.5, 3.5)
+		local side = rng:NextInteger(2, 4)
 		s.frame.Size = UDim2.fromOffset(side, side)
 	end
-	for _ = 1, 18 do
+	for _ = 1, 16 do
 		local f = new("Frame", {
-			Name = "Spark", BorderSizePixel = 0, BackgroundColor3 = BRASS_L, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 0,
+			Name = "Spark", BorderSizePixel = 0, BackgroundColor3 = GOLD_L, AnchorPoint = Vector2.new(0.5, 0.5), ZIndex = 0,
 		}, sparksLayer)
+		corner(f, 2)
 		local s = { frame = f }
 		resetSpark(s, true)
 		table.insert(sparks, s)
 	end
-	local function stepSparks(dt, now)
-		for _, s in ipairs(sparks) do
-			s.y -= s.speed * dt
-			if s.y < -0.05 then
-				resetSpark(s, false)
-			end
-			local x = s.x + math.sin(now * 0.6 + s.sway) * 0.012
-			s.frame.Position = UDim2.fromScale(x, s.y)
-			s.frame.BackgroundTransparency = 0.35 + 0.5 * (0.5 + 0.5 * math.sin(now * s.flicker + s.sway))
-		end
-	end
-
-	-- Solo se anima con el menú a la vista.
 	RunService.RenderStepped:Connect(function(dt)
 		if not root.Visible then
 			return
 		end
 		local now = os.clock()
-		stepLine(dt)
-		stepEq(dt, now)
-		stepSparks(dt, now)
+		for _, s in ipairs(sparks) do
+			s.y -= s.speed * dt
+			if s.y < -0.05 then
+				resetSpark(s, false)
+			end
+			s.frame.Position = UDim2.fromScale(s.x + math.sin(now * 0.6 + s.sway) * 0.012, s.y)
+			s.frame.BackgroundTransparency = 0.45 + 0.45 * (0.5 + 0.5 * math.sin(now * s.flicker + s.sway))
+		end
 	end)
-
 	return art
 end
 
 ----------------------------------------------------------------------
--- Arriba: tu placa y "Plaza"
+-- Arriba: tu chip al centro y "Plaza" a la derecha
 ----------------------------------------------------------------------
 
 local function dressTopBar(home, UI, back)
 	local bar = home.topBar
-	local plaque = new("Frame", {
-		Name = "Plaque", BackgroundColor3 = WALNUT, BorderSizePixel = 0,
-		Position = UDim2.new(0, -6, 0, -2), Size = UDim2.new(0, 300, 0, 60), ZIndex = 0,
+	local chip = new("Frame", {
+		Name = "Chip", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0),
+		Position = UDim2.new(0.5, 0, 0, -2), Size = UDim2.new(0, 260, 0, 60), ZIndex = 1,
 	}, bar)
-	corner(plaque, 30)
-	new("UIStroke", { Color = BRASS, Thickness = 1.5, Transparency = 0.1 }, plaque)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 236, 214), rgb(150, 132, 120)) }, plaque)
-	brassStroke(UI, home.avatar:FindFirstChildOfClass("UIStroke"), 0, 2)
-	home.nameLabel.TextColor3 = CREAM
-	-- La placa mide lo que su texto.
+	UISkin.image(chip, "hud_pildora", { name = "Skin", z = 0 })
+	home.avatar.Parent = chip
+	home.avatar.Position = UDim2.new(0, 7, 0.5, 0)
+	home.avatar.AnchorPoint = Vector2.new(0, 0.5)
+	home.avatar.Size = UDim2.fromOffset(46, 46)
+	home.avatar.ZIndex = 2
+	UI.bind(home.avatar, function()
+		home.avatar.BackgroundColor3 = C.superficie3
+		home.avatar.BackgroundTransparency = 0
+	end)
+	goldStroke(UI, home.avatar:FindFirstChildOfClass("UIStroke"), 0, 2)
+	for _, l in ipairs({ home.nameLabel, home.playersLabel }) do
+		l.Parent = chip
+		l.ZIndex = 2
+	end
+	home.nameLabel.FontFace = UISkin.TITLE
+	home.nameLabel.TextSize = 20
+	home.nameLabel.Position = UDim2.new(0, 64, 0, 8)
+	home.nameLabel.Size = UDim2.new(1, -72, 0, 24)
+	home.playersLabel.FontFace = UISkin.BODY
+	home.playersLabel.TextSize = 15
+	home.playersLabel.Position = UDim2.new(0, 64, 0, 32)
+	home.playersLabel.Size = UDim2.new(1, -72, 0, 18)
+	UI.bind(home.nameLabel, function()
+		home.nameLabel.TextColor3 = C.texto1
+	end)
+	UI.bind(home.playersLabel, function()
+		home.playersLabel.TextColor3 = C.texto2
+	end)
+	-- "solo tu en el servidor" -> con mayúscula, como en la maqueta
+	local function capital()
+		local t = home.playersLabel.Text
+		local first = t:sub(1, 1)
+		if first:match("%l") then
+			home.playersLabel.Text = first:upper() .. t:sub(2)
+		end
+	end
+	home.playersLabel:GetPropertyChangedSignal("Text"):Connect(capital)
+	capital()
+	-- El chip mide lo que su texto.
 	local function fit()
 		local w = math.max(home.nameLabel.TextBounds.X, home.playersLabel.TextBounds.X)
-		-- 60 hasta el texto + el texto + aire a la derecha
-		plaque.Size = UDim2.new(0, math.clamp(w + 60 + 40, 180, 440), 0, 60)
+		chip.Size = UDim2.new(0, math.clamp(w + 64 + 28, 200, 420), 0, 60)
 	end
 	home.nameLabel:GetPropertyChangedSignal("TextBounds"):Connect(fit)
 	home.playersLabel:GetPropertyChangedSignal("TextBounds"):Connect(fit)
 	fit()
+	-- en una pantalla baja (un móvil acostado) el chip se encoge, como la barra
+	UI.fit(chip, 620, 600, 0.55, 1)
+
 	if back then
-		UI.retint(back, "butter")
+		-- "Plaza" va en su hueco, que es el que se encoge (el botón ya
+		-- lleva el UIScale de su rebote)
+		local slot = new("Frame", {
+			Name = "PlazaSlot", BackgroundTransparency = 1, AnchorPoint = Vector2.new(1, 0),
+			Position = UDim2.new(1, 0, 0, 0), Size = UDim2.fromOffset(150, 54),
+		}, bar)
+		UI.fit(slot, 620, 600, 0.55, 1)
+		back.Parent = slot
+		back.AnchorPoint = Vector2.new(0, 0)
+		back.Position = UDim2.new(0, 0, 0, 0)
+		back.Size = UDim2.fromScale(1, 1)
+		UISkin.skinTile(back, "secundario", "casa")
 	end
-	-- Los botones de Roblox (menú, chat, micro) viven arriba a la izquierda
-	-- y tapaban la placa: va justo a su derecha (GuiService.TopbarInset es
-	-- el hueco que dejan libre; el HUD ignora el inset, así que son las
-	-- mismas coordenadas).
-	local GuiService = game:GetService("GuiService")
+	-- Los botones de Roblox (menú, chat, micro) viven arriba a la izquierda:
+	-- la barra empieza a su derecha (GuiService.TopbarInset es el hueco que
+	-- dejan libre; el HUD ignora el inset, así que son las mismas coordenadas).
 	local function place()
 		local inset = GuiService.TopbarInset
 		local shift = inset.Width > 0 and math.max(0, inset.Min.X - 12) or 0
@@ -408,55 +244,87 @@ local function dressTopBar(home, UI, back)
 end
 
 ----------------------------------------------------------------------
--- La consola de pestañas
+-- La barra de pestañas
 ----------------------------------------------------------------------
+
+local TAB_ICON = { niveles = "niveles", comunidad = "comunidad", records = "records", perfil = "perfil", editor = "editor" }
 
 local function dressNav(home, UI)
 	local bar = home.navBar
-	UI.bind(bar, function()
-		bar.BackgroundColor3 = WALNUT_D
-		bar.BackgroundTransparency = 0.02
-	end)
-	brassStroke(UI, bar:FindFirstChildOfClass("UIStroke"), 0.25, 1.5)
-	new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 230, 200), rgb(130, 120, 110)) }, bar)
+	bare(UI, bar)
+	bar.Size = UDim2.new(bar.Size.X.Scale, bar.Size.X.Offset, 0, 76)
+	-- (la barra lleva un UIListLayout: la pieza va detrás, fuera de ella)
+	UISkin.frame(bar, "barra_pestanas", { name = "NavSkin", z = 0, follow = true })
 
-	local leds = {}
+	local parts = {}
 	for id, button in pairs(home.navButtons) do
-		local led = new("Frame", {
-			Name = "Led", BorderSizePixel = 0, BackgroundColor3 = BRASS_L, AnchorPoint = Vector2.new(0.5, 1),
-			Position = UDim2.new(0.5, 0, 1, 5), Size = UDim2.new(0.42, 0, 0, 3), Visible = false, ZIndex = 3,
-		}, button)
-		corner(led, 2)
-		new("UIStroke", { Color = BRASS, Thickness = 2, Transparency = 0.55 }, led)
-		leds[id] = led
-		UI.retint(button, "walnut")
+		button.BackgroundTransparency = 1
+		local face = button:FindFirstChild("Face")
+		if face then
+			face.BackgroundTransparency = 1
+			face.Size = UDim2.fromScale(1, 1)
+			for _, c in ipairs(face:GetChildren()) do
+				if c:IsA("UIGradient") or c:IsA("UIStroke") or c.Name == "Gloss" or c.Name == "Shine" then
+					c:Destroy()
+				end
+			end
+			local emoji = face:FindFirstChild("Icon")
+			if emoji then
+				emoji.Visible = false
+				emoji.Name = "OldIcon"
+			end
+			local sel = UISkin.image(face, "pestana_seleccionada", { name = "Selected", z = 0 })
+			sel.Visible = false
+			local icon = UISkin.icon(face, TAB_ICON[id] or "niveles", {
+				name = "IconImg", size = 24, position = UDim2.new(0.5, 0, 0, 9), anchor = Vector2.new(0.5, 0), z = 2,
+			})
+			local label = face:FindFirstChild("Label")
+			if label then
+				label.FontFace = UISkin.TITLE
+				label.TextSize = 16
+				label.AnchorPoint = Vector2.new(0.5, 1)
+				label.Position = UDim2.new(0.5, 0, 1, -11)
+				label.Size = UDim2.new(1, -4, 0, 18)
+				label.TextXAlignment = Enum.TextXAlignment.Center
+				label.ZIndex = 2
+			end
+			local ind = new("ImageLabel", {
+				Name = "Indicator", AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -4),
+				Size = UDim2.fromOffset(26, 4), ZIndex = 3, Visible = false,
+			}, face)
+			UISkin.apply(ind, "indicador_pestana")
+			parts[id] = { sel = sel, icon = icon, label = label, ind = ind }
+		end
 	end
 
 	function home.paintNav(name)
-		for id, button in pairs(home.navButtons) do
+		for id, p in pairs(parts) do
 			local on = id == name
-			UI.retint(button, on and "butter" or "walnut")
-			if leds[id] then
-				leds[id].Visible = on
+			local color = on and C.oro or C.texto2
+			p.sel.Visible = on
+			p.ind.Visible = on
+			p.icon.ImageColor3 = color
+			if p.label then
+				p.label.TextColor3 = color
 			end
 		end
 	end
 end
 
 ----------------------------------------------------------------------
--- El escenario entre la placa y la consola
+-- El escenario entre el chip y la barra
 ----------------------------------------------------------------------
 
 local function fitStage(home)
 	local root = home.homeFrame
 	local function fit()
 		local rootY = root.AbsolutePosition.Y
-		local top = home.topBar.AbsolutePosition.Y + home.topBar.AbsoluteSize.Y - rootY + 12
+		local top = home.topBar.AbsolutePosition.Y + home.topBar.AbsoluteSize.Y - rootY + 22
 		local navTop = home.navBar.AbsolutePosition.Y - rootY
 		if root.AbsoluteSize.Y < 10 or navTop <= top then
 			return
 		end
-		local h = math.max(140, navTop - 14 - top)
+		local h = math.max(140, navTop - 24 - top)
 		home.stage.Position = UDim2.new(0, 0, 0, top)
 		home.stage.Size = UDim2.new(1, 0, 0, h)
 	end
@@ -469,7 +337,6 @@ local function fitStage(home)
 	home.navBar:GetPropertyChangedSignal("AbsoluteSize"):Connect(soon)
 	soon()
 end
-
 ----------------------------------------------------------------------
 -- Las pestañas: filo de latón y el Perfil que se desplaza
 ----------------------------------------------------------------------
@@ -541,7 +408,7 @@ local function profileColumns(home, UI)
 		if c then
 			c.CornerRadius = UDim.new(0, 60)
 		end
-		brassStroke(UI, home.profileAvatar:FindFirstChildOfClass("UIStroke"), 0, 3)
+		goldStroke(UI, home.profileAvatar:FindFirstChildOfClass("UIStroke"), 0, 3)
 	end
 	if home.profileStats then
 		home.profileStats.TextWrapped = true
@@ -561,12 +428,12 @@ local function communityArt(home, UI)
 	for k = 1, 3 do
 		local lit = k == 2
 		local c = new("Frame", {
-			Name = "Poster", BackgroundColor3 = lit and rgb(70, 48, 33) or rgb(50, 35, 25),
+			Name = "Poster", BackgroundColor3 = lit and C.superficie3 or C.superficie2,
 			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5 + (k - 2) * 0.31, 0, 0.5, 0),
 			Size = UDim2.new(0, 132, 0, lit and 126 or 108), Rotation = (k - 2) * 5, ZIndex = lit and 3 or 2,
 		}, marquee)
 		corner(c, 12)
-		new("UIStroke", { Color = BRASS, Thickness = lit and 2 or 1.2, Transparency = lit and 0.1 or 0.6 }, c)
+		new("UIStroke", { Color = GOLD, Thickness = lit and 2 or 1.2, Transparency = lit and 0.1 or 0.6 }, c)
 		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 236, 214), rgb(150, 132, 120)) }, c)
 		-- un camino en zigzag en el cartel
 		local x, y, up = 14, 70, true
@@ -588,7 +455,7 @@ local function communityArt(home, UI)
 		end
 		new("TextLabel", {
 			BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11,
-			TextColor3 = lit and BRASS_L or rgb(170, 150, 128), Text = lit and "TU NIVEL AQUÍ" or "PRÓXIMAMENTE",
+			TextColor3 = lit and GOLD_L or rgb(170, 150, 128), Text = lit and "TU NIVEL AQUÍ" or "PRÓXIMAMENTE",
 			Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 1, -24), ZIndex = c.ZIndex,
 		}, c)
 	end
@@ -597,28 +464,33 @@ local function communityArt(home, UI)
 		size = 14, tone = "inkSoft", order = 3, height = 44, wrap = true,
 	})
 	if home.navButtons and home.navButtons.editor then
-		UI.tile(f, {
+		local toEditor = UI.tile(f, {
 			name = "ToEditor", icon = "🛠️", text = "Crear en el Editor", tint = "butter", layout = "row", order = 4,
 			width = UDim2.new(1, 0, 0, 54), radius = 16, textSize = 19, iconSize = 20, shine = false,
 			onClick = function()
 				home.showTab("editor")
 			end,
 		})
+		UISkin.skinTile(toEditor, "secundario", "editor")
 	end
 end
 
 local function dressTabs(home, UI)
-	-- Paneles más anchos (cabe más: nombres largos de los récords) y
-	-- opacos (la línea del fondo no se transparenta detrás del texto).
+	-- Comunidad y Récords: listas más anchas, sin su fondo, dentro del
+	-- panel principal del paquete (filete dorado y tachuelas).
 	for _, panel in ipairs({ home.menuFrame, home.recordsList }) do
 		if panel then
-			panel.Size = UDim2.new(1, -32, 1, 0)
-			new("UISizeConstraint", { MaxSize = Vector2.new(640, math.huge) }, panel)
-			panel.BackgroundTransparency = 0
+			panel.Size = UDim2.new(1, -40, 1, -8)
+			panel.Position = UDim2.new(0.5, 0, 0, 4)
+			new("UISizeConstraint", { MaxSize = Vector2.new(720, math.huge) }, panel)
+			bare(UI, panel)
+			local pad = panel:FindFirstChildOfClass("UIPadding")
+			if pad then
+				pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 34), UDim.new(0, 34)
+				pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 28), UDim.new(0, 28)
+			end
+			UISkin.frame(panel, "panel_principal", { z = 0 })
 		end
-	end
-	if home.profileCard then
-		home.profileCard.BackgroundTransparency = 0
 	end
 	profileColumns(home, UI)
 	communityArt(home, UI)
@@ -627,24 +499,25 @@ local function dressTabs(home, UI)
 		local scroll = new("ScrollingFrame", {
 			Name = "ProfileScroll", BackgroundTransparency = 1, BorderSizePixel = 0,
 			Size = UDim2.fromScale(1, 1), CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
-			ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = BRASS,
+			ScrollingDirection = Enum.ScrollingDirection.Y, ScrollBarThickness = 5, ScrollBarImageColor3 = GOLD,
 		}, home.profileTab)
-		new("UIPadding", { PaddingBottom = UDim.new(0, 10) }, scroll)
+		-- aire arriba y abajo para la sombra del panel
+		new("UIPadding", { PaddingTop = UDim.new(0, 14), PaddingBottom = UDim.new(0, 18) }, scroll)
 		home.profileCard.Parent = scroll
+		bare(UI, home.profileCard)
+		local pad = home.profileCard:FindFirstChildOfClass("UIPadding")
+		if pad then
+			pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 36), UDim.new(0, 36)
+			pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 30), UDim.new(0, 30)
+		end
+		UISkin.frame(home.profileCard, "panel_principal", { z = 0 })
 	end
-	-- Los paneles grandes de cada pestaña llevan filo de latón.
+	-- El Editor (sus paneles los arma EditorHome): filo de oro.
 	local function edge(panel)
 		if panel then
-			brassStroke(UI, panel:FindFirstChildOfClass("UIStroke"), 0.45, 1.5)
-			-- opaco: la línea del fondo no pasa por detrás del texto
-			if panel:IsA("GuiObject") and panel.BackgroundTransparency < 0.5 then
-				panel.BackgroundTransparency = 0
-			end
+			goldStroke(UI, panel:FindFirstChildOfClass("UIStroke"), 0.45, 1.5)
 		end
 	end
-	edge(home.menuFrame)
-	edge(home.recordsList)
-	edge(home.profileCard)
 	if home.editorTab then
 		for _, child in ipairs(home.editorTab:GetChildren()) do
 			if child:IsA("GuiObject") then

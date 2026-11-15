@@ -589,7 +589,7 @@ home.playersLabel = UI.text(home.topBar, {
 
 function home.refreshPlayersLabel()
 	local count = #Players:GetPlayers()
-	home.playersLabel.Text = count == 1 and "solo tu en el servidor" or (count .. " jugando en este servidor")
+	home.playersLabel.Text = count == 1 and "Solo tú en el servidor" or (count .. " jugando en este servidor")
 end
 home.refreshPlayersLabel()
 Players.PlayerAdded:Connect(home.refreshPlayersLabel)

@@ -1,0 +1,865 @@
+{
+ "panel_principal": {
+  "archivo": "ui_png/panel_principal.png",
+  "tamano_px": [
+   1488,
+   768
+  ],
+  "pad_px": 24,
+  "grupo": "superficies",
+  "slice_center": [
+   60,
+   60,
+   1428,
+   708
+  ],
+  "scale_type": "Slice",
+  "nota": "Único elemento con ornamento (filete dorado + 4 tachuelas). Solo para el panel de nivel superior."
+ },
+ "hud_panel": {
+  "archivo": "ui_png/hud_panel.png",
+  "tamano_px": [
+   480,
+   672
+  ],
+  "pad_px": 16,
+  "grupo": "superficies",
+  "slice_center": [
+   42,
+   42,
+   438,
+   630
+  ],
+  "scale_type": "Slice",
+  "nota": "Panel translúcido para el HUD sobre el mundo"
+ },
+ "hud_pildora": {
+  "archivo": "ui_png/hud_pildora.png",
+  "tamano_px": [
+   352,
+   104
+  ],
+  "pad_px": 16,
+  "grupo": "superficies",
+  "slice_center": [
+   54,
+   51,
+   298,
+   53
+  ],
+  "scale_type": "Slice"
+ },
+ "tarjeta": {
+  "archivo": "ui_png/tarjeta.png",
+  "tamano_px": [
+   408,
+   248
+  ],
+  "pad_px": 4,
+  "grupo": "superficies",
+  "slice_center": [
+   22,
+   22,
+   386,
+   226
+  ],
+  "scale_type": "Slice"
+ },
+ "tarjeta_seleccionada": {
+  "archivo": "ui_png/tarjeta_seleccionada.png",
+  "tamano_px": [
+   408,
+   248
+  ],
+  "pad_px": 4,
+  "grupo": "superficies",
+  "slice_center": [
+   22,
+   22,
+   386,
+   226
+  ],
+  "scale_type": "Slice"
+ },
+ "tarjeta_punteada": {
+  "archivo": "ui_png/tarjeta_punteada.png",
+  "tamano_px": [
+   408,
+   248
+  ],
+  "pad_px": 4,
+  "grupo": "superficies",
+  "slice_center": [
+   22,
+   22,
+   386,
+   226
+  ],
+  "scale_type": "Slice"
+ },
+ "pozo": {
+  "archivo": "ui_png/pozo.png",
+  "tamano_px": [
+   408,
+   248
+  ],
+  "pad_px": 4,
+  "grupo": "superficies",
+  "slice_center": [
+   22,
+   22,
+   386,
+   226
+  ],
+  "scale_type": "Slice",
+  "nota": "Zona hundida (fondo de listas, imagen)"
+ },
+ "tarjeta_dato": {
+  "archivo": "ui_png/tarjeta_dato.png",
+  "tamano_px": [
+   304,
+   120
+  ],
+  "pad_px": 4,
+  "grupo": "superficies",
+  "slice_center": [
+   22,
+   22,
+   282,
+   98
+  ],
+  "scale_type": "Slice"
+ },
+ "fila_lista": {
+  "archivo": "ui_png/fila_lista.png",
+  "tamano_px": [
+   1368,
+   112
+  ],
+  "pad_px": 4,
+  "grupo": "listas",
+  "slice_center": [
+   22,
+   22,
+   1346,
+   90
+  ],
+  "scale_type": "Slice"
+ },
+ "fila_lista_presionado": {
+  "archivo": "ui_png/fila_lista_presionado.png",
+  "tamano_px": [
+   1368,
+   112
+  ],
+  "pad_px": 4,
+  "grupo": "listas",
+  "slice_center": [
+   22,
+   22,
+   1346,
+   90
+  ],
+  "scale_type": "Slice"
+ },
+ "menu_flotante": {
+  "archivo": "ui_png/menu_flotante.png",
+  "tamano_px": [
+   392,
+   312
+  ],
+  "pad_px": 16,
+  "grupo": "superficies",
+  "slice_center": [
+   34,
+   34,
+   358,
+   278
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_primario": {
+  "archivo": "ui_png/boton_primario.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_primario_presionado": {
+  "archivo": "ui_png/boton_primario_presionado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_primario_desactivado": {
+  "archivo": "ui_png/boton_primario_desactivado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_secundario": {
+  "archivo": "ui_png/boton_secundario.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_secundario_presionado": {
+  "archivo": "ui_png/boton_secundario_presionado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_secundario_desactivado": {
+  "archivo": "ui_png/boton_secundario_desactivado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_destructivo": {
+  "archivo": "ui_png/boton_destructivo.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_destructivo_presionado": {
+  "archivo": "ui_png/boton_destructivo_presionado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_destructivo_desactivado": {
+  "archivo": "ui_png/boton_destructivo_desactivado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_fantasma": {
+  "archivo": "ui_png/boton_fantasma.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   38,
+   38,
+   394,
+   106
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_fantasma_presionado": {
+  "archivo": "ui_png/boton_fantasma_presionado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   38,
+   38,
+   394,
+   106
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_fantasma_desactivado": {
+  "archivo": "ui_png/boton_fantasma_desactivado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   38,
+   38,
+   394,
+   106
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_icono": {
+  "archivo": "ui_png/boton_icono.png",
+  "tamano_px": [
+   160,
+   160
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   42,
+   42,
+   118,
+   118
+  ],
+  "scale_type": "Slice",
+  "nota": "Botón cuadrado del HUD (ícono + etiqueta)"
+ },
+ "boton_icono_presionado": {
+  "archivo": "ui_png/boton_icono_presionado.png",
+  "tamano_px": [
+   160,
+   160
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   42,
+   42,
+   118,
+   118
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_circular": {
+  "archivo": "ui_png/boton_circular.png",
+  "tamano_px": [
+   96,
+   96
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   47,
+   47,
+   49,
+   49
+  ],
+  "scale_type": "Slice"
+ },
+ "boton_circular_presionado": {
+  "archivo": "ui_png/boton_circular_presionado.png",
+  "tamano_px": [
+   96,
+   96
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   47,
+   47,
+   49,
+   49
+  ],
+  "scale_type": "Slice"
+ },
+ "barra_pestanas": {
+  "archivo": "ui_png/barra_pestanas.png",
+  "tamano_px": [
+   992,
+   160
+  ],
+  "pad_px": 16,
+  "grupo": "pestanas",
+  "slice_center": [
+   50,
+   50,
+   942,
+   110
+  ],
+  "scale_type": "Slice"
+ },
+ "pestana_seleccionada": {
+  "archivo": "ui_png/pestana_seleccionada.png",
+  "tamano_px": [
+   184,
+   112
+  ],
+  "pad_px": 4,
+  "grupo": "pestanas",
+  "slice_center": [
+   30,
+   30,
+   154,
+   82
+  ],
+  "scale_type": "Slice"
+ },
+ "pestana_presionada": {
+  "archivo": "ui_png/pestana_presionada.png",
+  "tamano_px": [
+   184,
+   112
+  ],
+  "pad_px": 4,
+  "grupo": "pestanas",
+  "slice_center": [
+   30,
+   30,
+   154,
+   82
+  ],
+  "scale_type": "Slice"
+ },
+ "indicador_pestana": {
+  "archivo": "ui_png/indicador_pestana.png",
+  "tamano_px": [
+   48,
+   6
+  ],
+  "pad_px": 0,
+  "grupo": "pestanas",
+  "slice_center": [
+   5,
+   2,
+   43,
+   4
+  ],
+  "scale_type": "Slice"
+ },
+ "toggle_pista_off": {
+  "archivo": "ui_png/toggle_pista_off.png",
+  "tamano_px": [
+   104,
+   64
+  ],
+  "pad_px": 4,
+  "grupo": "controles",
+  "slice_center": [
+   34,
+   31,
+   70,
+   33
+  ],
+  "scale_type": "Slice"
+ },
+ "toggle_pista_on": {
+  "archivo": "ui_png/toggle_pista_on.png",
+  "tamano_px": [
+   104,
+   64
+  ],
+  "pad_px": 4,
+  "grupo": "controles",
+  "slice_center": [
+   34,
+   31,
+   70,
+   33
+  ],
+  "scale_type": "Slice"
+ },
+ "toggle_perilla": {
+  "archivo": "ui_png/toggle_perilla.png",
+  "tamano_px": [
+   56,
+   56
+  ],
+  "pad_px": 6,
+  "grupo": "controles",
+  "scale_type": "Fit"
+ },
+ "slider_pista": {
+  "archivo": "ui_png/slider_pista.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice"
+ },
+ "progreso_pista": {
+  "archivo": "ui_png/progreso_pista.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice"
+ },
+ "slider_relleno": {
+  "archivo": "ui_png/slider_relleno.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice"
+ },
+ "progreso_relleno": {
+  "archivo": "ui_png/progreso_relleno.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice"
+ },
+ "progreso_relleno_verde": {
+  "archivo": "ui_png/progreso_relleno_verde.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice"
+ },
+ "slider_perilla": {
+  "archivo": "ui_png/slider_perilla.png",
+  "tamano_px": [
+   52,
+   52
+  ],
+  "pad_px": 6,
+  "grupo": "controles",
+  "scale_type": "Fit"
+ },
+ "campo_texto": {
+  "archivo": "ui_png/campo_texto.png",
+  "tamano_px": [
+   648,
+   96
+  ],
+  "pad_px": 4,
+  "grupo": "controles",
+  "slice_center": [
+   22,
+   22,
+   626,
+   74
+  ],
+  "scale_type": "Slice"
+ },
+ "campo_texto_enfocado": {
+  "archivo": "ui_png/campo_texto_enfocado.png",
+  "tamano_px": [
+   648,
+   96
+  ],
+  "pad_px": 4,
+  "grupo": "controles",
+  "slice_center": [
+   22,
+   22,
+   626,
+   74
+  ],
+  "scale_type": "Slice"
+ },
+ "insignia_rango_1": {
+  "archivo": "ui_png/insignia_rango_1.png",
+  "tamano_px": [
+   80,
+   80
+  ],
+  "pad_px": 4,
+  "grupo": "insignias",
+  "slice_center": [
+   22,
+   22,
+   58,
+   58
+  ],
+  "scale_type": "Slice"
+ },
+ "insignia_rango_n": {
+  "archivo": "ui_png/insignia_rango_n.png",
+  "tamano_px": [
+   80,
+   80
+  ],
+  "pad_px": 4,
+  "grupo": "insignias",
+  "slice_center": [
+   22,
+   22,
+   58,
+   58
+  ],
+  "scale_type": "Slice"
+ },
+ "insignia_rango_2": {
+  "archivo": "ui_png/insignia_rango_2.png",
+  "tamano_px": [
+   80,
+   80
+  ],
+  "pad_px": 4,
+  "grupo": "insignias",
+  "slice_center": [
+   22,
+   22,
+   58,
+   58
+  ],
+  "scale_type": "Slice"
+ },
+ "insignia_rango_3": {
+  "archivo": "ui_png/insignia_rango_3.png",
+  "tamano_px": [
+   80,
+   80
+  ],
+  "pad_px": 4,
+  "grupo": "insignias",
+  "slice_center": [
+   22,
+   22,
+   58,
+   58
+  ],
+  "scale_type": "Slice"
+ },
+ "chip_neutro": {
+  "archivo": "ui_png/chip_neutro.png",
+  "tamano_px": [
+   124,
+   44
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   21,
+   100,
+   23
+  ],
+  "scale_type": "Slice"
+ },
+ "chip_exito": {
+  "archivo": "ui_png/chip_exito.png",
+  "tamano_px": [
+   124,
+   44
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   21,
+   100,
+   23
+  ],
+  "scale_type": "Slice"
+ },
+ "chip_oro": {
+  "archivo": "ui_png/chip_oro.png",
+  "tamano_px": [
+   124,
+   44
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   21,
+   100,
+   23
+  ],
+  "scale_type": "Slice"
+ },
+ "chip_oro_lleno": {
+  "archivo": "ui_png/chip_oro_lleno.png",
+  "tamano_px": [
+   124,
+   44
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   21,
+   100,
+   23
+  ],
+  "scale_type": "Slice"
+ },
+ "marco_icono": {
+  "archivo": "ui_png/marco_icono.png",
+  "tamano_px": [
+   92,
+   92
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   24,
+   68,
+   68
+  ],
+  "scale_type": "Slice",
+  "nota": "Cuadro para íconos de oferta / artículo"
+ },
+ "avatar_aro": {
+  "archivo": "ui_png/avatar_aro.png",
+  "tamano_px": [
+   104,
+   104
+  ],
+  "pad_px": 0,
+  "grupo": "insignias",
+  "scale_type": "Fit",
+  "nota": "Aro dorado; dentro va la foto (Players:GetUserThumbnailAsync)"
+ },
+ "avatar_vacio": {
+  "archivo": "ui_png/avatar_vacio.png",
+  "tamano_px": [
+   256,
+   256
+  ],
+  "pad_px": 0,
+  "grupo": "insignias",
+  "scale_type": "Fit",
+  "nota": "Silueta genérica mientras carga la foto"
+ },
+ "separador": {
+  "archivo": "ui_png/separador.png",
+  "tamano_px": [
+   400,
+   2
+  ],
+  "pad_px": 0,
+  "grupo": "superficies",
+  "scale_type": "Stretch"
+ },
+ "slot_robux": {
+  "archivo": "ui_png/slot_robux.png",
+  "tamano_px": [
+   40,
+   40
+  ],
+  "pad_px": 0,
+  "grupo": "insignias",
+  "scale_type": "Fit",
+  "nota": "Hueco vacío: encima va el ícono OFICIAL de Robux o el glifo \\u{E002}. No es un logo."
+ },
+ "fondo_menu": {
+  "archivo": "ui_png/fondo_menu.png",
+  "tamano_px": [
+   1920,
+   1080
+  ],
+  "pad_px": 0,
+  "grupo": "superficies",
+  "scale_type": "Crop",
+  "nota": "Fondo de menús, ScaleType=Crop"
+ }
+}

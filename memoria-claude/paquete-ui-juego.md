@@ -1,0 +1,20 @@
+---
+name: paquete-ui-juego
+description: "Paquete de UI del dueño (assets/ui-juego): piezas subidas, UISkin, qué pantallas ya lo usan y qué falta"
+metadata:
+  node_type: memory
+  type: project
+  originSessionId: 60707f8a-b895-4073-b59b-2a6afbf1c4dd
+  modified: 2026-11-15T05:33:59.913Z
+---
+
+El 14/11/2026 el dueño mandó el zip `ui-juego` (sistema de diseño + piezas + iconos + maquetas por pantalla) "para mejorar algunas que tenemos. Adaptarlas lo mejor posible". Copiado en `dancing-line/assets/ui-juego/`, ids en `ids_roblox.json` (109).
+
+Hecho (15/11, visto con Play): `UISkin.luau` (cliente) + menú (`MenuArt`), Niveles (`LevelSelect`), Perfil, Récords. Reglas del paquete: un solo botón primario dorado por pantalla, filete dorado solo en `panel_principal`, HUD translúcido sin madera.
+
+Falta: Comunidad/Editor con filas/tarjetas/interruptores del paquete, HUD del lobby (`hud_panel`), iconos del paquete en las cifras del Perfil.
+
+**Why:** el dueño quiere un aspecto profesional y coherente en todo ([[estilo-visual-mixing-line]]).
+**How to apply:** al tocar cualquier menú, vestirlo con `UISkin` (skinTile/frame/image) en vez de pastillas pastel.
+
+También el 15/11: la bienvenida ya no muestra el nombre gigante (el dueño: "no agrega nada"); ahora luz de oro suave + zigzag corto.

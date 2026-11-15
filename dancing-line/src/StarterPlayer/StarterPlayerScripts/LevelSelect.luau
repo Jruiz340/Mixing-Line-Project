@@ -76,6 +76,10 @@ local CARD = rgb(44, 30, 22)
 
 local SERIF = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Bold)
 local SERIF_ITALIC = Font.new("rbxasset://fonts/families/Merriweather.json", Enum.FontWeight.Regular, Enum.FontStyle.Italic)
+-- (14/11/2026) el paquete ui-juego del dueño: panel principal y botones
+local UISkin = require(script.Parent:WaitForChild("UISkin"))
+-- el margen del panel principal alrededor del lienzo
+local FRAME_M = 34
 
 -- El lienzo: tamaño fijo que se escala entero (cabe en móvil y en PC).
 local W, H = 1200, 600
@@ -308,7 +312,7 @@ function LevelSelect.build(parent, ctx)
 	function api.fit()
 		local room = parent.AbsoluteSize
 		if room.X > 0 and room.Y > 0 then
-			scale.Scale = math.clamp(math.min(room.X / W, room.Y / H), 0.45, 1.25)
+			scale.Scale = math.clamp(math.min(room.X / (W + 2 * FRAME_M), room.Y / (H + 2 * FRAME_M)), 0.3, 1.25)
 		end
 	end
 	parent:GetPropertyChangedSignal("AbsoluteSize"):Connect(api.fit)
@@ -690,6 +694,15 @@ function LevelSelect.build(parent, ctx)
 	})
 	line.Position = UDim2.new(0.5, 6, 1, -50)
 	api.playButton, api.guideButton, api.lineButton = play, guide, line
+	-- (14/11/2026) con las piezas del paquete: JUGAR es EL botón dorado de
+	-- la pantalla; Guía y Línea, fantasmas con su icono de línea.
+	UISkin.skinTile(play, "primario", "jugar")
+	UISkin.skinTile(guide, "fantasma", "guia")
+	UISkin.skinTile(line, "fantasma", "linea")
+	do
+		local panel = UISkin.image(canvas, "panel_principal", { name = "PanelFrame", z = 0, inset = -FRAME_M })
+		panel.Active = false
+	end
 
 	------------------------------------------------------------------
 	-- Rellenar

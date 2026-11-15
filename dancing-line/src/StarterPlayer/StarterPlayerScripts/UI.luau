@@ -106,8 +106,10 @@ function UI.paletteFor(theme)
 	end
 	local light = false
 	local white = Color3.new(1, 1, 1)
-	local ink, inkSoft = Color3.fromRGB(242, 234, 216), Color3.fromRGB(206, 194, 174)
-	local pastelAccent = Color3.fromRGB(217, 164, 65)
+	-- (14/11/2026) los tonos del paquete ui-juego del dueño: texto crema
+	-- (#F4E6CC / #C4AE90) y el oro (#E2B04A)
+	local ink, inkSoft = Color3.fromRGB(244, 230, 204), Color3.fromRGB(196, 174, 144)
+	local pastelAccent = Color3.fromRGB(226, 176, 74)
 	local accentInk = Color3.fromRGB(36, 24, 10)
 
 	return {
@@ -837,6 +839,11 @@ end
 
 -- Cambia el color de una pastilla ya hecha (p. ej. la pestana elegida).
 function UI.retint(tile, tintName)
+	-- (14/11/2026) las pastillas vestidas con el paquete ui-juego (UISkin)
+	-- se quedan con su pieza: el color lo lleva el dibujo
+	if tile:GetAttribute("SkinKind") then
+		return
+	end
 	local tint = UI.pastel[tintName] or UI.pastel.cloud
 	tile.BackgroundColor3 = tint.lip
 	local face = tile:FindFirstChild("Face")
@@ -857,8 +864,10 @@ end
 -- Cambia el texto de una pastilla ya hecha.
 function UI.setTileText(tile, text, icon)
 	local face = tile:FindFirstChild("Face")
-	if face and face:FindFirstChild("Label") and text then
-		face.Label.Text = text
+	-- (la etiqueta puede ir dentro de una fila, si la vistió UISkin)
+	local label = face and face:FindFirstChild("Label", true)
+	if label and text then
+		label.Text = text
 	end
 	if face and face:FindFirstChild("Icon") and icon then
 		face.Icon.Text = icon
