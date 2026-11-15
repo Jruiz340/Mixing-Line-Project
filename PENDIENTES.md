@@ -23,6 +23,9 @@ verdad, al FINAL; los modos de juego, más adelante.
   HUD del lobby.
 - HECHO 15/11 (tarde): tienda Premium, puesto de corazones y el grupo
   Creador del lobby. Ofertas ya era como la maqueta; pausa y resultados se quedan "como el original".
+- HECHO 15/11: Ofertas v5 (cofre y pantalla, 4 conceptos al azar), tienda Premium v3 y HUD v3 de la plaza.
+- FALTA del paquete ui-juego-v3: los MENÚS v3 (Niveles con diorama y postales, Récords con podio, Comunidad con vitrinas, Editor con banco y planos, Perfil sala de trofeos) con nuestros datos.
+- Productos nuevos para lo que está de escaparate en la Premium v3 ("Pronto").
 - Mando de consola en el editor y en la tienda (navegar con el mando).
 
 ## 4. Historia y estructura (plan de las Pistas)
