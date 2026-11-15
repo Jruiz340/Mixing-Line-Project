@@ -5480,3 +5480,18 @@ instalaron sus scripts (traían su propia economía): se rehízo
   y sin pack inicial. Los precios de Robux se confirman con
   `GetProductInfo`. La celebración al comprar es la de siempre.
 - Reducir movimiento (`GuiService.ReducedMotionEnabled`): sin tweens.
+
+### La tienda en pantallas anchas (15/11/2026, vista con Play)
+
+El dueño: "la tienda se ve apiñada y no aprovecha todo el espacio de la
+pantalla; arréglalo sin dañar o estirar feo el modelo". En pantallas más
+anchas que 16:9 (móvil acostado) el lienzo de la cabaña se ensancha hasta
+2,2:1 (`wide` en SkinShop): la imagen de la cabaña va en tres trozos
+(`ImageRectOffset`) y solo se ensancha una franja lisa del centro
+(pergamino y tablas, x 544-608 de la imagen de 1024); el toldo se tapa con
+un mosaico de sus picos; la fila de arriba (cartel, pestañas, notas) se
+reparte; lo de la izquierda (arco, mostrador) se queda y lo de la derecha
+se desplaza; y la repisa gana columnas de fichas (4 o 5 en vez de 3, la
+página tiene `cols * 2`). En 16:9 todo queda como antes. Y las fotos de
+las fichas, sobre fondo claro de pergamino (el dueño: "me siguen molestando
+los fondos negros").

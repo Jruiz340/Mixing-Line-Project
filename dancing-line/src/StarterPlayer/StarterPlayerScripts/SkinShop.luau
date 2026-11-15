@@ -352,10 +352,25 @@ function SkinShop.build(gui, ctx)
 	local canvas = frame(overlay, { name = "Canvas", size = UDim2.new(0, W, 0, H), pos = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), alpha = 1 })
 	local canvasScale = Instance.new("UIScale")
 	canvasScale.Parent = canvas
+	--[[
+		(15/11/2026) PANTALLAS ANCHAS. El dueño: "la tienda se ve apiñada y
+		no aprovecha todo el espacio de la pantalla; arréglalo sin dañar o
+		estirar feo el modelo". En una pantalla más ancha que 16:9 (un móvil
+		acostado) el lienzo se ensancha hasta 2,2:1 en vez de dejar franjas
+		vacías: la cabaña se parte en tres y solo crece la parte lisa del
+		centro (pergamino y tablas), la repisa gana columnas de fichas y la
+		fila de arriba se reparte (ver `wide.apply`, más abajo).
+	]]
+	local wide = { extra = 0, apply = nil }
 	local function fit()
 		local size = overlay.AbsoluteSize
 		if size.X > 0 then
-			canvasScale.Scale = math.clamp(math.min(size.X / W, size.Y / H), 0.4, 1.6)
+			local w2 = math.floor(math.clamp(H * size.X / size.Y, W, H * 2.2))
+			canvas.Size = UDim2.new(0, w2, 0, H)
+			canvasScale.Scale = math.clamp(math.min(size.X / w2, size.Y / H), 0.4, 1.6)
+			if wide.apply and w2 - W ~= wide.extra then
+				wide.apply(w2 - W)
+			end
 		end
 	end
 	overlay:GetPropertyChangedSignal("AbsoluteSize"):Connect(fit)
@@ -1948,6 +1963,86 @@ function SkinShop.build(gui, ctx)
 		local bg = pic(cabin.common, "CabinBG", IMG.fondo, 0, 0, 1, 1)
 		bg.ScaleType = Enum.ScaleType.Stretch
 		bg.ZIndex = 0
+		--[[
+			(15/11/2026) La cabaña en TRES trozos de la misma imagen (subida a
+			1024x576): la izquierda (postes, farol y arco), una franja lisa del
+			centro (x 544-608: pergamino, tablas, sin repisas ni hojas) que es
+			lo único que se ensancha, y la derecha. Con el lienzo de 16:9 los
+			tres juntos son la imagen de siempre. El toldo de arriba va aparte,
+			en mosaico, para que sus picos no se estiren.
+		]]
+		bg.Image = ""
+		local SRC_W, SRC_H, CUT_A, CUT_B = 1024, 576, 544, 608
+		local bgParts = {}
+		for i, part in ipairs({ { 0, CUT_A }, { CUT_A, CUT_B }, { CUT_B, SRC_W } }) do
+			local p = Instance.new("ImageLabel")
+			p.Name = "CabinBG" .. i
+			p.BackgroundTransparency = 1
+			p.Image = IMG.fondo
+			p.ScaleType = Enum.ScaleType.Stretch
+			p.ImageRectOffset = Vector2.new(part[1], 0)
+			p.ImageRectSize = Vector2.new(part[2] - part[1], SRC_H)
+			p.ZIndex = 0
+			p:SetAttribute("Wide", "skip")
+			p.Parent = canvas
+			bgParts[i] = into(cabin.common, p)
+		end
+		local awning = Instance.new("ImageLabel")
+		awning.Name = "CabinAwning"
+		awning.BackgroundTransparency = 1
+		awning.Image = IMG.fondo
+		-- dos pares de picos (verde y blanco) del toldo, en mosaico
+		awning.ImageRectOffset = Vector2.new(0, 14)
+		awning.ImageRectSize = Vector2.new(132, 22)
+		awning.ScaleType = Enum.ScaleType.Tile
+		awning.ZIndex = 0
+		awning:SetAttribute("Wide", "skip")
+		awning.Parent = canvas
+		local function placeBackground(extra)
+			local k = W / SRC_W
+			local a, b = CUT_A * k, CUT_B * k
+			bgParts[1].Position, bgParts[1].Size = UDim2.new(), UDim2.new(0, math.ceil(a), 0, H)
+			bgParts[2].Position, bgParts[2].Size = UDim2.new(0, math.floor(a), 0, 0), UDim2.new(0, math.ceil(b - a + extra) + 1, 0, H)
+			bgParts[3].Position, bgParts[3].Size = UDim2.new(0, math.floor(b + extra), 0, 0), UDim2.new(0, math.ceil(W - b), 0, H)
+			-- el toldo solo hace falta si el lienzo se ensancha
+			awning.Visible = extra > 0 and cabin.on ~= nil
+			awning.Position, awning.Size = UDim2.new(0, 0, 0, math.floor(14 * k)), UDim2.new(0, W + extra, 0, math.ceil(22 * k))
+			awning.TileSize = UDim2.fromOffset(math.floor(132 * k + 0.5), math.ceil(22 * k))
+		end
+		placeBackground(0)
+		-- Mover lo demás: cada cosa recuerda su rectángulo de 16:9 (FX, FY,
+		-- FW, FH) y se coloca según la parte de la cabaña en la que está.
+		local function mapX(fx, fy, fw, fh, extra)
+			local cx = fx + fw / 2
+			if fy + fh / 2 < 0.3 then
+				-- la fila de arriba (cartel, pestañas, notas) se reparte
+				return cx * (W + extra) - fw * W / 2
+			elseif cx < CUT_A / SRC_W then
+				return fx * W
+			elseif cx > CUT_B / SRC_W then
+				return fx * W + extra
+			end
+			return fx * W + extra / 2
+		end
+		wide.apply = function(extra)
+			wide.extra = extra
+			placeBackground(extra)
+			for _, c in ipairs(canvas:GetChildren()) do
+				if c:IsA("GuiObject") and c:GetAttribute("Wide") == nil and c.Position.X.Scale == 0 and c.Size.X.Scale == 0 then
+					if c:GetAttribute("FX") == nil then
+						c:SetAttribute("FX", c.Position.X.Offset / W)
+						c:SetAttribute("FY", c.Position.Y.Offset / H)
+						c:SetAttribute("FW", c.Size.X.Offset / W)
+						c:SetAttribute("FH", c.Size.Y.Offset / H)
+					end
+					local fx, fy, fw, fh = c:GetAttribute("FX"), c:GetAttribute("FY"), c:GetAttribute("FW"), c:GetAttribute("FH")
+					c.Position = UDim2.new(0, math.floor(mapX(fx, fy, fw, fh, extra) + 0.5), 0, c.Position.Y.Offset)
+				end
+			end
+			if cabin.on and cabin.buildShelf then
+				cabin.buildShelf()
+			end
+		end
 		local sign = pic(cabin.common, "CabinSign", IMG.cartel, 0.3308, 0.0789, 0.3384, 0.1196)
 		cabin.titleLabel = text(sign, "TIENDA", CREAM_T, INK, { size = UDim2.fromScale(0.62, 0.5) })
 		btn(cabin.common, "CabinBack", IMG.volver, IMG.volverP, 0.0551, 0.0793, 0.0853, 0.0867, Rect.new(28, 28, 350, 206), "‹", CREAM_T, INK, function()
@@ -2206,7 +2301,18 @@ function SkinShop.build(gui, ctx)
 			b.ScaleType = Enum.ScaleType.Slice
 			b.SliceCenter = Rect.new(28, 28, 574, 406)
 			b.SliceScale = 0.5
-			b.Position, b.Size = r(c[1], c[2], c[3], c[4])
+			-- (15/11/2026) en pantalla ancha la repisa tiene más columnas
+			b:SetAttribute("Wide", "skip")
+			do
+				local cols = cabin.cols or 3
+				local col, row = (k - 1) % cols, math.floor((k - 1) / cols)
+				local x0, x1 = CARD[1][1] * W, CARD[3][1] * W + (wide.extra or 0)
+				local x = cols > 1 and (x0 + (x1 - x0) * col / (cols - 1)) or x0
+				local base = CARD[row == 0 and 1 or 4]
+				local _ = c
+				b.Position = UDim2.new(0, math.floor(x + 0.5), 0, math.floor(base[2] * H + 0.5))
+				b.Size = UDim2.new(0, math.floor(CARD[2][3] * W + 0.5), 0, math.floor(base[4] * H + 0.5))
+			end
 			b.Parent = canvas
 			-- (15/11/2026) el dueño: "me siguen molestando los fondos negros de
 			-- todas las fotos": ahora un fondo claro y cálido de pergamino,
@@ -2276,7 +2382,10 @@ function SkinShop.build(gui, ctx)
 			else
 				items = sortItems(itemsFor(self.cat))
 			end
-			local pages = math.max(1, math.ceil(#items / 6))
+			-- (15/11/2026) cuántas columnas caben: 3 en 16:9, más si es ancha
+			cabin.cols = 3 + math.floor((wide.extra or 0) / ((CARD[2][1] - CARD[1][1]) * W))
+			local per = cabin.cols * 2
+			local pages = math.max(1, math.ceil(#items / per))
 			cabin.page = math.clamp(cabin.page, 1, pages)
 			local catLabel = "Destacado"
 			for _, cat in ipairs(CATS) do
@@ -2292,8 +2401,8 @@ function SkinShop.build(gui, ctx)
 			cabin.headLabel.Text = upper(catLabel) .. (pages > 1 and ("  " .. cabin.page .. "/" .. pages) or "")
 			cabin.prev.Visible = cabin.on and cabin.page > 1
 			cabin.next.Visible = cabin.on and cabin.page < pages
-			for k = 1, 6 do
-				local skin = items[(cabin.page - 1) * 6 + k]
+			for k = 1, per do
+				local skin = items[(cabin.page - 1) * per + k]
 				if skin then
 					cabinCard(skin, k)
 				end
