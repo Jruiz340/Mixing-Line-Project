@@ -18,3 +18,5 @@ Hecho el 14/11: `Pistas.luau` + tienda con guardianes (estatua gris en la vitrin
 **How to apply:** seguir las fases H2 (reloj del ritmo), H3 (prólogo nuevo jugable ~50 s), H4 (mapa del Pentagrama, desbloqueos, Fast Pass) del documento; nada que dé ventaja por pagar. Relacionado: [[pedido-futuro-historia-economia]], [[cine-y-detalle]].
 
 **Orden (el dueño, 14/11):** los niveles actuales son casi todos de PRUEBA; el primer nivel de verdad es lo ÚLTIMO (cuando todo lo demás esté pulido); los modos de juego, más adelante. Ahora: H2 (HECHO 14/11: `Beat` + `LobbyPulse`), H3 (HECHO 14/11, sin aprobar: prólogo del universo, README "Fase H3"), H4 (mapa del Pentagrama, desbloqueos, Fast Pass).
+
+**14/11 noche:** H4 hecha en código (Pistas.open/buy/grantPass, BuyPista, Fast Pass en Config.fastPass = 0 hasta que el dueño permita crear los productos; el Pentagrama en LevelSelect) y los 102 adornos del otro Claude + GuardianLore integrados (382/382). FALTA verlos con Play: Studio se reinició y el plugin de Rojo quedó desconectado (hay que darle a Connect en el panel de Rojo; no se puede desde el MCP y subir el código como modelo por Open Cloud fue denegado).
