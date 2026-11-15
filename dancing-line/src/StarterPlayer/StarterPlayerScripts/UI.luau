@@ -842,6 +842,8 @@ function UI.retint(tile, tintName)
 	-- (14/11/2026) las pastillas vestidas con el paquete ui-juego (UISkin)
 	-- se quedan con su pieza: el color lo lleva el dibujo
 	if tile:GetAttribute("SkinKind") then
+		-- (las pestañas vestidas sí quieren saber si están elegidas)
+		tile:SetAttribute("SkinOn", tintName ~= "walnut" and tintName ~= "cloud")
 		return
 	end
 	local tint = UI.pastel[tintName] or UI.pastel.cloud

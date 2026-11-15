@@ -22,8 +22,8 @@ verdad, al FINAL; los modos de juego, más adelante.
 ## 3. Interfaces (fase 9 y paquete ui-juego)
 - HECHO 15/11: Niveles, Comunidad, Récords, Perfil, Editor del menú y el
   HUD del lobby.
-- Quedan: tienda Premium, logros, Ofertas y el puesto de corazones con el
-  paquete (pausa y resultados se quedan "como el original").
+- HECHO 15/11 (tarde): tienda Premium, puesto de corazones y el grupo
+  Creador del lobby. Ofertas ya era como la maqueta; pausa y resultados se quedan "como el original".
 - Mando de consola en el editor y en la tienda (navegar con el mando).
 
 ## 4. Historia y estructura (plan de las Pistas)

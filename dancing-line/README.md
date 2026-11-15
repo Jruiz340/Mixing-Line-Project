@@ -5429,3 +5429,23 @@ interfaces, por tandas.
   el icono de línea). En cuanto el dueño apruebe esa carpeta, se crean y
   sus números van a `Config.fastPass` y `Config.heartsRobux`.
 - Pruebas 382/382, compila 266.
+
+### Tercera tanda del paquete ui-juego (15/11/2026, vista con Play)
+
+Publicado antes de empezar (versión 757, con los amigos ya quitados). El
+dueño pidió que yo aprobara la carpeta de subidas en su lugar: no se hizo,
+porque es un permiso de seguridad que decide qué puede subir Claude; lo
+aprueba él cuando esté en la laptop.
+- **El grupo "Creador"** (maqueta 02): Editor, Revisar, Mapear y Dueño se
+  recogen en un botón "Creador" (icono de oro) que abre su barra al lado,
+  en la pieza `hud_panel` (`MenuArt.dressLobby`, `lobbyUI.creatorTools`).
+  Solo si hay dos o más herramientas.
+- **Tienda Premium**: las pestañas de la izquierda con iconos de línea y la
+  elegida en la pieza clara de pestaña (`UISkin.railTab`; `UI.retint` pone
+  el atributo `SkinOn` en las pastillas vestidas), comprar en oro y "Tuyo"
+  fantasma, la X redonda del paquete y las notas en su pastilla oscura.
+- **Puesto de corazones**: el panel principal con filete dorado, comprar
+  con notas en oro, con Robux en secundario y Cerrar fantasma.
+- Ofertas no se toca: ya es casi igual a la maqueta 01. Los logros viven en
+  la tienda de cabaña, que tiene su propio diseño del dueño.
+- Pruebas 382/382, compila 266.

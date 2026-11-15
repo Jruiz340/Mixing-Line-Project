@@ -339,6 +339,56 @@ function UISkin.skinTile(tile, kind, icon)
 end
 
 --[[
+	Viste una pestaña de una barra lateral (una pastilla de UI.tile en fila,
+	icono y nombre): sin fondo; la elegida, en la pieza clara de pestaña
+	con el texto y el icono en oro (como la barra del menú). Quien la usa
+	sigue llamando a UI.retint: el color "walnut"/"cloud" es "no elegida".
+]]
+function UISkin.railTab(tile, icon)
+	local face = tile:FindFirstChild("Face")
+	if not face or tile:GetAttribute("SkinKind") then
+		return tile
+	end
+	tile:SetAttribute("SkinKind", "pestana")
+	tile.BackgroundTransparency = 1
+	face.BackgroundTransparency = 1
+	face.Size = UDim2.fromScale(1, 1)
+	for _, c in ipairs(face:GetChildren()) do
+		if c:IsA("UIGradient") or c:IsA("UIStroke") or c.Name == "Gloss" or c.Name == "Shine" then
+			c:Destroy()
+		end
+	end
+	local sel = UISkin.image(face, "pestana_seleccionada", { name = "Selected", z = 0 })
+	sel.Visible = false
+	local emoji = face:FindFirstChild("Icon")
+	if emoji then
+		emoji.Visible = false
+		emoji.Name = "OldIcon"
+	end
+	local h = tile.Size.Y.Offset > 0 and tile.Size.Y.Offset or 56
+	local img = UISkin.icon(face, icon, {
+		name = "IconImg", size = math.floor(h * 0.36), position = UDim2.new(0, 18, 0.5, 0), anchor = Vector2.new(0, 0.5), z = 2,
+	})
+	local label = face:FindFirstChild("Label")
+	if label then
+		label.FontFace = UISkin.TITLE
+		label.ZIndex = 2
+	end
+	local function paint()
+		local on = tile:GetAttribute("SkinOn") == true
+		sel.Visible = on
+		local color = on and UISkin.C.oro or UISkin.C.texto2
+		img.ImageColor3 = color
+		if label then
+			label.TextColor3 = color
+		end
+	end
+	tile:GetAttributeChangedSignal("SkinOn"):Connect(paint)
+	paint()
+	return tile
+end
+
+--[[
 	Viste una pastilla CUADRADA de UI.tile (dibujo arriba, nombre abajo,
 	como las del lobby) con el botón de icono del paquete: oscuro, el icono
 	de línea y el nombre en crema. `color` tiñe el icono (oro en Premium).

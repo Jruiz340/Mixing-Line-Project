@@ -20,6 +20,8 @@ local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Economy = require(Modules:WaitForChild("Economy"))
 -- (15/11/2026) corazones con Robux (Config.heartsRobux; 0 = aún no se vende)
 local Config = require(Modules:WaitForChild("Config"))
+-- (15/11/2026) las piezas del paquete ui-juego del dueño
+local UISkin = require(script.Parent:WaitForChild("UISkin"))
 
 local HeartsUI = {}
 
@@ -252,6 +254,46 @@ local function build()
 	close.MouseButton1Click:Connect(function()
 		panel.Visible = false
 	end)
+
+	-- (15/11/2026) EL PAQUETE ui-juego: la tarjeta es el panel principal
+	-- (filete dorado y tachuelas); comprar con notas, en oro; con Robux,
+	-- secundario; Cerrar, fantasma.
+	do
+		card.BackgroundTransparency = 1
+		for _, c in ipairs(card:GetChildren()) do
+			if c:IsA("UIStroke") then
+				c.Enabled = false
+			elseif c:IsA("UIGradient") then
+				c:Destroy()
+			end
+		end
+		UISkin.image(card, "panel_principal", { name = "Skin", z = 61 })
+		title.FontFace = UISkin.TITLE
+		title.TextColor3 = UISkin.C.texto1
+		count.TextColor3 = UISkin.C.oro
+		why.TextColor3 = UISkin.C.texto2
+		for _, b in ipairs(card:GetChildren()) do
+			if b:IsA("TextButton") then
+				local kind = b.Name:match("^Buy") and "primario" or b.Name:match("^Robux") and "secundario" or nil
+				if kind then
+					b.BackgroundTransparency = 1
+					for _, c in ipairs(b:GetChildren()) do
+						if c:IsA("UIStroke") then
+							c.Enabled = false
+						elseif c:IsA("UIGradient") then
+							c:Destroy()
+						elseif c:IsA("TextLabel") then
+							c.FontFace = UISkin.TITLE
+							c.TextColor3 = kind == "primario" and UISkin.C.tinta or UISkin.C.texto1
+						end
+					end
+					local h = b.Size.Y.Offset
+					UISkin.image(b, "boton_" .. kind, { name = "Skin", z = 62, scale = math.clamp(h / 112, 0.25, 0.5) })
+				end
+			end
+		end
+		UISkin.skinButton(nil, close, "fantasma")
+	end
 
 	refreshText = function(reason)
 		local n = player:GetAttribute("Hearts") or Economy.HEART_START

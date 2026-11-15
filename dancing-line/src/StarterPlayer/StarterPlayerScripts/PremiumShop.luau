@@ -28,6 +28,9 @@ local MarketplaceService = game:GetService("MarketplaceService")
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Premium = require(Modules:WaitForChild("Premium"))
 local Titles = require(Modules:WaitForChild("Titles"))
+-- (15/11/2026) las piezas del paquete ui-juego del dueño
+local UISkin = require(script.Parent:WaitForChild("UISkin"))
+local TAB_ICON = { destacado = "estrella", boosts = "rayo", accesorios = "corona", titulos = "etiqueta", notas = "nota" }
 
 local PremiumShop = {}
 
@@ -175,6 +178,7 @@ function PremiumShop.build(gui, ctx)
 	local close = UI.tile(canvas, { name = "Close", icon = "✕", iconSize = 26, tint = "coral", width = UDim2.new(0, 56, 0, 58), radius = 28, shine = false })
 	close.AnchorPoint = Vector2.new(1, 0)
 	close.Position = UDim2.new(1, -24, 0, 18)
+	UISkin.skinTile(close, "circular", "cerrar")
 
 	local notasPill = Instance.new("Frame")
 	notasPill.BackgroundColor3 = UI.pastel.butter.fill
@@ -184,12 +188,16 @@ function PremiumShop.build(gui, ctx)
 	notasPill.Parent = canvas
 	UI.corner(notasPill, 22)
 	UI.stroke(notasPill, UI.pastel.butter.lip, 3, 0)
+	-- (15/11/2026) las notas en su pastilla oscura con filo de oro
+	notasPill.BackgroundColor3 = UISkin.C.fondo
+	notasPill:FindFirstChildOfClass("UIStroke").Color = UISkin.C.oroOscuro
+	notasPill:FindFirstChildOfClass("UIStroke").Thickness = 1.5
 	local notasLabel = Instance.new("TextLabel")
 	notasLabel.BackgroundTransparency = 1
 	notasLabel.Size = UDim2.new(1, 0, 1, 0)
 	notasLabel.Font = UI.font.display
 	notasLabel.TextSize = 22
-	notasLabel.TextColor3 = UI.pastel.butter.ink
+	notasLabel.TextColor3 = UISkin.C.oro
 	notasLabel.Parent = notasPill
 	local function refreshNotas()
 		notasLabel.Text = "♪ " .. tostring(player:GetAttribute("Notas") or ctx.wallet().notas or 0)
@@ -344,6 +352,8 @@ function PremiumShop.build(gui, ctx)
 		})
 		b.AnchorPoint = Vector2.new(0.5, 1)
 		b.Position = UDim2.new(0.5, 0, 1, -14)
+		-- (15/11/2026) comprar en oro; lo que ya es tuyo, fantasma
+		UISkin.skinTile(b, tintName == "cloud" and "fantasma" or "primario")
 		return b
 	end
 
@@ -696,6 +706,7 @@ function PremiumShop.build(gui, ctx)
 				render(t.id)
 			end,
 		})
+		UISkin.railTab(tabTiles[t.id], TAB_ICON[t.id] or "estrella")
 	end
 
 	-- Los relojes de los potenciadores, una vez por segundo.

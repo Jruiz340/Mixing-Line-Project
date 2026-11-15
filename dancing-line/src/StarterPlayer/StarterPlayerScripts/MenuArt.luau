@@ -699,6 +699,69 @@ function MenuArt.dressLobby(lobbyUI, UI)
 		nav.ChildAdded:Connect(function(t)
 			task.defer(dress, t)
 		end)
+		-- EL GRUPO "CREADOR" (maqueta 02): las herramientas de crear (Editor,
+		-- Revisar, Mapear, Dueño) se recogen en un botón que abre su barra
+		-- al lado. Solo si hay dos o más (si no, se quedan como están).
+		local tools = {}
+		for _, name in ipairs({ "editor", "Review", "Mapear", "Owner" }) do
+			local t = nav:FindFirstChild(name)
+			if t and t:IsA("GuiButton") then
+				table.insert(tools, t)
+			end
+		end
+		if #tools >= 2 then
+			local fly = new("Frame", {
+				Name = "CreatorTools", BackgroundTransparency = 1, Visible = false,
+				Size = UDim2.fromOffset(#tools * 80 + (#tools - 1) * 10 + 28, 84 + 28), ZIndex = 5,
+			}, lobbyUI.frame)
+			local flyScale = new("UIScale", {}, fly)
+			UISkin.image(fly, "hud_panel", { name = "Skin", z = 4 })
+			-- (la fila va en su propio marco: la pieza no debe entrar en la fila)
+			local rowFrame = new("Frame", { Name = "Row", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), ZIndex = 5 }, fly)
+			new("UIListLayout", {
+				FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 10),
+				SortOrder = Enum.SortOrder.LayoutOrder, VerticalAlignment = Enum.VerticalAlignment.Center,
+				HorizontalAlignment = Enum.HorizontalAlignment.Center,
+			}, rowFrame)
+			for i, t in ipairs(tools) do
+				t.Parent = rowFrame
+				t.LayoutOrder = i
+				t.Size = UDim2.fromOffset(80, 84)
+				t.MouseButton1Click:Connect(function()
+					fly.Visible = false
+				end)
+			end
+			local creator = UI.tile(nav, {
+				name = "Creator", icon = "🛠", text = "Creador", tint = "walnut", order = 50, textSize = 13, shine = false,
+			})
+			UISkin.iconTile(creator, "creador", C.oro)
+			local function place()
+				local base = lobbyUI.frame.AbsolutePosition
+				local at = creator.AbsolutePosition - base
+				local fit = nav:FindFirstChild("Fit")
+				local s = fit and fit.Scale or 1
+				flyScale.Scale = s
+				fly.Position = UDim2.fromOffset(at.X + creator.AbsoluteSize.X + 10 * s, at.Y - 14 * s)
+			end
+			creator.MouseButton1Click:Connect(function()
+				place()
+				fly.Visible = not fly.Visible
+			end)
+			creator:GetPropertyChangedSignal("AbsolutePosition"):Connect(function()
+				if fly.Visible then
+					place()
+				end
+			end)
+			nav:GetPropertyChangedSignal("Visible"):Connect(function()
+				if not nav.Visible then
+					fly.Visible = false
+				end
+			end)
+			lobbyUI.frame:GetPropertyChangedSignal("Visible"):Connect(function()
+				fly.Visible = false
+			end)
+			lobbyUI.creatorTools = fly
+		end
 	end
 	if lobbyUI.play then
 		UISkin.skinTile(lobbyUI.play, "primario", "jugar")
