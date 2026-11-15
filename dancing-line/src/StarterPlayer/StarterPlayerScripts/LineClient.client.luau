@@ -3607,6 +3607,10 @@ lobbyUI.play = UI.tile(lobbyUI.bottom, {
 
 -- (15/11/2026) El HUD del lobby con el paquete ui-juego (MenuArt.dressLobby).
 require(script.Parent:WaitForChild("MenuArt")).dressLobby(lobbyUI, UI)
+-- (15/11/2026) Y encima, el HUD v3 del dueño (HudV3): usa lo de arriba por dentro.
+pcall(function()
+	require(script.Parent:WaitForChild("HudV3")).start(lobbyUI, { UI = UI })
+end)
 
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then

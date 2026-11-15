@@ -5557,3 +5557,21 @@ tanda: LA TIENDA PREMIUM.
   500). La revelación del Pack al comprarlo. Misma API que la tienda
   anterior (`PremiumShop.luau` sigue ahí): LineClient solo cambia el
   `require`.
+- (después) El dueño: "veo que quitaste algunos diseños, déjalos pero sin
+  nada que comprar o interactuar, y luego trabajamos en crear más
+  productos". La tercera poción, el cofre de 3000 notas y los accesorios
+  que no vendemos (aura, halo, capa, gafas, estela) vuelven al escaparate
+  con "Pronto" y no hacen nada al tocarlos (`pronto = true` en los datos).
+
+### El HUD v3 de la plaza (15/11/2026, visto con Play)
+
+`HudV3.luau` (cliente; `DancingLine/UIv3/Kit3Juego` + `JuegoConfig`)
+construye el HUD de la maqueta 01/02 dentro del HUD de la plaza: la
+tarjeta (tu cara de verdad en el disco de madera, nombre en el tablón,
+título en la cinta morada, notas con "+" y corazones al día), los seis
+botones-objeto (Tienda, Premium, Logros, Récords, Comunidad, Perfil),
+CREADOR con su bandeja (Editor, Revisar, Mapear, Dueño; solo los que
+tienes) y JUGAR de héroe (emblema, halo, rayos lentos, late cada 4 s). Lo
+de antes se esconde pero sigue debajo: cada botón nuevo llama a lo que
+hacía su pastilla (`UI.tile` guarda su `onClick` en `UI.actions`). El
+Cofre de las Ofertas sigue igual. Pruebas 382/382.

@@ -829,6 +829,8 @@ function UI.tile(parent, props)
 	b.MouseButton1Click:Connect(UI.click)
 	if props.onClick then
 		b.MouseButton1Click:Connect(props.onClick)
+		-- (15/11/2026) lo que hace la pastilla, para el HUD v3 (HudV3 la llama por su nombre)
+		UI.actions[b] = props.onClick
 	end
 
 	if props.pulse then

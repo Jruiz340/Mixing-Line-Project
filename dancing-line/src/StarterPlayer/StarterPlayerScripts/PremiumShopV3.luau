@@ -101,12 +101,8 @@ local function adapt(C)
 	-- POTENCIADORES: fuera la primera poción; la del centro = Notas x2 (30 min),
 	-- la de la derecha = Suerte de pesca x3 (30 min)
 	do
+		-- (la primera poción se queda de escaparate: "Pronto")
 		local list = P.Potenciadores
-		local a = indexOf(list, "Arte_Notas2x15")
-		if a then
-			local r = list[a].r
-			dropColumn(list, r[1] - 40, r[1] + r[3] + 40, 300)
-		end
 		setText(list, "1 hora", "30 min")
 		setText(list, "Triple de notas", "Suerte de pesca")
 		local c = indexOf(list, "Comprar_Notas2x60")
@@ -117,45 +113,11 @@ local function adapt(C)
 			end
 		end
 	end
-	-- ACCESORIOS: solo los tres del Pack
-	do
-		local list = P.Accesorios
-		removeIds(list, {
-			Arte_AuraDorada = true, Comprar_AuraDorada = true, Arte_Halo = true, Comprar_Halo = true,
-			Arte_CapaReal = true, Comprar_CapaReal = true, Arte_GafasEstrella = true, Comprar_GafasEstrella = true,
-			Arte_EstelaNotas = true, Comprar_EstelaNotas = true,
-		})
-		-- (el candado era de la estela bloqueada, que no vendemos)
-		for i = #list, 1, -1 do
-			if list[i].p == "arte_candado" then
-				table.remove(list, i)
-			end
-		end
-		-- y el estante de abajo, que se queda vacío
-		local lowest, li = -1, nil
-		for i, e in ipairs(list) do
-			if e.t == "arte" and e.p == "arte_estante" and e.r[2] > lowest then
-				lowest, li = e.r[2], i
-			end
-		end
-		local count = 0
-		for _, e in ipairs(list) do
-			if e.t == "arte" and e.p == "arte_estante" then
-				count += 1
-			end
-		end
-		if li and count > 1 then
-			table.remove(list, li)
-		end
-	end
-	-- NOTAS: 500, 1500 y 5000 (fuera la columna del cofre)
+	-- ACCESORIOS: los que aún no vendemos se quedan de escaparate ("Pronto";
+	-- el dueño: "déjalos pero sin nada que comprar o interactuar")
+	-- NOTAS: 500, 1500 y 5000 (el cofre de 3000 queda de escaparate)
 	do
 		local list = P.Notas
-		local a = indexOf(list, "Arte_Notas3000")
-		if a then
-			local r = list[a].r
-			dropColumn(list, r[1] - 30, r[1] + r[3] + 30, 250)
-		end
 		local base = 500 / 59
 		local function bonus(n, price)
 			return string.format("+%d %%", math.floor((n / price) / base * 100 - 100 + 0.5))
@@ -187,6 +149,7 @@ function PremiumShopV3.build(gui0, ctx)
 			{ id = "VIP", gamepassId = premiumIds.vipPass or 0, precio = passes.VIP and passes.VIP.price or 299, key = "vip" },
 		},
 		potenciadores = {
+			{ id = "Notas2x15", pronto = true },
 			{ id = "Notas2x60", product = Premium.product("notas2"), boost = "notas2" },
 			{ id = "Notas3x30", product = Premium.product("luck"), boost = "luck" },
 		},
@@ -194,10 +157,16 @@ function PremiumShopV3.build(gui0, ctx)
 			{ id = "CoronaDiamante", skin = "coronadiamante", nombre = "Corona de diamante" },
 			{ id = "AlasOro", skin = "alasoro", nombre = "Alas de oro" },
 			{ id = "LineaNebulosa", skin = "nebulosa", nombre = "Línea Nebulosa" },
+			{ id = "AuraDorada", pronto = true },
+			{ id = "Halo", pronto = true },
+			{ id = "CapaReal", pronto = true },
+			{ id = "GafasEstrella", pronto = true },
+			{ id = "EstelaNotas", pronto = true },
 		},
 		notas = {
 			{ id = "Notas500", product = Premium.product("notas500") },
 			{ id = "Notas1200", product = Premium.product("notas1500") },
+			{ id = "Notas3000", pronto = true },
 			{ id = "Notas7500", product = Premium.product("notas5000") },
 		},
 		titulos = {},
@@ -298,6 +267,9 @@ function PremiumShopV3.build(gui0, ctx)
 			end
 		end
 		for _, a in ipairs(DATA.accesorios) do
+			if a.pronto then
+				continue
+			end
 			if ownsSkin(a.skin) then
 				e.tuyos[a.id] = true
 			end
@@ -432,7 +404,11 @@ function PremiumShopV3.build(gui0, ctx)
 		local lista, tipo = datosDe(paginaActual)
 		for _, it in ipairs(lista) do
 			local cta = mapaPagina["Comprar_" .. it.id]
-			if cta then
+			if cta and it.pronto then
+				-- de escaparate: aún no se vende
+				K.ponerTexto(cta, "Pronto")
+				cta:SetAttribute("SinPrecio", true)
+			elseif cta then
 				local st = estadoItem(tipo, it)
 				if tipo == "titulo" then
 					local t = it.title
@@ -522,6 +498,9 @@ function PremiumShopV3.build(gui0, ctx)
 	end
 
 	local function pulsarItem(it, tipo)
+		if it.pronto then
+			return
+		end
 		local st = estadoItem(tipo, it)
 		local cta = mapaPagina["Comprar_" .. it.id]
 		if tipo == "titulo" then
