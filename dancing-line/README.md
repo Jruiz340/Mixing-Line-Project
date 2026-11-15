@@ -5511,3 +5511,11 @@ demás no había nada. Ahora:
   mirando hacia donde mira y con un trote suave al andar.
 - Comprobado en Play que el modelo sale bien bajo un jinete; con dos
   jugadores de verdad falta verlo (Studio con un solo jugador).
+- (15/11/2026, después) **LOS CUATRO CONCEPTOS del botón**, al azar en
+  cada sesión (el dueño: "que todos los conceptos se vayan variando, cada
+  que entras puede tocar uno, para aprovechar el trabajo"): A letrero
+  colgante (se balancea ±4°, reloj en etiqueta colgada, asoma el regalo),
+  B cofre del ritmo, C medallón de cera (nota de oro en el sello, rayos que
+  giran, cinta roja `cinta_roja` subida; golpe de sello) y D caja musical
+  (se aplasta y estira al pulso; salen corcheas). El elegido queda en el
+  atributo `Concept` del botón. Vistos los cuatro con Play.

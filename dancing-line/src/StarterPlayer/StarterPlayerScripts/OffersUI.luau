@@ -66,6 +66,7 @@ local IMG = {
 	arte_cartel = 90605675600837, arte_cofre_cerrado = 120853170864545, arte_cofre_entreabierto = 74180245055076,
 	arte_pedestal = 114933162406333, arte_pocion_x2 = 88552434979774, arte_regalo = 118614268492269,
 	arte_sello_cera = 84555539437072, arte_moneda_nota = 90871820858609, arte_estante = 79327631179232,
+	cinta_roja = 78471602855618,
 }
 local function id(name)
 	return "rbxassetid://" .. tostring(IMG[name] or 0)
@@ -320,17 +321,90 @@ function OffersUI.start(parent, deps)
 	UISkin.image(notice, "hud_pildora", { name = "Skin", z = 6, scale = 0.62 })
 	text(notice, "¡Oferta nueva!", 26, BOLD, COL.texto1, { ZIndex = 7 })
 
+	--[[
+		(15/11/2026) LOS CUATRO CONCEPTOS del botón (maqueta
+		01_conceptos_boton). El dueño: "que todos los conceptos de las ofertas
+		se vayan variando, cada que entras al juego puede tocar uno de ellos,
+		para aprovechar el trabajo". Cada sesión sale uno al azar:
+		  A  el letrero colgante: el cartel OFERTAS se balancea, el reloj en
+		     una etiqueta colgada debajo; con tanda nueva asoma el regalo.
+		  B  el cofre del ritmo (el elegido en el diseño): rebota al pulso.
+		  C  el medallón de cera: una nota de oro en un sello rojo, rayos que
+		     giran (1 vuelta en 20 s) y cinta roja; con tanda nueva, golpe.
+		  D  la caja musical: se aplasta y estira al pulso; con tanda nueva
+		     salen corcheas.
+	]]
+	local concept = deps.concept or ({ "A", "B", "C", "D" })[math.random(1, 4)]
+	root:SetAttribute("Concept", concept)
+	local function at(r)
+		return UDim2.fromOffset(r[1] - O[1], r[2] - O[2]), UDim2.fromOffset(r[3], r[4])
+	end
+	local look = {}
+	if concept == "A" then
+		disc.Visible, halo.Visible, ribbon.Visible, chip.Visible = false, false, false, false
+		look.gift = pic(root, "arte_regalo", { 1752, 150, 92, 88 }, { z = 2 }, O)
+		chest.Image = id("arte_cartel")
+		chest.AnchorPoint = Vector2.new(0.5, 0)
+		chest.Position, chest.Size = UDim2.fromOffset(1796 - O[1], 168 - O[2]), UDim2.fromOffset(268, 154)
+		local signText = text(chest, "OFERTAS", 40, TITLE, COL.oroClaro, { Position = UDim2.new(0, 30, 0.47, 0), Size = UDim2.new(1, -60, 0.3, 0), ZIndex = 4 })
+		new("UIStroke", { Color = rgb(70, 40, 16), Thickness = 3 }, signText)
+		look.tag = pic(root, "etiqueta_tiempo", { 1746, 312, 100, 72 }, { z = 4 }, O)
+		look.tagText = text(look.tag, "", 20, TITLE, COL.tinta, { Position = UDim2.new(0, 6, 0.46, 0), Size = UDim2.new(1, -12, 0.38, 0), ZIndex = 5 })
+	elseif concept == "C" then
+		disc.Visible, halo.Visible = false, false
+		chest.Image = id("arte_sello_cera")
+		chest.Position, chest.Size = at({ 1704, 150, 184, 184 })
+		new("ImageLabel", {
+			Name = "Coin", BackgroundTransparency = 1, Image = id("arte_moneda_nota"), ScaleType = Enum.ScaleType.Fit,
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(0.62, 0.62), ZIndex = 4,
+		}, chest)
+		rays.Position, rays.Size = at({ 1616, 70, 360, 360 })
+		rays.Visible = true
+		ribbon.Image = id("cinta_roja")
+	elseif concept == "D" then
+		disc.Visible, halo.Visible = false, false
+		chest.Image = id("arte_caja_notas")
+		chest.Position, chest.Size = at({ 1714, 162, 164, 150 })
+		look.size = chest.Size
+	end
+	local function burstNotes()
+		for k = 1, 3 do
+			local n = UISkin.icon(root, "nota", { size = 30, color = rgb(120, 140, 255), z = 7, position = UDim2.fromOffset(110, 70) })
+			local dx = (k - 2) * 60
+			tween(n, 0.9, { Position = UDim2.fromOffset(110 + dx, -20 - k * 8), ImageTransparency = 1, Rotation = dx * 0.3 }, Enum.EasingStyle.Quad, nil, (k - 1) * 0.15)
+			task.delay(1.3, function()
+				n:Destroy()
+			end)
+		end
+	end
+
 	local attention = false
 	local function setAttention(on)
 		attention = on
-		chest.Image = id(on and "arte_cofre_entreabierto" or "arte_cofre_cerrado")
-		rays.Visible = on
+		if concept == "B" then
+			chest.Image = id(on and "arte_cofre_entreabierto" or "arte_cofre_cerrado")
+			rays.Visible = on
+		elseif concept == "A" and look.gift then
+			-- el regalo asoma por encima del letrero
+			local base = UDim2.fromOffset(1752 - O[1], 150 - O[2])
+			look.gift.Position = base
+			if on then
+				tween(look.gift, 0.4, { Position = base + UDim2.fromOffset(0, -46) }, Enum.EasingStyle.Back)
+			end
+		elseif concept == "C" and on then
+			chestScale.Scale = 1.08
+			tween(chestScale, 0.4, { Scale = 1 }, Enum.EasingStyle.Back)
+		elseif concept == "D" and on then
+			burstNotes()
+		end
 		counter.Visible = on
 		if on then
-			-- el halo respira tres veces y se queda quieto
-			halo.ImageTransparency = 0.35
-			local t = TweenService:Create(halo, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 5, true), { ImageTransparency = 0.05 })
-			t:Play()
+			if concept == "B" then
+				-- el halo respira tres veces y se queda quieto
+				halo.ImageTransparency = 0.35
+				local t = TweenService:Create(halo, TweenInfo.new(0.8, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut, 5, true), { ImageTransparency = 0.05 })
+				t:Play()
+			end
 			-- "¡Oferta nueva!" 3 s, una vez por tanda
 			notice.Visible = true
 			task.delay(3, function()
@@ -892,7 +966,21 @@ function OffersUI.start(parent, deps)
 			return
 		end
 		local now = os.clock()
-		if root.Visible and parent.Visible then
+		if root.Visible and parent.Visible and concept ~= "B" then
+			local phase = (now * bpm / 60) % 1
+			local hit = math.max(0, 1 - phase * 4)
+			if concept == "A" then
+				-- el letrero se balancea despacio (±4° cada 2,4 s)
+				chest.Rotation = 4 * math.sin(now * math.pi * 2 / 2.4)
+			elseif concept == "C" then
+				rays.Rotation = (rays.Rotation + dt * 18) % 360
+			elseif concept == "D" and look.size and not root:GetAttribute("Down") then
+				-- se aplasta y estira al pulso
+				local s = 0.07 * hit
+				chest.Size = UDim2.fromOffset(look.size.X.Offset * (1 + s), look.size.Y.Offset * (1 - s))
+			end
+		end
+		if root.Visible and parent.Visible and concept == "B" then
 			-- el rebote al pulso: golpe al inicio del tiempo, decae en 1/4
 			local phase = (now * bpm / 60) % 1
 			local s = 1 + 0.06 * math.max(0, 1 - phase * 4)
@@ -928,9 +1016,13 @@ function OffersUI.start(parent, deps)
 		end
 		local left = Offers.remaining(sec)
 		local urgent = left < 3600
-		ribbon.Image = id(urgent and "cinta_oro" or "cinta_verde")
+		ribbon.Image = id(urgent and "cinta_oro" or (concept == "C" and "cinta_roja" or "cinta_verde"))
 		chip.Image = id(urgent and "chip_tiempo_urgente" or "chip_tiempo")
 		chipText.Text = clockText(left)
+		if look.tag then
+			look.tag.Image = id(urgent and "etiqueta_tiempo_urgente" or "etiqueta_tiempo")
+			look.tagText.Text = clockText(left)
+		end
 		tag.Image = id(urgent and "etiqueta_tiempo_urgente" or "etiqueta_tiempo")
 		tagTime.Text = clockText(left)
 		if isOpen and not giftReady then
