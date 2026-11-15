@@ -9,23 +9,21 @@ verdad, al FINAL; los modos de juego, más adelante.
 - Quitar los amigos del parque: HECHO en el código, falta publicarlo.
 
 ## 2. Esperan tu visto bueno
-- El prólogo nuevo (H3, música "Changing Colours"): no está dado por
-  terminado hasta que lo apruebes.
+- (APROBADO 15/11) El prólogo nuevo.
 - El campamento herido que se cura con los 4 canales: ¿se nota lo justo?
-- El menú con el paquete ui-juego y la bienvenida suave (15/11).
+- El menú y el HUD del lobby con el paquete ui-juego y la bienvenida
+  suave (15/11).
 - La tienda de cabaña y las portadas de líneas en 3D (14/11).
-- El Fast Pass: el código está listo pero apagado; hace falta tu permiso
-  para crear los productos de Robux (149 y 449 R$ propuestos).
-- Corazones con Robux (tope, sin récords): la parte de notas está hecha;
-  falta crear los productos de Robux.
+- Productos de Robux (APROBADOS 15/11: Fast Pass 149/449, corazones
+  19/79): el código está listo; para crearlos falta que apruebes la
+  carpeta `dancing-line/assets/productos` en Claude (Assistant Settings →
+  MCP Permissions), porque Roblox pide su imagen.
 
 ## 3. Interfaces (fase 9 y paquete ui-juego)
-- Comunidad y Editor del menú con las piezas del paquete (filas, tarjetas
-  de dato, interruptores, más arte en la pestaña Editor).
-- HUD del lobby con `hud_panel` y las cifras del Perfil con los iconos del
-  paquete.
-- Revisar con el paquete el resto: pausa, resultados, tienda Premium,
-  logros, Ofertas.
+- HECHO 15/11: Niveles, Comunidad, Récords, Perfil, Editor del menú y el
+  HUD del lobby.
+- Quedan: tienda Premium, logros, Ofertas y el puesto de corazones con el
+  paquete (pausa y resultados se quedan "como el original").
 - Mando de consola en el editor y en la tienda (navegar con el mando).
 
 ## 4. Historia y estructura (plan de las Pistas)

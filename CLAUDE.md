@@ -65,7 +65,8 @@ Lo primero al abrir aquí:
 
 ### Lo último (13/11/2026, madrugada; README: "Fase D, segunda vuelta", "Las OFERTAS, cuarta versión", "El CAMPAMENTO HERIDO")
 - La historia vive en **`LORE.md`** (raíz): Coda, Lira, el Fundido. Manda sobre todo texto. Regla nueva del dueño: **los diálogos no explican reglas de juego** (LORE §9, regla 6).
-- Prólogo rehecho con Coda y Lira y revisado plano a plano con Play; **no está "terminado"** hasta que el dueño lo diga.
+- Prólogo rehecho con Coda y Lira y revisado plano a plano con Play. (15/11: el prólogo NUEVO de H3 quedó APROBADO por el dueño.)
+- **15/11/2026**: lista viva de pendientes en `PENDIENTES.md` (raíz). El dueño quiere trabajar POR TANDAS (hacer un bloque, probar con Play, capturas, siguiente). Paquete de UI del dueño aplicado con `UISkin` (README "El PAQUETE ui-juego" y "Segunda tanda"). Productos de Robux (Fast Pass, corazones) aprobados; falta que el dueño apruebe la carpeta `dancing-line/assets/productos` para subir sus imágenes.
 - Ofertas = escaparate quieto (nada parpadea). Campamento herido que se cura con los 4 canales (`CampRestore`, `Story.campStage`, remoto `CampSeen`).
 
 ### LO MÁS NUEVO (14/11/2026): la estructura de mundos y guardianes, APROBADA
@@ -79,7 +80,7 @@ gris (estatua en la vitrina) y lo de la línea delante (README, "Las PISTAS
 y sus GUARDIANES"). **Anotado por el dueño para el futuro: más accesorios
 para la línea.** HECHOS el 14/11: H2 (reloj del ritmo `Beat` + `LobbyPulse`,
 README "Fase H2") y H3 (prólogo nuevo del universo de las Pistas, música
-"Changing Colours", README "Fase H3"; SIN aprobar por el dueño). Siguiente:
+"Changing Colours", README "Fase H3"; APROBADO por el dueño el 15/11). Siguiente:
 H4 (mapa del Pentagrama, desbloqueos, Fast Pass) y la tienda con el diseño
 que mandó el dueño (zip "tienda-cabana", 14/11). Los niveles de verdad, al
 FINAL; los modos de juego, más adelante. El 14/11 se publicó el place en
