@@ -414,6 +414,18 @@ local function shown()
 	if not worldFilter then
 		return levelOrder
 	end
+	-- (14/11/2026, H4) "pista:<id>": los niveles de esa Pista, en su orden
+	if string.sub(worldFilter, 1, 6) == "pista:" then
+		local Pistas = require(Modules:WaitForChild("Pistas"))
+		local p = Pistas.byId(string.sub(worldFilter, 7))
+		local list = {}
+		for _, id in ipairs(p and Pistas.levelsOf(p) or {}) do
+			if table.find(levelOrder, id) then
+				table.insert(list, id)
+			end
+		end
+		return list
+	end
 	local list = {}
 	for _, id in ipairs(levelOrder) do
 		local lvl = Chart.getLevel(id)
@@ -708,6 +720,39 @@ home.levelSelect = require(script.Parent:WaitForChild("LevelSelect")).build(home
 	end,
 	faceFor = function(userId, image)
 		home.faceFor(userId, image)
+	end,
+	-- (14/11/2026, H4) el mapa de las Pistas
+	pista = function()
+		return (worldFilter and string.sub(worldFilter, 1, 6) == "pista:") and string.sub(worldFilter, 7) or nil
+	end,
+	setPista = function(id)
+		worldFilter = id and ("pista:" .. id) or nil
+		selectedIndex = 1
+	end,
+	pistaOpen = function(id)
+		if home.Skins.isTester(player.UserId) then
+			return true
+		end
+		return require(Modules:WaitForChild("Pistas")).open(progress, id)
+	end,
+	buyPista = function(id)
+		local ok, result = pcall(function()
+			return Remotes:WaitForChild("BuyPista"):InvokeServer(id)
+		end)
+		if ok and typeof(result) == "table" and result.ok then
+			progress._pistas = result.pistas
+			home.wallet.notas = result.notas
+		end
+		return ok and result or nil
+	end,
+	fastPass = function(kind)
+		local fast = Config.fastPass or {}
+		local productId = fast[kind] or 0
+		if productId ~= 0 then
+			pcall(function()
+				game:GetService("MarketplaceService"):PromptProductPurchase(player, productId)
+			end)
+		end
 	end,
 })
 home.playButton = home.levelSelect.playButton

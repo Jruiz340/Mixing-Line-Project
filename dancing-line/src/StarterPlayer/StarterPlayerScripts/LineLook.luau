@@ -389,6 +389,17 @@ DECOS.cubo = DECOS.gema
 DECOS.orbita = DECOS.estrella
 DECOS.gorro = DECOS.copa
 
+-- (14/11/2026) LOS 102 ADORNOS NUEVOS (LineDecosExtra): se añaden aquí,
+-- con las mismas piezas. Si algo fallara, el juego sigue con los de siempre.
+do
+	local ok, err = pcall(function()
+		require(script.Parent:WaitForChild("LineDecosExtra"))(DECOS, vox, piece, pixels, rgb, INK, BRASS, CREAM)
+	end)
+	if not ok then
+		warn("[LineLook] adornos nuevos: " .. tostring(err))
+	end
+end
+
 -- Arma el adorno; devuelve el Model y su definicion (o nil).
 local function buildDeco(parent, skin, color, scale)
 	local def = skin and skin.deco and DECOS[skin.deco]

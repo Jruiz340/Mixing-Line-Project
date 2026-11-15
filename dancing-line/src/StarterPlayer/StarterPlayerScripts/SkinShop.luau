@@ -38,6 +38,8 @@ local Config = require(Modules:WaitForChild("Config"))
 local Premium = require(Modules:WaitForChild("Premium"))
 -- (14/11/2026) los personajes son los GUARDIANES de las Pistas
 local Pistas = require(Modules:WaitForChild("Pistas"))
+-- (14/11/2026) las fichas de historia de los guardianes (GuardianLore)
+local GuardianLore = require(Modules:WaitForChild("GuardianLore"))
 local LineLook = require(script.Parent:WaitForChild("LineLook"))
 
 local LineSkins = nil
@@ -2132,8 +2134,16 @@ function SkinShop.build(gui, ctx)
 			dName.Text = skin.name
 			dKind.Text = upper(rarityOf(skin).label) .. "  ·  " .. kindLabel.Text
 			local lock = Pistas.lockText(skin.id)
+			local muted = (stateOf(skin)) == "muted"
 			local more = noteLabel.Text ~= "" and ("\n" .. noteLabel.Text) or ""
-			dDesc.Text = (skin.desc or "") .. ((lock and (stateOf(skin)) == "muted") and ("\n" .. lock.how) or more)
+			-- un guardián: su ficha de historia (enmudecido: lo que le pasó;
+			-- libre: lo que recuerda)
+			local lore = GuardianLore.guardianes and GuardianLore.guardianes[skin.id]
+			local body = skin.desc or ""
+			if lore then
+				body = lore.quien .. "\n" .. (muted and lore.silencio or lore.recuerda)
+			end
+			dDesc.Text = body .. ((lock and muted) and ("\n" .. lock.how) or more)
 		end
 		btn(cabin.shop, "CabinDetailsBtn", IMG.btn, IMG.btnP, 0.3556, 0.8399, 0.1342, 0.1157, Rect.new(28, 28, 542, 270), "DETALLES", INK, nil, function()
 			details.Visible = not details.Visible

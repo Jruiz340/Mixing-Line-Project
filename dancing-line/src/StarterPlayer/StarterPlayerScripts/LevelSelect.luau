@@ -52,6 +52,9 @@ local Theme = require(Modules:WaitForChild("Theme"))
 local World = require(Modules:WaitForChild("World"))
 -- (13/11/2026) Las PORTADAS: una isla ilustrada por mundo (ver LevelCovers).
 local LevelCovers = require(Modules:WaitForChild("LevelCovers"))
+-- (14/11/2026, H4) el mapa de las Pistas: qué niveles van en cada una y
+-- cuáles están abiertas
+local Pistas = require(Modules:WaitForChild("Pistas"))
 
 local LevelSelect = {}
 
@@ -316,16 +319,16 @@ function LevelSelect.build(parent, ctx)
 	------------------------------------------------------------------
 	local stageArea = frame(canvas, { name = "Stage", size = UDim2.new(0, 720, 0, 460), transparency = 1 })
 	-- Un halo cálido detrás, como luz de farol sobre la maqueta.
-	local halo = frame(stageArea, { name = "Halo", size = UDim2.new(0, 620, 0, 380), pos = UDim2.new(0.5, 0, 0, 196), anchor = Vector2.new(0.5, 0.5), color = rgb(255, 214, 150), transparency = 0.94, radius = 190 })
+	local halo = frame(stageArea, { name = "Halo", size = UDim2.new(0, 620, 0, 340), pos = UDim2.new(0.5, 0, 0, 176), anchor = Vector2.new(0.5, 0.5), color = rgb(255, 214, 150), transparency = 0.94, radius = 170 })
 	do
 		local g = Instance.new("UIGradient")
 		g.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.15), NumberSequenceKeypoint.new(1, 1) })
 		g.Parent = halo
 	end
 	-- La peana: losa de nogal, filete de latón y base, con su sombra.
-	local plinthShadow = frame(stageArea, { name = "PlinthShadow", size = UDim2.new(0, 470, 0, 30), pos = UDim2.new(0.5, 0, 0, 420), anchor = Vector2.new(0.5, 0.5), transparency = 0.8, radius = 15 })
+	local plinthShadow = frame(stageArea, { name = "PlinthShadow", size = UDim2.new(0, 470, 0, 30), pos = UDim2.new(0.5, 0, 0, 372), anchor = Vector2.new(0.5, 0.5), transparency = 0.8, radius = 15 })
 	plinthShadow.ZIndex = 1
-	local plinth = frame(stageArea, { name = "Plinth", size = UDim2.new(0, 440, 0, 16), pos = UDim2.new(0.5, 0, 0, 392), anchor = Vector2.new(0.5, 0), color = WALNUT, radius = 4 })
+	local plinth = frame(stageArea, { name = "Plinth", size = UDim2.new(0, 440, 0, 16), pos = UDim2.new(0.5, 0, 0, 344), anchor = Vector2.new(0.5, 0), color = WALNUT, radius = 4 })
 	plinth.ZIndex = 2
 	frame(plinth, { name = "Brass", size = UDim2.new(1, 8, 0, 3), pos = UDim2.new(0.5, 0, 0, -2), anchor = Vector2.new(0.5, 0), color = BRASS, radius = 2 }).ZIndex = 3
 	frame(plinth, { name = "Base", size = UDim2.new(1, -40, 0, 12), pos = UDim2.new(0.5, 0, 1, 0), anchor = Vector2.new(0.5, 0), color = WALNUT_D, radius = 3 }).ZIndex = 2
@@ -333,7 +336,8 @@ function LevelSelect.build(parent, ctx)
 	-- EL CUADRO DE LA PORTADA (13/11/2026): el cielo del nivel en degradado,
 	-- con marco de latón; la isla flota dentro. Solo con portada: los
 	-- niveles sin ella (comunidad) siguen con su maqueta sobre la peana.
-	local coverFrame = frame(stageArea, { name = "Cover", size = UDim2.new(0, 660, 0, 404), pos = UDim2.new(0.5, 0, 0, 2), anchor = Vector2.new(0.5, 0), color = rgb(255, 255, 255), radius = 22 })
+	-- (14/11/2026, H4: un poco más baja, para que quepa el Pentagrama debajo)
+	local coverFrame = frame(stageArea, { name = "Cover", size = UDim2.new(0, 640, 0, 360), pos = UDim2.new(0.5, 0, 0, 2), anchor = Vector2.new(0.5, 0), color = rgb(255, 255, 255), radius = 22 })
 	coverFrame.Visible = false
 	coverFrame.ZIndex = 2
 	stroke(coverFrame, BRASS, 2.5, 0)
@@ -381,14 +385,14 @@ function LevelSelect.build(parent, ctx)
 			coverMist.BackgroundColor3 = info.sky.bottom:Lerp(Color3.new(1, 1, 1), 0.35)
 			viewport.AnchorPoint = Vector2.new(0.5, 0)
 			viewport.Position = UDim2.new(0.5, 0, 0, 4)
-			viewport.Size = UDim2.new(0, 652, 0, 398)
+			viewport.Size = UDim2.new(0, 632, 0, 354)
 			viewport.Ambient = rgb(178, 170, 178)
 			viewport.LightColor = rgb(255, 244, 228)
 			viewport.LightDirection = Vector3.new(-0.7, -1.2, 0.4)
 		else
 			viewport.AnchorPoint = Vector2.new(0, 0)
 			viewport.Position = UDim2.new(0, 0, 0, -6)
-			viewport.Size = UDim2.new(0, 720, 0, 430)
+			viewport.Size = UDim2.new(0, 720, 0, 380)
 			viewport.Ambient = rgb(150, 146, 150)
 			viewport.LightColor = rgb(255, 240, 220)
 			viewport.LightDirection = Vector3.new(-1, -1.6, -0.5)
@@ -403,7 +407,7 @@ function LevelSelect.build(parent, ctx)
 		b.AutoButtonColor = false
 		b.Size = UDim2.new(0, 50, 0, 50)
 		b.AnchorPoint = Vector2.new(0.5, 0.5)
-		b.Position = UDim2.new(0, x, 0, 210)
+		b.Position = UDim2.new(0, x, 0, 186)
 		b.BackgroundColor3 = CARD
 		b.BackgroundTransparency = 0.2
 		b.ZIndex = 6
@@ -424,7 +428,7 @@ function LevelSelect.build(parent, ctx)
 	local nextB = arrow("›", 690, "Next", 1)
 
 	-- La TIRA de niveles.
-	local strip = frame(canvas, { name = "Strip", size = UDim2.new(0, 720, 0, 96), pos = UDim2.new(0, 0, 0, 480), transparency = 1 })
+	local strip = frame(canvas, { name = "Strip", size = UDim2.new(0, 720, 0, 88), pos = UDim2.new(0, 0, 0, 370), transparency = 1 })
 	local stripList = Instance.new("UIListLayout")
 	stripList.FillDirection = Enum.FillDirection.Horizontal
 	stripList.HorizontalAlignment = Enum.HorizontalAlignment.Center
@@ -432,6 +436,81 @@ function LevelSelect.build(parent, ctx)
 	stripList.Padding = UDim.new(0, 12)
 	stripList.SortOrder = Enum.SortOrder.LayoutOrder
 	stripList.Parent = strip
+
+	--[[
+		(14/11/2026, fase H4) EL PENTAGRAMA: las siete Pistas en fila sobre un
+		hilo, debajo de la tira. Tocar una enseña sus niveles. Cerrada: gris
+		con candado (la ficha dice qué falta y deja abrirla con notas o con el
+		Fast Pass); sin niveles todavía: "Pronto". "Más": todos los niveles
+		(los de la comunidad y los de prueba).
+	]]
+	local pistaBar = frame(canvas, { name = "Pentagrama", size = UDim2.new(0, 720, 0, 44), pos = UDim2.new(0, 0, 0, 466), transparency = 1 })
+	frame(pistaBar, { name = "Hilo", size = UDim2.new(1, -40, 0, 2), pos = UDim2.new(0.5, 0, 0.5, 0), anchor = Vector2.new(0.5, 0.5), color = BRASS, transparency = 0.55 })
+	-- (las fichas en su propia caja: el hilo no cuenta en la fila)
+	local pistaChips = frame(pistaBar, { name = "Chips", size = UDim2.new(1, 0, 1, 0), transparency = 1 })
+	local pistaList = Instance.new("UIListLayout")
+	pistaList.FillDirection = Enum.FillDirection.Horizontal
+	pistaList.HorizontalAlignment = Enum.HorizontalAlignment.Center
+	pistaList.VerticalAlignment = Enum.VerticalAlignment.Center
+	pistaList.Padding = UDim.new(0, 6)
+	pistaList.SortOrder = Enum.SortOrder.LayoutOrder
+	pistaList.Parent = pistaChips
+	local function shortName(p)
+		return (p.name:gsub("^El ", ""):gsub("^La ", ""):gsub(" de Otoño", ""))
+	end
+	local function pistaChip(order, p)
+		local current = ctx.pista and ctx.pista() or nil
+		local selected = (p and p.id or nil) == current
+		local open = p == nil or (ctx.pistaOpen and ctx.pistaOpen(p.id))
+		local ready = p == nil or Pistas.ready(p)
+		local b = Instance.new("TextButton")
+		b.Name = p and p.id or "Mas"
+		b.Text = ""
+		b.AutoButtonColor = false
+		b.LayoutOrder = order
+		b.Size = UDim2.new(0, p and 86 or 58, 0, 38)
+		b.BackgroundColor3 = selected and rgb(74, 50, 34) or (open and ready and CARD or rgb(34, 26, 22))
+		b.BackgroundTransparency = selected and 0 or 0.1
+		b.Parent = pistaChips
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(1, 0)
+		c.Parent = b
+		stroke(b, selected and BRASS or BRASS_DIM, selected and 2 or 1, selected and 0 or 0.4)
+		if p then
+			-- el punto de su color (gris si está cerrada o sin niveles)
+			frame(b, { name = "Dot", size = UDim2.new(0, 10, 0, 10), pos = UDim2.new(0, 10, 0.5, 0), anchor = Vector2.new(0, 0.5),
+				color = (open and ready) and p.color or rgb(110, 104, 98), radius = 5 })
+		end
+		local label = p and shortName(p) or "Más"
+		if p and not ready then
+			label ..= " · pronto"
+		end
+		text(b, { text = label, textSize = 13, font = Enum.Font.GothamBold, color = (open and ready) and INK or INK_DIM,
+			size = UDim2.new(1, p and -26 or -10, 1, 0), pos = UDim2.new(0, p and 22 or 5, 0, 0), align = Enum.TextXAlignment.Center })
+		if p and ready and not open then
+			icon(b, "lock", UDim2.new(0, 12, 0, 12), UDim2.new(1, -8, 0.5, 0), Vector2.new(1, 0.5), INK_DIM)
+		end
+		UI.juice(b, { hover = 1.06, press = 0.94 })
+		b.MouseButton1Click:Connect(function()
+			UI.click()
+			if ctx.setPista then
+				ctx.setPista(p and p.id or nil)
+				ctx.setIndex(1)
+				api.refresh()
+			end
+		end)
+	end
+	local function refreshPistas()
+		for _, child in ipairs(pistaChips:GetChildren()) do
+			if child:IsA("TextButton") then
+				child:Destroy()
+			end
+		end
+		for i, p in ipairs(Pistas.LIST) do
+			pistaChip(i, p)
+		end
+		pistaChip(99, nil)
+	end
 
 	------------------------------------------------------------------
 	-- Derecha: la ficha
@@ -525,6 +604,81 @@ function LevelSelect.build(parent, ctx)
 		width = UDim2.new(1, 0, 0, 68), radius = 16, textSize = 28, pulse = true, hoverScale = 1.03,
 	})
 	play.Position = UDim2.new(0, 0, 1, -128)
+	--[[
+		(H4) PISTA CERRADA: tapa JUGAR y dice qué falta; deja abrirla con
+		notas (Pistas.NOTES_PRICE) o con el Fast Pass (si ya se vende).
+		Abrirla solo deja jugar antes: los guardianes y los récords se ganan
+		jugando.
+	]]
+	local lock = frame(card, { name = "Locked", size = UDim2.new(1, 0, 0, 128), pos = UDim2.new(0, 0, 1, -128), color = rgb(30, 22, 18), transparency = 0.05, radius = 16 })
+	lock.Visible = false
+	lock.ZIndex = 8
+	stroke(lock, BRASS_DIM, 1, 0.2)
+	local lockWhy = text(lock, { name = "Why", textSize = 14, font = Enum.Font.GothamBold, color = INK, wrap = true, size = UDim2.new(1, -24, 0, 40), pos = UDim2.new(0, 12, 0, 8), align = Enum.TextXAlignment.Center, z = 9 })
+	local lockNote = text(lock, { name = "Note", textSize = 11, font = Enum.Font.GothamMedium, color = INK_DIM, wrap = true, size = UDim2.new(1, -24, 0, 16), pos = UDim2.new(0, 12, 0, 46), align = Enum.TextXAlignment.Center, z = 9 })
+	local function lockButton(name, x, color, onClick)
+		local b = Instance.new("TextButton")
+		b.Name = name
+		b.Text = ""
+		b.AutoButtonColor = false
+		b.Size = UDim2.new(0.5, -18, 0, 46)
+		b.Position = UDim2.new(x, x == 0 and 12 or 6, 1, -56)
+		b.BackgroundColor3 = color
+		b.ZIndex = 9
+		b.Parent = lock
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 12)
+		c.Parent = b
+		stroke(b, BRASS, 1, 0.3)
+		local l = text(b, { name = "Label", textSize = 15, font = Enum.Font.GothamBlack, color = INK, size = UDim2.new(1, -10, 1, 0), pos = UDim2.new(0, 5, 0, 0), align = Enum.TextXAlignment.Center, z = 10 })
+		UI.juice(b, { hover = 1.04, press = 0.95 })
+		b.MouseButton1Click:Connect(function()
+			UI.click()
+			onClick()
+		end)
+		return b, l
+	end
+	local buyNotes, buyNotesLabel = lockButton("BuyNotas", 0, rgb(112, 80, 40), function()
+		local p = ctx.pista and Pistas.byId(ctx.pista())
+		if p and ctx.buyPista then
+			local result = ctx.buyPista(p.id)
+			if result and result.ok then
+				lockNote.Text = "¡Abierta! Ya puedes jugar sus niveles."
+				api.refresh()
+			else
+				lockNote.Text = (result and result.why) or "No se pudo."
+				UI.pop(lock, 0.97)
+			end
+		end
+	end)
+	local buyPass, buyPassLabel = lockButton("FastPass", 0.5, rgb(64, 96, 56), function()
+		local fast = Config.fastPass or {}
+		if (fast.siguiente or 0) == 0 or not ctx.fastPass then
+			lockNote.Text = "El Fast Pass llega muy pronto."
+			return
+		end
+		ctx.fastPass("siguiente")
+	end)
+	local _ = buyNotes, buyPass
+	api.locked = false
+	local function applyLock(id)
+		local pid = ctx.pista and ctx.pista() or nil
+		local p = pid and Pistas.byId(pid) or Pistas.pistaOfLevel(id or "")
+		local open, why = true, nil
+		if p and ctx.pistaOpen then
+			open, why = ctx.pistaOpen(p.id)
+		end
+		api.locked = not open
+		lock.Visible = not open
+		play.Visible = open
+		if not open then
+			local fast = Config.fastPass or {}
+			lockWhy.Text = (why or "Esta Pista está cerrada") .. "."
+			lockNote.Text = "O ábrela ya (solo deja jugarla antes; los guardianes se liberan jugando)."
+			buyNotesLabel.Text = string.format("♪ %s", tostring(Pistas.NOTES_PRICE):reverse():gsub("(%d%d%d)", "%1."):reverse():gsub("^%.", ""))
+			buyPassLabel.Text = (fast.siguiente or 0) ~= 0 and string.format("Fast Pass R$ %d", fast.siguientePrice or 149) or "Fast Pass · pronto"
+		end
+	end
 	local guide = UI.tile(card, {
 		name = "Guide", icon = "🧭", text = "Guía: no", tint = "walnut", layout = "row",
 		width = UDim2.new(0.5, -6, 0, 50), radius = 14, textSize = 17, iconSize = 20, shine = false,
@@ -621,8 +775,17 @@ function LevelSelect.build(parent, ctx)
 		prev.Visible = #list > 1
 		nextB.Visible = #list > 1
 		refreshStrip()
+		refreshPistas()
 		if not id then
-			title.Text = "Sin niveles"
+			-- (H4) una Pista sin niveles todavía
+			local p = ctx.pista and ctx.pista() and Pistas.byId(ctx.pista())
+			title.Text = p and p.name or "Sin niveles"
+			subtitle.Text = p and ("Toca " .. p.part .. ". Se está despertando: muy pronto tendrá sus niveles.") or ""
+			kicker.Text = p and string.format("PISTA %d", p.n) or ""
+			-- (sin niveles no hay nada que abrir ni que jugar)
+			lock.Visible = false
+			api.locked = true
+			play.Visible = false
 			return
 		end
 		local lvl = Chart.getLevel(id)
@@ -696,6 +859,7 @@ function LevelSelect.build(parent, ctx)
 			face.Visible = false
 		end
 		credits.Text = lvl.credits or ""
+		applyLock(id)
 		-- La maqueta (o la portada).
 		local info
 		dioCenter, dioRadius, info = LevelSelect.buildDiorama(viewport, id)
@@ -753,7 +917,7 @@ function LevelSelect.build(parent, ctx)
 			api.select(-1)
 		elseif k == Enum.KeyCode.Right or k == Enum.KeyCode.DPadRight then
 			api.select(1)
-		elseif (k == Enum.KeyCode.Return or k == Enum.KeyCode.ButtonA) and ctx.onPlay then
+		elseif (k == Enum.KeyCode.Return or k == Enum.KeyCode.ButtonA) and ctx.onPlay and not api.locked then
 			ctx.onPlay()
 		end
 	end)

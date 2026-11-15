@@ -26,6 +26,8 @@ local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
 local Premium = require(Modules:WaitForChild("Premium"))
 local Offers = require(Modules:WaitForChild("Offers"))
 local Titles = require(Modules:WaitForChild("Titles"))
+-- (14/11/2026, H4) las Pistas: qué niveles se pueden jugar
+local Pistas = require(Modules:WaitForChild("Pistas"))
 -- (13/11/2026) La economía: premios por progresar, corazones, guía (ver Economy).
 local Economy = require(Modules:WaitForChild("Economy"))
 -- (13/11/2026) La historia: el prólogo y su premio (ver Story).
@@ -554,6 +556,29 @@ MarketplaceService.ProcessReceipt = function(info)
 	if donation then
 		return donate(info, donation.robux)
 	end
+	-- (14/11/2026, H4) EL FAST PASS: abre la siguiente Pista cerrada (o
+	-- todas). Solo deja jugarlas antes: nada de ventaja (Pistas.grantPass).
+	local fast = Config.fastPass or {}
+	local passKind = (info.ProductId ~= 0 and info.ProductId == fast.siguiente and "siguiente")
+		or (info.ProductId ~= 0 and info.ProductId == fast.todas and "todas") or nil
+	if passKind then
+		local buyer = Players:GetPlayerByUserId(info.PlayerId)
+		if not buyer then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local _, pdata = walletOf(buyer)
+		local before = pdata._pistas
+		local after = Pistas.grantPass(pdata, passKind, tostring(info.PurchaseId))
+		if after then
+			pdata._pistas = after
+			if not save(buyer) then
+				pdata._pistas = before
+				return Enum.ProductPurchaseDecision.NotProcessedYet
+			end
+			buyer:SetAttribute("PistasVersion", (buyer:GetAttribute("PistasVersion") or 0) + 1)
+		end
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
 	local player = Players:GetPlayerByUserId(info.PlayerId)
 	local product = Premium.productById(info.ProductId)
 	if not player or not product then
@@ -684,6 +709,17 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 	local level, draft = levelFor(levelId)
 	if not level then
 		return
+	end
+	-- (14/11/2026, H4) un nivel de una Pista aún cerrada no da progreso (la
+	-- pantalla ya no deja jugarlo; esto es por si alguien lo fuerza)
+	do
+		local pista = not draft and Pistas.pistaOfLevel(levelId)
+		if pista and not Skins.isTester(player.UserId) then
+			local _, pdata = walletOf(player)
+			if not Pistas.open(pdata, pista.id) then
+				return
+			end
+		end
 	end
 
 	-- (05/11/2026) El mundo de un nivel del juego se arma una vez (con el
@@ -964,6 +1000,26 @@ useHeart.OnServerInvoke = function(player, levelId)
 	continueTokens[player.UserId] = { levelId = levelId, at = os.clock() }
 	queueSave(player)
 	return { ok = true, how = how, hearts = after.hearts }
+end
+
+-- (14/11/2026, H4) Abrir una Pista con notas (Pistas.buy: 4.000; solo deja
+-- jugar sus niveles antes; lo demás se gana jugando).
+remote("BuyPista", "RemoteFunction").OnServerInvoke = function(player, id)
+	if typeof(id) ~= "string" then
+		return { ok = false, why = "no existe" }
+	end
+	local wallet, pdata = walletOf(player)
+	local after, leftOrWhy = Pistas.buy(pdata, id, wallet.notas)
+	if not after then
+		return { ok = false, why = leftOrWhy }
+	end
+	local price = wallet.notas - leftOrWhy
+	wallet.notas = leftOrWhy
+	pdata._pistas = after
+	logEconomy(player, false, "Notas", price, wallet.notas, ECO.shop, "pista-" .. id)
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, notas = wallet.notas, pistas = after }
 end
 
 -- Comprar corazones con notas (1 o 5).

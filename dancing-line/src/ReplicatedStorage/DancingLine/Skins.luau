@@ -294,6 +294,11 @@ for _, f in ipairs(Skins.FIGURES) do
 		desc = f[5], tab = "figuras", price = Skins.FIGURE_PRICE[f[4]],
 	})
 end
+-- (14/11/2026) los 102 adornos nuevos (SkinsAdornos; su dibujo, en
+-- LineDecosExtra del cliente)
+for _, f in ipairs(require(script.Parent.SkinsAdornos)) do
+	table.insert(Skins.LIST, f)
+end
 
 local function figuresOf(rarity)
 	local out = {}

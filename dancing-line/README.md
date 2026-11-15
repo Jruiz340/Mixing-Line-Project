@@ -5294,3 +5294,41 @@ servidor local); sus ids están en `assets/tienda-cabana/ids_roblox.json`.
 - `TAREA_PARA_OTRO_CLAUDE.md` (raíz): encargo para el otro Claude del dueño
   (12 adornos nuevos con el formato exacto de `LineLook.DECOS` y las fichas
   de historia de los 36 guardianes y las 7 Pistas). Pendiente de que vuelva.
+
+### Fase H4: el MAPA DE LAS PISTAS, abrir Pistas y el Fast Pass (14/11/2026) — sin terminar de ver con Play
+
+- **`Pistas.luau`**: `NOTES_PRICE` (4.000), `levelsOf`, `pistaOfLevel`,
+  `ready`, `complete`, `owned`, `open` (la Primavera siempre; las demás al
+  COMPLETAR todos los niveles de la anterior, o compradas), `nextLocked`,
+  `buy` (con notas) y `grantPass` (Fast Pass "siguiente" o "todas", sin dar
+  dos veces el mismo recibo). Lo comprado vive en `progress._pistas`.
+  Pruebas en `Pistas.spec` (abrir, comprar, Fast Pass).
+- **Servidor** (`ProgressService`): remoto `BuyPista` (notas), el Fast Pass
+  en `ProcessReceipt` (`Config.fastPass`: 0 = aún no se vende; precios
+  propuestos 149 y 449 R$; crearlo necesita el permiso del dueño) y una
+  corrida de una Pista cerrada no da progreso (las cuentas de prueba sí).
+- **Pantalla de niveles** (`LevelSelect`): debajo de la tira, EL PENTAGRAMA:
+  las 7 Pistas en fila (punto de su color; cerrada con candado; sin niveles
+  "· pronto") y "Más" (todos). Tocar una enseña sus niveles
+  (`worldFilter = "pista:<id>"` en LineClient). Cerrada: la ficha tapa JUGAR
+  y dice qué falta, con "♪ 4.000" y "Fast Pass · pronto". La portada se
+  bajó un poco para que quepa.
+- Visto con Play: la fila y la ficha de Pista cerrada funcionan. Quedó un
+  arreglo sin ver (la fila salía desplazada porque el hilo contaba como una
+  ficha más) porque Studio se reinició y Rojo dejó de sincronizar.
+
+### Los 102 ADORNOS NUEVOS y las FICHAS DE HISTORIA (14/11/2026, del otro Claude del dueño) — sin ver aún en Studio
+
+El encargo de `TAREA_PARA_OTRO_CLAUDE.md` volvió con 102 adornos (en vez de
+12) y las fichas de los 36 guardianes y las 8 Pistas. El dueño: "deja todos
+los adornos que hizo".
+- Revisados con un simulador en Lune: cargan sin errores, 8-57 piezas cada
+  uno, ningún adorno choca con los de antes. Seis ids de la tienda chocaban
+  (abeja, lava, cometa, aurora, arcoiris, confeti): llevan `_adorno`.
+  Precio máximo 700 (la regla del 03/11 para adornos; se rebajaron 13).
+- `LineDecosExtra.luau` (cliente): los 102 dibujos; `LineLook` los añade a
+  `DECOS` con sus mismas piezas. `SkinsAdornos.luau`: sus fichas; `Skins`
+  los añade a la lista. `GuardianLore.luau`: las fichas de historia; la
+  tienda las enseña en DETALLES (enmudecido: lo que le pasó; libre: lo que
+  recuerda).
+- Pruebas 382/382, compila 265. Falta verlos en Studio (Rojo desconectado).

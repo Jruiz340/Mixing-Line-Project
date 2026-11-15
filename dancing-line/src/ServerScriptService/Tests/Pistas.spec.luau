@@ -81,4 +81,33 @@ return function(t)
 		local mine = Skins.wallet({ skins = { oso_polar = true } })
 		t.ok(Skins.owns(mine, Skins.byId("oso_polar"), locked, nil), "comprado antes: sigue siendo tuyo")
 	end)
+
+	t.test("abrir Pistas: la Primavera siempre; las demás al completar la anterior", function()
+		t.ok((Pistas.open({}, "primavera")), "la Primavera, abierta")
+		local ok, why = Pistas.open({}, "desierto")
+		t.ok(not ok and why:find("Primavera") ~= nil, "el Desierto, cerrado: " .. tostring(why))
+		local done = {}
+		for _, id in ipairs(Pistas.levelsOf(Pistas.byId("primavera"))) do
+			done[id] = { done = true }
+		end
+		t.ok((Pistas.open(done, "desierto")), "completada la Primavera, se abre el Desierto")
+		t.ok(not (Pistas.open(done, "invierno")), "el Invierno sigue cerrado")
+		t.ok(not (Pistas.open(done, "nucleo")), "el Núcleo, al final")
+		t.eq(Pistas.pistaOfLevel("RutaDeAmbar").id, "desierto")
+		t.eq(Pistas.pistaOfLevel("NoExiste"), nil)
+	end)
+
+	t.test("comprar una Pista con notas y el Fast Pass", function()
+		local r, left = Pistas.buy({}, "desierto", Pistas.NOTES_PRICE + 10)
+		t.ok(r ~= nil and r.bought.desierto == true and left == 10, "comprada")
+		t.ok((Pistas.open({ _pistas = r }, "desierto")), "comprada: se abre")
+		t.eq((Pistas.buy({}, "desierto", 5)), nil, "sin notas, no")
+		t.eq((Pistas.buy({}, "primavera", 99999)), nil, "la abierta no se compra")
+		t.eq((Pistas.buy({}, "selva", 99999)), nil, "sin niveles, no se vende")
+		local pass = Pistas.grantPass({}, "siguiente", "r1")
+		t.ok(pass and pass.pass.desierto == true, "el Fast Pass abre la siguiente cerrada")
+		t.eq(Pistas.grantPass({ _pistas = pass }, "siguiente", "r1"), nil, "el mismo recibo no da dos veces")
+		local all = Pistas.grantPass({}, "todas", "r2")
+		t.ok(all and all.all == true and (Pistas.open({ _pistas = all }, "volcan")), "todas")
+	end)
 end

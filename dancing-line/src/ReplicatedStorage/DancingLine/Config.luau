@@ -224,6 +224,15 @@ return {
 		"Pronto"). Los precios de aqui son solo lo que muestra la tienda: el
 		de verdad es el que pongas en el Creator Hub (que coincidan).
 	]]
+	--[[
+		(14/11/2026, H4) EL FAST PASS: productos de desarrollador que abren
+		Pistas antes (sin ventaja: solo dejan jugarlas; los guardianes y los
+		récords se ganan jugando). 0 = aún no se vende (falta crearlos en el
+		Creator Hub, con permiso del dueño). Precios propuestos:
+		siguiente 149 R$ (abre la siguiente Pista cerrada), todas 449 R$.
+	]]
+	fastPass = { siguiente = 0, todas = 0, siguientePrice = 149, todasPrice = 449 },
+
 	premium = {
 		-- Creados el 03/11/2026 (GUIA_PASES_ROBLOX.md) y comprobados con
 		-- MarketplaceService: nombres y precios coinciden.
