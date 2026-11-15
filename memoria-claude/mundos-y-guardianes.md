@@ -10,7 +10,7 @@ metadata:
 
 El 14/11/2026 el dueño dio su visión y aprobó `PLAN_MUNDOS_Y_GUARDIANES.md` (raíz), que manda sobre la estructura (LORE.md lo dice): un universo que existe mientras suena; 7 **Pistas** (planetas, como las zonas del lobby) unidas por **el Pentagrama** (la rama central) al **Núcleo**; 4 guardianes por Pista que son las skins (Mayor = jefe; Menores, uno por nivel); Coda = Guardián del Núcleo que rompió el pacto; la Línea = una Nota que cayó a la Primavera; todo apagado al empezar.
 
-Respuestas del dueño (14/11): **completar** abre la Pista siguiente y el **perfecto** da lo extra; sí a los nombres; sí a los guardianes en **silueta gris** en la tienda; **promocionar más lo de la línea** (líneas y adornos; las estelas siguen quitadas desde el 03/11); **anotar para el futuro: más accesorios para la línea**; **primera publicación solo con la Primavera**; los niveles, más adelante, con el plan de Ruta de Ámbar.
+Respuestas del dueño (14/11): **completar** abre la Pista siguiente y el **perfecto** da lo extra; sí a los nombres; sí a los guardianes en **silueta gris** en la tienda; **promocionar más lo de la línea** (líneas y adornos; las estelas siguen quitadas desde el 03/11); **(15/11: "no más accesorios para la línea": descartado)**; **primera publicación solo con la Primavera**; los niveles, más adelante, con el plan de Ruta de Ámbar.
 
 Hecho el 14/11: `Pistas.luau` + tienda con guardianes (estatua gris en la vitrina, "Enmudecido") y portada que destaca líneas y adornos.
 

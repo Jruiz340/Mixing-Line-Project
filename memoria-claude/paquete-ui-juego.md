@@ -24,3 +24,5 @@ También el 15/11: la bienvenida ya no muestra el nombre gigante (el dueño: "no
 15/11: el dueño dijo publicar lo de los amigos "para la próxima publicación" (no ahora). La lista completa de pendientes está en `PENDIENTES.md` (raíz).
 
 15/11 (tarde): respuestas del dueño: prólogo APROBADO; productos de Robux aprobados (Fast Pass 149/449, corazones 19/79) — falta que apruebe la carpeta `dancing-line/assets/productos` para subir sus imágenes por Open Cloud (el create pide multipart con imagen); trabajar POR TANDAS (bloque → Play → capturas → siguiente, sin esperar). Segunda tanda hecha: Comunidad, Editor, Perfil, HUD del lobby. Quedan: Premium, logros, Ofertas, puesto de corazones.
+
+15/11 (noche): APROBADOS por el dueño el campamento herido, el menú, la bienvenida y la tienda de cabaña; pero en la tienda le molestan los FONDOS NEGROS detrás de las fotos. "No más accesorios para la línea". Siguiente fase: el LOBBY (vaca, cueva, zonas); los niveles, lo último de todo.

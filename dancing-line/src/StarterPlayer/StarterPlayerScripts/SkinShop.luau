@@ -2208,8 +2208,11 @@ function SkinShop.build(gui, ctx)
 			b.SliceScale = 0.5
 			b.Position, b.Size = r(c[1], c[2], c[3], c[4])
 			b.Parent = canvas
-			local photo = frame(b, { name = "Photo", size = UDim2.new(1, -16, 0.55, 0), pos = UDim2.new(0, 8, 0, 8), color = rgb(30, 24, 22), radius = 6 })
-			gradient(photo, rgb(58, 48, 42), rgb(26, 20, 18), 90)
+			-- (15/11/2026) el dueño: "me siguen molestando los fondos negros de
+			-- todas las fotos": ahora un fondo claro y cálido de pergamino,
+			-- con una luz arriba, como una vitrinita de la cabaña
+			local photo = frame(b, { name = "Photo", size = UDim2.new(1, -16, 0.55, 0), pos = UDim2.new(0, 8, 0, 8), color = rgb(222, 204, 172), radius = 6 })
+			gradient(photo, rgb(246, 234, 210), rgb(196, 172, 136), 90)
 			photo.ClipsDescendants = true
 			picture(photo, skin, false)
 			if (stateOf(skin)) == "muted" then

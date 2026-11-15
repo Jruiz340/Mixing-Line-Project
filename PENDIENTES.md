@@ -6,14 +6,13 @@ Orden del dueño (14/11): todo lo demás pulido primero; los niveles de
 verdad, al FINAL; los modos de juego, más adelante.
 
 ## 1. Para la próxima publicación
-- Quitar los amigos del parque: HECHO en el código, falta publicarlo.
+- (PUBLICADO 15/11, versión 757) Quitar los amigos del parque.
 
 ## 2. Esperan tu visto bueno
-- (APROBADO 15/11) El prólogo nuevo.
-- El campamento herido que se cura con los 4 canales: ¿se nota lo justo?
-- El menú y el HUD del lobby con el paquete ui-juego y la bienvenida
-  suave (15/11).
-- La tienda de cabaña y las portadas de líneas en 3D (14/11).
+- APROBADOS 15/11: el prólogo nuevo, el campamento herido, el menú y la
+  bienvenida, la tienda de cabaña. En la tienda le siguen molestando los
+  FONDOS NEGROS detrás de todas las fotos (arreglar).
+- NO más accesorios para la línea (dicho el 15/11).
 - Productos de Robux (APROBADOS 15/11: Fast Pass 149/449, corazones
   19/79): el código está listo; para crearlos falta que apruebes la
   carpeta `dancing-line/assets/productos` en Claude (Assistant Settings →
@@ -35,7 +34,7 @@ verdad, al FINAL; los modos de juego, más adelante.
 - Las demás escenas de cine (cortas), con las reglas de cine del plan.
 - Cubos (fragmentos) y portales de los biomas (fase E del plan de
   economía).
-- Más accesorios para la línea (anotado por ti para el futuro).
+- (DESCARTADO 15/11: "no más accesorios para la línea")
 
 ## 5. Lobby
 - La cueva (la roca con su puerta): mejorar su estilo, "pero después".
