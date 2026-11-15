@@ -40,7 +40,11 @@ verdad, al FINAL; los modos de juego, más adelante.
 - La cueva (la roca con su puerta): mejorar su estilo, "pero después".
 - Fase 8, segunda tanda: los peñascos del borde, la Selva algo vacía,
   granero/templo/saloon/pirámide/cerezos.
-- Fase 7, segunda vuelta: los animales especie por especie.
+- Los animales, nuevo diseño: LO HACE GROK (15/11). Encargo listo en
+  `ENCARGO_GROK_ANIMALES.md`; esperar a que el dueño pase lo que haga
+  (imagen + ficha de bloques por especie, en `assets/grok/animales/`).
+- HECHO 15/11: el fallo de la vaca (los demás ya ven el animal que montas;
+  falta verlo con dos jugadores de verdad).
 - Juegos de mesa con identidad (faltan las imágenes de Grok,
   `ENCARGO_GROK.md`).
 - El fallo de la vaca: montando, los demás te ven montado en el aire.
