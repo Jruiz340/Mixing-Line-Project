@@ -2703,6 +2703,19 @@ pcall(function()
 		end,
 		avoid = { lobbyUI.music },
 		bpm = Lobby.BEAT_BPM,
+		-- (15/11/2026, ofertas v2) el "+" del saldo, el ticket del regalo
+		-- diario (el cofre diario de verdad) y el tema para las fotos 3D
+		openPremium = function(tab)
+			if lobbyUI.openPremium then
+				lobbyUI.openPremium(tab)
+			end
+		end,
+		openChest = function()
+			lobbyUI.openChest()
+		end,
+		theme = function()
+			return UI.lastTheme or Lobby.theme
+		end,
 	})
 end)
 

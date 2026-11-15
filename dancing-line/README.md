@@ -5449,3 +5449,34 @@ aprueba él cuando esté en la laptop.
 - Ofertas no se toca: ya es casi igual a la maqueta 01. Los logros viven en
   la tienda de cabaña, que tiene su propio diseño del dueño.
 - Pruebas 382/382, compila 266.
+
+### LAS OFERTAS, quinta versión: el diseño "ofertas-ui-v2" del dueño (15/11/2026, visto con Play)
+
+El dueño mandó un diseño nuevo y completo ("lo quiero ver aplicado ya, y
+bien aplicado respecto a nuestros datos reales"), copiado en
+`assets/ofertas-ui-v2/` (diseño, maquetas, piezas, arte 3D y sus scripts
+de ejemplo); 34 imágenes subidas (ids en `ids_roblox.json`). No se
+instalaron sus scripts (traían su propia economía): se rehízo
+`OffersUI.luau` con sus medidas exactas (`BOTON`/`PANT`, diseño de
+1920x1080) sobre lo nuestro:
+- **El cofre del ritmo** (HUD, arriba a la derecha): disco con aro de oro,
+  cofre que rebota al pulso del lobby (`Lobby.BEAT_BPM`), cinta "OFERTAS"
+  y reloj. Tanda no vista: tapa entreabierta, rayos (3 vueltas), halo que
+  respira 3 veces, sello con cuántas hay y "¡Oferta nueva!" 3 s. Menos de
+  1 h: cinta y reloj en oro.
+- **La pantalla** crece desde el cofre (morph), con velo, desenfoque
+  (`BlurEffect` en Lighting, se quita al cerrar), viga, letrero que cae y
+  se balancea, el HÉROE (1.ª de Robux de `Offers.current`: arte según el
+  producto, rayos que giran, pedestal, sello de cera con el extra real,
+  cinta, "CAMBIAN EN" y el único botón dorado), la TARJETA DE ARCO (2.ª de
+  Robux), el TICKET del regalo diario (= el cofre diario: `GetDaily` y
+  `lobbyUI.openChest`; reclamado: sello y "En 17 h") y la REPISA "CON
+  NOTAS" (los 3 diseños rebajados en 3D, de pie, con su etiqueta colgante:
+  precio, antes tachado y descuento; "¿Seguro?" y compra; los tuyos con el
+  sello verde TUYA). Cerrar con la X, Esc o B; el HUD de la plaza se
+  esconde mientras está abierta.
+- Lo que no es real no sale: sin precio "antes" (no hay producto normal
+  con el que comparar), sin vitrina de edición limitada (no hay stock real)
+  y sin pack inicial. Los precios de Robux se confirman con
+  `GetProductInfo`. La celebración al comprar es la de siempre.
+- Reducir movimiento (`GuiService.ReducedMotionEnabled`): sin tweens.
