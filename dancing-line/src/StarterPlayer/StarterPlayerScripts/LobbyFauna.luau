@@ -1106,6 +1106,19 @@ end
 	  a.override = { kind = "chase"|"follow"|"flee"|"carried"|"path"|"loop"|"stay", ... }
 	    lo usan los eventos (AnimalEventsClient) para mandar en un animal.
 ]]
+-- (15/11/2026) Un animal suelto, quieto, para que los DEMÁS vean a quien
+-- lo monta (MountsClient): el modelo y la pose de cada pieza respecto al
+-- suelo bajo el animal.
+function LobbyFauna.mountModel(kind)
+	local def = S[kind]
+	if not def then
+		return nil
+	end
+	local b = newBody(kind)
+	def.build(b)
+	return b.model, b.rest
+end
+
 function LobbyFauna.create(folder)
 	local self = { player = nil, playerSpeed = 0, playerYaw = 0 }
 	local rng = Random.new(77)

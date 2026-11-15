@@ -58,6 +58,16 @@ function AnimalTasksClient.start(ctx)
 	local player = Players.LocalPlayer
 	local remotes = Modules:WaitForChild("Remotes")
 	local self = { open = nil, riding = nil }
+	-- (15/11/2026) que los demás vean el animal que montas (MountsClient)
+	pcall(function()
+		require(script.Parent:WaitForChild("MountsClient")).start()
+	end)
+	local function tellMount(kind)
+		local r = remotes:FindFirstChild("Mount")
+		if r then
+			r:FireServer(kind)
+		end
+	end
 
 	local function report(taskId, kind)
 		task.spawn(function()
@@ -273,6 +283,7 @@ function AnimalTasksClient.start(ctx)
 			return
 		end
 		self.riding = nil
+		tellMount(nil)
 		if r.track then
 			r.track:Stop(0.2)
 		end
@@ -317,6 +328,7 @@ function AnimalTasksClient.start(ctx)
 			end
 		end)
 		self.riding = r
+		tellMount(a.kind)
 		ctx.toast("🐎 ¡Arre! Salta para bajarte.")
 		report("ride", a.kind)
 	end }

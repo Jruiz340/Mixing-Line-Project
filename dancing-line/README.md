@@ -5495,3 +5495,19 @@ se desplaza; y la repisa gana columnas de fichas (4 o 5 en vez de 3, la
 página tiene `cols * 2`). En 16:9 todo queda como antes. Y las fotos de
 las fichas, sobre fondo claro de pergamino (el dueño: "me siguen molestando
 los fondos negros").
+
+### El fallo de la vaca: montar se ve también desde fuera (15/11/2026)
+
+Lo vio el dueño: "montando una vaca, los demás te ven montando en el
+aire". Los animales son de cada cliente (LobbyFauna): al montar, tu
+personaje sube y en tu pantalla el animal va debajo, pero en las de los
+demás no había nada. Ahora:
+- `AnimalTasksClient` avisa al montar y al bajarse (remoto `Mount`).
+- `ProgressService` pone en el jugador el atributo `Riding` con la especie
+  (solo caballo, mustang, camello, elefante y reno; se borra al
+  reaparecer).
+- `MountsClient` (cliente, nuevo) dibuja ese animal (`LobbyFauna.mountModel`)
+  bajo cada OTRO jugador que monta, a ras del suelo (`Lobby.groundY`),
+  mirando hacia donde mira y con un trote suave al andar.
+- Comprobado en Play que el modelo sale bien bajo un jinete; con dos
+  jugadores de verdad falta verlo (Studio con un solo jugador).

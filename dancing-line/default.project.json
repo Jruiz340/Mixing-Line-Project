@@ -64,6 +64,7 @@
           "BoardAction": { "$className": "RemoteFunction" },
           "BoardUpdate": { "$className": "RemoteEvent" },
           "AnimalEvent": { "$className": "RemoteFunction" },
+          "Mount": { "$className": "RemoteEvent" },
           "UseHeart": { "$className": "RemoteFunction" },
           "BuyHearts": { "$className": "RemoteFunction" },
           "UseGuide": { "$className": "RemoteFunction" },

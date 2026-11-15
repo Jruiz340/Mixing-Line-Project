@@ -74,6 +74,19 @@ local fishReel = remote("FishReel", "RemoteFunction")
 local claimTutor = remote("ClaimTutor", "RemoteFunction")
 local claimMinigame = remote("ClaimMinigame", "RemoteFunction")
 local animalEvent = remote("AnimalEvent", "RemoteFunction")
+-- (15/11/2026) Qué animal monta cada jugador, para que los demás lo vean
+-- debajo (MountsClient). Solo los que se pueden montar.
+do
+	local RIDEABLE = { caballo = true, mustang = true, camello = true, elefante = true, reno = true }
+	remote("Mount", "RemoteEvent").OnServerEvent:Connect(function(player, kind)
+		player:SetAttribute("Riding", (typeof(kind) == "string" and RIDEABLE[kind]) and kind or nil)
+	end)
+	Players.PlayerAdded:Connect(function(player)
+		player.CharacterAdded:Connect(function()
+			player:SetAttribute("Riding", nil)
+		end)
+	end)
+end
 -- (13/11/2026) Corazones y guía (Economy).
 local useHeart = remote("UseHeart", "RemoteFunction")
 local buyHearts = remote("BuyHearts", "RemoteFunction")
