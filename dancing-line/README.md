@@ -5295,7 +5295,7 @@ servidor local); sus ids están en `assets/tienda-cabana/ids_roblox.json`.
   (12 adornos nuevos con el formato exacto de `LineLook.DECOS` y las fichas
   de historia de los 36 guardianes y las 7 Pistas). Pendiente de que vuelva.
 
-### Fase H4: el MAPA DE LAS PISTAS, abrir Pistas y el Fast Pass (14/11/2026) — sin terminar de ver con Play
+### Fase H4: el MAPA DE LAS PISTAS, abrir Pistas y el Fast Pass (14/11/2026, vista con Play)
 
 - **`Pistas.luau`**: `NOTES_PRICE` (4.000), `levelsOf`, `pistaOfLevel`,
   `ready`, `complete`, `owned`, `open` (la Primavera siempre; las demás al
@@ -5317,7 +5317,7 @@ servidor local); sus ids están en `assets/tienda-cabana/ids_roblox.json`.
   arreglo sin ver (la fila salía desplazada porque el hilo contaba como una
   ficha más) porque Studio se reinició y Rojo dejó de sincronizar.
 
-### Los 102 ADORNOS NUEVOS y las FICHAS DE HISTORIA (14/11/2026, del otro Claude del dueño) — sin ver aún en Studio
+### Los 102 ADORNOS NUEVOS y las FICHAS DE HISTORIA (14/11/2026, del otro Claude del dueño, vistos con Play)
 
 El encargo de `TAREA_PARA_OTRO_CLAUDE.md` volvió con 102 adornos (en vez de
 12) y las fichas de los 36 guardianes y las 8 Pistas. El dueño: "deja todos
@@ -5331,4 +5331,7 @@ los adornos que hizo".
   los añade a la lista. `GuardianLore.luau`: las fichas de historia; la
   tienda las enseña en DETALLES (enmudecido: lo que le pasó; libre: lo que
   recuerda).
-- Pruebas 382/382, compila 265. Falta verlos en Studio (Rojo desconectado).
+- Pruebas 382/382, compila 265. Vistos con Play tras reconectar Rojo: la pestaña Adornos con 20 páginas, la Corona de teclas en la vitrina y la ficha de historia del T-Rex en DETALLES.
+- (H4, después de reconectar Rojo) la fila del Pentagrama ya sale centrada y
+  entera; el Desierto enseña sus 4 niveles (Caravana, Persecución, La
+  tormenta, Ruta de Ámbar).
