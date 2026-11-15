@@ -76,6 +76,11 @@ gui.IgnoreGuiInset = true
 -- ordena entre hermanos. En Global, un panel con ZIndex alto tapa a sus
 -- propios textos (ZIndex 1) y se ve como un cuadro vacio.
 gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+-- (16/11/2026) Por encima de los controles táctiles de Roblox (TouchGui, el
+-- joystick que ocupa la parte de abajo a la izquierda): en el móvil los
+-- botones de la plaza de esa zona (Logros, Récords, Comunidad, Perfil...)
+-- no respondían, solo la Tienda, que está más arriba.
+gui.DisplayOrder = 1
 gui.Parent = player:WaitForChild("PlayerGui")
 -- Los iconos propios: todo emoji suelto de la interfaz (de cualquier
 -- pantalla, ahora y después) se cambia por su dibujo. Ver Icons.luau.

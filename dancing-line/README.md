@@ -5628,3 +5628,9 @@ Pruebas 382/382, compila 292.
   dos líneas; el día 7 dice "+500" (los corazones ya van dibujados); y el
   HUD v3 de la plaza se aparta mientras haya una pantalla v4 con velo
   (`HudV3`, mira la capa `PantallasV4`), porque el JUGAR grande asomaba.
+- (16/11) El dueño: en la pantalla de inicio "solo sirve la Tienda". En
+  Studio con ratón funcionan todos, así que es del MÓVIL: el joystick
+  táctil de Roblox (TouchGui, abajo a la izquierda) quedaba por encima del
+  HUD y se comía los toques de Logros, Récords, Comunidad, Perfil...
+  `DancingLineHUD` pasa a `DisplayOrder = 1`. Falta que el dueño lo
+  confirme en el móvil.
