@@ -594,7 +594,62 @@ end
 	mientras cae confeti y suena la fanfarria. Se va sola.
 	info: { icon, title, subtitle, notas?, tint? }
 ]]
+-- (16/11/2026) La capa de las pantallas v4 de Grok (una para todas).
+function LobbyGames.v4Layer()
+	local pg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+	local layer = pg:FindFirstChild("PantallasV4")
+	if not layer then
+		layer = Instance.new("ScreenGui")
+		layer.Name = "PantallasV4"
+		layer.IgnoreGuiInset = true
+		layer.ResetOnSpawn = false
+		layer.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		layer.DisplayOrder = 25
+		layer.Parent = pg
+	end
+	return layer
+end
+
+--[[
+	(16/11/2026) CELEBRACIONES v4 (el diseño de Grok, CelebracionesV4): la
+	tarjeta de premio con foco, el objeto, su cinta y "Toca para continuar".
+	El tipo sale de lo que se celebra: título nuevo (morado), algo tuyo
+	(línea, pase: oro), minijuego o juego de mesa (verde)… Si algo falla,
+	sigue la tarjeta de antes.
+]]
+local function celebrateV4(ctx, info)
+	local Cel = require(game:GetService("ReplicatedStorage"):WaitForChild("DancingLine"):WaitForChild("KitV4"):WaitForChild("CelebracionesV4"))
+	local title = tostring(info.title or "")
+	local kind = "Minijuego"
+	if info.chest then
+		kind = "Cofre"
+	elseif info.daily then
+		kind = "Desafio"
+	elseif title:find("TÍTULO") or (info.subtitle and tostring(info.subtitle):find("Título")) then
+		kind = "Titulo"
+	elseif title:find("TUYO") or info.skin then
+		kind = "Linea"
+	end
+	local sub = info.subtitle and tostring(info.subtitle) or ""
+	if (info.notas or 0) > 0 then
+		sub = sub ~= "" and (sub .. "  ·  +" .. info.notas .. " notas") or ("+" .. info.notas .. " notas")
+	end
+	Cel.recompensa(LobbyGames.v4Layer(), kind, { titulo = title, sub = sub, racha = info.racha })
+	local sounds = ctx.sounds or {}
+	if sounds.fanfare then
+		sounds.fanfare:Play()
+	end
+	if sounds.reward then
+		task.delay(0.25, function()
+			sounds.reward:Play()
+		end)
+	end
+end
+
 function LobbyGames.celebrate(ctx, info)
+	if pcall(celebrateV4, ctx, info) then
+		return nil
+	end
 	local tint = UI.pastel[info.tint or "butter"]
 	local card = Instance.new("Frame")
 	card.Name = "Reward"

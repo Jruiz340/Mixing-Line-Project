@@ -4699,6 +4699,26 @@ function home.celebrate(info)
 	if typeof(info.skin) == "string" then
 		home.wallet.skins[info.skin] = true
 	end
+	-- (16/11/2026) CELEBRACIONES v4: el logro es un banner arriba (en cola,
+	-- no tapa el juego); el cofre y el desafío, su tarjeta de premio.
+	local shownV4 = pcall(function()
+		local Cel = require(Modules:WaitForChild("KitV4"):WaitForChild("CelebracionesV4"))
+		local layer = require(script.Parent:WaitForChild("LobbyGames")).v4Layer()
+		if info.chest then
+			Cel.recompensa(layer, "Cofre", { titulo = string.format("+%d notas", info.reward or 0), sub = tostring(info.name), racha = info.streak })
+		elseif info.daily then
+			Cel.recompensa(layer, "Desafio", { titulo = tostring(info.name), sub = string.format("+%d notas", info.reward or 0) })
+		else
+			Cel.logro(layer, { nombre = tostring(info.name), notas = (info.reward or 0) > 0 and info.reward or nil })
+		end
+	end)
+	if shownV4 then
+		if sfx.collect then
+			sfx.collect.PlaybackSpeed = 1.4
+			sfx.collect:Play()
+		end
+		return
+	end
 	table.insert(home.achievementQueue, info)
 	if #home.achievementQueue > 1 then
 		return
@@ -4830,7 +4850,7 @@ function lobbyUI.openChest()
 	end
 	if ok and typeof(result) == "table" and result.ok then
 		lobbyUI.animateChest()
-		home.celebrate({ chest = true, name = string.format("Cofre diario · racha de %d día%s", result.streak, result.streak == 1 and "" or "s"), reward = result.reward })
+		home.celebrate({ chest = true, streak = result.streak, name = string.format("Día %d de tu racha", result.streak), reward = result.reward })
 	elseif ok and typeof(result) == "table" then
 		lobbyUI.lobbyToast(string.format("Ya abriste el cofre hoy (racha de %d). ¡Vuelve mañana!", result.streak or 0))
 	end
@@ -4842,6 +4862,51 @@ function lobbyUI.openDaily()
 	end)
 	if not ok or typeof(info) ~= "table" or not info.levelId then
 		lobbyUI.lobbyToast("Hoy no hay desafío")
+		return
+	end
+	-- (16/11/2026) EL DIARIO v4 (diseño de Grok, DiarioV4): el desafío de
+	-- hoy, el top 5 de hoy y el cofre con su racha, con los datos de
+	-- GetDaily. Si falla, sigue el panel de antes.
+	local shownV4 = pcall(function()
+		local KitV4 = Modules:WaitForChild("KitV4")
+		local Diario = require(KitV4:WaitForChild("DiarioV4"))
+		local Daily = require(Modules:WaitForChild("Daily"))
+		local top = {}
+		for _, r in ipairs(info.top or {}) do
+			table.insert(top, { nombre = r.name or "?", marca = string.format("%d pts", r.score or 0) })
+		end
+		local layer = require(script.Parent:WaitForChild("LobbyGames")).v4Layer()
+		pcall(lobbyUI.chestStreak, info.streak, info.chestReady)
+		Diario.abrir(layer, {
+			desafio = {
+				nivel = info.levelName or "", n = "", regla = string.upper(info.rule or ""),
+				premio = info.done and 0 or (info.reward or 0),
+				mejor = info.myBest and string.format("%d pts", info.myBest) or nil,
+			},
+			top = top,
+			yo = player.DisplayName,
+			racha = info.streak or 0,
+			cofreListo = info.chestReady == true,
+			finDelDia = (Daily.day() + 1) * 86400,
+			regalos = Daily.CHEST,
+		}, {
+			jugar = function()
+				Diario.cerrar()
+				local okLevel, lvl = pcall(Chart.getLevel, info.levelId)
+				if okLevel and state == "lobby" then
+					openWorld(lvl.world or lvl.theme or Config.defaultTheme, info.levelId)
+				end
+			end,
+			abrirCofre = function()
+				Diario.cerrar()
+				lobbyUI.openChest()
+			end,
+			nuevoDia = function()
+				task.delay(1, lobbyUI.openDaily)
+			end,
+		})
+	end)
+	if shownV4 then
 		return
 	end
 	if not lobbyUI.daily then

@@ -63,6 +63,28 @@ function Diario.abrir(gui: ScreenGui, d: any, cb: any)
 		if et then et.ImageTransparency = (hecho or hoy) and 0 or 0.4 end
 		if se then se.ImageTransparency = hecho and 0.1 or 1 end
 	end
+	-- (Mixing Line) lo que da de verdad cada día del cofre (Daily.CHEST) y el 7.º
+	if d.regalos then
+		for i = 1, 6 do
+			local et = h.mapa["Dia_" .. i .. "_Etiqueta"]
+			local grupo = et and et.Parent
+			if grupo then
+				for _, t in grupo:GetDescendants() do
+					if t:IsA("TextLabel") and t.Text:sub(1, 1) == "+" then
+						t.Text = "+" .. tostring(d.regalos[i] or 0)
+					end
+				end
+			end
+		end
+		local d7 = h.mapa.Dia_7
+		if d7 then
+			for _, t in d7:GetDescendants() do
+				if t:IsA("TextLabel") and t.Text:find("corazones") then
+					t.Text = string.format("+%d y 3 corazones", d.regalos[7] or 0)
+				end
+			end
+		end
+	end
 	if d.cofreListo then
 		P.texto(h, "Cofre_Estado", string.format("Día %d listo para abrir", racha + 1))
 	else
