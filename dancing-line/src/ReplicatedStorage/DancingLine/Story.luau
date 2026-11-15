@@ -44,7 +44,40 @@ Story.CHANNELS = {
 	a su hija Lira y bajó el fader maestro para que nada más terminara; de su
 	pena nació el Silencio; la última nota de Lira es la Línea.)
 ]]
+--[[
+	(14/11/2026, fase H3 de PLAN_MUNDOS_Y_GUARDIANES.md) EL PRÓLOGO NUEVO:
+	el universo de las Pistas que baila, la orquesta de los guardianes, el
+	Núcleo, el Fundido, el apagón por el Pentagrama, la caída de la Nota y el
+	PRIMER TOQUE del jugador. Casi sin frases (mostrar, no contar).
+
+	La música: "Changing Colours" (APM, Bruton, versión principal: piano,
+	glockenspiel, guitarra y cuerdas), elegida midiendo su forma: suave
+	hasta los 16 s, crece hasta su cima a los ~46 s (ahí se corta en seco:
+	el Fundido), un valle tranquilo (70-86 s) y vuelve con toda la orquesta
+	a los ~88 s: ese es el primer toque. El dueño, 14/11: la de antes "casi
+	no me gustó". Su pulso es suave (orquestal): el latido sale de su volumen.
+]]
+Story.PROLOGUE_MUSIC = {
+	id = "rbxassetid://9043249362",
+	bpm = 60, first = 0, mode = "loud",
+	start = 14, -- el primer plano empieza aquí
+	resume = 87.4, -- el primer toque: la orquesta vuelve
+	volume = 0.5,
+}
 Story.PROLOGUE = {
+	{ beat = "cosmos", seconds = 9, text = "" },
+	{ beat = "orchestra", seconds = 16, text = "" },
+	{ beat = "nucleo", seconds = 8, text = "" },
+	{ beat = "fundido", seconds = 5, speaker = Story.VILLAIN_NAME, text = "Si nada termina… nada se pierde." },
+	{ beat = "apagon", seconds = 9, text = "" },
+	{ beat = "caida", seconds = 6.5, text = "" },
+	{ beat = "sola", seconds = 6, text = "", waitTap = true },
+	{ beat = "color", seconds = 12, text = "Nadie sabe de dónde vino. Solo que, por donde pasa, el mundo recuerda." },
+	{ beat = "close", seconds = 2.5, text = "" },
+}
+-- Los planos de la versión anterior: quedan para los RECUERDOS que se
+-- desbloquearán Pista a Pista (no se usan en el prólogo).
+Story.MEMORIES = {
 	-- (13/11/2026, tercera vuelta) El dueño: "algunos diálogos son demasiado
 	-- literales, como cuando explica lo que hace la línea; se siente
 	-- antinatural". Las frases sugieren; las reglas las enseña el juego.

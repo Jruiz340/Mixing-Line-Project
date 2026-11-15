@@ -62,3 +62,13 @@ plano a plano que se rueda en `StoryClient.luau` (planos en `Story.PROLOGUE`).
   (Silencio), rojo (la nota de Lira).
 - El "congelado" es el corazón del prólogo: TODO quieto y en silencio un
   par de segundos.
+
+---
+
+## Quinta versión (14/11/2026): el prólogo del universo de las Pistas
+
+El guion de arriba (Coda, Lira, la súplica) queda para los RECUERDOS que se
+desbloquearán Pista a Pista (`Story.MEMORIES`). El prólogo es ahora el de
+`PLAN_MUNDOS_Y_GUARDIANES.md` 8.3: universo → orquesta de los guardianes →
+Núcleo → Fundido → apagón por el Pentagrama → caída de la Nota → "TOCA" → el
+color vuelve. Música "Changing Colours" (APM). Detalle en el README, "Fase H3".

@@ -77,9 +77,13 @@ publicación solo con la Primavera**, niveles más adelante con el plan de
 Ámbar. HECHO el 14/11: `Pistas.luau` y la tienda con guardianes en silueta
 gris (estatua en la vitrina) y lo de la línea delante (README, "Las PISTAS
 y sus GUARDIANES"). **Anotado por el dueño para el futuro: más accesorios
-para la línea.** Lo siguiente del plan: H2 (reloj del ritmo), H3 (prólogo
-nuevo), H4 (mapa del Pentagrama, desbloqueos, Fast Pass). El 14/11 se guardó
-y publicó el place en Roblox a petición suya (versión 726).
+para la línea.** HECHOS el 14/11: H2 (reloj del ritmo `Beat` + `LobbyPulse`,
+README "Fase H2") y H3 (prólogo nuevo del universo de las Pistas, música
+"Changing Colours", README "Fase H3"; SIN aprobar por el dueño). Siguiente:
+H4 (mapa del Pentagrama, desbloqueos, Fast Pass) y la tienda con el diseño
+que mandó el dueño (zip "tienda-cabana", 14/11). Los niveles de verdad, al
+FINAL; los modos de juego, más adelante. El 14/11 se publicó el place en
+Roblox a petición suya (versiones 726 y 729).
 Truco de prueba: para ver la tienda como un jugador normal, meter con el MCP
 un LocalScript en PlayerGui que haga `Config.editors[uid] = nil` (el
 `require` del MCP es otra copia del módulo). OJO: no capturar la pantalla

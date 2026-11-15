@@ -17,4 +17,4 @@ Hecho el 14/11: `Pistas.luau` + tienda con guardianes (estatua gris en la vitrin
 **Why:** quiere historia, mecánicas y monetización combinadas; "las mismas condiciones para todos, lo demás cosmético"; la cinemática anterior "me deja sin sabor".
 **How to apply:** seguir las fases H2 (reloj del ritmo), H3 (prólogo nuevo jugable ~50 s), H4 (mapa del Pentagrama, desbloqueos, Fast Pass) del documento; nada que dé ventaja por pagar. Relacionado: [[pedido-futuro-historia-economia]], [[cine-y-detalle]].
 
-**Orden (el dueño, 14/11):** los niveles actuales son casi todos de PRUEBA; el primer nivel de verdad es lo ÚLTIMO (cuando todo lo demás esté pulido); los modos de juego, más adelante. Ahora: H2 (HECHO 14/11: `Beat` + `LobbyPulse`), H3 (prólogo nuevo), H4 (mapa del Pentagrama, desbloqueos, Fast Pass).
+**Orden (el dueño, 14/11):** los niveles actuales son casi todos de PRUEBA; el primer nivel de verdad es lo ÚLTIMO (cuando todo lo demás esté pulido); los modos de juego, más adelante. Ahora: H2 (HECHO 14/11: `Beat` + `LobbyPulse`), H3 (HECHO 14/11, sin aprobar: prólogo del universo, README "Fase H3"), H4 (mapa del Pentagrama, desbloqueos, Fast Pass).

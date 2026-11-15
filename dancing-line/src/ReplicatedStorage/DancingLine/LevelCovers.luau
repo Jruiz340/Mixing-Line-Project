@@ -603,6 +603,12 @@ BUILD.fragua = function(b, rng, recipe, theme)
 	sky(b, recipe, 12, 32)
 end
 
+-- (14/11/2026) las piezas, para los planetas de las Pistas (PistaWorlds)
+LevelCovers.KIT = {
+	newBuilder = newBuilder, vary = vary, island = island, pine = pine, palm = palm, cactus = cactus,
+	dune = dune, tent = tent, prefab = prefab, cloud = cloud, place = place,
+}
+
 function LevelCovers.build(parent, level, theme)
 	local name = LevelCovers.recipeFor(level)
 	local recipe = name and RECIPES[name]

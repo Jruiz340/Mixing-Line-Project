@@ -5209,3 +5209,54 @@ reloj sabe en qué golpe va la canción que suena.
   ~1,1 y fogata de 10 a 11,5 en los golpes fuertes (253 luces y 25 fuegos
   en el Campamento).
 - Lo usarán después el prólogo nuevo (H3: cortes en compás) y los menús.
+
+### Fase H3: EL PRÓLOGO NUEVO, el universo de las Pistas (14/11/2026, revisado plano a plano con Play) — sin darlo por terminado
+
+PLAN_MUNDOS_Y_GUARDIANES.md, 8.3. Lo que el dueño dijo del anterior: "no
+veo tanto ambiente, no me siento bien enganchado" y, de la canción, "casi
+no me gustó". Ahora (≈ 74 s + la espera del toque), casi sin frases:
+
+1. **cosmos**: desde el Núcleo, a lo largo del Pentagrama; la cámara se abre
+   de lado y se ven las siete Pistas en fila bajo una nebulosa.
+2. **orchestra**: un plano por Pista con su Guardián Mayor en su estrado
+   (Colibrí, T-Rex, Oso Polar, Fénix, Tucán, Grimorio, Astronauta), que
+   salta con la música; chispas y campanillas.
+3. **nucleo**: la Mesa desde el Pentagrama con la figura encapuchada al
+   fondo; la mano en el Gran Fader; los ojos. La música se tuerce.
+4. **fundido**: baja la palanca, congelado y silencio. Única frase de Coda.
+5. **apagon**: la bruma del Silencio corre por el Pentagrama y apaga las
+   Pistas una a una (golpe sordo, gris, luz fría) y encierra a cada
+   guardián en cubos grises (estatua).
+6. **caida**: una Nota roja se suelta y cae a la Primavera.
+7. **sola**: la Nota late en el prado gris delante del Colibrí de piedra;
+   "TOCA". Espera al jugador (14 s como mucho).
+8. **color**: el toque devuelve la canción en su pico; el color corre por
+   la Primavera desde la Nota, la Línea arranca y gira con el pulso, el hilo
+   al Núcleo se enciende, la cámara se aleja y sale el título MIXING LINE.
+
+- **La música**: "Changing Colours" (APM, Bruton, versión principal,
+  `9043249362`), elegida MIDIENDO la forma de 9 candidatas: suave hasta los
+  16 s, cima hacia los 46 s (ahí el Fundido), valle tranquilo (70-86 s) y la
+  orquesta vuelve a los ~88 s (el toque). `Story.PROLOGUE_MUSIC`. Su pulso es
+  suave: `Beat` tiene un modo `"loud"` que late con el volumen.
+- **Piezas nuevas**: `PistaWorlds.luau` (los 7 planetas con su estrado; lo
+  usará también el mapa H4; prueba `PistaWorlds.spec`), `LevelCovers.KIT`
+  (las piezas de las portadas, compartidas). En `StoryClient`:
+  `buildCosmos` (planetas soldados a una raíz, guardianes con LineSkins,
+  hilos del Pentagrama, Notas que viajan), `greyPista`, `alongThread`, y los
+  planos `cosmos…color`. Los planos de antes quedan en `Story.MEMORIES` para
+  los RECUERDOS que se desbloquearán Pista a Pista.
+- **El cielo**: un skybox de nebulosa (solo sus imágenes: el modelo público
+  traía scripts escondidos y se borró sin usarlo) y la escena a MEDIODÍA SIN
+  SOL (`ClockTime 12`, `Brightness 0`): de noche Roblox oscurece el skybox, y
+  la niebla clásica lo tapa (`FogEnd` 100000 en el espacio).
+- **Horario fijo**: los planos van a un reloj absoluto (no suman retrasos);
+  la música arranca con el primer plano. Para revisar con capturas:
+  atributo `StorySlow` del jugador (multiplica la duración; solo Studio).
+- Arreglos vistos con Play: lo alto de cada planeta tapaba al guardián (se
+  movió detrás del estrado), guardianes más grandes (escala 10), la Nota caía
+  dentro del estrado, la Partitura vieja se confundía con el Pentagrama (se
+  oculta), las NumberValue de los planos se borraban a medias (ahora cuelgan
+  de la escena), el primer plano de Coda se metía en el atril.
+- Pruebas 380/380, compila 262. **No se da por terminado**: falta que lo vea
+  el dueño.

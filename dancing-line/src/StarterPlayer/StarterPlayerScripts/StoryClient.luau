@@ -40,6 +40,11 @@ local Story = require(Modules:WaitForChild("Story"))
 local LevelCovers = require(Modules:WaitForChild("LevelCovers"))
 local Theme = require(Modules:WaitForChild("Theme"))
 local Config = require(Modules:WaitForChild("Config"))
+-- (14/11/2026, H3) las Pistas, sus planetas y el reloj del ritmo
+local Pistas = require(Modules:WaitForChild("Pistas"))
+local PistaWorlds = require(Modules:WaitForChild("PistaWorlds"))
+local Beat = require(Modules:WaitForChild("Beat"))
+local UserInputService = game:GetService("UserInputService")
 
 local StoryClient = {}
 
@@ -878,6 +883,120 @@ local function decorate(s, folder)
 	end
 end
 
+--[[
+	EL UNIVERSO (14/11/2026, fase H3 de PLAN_MUNDOS_Y_GUARDIANES.md): detrás
+	de la Mesa Mayor (el Núcleo) salen los cinco hilos de luz del PENTAGRAMA
+	y, a lo largo de ellos, las siete PISTAS: planetas (PistaWorlds) con su
+	Guardián Mayor en su estrado. Por los hilos viajan las Notas hacia el
+	Núcleo. Todo late con el reloj del ritmo (Beat).
+]]
+local PISTA_SCALE = 0.75
+local GUARD_SCALE = 10
+local GS = GUARD_SCALE / 2.4 -- (las distancias de cámara a un guardián)
+local GUARD_FACE = Vector3.new(-0.55, 0, -1).Unit
+local function pistaAt(k)
+	return ORIGIN + Vector3.new(math.sin(k * 1.3) * 70, 34 + k * 18, D / 2 + 60 + k * 125)
+end
+-- Un punto de los hilos: u de 0 (el Núcleo) a 1 (la última Pista).
+local function alongThread(s, u, line)
+	local d = math.clamp(u, 0, 1) * s.threadTotal
+	local P = s.threadPoints
+	for k = 1, #P - 1 do
+		local len = s.threadLens[k]
+		if d <= len or k == #P - 1 then
+			return P[k]:Lerp(P[k + 1], math.clamp(d / math.max(len, 1e-3), 0, 1)) + Vector3.new(0, (line or 0) * 1.6, 0)
+		end
+		d -= len
+	end
+	return P[#P]
+end
+local function buildCosmos(s, folder)
+	s.pistas = {}
+	local points = { ORIGIN + Vector3.new(0, 8, D / 2 + 4) }
+	local LineSkins = nil
+	pcall(function()
+		LineSkins = require(Modules:WaitForChild("LineSkins"))
+	end)
+	for k, p in ipairs(Pistas.LIST) do
+		local at = pistaAt(k)
+		local model = new("Model", { Name = "Pista_" .. p.id })
+		local info = PistaWorlds.build(model, p.id)
+		model.WorldPivot = CFrame.identity
+		model.Parent = folder
+		pcall(function()
+			model:ScaleTo(PISTA_SCALE)
+		end)
+		model:PivotTo(CFrame.new(at))
+		local root = box(folder, Vector3.one, CFrame.new(at), rgb(0, 0, 0), nil, { Transparency = 1, Name = "PistaRoot" })
+		local colors, neon = {}, {}
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("BasePart") then
+				d.Anchored = false
+				d.CanCollide, d.CanQuery, d.CanTouch, d.Massless = false, false, false, true
+				new("WeldConstraint", { Part0 = root, Part1 = d }, d)
+				colors[d] = d.Color
+				if d.Material == Enum.Material.Neon then
+					table.insert(neon, d)
+				end
+			end
+		end
+		local light = new("PointLight", { Color = Color3.new(1, 1, 1):Lerp(p.color, 0.45), Range = 50, Brightness = 1.4, Shadows = false }, root)
+		local motes = emitter(root, {
+			Texture = SPARKLE, Color = ColorSequence.new(p.color:Lerp(Color3.new(1, 1, 1), 0.4)), Rate = 0,
+			Lifetime = NumberRange.new(1.5, 3), Speed = NumberRange.new(3, 8), SpreadAngle = Vector2.new(180, 180),
+			Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.9), NumberSequenceKeypoint.new(1, 0) }),
+			LightEmission = 0.9, Acceleration = Vector3.new(0, 2, 0),
+		})
+		local dais = ((info and info.guardianAt) or Vector3.new(0, 1.45, 2)) * PISTA_SCALE
+		local fig = nil
+		if LineSkins then
+			pcall(function()
+				fig = LineSkins.create(p.mayor, { parent = folder, scale = GUARD_SCALE, decor = false, estela = false })
+			end)
+		end
+		s.pistas[k] = {
+			def = p, k = k, at = at, root = root, model = model, colors = colors, neon = neon,
+			light = light, baseLight = 1.4, lit = true, motes = motes, dais = dais, fig = fig, face = GUARD_FACE,
+		}
+		table.insert(points, at + Vector3.new(0, -3, 0))
+	end
+	-- EL PENTAGRAMA: cinco hilos de luz del Núcleo a la última Pista
+	s.threads = {}
+	s.threadPoints, s.threadLens, s.threadTotal = points, {}, 0
+	for k = 1, #points - 1 do
+		s.threadLens[k] = (points[k + 1] - points[k]).Magnitude
+		s.threadTotal += s.threadLens[k]
+	end
+	for line = -2, 2 do
+		for k = 1, #points - 1 do
+			local a = points[k] + Vector3.new(0, line * 1.6, 0)
+			local b = points[k + 1] + Vector3.new(0, line * 1.6, 0)
+			local part = box(folder, Vector3.new(0.35, 0.35, (b - a).Magnitude), CFrame.lookAt((a + b) / 2, b), rgb(255, 232, 190), Enum.Material.Neon, { Transparency = 0.5 })
+			table.insert(s.threads, { part = part, k = k, line = line })
+		end
+	end
+	s.threadsAlive = true
+	-- las Notas que viajan por los hilos hacia el Núcleo
+	s.runners = {}
+	for i = 1, 28 do
+		local part = box(folder, Vector3.one * 1.1, points[1], rgb(255, 240, 210), Enum.Material.Neon)
+		table.insert(s.runners, { part = part, u = i / 28, line = (i % 5) - 2, speed = 0.03 + (i % 3) * 0.006, alive = true })
+	end
+end
+
+-- Una Pista entre su color y el gris (k = 0 color, 1 gris).
+local GREY_PISTA = rgb(126, 126, 136)
+local function greyPista(e, k)
+	for part, color in pairs(e.colors) do
+		if part.Parent then
+			part.Color = color:Lerp(GREY_PISTA, k)
+		end
+	end
+	for _, part in ipairs(e.neon) do
+		part.Material = k > 0.5 and Enum.Material.SmoothPlastic or Enum.Material.Neon
+	end
+end
+
 local function buildScene()
 	local s = { channels = {}, rings = {} }
 	local folder = new("Folder", { Name = "StoryPrologue" }, workspace)
@@ -888,7 +1007,8 @@ local function buildScene()
 	s.stars = {}
 	for k = 1, 110 do
 		local dir = Vector3.new(rng:NextNumber(-1, 1), rng:NextNumber(-0.05, 1), rng:NextNumber(-1, 1)).Unit
-		local p = box(folder, Vector3.one * rng:NextNumber(0.5, 1.5), O + dir * rng:NextNumber(220, 320), rgb(255, 244, 220), Enum.Material.Neon)
+		-- (H3) lejos, detrás de las Pistas: el cielo de todo el universo
+		local p = box(folder, Vector3.one * rng:NextNumber(5, 12), O + Vector3.new(0, 0, 450) + dir * rng:NextNumber(1800, 2400), rgb(255, 244, 220), Enum.Material.Neon)
 		if k % 3 == 0 then
 			table.insert(s.stars, { part = p, phase = rng:NextNumber(0, 6) })
 		end
@@ -938,41 +1058,10 @@ local function buildScene()
 		local plate = box(folder, Vector3.new(16, 2.4, 0.3), CFrame.new(O + Vector3.new(x, -4.6, -D / 2 - 2.4)) * CFrame.Angles(math.rad(-25), 0, 0), WALNUT_D)
 		local sg = new("SurfaceGui", { Face = Enum.NormalId.Front, SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud, PixelsPerStud = 40, LightInfluence = 0 }, plate)
 		c.label = new("TextLabel", { BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), FontFace = TITLE_FONT, TextScaled = true, TextColor3 = rgb(90, 70, 50), Text = ch.label }, sg)
-		-- la isla
-		local island = new("Model", { Name = "Island_" .. ch.id })
-		local level = { theme = ch.cover, world = ch.id }
-		pcall(function()
-			LevelCovers.build(island, level, (Theme.get(level)))
-		end)
-		for _, d in ipairs(island:GetDescendants()) do
-			if d:IsA("BasePart") and (d.Name == "Sky" or (d:IsA("Part") and d.Shape == Enum.PartType.Cylinder and d.Size.X < 0.5)) then
-				d:Destroy()
-			end
-		end
-		island.Parent = folder
-		pcall(function()
-			island:ScaleTo(0.3)
-		end)
+		-- (14/11/2026, H3) los mundos ya no flotan sobre la Mesa: son las
+		-- Pistas, planetas a lo largo del Pentagrama (buildCosmos)
 		c.islandAt = O + Vector3.new(x, 24, -6)
-		island:PivotTo(CFrame.new(c.islandAt))
-		c.island = island
-		-- (optimización, 14/11) la isla entera soldada a UNA pieza: mecerla
-		-- cada fotograma mueve esa pieza, no cientos (antes PivotTo)
-		local root = box(folder, Vector3.one, CFrame.new(c.islandAt), rgb(0, 0, 0), nil, { Transparency = 1, Name = "IslandRoot" })
-		for _, d in ipairs(island:GetDescendants()) do
-			if d:IsA("BasePart") then
-				d.Anchored = false
-				d.CanCollide, d.CanQuery, d.CanTouch, d.Massless = false, false, false, true
-				new("WeldConstraint", { Part0 = root, Part1 = d }, d)
-			end
-		end
-		c.root = root
 		c.colors = {}
-		for _, d in ipairs(island:GetDescendants()) do
-			if d:IsA("BasePart") then
-				c.colors[d] = d.Color
-			end
-		end
 		-- su luz y sus chispas
 		local anchor = box(folder, Vector3.new(1, 1, 1), c.islandAt + Vector3.new(0, 2, 0), color, nil, { Transparency = 1 })
 		c.anchor = anchor
@@ -1097,6 +1186,7 @@ local function buildScene()
 		EmissionDirection = Enum.NormalId.Left,
 	})
 	decorate(s, folder)
+	buildCosmos(s, folder)
 	-- LA AFINADORA, a oscuras en la esquina de delante a la derecha (encima)
 	s.guide = StoryClient.newAfinadora(folder)
 	s.guideStart = O + Vector3.new(56, TOP, -22)
@@ -1198,10 +1288,11 @@ local function cinematic(o, deps, skipped)
 	local s = buildScene()
 	local O = ORIGIN
 	local saved = saveLighting()
-	Lighting.ClockTime = 0
+	-- (H3) mediodía SIN sol: de noche Roblox oscurece el cielo y la nebulosa no se ve
+	Lighting.ClockTime = 12
 	Lighting.Ambient = rgb(104, 96, 110)
 	Lighting.OutdoorAmbient = rgb(100, 92, 110)
-	Lighting.Brightness = 1.4
+	Lighting.Brightness = 0
 	Lighting.FogColor = rgb(10, 8, 16)
 	Lighting.FogStart = 200
 	Lighting.FogEnd = 900
@@ -1209,8 +1300,17 @@ local function cinematic(o, deps, skipped)
 	local bloom = new("BloomEffect", { Name = "StoryBloom", Intensity = 0.3, Size = 18, Threshold = 1.6 }, Lighting)
 	local dof = new("DepthOfFieldEffect", { Name = "StoryFocus", FarIntensity = 0, NearIntensity = 0, InFocusRadius = 12, FocusDistance = 60 }, Lighting)
 	for _, c in ipairs(s.channels) do
-		greyIsland(c, 0.85)
 		setLeds(c, 0)
+	end
+	-- (H3) la Partitura vieja sobre la Mesa no sale: el Pentagrama de las
+	-- Pistas ya es la partitura del universo (dos a la vez confundían)
+	for _, seg in ipairs(s.staff or {}) do
+		seg.part.Transparency = 1
+	end
+	for _, n in ipairs(s.notes or {}) do
+		for _, p in ipairs({ n.head, n.stem, n.flag }) do
+			p.Transparency = 1
+		end
 	end
 	-- Lira y Coda no salen hasta su plano
 	s.lira.Transparency, s.liraHalo.Transparency, s.liraLight.Brightness, s.liraFx.Rate = 1, 1, 0, 0
@@ -1242,9 +1342,18 @@ local function cinematic(o, deps, skipped)
 			tween(snd, seconds, { Volume = volume }, Enum.EasingStyle.Linear)
 		end
 	end
-	local music = play("rbxassetid://9045830879", 0, 1, false, true)
+	-- (14/11/2026, H3) la música del prólogo: elegida por su forma (empieza
+	-- con asombro, crece, y tiene un pico para el primer toque); empieza
+	-- parada y la arranca el bucle de planos, para que los cortes caigan a
+	-- tiempo. El reloj del ritmo la sigue (y luego vuelve a la plaza).
+	local M = Story.PROLOGUE_MUSIC
+	local music = play(M.id, M.volume, 1, false, true)
+	music:Stop()
+	music.TimePosition = M.start
 	local eq = new("EqualizerSoundEffect", { HighGain = 0, MidGain = 0, LowGain = 0, Priority = 1 }, music)
-	tween(music, 3, { Volume = 0.42 }, Enum.EasingStyle.Linear)
+	local beatBefore = Beat.state().sound
+	Beat.register(M.id, M.bpm, M.first, nil, M.mode)
+	Beat.follow(music)
 	local bed = play(AUDIO.bed, 0, 1, true, true)
 	fadeTo(bed, 4, 0.22)
 	local choir, wind, heart, musicbox = nil, nil, nil, nil
@@ -1311,8 +1420,10 @@ local function cinematic(o, deps, skipped)
 				if s.unrest > 0 and i > 1 then
 					jitter = Vector3.new(math.noise(t * 9, i), math.noise(t * 8, i, 2), math.noise(t * 9, i, 3)) * s.unrest * 1.2
 				end
-				c.root.CFrame = CFrame.new(c.islandAt + Vector3.new(0, bobY, 0) + jitter)
-					* CFrame.Angles(0, math.sin(t * 0.25 + i) * 0.08, math.sin(t * 0.4 + i) * 0.02 + jitter.X * 0.03)
+				if c.root then
+					c.root.CFrame = CFrame.new(c.islandAt + Vector3.new(0, bobY, 0) + jitter)
+						* CFrame.Angles(0, math.sin(t * 0.25 + i) * 0.08, math.sin(t * 0.4 + i) * 0.02 + jitter.X * 0.03)
+				end
 				local level = 0.5 + 0.5 * math.noise(t * 2.4, i * 3.1)
 				if c.lit then
 					local n = c.clip and 8 or 3 + math.floor(5 * level + 0.5)
@@ -1324,6 +1435,35 @@ local function cinematic(o, deps, skipped)
 					local goal = c.clip and 0.95 + math.sin(t * 40) * 0.04 or (c.lit and (-0.55 + level * 1.4) or -0.95)
 					c.vu.angle = lerp(c.vu.angle, goal, math.min(1, dt * (c.lit and 9 or 3)))
 					c.vu.needle.CFrame = c.vu.pivot * CFrame.Angles(0, 0, c.vu.angle) * CFrame.new(0, 1.0, 0)
+				end
+			end
+			-- (H3) LAS PISTAS: flotan, laten con la música, y su guardián vive
+			-- (y salta en los golpes cuando le toca tocar)
+			local bs = Beat.state()
+			for _, e in ipairs(s.pistas or {}) do
+				if not e.still then
+					e.root.CFrame = CFrame.new(e.at + Vector3.new(0, math.sin(t * 0.6 + e.k * 1.7) * 1.2, 0))
+				end
+				if e.lit then
+					e.light.Brightness = e.baseLight * (1 + bs.pulse * 0.7)
+				end
+				if e.fig and not e.encased then
+					local hop = s.playing == e.k and bs.pulse * 1.4 or 0
+					local pos = (e.root.CFrame * CFrame.new(e.dais)).Position + Vector3.new(0, hop, 0)
+					pcall(e.fig.update, e.fig, dt, CFrame.lookAt(pos, pos + e.face), { direction = e.face })
+				end
+			end
+			if s.threadsAlive then
+				for _, th in ipairs(s.threads or {}) do
+					if not th.dead then
+						th.part.Transparency = 0.55 - bs.pulse * 0.35
+					end
+				end
+			end
+			for _, r in ipairs(s.runners or {}) do
+				if r.alive then
+					r.u = (r.u - dt * r.speed) % 1
+					r.part.Position = alongThread(s, r.u, r.line)
 				end
 			end
 			-- las perillas del fondo giran despacio
@@ -1359,6 +1499,17 @@ local function cinematic(o, deps, skipped)
 					n.flag.CFrame = cfN * CFrame.new(1.15, 3.1, 0) * CFrame.Angles(0, 0, math.rad(-30))
 				end
 			end
+		end
+		-- (H3) EL APAGÓN: la bruma del Silencio corre por el Pentagrama, del
+		-- Núcleo a la última Pista
+		if s.wave then
+			local front = alongThread(s, s.wave.u, 0)
+			for i, f in ipairs(s.fog) do
+				local back = alongThread(s, math.max(0, s.wave.u - (i % 13) * 0.012), (i % 5) - 2)
+				f.part.CFrame = CFrame.new(back + Vector3.new(math.sin(t * 0.8 + f.wobble) * 4, math.cos(t * 0.7 + f.wobble) * 3, math.sin(t * 0.5 + i) * 4))
+					* CFrame.Angles(t * f.spin, t * f.spin * 0.7, 0)
+			end
+			s.fogFront.Position = front
 		end
 		-- el Silencio nace en el Gran Fader (donde estaba Coda) y rueda hacia
 		-- la izquierda, tragándose los canales
@@ -2121,10 +2272,428 @@ local function cinematic(o, deps, skipped)
 		end
 	end
 
+	--[[
+		EL PRÓLOGO NUEVO (14/11/2026, fase H3 de PLAN_MUNDOS_Y_GUARDIANES.md,
+		8.3): el universo que baila, la orquesta de los guardianes, el Núcleo,
+		el Fundido, el apagón por el Pentagrama, la caída de la Nota y el
+		PRIMER TOQUE del jugador, que devuelve el color. Mostrar, no contar:
+		casi sin frases. Los planos de antes (mentor, lira, fading, plea…)
+		quedan para los RECUERDOS que se desbloquearán Pista a Pista.
+	]]
+	local function guardianPos(e)
+		return (e.root.CFrame * CFrame.new(e.dais)).Position
+	end
+	local function flatRight(f)
+		return Vector3.new(-f.Z, 0, f.X)
+	end
+	local GH = 4.6 -- a qué altura se mira al guardián
+	-- (H3) el cielo con estrellas de verdad mientras dure el prólogo
+	local otherSkies = {}
+	for _, sky in ipairs(Lighting:GetChildren()) do
+		if sky:IsA("Sky") then
+			table.insert(otherSkies, sky)
+			sky.Parent = nil
+		end
+	end
+	-- (un cielo de espacio con nebulosa: imágenes de un skybox público de la
+	-- Creator Store; solo las imágenes, el modelo traía scripts y se borró)
+	-- (nebulosa oscura azulada, comparada con Play contra un cielo realista)
+	local SKY = "http://www.roblox.com/asset/?id="
+	local starSky = new("Sky", {
+		Name = "StorySky", StarCount = 3000, CelestialBodiesShown = false,
+		SkyboxBk = SKY .. "15876639664", SkyboxDn = SKY .. "15876640889", SkyboxFt = SKY .. "15876642239",
+		SkyboxLf = SKY .. "15876643594", SkyboxRt = SKY .. "15876651657", SkyboxUp = SKY .. "15876652801",
+	}, Lighting)
+	beats.cosmos = function(sec)
+		tween(o.fade, math.min(4, sec * 0.5), { BackgroundTransparency = 1 })
+		-- sin niebla: el cielo con estrellas se ve (la niebla clásica lo tapa)
+		Lighting.FogStart, Lighting.FogEnd = 0, 100000
+		s.coda.model.Parent = nil
+		local p2, mid = s.pistas[2].at, s.pistas[4].at
+		-- desde el Núcleo, a lo largo del Pentagrama (las Pistas en fila, la
+		-- primera muy cerca); la cámara se abre de lado hasta verlas todas
+		shot(look(O + Vector3.new(-40, 40, 40), p2 + Vector3.new(0, -6, 0)), look(mid + Vector3.new(-300, 70, -150), mid + Vector3.new(0, 0, 60)), sec, Enum.EasingStyle.Sine)
+		tween(dof, 1, { FarIntensity = 0, NearIntensity = 0 })
+	end
+	beats.orchestra = function(sec)
+		-- un plano por Pista; cada guardián suma su luz (y la cámara lo rodea)
+		local share = { 1.2, 1.2, 1.2, 1.2, 0.8, 0.8, 0.6 }
+		local total = 0
+		for _, v in ipairs(share) do
+			total += v
+		end
+		local at = 0
+		for k, v in ipairs(share) do
+			local len = sec * v / total
+			task.delay(at, function()
+				if skipped() then
+					return
+				end
+				local e = s.pistas[k]
+				s.playing = k
+				local gp = guardianPos(e) + Vector3.new(0, GH, 0)
+				local f, r = e.face, flatRight(e.face)
+				local side = k % 2 == 0 and 1 or -1
+				shot(look(gp + f * 26 + r * 10 * side + Vector3.new(0, 8, 0), gp), look(gp + f * 18 + r * 4 * side + Vector3.new(0, 5, 0), gp + Vector3.new(0, 0.5, 0)), len + 0.3, Enum.EasingStyle.Sine)
+				focusOn = gp
+				tween(dof, 0.4, { FarIntensity = 0.35, NearIntensity = 0 })
+				e.motes:Emit(26)
+				e.light.Brightness = 4
+				play(AUDIO.chimes, 0.07, 0.8 + k * 0.08)
+			end)
+			at += len
+		end
+	end
+	beats.nucleo = function(sec)
+		s.playing = nil
+		focusOn = nil
+		local g = s.coda
+		g.model.Parent = s.folder
+		local stand = s.grandAt - Vector3.new(4.2, 0, 0)
+		g.walkTarget, g.backwards = nil, false
+		g:place(CFrame.lookAt(stand, stand + Vector3.new(1, 0, 0)))
+		g.crouch, g.pose.crouch = 0, 0
+		g.bothHands, g.gripOffset = false, nil
+		g:pointAt(nil)
+		g:lookAt(s.grandHandle)
+		g:setLook("after")
+		-- la música se tuerce (desafina) y se oscurece
+		tween(music, sec, { PlaybackSpeed = 0.9 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		tween(eq, sec, { HighGain = -10, MidGain = -3 })
+		choir = choir or play(AUDIO.choir, 0, 1, true, true)
+		fadeTo(choir, sec, 0.32)
+		tween(cc, sec, { TintColor = rgb(214, 224, 255), Saturation = -0.2 })
+		-- 1) de espaldas, la Mesa y la palanca; 2) la mano en la palanca;
+		-- 3) los ojos
+		-- desde el lado del Pentagrama: los hilos salen de la Mesa hacia la
+		-- cámara y, al fondo, la figura con capucha en el Gran Fader
+		shot(look(O + Vector3.new(30, 34, 95), s.grandAt + Vector3.new(-6, 2, 0)), look(O + Vector3.new(44, 22, 62), s.grandAt + Vector3.new(-4, 3, 0)), sec * 0.4, Enum.EasingStyle.Sine)
+		task.delay(sec * 0.4, function()
+			g.gripOffset, g.bothHands = Vector3.new(-0.5, 0.25, 0), true
+			g:pointAt(s.grandHandle)
+			play(AUDIO.step, 0.25, 0.8)
+			local hp = s.grandHandle.Position
+			shot(look(hp + Vector3.new(-4, 2.2, -5.5), hp), look(hp + Vector3.new(-3.2, 1.8, -4.4), hp), sec * 0.3, Enum.EasingStyle.Sine)
+			focusOn = hp
+			tween(dof, 0.4, { FarIntensity = 0.5, NearIntensity = 0.2 })
+		end)
+		task.delay(sec * 0.7, function()
+			local h = (g.root * CFrame.new(0, 4.4, 0)).Position
+			-- (entre él y el atril: antes la cámara se metía en el atril)
+			shot(look(h + Vector3.new(1.6, 0.2, -2.6), h), look(h + Vector3.new(1.3, 0.1, -2.1), h), sec * 0.3, Enum.EasingStyle.Linear)
+			focusOn = h
+		end)
+	end
+	beats.fundido = function(sec)
+		local g = s.coda
+		play(AUDIO.lever, 0.7, 0.6)
+		local pullFor = math.min(0.7, sec * 0.2)
+		tween(s.grandHandle, pullFor, { Position = s.grandBottom }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		tween(s.masterKnob, pullFor, { Position = s.masterLow }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local cv = new("NumberValue", { Value = 0 }, s.folder)
+		cv.Changed:Connect(function(x)
+			g.crouch = x
+		end)
+		tween(cv, pullFor, { Value = 0.6 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		local mid = (g.root.Position + Vector3.new(0, 2.6, 0)):Lerp(s.grandHandle.Position, 0.45)
+		shot(look(mid + Vector3.new(-1.5, 1.2, -11), mid), look(mid + Vector3.new(-1.3, 0.9, -10), mid), pullFor, Enum.EasingStyle.Linear)
+		focusOn = mid
+		task.delay(pullFor, function()
+			-- EL CONGELADO: silencio total
+			play(AUDIO.boom, 0.9, 0.8)
+			play(AUDIO.sub, 0.9, 0.55)
+			music:Pause()
+			music.Volume = 0
+			if choir then
+				choir.Volume = 0
+			end
+			fadeTo(bed, 0.2, 0.3)
+			s.frozen = true
+			freezeParticles(true)
+			g.frozen = true
+			cc.Saturation, cc.TintColor = -0.6, rgb(230, 234, 245)
+			dof.FarIntensity, dof.NearIntensity = 0, 0
+			focusOn = nil
+			-- y, quieto, todo el Pentagrama colgando del Núcleo
+			task.delay(sec * 0.35, function()
+				local mid4 = s.pistas[3].at
+				shot(look(O + Vector3.new(40, 22, -24), mid4), look(O + Vector3.new(38, 22, -22), mid4), sec, Enum.EasingStyle.Linear)
+			end)
+		end)
+	end
+	beats.apagon = function(sec)
+		-- el Silencio sale del Núcleo y apaga las Pistas, una a una
+		local g = s.coda
+		g.model.Parent = nil
+		freezeParticles(false)
+		wind = wind or play(AUDIO.wind, 0, 0.7, true, true)
+		fadeTo(wind, 1, 0.45)
+		play(AUDIO.inhale, 0.6, 0.8)
+		for _, f in ipairs(s.fog) do
+			tween(f.part, 1, { Transparency = 0.15 })
+		end
+		s.smoke.Rate = 14
+		s.threadsAlive = false
+		for _, r in ipairs(s.runners) do
+			r.alive = false
+			tween(r.part, 1, { Transparency = 1 })
+		end
+		s.wave = { u = 0 }
+		local v = new("NumberValue", { Value = 0 }, s.folder)
+		v.Changed:Connect(function(x)
+			s.wave.u = x
+		end)
+		local runFor = sec * 0.9
+		tween(v, runFor, { Value = 1.04 }, Enum.EasingStyle.Linear)
+		-- la cámara corre al lado de la bruma
+		follow = function()
+			local front = alongThread(s, s.wave.u, 0)
+			return CFrame.lookAt(front + Vector3.new(-95, 40, -10), front + Vector3.new(0, 0, 30))
+		end
+		local cum = 0
+		for k, e in ipairs(s.pistas) do
+			cum += s.threadLens[k]
+			task.delay(runFor * (cum / s.threadTotal) / 1.04, function()
+				if skipped() then
+					return
+				end
+				play(AUDIO.sub, 0.4, 0.7 + k * 0.03)
+				shake = 0.012
+				-- apagada, pero que se lea: una luz fría y tenue
+				e.lit = false
+				tween(e.light, 0.6, { Brightness = 0.45, Color = rgb(170, 186, 230) })
+				for _, kk in ipairs({ 0.35, 0.65, 0.88 }) do
+					task.delay(kk * 0.5, function()
+						greyPista(e, kk)
+					end)
+				end
+				-- el guardián, encerrado en cubos grises
+				e.encased = true
+				local gp = guardianPos(e)
+				if e.fig and e.fig.model then
+					for _, d in ipairs(e.fig.model:GetDescendants()) do
+						if d:IsA("BasePart") then
+							local c = d.Color
+							local l = 0.3 * c.R + 0.59 * c.G + 0.11 * c.B
+							d.Color = Color3.new(0.3 + l * 0.35, 0.3 + l * 0.35, 0.32 + l * 0.36)
+							d.Material = Enum.Material.SmoothPlastic
+							if d:IsA("MeshPart") then
+								d.TextureID = ""
+							end
+						end
+					end
+				end
+				for _ = 1, 16 do
+					local size = (0.5 + math.random() * 0.6) * GUARD_SCALE * 0.12
+					local at = gp + Vector3.new((math.random() - 0.5) * 1.6, math.random() * 1.8, (math.random() - 0.5) * 1.6) * GUARD_SCALE * 0.25
+					local cube = box(s.folder, Vector3.one * 0.1, at, rgb(118, 118, 128), nil, { Transparency = 0.1 })
+					tween(cube, 0.5, { Size = Vector3.one * size, CFrame = CFrame.new(at) * CFrame.Angles(math.random() * 3, math.random() * 3, 0) }, Enum.EasingStyle.Back, Enum.EasingDirection.Out)
+				end
+				for _, th in ipairs(s.threads) do
+					if th.k == k then
+						th.dead = true
+						tween(th.part, 0.6, { Color = rgb(96, 96, 106), Transparency = 0.85 })
+					end
+				end
+			end)
+		end
+	end
+	beats.caida = function(sec)
+		-- una sola Nota no se apaga: se suelta del hilo y cae a la Primavera
+		follow = nil
+		s.wave = nil
+		for _, f in ipairs(s.fog) do
+			tween(f.part, 2, { Transparency = 1 })
+		end
+		s.smoke.Rate = 0
+		fadeTo(wind, sec, 0.2)
+		local e1 = s.pistas[1]
+		e1.still = true
+		e1.root.CFrame = CFrame.new(e1.at)
+		local from = alongThread(s, 0.04, 0) + Vector3.new(0, 4, 0)
+		-- en el prado, delante del estrado (no encima)
+		local land = (e1.root.CFrame * CFrame.new(Vector3.new(-13, 0.35, -5) * PISTA_SCALE)).Position + Vector3.new(0, 0.8, 0)
+		s.sparkRest = land
+		s.spark.Size = Vector3.one * 1.2
+		s.spark.Position = from
+		s.spark.Transparency = 0
+		s.sparkHalo.Transparency = 0.8
+		s.sparkLight.Brightness = 3
+		s.sparkFx.Rate = 12
+		play(AUDIO.whoosh, 0.3, 0.7)
+		local v = new("NumberValue", { Value = 0 }, s.folder)
+		local ctrl = from:Lerp(land, 0.5) + Vector3.new(-30, 40, 0)
+		v.Changed:Connect(function(x)
+			local a, b = from:Lerp(ctrl, x), ctrl:Lerp(land, x)
+			s.spark.Position = a:Lerp(b, x)
+		end)
+		tween(v, sec * 0.85, { Value = 1 }, Enum.EasingStyle.Quad, Enum.EasingDirection.In)
+		follow = function()
+			local p = s.spark.Position
+			return CFrame.lookAt(p + Vector3.new(-16, 9, -14), p + Vector3.new(0, -2, 0))
+		end
+		task.delay(sec * 0.85, function()
+			follow = nil
+			play(AUDIO.thump or SOUND.thump, 0.5, 0.8)
+			s.sparkFx.Rate = 0
+			s.sparkFx:Emit(30)
+			shake = 0.02
+		end)
+	end
+	beats.sola = function(sec)
+		-- la Nota, sola en el valle gris; late. Espera al jugador.
+		local at = s.sparkRest
+		shot(look(at + Vector3.new(-9, 4.5, -8), at), look(at + Vector3.new(-6, 2.6, -5.5), at), sec, Enum.EasingStyle.Sine)
+		focusOn = at
+		tween(dof, 1.2, { FarIntensity = 0.55, NearIntensity = 0.15 })
+		heart = heart or play(AUDIO.heart, 0, 1, true, true)
+		fadeTo(heart, 1.2, 0.7)
+		s.pulseOn = true
+		task.delay(sec * 0.55, function()
+			if skipped() then
+				return
+			end
+			local hint = new("TextLabel", {
+				Name = "TapHint", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.7), Size = UDim2.new(0.4, 0, 0, 56), FontFace = TITLE_FONT,
+				TextScaled = true, TextColor3 = CREAM, TextTransparency = 1, Text = "TOCA", ZIndex = 30,
+			}, o.gui)
+			tween(hint, 1.2, { TextTransparency = 0.15 })
+			s.tapHint = hint
+		end)
+	end
+	beats.color = function(sec)
+		-- EL PRIMER TOQUE: la canción vuelve en su pico y el color brota
+		if s.tapHint then
+			local hint = s.tapHint
+			tween(hint, 0.2, { TextTransparency = 1 })
+			task.delay(0.3, function()
+				hint:Destroy()
+			end)
+		end
+		s.pulseOn = false
+		fadeTo(heart, 0.5, 0)
+		fadeTo(wind, 0.5, 0)
+		music.PlaybackSpeed = 1
+		eq.HighGain, eq.MidGain = 0, 0
+		music:Play()
+		music.TimePosition = M.resume
+		music.Volume = M.volume
+		play(AUDIO.chimes, 0.3, 1.2)
+		play(AUDIO.boom, 0.35, 1.3)
+		shake = 0.02
+		-- el mundo vuelve a moverse
+		s.frozen = false
+		freezeParticles(false)
+		tween(cc, 1.4, { Saturation = 0.08, TintColor = rgb(255, 246, 236) })
+		tween(dof, 1, { FarIntensity = 0.2, NearIntensity = 0 })
+		local e1 = s.pistas[1]
+		local land = s.sparkRest
+		-- el color corre por la Primavera desde la Nota
+		for part, color in pairs(e1.colors) do
+			if part.Parent then
+				local d = (part.Position - land).Magnitude
+				task.delay(d / 22, function()
+					part.Color = color
+				end)
+			end
+		end
+		task.delay(0.8, function()
+			for _, p in ipairs(e1.neon) do
+				p.Material = Enum.Material.Neon
+			end
+		end)
+		e1.lit = true
+		e1.baseLight = 1.1
+		e1.light.Color = Color3.new(1, 1, 1):Lerp(e1.def.color, 0.45)
+		e1.light.Brightness = 1.8
+		e1.motes:Emit(40)
+		-- el hilo de la Primavera al Núcleo vuelve a brillar (débil)
+		for _, th in ipairs(s.threads) do
+			if th.k == 1 then
+				th.dead = false
+				tween(th.part, 2, { Color = rgb(255, 232, 190), Transparency = 0.6 })
+			end
+		end
+		-- LA LÍNEA: la Nota se pone en marcha y gira con el pulso
+		-- (por el prado, alejándose del estrado; un giro cada dos golpes)
+		local legs = { Vector3.new(0, 0, -1), Vector3.new(1, 0, 0), Vector3.new(0, 0, -1), Vector3.new(1, 0, 0) }
+		local beatLen = 60 / M.bpm
+		local speed = 3.4 / beatLen
+		local pos = land
+		task.spawn(function()
+			for i, dir in ipairs(legs) do
+				if skipped() then
+					return
+				end
+				local seg = box(s.folder, Vector3.new(1.2, 1.2, 1.2), pos, LINE, Enum.Material.Neon)
+				local start = pos
+				local t0 = os.clock()
+				while os.clock() - t0 < beatLen * 2 do
+					local d = (os.clock() - t0) * speed
+					pos = start + dir * d
+					seg.Size = Vector3.new(1.2, 1.2, 1.2) + Vector3.new(math.abs(dir.X), 0, math.abs(dir.Z)) * d
+					seg.Position = (start + pos) / 2
+					s.spark.Position = pos
+					task.wait()
+				end
+				play(AUDIO.chimes, 0.12, 1 + i * 0.1)
+				s.sparkFx:Emit(12)
+			end
+		end)
+		follow = function()
+			local p = s.spark.Position
+			return CFrame.lookAt(p + Vector3.new(-9, 7, 13), p + Vector3.new(2, 0, -6))
+		end
+		-- y la cámara se aleja: la Primavera de color entre las Pistas grises
+		task.delay(sec * 0.45, function()
+			follow = nil
+			local p = e1.at
+			shot(look(p + Vector3.new(-30, 16, -34), p), look(p + Vector3.new(-120, 70, -110), s.pistas[3].at), sec * 0.55, Enum.EasingStyle.Sine)
+			focusOn = nil
+			tween(dof, 1, { FarIntensity = 0 })
+		end)
+		-- el título, en el pico
+		task.delay(sec * 0.6, function()
+			local title = new("TextLabel", {
+				Name = "Title", BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = UDim2.fromScale(0.5, 0.42), Size = UDim2.new(0.7, 0, 0.16, 0), FontFace = TITLE_FONT,
+				TextScaled = true, TextColor3 = CREAM, TextTransparency = 1, Text = "MIXING LINE", ZIndex = 30,
+			}, o.gui)
+			tween(title, 1.2, { TextTransparency = 0 })
+			task.delay(sec * 0.4 + 1.5, function()
+				title:Destroy()
+			end)
+		end)
+	end
+
 	o.fade.BackgroundTransparency = 0
 	tween(o.top, 0.8, { Size = UDim2.new(1, 0, 0.11, 0) })
 	tween(o.bottom, 0.8, { Size = UDim2.new(1, 0, 0.11, 0) })
 	local step = 1
+	-- (H3) la música arranca con el primer plano, y los planos siguen un
+	-- horario fijo (sin ir sumando retrasos), salvo la espera del toque
+	do
+		local waited = os.clock()
+		while not music.IsLoaded and os.clock() - waited < 5 do
+			task.wait(0.05)
+		end
+		music:Play()
+		music.TimePosition = M.start
+	end
+	local due = os.clock()
+	-- (para revisar planos con capturas en Studio: el atributo StorySlow del
+	-- jugador alarga cada plano; los jugadores nunca lo tienen)
+	local slow = math.clamp(tonumber(player:GetAttribute("StorySlow")) or 1, 1, 8)
+	local tapConn = UserInputService.InputBegan:Connect(function(input, processed)
+		if processed then
+			return
+		end
+		local t = input.UserInputType
+		if t == Enum.UserInputType.MouseButton1 or t == Enum.UserInputType.Touch or input.KeyCode == Enum.KeyCode.Space or input.KeyCode == Enum.KeyCode.ButtonA then
+			s.tapped = true
+		end
+	end)
 	for _, shotDef in ipairs(Story.PROLOGUE) do
 		if skipped() then
 			break
@@ -2135,7 +2704,7 @@ local function cinematic(o, deps, skipped)
 		step += 1
 		-- (para revisarla: en qué plano va, como atributo del jugador)
 		player:SetAttribute("StoryBeat", shotDef.beat)
-		local ok, err = pcall(beats[shotDef.beat], shotDef.seconds)
+		local ok, err = pcall(beats[shotDef.beat], shotDef.seconds * slow)
 		if not ok then
 			warn("[StoryClient] plano " .. shotDef.beat .. ": " .. tostring(err))
 		end
@@ -2152,9 +2721,36 @@ local function cinematic(o, deps, skipped)
 				typeText(o.subtitle, shotDef.text, math.min(2.4, #shotDef.text / 28), o.guideRig and { o.guideRig } or nil)
 			end
 		end)
-		if not hold(shotDef.seconds) then
+		due += shotDef.seconds * slow
+		local cut = false
+		while os.clock() < due do
+			if skipped() then
+				cut = true
+				break
+			end
+			task.wait(0.03)
+		end
+		if cut then
 			break
 		end
+		-- (H3) la Nota espera al jugador (como mucho 14 s)
+		if shotDef.waitTap then
+			s.tapped = false
+			local t0 = os.clock()
+			while not s.tapped and os.clock() - t0 < 14 and not skipped() do
+				task.wait(0.03)
+			end
+			if skipped() then
+				break
+			end
+			due = os.clock()
+		end
+	end
+	tapConn:Disconnect()
+	Beat.follow(beatBefore)
+	starSky:Destroy()
+	for _, sky in ipairs(otherSkies) do
+		sky.Parent = Lighting
 	end
 	o.fade.BackgroundTransparency = 0
 	loop:Disconnect()

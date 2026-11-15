@@ -62,13 +62,15 @@ function Beat.envelope(beat)
 end
 
 -- Registrar una canción a mano (la de un nivel, que trae su bpm).
-function Beat.register(soundId, bpm, first, firm)
+-- `mode = "loud"`: una canción sin pulso firme (orquestal): el latido sale de
+-- su volumen en cada momento, no de la rejilla del tempo.
+function Beat.register(soundId, bpm, first, firm, mode)
 	if typeof(soundId) == "string" and typeof(bpm) == "number" and bpm > 0 then
-		Beat.TRACKS[soundId] = { bpm = bpm, first = first or 0, firm = firm }
+		Beat.TRACKS[soundId] = { bpm = bpm, first = first or 0, firm = firm, mode = mode }
 	end
 end
 
-local clock = { sound = nil, est = 0, beat = -1, pulse = 0, strength = 0, bpm = 0, id = nil }
+local clock = { sound = nil, est = 0, beat = -1, pulse = 0, strength = 0, bpm = 0, id = nil, avg = 0, peak = 1, loud = 0 }
 
 function Beat.state()
 	return clock
@@ -98,7 +100,16 @@ function Beat.step(dt)
 	if clock.strength < 0.002 then
 		clock.strength = 0
 	end
-	clock.pulse = Beat.envelope(clock.beat) * clock.strength
+	if info and info.mode == "loud" then
+		local L = s.PlaybackLoudness
+		clock.avg += (L - clock.avg) * math.min(1, dt * 1.2)
+		clock.peak = math.max(clock.peak * (1 - dt * 0.25), L, clock.avg + 1)
+		local x = math.clamp((L - clock.avg) / (clock.peak - clock.avg), 0, 1)
+		clock.loud = math.max(x, clock.loud - dt * 2.2)
+		clock.pulse = clock.loud * clock.strength
+	else
+		clock.pulse = Beat.envelope(clock.beat) * clock.strength
+	end
 end
 
 local connection = nil
