@@ -18,3 +18,5 @@ Falta: Comunidad/Editor con filas/tarjetas/interruptores del paquete, HUD del lo
 **How to apply:** al tocar cualquier menú, vestirlo con `UISkin` (skinTile/frame/image) en vez de pastillas pastel.
 
 También el 15/11: la bienvenida ya no muestra el nombre gigante (el dueño: "no agrega nada"); ahora luz de oro suave + zigzag corto.
+
+15/11: también se quitaron los amigos que paseaban por el parque (`Config.friendNPCs = false`). La cueva/puerta de la roca se queda; el dueño quiere mejorar su estilo MÁS ADELANTE ("pero después").
