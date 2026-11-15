@@ -1,4 +1,4 @@
-# Pendientes de Mixing Line (al 15/11/2026)
+# Pendientes de Mixing Line (al 16/11/2026)
 
 Reunido de la memoria, el README, `PLAN_MUNDOS_Y_GUARDIANES.md`,
 `PLAN_HISTORIA_Y_ECONOMIA.md`, `PLAN_EDITOR.md` y `PRUEBAS_STUDIO.md`.
@@ -10,8 +10,8 @@ verdad, al FINAL; los modos de juego, más adelante.
 
 ## 2. Esperan tu visto bueno
 - APROBADOS 15/11: el prólogo nuevo, el campamento herido, el menú y la
-  bienvenida, la tienda de cabaña. En la tienda le siguen molestando los
-  FONDOS NEGROS detrás de todas las fotos (arreglar).
+  bienvenida, la tienda de cabaña. (HECHO 15/11: fuera los fondos negros
+  detrás de las fotos de la tienda.)
 - NO más accesorios para la línea (dicho el 15/11).
 - Productos de Robux (APROBADOS 15/11: Fast Pass 149/449, corazones
   19/79): el código está listo; para crearlos falta que apruebes la
@@ -26,7 +26,8 @@ verdad, al FINAL; los modos de juego, más adelante.
 - HECHO 15/11: Ofertas v5 (cofre y pantalla, 4 conceptos al azar), tienda Premium v3 y HUD v3 de la plaza.
 - FALTA del paquete ui-juego-v3: los MENÚS v3 (Niveles con diorama y postales, Récords con podio, Comunidad con vitrinas, Editor con banco y planos, Perfil sala de trofeos) con nuestros datos.
 - Productos nuevos para lo que está de escaparate en la Premium v3 ("Pronto").
-- HECHO 16/11 (sin ver con Play): los paquetes v4 de Grok (fin de nivel y pausa, celebraciones, diario, carga, menú de animales, minijuegos, diálogos, iconos). Ver README "Las pantallas v4 de Grok". FALTA: probarlo todo con Play (Rojo tiene que estar conectado), la barra en juego de los minijuegos y la Pesca v4, y cambiar los iconos viejos por los v4.
+- HECHO 16/11 y VISTO CON PLAY (publicado, versión 777): los paquetes v4 de Grok (carga, diario, fin de nivel y pausa, menú de animales, minijuegos, diálogos, iconos). Ver README "Las pantallas v4 de Grok". FALTA: ver las celebraciones con Play, la barra en juego de los minijuegos, la Pesca v4, y cambiar los iconos viejos por los v4.
+- 16/11: en el MÓVIL los botones de inicio no respondían (solo la Tienda). Arreglado (el HUD va por encima del joystick táctil); FALTA que el dueño lo confirme en su móvil.
 - Mando de consola en el editor y en la tienda (navegar con el mando).
 
 ## 4. Historia y estructura (plan de las Pistas)
