@@ -1799,6 +1799,9 @@ local resultToken = 0
 local function hideResults()
 	resultToken += 1
 	results.card.Visible = false
+	if results.v4close then
+		results.v4close()
+	end
 end
 
 --[[
@@ -1873,6 +1876,24 @@ local function showResults(finished, fraction, diamonds, reason)
 	results.toEditor.Size = w
 	results.continue.Size = w
 
+	-- (16/11/2026) RESULTADOS v4 (el diseño de Grok, ResultadosV4): con los
+	-- datos de esta corrida. Probando desde el editor sigue la tarjeta de
+	-- antes (tiene el botón "Editor").
+	if not testing and results.v4 then
+		local cp = results.checkpoint
+		local cpFrac = cp and play.length and play.length > 0 and math.clamp((cp.t or 0) / play.length, 0, 1) or nil
+		local learning = lobbyUI.economy and lobbyUI.economy.isLearning(currentLevelId)
+		results.v4({
+			nivel = level.name, pct = percent, coronas = crowns, diamantes = diamonds, total = total,
+			ms = accuracy and math.floor(accuracy * 1000 + 0.5) or nil,
+			notas = counts and home.Skins.reward(finished, fraction, diamonds, crowns) or 0,
+			record = improved and (entry.best > 0 or entry.diamonds > 0) or false,
+			bandera = canContinue and cpFrac and math.floor(cpFrac * 100) or nil,
+			coste = learning and 0 or 1,
+			corazones = learning and 1 or (player:GetAttribute("Hearts") or 0),
+		})
+		return
+	end
 	-- El mundo se oscurece despacio detrás.
 	results.card.BackgroundTransparency = 1
 	results.card.Visible = true
@@ -2287,6 +2308,11 @@ function pauseUI.pauseGame()
 	pauseUI.level.Text = level.name
 	pauseUI.music:Set(settings.music)
 	refreshGuideButton()
+	-- (16/11/2026) la pausa v4 (ResultadosV4.pausa)
+	if pauseUI.v4 then
+		pauseUI.v4()
+		return
+	end
 	pauseUI.dim.Visible = true
 	UI.enter(pauseUI.card, 24)
 end
@@ -2296,6 +2322,9 @@ function pauseUI.resumeGame()
 		return
 	end
 	pauseUI.dim.Visible = false
+	if results.v4close then
+		results.v4close()
+	end
 	state = "resuming"
 	hud.countdown.TextColor3 = theme.trail
 	task.spawn(function()
@@ -2320,6 +2349,9 @@ end
 -- cancion sin fundido, porque ya estaba parada.
 function pauseUI.leavePause()
 	pauseUI.dim.Visible = false
+	if results.v4close then
+		results.v4close()
+	end
 	sound:Stop()
 	state = "dead"
 end
@@ -4337,6 +4369,77 @@ local function onMusicChanged(value)
 	setSettings:FireServer(settings)
 end
 pauseUI.music = UI.slider(pauseUI.card, { name = "Music", order = 4, value = settings.music, onChange = onMusicChanged })
+--[[
+	(16/11/2026) FIN DE NIVEL Y PAUSA v4: el diseño de Grok (KitV4,
+	ResultadosV4), en su propia capa (PantallasV4). Hacen lo mismo que los
+	botones de antes: Reintentar, Continuar (corazón), Menú y, al completar,
+	SIGUIENTE NIVEL (el siguiente de la lista de niveles).
+]]
+do
+	local R = require(Modules:WaitForChild("KitV4"):WaitForChild("ResultadosV4"))
+	local layer = Instance.new("ScreenGui")
+	layer.Name = "PantallasV4"
+	layer.IgnoreGuiInset = true
+	layer.ResetOnSpawn = false
+	layer.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	layer.DisplayOrder = 25
+	layer.Parent = player:WaitForChild("PlayerGui")
+	results.v4gui = layer
+	function results.v4close()
+		R.cerrar()
+	end
+	function results.v4(data)
+		R.mostrar(layer, data, function(action)
+			if action == "Reintentar" then
+				if state == "dead" or state == "won" then
+					if results.resume then
+						results.resume = nil
+						hud.levelName.Text = level.name
+					end
+					hud.toReady()
+				end
+			elseif action == "Continuar" then
+				lobbyUI.askContinue()
+			elseif action == "Siguiente" then
+				showMenu()
+				local list = shown()
+				if selectedIndex < #list then
+					selectedIndex += 1
+					pcall(home.levelSelect.refresh)
+				end
+			else
+				if state == "dead" or state == "won" or state == "ready" then
+					showMenu()
+				end
+			end
+		end)
+	end
+	function pauseUI.v4()
+		local frac = (play.s and play.length and play.length > 0) and math.clamp(play.s.t / play.length, 0, 1) or 0
+		R.pausa(layer, { nivel = level.name, pct = math.floor(frac * 100), guia = settings.guide, musica = settings.music }, function(action, value)
+			if action == "Reanudar" then
+				pauseUI.resumeGame()
+			elseif action == "Reiniciar" then
+				if state == "paused" then
+					pauseUI.leavePause()
+					hud.toReady()
+				end
+			elseif action == "Salir" then
+				if state == "paused" then
+					pauseUI.leavePause()
+					showMenu()
+				end
+			elseif action == "Guia" then
+				if settings.guide ~= value then
+					toggleGuide()
+				end
+			elseif action == "Musica" then
+				onMusicChanged(value)
+				pauseUI.music:Set(value)
+			end
+		end)
+	end
+end
 home.profileMusic = UI.slider(home.profileCard, { name = "Music", order = 6, value = settings.music, onChange = onMusicChanged })
 -- (05/11/2026) Jugar el elegido: el boton, y Enter / A en la pantalla de
 -- niveles (LevelSelect llama a home.onPlay y pregunta home.inMenu).
