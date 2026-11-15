@@ -20,3 +20,5 @@ Falta: Comunidad/Editor con filas/tarjetas/interruptores del paquete, HUD del lo
 También el 15/11: la bienvenida ya no muestra el nombre gigante (el dueño: "no agrega nada"); ahora luz de oro suave + zigzag corto.
 
 15/11: también se quitaron los amigos que paseaban por el parque (`Config.friendNPCs = false`). La cueva/puerta de la roca se queda; el dueño quiere mejorar su estilo MÁS ADELANTE ("pero después").
+
+15/11: el dueño dijo publicar lo de los amigos "para la próxima publicación" (no ahora). La lista completa de pendientes está en `PENDIENTES.md` (raíz).
