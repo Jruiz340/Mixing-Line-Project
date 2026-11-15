@@ -265,7 +265,10 @@ function UISkin.skinTile(tile, kind, icon)
 	if old then
 		old:Destroy()
 	end
-	local skin = UISkin.image(face, "boton_" .. kind, { name = "Skin", z = 0 })
+	-- la pieza, del grueso que pide la altura del botón
+	local th = tile.Size.Y.Offset > 0 and tile.Size.Y.Offset or tile.AbsoluteSize.Y
+	local scale = math.clamp((th > 0 and th or 56) / 112, 0.25, UISkin.K)
+	local skin = UISkin.image(face, "boton_" .. kind, { name = "Skin", z = 0, scale = scale })
 	tile:SetAttribute("SkinKind", kind)
 	local ink = INK[kind] or UISkin.C.texto1
 	local label = face:FindFirstChild("Label")
@@ -280,10 +283,9 @@ function UISkin.skinTile(tile, kind, icon)
 			emoji.Visible = false
 			emoji.Name = "OldIcon"
 		end
-		local size = math.clamp(math.floor(tile.AbsoluteSize.Y * 0.42), 18, 30)
-		if size <= 18 and tile.Size.Y.Offset > 0 then
-			size = math.clamp(math.floor(tile.Size.Y.Offset * 0.42), 18, 30)
-		end
+		-- del alto de diseño (el de pantalla ya va encogido por UI.fit)
+		local h = tile.Size.Y.Offset > 0 and tile.Size.Y.Offset or tile.AbsoluteSize.Y
+		local size = math.clamp(math.floor(h * 0.4), 14, 32)
 		if label then
 			-- el icono junto al texto, los dos centrados (una fila que se
 			-- centra sola: vale también dentro de un UIScale)
@@ -334,6 +336,135 @@ function UISkin.skinTile(tile, kind, icon)
 	tile.MouseButton1Up:Connect(up)
 	tile.MouseLeave:Connect(up)
 	return tile
+end
+
+--[[
+	Viste una pastilla CUADRADA de UI.tile (dibujo arriba, nombre abajo,
+	como las del lobby) con el botón de icono del paquete: oscuro, el icono
+	de línea y el nombre en crema. `color` tiñe el icono (oro en Premium).
+]]
+function UISkin.iconTile(tile, icon, color)
+	local face = tile:FindFirstChild("Face")
+	if not face or tile:GetAttribute("SkinKind") then
+		return tile
+	end
+	tile:SetAttribute("SkinKind", "icono")
+	tile.BackgroundTransparency = 1
+	face.BackgroundTransparency = 1
+	face.Size = UDim2.fromScale(1, 1)
+	for _, c in ipairs(face:GetChildren()) do
+		if c:IsA("UIGradient") or c:IsA("UIStroke") or c.Name == "Gloss" or c.Name == "Shine" then
+			c:Destroy()
+		end
+	end
+	local skin = UISkin.image(face, "boton_icono", { name = "Skin", z = 0 })
+	local emoji = face:FindFirstChild("Icon")
+	if emoji then
+		emoji.Visible = false
+		emoji.Name = "OldIcon"
+	end
+	UISkin.icon(face, icon, {
+		name = "IconImg", size = UDim2.fromScale(0.38, 0.38), position = UDim2.fromScale(0.5, 0.4),
+		color = color or UISkin.C.texto1, z = 2,
+	}).SizeConstraint = Enum.SizeConstraint.RelativeYY
+	local label = face:FindFirstChild("Label")
+	if label then
+		label.FontFace = UISkin.TITLE
+		label.TextColor3 = UISkin.C.texto1
+		label.ZIndex = 2
+	end
+	tile.MouseButton1Down:Connect(function()
+		skin.Image = UISkin.id("boton_icono_presionado")
+	end)
+	local function up()
+		skin.Image = UISkin.id("boton_icono")
+	end
+	tile.MouseButton1Up:Connect(up)
+	tile.MouseLeave:Connect(up)
+	return tile
+end
+
+--[[
+	Viste un botón de UI.button (un TextButton con su texto) con una pieza
+	del paquete. El texto pasa a una etiqueta encima de la pieza (si no, la
+	pieza lo taparía) y sigue al del botón. El tamaño de la pieza se ajusta
+	a la altura del botón (los pequeños de las fichas llevan la pieza más
+	fina). `UI` es el módulo UI (para que el tema no le vuelva a poner fondo).
+]]
+function UISkin.skinButton(UI, b, kind)
+	if b:GetAttribute("SkinKind") or b:FindFirstChild("Face") then
+		return b
+	end
+	kind = kind or "secundario"
+	b:SetAttribute("SkinKind", kind)
+	local h = b.Size.Y.Offset > 0 and b.Size.Y.Offset or b.AbsoluteSize.Y
+	local scale = math.clamp((h > 0 and h or 44) / 112, 0.25, UISkin.K)
+	local base = "boton_" .. kind
+	local skin = UISkin.image(b, base, { name = "Skin", z = b.ZIndex, scale = scale })
+	local label = Instance.new("TextLabel")
+	label.Name = "SkinLabel"
+	label.BackgroundTransparency = 1
+	label.Size = UDim2.new(1, -8, 1, 0)
+	label.Position = UDim2.fromOffset(4, 0)
+	label.FontFace = UISkin.TITLE
+	label.TextSize = b.TextSize
+	label.TextColor3 = INK[kind] or UISkin.C.texto1
+	label.TextWrapped = b.TextWrapped
+	label.TextTruncate = Enum.TextTruncate.AtEnd
+	label.ZIndex = b.ZIndex + 1
+	label.Text = b.Text
+	label.Parent = b
+	b:GetPropertyChangedSignal("Text"):Connect(function()
+		label.Text = b.Text
+	end)
+	local stroke = b:FindFirstChildOfClass("UIStroke")
+	if stroke then
+		stroke.Enabled = false
+	end
+	if UI then
+		UI.bind(b, function()
+			b.BackgroundTransparency = 1
+			b.TextTransparency = 1
+		end)
+	else
+		b.BackgroundTransparency = 1
+		b.TextTransparency = 1
+	end
+	b.MouseButton1Down:Connect(function()
+		if UISkin.has(base .. "_presionado") then
+			skin.Image = UISkin.id(base .. "_presionado")
+		end
+	end)
+	local function up()
+		skin.Image = UISkin.id(base)
+	end
+	b.MouseButton1Up:Connect(up)
+	b.MouseLeave:Connect(up)
+	return b
+end
+
+--[[
+	Viste todos los botones de UI.button que haya (y que vayan llegando)
+	dentro de `root`. `kindFor(botón)` dice qué pieza lleva cada uno
+	(secundario si no dice nada).
+]]
+function UISkin.dressButtons(UI, root, kindFor)
+	local function try(d)
+		if d:IsA("TextButton") and not d:GetAttribute("SkinKind") and not d:FindFirstChild("Face") then
+			local kind = kindFor and kindFor(d) or "secundario"
+			if kind ~= "skip" then
+				UISkin.skinButton(UI, d, kind)
+			end
+		end
+	end
+	for _, d in ipairs(root:GetDescendants()) do
+		try(d)
+	end
+	root.DescendantAdded:Connect(function(d)
+		if d:IsA("TextButton") then
+			task.defer(try, d)
+		end
+	end)
 end
 
 --[[

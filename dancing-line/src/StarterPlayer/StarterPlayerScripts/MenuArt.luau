@@ -227,7 +227,8 @@ local function dressTopBar(home, UI, back)
 		back.Parent = slot
 		back.AnchorPoint = Vector2.new(0, 0)
 		back.Position = UDim2.new(0, 0, 0, 0)
-		back.Size = UDim2.fromScale(1, 1)
+		-- (se viste con su alto de diseño, para que la casa salga a su tamaño)
+		back.Size = UDim2.fromOffset(150, 54)
 		UISkin.skinTile(back, "secundario", "casa")
 	end
 	-- Los botones de Roblox (menú, chat, micro) viven arriba a la izquierda:
@@ -396,6 +397,51 @@ local function profileColumns(home, UI)
 
 	if home.profileNumbers then
 		home.profileNumbers.LayoutOrder = 2
+		-- (15/11/2026) cada cifra con el icono de línea del paquete en vez
+		-- del emoji (maqueta 08_perfil): el nombre en pequeño y la cifra grande
+		local NUMBER_ICON = {
+			["🎮"] = "partidas", ["🏁"] = "bandera", ["💥"] = "caida", ["👑"] = "corona",
+			["♪"] = "nota", ["🏅"] = "logros", ["🔥"] = "fuego", ["⭐"] = "fama",
+		}
+		local function dressBox(box)
+			if not box:IsA("Frame") then
+				return
+			end
+			local labels = {}
+			for _, c in ipairs(box:GetChildren()) do
+				if c:IsA("TextLabel") then
+					table.insert(labels, c)
+				end
+			end
+			local name, value = labels[1], labels[2]
+			if not name then
+				return
+			end
+			local emoji, rest = name.Text:match("^(%S+)%s+(.+)$")
+			local icon = emoji and NUMBER_ICON[emoji]
+			if icon then
+				name.Text = rest
+				name.Position = UDim2.new(0, 20, 0, name.Position.Y.Offset)
+				name.Size = UDim2.new(1, -20, 0, name.Size.Y.Offset)
+				UISkin.icon(box, icon, {
+					size = 14, position = UDim2.new(0, 0, 0, 8), anchor = Vector2.new(0, 0.5), color = C.texto2, z = 2,
+				})
+			end
+			name.FontFace = UISkin.BODY_BOLD
+			UI.bind(name, function()
+				name.TextColor3 = C.texto2
+			end)
+			if value then
+				value.FontFace = UISkin.TITLE
+				value.TextSize = 22
+				UI.bind(value, function()
+					value.TextColor3 = C.texto1
+				end)
+			end
+		end
+		home.profileNumbers.ChildAdded:Connect(function(c)
+			task.defer(dressBox, c)
+		end)
 		-- cuatro por fila: las ocho cifras en dos filas y los ajustes a la vista
 		local grid = home.profileNumbers:FindFirstChildOfClass("UIGridLayout")
 		if grid then
@@ -424,55 +470,82 @@ local function communityArt(home, UI)
 	if not f then
 		return
 	end
-	local marquee = new("Frame", { Name = "Marquee", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 138), LayoutOrder = 2 }, f)
-	for k = 1, 3 do
-		local lit = k == 2
-		local c = new("Frame", {
-			Name = "Poster", BackgroundColor3 = lit and C.superficie3 or C.superficie2,
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5 + (k - 2) * 0.31, 0, 0.5, 0),
-			Size = UDim2.new(0, 132, 0, lit and 126 or 108), Rotation = (k - 2) * 5, ZIndex = lit and 3 or 2,
-		}, marquee)
-		corner(c, 12)
-		new("UIStroke", { Color = GOLD, Thickness = lit and 2 or 1.2, Transparency = lit and 0.1 or 0.6 }, c)
-		new("UIGradient", { Rotation = 90, Color = ColorSequence.new(rgb(255, 236, 214), rgb(150, 132, 120)) }, c)
-		-- un camino en zigzag en el cartel
-		local x, y, up = 14, 70, true
-		for s = 1, 4 do
-			local run = 24
-			local nx, ny = x + run, y + (up and -run or run)
-			new("Frame", {
-				Name = "Path", BorderSizePixel = 0, BackgroundColor3 = lit and LINE or rgb(140, 110, 90),
-				AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset((x + nx) / 2, (y + ny) / 2),
-				Size = UDim2.fromOffset(run * 1.414 + 5, 5), Rotation = up and -45 or 45, ZIndex = c.ZIndex,
-			}, c)
-			x, y, up = nx, ny, not up
-			if s == 4 and lit then
-				new("Frame", {
-					Name = "Head", BorderSizePixel = 0, BackgroundColor3 = LINE, AnchorPoint = Vector2.new(0.5, 0.5),
-					Position = UDim2.fromOffset(x, y), Size = UDim2.fromOffset(9, 9), ZIndex = c.ZIndex,
-				}, c)
-			end
+	-- El título y la frase (los pone LineClient más tarde): a la izquierda,
+	-- como en la maqueta 05_comunidad.
+	local function heading(c)
+		if not c:IsA("TextLabel") then
+			return
 		end
+		if c.LayoutOrder == 0 then
+			c.Text = "Comunidad"
+			c.FontFace = UISkin.TITLE
+			c.TextSize = 30
+			c.TextXAlignment = Enum.TextXAlignment.Left
+			UI.bind(c, function()
+				c.TextColor3 = C.texto1
+			end)
+		elseif c.LayoutOrder == 1 then
+			c.FontFace = UISkin.BODY
+			c.TextSize = 17
+			c.TextXAlignment = Enum.TextXAlignment.Left
+			c.Size = UDim2.new(1, 0, 0, 26)
+			UI.bind(c, function()
+				c.TextColor3 = C.texto2
+			end)
+		end
+	end
+	for _, c in ipairs(f:GetChildren()) do
+		heading(c)
+	end
+	f.ChildAdded:Connect(function(c)
+		task.defer(heading, c)
+	end)
+
+	-- Tres carteles: "Próximamente" a los lados y, en el centro, el tuyo
+	-- (con filo punteado de oro) con el botón al Editor.
+	local row = new("Frame", { Name = "Marquee", BackgroundTransparency = 1, Size = UDim2.new(1, 0, 0, 236), LayoutOrder = 2 }, f)
+	local hasEditor = home.navButtons and home.navButtons.editor ~= nil
+	for k = 1, 3 do
+		local mine = k == 2
+		local card = new("Frame", {
+			Name = mine and "Yours" or "Soon", BackgroundTransparency = 1,
+			Position = UDim2.new((k - 1) / 3, k == 1 and 0 or 8, 0, 8),
+			Size = UDim2.new(1 / 3, -16 + (k == 1 and 8 or 0) + (k == 3 and 8 or 0), 1, -16),
+		}, row)
+		UISkin.image(card, mine and "tarjeta_punteada" or "tarjeta", { name = "Skin", z = 0 })
+		UISkin.icon(card, "niveles", {
+			size = 46, position = UDim2.new(0.5, 0, 0, 34), anchor = Vector2.new(0.5, 0),
+			color = mine and C.oro or C.texto3, z = 2,
+		})
 		new("TextLabel", {
-			BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 11,
-			TextColor3 = lit and GOLD_L or rgb(170, 150, 128), Text = lit and "TU NIVEL AQUÍ" or "PRÓXIMAMENTE",
-			Size = UDim2.new(1, 0, 0, 16), Position = UDim2.new(0, 0, 1, -24), ZIndex = c.ZIndex,
-		}, c)
+			Name = "Title", BackgroundTransparency = 1, FontFace = UISkin.TITLE, TextSize = 19,
+			TextColor3 = mine and C.texto1 or C.texto3, Text = mine and "Tu nivel aquí" or "Próximamente",
+			Position = UDim2.new(0, 8, 0, 92), Size = UDim2.new(1, -16, 0, 24), ZIndex = 2,
+		}, card)
+		new("TextLabel", {
+			Name = "Sub", BackgroundTransparency = 1, FontFace = UISkin.BODY, TextSize = 14,
+			TextColor3 = mine and C.texto2 or C.texto3, TextWrapped = true,
+			Text = mine and (hasEditor and "Crea uno en el Editor" or "Pronto podrás crear el tuyo") or "Niveles de la comunidad",
+			Position = UDim2.new(0, 8, 0, 118), Size = UDim2.new(1, -16, 0, 34), ZIndex = 2,
+		}, card)
+		if mine and hasEditor then
+			local go = UI.tile(card, {
+				name = "ToEditor", icon = "🛠️", text = "Ir al Editor", tint = "butter", layout = "row",
+				width = UDim2.new(0, 150, 0, 44), radius = 14, textSize = 16, iconSize = 18, shine = false,
+				onClick = function()
+					home.showTab("editor")
+				end,
+			})
+			go.AnchorPoint = Vector2.new(0.5, 1)
+			go.Position = UDim2.new(0.5, 0, 1, -18)
+			go.ZIndex = 3
+			UISkin.skinTile(go, "secundario", "editor")
+		end
 	end
 	UI.text(f, {
 		text = "Crea tu nivel en el Editor, verifícalo y envíalo a revisión: los aprobados se publican aquí para todos.",
-		size = 14, tone = "inkSoft", order = 3, height = 44, wrap = true,
+		size = 14, tone = "inkDim", order = 3, height = 40, wrap = true,
 	})
-	if home.navButtons and home.navButtons.editor then
-		local toEditor = UI.tile(f, {
-			name = "ToEditor", icon = "🛠️", text = "Crear en el Editor", tint = "butter", layout = "row", order = 4,
-			width = UDim2.new(1, 0, 0, 54), radius = 16, textSize = 19, iconSize = 20, shine = false,
-			onClick = function()
-				home.showTab("editor")
-			end,
-		})
-		UISkin.skinTile(toEditor, "secundario", "editor")
-	end
 end
 
 local function dressTabs(home, UI)
@@ -511,12 +584,44 @@ local function dressTabs(home, UI)
 			pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 30), UDim.new(0, 30)
 		end
 		UISkin.frame(home.profileCard, "panel_principal", { z = 0 })
+		-- los ajustes (guía, calibrar, modo oscuro, ver la historia) con los
+		-- botones del paquete; la barra de la música se queda como está
+		UISkin.dressButtons(UI, home.profileCard, function(b)
+			if b.Name == "Track" or (b.Parent and b.Parent.Name == "Music") then
+				return "skip"
+			end
+			return "secundario"
+		end)
 	end
-	-- El Editor (sus paneles los arma EditorHome): filo de oro.
+	-- El Editor (sus paneles los arma EditorHome, más tarde): la lista va
+	-- dentro del panel principal y sus botones con las piezas del paquete
+	-- (Nivel nuevo es el dorado; Borrar y Retirar, fantasmas).
 	local function edge(panel)
-		if panel then
-			goldStroke(UI, panel:FindFirstChildOfClass("UIStroke"), 0.45, 1.5)
+		if not panel then
+			return
 		end
+		if panel.Name == "EditorList" and panel:IsA("ScrollingFrame") then
+			panel.Size = UDim2.new(1, -40, 1, -8)
+			panel.Position = UDim2.new(0.5, 0, 0, 4)
+			new("UISizeConstraint", { MaxSize = Vector2.new(720, math.huge) }, panel)
+			bare(UI, panel)
+			local pad = panel:FindFirstChildOfClass("UIPadding")
+			if pad then
+				pad.PaddingLeft, pad.PaddingRight = UDim.new(0, 34), UDim.new(0, 34)
+				pad.PaddingTop, pad.PaddingBottom = UDim.new(0, 28), UDim.new(0, 28)
+			end
+			UISkin.frame(panel, "panel_principal", { z = 0 })
+			UISkin.dressButtons(UI, panel, function(b)
+				if b.Name == "New" then
+					return "primario"
+				elseif b.Name == "Delete" or b.Name == "Cancel" or b.Name == "Copy" then
+					return "fantasma"
+				end
+				return "secundario"
+			end)
+			return
+		end
+		goldStroke(UI, panel:FindFirstChildOfClass("UIStroke"), 0.45, 1.5)
 	end
 	if home.editorTab then
 		for _, child in ipairs(home.editorTab:GetChildren()) do
@@ -529,6 +634,100 @@ local function dressTabs(home, UI)
 				task.defer(edge, child)
 			end
 		end)
+	end
+end
+
+--[[
+	(15/11/2026) EL HUD DEL LOBBY con el paquete (maqueta 02): tu tarjeta en
+	la pieza oscura translúcida (sobre el mundo, sin madera), las notas en
+	una pastilla oscura con su "+" de oro, las pastillas de la izquierda
+	como botones de icono oscuros con iconos de línea, y JUGAR en oro.
+]]
+local LOBBY_ICON = {
+	Shop = "tienda", Premium = "premium", Achievements = "logros", records = "records",
+	comunidad = "comunidad", perfil = "perfil", editor = "editor", Review = "revisar",
+	Mapear = "mapear", Owner = "dueno",
+}
+
+function MenuArt.dressLobby(lobbyUI, UI)
+	local card = lobbyUI.card
+	if card then
+		card.BackgroundTransparency = 1
+		for _, c in ipairs(card:GetChildren()) do
+			if c:IsA("UIStroke") then
+				c.Enabled = false
+			elseif c:IsA("UIGradient") then
+				c:Destroy()
+			end
+		end
+		UISkin.image(card, "hud_pildora", { name = "Skin", z = 0 })
+		if lobbyUI.face then
+			lobbyUI.face.BackgroundColor3 = C.superficie3
+			local s = lobbyUI.face:FindFirstChildOfClass("UIStroke")
+			if s then
+				goldStroke(UI, s, 0, 2)
+			end
+		end
+	end
+	local pill = lobbyUI.notasPill
+	if pill then
+		pill.BackgroundColor3 = C.fondo
+		pill.BackgroundTransparency = 0.25
+		local s = pill:FindFirstChildOfClass("UIStroke")
+		if s then
+			s.Color = C.linea
+			s.Thickness = 1.5
+		end
+		if lobbyUI.notas then
+			lobbyUI.notas.TextColor3 = C.texto1
+		end
+		if lobbyUI.notasPlus then
+			UISkin.skinTile(lobbyUI.notasPlus, "primario", "mas")
+		end
+	end
+	local nav = lobbyUI.nav
+	if nav then
+		local function dress(t)
+			local icon = t:IsA("TextButton") and LOBBY_ICON[t.Name]
+			if icon then
+				UISkin.iconTile(t, icon, t.Name == "Premium" and C.oro or nil)
+			end
+		end
+		for _, t in ipairs(nav:GetChildren()) do
+			dress(t)
+		end
+		nav.ChildAdded:Connect(function(t)
+			task.defer(dress, t)
+		end)
+	end
+	if lobbyUI.play then
+		UISkin.skinTile(lobbyUI.play, "primario", "jugar")
+	end
+	-- "Explora el parque, o toca JUGAR": en su píldora oscura, arriba.
+	local hint = lobbyUI.hint
+	if hint then
+		hint.AutomaticSize = Enum.AutomaticSize.X
+		hint.Size = UDim2.fromOffset(0, 34)
+		UI.fit(hint, 1280, 720, 0.6, 1)
+		hint.Position = UDim2.new(0.5, 0, 0, 14)
+		hint.BackgroundColor3 = C.fondo
+		hint.BackgroundTransparency = 0.3
+		hint.TextStrokeTransparency = 1
+		hint.FontFace = UISkin.BODY_BOLD
+		hint.TextSize = 16
+		hint.TextColor3 = C.texto1
+		corner(hint, 19)
+		new("UIStroke", { Color = C.linea, Thickness = 1.5, Transparency = 0.2, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, hint)
+		new("UIPadding", { PaddingLeft = UDim.new(0, 26), PaddingRight = UDim.new(0, 26) }, hint)
+		local function show()
+			hint.BackgroundTransparency = hint.Text == "" and 1 or 0.3
+			local s = hint:FindFirstChildOfClass("UIStroke")
+			if s then
+				s.Enabled = hint.Text ~= ""
+			end
+		end
+		hint:GetPropertyChangedSignal("Text"):Connect(show)
+		show()
 	end
 end
 

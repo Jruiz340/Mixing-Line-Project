@@ -3592,6 +3592,9 @@ lobbyUI.play = UI.tile(lobbyUI.bottom, {
 
 -- (El boton de Bailar se quito el 06/10/2026: Roblox ya trae sus emotes.)
 
+-- (15/11/2026) El HUD del lobby con el paquete ui-juego (MenuArt.dressLobby).
+require(script.Parent:WaitForChild("MenuArt")).dressLobby(lobbyUI, UI)
+
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then
 		local world = worldFilter

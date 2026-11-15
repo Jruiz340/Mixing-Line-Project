@@ -5392,3 +5392,40 @@ hecho si podemos mejorar el estilo de la cueva mejor, pero después".
   cual. PENDIENTE para después: mejorar su estilo.
 - Los noobs de las zonas de animales (`LobbyFauna`) siguen: no son amigos.
 - Visto con Play: no sale ningún amigo, sin errores; pruebas 383/383.
+
+### Segunda tanda del paquete ui-juego y los corazones con Robux (15/11/2026, vista con Play)
+
+El dueño respondió: el PRÓLOGO queda APROBADO; crear los productos de Robux
+del Fast Pass y de los corazones "con esos precios"; seguir con las
+interfaces, por tandas.
+- **Comunidad** (maqueta 05): "Comunidad" y su frase a la izquierda, tres
+  carteles (`tarjeta`; el del centro `tarjeta_punteada` en oro, "Tu nivel
+  aquí" con "Ir al Editor").
+- **Editor** del menú: la lista dentro del panel principal y sus botones
+  con las piezas del paquete (`UISkin.dressButtons`: Nivel nuevo dorado;
+  Copiar y Borrar, fantasmas; el resto, secundarios).
+- **Perfil** (maqueta 08): cada cifra con su icono de línea (partidas,
+  bandera, caída, corona, nota, logros, fuego, fama) y la cifra en Fredoka;
+  los ajustes con botones del paquete (la barra de la música, igual).
+- **HUD del lobby** (maqueta 02, `MenuArt.dressLobby`): tu tarjeta en la
+  pieza oscura translúcida (sobre el mundo, sin madera), las notas en una
+  pastilla oscura con su "+" de oro, las diez pastillas como botones de
+  icono oscuros con iconos de línea (Premium en oro), JUGAR dorado y
+  "Explora el parque, o toca JUGAR" en su píldora.
+- `UISkin`: `skinButton` (botones de UI.button: el texto pasa a una
+  etiqueta sobre la pieza), `dressButtons`, `iconTile`; las piezas de los
+  botones se afinan según su alto.
+- Pausa y resultados NO se tocan: el paquete no los trae y siguen "como el
+  original" (pedido del 05/11).
+- **Corazones con Robux** (`Config.heartsRobux`, 1 a 19 R$ y 5 a 79 R$:
+  el mismo valor que con notas): el servidor los da en `ProcessReceipt`
+  (sin pasar del tope de 10, sin dar dos veces el mismo recibo) y el
+  puesto de corazones enseña los botones de Robux cuando el producto
+  existe. Continuar no cuenta para récords (ya era así).
+- **Los productos** (Fast Pass 149/449 y corazones 19/79): la API de Roblox
+  sí deja crearlos, pero pide la imagen y solo sube archivos de carpetas
+  aprobadas por el dueño (Assistant Settings → MCP Permissions). Los
+  iconos están hechos en `assets/productos/` (oscuros con filete de oro y
+  el icono de línea). En cuanto el dueño apruebe esa carpeta, se crean y
+  sus números van a `Config.fastPass` y `Config.heartsRobux`.
+- Pruebas 382/382, compila 266.
