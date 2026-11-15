@@ -556,6 +556,34 @@ MarketplaceService.ProcessReceipt = function(info)
 	if donation then
 		return donate(info, donation.robux)
 	end
+	-- (15/11/2026) CORAZONES CON ROBUX: los que caben hasta el tope de 10
+	-- (el cliente no deja comprar si no caben).
+	local hr = Config.heartsRobux or {}
+	local heartCount = (info.ProductId ~= 0 and info.ProductId == hr.one and 1)
+		or (info.ProductId ~= 0 and info.ProductId == hr.five and 5) or nil
+	if heartCount then
+		local buyer = Players:GetPlayerByUserId(info.PlayerId)
+		if not buyer then
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		local _, pdata = walletOf(buyer)
+		pdata._receipts = typeof(pdata._receipts) == "table" and pdata._receipts or {}
+		local key = tostring(info.PurchaseId)
+		if pdata._receipts[key] then
+			return Enum.ProductPurchaseDecision.PurchaseGranted
+		end
+		local hearts = heartsOf(buyer)
+		local more, added = Economy.addHearts(hearts, heartCount)
+		setHearts(buyer, more)
+		pdata._receipts[key] = true
+		if not save(buyer) then
+			pdata._receipts[key] = nil
+			setHearts(buyer, hearts)
+			return Enum.ProductPurchaseDecision.NotProcessedYet
+		end
+		logEconomy(buyer, true, "Corazones", added, more.hearts, ECO.iap, "robux-" .. heartCount)
+		return Enum.ProductPurchaseDecision.PurchaseGranted
+	end
 	-- (14/11/2026, H4) EL FAST PASS: abre la siguiente Pista cerrada (o
 	-- todas). Solo deja jugarlas antes: nada de ventaja (Pistas.grantPass).
 	local fast = Config.fastPass or {}

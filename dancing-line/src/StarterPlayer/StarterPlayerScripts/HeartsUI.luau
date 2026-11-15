@@ -18,6 +18,8 @@ local TweenService = game:GetService("TweenService")
 
 local Modules = ReplicatedStorage:WaitForChild("DancingLine")
 local Economy = require(Modules:WaitForChild("Economy"))
+-- (15/11/2026) corazones con Robux (Config.heartsRobux; 0 = aún no se vende)
+local Config = require(Modules:WaitForChild("Config"))
 
 local HeartsUI = {}
 
@@ -201,6 +203,44 @@ local function build()
 	end
 	buyButton(1, Economy.HEART_PRICE, 0)
 	buyButton(Economy.HEART_PACK.count, Economy.HEART_PACK.price, 0.5)
+
+	-- (15/11/2026) Y con Robux, debajo, más discretos (mismo valor que con
+	-- notas, el mismo tope de 10, y continuar no cuenta para récords).
+	local hr = Config.heartsRobux or {}
+	if (hr.one or 0) ~= 0 or (hr.five or 0) ~= 0 then
+		card.Size = UDim2.fromOffset(440, 384)
+		note.Position = UDim2.new(0, 24, 0, 322)
+		local function robuxButton(n, productId, price, x)
+			if (productId or 0) == 0 then
+				return
+			end
+			local b = new("TextButton", {
+				Name = "Robux" .. n, AutoButtonColor = false, BackgroundColor3 = WALNUT_D, Text = "",
+				Position = UDim2.new(x, x == 0 and 24 or 8, 0, 268), Size = UDim2.new(0.5, -32, 0, 44), ZIndex = 62,
+			}, card)
+			corner(b, 12)
+			new("UIStroke", { Color = BRASS, Thickness = 1.2, Transparency = 0.35 }, b)
+			new("TextLabel", {
+				BackgroundTransparency = 1, Font = Enum.Font.GothamBold, TextSize = 15, TextColor3 = CREAM,
+				Text = string.format("%d  ·  R$ %d", n, price), Size = UDim2.fromScale(1, 1), ZIndex = 63,
+			}, b)
+			b.MouseButton1Click:Connect(function()
+				if ui and ui.click then
+					ui.click()
+				end
+				local have = player:GetAttribute("Hearts") or 0
+				if have + n > Economy.HEART_CAP then
+					note.Text = "Ya tienes casi todos: caben 10."
+					return
+				end
+				pcall(function()
+					game:GetService("MarketplaceService"):PromptProductPurchase(player, productId)
+				end)
+			end)
+		end
+		robuxButton(1, hr.one, hr.onePrice or 19, 0)
+		robuxButton(5, hr.five, hr.fivePrice or 79, 0.5)
+	end
 
 	local close = new("TextButton", {
 		Name = "Close", AutoButtonColor = false, BackgroundColor3 = WALNUT_D, Text = "Cerrar", Font = Enum.Font.GothamBold,

@@ -232,6 +232,14 @@ return {
 		siguiente 149 R$ (abre la siguiente Pista cerrada), todas 449 R$.
 	]]
 	fastPass = { siguiente = 0, todas = 0, siguientePrice = 149, todasPrice = 449 },
+	--[[
+		(15/11/2026) CORAZONES CON ROBUX (el dueño: "sí, con esos precios").
+		Respetan el tope de 10 (Economy.HEART_CAP) y continuar con un corazón
+		no cuenta para los récords. Mismo valor que con notas (150 notas
+		≈ 18 R$ al cambio de "500 notas"): 1 a 19 R$ y 5 a 79 R$. 0 = aún no
+		se vende (el producto se crea en Roblox).
+	]]
+	heartsRobux = { one = 0, five = 0, onePrice = 19, fivePrice = 79 },
 
 	premium = {
 		-- Creados el 03/11/2026 (GUIA_PASES_ROBLOX.md) y comprobados con
