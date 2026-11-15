@@ -4537,9 +4537,14 @@ home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
 	end,
 })
 -- La tienda Premium (Robux): potenciadores, accesorios, titulos y notas.
-home.premium = require(script.Parent:WaitForChild("PremiumShop")).build(gui, {
+-- (15/11/2026) la tienda Premium v3 del dueño (escaparate ilustrado); la
+-- de antes sigue en PremiumShop.luau
+home.premium = require(script.Parent:WaitForChild("PremiumShopV3")).build(gui, {
 	UI = UI,
 	Skins = home.Skins,
+	toast = function(text)
+		lobbyUI.lobbyToast(text)
+	end,
 	wallet = function()
 		return home.wallet
 	end,

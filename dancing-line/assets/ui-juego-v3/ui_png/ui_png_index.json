@@ -1,0 +1,716 @@
+{
+ "boton_disco": {
+  "archivo": "ui_png/boton_disco.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 220,
+  "h": 220,
+  "uso": "Base redonda del botón (madera + aro de oro)"
+ },
+ "boton_disco_presionado": {
+  "archivo": "ui_png/boton_disco_presionado.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 220,
+  "h": 220,
+  "uso": "Base presionada"
+ },
+ "boton_halo": {
+  "archivo": "ui_png/boton_halo.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 360,
+  "h": 360,
+  "uso": "Halo cálido detrás del cofre"
+ },
+ "boton_rayos": {
+  "archivo": "ui_png/boton_rayos.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 420,
+  "h": 420,
+  "uso": "Rayos del estado de atención"
+ },
+ "cinta_verde": {
+  "archivo": "ui_png/cinta_verde.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   52,
+   24,
+   236,
+   44
+  ],
+  "pad_px": 0,
+  "w": 288,
+  "h": 68,
+  "uso": "Cinta OFERTAS / nombre del héroe (verde bosque, filo oro)"
+ },
+ "cinta_oro": {
+  "archivo": "ui_png/cinta_oro.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   52,
+   24,
+   236,
+   44
+  ],
+  "pad_px": 0,
+  "w": 288,
+  "h": 68,
+  "uso": "Cinta en estado < 1 h / banner ¡ES TUYO!"
+ },
+ "cinta_roja": {
+  "archivo": "ui_png/cinta_roja.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   52,
+   24,
+   236,
+   44
+  ],
+  "pad_px": 0,
+  "w": 288,
+  "h": 68,
+  "uso": "Cinta PACK INICIAL (cera)"
+ },
+ "chip_tiempo": {
+  "archivo": "ui_png/chip_tiempo.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   24,
+   24,
+   184,
+   20
+  ],
+  "pad_px": 4,
+  "w": 208,
+  "h": 44,
+  "uso": "Chip de tiempo bajo la cinta"
+ },
+ "chip_tiempo_urgente": {
+  "archivo": "ui_png/chip_tiempo_urgente.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   24,
+   24,
+   184,
+   20
+  ],
+  "pad_px": 4,
+  "w": 208,
+  "h": 44,
+  "uso": "Chip < 1 h"
+ },
+ "velo": {
+  "archivo": "ui_png/velo.png",
+  "scale_type": "Stretch",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 480,
+  "h": 270,
+  "uso": "Viñeta oscura a pantalla completa (sobre el mundo con BlurEffect)"
+ },
+ "viga": {
+  "archivo": "ui_png/viga.png",
+  "scale_type": "Tile",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 256,
+  "h": 56,
+  "uso": "Viga superior (Tile, TileSize 256x56) de la que cuelgan cartel y etiquetas"
+ },
+ "foco": {
+  "archivo": "ui_png/foco.png",
+  "scale_type": "Stretch",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 700,
+  "h": 900,
+  "uso": "Cono de luz del escenario"
+ },
+ "haz": {
+  "archivo": "ui_png/haz.png",
+  "scale_type": "Stretch",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 420,
+  "h": 1080,
+  "uso": "Haz vertical de la revelación post-compra"
+ },
+ "rayos_heroe": {
+  "archivo": "ui_png/rayos_heroe.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 1024,
+  "h": 1024,
+  "uso": "Rayos detrás del héroe (giran 60 s)"
+ },
+ "charco_luz": {
+  "archivo": "ui_png/charco_luz.png",
+  "scale_type": "Stretch",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 600,
+  "h": 170,
+  "uso": "Charco de luz sobre el pedestal"
+ },
+ "mota": {
+  "archivo": "ui_png/mota.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 48,
+  "h": 48,
+  "uso": "Partícula de polvo dorado"
+ },
+ "destello": {
+  "archivo": "ui_png/destello.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 64,
+  "h": 64,
+  "uso": "Destello"
+ },
+ "etiqueta_tiempo": {
+  "archivo": "ui_png/etiqueta_tiempo.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 220,
+  "h": 156,
+  "uso": "Etiqueta colgante del temporizador"
+ },
+ "etiqueta_tiempo_urgente": {
+  "archivo": "ui_png/etiqueta_tiempo_urgente.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 220,
+  "h": 156,
+  "uso": "Etiqueta < 1 h (oro)"
+ },
+ "etiqueta_precio": {
+  "archivo": "ui_png/etiqueta_precio.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 148,
+  "h": 132,
+  "uso": "Etiqueta de precio en la repisa"
+ },
+ "ticket": {
+  "archivo": "ui_png/ticket.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 408,
+  "h": 218,
+  "uso": "Ticket de regalo diario (se rota −5°)"
+ },
+ "tarjeta_arco": {
+  "archivo": "ui_png/tarjeta_arco.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 332,
+  "h": 552,
+  "uso": "Tarjeta alta con arco (bundle / boost)"
+ },
+ "vitrina": {
+  "archivo": "ui_png/vitrina.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 412,
+  "h": 312,
+  "uso": "Vitrina de edición limitada"
+ },
+ "letrero_peq": {
+  "archivo": "ui_png/letrero_peq.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   40,
+   30,
+   220,
+   50
+  ],
+  "pad_px": 0,
+  "w": 260,
+  "h": 80,
+  "uso": "Letrero pequeño CON NOTAS"
+ },
+ "sello_tinta_verde": {
+  "archivo": "ui_png/sello_tinta_verde.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 200,
+  "h": 200,
+  "uso": "Sello de tinta TUYA (texto por código)"
+ },
+ "sello_tinta_rojo": {
+  "archivo": "ui_png/sello_tinta_rojo.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 260,
+  "h": 260,
+  "uso": "Sello COMPRADO / RECLAMADO"
+ },
+ "boton_primario": {
+  "archivo": "ui_png/boton_primario.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice",
+  "w": 432,
+  "h": 144,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_primario_presionado": {
+  "archivo": "ui_png/boton_primario_presionado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice",
+  "w": 432,
+  "h": 144,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_primario_desactivado": {
+  "archivo": "ui_png/boton_primario_desactivado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice",
+  "w": 432,
+  "h": 144,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_secundario": {
+  "archivo": "ui_png/boton_secundario.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice",
+  "w": 432,
+  "h": 144,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_secundario_presionado": {
+  "archivo": "ui_png/boton_secundario_presionado.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice",
+  "w": 432,
+  "h": 144,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "hud_pildora": {
+  "archivo": "ui_png/hud_pildora.png",
+  "tamano_px": [
+   352,
+   104
+  ],
+  "pad_px": 16,
+  "grupo": "superficies",
+  "slice_center": [
+   54,
+   51,
+   298,
+   53
+  ],
+  "scale_type": "Slice",
+  "w": 352,
+  "h": 104,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "hud_panel": {
+  "archivo": "ui_png/hud_panel.png",
+  "tamano_px": [
+   480,
+   672
+  ],
+  "pad_px": 16,
+  "grupo": "superficies",
+  "slice_center": [
+   42,
+   42,
+   438,
+   630
+  ],
+  "scale_type": "Slice",
+  "nota": "Panel translúcido para el HUD sobre el mundo",
+  "w": 480,
+  "h": 672,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "chip_oro_lleno": {
+  "archivo": "ui_png/chip_oro_lleno.png",
+  "tamano_px": [
+   124,
+   44
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   21,
+   100,
+   23
+  ],
+  "scale_type": "Slice",
+  "w": 124,
+  "h": 44,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_icono": {
+  "archivo": "ui_png/boton_icono.png",
+  "tamano_px": [
+   160,
+   160
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   42,
+   42,
+   118,
+   118
+  ],
+  "scale_type": "Slice",
+  "nota": "Botón cuadrado del HUD (ícono + etiqueta)",
+  "w": 160,
+  "h": 160,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "avatar_aro": {
+  "archivo": "ui_png/avatar_aro.png",
+  "tamano_px": [
+   104,
+   104
+  ],
+  "pad_px": 0,
+  "grupo": "insignias",
+  "scale_type": "Fit",
+  "nota": "Aro dorado; dentro va la foto (Players:GetUserThumbnailAsync)",
+  "w": 104,
+  "h": 104,
+  "uso": "Compartida (sistema ui-juego)",
+  "slice_center": null
+ },
+ "avatar_vacio": {
+  "archivo": "ui_png/avatar_vacio.png",
+  "tamano_px": [
+   256,
+   256
+  ],
+  "pad_px": 0,
+  "grupo": "insignias",
+  "scale_type": "Fit",
+  "nota": "Silueta genérica mientras carga la foto",
+  "w": 256,
+  "h": 256,
+  "uso": "Compartida (sistema ui-juego)",
+  "slice_center": null
+ },
+ "slot_robux": {
+  "archivo": "ui_png/slot_robux.png",
+  "tamano_px": [
+   40,
+   40
+  ],
+  "pad_px": 0,
+  "grupo": "insignias",
+  "scale_type": "Fit",
+  "nota": "Hueco vacío: encima va el ícono OFICIAL de Robux o el glifo \\u{E002}. No es un logo.",
+  "w": 40,
+  "h": 40,
+  "uso": "Compartida (sistema ui-juego)",
+  "slice_center": null
+ },
+ "progreso_pista": {
+  "archivo": "ui_png/progreso_pista.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice",
+  "w": 400,
+  "h": 16,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "progreso_relleno": {
+  "archivo": "ui_png/progreso_relleno.png",
+  "tamano_px": [
+   400,
+   16
+  ],
+  "pad_px": 0,
+  "grupo": "controles",
+  "slice_center": [
+   10,
+   7,
+   390,
+   9
+  ],
+  "scale_type": "Slice",
+  "w": 400,
+  "h": 16,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "chip_neutro": {
+  "archivo": "ui_png/chip_neutro.png",
+  "tamano_px": [
+   124,
+   44
+  ],
+  "pad_px": 2,
+  "grupo": "insignias",
+  "slice_center": [
+   24,
+   21,
+   100,
+   23
+  ],
+  "scale_type": "Slice",
+  "w": 124,
+  "h": 44,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_circular": {
+  "archivo": "ui_png/boton_circular.png",
+  "tamano_px": [
+   96,
+   96
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   47,
+   47,
+   49,
+   49
+  ],
+  "scale_type": "Slice",
+  "w": 96,
+  "h": 96,
+  "uso": "Compartida (sistema ui-juego)"
+ },
+ "boton_disco_sel": {
+  "archivo": "ui_png/boton_disco_sel.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 300,
+  "h": 300,
+  "uso": "Disco de madera SELECCIONADO (halo dorado)"
+ },
+ "cinta_morada": {
+  "archivo": "ui_png/cinta_morada.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   52,
+   24,
+   236,
+   44
+  ],
+  "pad_px": 0,
+  "w": 288,
+  "h": 68,
+  "uso": "Cinta Premium (terciopelo morado)"
+ },
+ "postal": {
+  "archivo": "ui_png/postal.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 332,
+  "h": 232,
+  "uso": "Postal coleccionable (selector de niveles)"
+ },
+ "postal_sel": {
+  "archivo": "ui_png/postal_sel.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 332,
+  "h": 232,
+  "uso": "Postal seleccionada (halo dorado)"
+ },
+ "plano": {
+  "archivo": "ui_png/plano.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 392,
+  "h": 280,
+  "uso": "Tarjeta-plano de nivel guardado (Editor)"
+ },
+ "pared": {
+  "archivo": "ui_png/pared.png",
+  "scale_type": "Tile",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 512,
+  "h": 512,
+  "uso": "Pared de tablones (Tile 512) para interiores"
+ },
+ "tarima": {
+  "archivo": "ui_png/tarima.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 900,
+  "h": 230,
+  "uso": "Tarima redonda de escenario"
+ },
+ "cortina": {
+  "archivo": "ui_png/cortina.png",
+  "scale_type": "Stretch",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 240,
+  "h": 1080,
+  "uso": "Cortina de terciopelo verde (lateral)"
+ },
+ "cuerda": {
+  "archivo": "ui_png/cuerda.png",
+  "scale_type": "Tile",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 128,
+  "h": 20,
+  "uso": "Cuerda horizontal (Tile) para colgar postales"
+ },
+ "pinza": {
+  "archivo": "ui_png/pinza.png",
+  "scale_type": "Fit",
+  "slice_center": null,
+  "pad_px": 0,
+  "w": 38,
+  "h": 76,
+  "uso": "Pinza de madera"
+ },
+ "pergamino": {
+  "archivo": "ui_png/pergamino.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   42,
+   42,
+   546,
+   346
+  ],
+  "pad_px": 0,
+  "w": 588,
+  "h": 388,
+  "uso": "Panel de diálogo (pergamino enmarcado)"
+ },
+ "placa_peq": {
+  "archivo": "ui_png/placa_peq.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   34,
+   34,
+   274,
+   114
+  ],
+  "pad_px": 0,
+  "w": 308,
+  "h": 148,
+  "uso": "Placa pequeña de madera con filo de oro (cifras, rangos)"
+ },
+ "tablon": {
+  "archivo": "ui_png/tablon.png",
+  "scale_type": "Slice",
+  "slice_center": [
+   44,
+   44,
+   544,
+   124
+  ],
+  "pad_px": 0,
+  "w": 588,
+  "h": 168,
+  "uso": "Tablón (barra de pestañas, tarjeta de jugador)"
+ },
+ "boton_peligro": {
+  "archivo": "ui_png/boton_peligro.png",
+  "tamano_px": [
+   432,
+   144
+  ],
+  "pad_px": 16,
+  "grupo": "botones",
+  "slice_center": [
+   44,
+   44,
+   388,
+   100
+  ],
+  "scale_type": "Slice",
+  "w": 432,
+  "h": 144,
+  "uso": "Botón destructivo (Borrar): cera roja, solo en confirmaciones"
+ }
+}

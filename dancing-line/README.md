@@ -5532,3 +5532,28 @@ sueltas al pie y una ENTRADA DE MADERA (postes con sus pies, dintel,
 alero y riostras) que enmarca la puerta redonda de siempre (`FriendDoor`
 con su bisagra, que sigue igual para cuando se use). El farolito pasa al
 lado de la entrada. Pruebas 382/382.
+
+### La TIENDA PREMIUM v3 del dueño (15/11/2026, vista con Play)
+
+El dueño mandó dos paquetes nuevos ("necesito que añadas esto ya"):
+`ui-juego-v3` (HUD y menús como escenario) y `tienda-premium-v3`
+(escaparate ilustrado), copiados en `assets/`. 103 imágenes subidas (ids en
+`ids_roblox.lua`; las repetidas con las Ofertas dan el mismo id). Primera
+tanda: LA TIENDA PREMIUM.
+- Sus módulos van en `DancingLine/UIv3`: `Kit3` (su constructor, con un
+  arreglo: los textos se ensanchan un 40 % y encogen en una sola línea,
+  porque FredokaOne es más ancha que la letra de las maquetas) y
+  `TiendaConfig` (su config con nuestros ids).
+- `PremiumShopV3.luau` (cliente) monta sus páginas tal cual pero con
+  NUESTROS datos (las suyas eran de ejemplo) y adapta las maquetas
+  (`adapt`): Pack Premium 249 R$ y VIP 299 R$ (pases reales; "Tuyo" si los
+  tienes); Potenciadores: Notas x2 y Suerte de pesca x3 (30 min, 49 y
+  39 R$; el ACTIVO con el tiempo real; fuera la tercera poción);
+  Accesorios: los tres del Pack (Corona en el maniquí, Alas y Nebulosa en
+  el estante; equipar o ir al Pack; fuera lo que no vendemos); Títulos: los
+  nuestros (tuyos → Equipar, de notas → ♪ precio con BuyTitle, el resto en
+  la placa apagada con cómo se consigue); Notas: 500 / 1500 / 5000 (59,
+  149, 399 R$) con el extra calculado de verdad (+19 % y +48 % sobre el de
+  500). La revelación del Pack al comprarlo. Misma API que la tienda
+  anterior (`PremiumShop.luau` sigue ahí): LineClient solo cambia el
+  `require`.
