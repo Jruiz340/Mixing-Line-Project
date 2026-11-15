@@ -304,6 +304,11 @@ return {
 	-- del dueño (06/10/2026). El codigo sigue pero no se pide ni se pinta.
 	showGhost = false,
 	ghostTransparency = 0.3,
+	-- LOS AMIGOS QUE PASEAN POR EL PARQUE (LobbyNPCs, y los visitantes):
+	-- QUITADOS a petición del dueño (15/11/2026). El código sigue (y la
+	-- cueva/puerta de la roca por donde salían se queda: "la usaremos para
+	-- después"); con true vuelven.
+	friendNPCs = false,
 
 	colors = {
 		path = Color3.fromRGB(245, 246, 252),

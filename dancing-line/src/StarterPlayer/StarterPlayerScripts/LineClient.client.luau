@@ -3206,7 +3206,8 @@ local function enterLobby(worldId)
 			end)
 		end
 		-- Los amigos que pasean por el parque (LobbyNPCs): una sola vez.
-		if lobbyUI.model and not lobbyUI.npcs then
+		-- (15/11/2026: quitados por el dueño, Config.friendNPCs)
+		if lobbyUI.model and not lobbyUI.npcs and Config.friendNPCs then
 			lobbyUI.npcs = require(script.Parent:WaitForChild("LobbyNPCs")).start()
 		end
 		-- La vida del parque (cesped que se mece, hojas, viento, animales).

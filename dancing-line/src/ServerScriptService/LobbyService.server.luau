@@ -769,11 +769,14 @@ local function buildFriends(player)
 	end
 	folder:SetAttribute("Ready", true)
 end
-Players.PlayerAdded:Connect(function(player)
-	task.spawn(buildFriends, player)
-end)
-for _, player in ipairs(Players:GetPlayers()) do
-	task.spawn(buildFriends, player)
+-- (15/11/2026) quitados por el dueño: Config.friendNPCs
+if Config.friendNPCs then
+	Players.PlayerAdded:Connect(function(player)
+		task.spawn(buildFriends, player)
+	end)
+	for _, player in ipairs(Players:GetPlayers()) do
+		task.spawn(buildFriends, player)
+	end
 end
 
 -- Donde esta cada jugador: "lobby" o "playing". Sin entrada = todavia no

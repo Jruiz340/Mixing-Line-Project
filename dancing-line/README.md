@@ -5379,3 +5379,16 @@ Adaptarlas lo mejor posible".
   con más piezas del paquete (filas, tarjetas de dato, interruptores), el
   HUD del lobby (`hud_panel`) y los iconos del paquete en las cifras del
   Perfil.
+
+### Fuera los amigos que paseaban por el parque (15/11/2026, visto con Play)
+
+El dueño, después de publicar el paquete de UI: "quites los npc de tus
+amigos y eso, pero no quites la cueva, que la usaremos para después. De
+hecho si podemos mejorar el estilo de la cueva mejor, pero después".
+- `Config.friendNPCs = false`: el servidor ya no arma los avatares de los
+  amigos ni los visitantes (`LobbyService.buildFriends`) y el cliente no
+  arranca `LobbyNPCs`. El código sigue (con true vuelven).
+- La cueva (la roca con su puerta por donde salían, `Lobby`) se queda tal
+  cual. PENDIENTE para después: mejorar su estilo.
+- Los noobs de las zonas de animales (`LobbyFauna`) siguen: no son amigos.
+- Visto con Play: no sale ningún amigo, sin errores; pruebas 383/383.
