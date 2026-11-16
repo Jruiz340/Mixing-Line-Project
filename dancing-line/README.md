@@ -5673,3 +5673,26 @@ al salir del menú (jugar, la plaza, el editor).
   "menu"...), para depurar: el dueño vio botones de la plaza que no
   respondían y aquí salió una vez (la plaza a la vista con otro estado),
   sin repetirse.
+
+### Los animales voxel de Grok y sus animaciones (16/11/2026)
+
+El dueño pasó tres paquetes de Grok: los lotes 1 y 2 de animales voxel (62
+especies, hojas en `assets/animales-voxel/`) y el pack de animaciones
+(`PLAN_ANIMACIONES.md` en esa carpeta). Van en `DancingLine/Animales`:
+`AnimalesData` (geometría y esqueleto, "rig v2"), `ConstruirAnimal` (el
+modelo: Raiz anclada + Motor6D por grupo), `AnimalAnimator` (el motor:
+capas base/acción/aditiva, respiración, parpadeo, mirar al jugador, LOD) y
+`Clips/<especie>` (1696 clips horneados).
+- `LobbyFauna`: solo cambian el CUERPO y la POSE. La IA de siempre se
+  queda; `voxelPose` le pasa al motor dónde está el animal, su velocidad y
+  su giro, y traduce las acciones de la IA (sentarse, dormir, olfatear...)
+  a clips con `accionLobby`; al acabar, `despertar`/`levantarse`. Vuelan
+  en círculo con `medio = "aire"`, los koi nadan, montado con `montado`.
+  Los lejanos (LOD congelado) se colocan aquí cada segundo para que no se
+  queden escondidos. El noob sigue con su cuerpo. Si algo falla, el
+  cuerpo de antes.
+- Tareas (`AnimalTasksClient.clip`): dar de comer = `comer_mano`,
+  cepillar = `feliz`, esquilar = `esquilada`; caricia = `feliz`.
+- Para montar se usa `backHeight` del modelo (el lomo de verdad).
+- Visto en Studio: 202 animales voxel en el parque, ninguno bajo tierra,
+  modelos como en las hojas. Falta verlos moverse de cerca con calma.

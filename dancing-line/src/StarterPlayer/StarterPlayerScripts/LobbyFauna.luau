@@ -27,6 +27,30 @@ local Lobby = require(Modules:WaitForChild("Lobby"))
 local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
 local Icons = require(Modules:WaitForChild("Icons"))
 
+--[[
+	(16/11/2026) LOS ANIMALES VOXEL de Grok (DancingLine/Animales, lotes 1 y
+	2 + el pack de animaciones): 62 especies con su esqueleto (Motor6D) y
+	1696 clips horneados que mueve AnimalAnimator (capas base/acción/
+	aditiva, respiración, parpadeo, mirar al jugador, LOD). Aquí solo se
+	cambia el CUERPO y la POSE: la IA de siempre (rebaños, seguir,
+	círculos, cazadores, eventos, caricias, burbujas) se queda igual y le
+	dice al motor dónde está cada animal y qué está haciendo. Si algo
+	falla (o la especie no tiene modelo, como el noob), el cuerpo de antes.
+]]
+local Voxel = nil
+pcall(function()
+	local f = Modules:FindFirstChild("Animales")
+	if f then
+		Voxel = {
+			Data = require(f:WaitForChild("AnimalesData")),
+			CA = require(f:WaitForChild("ConstruirAnimal")),
+			AA = require(f:WaitForChild("AnimalAnimator")),
+		}
+	end
+end)
+-- al acabar de estar sentado, echado o dormido, se levanta con su clip
+local VOXEL_WAKE = { sleep = "despertar", lie = "levantarse", sit = "levantarse_sentado" }
+
 local LobbyFauna = {}
 
 --[[
@@ -1189,18 +1213,52 @@ function LobbyFauna.create(folder)
 		local b = newBody(kind)
 		def.build(b)
 		b.model.WorldPivot = CFrame.new()
-		b.model.Parent = folder
 		-- Lo alto que es (para las burbujas).
 		local top = 0
 		for p, cf in pairs(b.rest) do
 			top = math.max(top, cf.Position.Y + p.Size.Y / 2)
 		end
+		-- (16/11/2026) el animal voxel, si lo hay
+		local anim = nil
+		if Voxel and kind ~= "noob" and Voxel.Data[kind] then
+			pcall(function()
+				self.gestor = self.gestor or Voxel.AA.gestor()
+				local m = Voxel.CA.construir(kind, CFrame.new(0, -400, 0), folder)
+				local okA, an = pcall(function()
+					return self.gestor:agregar(m, { semilla = rng:NextInteger(1, 1e6) })
+				end)
+				if not okA then
+					m:Destroy()
+					return
+				end
+				m.Name = "Fauna_" .. kind
+				anim = an
+				local main = m:FindFirstChild("Pivote_body", true) or m.PrimaryPart
+				local size = m:GetExtentsSize()
+				local data = Voxel.Data[kind]
+				b.model:Destroy()
+				b = {
+					model = m, main = main, voxel = true, bird = b.bird,
+					rest = { [main] = m.PrimaryPart.CFrame:ToObjectSpace(main.CFrame) },
+					role = {}, side = {}, index = {}, pivotOf = {},
+					-- para montar: el lomo de verdad (backHeight del modelo)
+					o = { H = 0 }, by = data.backHeight or size.Y * 0.7,
+					len = size.Z, legH = size.Y * 0.35,
+				}
+				top = size.Y
+			end)
+		end
+		b.model.Parent = folder
 		local a = {
 			kind = kind, def = def, body = b, biome = biome, line = line, top = top,
 			yaw = rng:NextNumber(0, math.pi * 2), state = "idle", until_ = os.clock() + rng:NextNumber(0, 4),
 			graze = 0, speedNow = 0, phase = rng:NextNumber(0, 10),
 			headYaw = 0, headYawTarget = 0, wag = 0.15, nextBlink = 0, nextTwitch = 0, nextLook = 0,
+			anim = anim,
 		}
+		if anim and kind == "koi" then
+			anim.medio = "agua"
+		end
 		if line and line.home then
 			a.homeName = line.home
 			a.home = Lobby.landmark(line.home)
@@ -1336,7 +1394,70 @@ function LobbyFauna.create(folder)
 
 	local moveParts, moveCFrames = {}, {}
 	local HEADISH = { head = true, eye = true, ear = true }
+	-- (16/11/2026) la pose de un animal voxel: dónde está y qué hace, y el
+	-- motor (AnimalAnimator) pone el resto
+	local function voxelPose(a)
+		local an = a.anim
+		local pos = a.pos
+		if a.mode ~= "circle" and not (a.override and a.override.kind == "carried") then
+			pos = Vector3.new(pos.X, Lobby.groundY(pos) + 0.02 + (a.liftY or 0), pos.Z)
+		end
+		if a.hidden then
+			pos = Vector3.new(pos.X, -400, pos.Z)
+		end
+		if a.jump then
+			pos += Vector3.new(0, a.jump, 0)
+		end
+		an.medio = (a.mode == "circle" and "aire") or (a.kind == "koi" and "agua") or nil
+		an.montado = (a.override and a.override.kind == "ridden") and true or false
+		local now = os.clock()
+		local dt = math.max(now - (a.vT or now), 1 / 240)
+		local giro = a.vYaw and math.deg(angleDiff(a.yaw, a.vYaw)) / dt or 0
+		a.vT, a.vYaw = now, a.yaw
+		local cf = CFrame.new(pos) * CFrame.Angles(0, a.yaw, 0)
+		an:mover(cf, a.speedNow or 0, math.clamp(giro, -400, 400))
+		-- El motor congela a los lejanos (LOD) y no los mueve: se colocan aquí
+		-- la primera vez y, de lejos, cada segundo, para que no se queden
+		-- escondidos ni se teletransporten al acercarte.
+		local raiz = an.raiz
+		if raiz and (not a.vPlaced or (now - (a.vFar or 0) > 1 and (raiz.Position - pos).Magnitude > 1.5)) then
+			local cam = workspace.CurrentCamera
+			if not a.vPlaced or not cam or (cam.CFrame.Position - pos).Magnitude > 140 then
+				raiz.CFrame = cf
+			end
+			a.vPlaced = true
+			a.vFar = now
+		end
+		-- mira al jugador si está cerca
+		local p = self.player
+		if p and (p - pos).Magnitude < 16 then
+			an:mirar(p + Vector3.new(0, 1.5, 0))
+		elseif a.vLook then
+			an:mirar(nil)
+		end
+		a.vLook = p ~= nil and (p - pos).Magnitude < 16
+		-- la acción de la IA (sentarse, dormir, olfatear...) -> su clip
+		local k = a.action and a.action.kind or nil
+		if k ~= a.vAct then
+			if a.vAct then
+				pcall(an.detenerAccion, an, 0.3)
+				local wake = VOXEL_WAKE[a.vAct]
+				if not k and wake and an:tiene(wake) then
+					pcall(an.accion, an, wake)
+				end
+			end
+			if k then
+				pcall(an.accionLobby, an, k)
+			end
+			a.vAct = k
+		end
+	end
+
 	local function pose(a, t)
+		if a.anim then
+			voxelPose(a)
+			return
+		end
 		local b = a.body
 		local def = a.def
 		-- A ras del suelo de donde este (el cesped del parque o la meseta

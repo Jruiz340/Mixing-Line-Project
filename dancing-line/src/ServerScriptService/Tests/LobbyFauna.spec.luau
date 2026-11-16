@@ -43,6 +43,18 @@ return function(t)
 				seen[a.kind] = true
 				local b = a.body
 				t.ok(b.main ~= nil, a.kind .. " tiene cuerpo")
+				if b.voxel then
+					-- (16/11/2026) animal voxel de Grok: piezas en el modelo, con su esqueleto
+					local parts = 0
+					for _, d in ipairs(b.model:GetDescendants()) do
+						if d:IsA("BasePart") then
+							parts += 1
+						end
+					end
+					t.ok(parts >= 6, a.kind .. " (voxel) tiene piezas: " .. parts)
+					t.ok(b.model:FindFirstChild("Motor_body", true) ~= nil, a.kind .. " (voxel) tiene esqueleto")
+					continue
+				end
 				local eyes, parts = 0, 0
 				for p in pairs(b.rest) do
 					parts += 1

@@ -36,6 +36,19 @@ local AnimalTasksClient = {}
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
+-- (16/11/2026) el clip propio del animal voxel para una tarea (comer de tu
+-- mano, feliz, esquilada...). `act`: la acción de la IA que ya lo cubre,
+-- para que LobbyFauna no la pise con la suya.
+function AnimalTasksClient.clip(a, name, act)
+	local an = a.anim
+	if an and an:tiene(name) then
+		pcall(an.accion, an, name)
+		if act then
+			a.vAct = act
+		end
+	end
+end
+
 local function flat(v)
 	return Vector3.new(v.X, 0, v.Z)
 end
@@ -167,6 +180,7 @@ function AnimalTasksClient.start(ctx)
 		fauna.say(a, food, 2)
 		a.override = { kind = "stay", untilT = os.clock() + 4 }
 		a.action = { kind = "sniff", t0 = os.clock(), untilT = os.clock() + 3.5 }
+		AnimalTasksClient.clip(a, "comer_mano", "sniff")
 		task.delay(2.2, function()
 			fauna.say(a, "❤️", 2)
 			a.happyUntil = os.clock() + 5
@@ -178,6 +192,7 @@ function AnimalTasksClient.start(ctx)
 		a.override = { kind = "stay", untilT = os.clock() + 3 }
 		fauna.say(a, "✨", 2.5)
 		a.happyUntil = os.clock() + 5
+		AnimalTasksClient.clip(a, "feliz")
 		local main = a.body.main
 		if main then
 			local sparkle = Instance.new("ParticleEmitter")
@@ -234,6 +249,7 @@ function AnimalTasksClient.start(ctx)
 		face(a)
 		a.override = { kind = "stay", untilT = os.clock() + 2.5 }
 		a.sheared = true
+		AnimalTasksClient.clip(a, "esquilada")
 		local wool = {}
 		for p in pairs(a.body.rest) do
 			if p.Shape == Enum.PartType.Ball and p.Material == Enum.Material.Fabric then
