@@ -108,8 +108,12 @@ function BT.crear(parent: Instance, s: string, opciones: any?): Frame
 	marco:SetAttribute("BitmapText", true)
 	dibujar(marco, s, o)
 	marco.Parent = parent
-	BT._opc = BT._opc or setmetatable({}, { __mode = "k" })
+	-- (16/11/2026) tabla normal (las claves débiles se perdían); se limpia al destruirse
+	BT._opc = BT._opc or {}
 	BT._opc[marco] = o
+	marco.Destroying:Connect(function()
+		BT._opc[marco] = nil
+	end)
 	return marco
 end
 

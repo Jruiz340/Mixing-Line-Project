@@ -256,12 +256,19 @@ function Icons.swap(label: any): boolean
 end
 
 -- Vigila una etiqueta: si cambia su texto o la desvanecen, el dibujo la sigue.
-local watched = setmetatable({}, { __mode = "k" })
+-- (16/11/2026) tabla NORMAL, no de claves débiles: en Roblox Lua puede soltar la
+-- clave de una instancia viva; se limpia al destruirse la instancia.
+local watched = {}
 local function follow(label: any)
 	if watched[label] then
 		return
 	end
 	watched[label] = true
+	if typeof(label) == "Instance" then
+		label.Destroying:Connect(function()
+			watched[label] = nil
+		end)
+	end
 	Icons.swap(label)
 	label:GetPropertyChangedSignal("Text"):Connect(function()
 		Icons.swap(label)

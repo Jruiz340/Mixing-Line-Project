@@ -5737,3 +5737,18 @@ capas base/acción/aditiva, respiración, parpadeo, mirar al jugador, LOD) y
 - Récord con nombres largos recortado ("…"); el icono del juego de Grok
   (1024 y 512) está en `assets/branding/icono_juego_v4_*.png` para ponerlo
   en Creator Hub.
+
+### Los botones de inicio que no respondían: la causa de verdad (16/11/2026)
+`UI.actions` (lo que hace cada pastilla, que el HUD v3 llama por su
+nombre) era una tabla de CLAVES DÉBILES con botones como clave. En Roblox,
+Lua puede soltar la clave de una instancia viva cuando nadie más guarda su
+referencia: al pasar el recolector, Logros, Récords, Tienda… se quedaban
+sin acción y no hacían nada, sin error. Iba y venía; en el móvil (menos
+memoria) casi siempre. Reproducido en Studio con el atributo `UIState`
+("lobby" y aun así no abría). Arreglo: tabla normal y cada entrada se
+borra al destruirse su botón (`UI.setAction`). Mismo arreglo en las otras
+tablas débiles con instancias: `Kit3` (las tres copias: el orden de
+capas), `UI.bind` (el tema), `Icons` (etiquetas vigiladas), los avisos
+del Editor y `BitmapText` (las opciones de cada título).
+Además, la columna de botones del HUD es hasta un 30 % más grande (sin
+salirse por abajo) y va por debajo de los botones de Roblox de arriba.

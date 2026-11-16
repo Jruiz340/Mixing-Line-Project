@@ -135,9 +135,16 @@ end
 
 -- Todo lo que quiera seguir el tema: { [instancia] = function(palette) }.
 -- Claves debiles: un elemento destruido se olvida solo.
-local bound = setmetatable({}, { __mode = "k" })
+-- (16/11/2026) tabla NORMAL, no de claves débiles: en Roblox Lua puede soltar la
+-- clave de una instancia viva; se limpia al destruirse la instancia.
+local bound = {}
 
 function UI.bind(instance, apply)
+	if bound[instance] == nil and typeof(instance) == "Instance" then
+		instance.Destroying:Connect(function()
+			bound[instance] = nil
+		end)
+	end
 	bound[instance] = apply
 	apply(UI.color)
 end
@@ -383,8 +390,19 @@ end
 	  o bien fill / color / hover fijos, que no siguen al tema.
 ]]
 -- (12/11/2026) lo que hace cada botón, para el buscador de acciones del
--- editor (Editor/Palette): { [botón] = onClick }, claves débiles.
-UI.actions = setmetatable({}, { __mode = "k" })
+-- editor (Editor/Palette) y el HUD v3: { [botón] = onClick }.
+-- (16/11/2026) ARREGLO: eran claves DÉBILES y en Roblox Lua puede soltar
+-- la clave de un botón aunque el botón siga en pantalla: al pasar el
+-- recolector, los botones del HUD v3 (Logros, Récords, Tienda...) se
+-- quedaban sin acción y no hacían nada (en el móvil casi siempre). Ahora
+-- son normales y cada una se borra cuando su botón se destruye.
+UI.actions = {}
+function UI.setAction(b, fn)
+	UI.actions[b] = fn
+	b.Destroying:Connect(function()
+		UI.actions[b] = nil
+	end)
+end
 
 function UI.button(parent, props)
 	local b = Instance.new("TextButton")
@@ -469,7 +487,7 @@ function UI.button(parent, props)
 
 	if props.onClick then
 		b.MouseButton1Click:Connect(props.onClick)
-		UI.actions[b] = props.onClick
+		UI.setAction(b, props.onClick)
 	end
 	return b
 end
@@ -830,7 +848,7 @@ function UI.tile(parent, props)
 	if props.onClick then
 		b.MouseButton1Click:Connect(props.onClick)
 		-- (15/11/2026) lo que hace la pastilla, para el HUD v3 (HudV3 la llama por su nombre)
-		UI.actions[b] = props.onClick
+		UI.setAction(b, props.onClick)
 	end
 
 	if props.pulse then

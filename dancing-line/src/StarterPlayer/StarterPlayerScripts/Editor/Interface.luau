@@ -166,8 +166,14 @@ local function buildUI()
 		ui.tooltip.Position = UDim2.new(0, math.min(mouse.X + 14, screen.X - w - 8), 0, math.min(mouse.Y + 18, screen.Y - 34))
 	end
 	-- (12/11/2026) las descripciones, también para el buscador (Palette)
-	S.tips = setmetatable({}, { __mode = "k" })
+	-- (16/11/2026) tabla normal (las claves débiles se perdían); se limpia al destruirse
+	S.tips = {}
 	local function tip(obj, text)
+		if S.tips[obj] == nil and typeof(obj) == "Instance" then
+			obj.Destroying:Connect(function()
+				S.tips[obj] = nil
+			end)
+		end
 		S.tips[obj] = text
 		obj.MouseEnter:Connect(function()
 			if Tour.isRunning() then

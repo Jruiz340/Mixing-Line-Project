@@ -48,10 +48,17 @@ local function hex(s: string?): Color3
 end
 K.hex = hex
 
-local contadorZ = setmetatable({}, { __mode = "k" }) :: any
+-- (16/11/2026) tabla NORMAL, no de claves débiles: en Roblox Lua puede soltar la
+-- clave de una instancia viva; se limpia al destruirse la instancia.
+local contadorZ = {} :: any
 local function z(o: GuiObject, parent: Instance)
 	local n = (contadorZ[parent] or 0) + 1
 	contadorZ[parent] = n
+	if n == 1 and typeof(parent) == "Instance" then
+		parent.Destroying:Connect(function()
+			contadorZ[parent] = nil
+		end)
+	end
 	o.ZIndex = n
 end
 local function esBoton(id: string?): boolean

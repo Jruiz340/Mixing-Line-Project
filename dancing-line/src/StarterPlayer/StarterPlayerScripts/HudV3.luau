@@ -62,7 +62,16 @@ function HudV3.start(lobbyUI, deps)
 		end
 		local v = cam.ViewportSize
 		local k = math.min(v.Y / C.DISENO.H, v.X / 1440)
-		sLeft.Scale = k
+		-- (16/11/2026) el dueño: "más visibles, están pequeños". La columna
+		-- de la izquierda, hasta un 30 % más grande, sin salirse por abajo
+		-- (su contenido llega a y = 912 del diseño).
+		-- y por debajo de los botones de Roblox (arriba a la izquierda)
+		local inset = 0
+		pcall(function()
+			inset = game:GetService("GuiService"):GetGuiInset().Y
+		end)
+		sLeft.Scale = math.min(k * 1.3, (v.Y - inset) / 940)
+		left.Position = UDim2.fromOffset(0, inset)
 		sCenter.Scale = k
 	end
 	fit()
