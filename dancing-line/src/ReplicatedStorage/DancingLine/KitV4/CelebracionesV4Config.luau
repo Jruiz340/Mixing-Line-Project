@@ -294,7 +294,7 @@ C.Datos = {
 		Linea = { cat = "LÍNEA NUEVA", arte = "linea_nebulosa", cinta = { "cinta_oro", "¡ES TUYO!" }, titulo = "Línea Nebulosa", sub = "Ya puedes equiparla en Niveles · botón Línea" },
 	},
 }   -- datos de EJEMPLO para los mockups: el cliente pone los reales
-C.DuracionTarjeta = 2.6    -- s; la tarjeta se cierra sola o al tocar
+C.DuracionTarjeta = 3.5    -- s; la tarjeta se cierra sola o al tocar (Mixing Line: 2.6 era poco para leer el premio)
 C.DuracionBanner = 3.2     -- s visible antes de salir hacia arriba
 C.BannerEntraDesde = -180  -- px de diseño (sube fuera de pantalla)
 -- Arte por tipo de tarjeta (puedes cambiar por el render del objeto real: p. ej. la línea que se desbloqueó)

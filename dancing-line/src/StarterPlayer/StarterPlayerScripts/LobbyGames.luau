@@ -221,11 +221,90 @@ local function startFishing(ctx, games)
 		return character, character and character:FindFirstChildOfClass("Humanoid"), character and character:FindFirstChild("HumanoidRootPart")
 	end
 
-	local function setStatus(text)
-		status.Text = text
+	--[[
+		(16/11/2026) LA PESCA v4 (MinijuegosV4.hud "Pesca", diseño de Grok):
+		la barra de arriba con los peces de esta sesión, el tiempo que queda
+		para tirar mientras pica, el estado, la aguja y la zona dorada DE
+		VERDAD y el sello "¡PICÓ!". El botón grande tira (aquí se toca, no se
+		mantiene) y Salir recoge. Sin "captura %": este juego no la tiene.
+		El panel de antes queda escondido (su lógica sigue). Si KitV4 falla,
+		el panel de antes.
+	]]
+	local v4 = { peces = 0 }
+	local MJ = nil
+	pcall(function()
+		MJ = require(Modules:WaitForChild("KitV4"):WaitForChild("MinijuegosV4"))
+	end)
+	local ESTADO = { ready = "Anzuelo listo", casting = "Lanzando…", waiting = "Esperando…", bite = "¡Picó!", reeling = "Recogiendo…" }
+	local stop
+	function v4.state(texto)
+		local h = v4.h
+		if not h then
+			return
+		end
+		pcall(function()
+			h.texto("Estado", ESTADO[fishing.state] or "")
+			if v4.lbl then
+				v4.lbl.Text = ({ ready = "Toca para lanzar", casting = "Lanzando…", waiting = "Espera a que pique", bite = "¡Toca para tirar!", reeling = "Recogiendo…" })[fishing.state] or ""
+			end
+			if texto then
+				h.texto("Pista", texto)
+			end
+			local biting = fishing.state == "bite"
+			for _, id in ipairs({ "PanelTension", "Tension", "Tension_Zona", "Tension_Aguja" }) do
+				h.visible(id, biting)
+			end
+			if not biting then
+				h.texto("Valor_Tiempo", "—")
+			end
+		end)
+	end
+	function v4.open()
+		if not MJ or v4.h then
+			return
+		end
+		local ok, h = pcall(MJ.hud, LobbyGames.v4Layer(), "Pesca", {
+			salir = function()
+				stop()
+			end,
+			recoger = function(down)
+				if down and fishing.press then
+					fishing.press()
+				end
+			end,
+		})
+		if not ok or not h then
+			return
+		end
+		v4.h = h
+		pcall(function()
+			h.visible("Captura", false)
+			h.visible("Captura_Valor", false)
+			h.texto("Valor_Peces", tostring(v4.peces))
+		end)
+		pcall(function()
+			for _, o in ipairs(LobbyGames.v4Layer():GetDescendants()) do
+				if o:IsA("TextLabel") and o.Text == "Mantén para recoger" then
+					v4.lbl = o
+				end
+			end
+		end)
+		panel.Visible = false
+	end
+	function v4.close()
+		if v4.h then
+			pcall(v4.h.cerrar)
+			v4.h = nil
+		end
 	end
 
-	local function stop()
+	local function setStatus(text)
+		status.Text = text
+		v4.state(text)
+	end
+
+	stop = function()
+		v4.close()
 		fishing.state = "off"
 		fishing.token = nil
 		clearGear()
@@ -261,6 +340,8 @@ local function startFishing(ctx, games)
 		panel.Visible = true
 		UI.pop(panel, 0.6)
 		ready()
+		v4.open()
+		v4.state(status.Text)
 	end
 
 	local function cast()
@@ -331,7 +412,10 @@ local function startFishing(ctx, games)
 		end
 		fishing.state = "bite"
 		splash(water, 24)
-		setStatus("¡PICA! Toca con la aguja en lo verde")
+		setStatus(v4.h and "¡PICA! Tira con la aguja en lo dorado" or "¡PICA! Toca con la aguja en lo verde")
+		if v4.h then
+			pcall(v4.h.pica, true)
+		end
 		UI.setTileText(button, "¡TIRA!", "⚡")
 		UI.retint(button, "coral")
 		UI.pop(button, 1.25)
@@ -357,6 +441,10 @@ local function startFishing(ctx, games)
 			local x = (math.sin(elapsed * speed * math.pi) + 1) / 2
 			needle.Position = UDim2.new(x, 0, 0.5, 0)
 			fishing.needle = x
+			if v4.h then
+				pcall(v4.h.tension, x, fishing.zone[1], fishing.zone[2])
+				pcall(v4.h.tiempo, math.max(0, Minigames.WINDOW - elapsed))
+			end
 			local dip = -0.35 + math.sin(os.clock() * 18) * 0.12
 			bobber.CFrame = CFrame.new(water + Vector3.new(0, dip, 0))
 			cap.CFrame = bobber.CFrame * CFrame.new(0, 0.3, 0)
@@ -368,6 +456,9 @@ local function startFishing(ctx, games)
 		local token = fishing.token
 		fishing.token = nil
 		bar.Visible = false
+		if v4.h then
+			pcall(v4.h.pica, false)
+		end
 		if sounds.reel then
 			sounds.reel:Play()
 		end
@@ -380,6 +471,10 @@ local function startFishing(ctx, games)
 				return
 			end
 			if ok and typeof(result) == "table" and result.ok then
+				v4.peces += 1
+				if v4.h then
+					pcall(v4.h.texto, "Valor_Peces", tostring(v4.peces))
+				end
 				local subtitle = result.rarity or ""
 				if result.duplicate then
 					subtitle = "Ya lo tenías: ¡cofre de notas!"
@@ -426,6 +521,7 @@ local function startFishing(ctx, games)
 			end
 		end
 	end
+	fishing.press = press
 	button.MouseButton1Click:Connect(press)
 	UserInputService.InputBegan:Connect(function(input, processed)
 		if processed or fishing.state == "off" then

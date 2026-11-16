@@ -105,6 +105,20 @@ function MJ.hud(gui: ScreenGui, juego: string, cb: any): any
 	P.alPulsar(h, "Boton_Salir", function() if cb.salir then cb.salir() end end)
 	local api: any = {}
 	function api.texto(id: string, s: string) P.texto(h, id, s) end
+	-- (Mixing Line) ocultar piezas y cambiar rótulos fijos de la maqueta por los nuestros
+	function api.visible(id: string, v: boolean) P.visible(h, id, v) end
+	function api.cambiar(viejo: string, nuevo: string)
+		for _, o in h.marco:GetDescendants() do
+			if o:IsA("TextLabel") and o.Text == viejo then o.Text = nuevo end
+		end
+	end
+	function api.textoEn(id: string, s: string)
+		local o = h.mapa[id]
+		if not o then return end
+		for _, d in o:GetDescendants() do
+			if d:IsA("TextLabel") then d.Text = s; return end
+		end
+	end
 	function api.tiempo(seg: number)
 		P.texto(h, "Valor_Tiempo", mmss(seg))
 	end

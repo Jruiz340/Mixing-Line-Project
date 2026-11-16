@@ -120,12 +120,95 @@ function LobbyMinigames.start(ctx)
 	big.Visible = false
 	big.Parent = ctx.gui
 
+	-- (16/11/2026) LA BARRA v4 DURANTE LA PARTIDA (MinijuegosV4.hud) para el
+	-- Eco del ritmo, las Baldosas y el laberinto: lee el estado real de
+	-- cada juego cada vez que se llama a show(). Los rótulos de la maqueta
+	-- que no son nuestros se cambian (Baldosas no tiene reloj; el laberinto
+	-- cuenta hacia arriba y no hay vidas en el Eco).
+	local MJ, MJP = nil, nil
+	pcall(function()
+		local kit = Modules:WaitForChild("KitV4", 5)
+		MJ = require(kit:WaitForChild("MinijuegosV4"))
+		MJP = require(kit:WaitForChild("PantallaV4"))
+	end)
+	local V4GAME = { simon = "Simon", tiles = "Baldosas", maze = "Laberinto" }
+	local function v4layer()
+		return require(script.Parent:WaitForChild("LobbyGames")).v4Layer()
+	end
+	local games -- los juegos (se llena más abajo)
+	local v4hud, v4hudGame = nil, nil
+	local SHAPES = { "circulo", "triangulo", "cuadrado", "rombo" }
+	local function showV4()
+		local id = self.current
+		local juego = id and V4GAME[id]
+		if not (MJ and juego) then
+			return false
+		end
+		if v4hudGame ~= id or not v4hud then
+			local ok, h = pcall(MJ.hud, v4layer(), juego, {
+				salir = function()
+					self.stop()
+				end,
+			})
+			if not ok or not h then
+				return false
+			end
+			v4hud, v4hudGame = h, id
+			pcall(function()
+				if id == "simon" then
+					h.vidas(0, 0)
+				elseif id == "tiles" then
+					h.cambiar("PUNTOS", "ACIERTOS")
+					h.cambiar("TIEMPO", "RONDA")
+					h.cambiar("Pisa las baldosas con estrella", "Pisa la baldosa que se enciende")
+				elseif id == "maze" then
+					h.cambiar("QUEDA", "TIEMPO")
+					h.cambiar("Busca la bandera de salida", "Llega al cofre del centro")
+					h.cambiar("Salida", "")
+					h.visible("Tiempo", false)
+					h.visible("Tiempo_Relleno", false)
+				end
+			end)
+		end
+		local h = v4hud
+		if not games then
+			return true
+		end
+		pcall(function()
+			if id == "simon" then
+				local formas = {}
+				for k, p in ipairs(games.simon.seq or {}) do
+					if k <= 7 then
+						formas[k] = SHAPES[p] or "circulo"
+					end
+				end
+				h.secuencia(formas, games.simon.phase == "input" and math.max(0, (games.simon.pos or 1) - 1) or 0)
+				h.texto("Valor_Ronda", tostring(games.simon.round or 0))
+				h.turno(games.simon.phase == "input")
+			elseif id == "tiles" then
+				h.texto("Valor_Puntos", string.format("%d", games.tiles.hits or 0))
+				h.texto("Valor_Tiempo", string.format("%d/20", games.tiles.round or 0))
+				h.visible("Racha", (games.tiles.streak or 0) >= 3)
+				h.textoEn("Racha", string.format("x%d", games.tiles.streak or 0))
+			end
+		end)
+		return true
+	end
+
 	local function show(t, i)
+		if showV4() then
+			hud.Visible = false
+			return
+		end
 		hud.Visible = true
 		title.Text = t
 		info.Text = i or ""
 	end
 	local function hide()
+		if v4hud then
+			pcall(v4hud.cerrar)
+			v4hud, v4hudGame = nil, nil
+		end
 		hud.Visible = false
 	end
 
@@ -169,17 +252,7 @@ function LobbyMinigames.start(ctx)
 		que da el servidor (si no da, no sale). La lluvia de notas sigue con
 		lo de antes (no tiene diseño v4). Si KitV4 falla, todo sigue como antes.
 	]]
-	local MJ, MJP = nil, nil
-	pcall(function()
-		local kit = Modules:WaitForChild("KitV4", 5)
-		MJ = require(kit:WaitForChild("MinijuegosV4"))
-		MJP = require(kit:WaitForChild("PantallaV4"))
-	end)
-	local V4GAME = { simon = "Simon", tiles = "Baldosas", maze = "Laberinto" }
-	local function v4layer()
-		return require(script.Parent:WaitForChild("LobbyGames")).v4Layer()
-	end
-	local games -- (se llena más abajo)
+	-- (games se declara arriba, junto a la barra v4, y se llena más abajo)
 
 	-- Cobrar al servidor y celebrar. `v4`: lo que dice la pantalla de
 	-- resultado (rotulo, valor, gana, mejor, record).
@@ -238,6 +311,8 @@ function LobbyMinigames.start(ctx)
 	local function countdown(id, fn)
 		self.current = id
 		if MJ and V4GAME[id] then
+			-- la cuenta cierra la barra: se vuelve a abrir al empezar
+			v4hud, v4hudGame = nil, nil
 			local ok = pcall(MJ.cuenta, v4layer(), V4GAME[id], function()
 				ping(1.6)
 				if self.current == id then
@@ -501,6 +576,9 @@ function LobbyMinigames.start(ctx)
 			return
 		end
 		info.Text = "⏱ " .. clockOf(os.clock() - maze.t0) .. "   ·   busca el cofre del centro"
+		if v4hud and v4hudGame == "maze" then
+			pcall(v4hud.texto, "Valor_Tiempo", clockOf(os.clock() - maze.t0))
+		end
 	end
 	function maze.goal()
 		local time = maze.t0 and (os.clock() - maze.t0) or nil

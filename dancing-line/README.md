@@ -5696,3 +5696,21 @@ capas base/acción/aditiva, respiración, parpadeo, mirar al jugador, LOD) y
 - Para montar se usa `backHeight` del modelo (el lomo de verdad).
 - Visto en Studio: 202 animales voxel en el parque, ninguno bajo tierra,
   modelos como en las hojas. Falta verlos moverse de cerca con calma.
+
+### Lo que faltaba de la v4 (16/11/2026, visto con Play)
+- **Barra de los minijuegos en juego** (`MinijuegosV4.hud`): el Eco del
+  ritmo (ronda, la secuencia con formas, TU TURNO; sin vidas porque este
+  juego no las tiene), las Baldosas (aciertos y ronda N/20, racha) y el
+  laberinto (tiempo hacia arriba). Un adaptador en `show()` de
+  `LobbyMinigames` lee el estado real de cada juego. Los rótulos de la
+  maqueta que no son nuestros se cambian (`api.cambiar`, `api.visible`).
+- **La Pesca v4**: peces de la sesión, el tiempo que queda para tirar
+  mientras pica, estado, la aguja y la zona dorada de verdad, el sello
+  "¡PICÓ!", y el botón grande que lanza o tira (se toca, no se mantiene);
+  sin "captura %" (este juego no la tiene).
+- **Celebraciones** vistas: el banner de logro baja si hay una barra de
+  minijuego arriba; la tarjeta dura 3,5 s (2,6 era poco para leer). Fallo
+  arreglado: los círculos de la racha salían rotos al cambiar de dibujo
+  (la pieza de latón con el corte en 9 de la dorada). `P.imagen` ahora pone
+  el recorte de SU pieza, así no pasa en ninguna pantalla v4.
+- El HUD de la plaza también se aparta mientras hay barra de minijuego.

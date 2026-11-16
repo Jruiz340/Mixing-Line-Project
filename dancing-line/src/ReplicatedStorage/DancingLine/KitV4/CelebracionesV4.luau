@@ -30,8 +30,10 @@ local function siguienteBanner(gui: ScreenGui)
 	local m = h.marco
 	local esc = m:FindFirstChildOfClass("UIScale")
 	local k = esc and esc.Scale or 1
+	-- (Mixing Line) con la barra de un minijuego arriba, el banner baja para no taparla
+	local bajo = gui:FindFirstChild("MinijuegoHUD") and 150 * k or 0
 	m.Position = UDim2.new(0.5, 0, 0.5, C.BannerEntraDesde * k)
-	K.tween(m, "deslizar", { Position = UDim2.fromScale(0.5, 0.5) })
+	K.tween(m, "deslizar", { Position = UDim2.new(0.5, 0, 0.5, bajo) })
 	task.delay(C.DuracionBanner, function()
 		K.tween(m, "salir", { Position = UDim2.new(0.5, 0, 0.5, C.BannerEntraDesde * k) })
 		task.delay(0.3, function()
@@ -60,8 +62,18 @@ function Cel.recompensa(gui: ScreenGui, tipo: string, d: any, alCerrar: (() -> (
 		for i = 1, 6 do
 			local o = h.mapa["Racha_" .. i]
 			if o then
-				o.Image = C.Imagenes[i <= d.racha and "chip_oro_lleno" or "chip_numero"] or o.Image
+				local pieza = i <= d.racha and "chip_oro_lleno" or "chip_numero"
+				o.Image = C.Imagenes[pieza] or o.Image
 				o.ImageTransparency = i <= d.racha and 0 or 0.45
+				-- (Mixing Line) cada pieza con su recorte: si no, la de latón
+				-- se dibujaba con el corte en 9 de la dorada y salía rota
+				local pz = C.Piezas[pieza]
+				if pz and pz.tipo == "Slice" and pz.slice then
+					o.ScaleType = Enum.ScaleType.Slice
+					o.SliceCenter = pz.slice
+				else
+					o.ScaleType = Enum.ScaleType.Fit
+				end
 			end
 		end
 	end

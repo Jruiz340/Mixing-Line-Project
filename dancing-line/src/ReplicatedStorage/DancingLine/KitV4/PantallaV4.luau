@@ -80,6 +80,18 @@ function P.imagen(h: Handle, id: string, nombre: string)
 	local o = h.mapa[id]
 	if o and (o:IsA("ImageLabel") or o:IsA("ImageButton")) then
 		o.Image = h.C.Imagenes[nombre] or o.Image
+		-- (Mixing Line) con el recorte de SU pieza (Slice/Fit), no el de la anterior
+		local pz = h.C.Piezas and h.C.Piezas[nombre]
+		if pz then
+			if pz.tipo == "Slice" and pz.slice then
+				o.ScaleType = Enum.ScaleType.Slice
+				o.SliceCenter = pz.slice
+			elseif pz.tipo == "Fit" then
+				o.ScaleType = Enum.ScaleType.Fit
+			elseif pz.tipo == "Stretch" then
+				o.ScaleType = Enum.ScaleType.Stretch
+			end
+		end
 	end
 end
 
