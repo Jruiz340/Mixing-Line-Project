@@ -5768,3 +5768,21 @@ salirse por abajo) y va por debajo de los botones de Roblox de arriba.
 - **Ojos invisibles de lejos**: el parpadeo encoge los ojos al 15 % y solo
   se calcula de cerca (LOD < 35 studs); si un animal se alejaba con los
   ojos cerrados, se quedaban así. Ahora, de lejos, se abren.
+
+### Los animales, tercera vuelta (16/11/2026, lo pidió el dueño)
+- **Manadas a su aire**: al cambiar el destino, cada uno reacciona con su
+  retraso (0–2,6 s), va a su velocidad (×0,82–1,15), hace su curva y su
+  sitio en el grupo se mueve un poco; parados, cada uno pasta y hace sus
+  cosas (`startAction`) a su ritmo. Medido con Play: seis cebras
+  recorrieron de 44 a 59 studs en 6 s (antes, lo mismo todas).
+- **Dormir es dormir**: el motor dejaba "dormido" puesto para siempre
+  (solo lo quitaba su cerebro autónomo, que no usamos): andaban con los
+  ojos cerrados. Ahora `accion`/`detenerAccion` lo quitan y `voxelPose`
+  lo pone mientras la IA duerme (también las especies que solo se echan:
+  antes dormían con los ojos abiertos). Echado, sentado o dormido no anda
+  (velocidad 0 al motor) y, si echa a andar, sin el clip de levantarse
+  encima (se mezclaban: patas andando tumbado).
+- **Los pequeños, más grandes que lo realista** (`VOXEL_TALLA`: gallina
+  2,4, gato 2,6, conejo 2,2, perro 3…), para que se vean.
+- **La hierba del terreno más baja**: `Terrain.GrassLength` 0,35 (era
+  0,7), en el place y desde `GameSetup`.

@@ -7,6 +7,12 @@
 local Players = game:GetService("Players")
 local Lighting = game:GetService("Lighting")
 
+-- (16/11/2026) la hierba del terreno, más baja (el dueño: tapaba a los
+-- animales). 0,7 es lo de Roblox; 1 el máximo.
+pcall(function()
+	workspace.Terrain.GrassLength = 0.35
+end)
+
 -- El avatar lo carga y lo quita LobbyService segun donde este el jugador.
 Players.CharacterAutoLoads = false
 

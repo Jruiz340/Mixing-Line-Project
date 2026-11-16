@@ -57,7 +57,14 @@ local VOXEL_WAKE = { sleep = "despertar", lie = "levantarse", sit = "levantarse_
 	agranda: los pequeños ya están exagerados para que se vean.
 ]]
 local VOXEL_TALLA = {
-	vaca = 4.8, caballo = 6, mustang = 6, oveja = 3.2, cerdo = 2.8, perro = 2.4,
+	-- (16/11/2026, el dueño: "los pequeños más grandes, más visibles") los
+	-- pequeños, por encima de lo realista
+	gallina = 2.4, pollito = 1.6, pato = 2.4, patito = 1.6, ardilla = 2, erizo = 1.6,
+	conejo = 2.2, liebre = 2.6, zorro = 2.6, zorroartico = 2.6, fenec = 2.4, gato = 2.6,
+	tanuki = 2.6, mono = 2.8, tucan = 2.2, loro = 2.2, rana = 1.5, tortuga = 1.8,
+	suricata = 2.4, escorpion = 1.8, serpiente = 1.7, koi = 1.6, armadillo = 1.6,
+	correcaminos = 2.8, lagartija = 0.8, buitre = 2.6, cabra = 3.4,
+	vaca = 4.8, caballo = 6, mustang = 6, oveja = 3.4, cerdo = 3, perro = 3,
 	oso = 4.5, osopolar = 5, osezno = 2.3, oseznopolar = 2.4, jabali = 2.8, coyote = 2.6,
 	panda = 4, pandita = 2, grulla = 4.5, ciervo = 5.2, capibara = 2.2, jaguar = 3,
 	leona = 3.4, leon = 3.8, longhorn = 5, rodadora = 2.2, camello = 6.8, camellito = 4,
@@ -1452,7 +1459,10 @@ function LobbyFauna.create(folder)
 		local giro = a.vYaw and math.deg(angleDiff(a.yaw, a.vYaw)) / dt or 0
 		a.vT, a.vYaw = now, a.yaw
 		local cf = CFrame.new(pos) * CFrame.Angles(0, a.yaw, 0)
-		an:mover(cf, a.speedNow or 0, math.clamp(giro, -400, 400))
+		-- echado, sentado o dormido no se anda (aunque la IA lo empuje un poco)
+		local k0 = a.action and a.action.kind or nil
+		local descansa = k0 == "sleep" or k0 == "lie" or k0 == "sit"
+		an:mover(cf, descansa and 0 or (a.speedNow or 0), descansa and 0 or math.clamp(giro, -400, 400))
 		-- El motor congela a los lejanos (LOD) y no los mueve: se colocan aquí
 		-- la primera vez y, de lejos, cada segundo, para que no se queden
 		-- escondidos ni se teletransporten al acercarte.
@@ -1493,9 +1503,12 @@ function LobbyFauna.create(folder)
 		local k = a.action and a.action.kind or nil
 		if k ~= a.vAct then
 			if a.vAct then
-				pcall(an.detenerAccion, an, 0.3)
+				-- si echa a andar ya, sin levantarse a cámara lenta (se mezclaba
+				-- el levantarse con el caminar: patas andando tumbado)
+				local anda = (a.speedNow or 0) > 0.3
+				pcall(an.detenerAccion, an, anda and 0.15 or 0.3)
 				local wake = VOXEL_WAKE[a.vAct]
-				if not k and wake and an:tiene(wake) then
+				if not k and not anda and wake and an:tiene(wake) then
 					pcall(an.accion, an, wake)
 				end
 			end
@@ -1504,6 +1517,8 @@ function LobbyFauna.create(folder)
 			end
 			a.vAct = k
 		end
+		-- dormido = ojos cerrados (también las especies que solo se echan)
+		an.dormido = (k == "sleep") and true or (an.dormido and k == "sleep") or false
 	end
 
 	local function pose(a, t)
@@ -2299,21 +2314,55 @@ function LobbyFauna.create(folder)
 				actionPose(a, now)
 			end
 		elseif mode == "herd" then
+			--[[
+				(16/11/2026) CADA UNO A SU AIRE dentro de la manada (el dueño:
+				"se mueven exactamente igual en grupo"): al cambiar el destino,
+				cada uno reacciona con su retraso, va a su velocidad, hace su
+				curva (no todos en línea recta) y cambia un poco su sitio en el
+				grupo; parados, cada uno hace sus cosas a su ritmo.
+			]]
 			local h = a.herd
 			updateHerd(h, now)
+			a.herdSpd = a.herdSpd or rng:NextNumber(0.82, 1.15)
+			if a.herdSeen ~= h.until_ then
+				a.herdSeen = h.until_
+				a.herdGo = now + rng:NextNumber(0, 2.6)
+				a.offset = a.offset + Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
+				if a.offset.Magnitude > 11 then
+					a.offset = a.offset.Unit * 9
+				end
+				a.herdCurve = rng:NextNumber(-1, 1)
+			end
 			local target = h.center + a.offset
 			target = Vector3.new(target.X, groundY, target.Z)
 			if not okSpot(a, target) then
 				target = Vector3.new(h.center.X, groundY, h.center.Z)
 			end
 			local running = (h.running and now < h.running) or (h.panic and now < h.panic)
-			if flat(target - a.pos).Magnitude > 1.5 then
-				stepToward(a, target, running and (a.def.run or a.def.speed * 2) or a.def.speed, dt)
+			local far = flat(target - a.pos)
+			if far.Magnitude > 1.5 and (running or now >= (a.herdGo or 0)) then
+				-- su curva: un desvío de lado que se cierra al llegar
+				local side = Vector3.new(-far.Z, 0, far.X)
+				if side.Magnitude > 0.01 then
+					side = side.Unit * math.clamp(far.Magnitude * 0.25, 0, 4) * (a.herdCurve or 0)
+				end
+				local speed = (running and (a.def.run or a.def.speed * 2) or a.def.speed) * a.herdSpd
+				stepToward(a, target + side, speed, dt)
 				a.graze = math.max(0, a.graze - dt * 3)
 				a.action = nil
 			else
 				a.speedNow = 0
-				a.graze += (0.9 - a.graze) * math.min(1, dt)
+				if a.def.graze then
+					a.graze += ((math.sin(now * 0.7 + a.phase) > -0.3) and 0.9 - a.graze or -a.graze) * math.min(1, dt)
+				end
+				if not a.action and rng:NextNumber() < dt * 0.08 then
+					startAction(a, now)
+				end
+				if a.action and now > a.action.untilT then
+					a.action = nil
+					a.eyesClosed = false
+				end
+				actionPose(a, now)
 			end
 		elseif mode == "noob" then
 			noobThink(a, now, dt)

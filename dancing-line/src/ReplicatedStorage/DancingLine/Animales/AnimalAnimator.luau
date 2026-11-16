@@ -275,10 +275,15 @@ function AA:accion(nombre: string, op: any?)
 	end
 	self.acc = { c = c, t = 0, ritmo = op.ritmo or 1, peso = (self.acc and self.acc.peso) or 0, saliendo = false,
 		fundido = op.fundido or 0.2, alTerminar = op.alTerminar, mantener = op.mantener }
+	-- (Mixing Line) "dormido" solo mientras duerme: se quitaba únicamente en
+	-- el cerebro autónomo, y con la IA de LobbyFauna se quedaba puesto (andaba
+	-- con los ojos cerrados)
+	self.dormido = (nombre == "dormir" or nombre == "dormirse") and self.dormido or false
 	return true
 end
 
 function AA:detenerAccion(fundido: number?)
+	self.dormido = false
 	if self.acc then
 		self.acc.saliendo = true
 		self.acc.fundido = fundido or 0.25
