@@ -5752,3 +5752,19 @@ capas), `UI.bind` (el tema), `Icons` (etiquetas vigiladas), los avisos
 del Editor y `BitmapText` (las opciones de cada título).
 Además, la columna de botones del HUD es hasta un 30 % más grande (sin
 salirse por abajo) y va por debajo de los botones de Roblox de arriba.
+
+### Los animales: tamaño, parpadeos y ojos (16/11/2026, lo vio el dueño)
+- **Tamaño realista** respecto al avatar (~5 studs ≈ 1,75 m):
+  `LobbyFauna.VOXEL_TALLA` (vaca 4,8, caballo 6, elefante 9, jirafa 13…);
+  solo se agranda, los pequeños ya están exagerados para verse.
+  `ConstruirAnimal.construir(..., escala)` escala piezas y articulaciones;
+  `AnimalAnimator` escala las traslaciones de los clips y divide la
+  velocidad por la escala (pasos más largos, no patinan). El lomo para
+  montar (`BackHeight`) también.
+- **Sin parpadeos de texturas**: 39 piezas finas en 15 especies (la mancha
+  de la frente de la vaca, ojos de la gallina, pies, rayas…) tenían su cara
+  en el mismo plano que otra pieza; `ConstruirAnimal` las detecta y las
+  saca 0,012 hacia fuera (manda la pieza más grande).
+- **Ojos invisibles de lejos**: el parpadeo encoge los ojos al 15 % y solo
+  se calcula de cerca (LOD < 35 studs); si un animal se alejaba con los
+  ojos cerrados, se quedaban así. Ahora, de lejos, se abren.

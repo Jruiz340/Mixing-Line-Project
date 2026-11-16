@@ -230,6 +230,8 @@ function AA.nuevo(modelo: Model, opciones: any?)
 	self.acc = nil -- { c, t, ritmo, peso, saliendo, fundido }
 	self.aditivos = {} -- nombre -> { c, t, peso, objetivo }
 	self.velocidad, self.giro = 0, 0
+	-- (Mixing Line) el tamaño al que se construyó: los clips van en studs del modelo base
+	self.esc = (modelo:GetAttribute("Escala") :: number?) or 1
 	self.cf = self.raiz.CFrame
 	self.mirarA = nil :: Vector3?
 	self.rodado = 0
@@ -309,7 +311,9 @@ end
 -- la IA externa (LobbyFauna) dice dónde está y a qué velocidad va; el animador elige y ajusta la marcha
 function AA:mover(cf: CFrame, velocidad: number, giroGradosSeg: number?)
 	self.cf = cf
-	self.velocidad = velocidad
+	-- (Mixing Line) en studs del modelo base: un animal el doble de grande da
+	-- pasos el doble de largos, así no patina
+	self.velocidad = velocidad / (self.esc or 1)
 	self.giro = giroGradosSeg or 0
 end
 
@@ -511,7 +515,8 @@ end
 function AA:escribir()
 	for g, mo in self.motores do
 		local a = self.pose[g]
-		mo.Transform = CFrame.new(a[4], a[5], a[6]) * CFrame.fromEulerAnglesXYZ(rad(a[1]), rad(a[2]), rad(a[3]))
+		local e = self.esc or 1
+		mo.Transform = CFrame.new(a[4] * e, a[5] * e, a[6] * e) * CFrame.fromEulerAnglesXYZ(rad(a[1]), rad(a[2]), rad(a[3]))
 	end
 end
 
@@ -519,7 +524,17 @@ function AA:paso(dt: number, conProcedural: boolean)
 	if self.cerebroOn then self:pensar(dt) end
 	self:elegirBase()
 	self:evaluar(dt)
-	if conProcedural then self:procedural(dt) end
+	if conProcedural then
+		self:procedural(dt)
+	elseif self.cerrado and not self.dormido then
+		-- (Mixing Line) de lejos no se parpadea: si se alejó con los ojos
+		-- cerrados, se le abren (si no, se quedaban casi invisibles hasta
+		-- tenerlo delante)
+		self.cerrado = false
+		for _, o in self.ojos do
+			o.p.Size = o.s
+		end
+	end
 	self:escribir()
 end
 

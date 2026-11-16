@@ -50,6 +50,28 @@ pcall(function()
 end)
 -- al acabar de estar sentado, echado o dormido, se levanta con su clip
 local VOXEL_WAKE = { sleep = "despertar", lie = "levantarse", sit = "levantarse_sentado" }
+--[[
+	(16/11/2026) TAMAÑO REALISTA (el dueño: "muy pequeños; tamaño realista
+	según el avatar"): la altura (studs, hasta lo más alto) a la que se
+	construye cada especie, con el avatar de ~5 studs ≈ 1,75 m. Solo se
+	agranda: los pequeños ya están exagerados para que se vean.
+]]
+local VOXEL_TALLA = {
+	vaca = 4.8, caballo = 6, mustang = 6, oveja = 3.2, cerdo = 2.8, perro = 2.4,
+	oso = 4.5, osopolar = 5, osezno = 2.3, oseznopolar = 2.4, jabali = 2.8, coyote = 2.6,
+	panda = 4, pandita = 2, grulla = 4.5, ciervo = 5.2, capibara = 2.2, jaguar = 3,
+	leona = 3.4, leon = 3.8, longhorn = 5, rodadora = 2.2, camello = 6.8, camellito = 4,
+	jirafa = 13, elefante = 9, elefantito = 4.8, cebra = 4.6, nu = 4.6, avestruz = 7,
+	rinoceronte = 5, pinguino = 2.4, foca = 1.8, reno = 5.4,
+}
+local function voxelEscala(kind)
+	local d = Voxel and Voxel.Data[kind]
+	local t = VOXEL_TALLA[kind]
+	if not (d and t and d.totalSize) then
+		return 1
+	end
+	return math.max(1, t / d.totalSize[2])
+end
 
 local LobbyFauna = {}
 
@@ -1141,7 +1163,7 @@ function LobbyFauna.voxelMount(kind)
 		return nil
 	end
 	mountGestor = mountGestor or Voxel.AA.gestor()
-	local m = Voxel.CA.construir(kind, CFrame.new(0, -500, 0), nil)
+	local m = Voxel.CA.construir(kind, CFrame.new(0, -500, 0), nil, voxelEscala(kind))
 	local a = mountGestor:agregar(m, { semilla = math.random(1, 1e6) })
 	a.montado = true
 	return m, a, mountGestor
@@ -1237,7 +1259,8 @@ function LobbyFauna.create(folder)
 		if Voxel and kind ~= "noob" and Voxel.Data[kind] then
 			pcall(function()
 				self.gestor = self.gestor or Voxel.AA.gestor()
-				local m = Voxel.CA.construir(kind, CFrame.new(0, -400, 0), folder)
+				local esc = voxelEscala(kind)
+				local m = Voxel.CA.construir(kind, CFrame.new(0, -400, 0), folder, esc)
 				local okA, an = pcall(function()
 					return self.gestor:agregar(m, { semilla = rng:NextInteger(1, 1e6) })
 				end)
@@ -1256,7 +1279,7 @@ function LobbyFauna.create(folder)
 					rest = { [main] = m.PrimaryPart.CFrame:ToObjectSpace(main.CFrame) },
 					role = {}, side = {}, index = {}, pivotOf = {},
 					-- para montar: el lomo de verdad (backHeight del modelo)
-					o = { H = 0 }, by = data.backHeight or size.Y * 0.7,
+					o = { H = 0 }, by = (data.backHeight and data.backHeight * esc) or size.Y * 0.7,
 					len = size.Z, legH = size.Y * 0.35,
 				}
 				top = size.Y

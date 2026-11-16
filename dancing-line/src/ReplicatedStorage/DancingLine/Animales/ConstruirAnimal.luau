@@ -48,12 +48,77 @@ local function parteInvisible(nombre: string, cframe: CFrame, padre: Instance): 
 	return pv
 end
 
+--[[
+	(Mixing Line, 16/11/2026) SIN PARPADEOS: algunas piezas finas (la mancha
+	de la frente de la vaca, ojos, pies, rayas...) tenían su cara en el MISMO
+	plano que la de otra pieza y se peleaban al dibujarse (z-fighting: se ve
+	parpadear). Se detecta una vez por especie y la pieza fina sale un poco
+	hacia fuera (AJUSTE studs del modelo base) por ese lado.
+]]
+local AJUSTE = 0.012
+local ajustesCache: { [string]: { [number]: { number } } } = {}
+local function sinRotar(r: { number }): boolean
+	return math.abs(r[1]) < 0.01 and math.abs(r[2]) < 0.01 and math.abs(r[3]) < 0.01
+end
+local function ajustes(especie: string, d: any): { [number]: { number } }
+	local hecho = ajustesCache[especie]
+	if hecho then return hecho end
+	local out: { [number]: { number } } = {}
+	for i, a in d.parts do
+		if not sinRotar(a.rot) then continue end
+		local ax, fino = 1, a.size[1]
+		for k = 2, 3 do
+			if a.size[k] < fino then ax, fino = k, a.size[k] end
+		end
+		if fino > 0.12 then continue end
+		for _, b in d.parts do
+			if b == a or not sinRotar(b.rot) or b.size[ax] <= fino then continue end
+			for _, lado in { -1, 1 } do
+				local caraA = a.center[ax] + lado * a.size[ax] / 2
+				local caraB = b.center[ax] + lado * b.size[ax] / 2
+				if math.abs(caraA - caraB) < 0.004 then
+					local toca = true
+					for k = 1, 3 do
+						if k ~= ax then
+							local a0, a1 = a.center[k] - a.size[k] / 2, a.center[k] + a.size[k] / 2
+							local b0, b1 = b.center[k] - b.size[k] / 2, b.center[k] + b.size[k] / 2
+							if a1 <= b0 or b1 <= a0 then toca = false end
+						end
+					end
+					if toca then
+						-- manda la pieza más grande (su cara es la que se ve)
+						local area = 1
+						for k = 1, 3 do
+							if k ~= ax then area *= b.size[k] end
+						end
+						if not out[i] or area > (out[i][4] or 0) then
+							local o = { 0, 0, 0, area }
+							o[ax] = lado * AJUSTE
+							out[i] = o
+						end
+					end
+				end
+			end
+		end
+	end
+	ajustesCache[especie] = out
+	return out
+end
+
 -- orden de creación: padres antes que hijos
 local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "tail", "tail2", "wingL", "wingR", "leg1", "leg2", "leg3", "leg4" }
 
-function CA.construir(especie: string, origen: CFrame, padre: Instance?): Model
+-- (Mixing Line, 16/11/2026) `escala`: a qué tamaño se construye (1 = el de
+-- los datos). Escala posiciones, tamaños y articulaciones; el motor
+-- (AnimalAnimator) escala con ella las traslaciones de los clips y la
+-- velocidad (atributo "Escala").
+function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala: number?): Model
 	local d = AnimalesData[especie]
 	assert(d, "[ConstruirAnimal] especie desconocida: " .. especie)
+	local e = escala or 1
+	local function cf(c: { number }, r: { number }): CFrame
+		return CFrame.new(c[1] * e, c[2] * e, c[3] * e) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
+	end
 	local modelo = Instance.new("Model")
 	modelo.Name = "Animal_" .. especie
 	local raiz = parteInvisible("Raiz", origen, modelo)
@@ -64,9 +129,9 @@ function CA.construir(especie: string, origen: CFrame, padre: Instance?): Model
 	for _, grupo in ORDEN do
 		local p = d.pivots[grupo]
 		if p then
-			local pv = parteInvisible("Pivote_" .. grupo, origen * CFrame.new(p[1], p[2], p[3]), modelo)
+			local pv = parteInvisible("Pivote_" .. grupo, origen * CFrame.new(p[1] * e, p[2] * e, p[3] * e), modelo)
 			pivotes[grupo] = pv
-			local_[grupo] = CFrame.new(p[1], p[2], p[3])
+			local_[grupo] = CFrame.new(p[1] * e, p[2] * e, p[3] * e)
 			local nombrePadre = d.parents[grupo] or "body"
 			local m = Instance.new("Motor6D")
 			m.Name = "Motor_" .. grupo
@@ -77,10 +142,16 @@ function CA.construir(especie: string, origen: CFrame, padre: Instance?): Model
 			m.Parent = pv
 		end
 	end
-	for _, p in d.parts do
+	local aj = ajustes(especie, d)
+	for i, p in d.parts do
+		local o = aj[i]
+		if o then
+			p = table.clone(p)
+			p.center = { p.center[1] + o[1], p.center[2] + o[2], p.center[3] + o[3] }
+		end
 		local part = Instance.new("Part")
 		part.Name = p.name
-		part.Size = Vector3.new(p.size[1], p.size[2], p.size[3])
+		part.Size = Vector3.new(p.size[1] * e, p.size[2] * e, p.size[3] * e)
 		local local_cf = cf(p.center, p.rot)
 		part.CFrame = origen * local_cf
 		part.Color = Color3.fromHex(p.color)
@@ -102,11 +173,12 @@ function CA.construir(especie: string, origen: CFrame, padre: Instance?): Model
 		part.Parent = modelo
 	end
 	modelo:SetAttribute("Especie", especie)
-	modelo:SetAttribute("BackHeight", d.backHeight)
+	modelo:SetAttribute("Escala", e)
+	modelo:SetAttribute("BackHeight", (d.backHeight or 0) * e)
 	modelo:SetAttribute("Rideable", d.rideable)
 	modelo:SetAttribute("Zona", d.zona)
-	if d.hoverHeight then modelo:SetAttribute("HoverHeight", d.hoverHeight) end -- vuela: su Y=0 va a esta altura sobre el suelo
-	if d.swimDepth then modelo:SetAttribute("SwimDepth", d.swimDepth) end -- nada: su Y=0 va a esta profundidad bajo el agua
+	if d.hoverHeight then modelo:SetAttribute("HoverHeight", d.hoverHeight * e) end -- vuela: su Y=0 va a esta altura sobre el suelo
+	if d.swimDepth then modelo:SetAttribute("SwimDepth", d.swimDepth * e) end -- nada: su Y=0 va a esta profundidad bajo el agua
 	modelo.Parent = padre or workspace
 	return modelo
 end
