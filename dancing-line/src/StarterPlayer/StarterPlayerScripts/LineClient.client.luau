@@ -5240,6 +5240,104 @@ task.spawn(function()
 				home.v3Off = true
 				home.showTab(tab)
 			end,
+			-- Las Pistas (Niveles v3): lo mismo que el mapa de LevelSelect
+			pista = function()
+				return (worldFilter and string.sub(worldFilter, 1, 6) == "pista:") and string.sub(worldFilter, 7) or nil
+			end,
+			setPista = function(id)
+				worldFilter = id and ("pista:" .. id) or nil
+				selectedIndex = 1
+				pcall(home.levelSelect.refresh)
+			end,
+			pistaOpen = function(id)
+				if home.Skins.isTester(player.UserId) then
+					return true
+				end
+				return require(Modules:WaitForChild("Pistas")).open(progress, id)
+			end,
+			buyPista = function(id)
+				local ok, result = pcall(function()
+					return Remotes:WaitForChild("BuyPista"):InvokeServer(id)
+				end)
+				if ok and typeof(result) == "table" and result.ok then
+					progress._pistas = result.pistas
+					home.wallet.notas = result.notas
+				end
+				return ok and result or nil
+			end,
+			fastPass = function(kind)
+				local fast = Config.fastPass or {}
+				local productId = fast[kind] or 0
+				if productId == 0 then
+					return false
+				end
+				pcall(function()
+					game:GetService("MarketplaceService"):PromptProductPurchase(player, productId)
+				end)
+				return true
+			end,
+			-- Más ajustes (Perfil v3)
+			offsetMs = function()
+				return math.floor((settings.offset or 0) * 1000 + 0.5)
+			end,
+			darkOn = function()
+				return settings.dark == true
+			end,
+			toggleDark = function()
+				settings.dark = not settings.dark
+				home.applyDark()
+				setSettings:FireServer(settings)
+			end,
+			calibrate = function(g)
+				-- el panel de calibrar sale ENCIMA del menú v3 (en su propia
+				-- capa), con un velo: detrás se sigue viendo el diseño nuevo
+				local panel = home.calibrate.panel
+				local pg = player:WaitForChild("PlayerGui")
+				local layer = pg:FindFirstChild("CalibrarV3")
+				if not layer then
+					layer = Instance.new("ScreenGui")
+					layer.Name = "CalibrarV3"
+					layer.IgnoreGuiInset = true
+					layer.ResetOnSpawn = false
+					layer.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+					layer.DisplayOrder = (g.DisplayOrder or 10) + 2
+					local velo = Instance.new("Frame")
+					velo.Name = "Velo"
+					velo.BackgroundColor3 = Color3.fromRGB(12, 8, 5)
+					velo.BackgroundTransparency = 0.45
+					velo.BorderSizePixel = 0
+					velo.Size = UDim2.fromScale(1, 1)
+					velo.Parent = layer
+					layer.Parent = pg
+				end
+				local home0 = panel and panel.Parent
+				if panel then
+					panel.Parent = layer
+				end
+				layer.Enabled = true
+				home.calibrate.open()
+				task.spawn(function()
+					task.wait(0.4)
+					while home.calibrate.isOpen and home.calibrate.isOpen() do
+						task.wait(0.25)
+					end
+					layer.Enabled = false
+					if panel and home0 then
+						panel.Parent = home0
+					end
+				end)
+			end,
+			story = function()
+				if state == "menu" then
+					local world = worldFilter
+					lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, function()
+						enterLobby(world)
+						task.delay(0.8, function()
+							lobbyUI.playStory(false)
+						end)
+					end)
+				end
+			end,
 			edit = openLevelEditor,
 			playEditor = home.playEditorLevel,
 			onOfficialsChanged = refreshOfficials,

@@ -115,7 +115,8 @@ function MenusV3.build(deps)
 
 	local fondo = Instance.new("Frame")
 	fondo.Name = "Fondo"
-	fondo.BackgroundColor3 = Color3.fromRGB(20, 14, 10)
+	-- (16/11/2026) base marrón cálida (no negra) y la pared de tablones entera
+	fondo.BackgroundColor3 = Color3.fromRGB(46, 31, 21)
 	fondo.BorderSizePixel = 0
 	fondo.Size = UDim2.fromScale(1, 1)
 	fondo.Parent = gui
@@ -137,8 +138,9 @@ function MenusV3.build(deps)
 		o.Parent = fondo
 		return o
 	end
-	capaFondo("Pared", "pared", 1, C.FondoPared or 0.72)
-	capaFondo("Velo", "velo", 2, 1)
+	capaFondo("Pared", "pared", 1, 1)
+	-- la viñeta de Grok, más suave: oscurece los bordes sin apagar la madera
+	capaFondo("Velo", "velo", 2, 0.55)
 	local viga = capaFondo("Viga", "viga", 3, 1)
 	viga.ScaleType = Enum.ScaleType.Tile
 	viga.TileSize = UDim2.fromOffset(C.Piezas.viga and C.Piezas.viga.w or 512, 56)
@@ -198,6 +200,65 @@ function MenusV3.build(deps)
 			end
 		end)
 	end
+
+	--[[
+		(16/11/2026) NUESTRAS ISLAS DINÁMICAS en el escenario de Niveles (el
+		dueño: "que esté todo el modelo de Grok, pero con nuestras islas"):
+		un visor fuera de la página (no se rehace al cambiar de pestaña)
+		donde LevelSelect.buildDiorama arma la isla del nivel (su portada si
+		la tiene) y la cámara gira despacio, como en el menú de antes.
+	]]
+	local LevelSelect = require(script.Parent:WaitForChild("LevelSelect"))
+	local RunService = game:GetService("RunService")
+	local isla = Instance.new("ViewportFrame")
+	isla.Name = "Isla"
+	isla.BackgroundTransparency = 1
+	-- (proporción de las portadas, 632x354; centrada sobre la tarima)
+	isla.Position = UDim2.fromOffset(290, 300)
+	isla.Size = UDim2.fromOffset(620, 348)
+	isla.ZIndex = 2
+	isla.Visible = false
+	isla.Parent = marco
+	local islaCam = Instance.new("Camera")
+	islaCam.FieldOfView = 32
+	islaCam.Parent = isla
+	isla.CurrentCamera = islaCam
+	local islaCentro, islaRadio, islaPortada = Vector3.zero, 60, nil
+	local function construirIsla(id)
+		if isla:GetAttribute("Nivel") == id then
+			return
+		end
+		isla:SetAttribute("Nivel", id)
+		local ok, c, r, info = pcall(LevelSelect.buildDiorama, isla, id)
+		if ok then
+			islaCentro, islaRadio, islaPortada = c or Vector3.zero, r or 60, info
+		end
+		if islaPortada then
+			isla.Ambient = Color3.fromRGB(178, 170, 178)
+			isla.LightColor = Color3.fromRGB(255, 244, 228)
+			isla.LightDirection = Vector3.new(-0.7, -1.2, 0.4)
+		else
+			isla.Ambient = Color3.fromRGB(150, 146, 150)
+			isla.LightColor = Color3.fromRGB(255, 240, 220)
+			isla.LightDirection = Vector3.new(-1, -1.6, -0.5)
+		end
+	end
+	RunService.RenderStepped:Connect(function()
+		if not (gui.Enabled and isla.Visible) then
+			return
+		end
+		if islaPortada then
+			local yaw = (islaPortada.yaw or 0) + math.sin(os.clock() * 0.35) * 0.1
+			local r = islaRadio * 2.4
+			local eye = islaCentro + Vector3.new(math.cos(yaw) * r, r * 0.5, math.sin(yaw) * r)
+			islaCam.CFrame = CFrame.lookAt(eye, islaCentro + Vector3.new(0, 3 + math.sin(os.clock() * 0.6) * 0.4, 0))
+		else
+			local angle = os.clock() * 0.18 + 0.6
+			local r = islaRadio * 2.75
+			local eye = islaCentro + Vector3.new(math.cos(angle) * r, r * 0.58, math.sin(angle) * r)
+			islaCam.CFrame = CFrame.lookAt(eye, islaCentro + Vector3.new(0, 6, 0))
+		end
+	end)
 
 	local blur = Instance.new("BlurEffect")
 	blur.Name = "MenusV3Blur"
@@ -310,9 +371,11 @@ function MenusV3.build(deps)
 		poner("Nivel_Duración", info.dur)
 		poner("Nivel_Ritmo", info.bpm)
 		poner("Nivel_Coronas", info.diamantes)
-		if mapa.Diorama and esDiorama(C, mapa.Diorama.Image) then
-			mapa.Diorama.Image = C.Imagenes[info.arte] or mapa.Diorama.Image
+		-- la imagen de Grok se esconde: va nuestra isla dinámica
+		if mapa.Diorama then
+			mapa.Diorama.Visible = false
 		end
+		construirIsla(id)
 		-- lo que en la maqueta eran textos fijos
 		for _, t in ipairs(textos(capa)) do
 			if t:GetAttribute("V3") == "estado" or t.Text == "coronas · perfecto: todo recogido" then
@@ -340,7 +403,11 @@ function MenusV3.build(deps)
 				pintarNivel()
 			end
 		end)
-		poner("Nivel_Record", run and string.format("Récord: %s · %.0f ms", run.name, (run.accuracy or 0) * 1000)
+		local quien = run and tostring(run.name or "") or ""
+		if #quien > 12 then
+			quien = string.sub(quien, 1, 11) .. "…"
+		end
+		poner("Nivel_Record", run and string.format("Récord: %s · %.0f ms", quien, (run.accuracy or 0) * 1000)
 			or (run == false and "Sin récord: ¿serás el primero?" or "Récord: …"))
 		poner("Guias_Valor", deps.guideOn() and "Guías: sí" or "Guías: no")
 		-- bloqueado (una Pista cerrada): JUGAR lleva al de siempre, que lo explica
@@ -449,6 +516,7 @@ function MenusV3.build(deps)
 	----------------------------------------------------------------
 	-- EDITOR
 
+	local enviarRevision, abrirCodigo -- (más abajo)
 	local planos = {} -- entradas de los 3 planos que se ven
 	local todos = {}
 
@@ -504,6 +572,194 @@ function MenusV3.build(deps)
 		return o
 	end
 
+	-- un tablón de Grok con filas que se pueden tocar (y "tocar fuera" cierra)
+	local function tablonFilas(x, y, titulo, filas)
+		vaciar(encima)
+		local alto = 90 + #filas * 58
+		local elems = {
+			{ t = "img", p = "tablon", r = { x, y, 400, alto } },
+			{ t = "txt", s = titulo, r = { x + 30, y + 28, 340, 30 }, tam = 26, fuente = "titulo", col = "#E2B04A", alin = "izq" },
+		}
+		for k, f in ipairs(filas) do
+			table.insert(elems, { t = "txt", s = f.texto, r = { x + 40, y + 70 + (k - 1) * 58, 320, 30 }, tam = 24, fuente = "texto", col = f.color or "#F4E6CC", alin = "izq", id = "Fila_" .. k })
+		end
+		local fuera = Instance.new("TextButton")
+		fuera.BackgroundTransparency = 1
+		fuera.Text = ""
+		fuera.Size = UDim2.fromScale(1, 1)
+		fuera.ZIndex = 0
+		fuera.Parent = encima
+		fuera.Activated:Connect(function()
+			vaciar(encima)
+		end)
+		local m, anims = K.construir(encima, elems)
+		K.entrada(anims)
+		for k, f in ipairs(filas) do
+			K.alPulsar(pulsable(m["Fila_" .. k]), function()
+				vaciar(encima)
+				f.fn()
+			end)
+		end
+		return m
+	end
+
+	-- LAS PISTAS (Niveles): elegir de qué Pista son las postales, y si la
+	-- del nivel está cerrada, abrirla (notas o Fast Pass), sin el menú de antes
+	local Pistas = nil
+	pcall(function()
+		Pistas = require(Modules:WaitForChild("Pistas"))
+	end)
+	local function elegirPista()
+		if not (Pistas and deps.setPista) then
+			alDeSiempre("niveles")
+			return
+		end
+		local filas = {}
+		for _, p in ipairs(Pistas.LIST) do
+			local open = deps.pistaOpen and deps.pistaOpen(p.id)
+			local ready = Pistas.ready and Pistas.ready(p)
+			local estado = (not ready) and " · pronto" or ((not open) and " · cerrada" or "")
+			local actualP = deps.pista and deps.pista() == p.id
+			table.insert(filas, {
+				texto = string.format("%d · %s%s", p.n, p.name, estado),
+				color = actualP and "#E2B04A" or ((ready and open) and "#F4E6CC" or "#9C8C7C"),
+				fn = function()
+					deps.setPista(p.id)
+					pagina = 0
+					mostrar("Niveles", true)
+				end,
+			})
+		end
+		table.insert(filas, { texto = "Todos los niveles", color = (deps.pista and deps.pista()) and "#F4E6CC" or "#E2B04A", fn = function()
+			deps.setPista(nil)
+			pagina = 0
+			mostrar("Niveles", true)
+		end })
+		tablonFilas(40, 280, "Las Pistas", filas)
+	end
+	local function pistaCerrada(id)
+		local p = Pistas and (Pistas.pistaOfLevel(id or "") or (deps.pista and deps.pista() and Pistas.byId(deps.pista())))
+		if not p then
+			alDeSiempre("niveles")
+			return
+		end
+		local _, why = deps.pistaOpen(p.id)
+		local filas = {
+			{ texto = string.format("Abrir con %d notas", Pistas.NOTES_PRICE or 4000), fn = function()
+				local result = deps.buyPista and deps.buyPista(p.id)
+				if result and result.ok then
+					avisar("¡Abierta! Ya puedes jugar sus niveles.", 4)
+					mostrar("Niveles", true)
+				else
+					avisar((result and result.why) or "No se pudo abrir.", 4)
+				end
+			end },
+			{ texto = "Fast Pass (Robux)", color = "#9BD08A", fn = function()
+				if not (deps.fastPass and deps.fastPass("siguiente")) then
+					avisar("El Fast Pass llega muy pronto.", 4)
+				end
+			end },
+		}
+		tablonFilas(1080, 300, why and (tostring(why)) or (p.name .. ": cerrada"), filas)
+	end
+
+	-- ENVIAR A REVISIÓN (los jugadores): la dificultad que crees que tiene
+	local Submissions = nil
+	pcall(function()
+		Submissions = require(Modules:WaitForChild("Submissions"))
+	end)
+	enviarRevision = function(entry)
+		if not (Submissions and deps.remotes.submit) then
+			alDeSiempre("editor")
+			return
+		end
+		local pending = entry.review and entry.review.status == "pending"
+		local function send(difficulty)
+			avisar(difficulty == "cancel" and "Retirando…" or ("Enviando " .. tostring(entry.name) .. "…"), 10)
+			local ok, result = pcall(function()
+				return deps.remotes.submit:InvokeServer(entry.id, difficulty)
+			end)
+			if ok and typeof(result) == "table" and result.ok then
+				avisar(difficulty == "cancel" and "Retirado de la revisión." or "¡Enviado! El dueño lo jugará y te dirá qué le parece.", 5)
+				mostrar("Editor", true)
+			else
+				avisar((ok and typeof(result) == "table" and result.error) or "No se pudo enviar.", 5)
+			end
+		end
+		local filas = {}
+		for _, d in ipairs(Submissions.DIFFICULTIES) do
+			table.insert(filas, { texto = d.text, fn = function()
+				send(d.id)
+			end })
+		end
+		if pending then
+			table.insert(filas, { texto = "Retirar de la revisión", color = "#E2504F", fn = function()
+				send("cancel")
+			end })
+		end
+		tablonFilas(1000, 300, pending and "En revisión: ¿cambiar?" or "¿Qué dificultad tiene?", filas)
+	end
+
+	-- ABRIR UN CÓDIGO (Comunidad): la caja para escribirlo y el botón dorado
+	abrirCodigo = function()
+		vaciar(encima)
+		local fuera = Instance.new("TextButton")
+		fuera.BackgroundTransparency = 1
+		fuera.Text = ""
+		fuera.Size = UDim2.fromScale(1, 1)
+		fuera.ZIndex = 0
+		fuera.Parent = encima
+		fuera.Activated:Connect(function()
+			vaciar(encima)
+		end)
+		local m, anims = K.construir(encima, {
+			{ t = "img", p = "tablon", r = { 40, 280, 460, 300 } },
+			{ t = "txt", s = "Abrir un código", r = { 75, 310, 380, 32 }, tam = 28, fuente = "titulo", col = "#E2B04A", alin = "izq" },
+			{ t = "txt", s = "Te llega una copia del nivel para tu Editor", r = { 75, 350, 390, 26 }, tam = 19, fuente = "texto", col = "#C4AE90", alin = "izq" },
+			{ t = "img", p = "boton_primario", r = { 150, 480, 240, 76 }, id = "Boton_AbrirCodigo" },
+			{ t = "txt", s = "Abrir", r = { 215, 497, 110, 40 }, tam = 36, fuente = "titulo", col = "#2A1D15", alin = "centro" },
+		})
+		K.entrada(anims)
+		local caja = Instance.new("TextBox")
+		caja.Name = "Codigo"
+		caja.PlaceholderText = "ABC-123"
+		caja.Text = ""
+		caja.ClearTextOnFocus = false
+		caja.Font = Enum.Font.FredokaOne
+		caja.TextSize = 34
+		caja.TextColor3 = Color3.fromRGB(42, 29, 21)
+		caja.PlaceholderColor3 = Color3.fromRGB(140, 120, 100)
+		caja.BackgroundColor3 = Color3.fromRGB(244, 230, 204)
+		caja.Position = UDim2.fromOffset(80, 395)
+		caja.Size = UDim2.fromOffset(380, 64)
+		caja.ZIndex = 300
+		caja.Parent = encima
+		local c = Instance.new("UICorner")
+		c.CornerRadius = UDim.new(0, 14)
+		c.Parent = caja
+		local s = Instance.new("UIStroke")
+		s.Color = Color3.fromRGB(226, 176, 74)
+		s.Thickness = 2
+		s.Parent = caja
+		K.alPulsar(m.Boton_AbrirCodigo, function()
+			local code = deps.ShareCode.normalize(caja.Text)
+			if not code then
+				avisar("Escribe un código de 6 letras y números (sin O ni I).", 4)
+				return
+			end
+			avisar("Buscando " .. deps.ShareCode.pretty(code) .. "…", 10)
+			local ok, result = pcall(function()
+				return deps.remotes.import:InvokeServer(code)
+			end)
+			if ok and typeof(result) == "table" and result.ok then
+				vaciar(encima)
+				avisar("Listo: " .. tostring(result.name or "el nivel") .. " está en tu Editor.", 5)
+			else
+				avisar((ok and typeof(result) == "table" and result.error) or "No se pudo abrir el código.", 5)
+			end
+		end)
+	end
+
 	local function menuOpciones(i, entry)
 		vaciar(encima)
 		local m = K.construir(encima, C.Capas.EditorOpciones)
@@ -527,7 +783,7 @@ function MenusV3.build(deps)
 		K.alPulsar(pulsable(m.Menu_Oficial), function()
 			vaciar(encima)
 			if not deps.canMarkOfficial then
-				alDeSiempre("editor")
+				enviarRevision(entry)
 				return
 			end
 			local ok, result = pcall(function()
@@ -561,6 +817,74 @@ function MenusV3.build(deps)
 		end)
 		K.alPulsar(pulsable(m.Menu_Borrar), function()
 			confirmarBorrar(entry)
+		end)
+	end
+
+	-- (16/11/2026) MÁS AJUSTES del Perfil, sin salir al menú de antes: el
+	-- tablón de opciones de Grok (el mismo del ⋯ del Editor) con Calibrar
+	-- ritmo (tu retraso de verdad), Modo oscuro y Ver el prólogo, y sus
+	-- iconos del paquete v4.
+	local ICONOS_V4 = nil
+	pcall(function()
+		ICONOS_V4 = require(Modules:WaitForChild("KitV4"):WaitForChild("IconosV4Config")).Imagenes
+	end)
+	local function menuAjustes()
+		vaciar(encima)
+		local m = K.construir(encima, C.Capas.EditorOpciones)
+		local menu = m.Menu_Opciones
+		if menu then
+			menu.Position = UDim2.fromOffset(40, 420)
+		end
+		local fuera = Instance.new("TextButton")
+		fuera.BackgroundTransparency = 1
+		fuera.Text = ""
+		fuera.Size = UDim2.fromScale(1, 1)
+		fuera.ZIndex = 0
+		fuera.Parent = encima
+		fuera.Activated:Connect(function()
+			vaciar(encima)
+		end)
+		local crema = Color3.fromRGB(244, 230, 204)
+		local function textos3()
+			if m.Menu_Oficial then
+				m.Menu_Oficial.Text = string.format("Calibrar (%d ms)", deps.offsetMs and deps.offsetMs() or 0)
+			end
+			if m.Menu_Copiar then
+				m.Menu_Copiar.Text = (deps.darkOn and deps.darkOn()) and "Modo oscuro: sí" or "Modo oscuro: no"
+			end
+			if m.Menu_Borrar then
+				m.Menu_Borrar.Text = "Ver el prólogo"
+				m.Menu_Borrar.TextColor3 = crema
+			end
+		end
+		textos3()
+		-- los iconos de cada fila, los del paquete v4
+		local cambio = { [C.Imagenes.ic_estrella or ""] = "ic_calibrar", [C.Imagenes.ic_copiar or ""] = "ic_modo_oscuro", [C.Imagenes.ic_papelera or ""] = "ic_historia" }
+		if menu and ICONOS_V4 then
+			for _, d in ipairs(menu:GetDescendants()) do
+				if d:IsA("ImageLabel") and cambio[d.Image] and ICONOS_V4[cambio[d.Image]] then
+					d.Image = ICONOS_V4[cambio[d.Image]]
+					d.ImageColor3 = crema
+				end
+			end
+		end
+		K.alPulsar(pulsable(m.Menu_Oficial), function()
+			vaciar(encima)
+			if deps.calibrate then
+				deps.calibrate(gui)
+			end
+		end)
+		K.alPulsar(pulsable(m.Menu_Copiar), function()
+			if deps.toggleDark then
+				deps.toggleDark()
+			end
+			textos3()
+		end)
+		K.alPulsar(pulsable(m.Menu_Borrar), function()
+			vaciar(encima)
+			if deps.story then
+				deps.story()
+			end
 		end)
 	end
 
@@ -647,6 +971,7 @@ function MenusV3.build(deps)
 		vaciar(encima)
 		local cambio = nombre ~= actual
 		actual = nombre
+		isla.Visible = nombre == "Niveles"
 		gui.Enabled = true
 		blur.Enabled = true
 		K.tween(blur, "velo", { Size = 18 })
@@ -728,7 +1053,7 @@ function MenusV3.build(deps)
 			K.alPulsar(mapa.Boton_Jugar, function()
 				local id = deps.levels()[deps.index()]
 				if id and deps.locked and deps.locked(id) then
-					alDeSiempre("niveles")
+					pistaCerrada(id)
 					return
 				end
 				deps.play()
@@ -741,8 +1066,10 @@ function MenusV3.build(deps)
 				deps.openLine(gui)
 			end)
 			pararLatido = K.latido(mapa.Boton_Jugar)
-			chip(1, "Las Pistas", "ic_bandera", function()
-				alDeSiempre("niveles")
+			local pid = deps.pista and deps.pista()
+			local pp = pid and Pistas and Pistas.byId(pid)
+			chip(1, pp and pp.name or "Las Pistas", "ic_bandera", function()
+				elegirPista()
 			end)
 		elseif nombre == "Records" then
 			pintarRecords()
@@ -771,7 +1098,7 @@ function MenusV3.build(deps)
 			end)
 			pararLatido = K.latido(mapa.Boton_IrEditor)
 			chip(1, "Abrir un código", "ic_codigo", function()
-				alDeSiempre("comunidad")
+				abrirCodigo()
 			end)
 		elseif nombre == "Editor" then
 			planos = {}
@@ -824,13 +1151,40 @@ function MenusV3.build(deps)
 				table.sort(orden, function(a, b)
 					return (a.updated or 0) > (b.updated or 0)
 				end)
-				planos = { orden[1], orden[2], orden[3] }
-				pintarEditor()
-				if #todos > 3 then
-					chip(1, string.format("Ver todos (%d)", #todos), "ic_editor", function()
-						alDeSiempre("editor")
+				-- (16/11/2026) todos tus niveles, de 3 en 3 con flechas (sin
+				-- salir al menú de antes)
+				local paginaEd = 0
+				local function ponerPagina()
+					planos = { orden[paginaEd * 3 + 1], orden[paginaEd * 3 + 2], orden[paginaEd * 3 + 3] }
+					pintarEditor()
+					if mapa.Boton_EdAnterior then
+						mapa.Boton_EdAnterior.Visible = paginaEd > 0
+					end
+					if mapa.Boton_EdSiguiente then
+						mapa.Boton_EdSiguiente.Visible = (paginaEd + 1) * 3 < #orden
+					end
+					if mapa.Ed_Pagina then
+						mapa.Ed_Pagina.Text = #orden > 3 and string.format("%d / %d", paginaEd + 1, math.ceil(#orden / 3)) or ""
+					end
+				end
+				if #orden > 3 then
+					local m = K.construir(capa, {
+						{ t = "img", p = "boton_disco", r = { 800, 470, 72, 72 }, id = "Boton_EdAnterior" },
+						{ t = "icono", p = "ic_chevron_izq", r = { 818, 488, 36, 36 }, col = "#F4E6CC" },
+						{ t = "img", p = "boton_disco", r = { 1846, 470, 72, 72 }, id = "Boton_EdSiguiente" },
+						{ t = "icono", p = "ic_chevron_der", r = { 1864, 488, 36, 36 }, col = "#F4E6CC" },
+						{ t = "txt", s = "", r = { 1290, 720, 160, 30 }, tam = 24, fuente = "texto", col = "#C4AE90", alin = "centro", id = "Ed_Pagina" },
+					}, nil, mapa)
+					K.alPulsar(m.Boton_EdAnterior, function()
+						paginaEd = math.max(0, paginaEd - 1)
+						ponerPagina()
+					end)
+					K.alPulsar(m.Boton_EdSiguiente, function()
+						paginaEd += 1
+						ponerPagina()
 					end)
 				end
+				ponerPagina()
 			end)
 		elseif nombre == "Perfil" then
 			-- los ajustes, por debajo de los botones de Roblox
@@ -862,7 +1216,7 @@ function MenusV3.build(deps)
 				end
 			end)
 			chip(3, "Más ajustes", "ic_ajustes", function()
-				alDeSiempre("perfil")
+				menuAjustes()
 			end)
 			task.spawn(function()
 				if deps.refreshProgress then

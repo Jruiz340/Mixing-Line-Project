@@ -39,6 +39,9 @@ function MountsClient.start()
 	local function clear(plr)
 		local m = mounts[plr]
 		if m then
+			if m.anim and m.gestor then
+				pcall(m.gestor.quitar, m.gestor, m.anim)
+			end
 			m.model:Destroy()
 			mounts[plr] = nil
 		end
@@ -56,6 +59,13 @@ function MountsClient.start()
 			end
 			clear(plr)
 			if typeof(kind) == "string" then
+				-- (16/11/2026) el animal voxel con sus clips de montar, si lo hay
+				local okV, vm, va, vg = pcall(LobbyFauna.voxelMount, kind)
+				if okV and vm then
+					vm.Parent = folder
+					mounts[plr] = { model = vm, anim = va, gestor = vg, kind = kind }
+					return
+				end
 				local ok, model, rest = pcall(LobbyFauna.mountModel, kind)
 				if ok and model then
 					model.Parent = folder
@@ -83,11 +93,26 @@ function MountsClient.start()
 				local yaw = math.atan2(-look.X, -look.Z)
 				local speed = Vector3.new(root.AssemblyLinearVelocity.X, 0, root.AssemblyLinearVelocity.Z).Magnitude
 				-- un trote suave al andar (sube y baja un pelo)
+				if m.anim then
+					local cf = CFrame.new(p.X, Lobby.groundY(p) + 0.02, p.Z) * CFrame.Angles(0, yaw, 0)
+					local giro = m.yaw and math.deg(math.atan2(math.sin(yaw - m.yaw), math.cos(yaw - m.yaw))) * 60 or 0
+					m.yaw = yaw
+					m.anim:mover(cf, speed, math.clamp(giro, -400, 400))
+					-- de lejos el motor no lo mueve (LOD): se coloca aquí
+					local cam = workspace.CurrentCamera
+					if not m.placed or (cam and (cam.CFrame.Position - p).Magnitude > 140) then
+						m.anim.raiz.CFrame = cf
+						m.placed = true
+					end
+					continue
+				end
 				local bob = speed > 1 and math.abs(math.sin(t * 9 + m.phase)) * 0.18 or 0
 				local base = CFrame.new(p.X, Lobby.groundY(p) + 0.12 + bob, p.Z) * CFrame.Angles(0, yaw, 0)
 				for part, cf in pairs(m.rest) do
 					part.CFrame = base * cf
 				end
+			elseif m.anim then
+				m.anim.raiz.CFrame = CFrame.new(0, -500, 0)
 			else
 				for part in pairs(m.rest) do
 					part.CFrame = CFrame.new(0, -500, 0)

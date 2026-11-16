@@ -5714,3 +5714,26 @@ capas base/acción/aditiva, respiración, parpadeo, mirar al jugador, LOD) y
   (la pieza de latón con el corte en 9 de la dorada). `P.imagen` ahora pone
   el recorte de SU pieza, así no pasa en ninguna pantalla v4.
 - El HUD de la plaza también se aparta mientras hay barra de minijuego.
+
+### Segunda vuelta a lo de Grok (16/11/2026, lo pidió el dueño; visto con Play)
+- **Niveles v3 con NUESTRAS islas dinámicas**: la imagen del diorama de
+  Grok se esconde y en el escenario va un visor (`MenusV3`, "Isla") donde
+  `LevelSelect.buildDiorama` arma la isla del nivel (con su portada) y la
+  cámara gira despacio, como antes. Todo lo demás, el diseño de Grok.
+- **Nada del menú de antes**: "Más ajustes" del Perfil es el tablón de
+  Grok (Calibrar con tu retraso, Modo oscuro, Ver el prólogo, iconos v4) y
+  la calibración sale ENCIMA del menú v3 con un velo; "Las Pistas" es un
+  tablón con las 7 (pronto / cerrada) y "Todos los niveles"; con la Pista
+  cerrada, JUGAR ofrece abrirla con notas o Fast Pass; "Abrir un código"
+  es un tablón con su caja y botón dorado; el Editor pasa de 3 en 3 con
+  flechas (todos tus niveles); "Enviar a revisión" elige la dificultad en
+  un tablón (o retira si ya está en revisión).
+- **Fondo**: la pared de tablones entera sobre un marrón cálido (antes
+  casi negro) y la viñeta más suave.
+- **Animales**: la montura que ven los demás es el animal voxel con sus
+  clips de montar (`LobbyFauna.voxelMount`); el susto al huir
+  (`asustado`) y menear la cola cuando está contento (`menear_cola`).
+  Comprobado con Play: los cercanos se animan y caminan.
+- Récord con nombres largos recortado ("…"); el icono del juego de Grok
+  (1024 y 512) está en `assets/branding/icono_juego_v4_*.png` para ponerlo
+  en Creator Hub.

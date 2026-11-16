@@ -164,6 +164,8 @@ function Calibrate.build(gui, ctx)
 	function self.isOpen()
 		return panel.Visible
 	end
+	-- (16/11/2026) el marco, para que el menú v3 lo saque a su capa
+	self.panel = panel
 
 	return self
 end

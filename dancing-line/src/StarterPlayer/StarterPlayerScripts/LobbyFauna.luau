@@ -1133,6 +1133,20 @@ end
 -- (15/11/2026) Un animal suelto, quieto, para que los DEMÁS vean a quien
 -- lo monta (MountsClient): el modelo y la pose de cada pieza respecto al
 -- suelo bajo el animal.
+-- (16/11/2026) la montura que ven los DEMÁS (MountsClient), voxel y con
+-- sus clips de montar. Devuelve el modelo, su animador y el gestor.
+local mountGestor = nil
+function LobbyFauna.voxelMount(kind)
+	if not (Voxel and Voxel.Data[kind]) then
+		return nil
+	end
+	mountGestor = mountGestor or Voxel.AA.gestor()
+	local m = Voxel.CA.construir(kind, CFrame.new(0, -500, 0), nil)
+	local a = mountGestor:agregar(m, { semilla = math.random(1, 1e6) })
+	a.montado = true
+	return m, a, mountGestor
+end
+
 function LobbyFauna.mountModel(kind)
 	local def = S[kind]
 	if not def then
@@ -1436,6 +1450,22 @@ function LobbyFauna.create(folder)
 			an:mirar(nil)
 		end
 		a.vLook = p ~= nil and (p - pos).Magnitude < 16
+		-- huye: el susto (una vez por huida)
+		local fleeing = a.fleeing ~= nil
+		if fleeing ~= (a.vFlee or false) then
+			a.vFlee = fleeing
+			if fleeing and an:tiene("asustado") then
+				pcall(an.accion, an, "asustado")
+			end
+		end
+		-- contento (caricia, comida, cepillo): menea la cola los que saben
+		local happy = (a.happyUntil or 0) > now
+		if happy ~= (a.vHappy or false) then
+			a.vHappy = happy
+			if an:tiene("menear_cola") then
+				pcall(an.aditivo, an, "menear_cola", happy and 1 or 0)
+			end
+		end
 		-- la acción de la IA (sentarse, dormir, olfatear...) -> su clip
 		local k = a.action and a.action.kind or nil
 		if k ~= a.vAct then
