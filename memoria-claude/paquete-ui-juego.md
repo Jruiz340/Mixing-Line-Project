@@ -28,3 +28,5 @@ También el 15/11: la bienvenida ya no muestra el nombre gigante (el dueño: "no
 15/11 (noche): APROBADOS por el dueño el campamento herido, el menú, la bienvenida y la tienda de cabaña; pero en la tienda le molestan los FONDOS NEGROS detrás de las fotos. "No más accesorios para la línea". Siguiente fase: el LOBBY (vaca, cueva, zonas); los niveles, lo último de todo.
 
 15/11 (cierre): montados la Premium v3 (`PremiumShopV3`) y el HUD v3 (`HudV3`) con datos reales (lo de ejemplo que no existe queda de escaparate "Pronto", el dueño lo pidió). Publicado versión 769. FALTAN los menús v3 (siguiente sesión). El dueño considera que Grok hace el mejor arte: `ENCARGO_GROK_UI.md` (raíz) lista lo que flojea y los encargos; cuando entregue, montar igual que la v3 (Kit3 + config, conectado a lo real).
+
+16/11/2026: paquetes v4 de Grok integrados en `DancingLine/KitV4` (resultados/pausa, celebraciones, diario, carga, animales, minijuegos, diálogos vestidos, iconos); capa `PantallasV4`. Sin ver con Play (Rojo estaba desconectado). Falta: barra en juego de minijuegos, Pesca v4, iconos viejos → v4. Ojo: en `patch.luau` cada bloque `<<<` lleva su propia línea `@@@ ruta`.
