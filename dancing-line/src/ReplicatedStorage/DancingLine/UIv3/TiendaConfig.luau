@@ -479,6 +479,8 @@ C.Paginas = {
 		{ t = "img", p = "chip_neutro", r = { 952, 852, 146, 46 } },
 		{ t = "arte", p = "arte_estandarte_morado", r = { 964.5, 846, 33, 54 } },
 		{ t = "txt", s = "Título", r = { 1008, 863, 54, 22 }, tam = 17, fuente = "texto", col = "#F4E6CC", alin = "izq" },
+		-- (18/11/2026) la mejora para siempre del Pack (Premium.PACK_BONUS / PACK_LUCK)
+		{ t = "txt", s = "Para siempre: +15 % de notas y suerte de pesca x1,5", r = { 540, 712, 520, 30 }, tam = 22, fuente = "texto", col = "#E2B04A", alin = "centro", borde = "#1A120D", grosor = 2 },
 		{ t = "img", p = "boton_primario", r = { 650, 914, 300, 100 }, id = "Comprar_PackPremium", anim = "pop" },
 		{ t = "precio", r = { 728, 934, 144, 54 }, n = 499, tam = 45, col = "#2A1D15" },
 		{ t = "img", p = "boton_halo", r = { 1300, 200, 420, 420 }, a = 0.6 },
@@ -728,7 +730,7 @@ C.Paginas = {
 		{ t = "img", p = "destello", r = { 695, 382, 34, 34 }, a = 0.9 },
 		{ t = "img", p = "destello", r = { 520, 450, 22, 22 }, a = 0.9 },
 		{ t = "txt", s = "aparece sobre tu nombre", r = { 423, 469, 234, 27 }, tam = 20, fuente = "texto", col = "#D9C6EA", alin = "centro" },
-		{ t = "arte", p = "arte_avatar", r = { 470, 575, 140, 185 }, id = "Vista_Avatar" },
+		{ t = "arte", p = "arte_avatar", r = { 432, 552, 216, 230 }, id = "Vista_Avatar" }, -- (18/11) aquí va la foto de TU avatar (Vitrina3D.avatar)
 		{ t = "txt", s = "Superestrella", r = { 478, 511, 124, 26 }, tam = 20, fuente = "titulo", col = "#F6D58A", alin = "centro", borde = "#1A120D", grosor = 2, id = "Vista_Titulo" },
 		{ t = "txt", s = "Atheus", r = { 497, 537, 86, 26 }, tam = 26, fuente = "titulo", col = "#F4E6CC", alin = "centro", borde = "#1A120D", grosor = 3 },
 		{ t = "img", p = "cinta_verde", r = { 430, 830, 220, 56 } },
@@ -904,6 +906,8 @@ C.PaginasTuyo = {
 		{ t = "img", p = "chip_neutro", r = { 952, 852, 146, 46 } },
 		{ t = "arte", p = "arte_estandarte_morado", r = { 964.5, 846, 33, 54 } },
 		{ t = "txt", s = "Título", r = { 1008, 863, 54, 22 }, tam = 17, fuente = "texto", col = "#F4E6CC", alin = "izq" },
+		-- (18/11/2026) la mejora para siempre del Pack (Premium.PACK_BONUS / PACK_LUCK)
+		{ t = "txt", s = "Para siempre: +15 % de notas y suerte de pesca x1,5", r = { 540, 712, 520, 30 }, tam = 22, fuente = "texto", col = "#E2B04A", alin = "centro", borde = "#1A120D", grosor = 2 },
 		{ t = "img", p = "boton_secundario", r = { 650, 914, 300, 100 }, id = "Comprar_PackPremium" },
 		{ t = "icono", p = "ic_check", r = { 684, 941, 40, 40 }, col = "#E2B04A" },
 		{ t = "txt", s = "Equipado", r = { 732.7, 943, 187, 49 }, tam = 45, fuente = "titulo", col = "#E2B04A", alin = "izq" },

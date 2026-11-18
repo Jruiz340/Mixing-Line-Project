@@ -841,10 +841,38 @@ local function buildEditorFloor()
 end
 buildEditorFloor()
 
+--[[
+	(18/11/2026) CADA EDITOR ES PRIVADO: todos los que editan aparecen junto
+	al origen, así que el servidor los pone en un grupo de colisión que no
+	choca consigo mismo (no se empujan ni se suben unos encima de otros).
+	Que no se VEAN lo hace cada cliente (Editor/Walk, hideOthers).
+]]
+local PhysicsService = game:GetService("PhysicsService")
+local EDITOR_GROUP = "EditorPrivado"
+pcall(function()
+	PhysicsService:RegisterCollisionGroup(EDITOR_GROUP)
+end)
+pcall(function()
+	PhysicsService:CollisionGroupSetCollidable(EDITOR_GROUP, EDITOR_GROUP, false)
+end)
+
+local function privateCharacter(character)
+	local function put(d)
+		if d:IsA("BasePart") then
+			d.CollisionGroup = EDITOR_GROUP
+		end
+	end
+	for _, d in ipairs(character:GetDescendants()) do
+		put(d)
+	end
+	character.DescendantAdded:Connect(put)
+end
+
 local function spawnEditor(player)
 	player:LoadCharacter()
 	local character = player.Character
 	if character and character:WaitForChild("HumanoidRootPart", 5) then
+		privateCharacter(character)
 		character:PivotTo(EDITOR_SPAWN)
 	end
 end

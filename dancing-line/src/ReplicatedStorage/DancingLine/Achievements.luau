@@ -36,6 +36,44 @@ Achievements.LIST = {
 	{ id = "jinete", name = "Jinete", desc = "Monta a tres animales distintos", stat = "rides", goal = 3, reward = 120 },
 	{ id = "ladron-pollitos", name = "Ladrón de pollitos", desc = "Roba un pollito y aguanta 25 segundos sin que la gallina te alcance", stat = "pollito", goal = 1, reward = 150, secret = true },
 	{ id = "guardabosques", name = "Guardabosques", desc = "Completa los nueve eventos de animales", stat = "animalEvents", goal = 9, reward = 300, secret = true },
+
+	--[[
+		(18/11/2026) MÁS LOGROS, MÁS VARIADOS (el dueño: "nuevos logros más
+		dinámicos y variados"). Escalones de los de siempre (II y III, para
+		que siempre haya una meta cerca) y metas de todo lo que hay en el
+		juego: la ruleta, el cofre de racha, el desafío, los minijuegos, la
+		pesca, los cubos y las Pistas. `badge`: también es una insignia de
+		Roblox (Config.badges; se dan desde ProgressService).
+	]]
+	{ id = "niveles-4", name = "Trotamundos", desc = "Completa 4 niveles distintos", stat = "levelsDone", goal = 4, reward = 200 },
+	{ id = "coleccionista-2", name = "Cazador de diamantes", desc = "Junta 100 diamantes (tus mejores marcas)", stat = "diamonds", goal = 100, reward = 250 },
+	{ id = "coleccionista-3", name = "Mina de diamantes", desc = "Junta 300 diamantes", stat = "diamonds", goal = 300, reward = 500 },
+	{ id = "coronas-10", name = "Diez coronas", desc = "Junta 10 coronas", stat = "crowns", goal = 10, reward = 150 },
+	{ id = "coronas-30", name = "Corte real", desc = "Junta 30 coronas", stat = "crowns", goal = 30, reward = 400 },
+	{ id = "perfecto-3", name = "Perfeccionista", desc = "Haz 3 niveles perfectos (todos sus diamantes)", stat = "perfects", goal = 3, reward = 300 },
+	{ id = "ritmo-10", name = "Metrónomo humano", desc = "Completa 10 niveles con menos de 40 ms de error medio", stat = "precise", goal = 10, reward = 400 },
+	{ id = "maratonista-2", name = "Incansable", desc = "Juega 500 partidas", stat = "runs", goal = 500, reward = 500 },
+	{ id = "ahorrador-2", name = "Gran ahorro", desc = "Gana 20 000 notas jugando", stat = "notasEarned", goal = 20000, reward = 600 },
+	{ id = "estiloso-2", name = "Armario lleno", desc = "Consigue 25 diseños", stat = "skinsOwned", goal = 25, reward = 300 },
+	{ id = "creador-3", name = "Arquitecto", desc = "Verifica 3 niveles tuyos en el editor", stat = "verified", goal = 3, reward = 300 },
+	{ id = "ruleta-1", name = "¡Gira la rueda!", desc = "Gira la Ruleta del ritmo", stat = "ruleta", goal = 1, reward = 30 },
+	{ id = "ruleta-25", name = "Rueda de la fortuna", desc = "Gira la Ruleta 25 veces", stat = "ruleta", goal = 25, reward = 250 },
+	{ id = "ruleta-cofre", name = "¡El cofre grande!", desc = "Gana el cofre de la Ruleta", stat = "ruletaCofre", goal = 1, reward = 150 },
+	{ id = "racha-7", name = "Semana perfecta", desc = "Llega a 7 días de racha en el cofre diario", stat = "streakMax", goal = 7, reward = 300 },
+	{ id = "desafio-1", name = "Retado", desc = "Supera un desafío diario", stat = "challenges", goal = 1, reward = 100 },
+	{ id = "desafio-10", name = "Campeón del día", desc = "Supera 10 desafíos diarios", stat = "challenges", goal = 10, reward = 400 },
+	{ id = "minijuegos-20", name = "Jugón de la plaza", desc = "Juega 20 partidas de minijuegos en el parque", stat = "minigames", goal = 20, reward = 150 },
+	{ id = "pesca-25", name = "Pescador", desc = "Pesca 25 peces en el lago", stat = "fish", goal = 25, reward = 150 },
+	{ id = "cubo-1", name = "Curioso", desc = "Usa un cubo para probar un nivel cerrado", stat = "cubes", goal = 1, reward = 100 },
+	{ id = "pista-1", name = "Pista completa", desc = "Completa todos los niveles de una Pista", stat = "pistas", goal = 1, reward = 300 },
+	{ id = "caidas-500", name = "Inquebrantable", desc = "Cae 500 veces y sigue jugando", stat = "deaths", goal = 500, reward = 300, secret = true },
+}
+
+-- (18/11/2026) Los que también son INSIGNIAS de Roblox (las que existen
+-- tienen su número en Config.badges; Roblox da 5 gratis al día por juego).
+Achievements.BADGES = {
+	"primera-victoria", "perfecto", "rey", "ritmo-puro", "racha-7",
+	"maratonista", "pista-1", "creador", "coleccionista-2", "guardabosques",
 }
 
 local byId = {}
@@ -47,7 +85,9 @@ function Achievements.byId(id)
 end
 
 -- Los contadores que lleva el servidor (en _stats del registro).
-Achievements.COUNTERS = { "runs", "deaths", "finishes", "continues", "notasEarned", "precise", "verified", "animalFriends", "pollito", "animalEvents", "animalTasks", "rides" }
+Achievements.COUNTERS = { "runs", "deaths", "finishes", "continues", "notasEarned", "precise", "verified", "animalFriends", "pollito", "animalEvents", "animalTasks", "rides",
+	-- (18/11/2026) los nuevos
+	"ruleta", "ruletaCofre", "streakMax", "challenges", "minigames", "fish", "cubes", "pistas" }
 
 function Achievements.counters(raw)
 	local out = {}
@@ -65,6 +105,7 @@ end
 function Achievements.stats(data, tutorialId)
 	local st = Achievements.counters(data and data._stats)
 	st.diamonds, st.crowns, st.perfects, st.threeCrowns, st.tutorial, st.skinsOwned = 0, 0, 0, 0, 0, 0
+	st.levelsDone = 0
 	for id, entry in pairs(data or {}) do
 		if typeof(id) == "string" and id:sub(1, 1) ~= "_" and typeof(entry) == "table" then
 			local d = typeof(entry.diamonds) == "number" and entry.diamonds or 0
@@ -82,6 +123,9 @@ function Achievements.stats(data, tutorialId)
 			end
 			if c >= 3 then
 				st.threeCrowns += 1
+			end
+			if entry.done == true then
+				st.levelsDone += 1
 			end
 			if id == tutorialId and entry.done == true then
 				st.tutorial = 1

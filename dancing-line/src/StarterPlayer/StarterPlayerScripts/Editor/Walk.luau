@@ -145,33 +145,104 @@ end
 -- Los demás, fuera de tu pantalla
 ----------------------------------------------------------------------
 
-local function hideOthers()
-	S.hiddenOthers = S.hiddenOthers or {}
-	for _, other in ipairs(Players:GetPlayers()) do
-		local character = other ~= player and other.Character
-		if character then
-			for _, d in ipairs(character:GetDescendants()) do
-				if not S.hiddenOthers[d] then
-					if d:IsA("BasePart") then
-						S.hiddenOthers[d] = { collide = d.CanCollide }
-						d.LocalTransparencyModifier = 1
-						d.CanCollide = false
-					elseif d:IsA("BillboardGui") and d.Enabled then
-						S.hiddenOthers[d] = { enabled = true }
-						d.Enabled = false
-					end
-				end
-			end
-		end
+--[[
+	(18/11/2026) El dueño: "cuando entran más de dos personas al editor
+	pueden toparse y uno ve al otro; cada editor es privado". Antes solo se
+	escondían las piezas del cuerpo: se quedaban a la vista la cara (Decal),
+	el nombre (Humanoid), las etiquetas, partículas, luces y sonidos. Ahora
+	se esconde TODO lo del otro, en cuanto aparece (no cada medio segundo),
+	y el servidor además los pone en un grupo de colisión que no choca
+	consigo mismo (LobbyService, "EditorPrivado").
+]]
+local function hideOne(d)
+	if S.hiddenOthers[d] then
+		return
+	end
+	if d:IsA("BasePart") then
+		S.hiddenOthers[d] = { collide = d.CanCollide, query = d.CanQuery, touch = d.CanTouch }
+		d.LocalTransparencyModifier = 1
+		d.CanCollide = false
+		d.CanQuery = false
+		d.CanTouch = false
+	elseif d:IsA("Decal") or d:IsA("Texture") then
+		S.hiddenOthers[d] = { transparency = d.Transparency }
+		d.Transparency = 1
+	elseif d:IsA("LayerCollector") or d:IsA("ParticleEmitter") or d:IsA("Trail") or d:IsA("Beam") or d:IsA("Light") or d:IsA("Fire") or d:IsA("Smoke") or d:IsA("Sparkles") then
+		S.hiddenOthers[d] = { enabled = d.Enabled }
+		d.Enabled = false
+	elseif d:IsA("Sound") then
+		S.hiddenOthers[d] = { volume = d.Volume }
+		d.Volume = 0
+	elseif d:IsA("Humanoid") then
+		S.hiddenOthers[d] = { display = d.DisplayDistanceType }
+		d.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	end
 end
 
+local function hideCharacter(character)
+	if not (S and S.hiddenOthers) then
+		return
+	end
+	for _, d in ipairs(character:GetDescendants()) do
+		pcall(hideOne, d)
+	end
+	table.insert(S.hideConns, character.DescendantAdded:Connect(function(d)
+		if S and S.hiddenOthers then
+			pcall(hideOne, d)
+		end
+	end))
+end
+
+local function watchPlayer(other)
+	if other == player then
+		return
+	end
+	if other.Character then
+		hideCharacter(other.Character)
+	end
+	table.insert(S.hideConns, other.CharacterAdded:Connect(function(character)
+		hideCharacter(character)
+	end))
+end
+
+local function hideOthers()
+	if S.hiddenOthers then
+		-- ya vigilando: por si algo se escapó, otra pasada
+		for _, other in ipairs(Players:GetPlayers()) do
+			if other ~= player and other.Character then
+				for _, d in ipairs(other.Character:GetDescendants()) do
+					pcall(hideOne, d)
+				end
+			end
+		end
+		return
+	end
+	S.hiddenOthers = {}
+	S.hideConns = {}
+	for _, other in ipairs(Players:GetPlayers()) do
+		watchPlayer(other)
+	end
+	table.insert(S.hideConns, Players.PlayerAdded:Connect(watchPlayer))
+end
+
 local function showOthers()
+	for _, c in ipairs(S.hideConns or {}) do
+		c:Disconnect()
+	end
+	S.hideConns = nil
 	for d, was in pairs(S.hiddenOthers or {}) do
 		pcall(function()
 			if d:IsA("BasePart") then
 				d.LocalTransparencyModifier = 0
 				d.CanCollide = was.collide
+				d.CanQuery = was.query
+				d.CanTouch = was.touch
+			elseif was.transparency ~= nil then
+				d.Transparency = was.transparency
+			elseif was.volume ~= nil then
+				d.Volume = was.volume
+			elseif was.display ~= nil then
+				d.DisplayDistanceType = was.display
 			else
 				d.Enabled = was.enabled
 			end

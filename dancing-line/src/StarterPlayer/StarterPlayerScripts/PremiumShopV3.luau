@@ -642,6 +642,9 @@ function PremiumShopV3.build(gui0, ctx)
 				V.sobre(M.Arte_CapaReal, { head = "capareal", dist = 10, focoY = 0.2, mira = 0.5, agrandar = 1.5 })
 				V.sobre(M.Arte_GafasEstrella, { head = "gafasestrella", dist = 7, focoY = 0.3, mira = math.pi, alto = 0.12, agrandar = 1.6 })
 				V.sobre(M.Arte_EstelaNotas, { head = "estelanotas", dist = 17, focoY = 1, agrandar = 1.6 })
+			elseif nombre == "Títulos" and M.Vista_Avatar then
+				-- tu personaje, no el muñeco de la maqueta
+				V.avatar(M.Vista_Avatar, player.UserId)
 			elseif nombre == "Destacado" and M.Heroe_PackPremium then
 				-- el Pack: sus tres piezas, una tras otra
 				V.sobre(M.Heroe_PackPremium, { cada = 3.2, ciclo = {

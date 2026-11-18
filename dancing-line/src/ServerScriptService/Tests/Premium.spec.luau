@@ -125,4 +125,15 @@ return function(t)
 		t.no(rec.owned.inventado)
 		t.no(rec.equipped)
 	end)
+	t.test("premium: el Pack da +15 % de notas y suerte x1,5 para siempre (se suma al VIP)", function()
+		local rec = Premium.record(nil)
+		rec.passes.pack = true
+		t.near(Premium.notasMultiplier(rec, 0), 1.15, 1e-9, "pack")
+		t.near(Premium.luck(rec, 0), 1.5, 1e-9, "suerte")
+		rec.passes.vip = true
+		t.near(Premium.notasMultiplier(rec, 0), 1.5 * 1.15, 1e-9, "pack + vip")
+		Premium.addBoost(rec, "luck", 100, 0)
+		t.near(Premium.luck(rec, 10), Premium.BOOST_LUCK * 1.5, 1e-9, "suerte con poción")
+	end)
+
 end

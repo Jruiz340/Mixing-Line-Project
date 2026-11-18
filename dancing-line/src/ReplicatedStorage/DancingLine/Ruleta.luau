@@ -30,10 +30,27 @@ Ruleta.SEGURO = 10
 -- las 1.000 notas, que no sea de logro, de Robux ni de un guardián.
 Ruleta.DISENO_MIN, Ruleta.DISENO_MAX = 300, 1500
 
--- Lo que se guarda: { last = día del último giro, spins = giros, seguro = giros sin cofre }
+--[[
+	(18/11/2026) GIROS CON NOTAS (el dueño: "la ruleta también se puede
+	jugar con notas"). Cuando ya usaste el gratis del día, cada giro más
+	cuesta PRECIO notas, hasta PAGADOS_DIA al día. Un giro vale de media
+	≈ 160 notas (con el cofre y el premio seguro), así que pagar 250 es un
+	gasto de notas (sumidero), no una fábrica; y el tope diario evita que
+	se juegue sin parar. Los giros pagados también cuentan para el premio
+	seguro.
+]]
+Ruleta.PRECIO = 250
+Ruleta.PAGADOS_DIA = 5
+
+-- Lo que se guarda: { last = día del último giro, spins = giros, seguro = giros sin cofre,
+-- pagadosDia = día de los pagados, pagados = cuántos ese día }
 function Ruleta.record(raw)
-	local r = { last = -1, spins = 0, seguro = 0 }
+	local r = { last = -1, spins = 0, seguro = 0, pagadosDia = -1, pagados = 0 }
 	if typeof(raw) == "table" then
+		if typeof(raw.pagadosDia) == "number" and typeof(raw.pagados) == "number" and raw.pagados == raw.pagados then
+			r.pagadosDia = math.floor(raw.pagadosDia)
+			r.pagados = math.clamp(math.floor(raw.pagados), 0, Ruleta.PAGADOS_DIA)
+		end
 		if typeof(raw.last) == "number" then
 			r.last = math.floor(raw.last)
 		end
@@ -95,6 +112,44 @@ function Ruleta.girar(rec, today, r)
 	end
 	out.seguro = (k == Ruleta.COFRE) and 0 or rec.seguro + 1
 	return out, k
+end
+
+-- Cuántos giros con notas quedan hoy (0 si aún tiene el gratis: primero el gratis).
+function Ruleta.pagablesHoy(rec, today)
+	if Ruleta.puede(rec, today) then
+		return 0
+	end
+	local usados = rec.pagadosDia == today and rec.pagados or 0
+	return math.max(0, Ruleta.PAGADOS_DIA - usados)
+end
+
+--[[
+	Un giro pagado con notas. Devuelve (registro, segmento, notas que
+	quedan) o (nil, por qué): "gratis" (aún tiene el gratis), "tope" o
+	"notas".
+]]
+function Ruleta.girarPagado(rec, today, r, notas)
+	if Ruleta.puede(rec, today) then
+		return nil, "gratis"
+	end
+	if Ruleta.pagablesHoy(rec, today) <= 0 then
+		return nil, "tope"
+	end
+	if (notas or 0) < Ruleta.PRECIO then
+		return nil, "notas"
+	end
+	local out = table.clone(rec)
+	out.spins += 1
+	out.pagadosDia = today
+	out.pagados = (rec.pagadosDia == today and rec.pagados or 0) + 1
+	local k
+	if rec.seguro >= Ruleta.SEGURO - 1 then
+		k = Ruleta.COFRE
+	else
+		k = Ruleta.porPeso(r)
+	end
+	out.seguro = (k == Ruleta.COFRE) and 0 or rec.seguro + 1
+	return out, k, notas - Ruleta.PRECIO
 end
 
 --[[

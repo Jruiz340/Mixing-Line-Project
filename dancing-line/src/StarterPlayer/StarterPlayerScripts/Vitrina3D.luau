@@ -161,4 +161,30 @@ function Vitrina3D.sobre(imagen, spec)
 	return v
 end
 
+--[[
+	(18/11/2026) TU PERSONAJE, de frente, meciéndose despacio (la página de
+	Títulos de la Premium enseñaba un muñeco de la maqueta "de camisa roja";
+	el título se ve sobre TU avatar). Sale del avatar que arma el servidor
+	(DancingLine.Runners) o, si aún no está, de Roblox.
+]]
+function Vitrina3D.avatar(imagen, userId)
+	-- La foto de cuerpo entero que hace Roblox de TU avatar (un modelo
+	-- clonado sin física se desarma: las articulaciones nuevas no se
+	-- colocan solas en un ViewportFrame).
+	if not imagen then
+		return nil
+	end
+	task.spawn(function()
+		local ok, url = pcall(function()
+			return game:GetService("Players"):GetUserThumbnailAsync(userId, Enum.ThumbnailType.AvatarThumbnail, Enum.ThumbnailSize.Size420x420)
+		end)
+		if ok and url and imagen.Parent then
+			imagen.Image = url
+			imagen.ImageTransparency = 0
+			imagen.ScaleType = Enum.ScaleType.Fit
+		end
+	end)
+	return imagen
+end
+
 return Vitrina3D

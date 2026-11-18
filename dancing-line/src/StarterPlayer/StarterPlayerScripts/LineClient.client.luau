@@ -3593,12 +3593,27 @@ lobbyUI.premiumTile = UI.tile(lobbyUI.nav, {
 		end
 	end,
 })
+-- (18/11/2026) LOS LOGROS, en su propia pantalla (LogrosV5, la sala de
+-- trofeos): antes era la tienda en modo "logros" ("se ve realmente mal").
+function home.listaLogros()
+	local Achievements = require(Modules:WaitForChild("Achievements"))
+	local data = table.clone(progress)
+	data._wallet = home.wallet
+	local st = Achievements.stats(data, Config.currentLevel)
+	local done = typeof(progress._achievements) == "table" and progress._achievements or {}
+	local list = {}
+	for _, def in ipairs(Achievements.LIST) do
+		local cur, goal = Achievements.progress(def, st)
+		table.insert(list, { def = def, done = done[def.id] == true, cur = cur, goal = goal })
+	end
+	return list
+end
 UI.tile(lobbyUI.nav, {
 	name = "Achievements", icon = "🏆", text = "Logros", tint = "lilac", order = 3,
 	onClick = function()
 		if state == "lobby" and not home.shop.isOpen() then
-			home.shop.onClose = nil
-			home.shop.open("logros")
+			local LogrosV5 = require(script.Parent:WaitForChild("LogrosV5"))
+			LogrosV5.abrir({ lista = home.listaLogros })
 		end
 	end,
 })

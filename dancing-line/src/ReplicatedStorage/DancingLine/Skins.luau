@@ -209,10 +209,12 @@ Skins.LIST = {
 
 	-- EL PACK PREMIUM (Robux, ver Premium): tres piezas que solo trae el
 	-- pase `pack`. `pass` dice que pase las da.
-	-- (18/11/2026) de cuatro colores de cristal pulido (con reflejo): ya no
-	-- brilla (sin neón desde el 12/11), así que el valor está en el acabado
-	{ id = "nebulosa", name = "Nebulosa", desc = "Premium: cristal pulido de cuatro colores del cielo de noche", tab = "especiales",
-		palette = { rgb(232, 96, 184), rgb(124, 92, 236), rgb(64, 196, 236), rgb(246, 196, 92) }, material = "Glass", reflectance = 0.18,
+	-- (18/11/2026, segunda vuelta) el dueño: "su textura está bugueada y es
+	-- demasiado simple". Fuera el cristal (fallaba en los tramos): cada
+	-- tramo es un trozo de nebulosa (magenta, violeta, turquesa, oro) con
+	-- un CIELO DE ESTRELLAS encima, en todas sus caras (`stars`).
+	{ id = "nebulosa", name = "Nebulosa", desc = "Premium: cada tramo, un trozo de nebulosa con su cielo de estrellas", tab = "especiales",
+		palette = { rgb(206, 72, 170), rgb(112, 72, 214), rgb(44, 160, 196), rgb(222, 162, 74) }, stars = true, reflectance = 0.06,
 		glow = rgb(220, 170, 255), burst = rgb(255, 255, 255), robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
 	{ id = "cometa", kind = "trail", name = "Cometa", tab = "especiales", retired = true, replacedBy = "alasoro",
 		robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
@@ -669,7 +671,28 @@ function Skins.apply(part, skin, theme, index)
 	-- estela los siguen) pero no se ven.
 	part.Transparency = (skin and skin.avatar) and 1 or (skin and skin.transparency) or 0
 	part.Reflectance = (skin and skin.reflectance) or 0
+	-- (18/11/2026) las líneas con cielo de estrellas (Nebulosa): una
+	-- textura en cada cara; se quitan al poner otra línea en la misma pieza
+	for _, ch in ipairs(part:GetChildren()) do
+		if ch.Name == "SkinEstrellas" then
+			ch:Destroy()
+		end
+	end
+	if skin and skin.stars then
+		for _, face in ipairs({ Enum.NormalId.Top, Enum.NormalId.Left, Enum.NormalId.Right, Enum.NormalId.Front, Enum.NormalId.Back }) do
+			local t = Instance.new("Texture")
+			t.Name = "SkinEstrellas"
+			t.Texture = Skins.STAR_TEXTURE
+			t.Face = face
+			t.StudsPerTileU = 9
+			t.StudsPerTileV = 9
+			t.Transparency = 0.4
+			t.Parent = part
+		end
+	end
 end
+-- Un cielo de estrellas (dl-assets-v2, Tex_Espacio_Estrellas, subido el 18/11/2026).
+Skins.STAR_TEXTURE = "rbxassetid://118321700670332"
 
 -- El color de las chispas al girar.
 function Skins.burstColor(skin, theme, index)

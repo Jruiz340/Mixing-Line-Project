@@ -241,7 +241,7 @@ function RV.abrir(gui, deps)
 
 	-- cabecera
 	rot(m, "RULETA DEL RITMO", 720, 100, 80, "crema", 4, 900)
-	texto(m, "Un giro gratis cada día. Si en " .. Ruleta.SEGURO .. " giros no sale el cofre, el siguiente es tuyo.", 720, 155, 900, 40, 26, Enum.FontWeight.SemiBold, NEUTRO)
+	texto(m, string.format("Un giro gratis al día y hasta %d más con notas. Si en %d giros no sale el cofre, el siguiente es tuyo.", Ruleta.PAGADOS_DIA, Ruleta.SEGURO), 720, 155, 1000, 40, 26, Enum.FontWeight.SemiBold, NEUTRO)
 	-- saldos: notas y corazones, de verdad (los atributos del servidor).
 	-- Mientras gira se quedan quietos: si no, destapan el premio antes de
 	-- que pare la rueda.
@@ -339,9 +339,13 @@ function RV.abrir(gui, deps)
 		if girando then
 			return
 		end
-		girar.activo(estado.puede == true)
+		-- (18/11/2026) después del gratis, giros con notas (Ruleta.PRECIO)
+		local pagables = estado.pagables or 0
+		girar.activo(estado.puede == true or pagables > 0)
 		if estado.puede then
 			nota.Text = seguro >= Ruleta.SEGURO - 1 and "¡Este giro es el cofre!" or "1 giro gratis disponible"
+		elseif pagables > 0 then
+			nota.Text = string.format("Otro giro: ♪ %d · te quedan %d hoy", estado.precio or Ruleta.PRECIO, pagables)
 		else
 			nota.Text = "Próximo giro gratis en " .. duracion(estado.falta or 0)
 		end
@@ -477,16 +481,17 @@ function RV.abrir(gui, deps)
 	end
 
 	girar.b.Activated:Connect(function()
-		if girando or not estado.puede then
+		if girando or not (estado.puede or (estado.pagables or 0) > 0) then
 			return
 		end
+		local pagar = not estado.puede
 		girando = true
 		congelar = true
 		girar.activo(false)
-		nota.Text = "¡Gira, gira!"
+		nota.Text = pagar and string.format("¡Gira, gira! (♪ %d)", estado.precio or Ruleta.PRECIO) or "¡Gira, gira!"
 		sonar(Config.sounds.uiClick, 0.5)
 		local ok, e = pcall(function()
-			return Remotes:WaitForChild("SpinRuleta"):InvokeServer()
+			return Remotes:WaitForChild("SpinRuleta"):InvokeServer(pagar)
 		end)
 		if not ok or typeof(e) ~= "table" or not e.ok then
 			girando = false
@@ -495,6 +500,8 @@ function RV.abrir(gui, deps)
 			pintar(typeof(e) == "table" and e or nil)
 			if not ok then
 				nota.Text = "No se pudo girar. Prueba otra vez."
+			elseif pagar then
+				nota.Text = string.format("Te faltan notas: el giro cuesta ♪ %d", estado.precio or Ruleta.PRECIO)
 			end
 			return
 		end

@@ -404,6 +404,39 @@ local function challengeToday()
 	return challengeCache.value
 end
 
+--[[
+	(18/11/2026) LAS INSIGNIAS DE ROBLOX: los logros que tienen una
+	(Config.badges, id del logro -> id de la insignia) se dan con
+	BadgeService al cumplirse, y al entrar se dan las de los logros que ya
+	estaban hechos (por si la insignia se creó después). Una vez por
+	sesión y logro, sin bloquear nada.
+]]
+local BadgeService = game:GetService("BadgeService")
+local badgeDone = {}
+local function awardBadges(player, ids)
+	local map = Config.badges or {}
+	badgeDone[player] = badgeDone[player] or {}
+	for _, achId in ipairs(ids) do
+		local badgeId = map[achId]
+		if typeof(badgeId) == "number" and badgeId > 0 and not badgeDone[player][achId] then
+			badgeDone[player][achId] = true
+			task.spawn(function()
+				local okHas, has = pcall(function()
+					return BadgeService:UserHasBadgeAsync(player.UserId, badgeId)
+				end)
+				if okHas and not has and player.Parent then
+					pcall(function()
+						BadgeService:AwardBadge(player.UserId, badgeId)
+					end)
+				end
+			end)
+		end
+	end
+end
+Players.PlayerRemoving:Connect(function(player)
+	badgeDone[player] = nil
+end)
+
 local function checkAchievements(player)
 	local _, data = statsOf(player)
 	data._achievements = typeof(data._achievements) == "table" and data._achievements or {}
@@ -421,8 +454,30 @@ local function checkAchievements(player)
 		end
 		achievementUnlocked:FireClient(player, { id = def.id, name = def.name, reward = def.reward, skin = def.skin })
 	end
+	do
+		local ids = {}
+		for _, def in ipairs(fresh) do
+			table.insert(ids, def.id)
+		end
+		awardBadges(player, ids)
+	end
 	queueSave(player)
 	syncWallet(player)
+end
+
+-- (18/11/2026) Sumar a un contador de los logros nuevos (o subir su máximo)
+-- y mirar si se cumple alguno.
+local function bump(player, key, n)
+	local st = statsOf(player)
+	st[key] = (st[key] or 0) + (n or 1)
+	checkAchievements(player)
+end
+local function bumpMax(player, key, v)
+	local st = statsOf(player)
+	if typeof(v) == "number" and v > (st[key] or 0) then
+		st[key] = math.floor(v)
+		checkAchievements(player)
+	end
 end
 
 --[[
@@ -678,6 +733,24 @@ Players.PlayerAdded:Connect(function(player)
 	syncWallet(player)
 	syncPremium(player)
 	task.spawn(checkPasses, player)
+	-- (18/11/2026) las insignias de los logros que ya tenía, y los logros
+	-- nuevos que ya cumplía (se revisan también al entrar)
+	task.spawn(function()
+		pcall(checkAchievements, player)
+		local okA, dataA = pcall(function()
+			local _, d = statsOf(player)
+			return d
+		end)
+		if okA and typeof(dataA) == "table" and typeof(dataA._achievements) == "table" then
+			local ids = {}
+			for id, v in pairs(dataA._achievements) do
+				if v == true then
+					table.insert(ids, id)
+				end
+			end
+			awardBadges(player, ids)
+		end
+	end)
 end)
 Players.PlayerRemoving:Connect(function(player)
 	save(player)
@@ -884,6 +957,7 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		if finished and cubePista and not wasPistaComplete and Pistas.complete(data, cubePista) then
 			gained += Economy.CUBES_PISTA
 			why = why and (why .. "+pista") or "pista"
+			statsOf(player).pistas += 1
 		end
 		if gained > 0 then
 			local more, added = Economy.addCubes(cubesOf(player), gained)
@@ -916,6 +990,7 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		local today = Daily.day()
 		if record.challenge ~= today then
 			record.challenge = today
+			stats.challenges += 1 -- (la misma tabla: statsOf hace una copia nueva)
 			local wallet = walletOf(player)
 			wallet.notas += challenge.reward
 			player:SetAttribute("Notas", wallet.notas)
@@ -1073,6 +1148,7 @@ claimChest.OnServerInvoke = function(player)
 	local more, added = Economy.addHearts(hearts, Economy.chestHearts(after.streak))
 	setHearts(player, more)
 	logEconomy(player, true, "Corazones", added, more.hearts, ECO.timed, "cofre")
+	bumpMax(player, "streakMax", after.streak)
 	queueSave(player)
 	syncWallet(player)
 	return { ok = true, reward = notas, streak = after.streak, hearts = added }
@@ -1100,14 +1176,29 @@ do
 			falta = Ruleta.falta(rec, now),
 			seguro = rec.seguro,
 			spins = rec.spins,
+			-- (18/11/2026) los giros con notas
+			pagables = Ruleta.pagablesHoy(rec, Daily.day(now)),
+			precio = Ruleta.PRECIO,
 		}
 	end
 	remote("GetRuleta", "RemoteFunction").OnServerInvoke = function(player)
 		return estado(player)
 	end
-	remote("SpinRuleta", "RemoteFunction").OnServerInvoke = function(player)
+	remote("SpinRuleta", "RemoteFunction").OnServerInvoke = function(player, pagar)
 		local rec, data = ruletaOf(player)
-		local after, k = Ruleta.girar(rec, Daily.day(), rng:NextNumber())
+		local after, k
+		if pagar == true then
+			-- (18/11/2026) un giro más, pagado con notas (Ruleta.girarPagado)
+			local w = walletOf(player)
+			local left
+			after, k, left = Ruleta.girarPagado(rec, Daily.day(), rng:NextNumber(), w.notas)
+			if after then
+				w.notas = left
+				logEconomy(player, false, "Notas", Ruleta.PRECIO, w.notas, ECO.shop, "ruleta-giro")
+			end
+		else
+			after, k = Ruleta.girar(rec, Daily.day(), rng:NextNumber())
+		end
 		if not after then
 			local e = estado(player)
 			e.ok = false
@@ -1156,6 +1247,10 @@ do
 			else
 				notas(p.n)
 			end
+		end
+		bump(player, "ruleta")
+		if k == Ruleta.COFRE then
+			bump(player, "ruletaCofre")
 		end
 		queueSave(player)
 		syncWallet(player)
@@ -1236,6 +1331,7 @@ remote("UseCube", "RemoteFunction").OnServerInvoke = function(player, levelId)
 	setCubes(player, after)
 	if how == "nuevo" then
 		logEconomy(player, false, "Cubos", 1, after.cubes, ECO.shop, "intento-" .. levelId)
+		bump(player, "cubes")
 	end
 	queueSave(player)
 	return { ok = true, how = how, cubes = after.cubes }
@@ -1541,6 +1637,7 @@ fishReel.OnServerInvoke = function(player, token, success)
 	wallet.notas += notas
 	out.notas = notas
 	logEconomy(player, true, "Notas", notas, wallet.notas, ECO.gameplay, "pesca")
+	bump(player, "fish")
 	queueSave(player)
 	syncWallet(player)
 	syncPremium(player)
@@ -1607,6 +1704,7 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 		wallet.notas += notas
 		syncWallet(player)
 	end
+	bump(player, "minigames")
 	queueSave(player)
 	return { ok = true, reward = notas }
 end
@@ -1633,6 +1731,7 @@ do
 			wallet.notas += notas
 			syncWallet(player)
 		end
+		bump(player, "minigames")
 		queueSave(player)
 		return { ok = true, reward = notas }
 	end

@@ -73,4 +73,27 @@ return function(t)
 		t.eq(out[1].id, "a")
 		t.eq(Ruleta.record({ seguro = 99 }).seguro, Ruleta.SEGURO - 1)
 	end)
+	t.test("giros con notas: solo después del gratis, con precio y tope diario", function()
+		local today = 30000
+		local r = Ruleta.record(nil)
+		t.eq(Ruleta.pagablesHoy(r, today), 0)
+		t.eq(select(2, Ruleta.girarPagado(r, today, 0.5, 9999)), "gratis")
+		local afterFree = Ruleta.girar(r, today, 0.5)
+		t.eq(Ruleta.pagablesHoy(afterFree, today), Ruleta.PAGADOS_DIA)
+		t.eq(select(2, Ruleta.girarPagado(afterFree, today, 0.5, Ruleta.PRECIO - 1)), "notas")
+		local rec, notas = afterFree, 10000
+		for _ = 1, Ruleta.PAGADOS_DIA do
+			local out, k, left = Ruleta.girarPagado(rec, today, 0.5, notas)
+			t.ok(out ~= nil and k ~= nil, "giro pagado")
+			t.eq(left, notas - Ruleta.PRECIO)
+			rec, notas = out, left
+		end
+		t.eq(Ruleta.pagablesHoy(rec, today), 0)
+		t.eq(select(2, Ruleta.girarPagado(rec, today, 0.5, notas)), "tope")
+		-- al día siguiente vuelve el gratis y luego otra vez los pagados
+		t.ok(Ruleta.puede(rec, today + 1), "gratis mañana")
+		local nextDay = Ruleta.girar(Ruleta.record(rec), today + 1, 0.5)
+		t.eq(Ruleta.pagablesHoy(nextDay, today + 1), Ruleta.PAGADOS_DIA)
+	end)
+
 end

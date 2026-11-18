@@ -38,7 +38,7 @@ Premium.PASSES = {
 	{ key = "vip", name = "VIP", icon = "✦", tint = "butter", price = ids.vipPrice or 299, id = ids.vipPass or 0,
 		desc = "+50 % de notas para siempre, el título VIP ★ y tu nombre dorado en la plaza", title = "vip" },
 	{ key = "pack", name = "Pack Premium", icon = "💎", tint = "lilac", price = ids.packPrice or 249, id = ids.packPass or 0,
-		desc = "Línea Nebulosa, Alas de oro, Corona de diamante y el título ★ Superestrella ★",
+		desc = "+15 % de notas y suerte de pesca x1,5 para siempre; la línea Nebulosa, las Alas de oro, la Corona de diamante y el título ★ Superestrella ★",
 		skins = { "nebulosa", "alasoro", "coronadiamante" }, title = "superestrella" },
 	{ key = "avatar", name = "Tu avatar corriendo", icon = "🏃", tint = "pink", price = Config.avatarPrice or 199, id = Config.avatarPassId or 0,
 		desc = "Tu personaje de Roblox ES la línea: corre en su lugar", skins = { "avatar" } },
@@ -171,10 +171,23 @@ function Premium.addBoost(rec, kind, seconds, now)
 end
 
 -- Cuanto se multiplican las notas ganadas jugando ahora mismo.
+--[[
+	(18/11/2026) EL PACK PREMIUM, CON MEJORAS PARA SIEMPRE (el dueño: "solo
+	tiene skins y de por sí no vale la pena; debe tener algún potenciador
+	permanente o mejora"): +15 % de notas en todo lo que se gana jugando y
+	suerte de pesca x1,5, para siempre. Se suma al VIP. Nada de esto da
+	ventaja en los niveles (récords, perfecto, desafío y fama no cambian).
+]]
+Premium.PACK_BONUS = 1.15
+Premium.PACK_LUCK = 1.5
+
 function Premium.notasMultiplier(rec, now)
 	local m = 1
 	if rec.passes.vip then
 		m *= Premium.VIP_BONUS
+	end
+	if rec.passes.pack then
+		m *= Premium.PACK_BONUS
 	end
 	if Premium.remaining(rec, "notas2", now) > 0 then
 		m *= Premium.BOOST_NOTAS
@@ -188,7 +201,11 @@ function Premium.boosted(rec, notas, now)
 end
 
 function Premium.luck(rec, now)
-	return Premium.remaining(rec, "luck", now) > 0 and Premium.BOOST_LUCK or 1
+	local l = Premium.remaining(rec, "luck", now) > 0 and Premium.BOOST_LUCK or 1
+	if rec.passes and rec.passes.pack then
+		l *= Premium.PACK_LUCK
+	end
+	return l
 end
 
 --[[

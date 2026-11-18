@@ -25,37 +25,45 @@ local function refresh(player)
 	end
 	local title = Titles.byId(player:GetAttribute("Title") or "")
 	local vip = player:GetAttribute("Vip") == true
-	if not title and not vip then
-		return
+	--[[
+		(18/11/2026) El dueño: "los títulos solo se ven en el UI y no en la
+		cabeza ni los ven los demás; que su nombre de usuario no sea el
+		blanco de siempre sino del color de su título, y no tan grande, algo
+		sutil". Se quita el nombre de Roblox y se pone el nuestro: el NOMBRE
+		en el color del título (o dorado si es VIP, o crema si no lleva) y
+		el título pequeñito encima. Lo ven todos, también uno mismo (antes
+		se escondía a uno mismo y, solo en el servidor, no se veía nunca).
+	]]
+	local humanoid = character:FindFirstChildOfClass("Humanoid")
+	if humanoid then
+		humanoid.DisplayDistanceType = Enum.HumanoidDisplayDistanceType.None
 	end
 
 	local tag = Instance.new("BillboardGui")
 	tag.Name = "TitleTag"
 	tag.Adornee = head
-	tag.Size = UDim2.new(0, 200, 0, vip and 38 or 22)
-	tag.StudsOffsetWorldSpace = Vector3.new(0, 3.1, 0)
-	tag.MaxDistance = 90
+	tag.Size = UDim2.new(0, 220, 0, title and 34 or 20)
+	tag.StudsOffsetWorldSpace = Vector3.new(0, 2.6, 0)
+	tag.MaxDistance = 80
 	tag.LightInfluence = 0
 	tag.ResetOnSpawn = false
-	-- Tu propio titulo no lo ves tu (como el nombre de Roblox): en el centro
-	-- de la pantalla tapaba letreros y tableros (13/11/2026). Los demas si.
-	tag.PlayerToHideFrom = player
 	tag.Parent = head
 
+	local NUNITO = "rbxasset://fonts/families/Nunito.json"
 	local function line(text, y, height, size, color, gradient)
 		local label = Instance.new("TextLabel")
 		label.BackgroundTransparency = 1
 		label.Size = UDim2.new(1, 0, 0, height)
 		label.Position = UDim2.new(0, 0, 0, y)
-		label.Font = Enum.Font.GothamBlack
+		label.FontFace = Font.new(NUNITO, Enum.FontWeight.ExtraBold)
 		label.TextSize = size
 		label.Text = text
 		label.TextColor3 = gradient and Color3.new(1, 1, 1) or color
 		label.Parent = tag
 		local edge = Instance.new("UIStroke")
-		edge.Color = Color3.fromRGB(40, 30, 70)
-		edge.Thickness = 2
-		edge.Transparency = 0.25
+		edge.Color = Color3.fromRGB(24, 18, 14)
+		edge.Thickness = 1.2
+		edge.Transparency = 0.2
 		edge.Parent = label
 		if gradient then
 			local keys = {}
@@ -71,13 +79,17 @@ local function refresh(player)
 		end
 		return label
 	end
+	-- el título, pequeño, encima; el nombre debajo, en su color
 	if title then
-		line(title.text, 0, 20, 16, title.color or Color3.new(1, 1, 1), title.gradient)
+		line(title.text, 0, 14, 12, title.color or Color3.new(1, 1, 1), title.gradient)
 	end
-	if vip then
-		line(player.DisplayName, title and 20 or 0, 18, 13, Color3.fromRGB(255, 214, 90),
-			{ Color3.fromRGB(255, 240, 160), Color3.fromRGB(255, 186, 60) })
+	local nameColor, nameGradient = Color3.fromRGB(239, 227, 200), nil
+	if title then
+		nameColor, nameGradient = title.color or nameColor, title.gradient
+	elseif vip then
+		nameColor, nameGradient = Color3.fromRGB(255, 214, 90), { Color3.fromRGB(255, 240, 160), Color3.fromRGB(255, 186, 60) }
 	end
+	line(player.DisplayName, title and 14 or 0, 20, 15, nameColor, nameGradient)
 end
 
 local function watch(player)
