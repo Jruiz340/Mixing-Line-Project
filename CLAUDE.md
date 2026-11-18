@@ -1,6 +1,15 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
-## TURNO DE TRABAJO (18/11/2026, noche) — lo más nuevo
+## TURNO DE TRABAJO (18/11/2026, última tanda) — LEER PRIMERO
+Lo hecho y lo que falta está en `PENDIENTES.md`, sección **000** (editor
+privado, ruleta con notas, 22 logros nuevos y pantalla `LogrosV5`, títulos
+sobre la cabeza, Nebulosa con estrellas, Pack con +15 % notas y suerte x1,5).
+FALTA, en orden: la PESCA como modo de juego completo, la ACADEMIA del
+editor con el arte nuevo, crear las INSIGNIAS (falta un permiso del dueño).
+Regla nueva del dueño: lo que se vende se enseña TAL CUAL (vista 3D real
+`Vitrina3D`, iconos de pases = fotos reales), nunca un dibujo "semejante".
+
+## TURNO DE TRABAJO (18/11/2026, noche)
 La otra sesión hizo la revisión que pidió el dueño (todo en el README,
 "Revisión del 18/11/2026 (noche)", y en `PENDIENTES.md`, sección 00): la
 guía nueva (`LineaGuia`), los adornos de pago rehechos y 5 nuevos de Robux

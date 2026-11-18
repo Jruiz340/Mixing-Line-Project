@@ -1,5 +1,52 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 000. Tanda del 18/11 (noche, la última) — LEER PRIMERO
+HECHO (con commit, sin push, sin publicar):
+- **Editor privado**: los que editan ya no se ven ni se chocan (cliente
+  `Editor/Walk.luau` esconde TODO del otro: cuerpo, cara, nombre, etiquetas,
+  partículas, sonidos; servidor `LobbyService`: grupo de colisión
+  "EditorPrivado"). FALTA probarlo con 2 jugadores (Studio, Test → 2 clientes).
+- **Ruleta con notas**: tras el giro gratis, hasta 5 giros más al día a
+  ♪250 (`Ruleta.PRECIO/PAGADOS_DIA/girarPagado`, `SpinRuleta(pagar)`,
+  `RuletaV5`). Con pruebas. FALTA verlo con Play.
+- **22 logros nuevos** (39 en total) con escalones y metas nuevas (ruleta,
+  racha, desafíos, minijuegos, pesca, cubos, Pistas); contadores nuevos en
+  `Achievements.COUNTERS` y `bump/bumpMax` en ProgressService; se revisan
+  también al entrar.
+- **Pantalla de Logros propia** (`LogrosV5.luau`, "sala de trofeos"):
+  vista con Play, bien.
+- **Insignias de Roblox**: el código ya las da (`Config.badges`,
+  `awardBadges` en ProgressService, lista en `Achievements.BADGES`), pero
+  NO se han creado: falta que el dueño conceda en Studio (Assistant →
+  Settings → MCP Permissions) el permiso
+  `legacy-universe.badge:manage-and-spend-robux`. Roblox da 5 gratis al día;
+  crear SIEMPRE con `expectedCost = 0` (así nunca se gasta Robux). Iconos:
+  medallas/trofeo de `assets/ui-juego-v3/arte/`. Endpoint:
+  `POST /legacy-badges/v1/universes/10766271409/badges` (multipart: name,
+  description, paymentSourceType=1, expectedCost=0, isActive=true, files).
+- **Títulos**: tu nombre sobre la cabeza del color del título, con el título
+  pequeño encima; lo ven todos (también tú); sin el nombre blanco de Roblox
+  (`TitleTags.server.luau`). En la Premium, Títulos enseña la foto de TU
+  avatar (`Vitrina3D.avatar`). Visto con Play.
+- **Nebulosa nueva**: sin cristal (fallaba); tramos de nebulosa con cielo de
+  estrellas (`Skins.STAR_TEXTURE`, `stars = true`). FALTA verla con Play.
+- **Pack Premium con mejora para siempre**: +15 % de notas y suerte de pesca
+  x1,5 (`Premium.PACK_BONUS/PACK_LUCK`, se suma al VIP), texto en la
+  tienda y descripción del pase en Roblox actualizados. Con pruebas.
+
+FALTA (pedido por el dueño el 18/11, en este orden):
+1. **La PESCA como modo de juego completo** ("no solo hacer clic, es
+   aburrido"): lanzar con fuerza, esperar la picada, recoger con una barra
+   de tensión (mantener al pez en la zona), especies con rareza y tamaño,
+   libro de peces con récords, premios. Hoy: `Minigames.fish`, remotos
+   `FishCast/FishReel`, cliente en `LobbyGames.luau`.
+2. **Academia del editor** (`EditorTutor.luau`) con el arte nuevo (cabaña
+   v5: KitV4/IdsV5, UIv3, BitmapText) y actualizada con lo nuevo del editor
+   (fases 1-8 de `PLAN_EDITOR.md`). El dueño deja elegir si la hace Claude o
+   Grok: probar con el catálogo de arte que ya hay.
+3. Crear las insignias (ver arriba) cuando el dueño dé el permiso.
+4. Ver con Play: ruleta con notas, Nebulosa nueva, editor con 2 jugadores.
+
 ## 00. Revisión del 18/11 (noche) — lo que queda
 - HECHO: revisión con Play de lobby, menús, tienda, Premium, ruleta,
   ofertas, pausa (arreglos en el README); música por cielo de la cúpula;

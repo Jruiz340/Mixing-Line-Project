@@ -6024,3 +6024,31 @@ gente")**:
   ribete fino de oro; el cuadriculado parecía una alfombra y las motas del
   armiño parecían ojos) y las Gafas estrella (dibujo de la estrella más
   limpio y cristal oscuro opaco: el de cristal salía gris).
+
+### Tanda del 18/11/2026 (última): editor privado, ruleta con notas, logros, títulos, Pack
+
+Todo detallado en `PENDIENTES.md` (sección 000). En corto:
+- **Editor privado**: `Editor/Walk.luau` (hideOne/hideCharacter/watchPlayer:
+  esconde cuerpo, Decals, nombre del Humanoid, GUIs, partículas, luces y
+  sonidos de los demás al aparecer) y `LobbyService` (grupo de colisión
+  "EditorPrivado" que no choca consigo mismo, en `spawnEditor`).
+- **Ruleta con notas**: `Ruleta.PRECIO` 250, `PAGADOS_DIA` 5,
+  `pagablesHoy`, `girarPagado` (cuentan para el premio seguro);
+  `SpinRuleta(player, pagar)`; `RuletaV5` enseña "Otro giro: ♪ 250".
+- **Logros**: 22 nuevos (39), contadores `ruleta, ruletaCofre, streakMax,
+  challenges, minigames, fish, cubes, pistas` (+ `levelsDone` derivado),
+  `bump/bumpMax`; `checkAchievements` también al entrar. OJO: `statsOf`
+  devuelve una tabla NUEVA cada vez (en reportRun usar la `stats` local).
+- **LogrosV5.luau**: la sala de trofeos (trofeo, recuento, filtros Todos /
+  En curso / Conseguidos, placas con medalla bronce/plata/oro, barra,
+  premio y sello HECHO). El botón Logros ya no abre la tienda.
+- **Insignias**: `Config.badges` (vacío), `Achievements.BADGES`,
+  `awardBadges` (al cumplir y al entrar). Sin crear: falta el permiso
+  `legacy-universe.badge:manage-and-spend-robux` en las MCP Permissions.
+- **Títulos**: `TitleTags.server.luau` quita el nombre de Roblox y pone el
+  nombre del color del título (VIP dorado, sin título crema) con el título
+  pequeño encima, para todos. Premium → Títulos: foto de tu avatar.
+- **Nebulosa**: `stars = true` → `Skins.apply` pone `SkinEstrellas`
+  (Texture, `Skins.STAR_TEXTURE`) en 5 caras; sin Glass.
+- **Pack Premium**: `Premium.PACK_BONUS` 1,15 y `PACK_LUCK` 1,5 (se suman
+  al VIP y a la poción); descripción del pase en Roblox actualizada.
