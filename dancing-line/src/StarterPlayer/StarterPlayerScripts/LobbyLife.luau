@@ -448,6 +448,16 @@ function LobbyLife.start(lobbyModel)
 		warn("LobbyFauna: " .. tostring(fauna))
 	end
 
+	-- (18/11/2026) Los 25 golems de bioma (LobbyGolems), a la entrada de su zona.
+	local okGolems, golems = pcall(function()
+		return require(script.Parent:WaitForChild("LobbyGolems")).start(folder)
+	end)
+	if okGolems then
+		self.golems = golems
+	else
+		warn("LobbyGolems: " .. tostring(golems))
+	end
+
 	-- Las líneas que salen de los túneles del bosque (04/11/2026).
 	local okRun, runners = pcall(function()
 		return require(script.Parent:WaitForChild("TunnelRunners")).start()
@@ -467,6 +477,9 @@ function LobbyLife.start(lobbyModel)
 		end
 		if self.runners then
 			self.runners.setActive(on)
+		end
+		if self.golems then
+			self.golems.setActive(on)
 		end
 	end
 

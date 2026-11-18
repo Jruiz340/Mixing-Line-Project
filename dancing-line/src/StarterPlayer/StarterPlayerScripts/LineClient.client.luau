@@ -1127,6 +1127,14 @@ local stageData
 local gems: { [string]: any } = {}
 -- Sonidos de sistema: recoger, chocar, caer.
 local sfx: { [string]: any } = {}
+-- (18/11/2026) LOS CIELOS DE LA CÚPULA (DomoCielos, paquete de Grok): la
+-- palanca de la plaza cambia el cielo para todos; aquí solo los enganches.
+pcall(function()
+	sfx.domo = require(script.Parent:WaitForChild("DomoCielosCliente"))
+	sfx.domo.tema(function()
+		return Lobby.themeFor(settings.dark)
+	end)
+end)
 -- Todo lo del lobby (interfaz, modelo, vida) en una tabla, por el limite
 -- de locales.
 local lobbyUI: { [string]: any } = {}
@@ -1150,7 +1158,10 @@ function sfx.applyMusic()
 		sound.Volume = sfx.musicVolume()
 	end
 	if lobbyTrack then
-		lobbyTrack.Volume = Config.lobbyMusicVolume * settings.music
+		lobbyTrack.Volume = (sfx.domo and sfx.domo.tieneMusica()) and 0 or Config.lobbyMusicVolume * settings.music
+	end
+	if sfx.domo then
+		sfx.domo.volumen(Config.lobbyMusicVolume * settings.music)
 	end
 	if pauseUI.music then
 		pauseUI.music:Set(settings.music)
@@ -1163,10 +1174,17 @@ end
 -- La musica de la plaza entra y sale en fundido; suena en el lobby y en
 -- el menu, y se apaga al cargar un nivel.
 function sfx.lobbyMusic(on)
+	if sfx.domo then
+		pcall(sfx.domo.lobby, on)
+	end
 	if not lobbyTrack then
 		return
 	end
 	local target = on and (Config.lobbyMusicVolume * settings.music) or 0
+	-- si el cielo de la cúpula trae su música, la lista de la plaza calla
+	if on and sfx.domo and sfx.domo.tieneMusica() then
+		target = 0
+	end
 	if on and not lobbyTrack.IsPlaying then
 		lobbyTrack.Volume = 0
 		lobbyTrack:Play()
@@ -1518,6 +1536,9 @@ function home.applyDark()
 	if state == "lobby" then
 		Theme.apply(Lobby.themeFor(settings.dark))
 		UI.setTheme(Lobby.themeFor(settings.dark))
+		if sfx.domo then
+			sfx.domo.reaplicar()
+		end
 	end
 end
 
@@ -3244,6 +3265,9 @@ local function enterLobby(worldId)
 
 	Theme.apply(Lobby.themeFor(settings.dark))
 	UI.setTheme(Lobby.themeFor(settings.dark))
+	if sfx.domo then
+		sfx.domo.reaplicar()
+	end
 	lobbyUI.frame.Visible = true
 	lobbyUI.refreshLobbyPlayers()
 	lobbyUI.popIn()
@@ -3699,6 +3723,9 @@ function lobbyUI.playStory(tourOnly)
 			music = sfx.lobbyMusic,
 			restoreLobby = function()
 				Theme.apply(Lobby.themeFor(settings.dark))
+				if sfx.domo then
+					sfx.domo.reaplicar()
+				end
 			end,
 			uiTarget = function(name)
 				return name == "Play" and lobbyUI.play or nil

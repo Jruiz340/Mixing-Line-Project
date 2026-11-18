@@ -37,7 +37,9 @@ AA.EASES = { "Linear", "Constant", "Sine.InOut", "Sine.In", "Sine.Out", "Quad.In
 	"Back.InOut", "Back.In", "Back.Out", "Elastic.Out", "Bounce.Out" }
 
 local CANALES = { "rx", "ry", "rz", "px", "py", "pz" }
-local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "tail", "tail2", "wingL", "wingR", "leg1", "leg2", "leg3", "leg4" }
+local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "tail", "tail2", "wingL", "wingR", "leg1", "leg2", "leg3", "leg4",
+	-- (18/11/2026) golems (GolemsData): brazos, piernas, segundo par de brazos y criaturas
+	"armL", "armR", "legL", "legR", "arm2L", "arm2R", "crit1", "crit2", "crit3", "crit4" }
 local PI = math.pi
 local rad = math.rad
 local clamp = math.clamp

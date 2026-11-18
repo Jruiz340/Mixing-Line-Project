@@ -21,11 +21,14 @@
 	local motores = CA.motores(m)                                       -- { [grupo] = Motor6D }
 ]]
 local AnimalesData = require(script.Parent:WaitForChild("AnimalesData")) :: any
+-- (18/11/2026) los golems de bioma de Grok (GolemsData, mismo formato; claves "golem_<nombre>")
+local modGolems = script.Parent:FindFirstChild("GolemsData")
+local GolemsData = if modGolems then require(modGolems :: ModuleScript) :: any else {}
 
 local CA = {}
 
 function CA.datos(especie: string): any
-	return AnimalesData[especie]
+	return AnimalesData[especie] or GolemsData[especie]
 end
 
 local function cf(c: { number }, r: { number }): CFrame
@@ -106,21 +109,24 @@ local function ajustes(especie: string, d: any): { [number]: { number } }
 end
 
 -- orden de creación: padres antes que hijos
-local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "tail", "tail2", "wingL", "wingR", "leg1", "leg2", "leg3", "leg4" }
+local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "tail", "tail2", "wingL", "wingR", "leg1", "leg2", "leg3", "leg4",
+	-- golems (GolemsData): brazos y piernas, segundo par de brazos y criaturas compañeras
+	-- (las criaturas van al final porque pueden colgar de body, head, armL/armR o Raiz)
+	"armL", "armR", "legL", "legR", "arm2L", "arm2R", "crit1", "crit2", "crit3", "crit4" }
 
 -- (Mixing Line, 16/11/2026) `escala`: a qué tamaño se construye (1 = el de
 -- los datos). Escala posiciones, tamaños y articulaciones; el motor
 -- (AnimalAnimator) escala con ella las traslaciones de los clips y la
 -- velocidad (atributo "Escala").
 function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala: number?): Model
-	local d = AnimalesData[especie]
+	local d = AnimalesData[especie] or GolemsData[especie]
 	assert(d, "[ConstruirAnimal] especie desconocida: " .. especie)
 	local e = escala or 1
 	local function cf(c: { number }, r: { number }): CFrame
 		return CFrame.new(c[1] * e, c[2] * e, c[3] * e) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
 	end
 	local modelo = Instance.new("Model")
-	modelo.Name = "Animal_" .. especie
+	modelo.Name = (if d.tipo == "golem" then "" else "Animal_") .. especie
 	local raiz = parteInvisible("Raiz", origen, modelo)
 	raiz.Anchored = true
 	modelo.PrimaryPart = raiz
@@ -163,7 +169,10 @@ function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala:
 		part.CanQuery = false
 		part.CanTouch = false
 		part.Massless = true
+		if p.reflectance then part.Reflectance = p.reflectance end
+		if p.transparency then part.Transparency = p.transparency end
 		part.CastShadow = p.group == "body" or p.group == "head" or p.group == "neck"
+			or (d.tipo == "golem" and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))
 		local w = Instance.new("Weld")
 		w.Part0 = pivotes[p.group]
 		w.Part1 = part

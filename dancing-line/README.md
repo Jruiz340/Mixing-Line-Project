@@ -5849,3 +5849,59 @@ salirse por abajo) y va por debajo de los botones de Roblox de arriba.
   después de la carga, se quedaba en 0 % sin ENTRAR; ahora se pone al día.
 - Los remotos nuevos están en `default.project.json`; Rojo no los recogió
   sin reiniciarse, así que se crearon también en el place.
+
+### LOS CIELOS DE LA CÚPULA: la palanca (18/11/2026, paquete "domo" de Grok; visto con Play)
+- **Qué hace**: en la plaza, a la derecha de la salida, hay una palanca de
+  madera y latón (`DomoCielos/Palanca`, escalada 1,4). Quien la tira
+  cambia el cielo **para todos** los del servidor: el cielo de fondo, la
+  luz, la niebla, el retoque de color y el tinte del vidrio de la cúpula,
+  con una ola de color que cruza los paneles y una niebla que tapa el
+  cambio. El dial tiene 9 puntos y la placa dice el nombre del cielo.
+- **9 cielos**: el primero es **"El campamento", el de siempre** (sin
+  cielo propio: su luz sale de `Lobby.themeFor(modo oscuro)` y el vidrio
+  vuelve a ser el nuestro), así el lobby sigue como lo aprobó el dueño
+  hasta que alguien tira; luego los 8 de Grok: Primavera, Amanecer, Día,
+  Atardecer, Noche, Aurora, Tormenta (con relámpagos) y Cosmos (vitral).
+  Las 48 caras de cielo y las 4 texturas de vidrio están subidas (ids en
+  `DomoCielos/Config`). La música de cada cielo está vacía: suena la
+  lista de la plaza (el dueño puede elegirla, `musica`).
+- **Arreglos al probar**: Roblox apaga el cielo pintado de noche (salía
+  negro): la hora se lleva a la ventana en que se ve
+  (`Logica.relojVisible`, 6,6–17,6) y lo oscuro lo pone la luz de cada
+  cielo. Las nubes de cubos de neón del lobby se apagan en los cielos de
+  noche y se ponen grises en la tormenta (`nubes`). El retoque del tema se
+  deja neutro en la plaza y lo lleva `DomoCC`. La palanca de Grok pisaba
+  el cofre de la racha: movida. Sin emojis en el dial (regla del dueño).
+- **Archivos**: `DomoCielos/{Config,Logica,Palanca}`,
+  `DomoCielosService.server`, `DomoCielosCliente` (+ `DomoCielos.client`),
+  pruebas `DomoCielos.spec` (8). Enganches en LineClient (`sfx.domo`): la
+  música de la plaza, `reaplicar()` tras cada `Theme.apply` del lobby y el
+  tema de "El campamento".
+
+### LOS 25 GOLEMS DE BIOMA (18/11/2026, paquete de Grok; vistos con Play)
+- **Código**: `Animales/Golem`, `Animales/GolemsData` y 25 clips
+  `Animales/Clips/golem_*` (30 clips cada uno, con personalidad). Nuestro
+  `ConstruirAnimal`/`AnimalAnimator` aceptan ahora los golems (sus grupos
+  de brazos, piernas y criaturas) sin perder lo nuestro (escala, sin
+  parpadeos, ojos).
+- **Dónde** (`LobbyGolems.luau`, lo arranca LobbyLife; el dueño: "cada uno
+  en su zona", "en la entrada de la zona, a un lado, sin estorbar ni
+  traspasar"): justo pasada la puerta de su zona, a un lado del camino de
+  entrada, buscando solo un hueco libre (lejos de caminos, lagunas, sitios
+  de la zona, el portal de los noobs, otros golems y lo construido; pide
+  cargar la zona antes de mirar, por el StreamingEnabled). Granja:
+  primavera y girasoles; Otoño: otoño, hongos y luciérnagas; Bambú: bambú y
+  cerezo; Selva: selva, manglar, pantano, ruinas y arrecife; Oeste: oeste y
+  volcán; Desierto: desierto, oasis y playa; Sabana: sabana y tormenta;
+  Invierno: invierno, glaciar, aurora, montaña y cristal; y el del Compás,
+  el musical, en la plaza (a la izquierda de la salida). Comprobado en
+  Play: los 25 sin chocar con nada (con 2 studs de margen).
+- **Qué hacen**: pasean un poco en su sitio con el cerebro del motor (te
+  miran, se sientan, duermen y se despiertan si llegas), un gesto suelto
+  de vez en cuando y "Saludar" (E): saludan a su manera y se alegran.
+- **Para la historia** (el dueño: "en un futuro los vamos a usar en la
+  historia"): `LobbyGolems.de(nombre)` da su modelo y su animador, y
+  `Golem` tiene estatua / despertar / hablar / emerger.
+- Prueba `Golems.spec` (los 25 con datos y clips, cada uno en una zona).
+- **El césped del terreno, al mínimo**: `GrassLength` 0,1 (lo mínimo de
+  Roblox; comprobado con Play que el ajuste sí cambia la hierba).

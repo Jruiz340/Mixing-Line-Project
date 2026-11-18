@@ -9,8 +9,10 @@ local Lighting = game:GetService("Lighting")
 
 -- (16/11/2026) la hierba del terreno, más baja (el dueño: tapaba a los
 -- animales). 0,7 es lo de Roblox; 1 el máximo.
+-- (18/11/2026, el dueño: "baja más el césped de las zonas") 0,1: lo mínimo que
+-- deja Roblox (comprobado con Play: 1 la deja altísima, 0,1 casi a ras)
 pcall(function()
-	workspace.Terrain.GrassLength = 0.35
+	workspace.Terrain.GrassLength = 0.1
 end)
 
 -- El avatar lo carga y lo quita LobbyService segun donde este el jugador.
