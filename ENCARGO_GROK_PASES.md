@@ -37,13 +37,15 @@ una de relleno.
 | Archivo | Qué es | Qué dibujar |
 |---|---|---|
 | `pase_vip.png` | VIP: +50 % de notas para siempre, título VIP y nombre dorado | Medallón redondo de latón con una estrella de cuatro puntas crema en el centro y una cinta granate; fondo azul noche. |
-| `pase_pack_premium.png` | Pack Premium: línea Nebulosa, Alas de oro, Corona de diamante y título Superestrella | Un cofre de nogal abierto con la corona de oro (perlas, gemas, terciopelo granate) y unas alas de oro asomando; dentro brilla un tramo de línea de cristal de cuatro colores (rosa, violeta, turquesa, ámbar). |
-| `pase_avatar.png` | Tu avatar corriendo: tu personaje es la línea | Silueta vóxel de un personaje de bloques corriendo sobre un tramo de línea, con estela detrás. Sin cara reconocible de nadie. |
-| `pase_aura_dorada.png` | Aura dorada | Un cubo de color (la punta de la línea) rodeado por **tres anillos de oro** inclinados, como una esfera armilar, y motas de oro que suben. |
-| `pase_halo_luz.png` | Halo de luz | Un **halo grueso de oro pulido** flotando sobre un cubo, con una corona interior de cuentas de cristal y cuatro destellos de cuatro puntas alrededor. |
-| `pase_capa_real.png` | Capa real | Un cubo con **capa de terciopelo granate** que ondea, ribete de oro, cuello de armiño blanco con motas negras y un broche de oro con rubí. |
-| `pase_gafas_estrella.png` | Gafas estrella | Unas **gafas con forma de estrella de cinco puntas**, montura de oro y cristal ahumado violeta oscuro, con un destello blanco en un cristal. Vistas de frente, puestas en un cubo. |
-| `pase_estela_notas.png` | Estela de notas | Seis **notas musicales de oro, crema y rosa** girando en órbita alrededor de un cubo, como si salieran de él. |
+
+> **CAMBIO (18/11/2026, el dueño): "si no ponemos lo mismo estaríamos
+> estafando a la gente".** Los pases que son un OBJETO del juego (Pack
+> Premium, Aura dorada, Halo de luz, Capa real, Gafas estrella, Estela de
+> notas) ya NO los dibuja Grok: su icono es una **foto real del objeto en
+> 3D** sacada en Studio (`dancing-line/assets/pases/`, ya puesta en
+> Roblox). Grok solo hace lo de abajo, que no es un objeto que se lleve
+> puesto. Y si alguna vez dibuja algo que existe en el juego, tiene que ser
+> **igual** que en el juego (se le pasan las fotos de `assets/pases/`).
 
 ### Productos (se compran las veces que se quiera)
 
@@ -71,6 +73,6 @@ una de relleno.
 
 ## Entrega
 
-Una carpeta `pases_y_productos/` con los 19 PNG con los nombres de la
+Una carpeta `pases_y_productos/` con los PNG con los nombres de la
 tabla. El dueño la pondrá en `dancing-line/assets/pases/` y Claude los sube
 y se los pone a cada pase y producto en Roblox.

@@ -6,7 +6,7 @@
   la GUÍA NUEVA (paquete linea-guia); adornos de pago rehechos (alas,
   corona, Nebulosa) y 5 accesorios nuevos de Robux; los CUBOS;
   `ECONOMIA_REVISION.md`; `ENCARGO_GROK_PASES.md`.
-- FALTA el dueño: aprobar `dancing-line/assets` en Studio (Assistant →
+- HECHO 18/11: creados los 5 pases y 6 productos (ids en Config y README). Antes faltaba aprobar `dancing-line/assets` en Studio (Assistant →
   Settings → MCP Permissions) para que Claude cree los 5 pases (aura, halo,
   capa, gafas, notas) y 6 productos (Notas x2 15 min, 3.000 notas, Fast
   Pass siguiente/todas, corazón 1/5) y ponga sus ids en `Config`.

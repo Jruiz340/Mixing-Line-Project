@@ -231,7 +231,8 @@ return {
 		Creator Hub, con permiso del dueño). Precios propuestos:
 		siguiente 149 R$ (abre la siguiente Pista cerrada), todas 449 R$.
 	]]
-	fastPass = { siguiente = 0, todas = 0, siguientePrice = 149, todasPrice = 449 },
+	-- (18/11/2026) creados por Open Cloud, en venta
+	fastPass = { siguiente = 3733191495, todas = 3733191515, siguientePrice = 149, todasPrice = 449 },
 	--[[
 		(15/11/2026) CORAZONES CON ROBUX (el dueño: "sí, con esos precios").
 		Respetan el tope de 10 (Economy.HEART_CAP) y continuar con un corazón
@@ -239,7 +240,8 @@ return {
 		≈ 18 R$ al cambio de "500 notas"): 1 a 19 R$ y 5 a 79 R$. 0 = aún no
 		se vende (el producto se crea en Roblox).
 	]]
-	heartsRobux = { one = 0, five = 0, onePrice = 19, fivePrice = 79 },
+	-- (18/11/2026) creados por Open Cloud, en venta
+	heartsRobux = { one = 3733191541, five = 3733191560, onePrice = 19, fivePrice = 79 },
 
 	premium = {
 		-- Creados el 03/11/2026 (GUIA_PASES_ROBLOX.md) y comprobados con
@@ -255,16 +257,16 @@ return {
 			notas1500 = 3728101220, -- 149 R$
 			notas5000 = 3728101254, -- 399 R$
 			-- (18/11/2026) creados por Open Cloud; 0 = aún no
-			notas2corto = 0, -- Notas x2, 15 min (29 R$)
-			notas3000 = 0, -- 279 R$
+			notas2corto = 3733191302, -- Notas x2, 15 min (29 R$)
+			notas3000 = 3733191476, -- 279 R$
 		},
 		-- (18/11/2026) los accesorios de Robux, un pase cada uno (Premium.PASSES)
 		accessories = {
-			aura = 0, -- Aura dorada, 179 R$
-			halo = 0, -- Halo de luz, 129 R$
-			capa = 0, -- Capa real, 199 R$
-			gafas = 0, -- Gafas estrella, 99 R$
-			notas = 0, -- Estela de notas, 149 R$
+			aura = 2092359439, -- Aura dorada, 179 R$
+			halo = 2092275410, -- Halo de luz, 129 R$
+			capa = 2092911392, -- Capa real, 199 R$
+			gafas = 2092503333, -- Gafas estrella, 99 R$
+			notas = 2094051313, -- Estela de notas, 149 R$
 		},
 	},
 

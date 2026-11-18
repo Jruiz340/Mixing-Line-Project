@@ -13,4 +13,4 @@
 - [Mundos y guardianes](mundos-y-guardianes.md) — APROBADO 14/11: Pistas con guardianes = skins, completar/perfecto, Fast Pass justo, publicar solo con Primavera; más accesorios de línea a futuro
 - [Paquete ui-juego](paquete-ui-juego.md) — UI del dueño (assets/ui-juego) en el menú con UISkin; qué falta vestir
 - [Turnos entre dos sesiones](turnos-dos-sesiones.md) — el dueño alterna dos Claude; traspaso en CLAUDE.md "TURNO DE TRABAJO" + PENDIENTES
-- [Calidad de lo que se paga](calidad-productos-pago.md) — lo de Robux, de calidad alta y que valga la pena; nada de recolores
+- [Calidad de lo que se paga](calidad-productos-pago.md) — lo de Robux, de calidad y que valga la pena; se enseña el objeto REAL en 3D, nunca un dibujo parecido

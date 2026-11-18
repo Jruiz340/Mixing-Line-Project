@@ -5991,3 +5991,36 @@ sesión de Play se quedó en negro al cambiar el plugin del Assistant).
 
 Pruebas 399/399 (a veces falla una de LobbyFauna, aleatoria y de antes),
 compila 405.
+
+**Creados en Roblox el 18/11/2026** (Open Cloud, después de que el dueño
+aprobara `dancing-line/assets` en las MCP Permissions; icono provisional =
+el arte de la maqueta, el definitivo lo hará Grok, `ENCARGO_GROK_PASES.md`):
+pases Gafas estrella 2092503333 (99), Halo de luz 2092275410 (129), Estela
+de notas 2094051313 (149), Aura dorada 2092359439 (179), Capa real
+2092911392 (199); productos Notas x2 15 min 3733191302 (29), 3.000 notas
+3733191476 (279), Fast Pass siguiente 3733191495 (149) y todas 3733191515
+(449), 1 corazón 3733191541 (19), 5 corazones 3733191560 (79). Todo en
+`Config`. OJO: el filtro de Roblox tapó con "####" la descripción de los
+Fast Pass ("Abre ya … Pistas … guardianes"); se dejó "Desbloquea el
+siguiente mundo / todos los mundos del juego". Vistos con Play como jugador
+sin cuenta de prueba: los precios salen de Roblox. Fuera el candado de la
+Estela de notas. Alas de oro, última vuelta vista con Play: bien.
+
+**LO QUE SE VENDE, TAL CUAL ES (18/11/2026, el dueño: "una imagen
+semejante no es lo mismo; si no ponemos lo mismo estaríamos estafando a la
+gente")**:
+- `Vitrina3D.luau` (cliente): cambia un dibujo de la tienda por la vista 3D
+  del objeto REAL (el mismo LineLook del juego, con su animación), con la
+  cámara girando o mirando un lado (`mira`, `oscila`). En la tienda
+  Premium: los 8 de Accesorios (y el maniquí: la Corona de verdad) y el
+  Pack de Destacado (sus tres piezas, una tras otra). Las pociones y
+  paquetes de notas siguen con dibujo (no son un objeto que se lleve).
+  La tienda de la cabaña ya era 3D.
+- Los ICONOS de los pases en Roblox también son fotos reales del objeto en
+  3D (sacadas en Studio y recortadas con PowerShell, `assets/pases/`):
+  Aura, Halo, Capa, Gafas, Estela y el Pack Premium (la corona). Grok ya no
+  dibuja objetos (`ENCARGO_GROK_PASES.md`), solo los consumibles.
+- Al fotografiarlos se arreglaron: la Capa real (terciopelo liso con
+  ribete fino de oro; el cuadriculado parecía una alfombra y las motas del
+  armiño parecían ojos) y las Gafas estrella (dibujo de la estrella más
+  limpio y cristal oscuro opaco: el de cristal salía gris).

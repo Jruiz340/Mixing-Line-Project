@@ -691,8 +691,8 @@ C.Paginas = {
 				{ t = "txt", s = "Gafas estrella", r = { 28, 103, 105, 19 }, tam = 15, fuente = "texto", col = "#7A5432", alin = "centro" },
 			},
 		},
-		{ t = "arte", p = "arte_estela_notas", r = { 1520, 759, 180, 115 }, oscuro = 0.3, id = "Arte_EstelaNotas", anim = "caer" },
-		{ t = "arte", p = "arte_candado", r = { 1581.5, 760, 57, 74 } },
+		-- (18/11/2026) ya se vende con su pase: sin candado ni sombra
+		{ t = "arte", p = "arte_estela_notas", r = { 1520, 759, 180, 115 }, id = "Arte_EstelaNotas", anim = "caer" },
 		{
 			t = "grupo",
 			r = { 1530, 906, 160, 140 },

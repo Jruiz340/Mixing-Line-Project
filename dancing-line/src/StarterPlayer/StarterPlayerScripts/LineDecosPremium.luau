@@ -351,22 +351,31 @@ return function(DECOS, vox, piece, pixels, rgb, INK, BRASS, CREAM)
 			local y = 1.15 - r * 0.46
 			local z = 1.55 + r * 0.2
 			local width = 3.0 + r * 0.24
+			local w = width / CAPE_COLS
 			for c = 0, CAPE_COLS - 1 do
-				local x = (c - (CAPE_COLS - 1) / 2) * width / CAPE_COLS
-				local edge = c == 0 or c == CAPE_COLS - 1
-				local color = (r == CAPE_ROWS - 1 or edge) and GOLD or ((c + r) % 2 == 0 and velvet or velvetDark)
-				local p = piece(m, Vector3.new(width / CAPE_COLS + 0.03, 0.5, 0.16), CFrame.new(x, y, z) * CFrame.Angles(math.rad(-22), 0, 0), color, (color == GOLD) and FOIL or FABRIC)
-				p.Name = string.format("Cape%d_%d", r, c)
+				local x = (c - (CAPE_COLS - 1) / 2) * w
+				local name = string.format("Cape%d_%d", r, c)
+				local base = CFrame.new(x, y, z) * CFrame.Angles(math.rad(-22), 0, 0)
+				-- terciopelo liso (cada fila un pelo más oscura: el pliegue)
+				local p = piece(m, Vector3.new(w + 0.03, 0.5, 0.16), base, r % 2 == 0 and velvet or velvetDark, FABRIC)
+				p.Name = name
+				-- ribete fino de oro por los lados y por abajo
+				if c == 0 or c == CAPE_COLS - 1 then
+					local side = c == 0 and -1 or 1
+					local t = piece(m, Vector3.new(0.14, 0.52, 0.2), base * CFrame.new(side * (w / 2 + 0.05), 0, 0), GOLD, FOIL)
+					t.Name = name
+				end
+				if r == CAPE_ROWS - 1 then
+					local t = piece(m, Vector3.new(w + 0.05, 0.14, 0.2), base * CFrame.new(0, -0.3, 0), GOLD, FOIL)
+					t.Name = name
+				end
 			end
 		end
-		-- cuello de armiño
+		-- cuello de armiño (blanco y crema, sin motas)
 		for k = 0, 8 do
 			local a = math.pi * (k / 8)
 			local x, z = math.cos(a) * 1.62, math.sin(a) * 1.2 + 0.25
-			vox(m, x, 1.32, z, 0.5, 0.42, 0.5, rgb(246, 242, 236), FABRIC)
-			if k % 2 == 1 then
-				vox(m, x, 1.36, z + 0.26, 0.12, 0.2, 0.06, INK, PLASTIC)
-			end
+			vox(m, x, 1.32, z, 0.5, 0.42, 0.5, k % 2 == 0 and rgb(248, 245, 238) or rgb(232, 224, 210), FABRIC)
 		end
 		-- el broche delante
 		piece(m, Vector3.new(0.7, 0.7, 0.16), CFrame.new(0, 1.05, -1.5) * CFrame.Angles(0, 0, math.rad(45)), GOLD, FOIL)
@@ -400,19 +409,20 @@ return function(DECOS, vox, piece, pixels, rgb, INK, BRASS, CREAM)
 		".....o.....",
 		"....olo....",
 		"....olo....",
-		"oooollloooo",
+		"ooooolooooo",
 		".ollllllao.",
 		"..olllllo..",
-		"..olllllo..",
-		".ollo.ollo.",
+		"...olllo...",
+		"..olo.olo..",
+		".olo...olo.",
 		".oo.....oo.",
-		"o.........o",
 	}
 	DECOS.gafasestrella = { float = false, build = function(m)
 		local colors = {
 			o = { GOLD, FOIL, nil, 0.2 },
-			l = { rgb(46, 30, 70), GLASS, 0.12, 0.35 },
-			a = { rgb(120, 96, 170), GLASS, 0.1, 0.35 },
+			l = { rgb(26, 16, 40), PLASTIC, nil, 0 }, -- cristal ahumado (opaco: sobre la línea se leía gris)
+			a = { rgb(96, 70, 150), PLASTIC, nil, 0 },
+			d = { rgb(26, 16, 40), PLASTIC, nil, 0 },
 		}
 		for _, side in ipairs({ -1, 1 }) do
 			grid(m, STAR, 0.15, 0.14, colors, FOIL, side * 0.74, 0.32, -1.5)

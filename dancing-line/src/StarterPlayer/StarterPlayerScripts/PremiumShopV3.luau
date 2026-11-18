@@ -624,6 +624,33 @@ function PremiumShopV3.build(gui0, ctx)
 		end
 		local anims
 		mapaPagina, anims = K.construir(capaPagina, fuente)
+		--[[
+			(18/11/2026) LO QUE SE VENDE, TAL CUAL ES (el dueño: "una imagen
+			semejante no es lo mismo: estaríamos estafando a la gente"): los
+			dibujos de la maqueta se cambian por la vista 3D del objeto real
+			(Vitrina3D, con el mismo LineLook del juego).
+		]]
+		pcall(function()
+			local V = require(script.Parent:WaitForChild("Vitrina3D"))
+			local M = mapaPagina
+			if nombre == "Accesorios" then
+				V.sobre(M.Arte_Equipado, { head = "coronadiamante", dist = 15, focoY = 2.6, alto = 0.22 })
+				V.sobre(M.Arte_AlasOro, { head = "alasoro", dist = 21, focoY = 1.6, mira = 0.35, agrandar = 1.5 })
+				V.sobre(M.Arte_LineaNebulosa, { line = "nebulosa", dist = 22, agrandar = 1.5 })
+				V.sobre(M.Arte_AuraDorada, { head = "auradorada", dist = 12, focoY = 0.4, agrandar = 1.5 })
+				V.sobre(M.Arte_Halo, { head = "haloluz", dist = 10, focoY = 2.4, agrandar = 1.5 })
+				V.sobre(M.Arte_CapaReal, { head = "capareal", dist = 10, focoY = 0.2, mira = 0.5, agrandar = 1.5 })
+				V.sobre(M.Arte_GafasEstrella, { head = "gafasestrella", dist = 7, focoY = 0.3, mira = math.pi, alto = 0.12, agrandar = 1.6 })
+				V.sobre(M.Arte_EstelaNotas, { head = "estelanotas", dist = 17, focoY = 1, agrandar = 1.6 })
+			elseif nombre == "Destacado" and M.Heroe_PackPremium then
+				-- el Pack: sus tres piezas, una tras otra
+				V.sobre(M.Heroe_PackPremium, { cada = 3.2, ciclo = {
+					{ head = "coronadiamante", dist = 15, focoY = 2.6, alto = 0.22 },
+					{ head = "alasoro", dist = 15, focoY = 1.6 },
+					{ line = "nebulosa", dist = 20 },
+				} })
+			end
+		end)
 		-- tocar el maniquí: ponerse (o ir al Pack) la corona
 		if nombre == "Accesorios" and mapaPagina.Arte_Equipado then
 			local hit = Instance.new("TextButton")
