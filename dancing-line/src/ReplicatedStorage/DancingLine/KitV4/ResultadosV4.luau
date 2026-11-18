@@ -36,6 +36,12 @@ function R.mostrar(gui: ScreenGui, d: any, alElegir: (string) -> ())
 	local total = d.total or 10
 	local variante = (not lleno and "Caida") or (total > 0 and (d.diamantes or 0) >= total and "Perfecto") or "Completado"
 	local h = P.abrir(gui, C, C.Resultados[variante], { blur = true, velo = C.VeloTransparencia, nombre = "ResultadosV4" })
+	-- (tipografía v5) el latón solo para lo que es premio o récord
+	if variante == "Perfecto" or d.record then
+		pcall(function()
+			require(script.Parent:WaitForChild("BitmapText")).reestilo(h.marco, "laton")
+		end)
+	end
 	actual = h
 	P.texto(h, "Nivel", string.upper(d.nivel or ""))
 	P.texto(h, "Porcentaje", tostring(math.floor(d.pct or 0)) .. " %")

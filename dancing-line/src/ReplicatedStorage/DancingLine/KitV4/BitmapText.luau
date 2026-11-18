@@ -17,7 +17,23 @@
 	Solo mayúsculas (convierte á→Á, ñ→Ñ…). "x" minúscula existe para "x2". Caracteres sin glifo se omiten.
 	Accesibilidad: el marco lleva Name = texto para lectores; el texto que se lee es corto (títulos), el cuerpo usa BuilderSans.
 ]]
-local F = require(script.Parent:WaitForChild("FuenteMaderaOro")) :: any
+--[[
+	(16/11/2026) TIPOGRAFÍA v5 de Grok: ahora dibuja con "Mixing Rótulo"
+	(FuenteRotulo, letras de cartel con el canal de "la pista") y su regla
+	para no saturar de dorado:
+	  crema  (la blanca)  en casi todo: títulos, botones, números;
+	  laton  (la dorada)  SOLO en premios y récords (BT.reestilo);
+	  tinta               sobre pergamino.
+	"oro" (el estilo de la fuente vieja, que usan los configs v4) pasa a
+	crema.
+]]
+local F = require(script.Parent:WaitForChild("FuenteRotulo")) :: any
+local function estiloReal(e: string?): string
+	if e == "laton" or e == "tinta" or e == "crema" then
+		return e
+	end
+	return "crema"
+end
 
 local BT = {}
 local MAYUS: { [string]: string } = { ["á"] = "Á", ["é"] = "É", ["í"] = "Í", ["ó"] = "Ó", ["ú"] = "Ú", ["ñ"] = "Ñ", ["ü"] = "Ü" }
@@ -50,14 +66,14 @@ end
 
 function BT.medir(s: string, alto: number, estilo: string?, tracking: number?): number
 	local k = alto / F.ascendente
-	return anchoCrudo(normalizar(s), estilo or "oro", (tracking or 0) / k) * k
+	return anchoCrudo(normalizar(s), estiloReal(estilo), (tracking or 0) / k) * k
 end
 
 local function dibujar(marco: Frame, s: string, o: any)
 	for _, c in marco:GetChildren() do
 		if c:IsA("ImageLabel") then c:Destroy() end
 	end
-	local estilo = o.estilo or "oro"
+	local estilo = estiloReal(o.estilo)
 	local est = F.estilos[estilo]
 	local paginas = F.Imagenes[estilo] or {}
 	local chars = normalizar(s)
@@ -115,6 +131,19 @@ function BT.crear(parent: Instance, s: string, opciones: any?): Frame
 		BT._opc[marco] = nil
 	end)
 	return marco
+end
+
+-- (16/11/2026) cambia el acabado de todos los títulos en mapa de bits que
+-- haya dentro de `raiz` (p. ej. "laton" en una pantalla de premio)
+function BT.reestilo(raiz: Instance, estilo: string)
+	for _, d in raiz:GetDescendants() do
+		if d:IsA("Frame") and d:GetAttribute("BitmapText") and BT._opc and BT._opc[d] then
+			local o = table.clone(BT._opc[d])
+			o.estilo = estilo
+			o.pos = d.Position
+			BT.cambiar(d, d.Name, o)
+		end
+	end
 end
 
 function BT.cambiar(marco: Frame, s: string, opciones: any?)

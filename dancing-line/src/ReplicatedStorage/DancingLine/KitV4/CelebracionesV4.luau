@@ -24,6 +24,10 @@ local function siguienteBanner(gui: ScreenGui)
 	mostrando = true
 	local d = table.remove(cola, 1)
 	local h = P.abrir(gui, C, C.Banner, { nombre = "LogroV4", entrada = false })
+	-- (tipografía v5) premios y récords en latón
+	pcall(function()
+		require(script.Parent:WaitForChild("BitmapText")).reestilo(h.marco, "laton")
+	end)
 	P.texto(h, "Banner_Nombre", d.nombre or "")
 	if d.notas then P.texto(h, "Banner_Premio", "+" .. tostring(d.notas)) end
 	P.visible(h, "Banner_Premio", d.notas ~= nil)
@@ -53,6 +57,10 @@ function Cel.recompensa(gui: ScreenGui, tipo: string, d: any, alCerrar: (() -> (
 	local elems = C.Tarjetas[tipo]
 	if not elems then return end
 	local h = P.abrir(gui, C, elems, { blur = true, velo = 0.4, nombre = "RecompensaV4" })
+	-- (tipografía v5) premios y récords en latón
+	pcall(function()
+		require(script.Parent:WaitForChild("BitmapText")).reestilo(h.marco, "laton")
+	end)
 	if d.categoria then P.texto(h, "Categoria", d.categoria) end
 	if d.cinta then P.texto(h, "Cinta", d.cinta) end
 	if d.titulo then P.texto(h, "Titulo", d.titulo) end
