@@ -1,4 +1,12 @@
-# Pendientes de Mixing Line (al 16/11/2026)
+# Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
+
+## 0. Lo nuevo del 18/11 (hecho, con commit; falta que lo mire el dueño)
+- Tipografía v5, carga v5, pausa y ajustes v5, ruleta del ritmo, cúpula con
+  9 cielos y palanca, 25 golems a la entrada de sus zonas, césped al mínimo.
+  Ver `CLAUDE.md` ("TURNO DE TRABAJO") y el README.
+- Falta: música de cada cielo de la cúpula (la elige el dueño); el panel
+  de calibrar sigue con el aspecto viejo; publicar cuando el dueño diga.
+- Los golems, más adelante en la historia (estatuas que despiertan, hablar).
 
 Reunido de la memoria, el README, `PLAN_MUNDOS_Y_GUARDIANES.md`,
 `PLAN_HISTORIA_Y_ECONOMIA.md`, `PLAN_EDITOR.md` y `PRUEBAS_STUDIO.md`.

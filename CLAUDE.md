@@ -1,5 +1,60 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
+## TURNO DE TRABAJO (18/11/2026, tarde) — leer primero si vienes a relevar
+
+El dueño trabaja con DOS sesiones de Claude por turnos (cuando a una se le
+acaba el uso, sigue la otra). Esto es lo último que dejó la otra sesión;
+todo con commit en la rama `claude/cool-babbage-3hj4ks` (NO push: "no subas
+a github, no es necesario aún") y guardado en el place (versión 811).
+**No publicar en Roblox si el dueño no lo pide en ese mensaje.**
+
+Hecho el 18/11 (detalle en `dancing-line/README.md`, secciones del 18/11):
+- **Tipografía v5** ("Mixing Rótulo", `KitV4/FuenteRotulo` + `BitmapText`):
+  crema (blanca) en casi todo, **latón (dorado) SOLO en premios y récords**,
+  tinta sobre pergamino. Todas las imágenes v5 en `KitV4/IdsV5`.
+- **Pantalla de carga v5** (`Loading.client.luau`), con arreglo: si se armaba
+  tarde se quedaba en 0 % sin ENTRAR (ya se pone al día).
+- **Pausa y Ajustes v5** (`KitV4/PausaV5.luau`): pausa, cuenta 3-2-1 y
+  ajustes por pestañas (solo lo que funciona; el servidor guarda además
+  sombras/resplandor/FPS en `_settings`). "Más ajustes" del Perfil abre esto.
+- **Ruleta del ritmo** (`Ruleta.luau` reglas + `KitV4/RuletaV5.luau`): un
+  giro gratis al día, 8 premios aprobados por el dueño, premio seguro a los
+  10 giros; botón en la plaza bajo OFERTAS; el servidor decide (`SpinRuleta`).
+- **Cúpula con 9 cielos y palanca** (`DomoCielos/*`, `DomoCielosCliente`):
+  el primero es "El campamento" (el de siempre); los 8 de Grok con sus
+  imágenes subidas. Falta: **música de cada cielo** (vacía = suena la plaza;
+  la elige el dueño).
+- **25 golems de bioma** (`Animales/Golem`, `GolemsData`, clips;
+  `LobbyGolems.luau`): a la entrada de su zona, a un lado del camino, sin
+  chocar (comprobado con Play). El dueño: "en un futuro los vamos a usar en
+  la historia" (`LobbyGolems.de(nombre)`, `Golem.estatua/emerger/hablar`).
+- **Césped** del terreno al mínimo (`GrassLength` 0,1). Si lo quiere más
+  bajo, la única opción es quitar las briznas (`Terrain.Decoration`).
+
+Lo que puede pedir después / quedó abierto:
+- Que el dueño mire en Studio la cúpula (palanca, cielos), los golems y la
+  ruleta, y diga qué cambiar. Publicar solo si lo pide.
+- Música por cielo de la cúpula (ids en `DomoCielos/Config`, `musica`).
+- El panel de calibrar sigue con el aspecto viejo (botón dorado).
+- Lo de `PENDIENTES.md` (al día el 18/11).
+
+Trucos que funcionaron hoy (laptop nueva, Studio id cambia al reiniciar:
+`list_roblox_studios`):
+- Capturas sin traer Studio al frente: `screen_capture` del MCP (sirve en
+  Play). Botones: `user_mouse_input` con `instance_path` (si el nombre se
+  repite, renombrarlo antes con `execute_luau`). En Play, para entrar:
+  tecla Return en la carga; nivel: Espacio (baja plataforma), Espacio
+  (empieza), P (pausa).
+- Editar `src` con `tools/edit/patch.luau` / `copy.luau` (Rojo encendido).
+  `copy.luau` NO crea carpetas: `mkdir -p` antes. Remotos nuevos en
+  `default.project.json`: Rojo no los recoge sin reiniciarse (el servidor
+  los crea igual con aviso; crearlos también en el place).
+- Roblox oscurece el skybox de noche (por eso `Logica.relojVisible`).
+- StreamingEnabled: lo lejano de las zonas no está en el cliente; antes de
+  comprobar huecos, `player:RequestStreamAroundAsync(pos, 8)`.
+- Subir imágenes: `scratchpad/serve.ps1` (servidor local) + `upload_image`
+  de 18 en 18.
+
 ## LAPTOP NUEVA (13/11/2026) — leer primero
 
 El dueño pasó el proyecto a una **laptop más potente** (misma cuenta de
