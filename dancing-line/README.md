@@ -5786,3 +5786,40 @@ salirse por abajo) y va por debajo de los botones de Roblox de arriba.
   2,4, gato 2,6, conejo 2,2, perro 3…), para que se vean.
 - **La hierba del terreno más baja**: `Terrain.GrassLength` 0,35 (era
   0,7), en el place y desde `GameSetup`.
+
+### Los paquetes v5 de Grok: letras, carga, pausa y ajustes (18/11/2026, vistos con Play)
+- **Letras ("Mixing Rótulo")**: `BitmapText` dibuja con `FuenteRotulo`. La
+  regla del dueño: **crema (la blanca) para casi todo**; **latón (la dorada)
+  solo en premios y récords** (`BT.reestilo(raiz, "laton")` en la tarjeta
+  de premio, el cartel de logro y los resultados Perfecto o con récord);
+  **tinta** sobre pergamino. El estilo viejo "oro" pasa a crema. Texto
+  normal: Nunito. Todas las imágenes v5 en `KitV4/IdsV5` (prefijos `c_`
+  carga, `p_`/`pi_` pausa y ajustes, `r_`/`rp_` ruleta, `t_` letras).
+- **Pantalla de carga v5** (`Loading.client.luau`, bloque "CARGA v5"):
+  bosque de noche con luciérnagas, logo, aviso de audífonos, cubo al pulso,
+  barra con la cabeza roja, porcentaje en rótulo y botón ENTRAR de
+  pergamino.
+- **Pausa v5** (`KitV4/PausaV5.luau`, en lugar de la pausa v4): nombre del
+  nivel, su subtítulo, % y la pista con la línea roja y las coronas YA
+  recogidas donde se cogieron, coronas y diamantes, CONTINUAR (la imagen
+  ya trae el texto) y tres discos: Reiniciar, Ajustes, Salir al menú. Velo
+  algo más oscuro que la maqueta (0,24) porque nuestros niveles son claros.
+  Al seguir, la **cuenta 3-2-1** con aro de madera y arco rojo
+  (`P5.cuenta`, 0,55 s por número).
+- **Ajustes v5** (`P5.ajustes`, capa `AjustesV5`, encima de todo): se abren
+  desde la pausa y desde "Más ajustes" del Perfil. **Solo lo que funciona**:
+  Audio (música), Juego (calibración ±5 ms, Probar mi ritmo = el panel de
+  calibrar de siempre por encima con `home.calibrarEncima`, línea guía,
+  modo oscuro), Gráficos (sombras No/Suaves/Nítidas, resplandor, FPS),
+  Idioma (español; "más idiomas, muy pronto") y Cuenta (tu avatar y, desde
+  el menú, ver el prólogo). Lo de la maqueta que no existe en el juego
+  (efectos, vibración, indicadores TOCA) no sale.
+- **El servidor guarda los ajustes nuevos**: `_settings` admite ahora
+  `shadows` ("off"/"soft"/"sharp"), `bloom` y `fps`, solo con esos valores.
+  `P5.aplicarGraficos` los pone en este cliente y los vuelve a poner si un
+  tema (`Theme.apply`) enciende otra vez las sombras.
+- Visto con Play: pausa, ajustes (todas las pestañas), cuenta, calibrar
+  encima y vuelta, y que el servidor guarda sombras/FPS (luego devueltos
+  a como estaban).
+- **Falta**: la ruleta de premios (esperando que el dueño apruebe los
+  premios, todos reales: notas, corazones, x2 de notas, un diseño, cofre).

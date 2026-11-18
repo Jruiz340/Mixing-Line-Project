@@ -402,7 +402,8 @@ end
 -- Ajustes del jugador, guardados en el servidor junto al progreso.
 -- guide: flechas en cada giro de la ruta. Viene encendida: la guia es
 -- para aprender, y apagarla es la decision de quien ya no la necesita.
-local settings = { guide = true, music = 0.8, dark = false, offset = 0 }
+-- (18/11/2026) + gráficos de los Ajustes v5: sombras off/soft/sharp, resplandor, FPS
+local settings = { guide = true, music = 0.8, dark = false, offset = 0, shadows = "soft", bloom = true, fps = false }
 
 -- Todos los niveles jugables, en el orden del carrusel: primero los del
 -- juego, despues los de la comunidad. authors solo tiene los de la comunidad.
@@ -2313,7 +2314,7 @@ function pauseUI.pauseGame()
 	pauseUI.level.Text = level.name
 	pauseUI.music:Set(settings.music)
 	refreshGuideButton()
-	-- (16/11/2026) la pausa v4 (ResultadosV4.pausa)
+	-- (18/11/2026) la pausa v5 (PausaV5), antes la v4 (ResultadosV4.pausa)
 	if pauseUI.v4 then
 		pauseUI.v4()
 		return
@@ -2332,6 +2333,22 @@ function pauseUI.resumeGame()
 	end
 	state = "resuming"
 	hud.countdown.TextColor3 = theme.trail
+	local function seguir()
+		if state ~= "resuming" then return end
+		hud.countdown.Text = ""
+		state = "playing"
+		sound.Volume = sfx.musicVolume()
+		sound:Resume()
+		baseMusic = sound.TimePosition
+		baseClock = os.clock()
+		clockStarted = true
+	end
+	-- (18/11/2026) la cuenta v5: aro de madera, arco rojo y 3-2-1 del rótulo
+	if pauseUI.p5 then
+		pauseUI.p5.cerrar()
+		pauseUI.p5.cuenta(results.v4gui, 0.55, seguir)
+		return
+	end
 	task.spawn(function()
 		for i = 3, 1, -1 do
 			if state ~= "resuming" then return end
@@ -2356,6 +2373,9 @@ function pauseUI.leavePause()
 	pauseUI.dim.Visible = false
 	if results.v4close then
 		results.v4close()
+	end
+	if pauseUI.p5 then
+		pauseUI.p5.cerrar()
 	end
 	sound:Stop()
 	state = "dead"
@@ -4378,6 +4398,48 @@ local function onMusicChanged(value)
 	setSettings:FireServer(settings)
 end
 pauseUI.music = UI.slider(pauseUI.card, { name = "Music", order = 4, value = settings.music, onChange = onMusicChanged })
+-- (18/11/2026) el panel de calibrar ENCIMA de lo que esté abierto (menú v3
+-- o Ajustes v5), en su propia capa con velo; alFin cuando se cierra
+function home.calibrarEncima(order, alFin)
+	local panel = home.calibrate.panel
+	local pg = player:WaitForChild("PlayerGui")
+	local layer = pg:FindFirstChild("CalibrarV3")
+	if not layer then
+		layer = Instance.new("ScreenGui")
+		layer.Name = "CalibrarV3"
+		layer.IgnoreGuiInset = true
+		layer.ResetOnSpawn = false
+		layer.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+		local velo = Instance.new("Frame")
+		velo.Name = "Velo"
+		velo.BackgroundColor3 = Color3.fromRGB(12, 8, 5)
+		velo.BackgroundTransparency = 0.45
+		velo.BorderSizePixel = 0
+		velo.Size = UDim2.fromScale(1, 1)
+		velo.Parent = layer
+		layer.Parent = pg
+	end
+	layer.DisplayOrder = order
+	local home0 = panel and panel.Parent
+	if panel then
+		panel.Parent = layer
+	end
+	layer.Enabled = true
+	home.calibrate.open()
+	task.spawn(function()
+		task.wait(0.4)
+		while home.calibrate.isOpen and home.calibrate.isOpen() do
+			task.wait(0.25)
+		end
+		layer.Enabled = false
+		if panel and home0 then
+			panel.Parent = home0
+		end
+		if alFin then
+			alFin()
+		end
+	end)
+end
 --[[
 	(16/11/2026) FIN DE NIVEL Y PAUSA v4: el diseño de Grok (KitV4,
 	ResultadosV4), en su propia capa (PantallasV4). Hacen lo mismo que los
@@ -4423,7 +4485,119 @@ do
 			end
 		end)
 	end
+	--[[
+		(18/11/2026) PAUSA y AJUSTES v5 (PausaV5, paquete "pausa y ajustes" de
+		Grok). Los Ajustes salen en su propia capa, encima de todo (la pausa o
+		el menú v3), y solo traen lo que funciona de verdad.
+	]]
+	local P5 = require(Modules:WaitForChild("KitV4"):WaitForChild("PausaV5"))
+	pauseUI.p5 = P5
+	local ajustesGui = Instance.new("ScreenGui")
+	ajustesGui.Name = "AjustesV5"
+	ajustesGui.IgnoreGuiInset = true
+	ajustesGui.ResetOnSpawn = false
+	ajustesGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+	ajustesGui.DisplayOrder = 60
+	ajustesGui.Parent = player:WaitForChild("PlayerGui")
+	function pauseUI.ajustes(pestana, alCerrar)
+		P5.ajustes(ajustesGui, {
+			pestana = pestana,
+			alCerrar = alCerrar,
+			get = function(k)
+				return settings[k]
+			end,
+			set = function(k, v)
+				if k == "music" then
+					onMusicChanged(v)
+					return
+				elseif k == "guide" then
+					if settings.guide ~= v then
+						toggleGuide()
+					end
+					return
+				elseif k == "dark" then
+					settings.dark = v == true
+					home.applyDark()
+				elseif k == "offset" then
+					settings.offset = math.clamp(v, 0, 0.3)
+					home.refreshCalibrate()
+				elseif k == "shadows" or k == "bloom" or k == "fps" then
+					settings[k] = v
+					P5.aplicarGraficos(settings)
+				else
+					return
+				end
+				setSettings:FireServer(settings)
+			end,
+			calibrar = function()
+				home.calibrarEncima(ajustesGui.DisplayOrder + 2, function()
+					if P5.abierto("ajustes") then
+						pauseUI.ajustes("juego", alCerrar)
+					end
+				end)
+			end,
+			prologo = state == "menu" and function()
+				local world = worldFilter
+				lobbyUI.withCurtain(Lobby.themeFor(settings.dark).fog, function()
+					enterLobby(world)
+					task.delay(0.8, function()
+						lobbyUI.playStory(false)
+					end)
+				end)
+			end or nil,
+		})
+	end
 	function pauseUI.v4()
+		local frac = (play.s and play.length and play.length > 0) and math.clamp(play.s.t / play.length, 0, 1) or 0
+		local function contar(lista)
+			local n = 0
+			for _, t in pairs(lista or {}) do
+				if not play.from or t > play.from + 1e-6 then
+					n += 1
+				end
+			end
+			return n
+		end
+		local got = play.s and play.s.got or {}
+		local marcas = {}
+		if play.length and play.length > 0 then
+			for _, t in pairs(got.crowns or {}) do
+				if not play.from or t > play.from + 1e-6 then
+					table.insert(marcas, t / play.length)
+				end
+			end
+		end
+		P5.pausa(layer, {
+			marcas = marcas,
+			nivel = level.name,
+			cancion = level.subtitle or "",
+			pct = math.floor(frac * 100),
+			coronas = contar(got.crowns),
+			diamantes = contar(got.diamonds),
+			total = play.world and #play.world.diamonds or 0,
+		}, {
+			continuar = function()
+				pauseUI.resumeGame()
+			end,
+			reiniciar = function()
+				if state == "paused" then
+					pauseUI.leavePause()
+					hud.toReady()
+				end
+			end,
+			ajustes = function()
+				pauseUI.ajustes("audio")
+			end,
+			salir = function()
+				if state == "paused" then
+					pauseUI.leavePause()
+					showMenu()
+				end
+			end,
+		})
+	end
+	-- la pausa v4 de antes (ya no se usa; se queda por si hay que volver)
+	function pauseUI.v4viejo()
 		local frac = (play.s and play.length and play.length > 0) and math.clamp(play.s.t / play.length, 0, 1) or 0
 		R.pausa(layer, { nivel = level.name, pct = math.floor(frac * 100), guia = settings.guide, musica = settings.music }, function(action, value)
 			if action == "Reanudar" then
@@ -5033,6 +5207,19 @@ task.spawn(function()
 				settings.dark = result._settings.dark
 				home.applyDark()
 			end
+			local s0 = result._settings
+			if s0.shadows == "off" or s0.shadows == "soft" or s0.shadows == "sharp" then
+				settings.shadows = s0.shadows
+			end
+			if typeof(s0.bloom) == "boolean" then
+				settings.bloom = s0.bloom
+			end
+			if typeof(s0.fps) == "boolean" then
+				settings.fps = s0.fps
+			end
+			if pauseUI.p5 then
+				pauseUI.p5.aplicarGraficos(settings)
+			end
 		end
 		sfx.applyMusic()
 	end
@@ -5291,41 +5478,11 @@ task.spawn(function()
 			calibrate = function(g)
 				-- el panel de calibrar sale ENCIMA del menú v3 (en su propia
 				-- capa), con un velo: detrás se sigue viendo el diseño nuevo
-				local panel = home.calibrate.panel
-				local pg = player:WaitForChild("PlayerGui")
-				local layer = pg:FindFirstChild("CalibrarV3")
-				if not layer then
-					layer = Instance.new("ScreenGui")
-					layer.Name = "CalibrarV3"
-					layer.IgnoreGuiInset = true
-					layer.ResetOnSpawn = false
-					layer.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-					layer.DisplayOrder = (g.DisplayOrder or 10) + 2
-					local velo = Instance.new("Frame")
-					velo.Name = "Velo"
-					velo.BackgroundColor3 = Color3.fromRGB(12, 8, 5)
-					velo.BackgroundTransparency = 0.45
-					velo.BorderSizePixel = 0
-					velo.Size = UDim2.fromScale(1, 1)
-					velo.Parent = layer
-					layer.Parent = pg
-				end
-				local home0 = panel and panel.Parent
-				if panel then
-					panel.Parent = layer
-				end
-				layer.Enabled = true
-				home.calibrate.open()
-				task.spawn(function()
-					task.wait(0.4)
-					while home.calibrate.isOpen and home.calibrate.isOpen() do
-						task.wait(0.25)
-					end
-					layer.Enabled = false
-					if panel and home0 then
-						panel.Parent = home0
-					end
-				end)
+				home.calibrarEncima((g.DisplayOrder or 10) + 2)
+			end,
+			-- (18/11/2026) "Más ajustes" abre los Ajustes v5
+			ajustesV5 = function(alCerrar)
+				pauseUI.ajustes("audio", alCerrar)
 			end,
 			story = function()
 				if state == "menu" then

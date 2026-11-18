@@ -1216,7 +1216,16 @@ function MenusV3.build(deps)
 				end
 			end)
 			chip(3, "Más ajustes", "ic_ajustes", function()
-				menuAjustes()
+				-- (18/11/2026) los Ajustes v5; al cerrarlos, el perfil se repinta
+				if deps.ajustesV5 then
+					deps.ajustesV5(function()
+						if actual == "Perfil" then
+							mostrar("Perfil")
+						end
+					end)
+				else
+					menuAjustes()
+				end
 			end)
 			task.spawn(function()
 				if deps.refreshProgress then

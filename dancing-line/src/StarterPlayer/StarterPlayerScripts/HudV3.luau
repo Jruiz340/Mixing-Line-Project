@@ -261,7 +261,10 @@ function HudV3.start(lobbyUI, deps)
 		end
 		local function check()
 			-- (también mientras se juega un minijuego: su barra va arriba)
-			local modal = layerV4:FindFirstChild("Velo") ~= nil or layerV4:FindFirstChild("MinijuegoHUD") ~= nil
+			local modal = layerV4:FindFirstChild("Velo") ~= nil
+				or layerV4:FindFirstChild("MinijuegoHUD") ~= nil
+				or layerV4:FindFirstChild("PausaV5") ~= nil
+				or layerV4:FindFirstChild("CuentaV5") ~= nil
 			left.Visible = not modal
 			center.Visible = not modal
 		end

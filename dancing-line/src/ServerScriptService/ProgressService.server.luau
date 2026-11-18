@@ -956,7 +956,20 @@ setSettings.OnServerEvent:Connect(function(player, incoming)
 	if typeof(offset) ~= "number" or offset ~= offset then
 		offset = 0
 	end
-	data._settings = { guide = incoming.guide, music = math.clamp(music, 0, 1), dark = incoming.dark == true, offset = math.clamp(offset, 0, 0.3) }
+	-- (18/11/2026) + los gráficos de los Ajustes v5 (solo valores conocidos)
+	local shadows = incoming.shadows
+	if shadows ~= "off" and shadows ~= "sharp" then
+		shadows = "soft"
+	end
+	data._settings = {
+		guide = incoming.guide,
+		music = math.clamp(music, 0, 1),
+		dark = incoming.dark == true,
+		offset = math.clamp(offset, 0, 0.3),
+		shadows = shadows,
+		bloom = incoming.bloom ~= false,
+		fps = incoming.fps == true,
+	}
 	player:SetAttribute("DarkMode", incoming.dark == true)
 	queueSave(player)
 end)
