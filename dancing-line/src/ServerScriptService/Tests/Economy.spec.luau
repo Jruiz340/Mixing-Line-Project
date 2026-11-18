@@ -122,4 +122,42 @@ return function(t)
 		local _, fresh = Economy.fishPay(r, 25, today + 1)
 		t.eq(fresh, 25)
 	end)
+	t.test("cubos: se empieza con 1, tope 5, se compran con notas", function()
+		local r = Economy.cubesRecord(nil)
+		t.eq(r.cubes, 1)
+		local more, added = Economy.addCubes(r, 10)
+		t.eq(more.cubes, 5)
+		t.eq(added, 4)
+		t.eq(select(2, Economy.buyCube(more, 1000)), "tope")
+		t.eq(select(2, Economy.buyCube(r, 299)), "notas")
+		local bought, left = Economy.buyCube(r, 1000)
+		t.eq(bought.cubes, 2)
+		t.eq(left, 700)
+	end)
+
+	t.test("cubos: un cubo es UN intento; continuar dentro de él vale", function()
+		local now = 1000000
+		local r = Economy.cubesRecord({ cubes = 1 })
+		local used, how = Economy.useCube(r, "LaFragua", now)
+		t.eq(how, "nuevo")
+		t.eq(used.cubes, 0)
+		-- pedirlo otra vez sin haber jugado no gasta otro
+		local again, how2 = Economy.useCube(used, "LaFragua", now + 5)
+		t.eq(how2, "ya")
+		t.eq(again.cubes, 0)
+		-- otro nivel sin cubos: no
+		t.eq(select(2, Economy.useCube(used, "Persecucion", now)), "sin")
+		-- la primera partida vale y lo consume; la segunda desde el inicio, no
+		local ok1, afterRun = Economy.trialOk(used, "LaFragua", now + 10, false)
+		t.ok(ok1, "la primera vale")
+		t.ok(not (Economy.trialOk(afterRun, "LaFragua", now + 20, false)), "otra desde el inicio no")
+		-- continuar con un corazón dentro del intento sí
+		t.ok((Economy.trialOk(afterRun, "LaFragua", now + 30, true)), "continuar vale")
+		-- otro nivel, no
+		t.ok(not (Economy.trialOk(afterRun, "Persecucion", now + 30, false)), "otro nivel no")
+		-- si se pasa el tiempo sin empezar, se pierde
+		local late = Economy.useCube(Economy.cubesRecord({ cubes = 1 }), "LaFragua", now)
+		t.ok(not (Economy.trialOk(late, "LaFragua", now + Economy.CUBE_TRIAL_SECONDS + 1, false)), "caducado")
+	end)
+
 end

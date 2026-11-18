@@ -2699,6 +2699,15 @@ lobbyUI.players.TextWrapped = true
 lobbyUI.economy = require(Modules:WaitForChild("Economy"))
 lobbyUI.hearts = require(script.Parent:WaitForChild("HeartsUI"))
 lobbyUI.hearts.setup({ UI = UI, gui = gui })
+-- (18/11/2026) aviso al ganar un cubo (el servidor deja "CuboGanado")
+player:GetAttributeChangedSignal("CuboGanado"):Connect(function()
+	local raw = tostring(player:GetAttribute("CuboGanado") or "")
+	local _, n, why = raw:match("^([^:]*):(%d+):(.*)$")
+	if n then
+		local texto = why:find("pista") and "¡Pista completa!" or "¡Nivel perfecto!"
+		pcall(lobbyUI.hearts.flash, string.format("%s +%s cubo · tienes %d", texto, n, player:GetAttribute("Cubos") or 0))
+	end
+end)
 lobbyUI.players.Visible = false
 lobbyUI.heartsPill = lobbyUI.hearts.pill(lobbyUI.card, {
 	position = UDim2.new(0, 192, 0, 46), size = UDim2.fromOffset(66, 28),
@@ -5560,6 +5569,28 @@ task.spawn(function()
 				end)
 				if ok and typeof(result) == "table" and result.ok then
 					progress._pistas = result.pistas
+					home.wallet.notas = result.notas
+				end
+				return ok and result or nil
+			end,
+			-- (18/11/2026) los cubos: un intento de un nivel de una Pista cerrada
+			cubes = function()
+				return player:GetAttribute("Cubos") or 0
+			end,
+			cubePrice = function()
+				return require(Modules:WaitForChild("Economy")).CUBE_PRICE
+			end,
+			useCube = function(id)
+				local ok, result = pcall(function()
+					return Remotes:WaitForChild("UseCube"):InvokeServer(id)
+				end)
+				return ok and result or nil
+			end,
+			buyCube = function()
+				local ok, result = pcall(function()
+					return Remotes:WaitForChild("BuyCube"):InvokeServer()
+				end)
+				if ok and typeof(result) == "table" and result.ok then
 					home.wallet.notas = result.notas
 				end
 				return ok and result or nil

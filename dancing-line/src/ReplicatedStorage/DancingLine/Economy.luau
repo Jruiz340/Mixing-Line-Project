@@ -260,4 +260,106 @@ function Economy.fishPay(record, notas, today)
 	return r, pay
 end
 
+----------------------------------------------------------------------
+-- 5. LOS CUBOS (fragmentos de la Línea), 18/11/2026
+----------------------------------------------------------------------
+--[[
+	El pedido del dueño: "para jugar niveles no desbloqueados o de otros
+	biomas no conseguidos, gastándose por intento (no desbloqueando el nivel
+	por siempre) y siendo también en precio de notas. No es obligatorio:
+	es para los curiosos". PLAN_HISTORIA_Y_ECONOMIA.md, 2.6.
+	  - Un cubo = UN intento de un nivel de una Pista aún cerrada. No la
+	    abre; lo que consigas (récord, diamantes, coronas) se guarda.
+	    Continuar con un corazón dentro de ese intento sí vale.
+	  - Se gastan al pedirlo (UseCube) y el intento dura CUBE_TRIAL_SECONDS
+	    para empezar; la primera partida desde el inicio lo consume.
+	  - Se ganan: 1 la primera vez que haces un nivel PERFECTO (sin
+	    revivir) y 1 al completar una Pista entera. Se empieza con 1.
+	  - Con notas: CUBE_PRICE cada uno. Tope: CUBE_CAP guardados.
+	  - Nunca con Robux (no dan ventaja de progreso).
+]]
+Economy.CUBE_START = 1
+Economy.CUBE_CAP = 5
+Economy.CUBE_PRICE = 300
+Economy.CUBE_TRIAL_SECONDS = 20 * 60
+Economy.CUBES_PERFECT = 1
+Economy.CUBES_PISTA = 1
+
+-- Lo que guarda el jugador: { cubes, trial = { level, untilT, runs } | nil }.
+function Economy.cubesRecord(raw)
+	local r = { cubes = Economy.CUBE_START, trial = nil }
+	if typeof(raw) == "table" then
+		if typeof(raw.cubes) == "number" and raw.cubes == raw.cubes then
+			r.cubes = math.clamp(math.floor(raw.cubes), 0, Economy.CUBE_CAP)
+		end
+		local t = raw.trial
+		if typeof(t) == "table" and typeof(t.level) == "string" and typeof(t.untilT) == "number" then
+			r.trial = { level = t.level, untilT = t.untilT, runs = typeof(t.runs) == "number" and t.runs or 0 }
+		end
+	end
+	return r
+end
+
+-- Suma cubos sin pasar del tope. Devuelve (registro, cuántos entraron).
+function Economy.addCubes(record, n)
+	local out = Economy.cubesRecord(record)
+	local before = out.cubes
+	out.cubes = math.clamp(before + math.max(0, n or 0), 0, Economy.CUBE_CAP)
+	return out, out.cubes - before
+end
+
+-- Comprar uno con notas. Devuelve (registro, notas que quedan) o (nil, por qué).
+function Economy.buyCube(record, notas)
+	local r = Economy.cubesRecord(record)
+	if r.cubes >= Economy.CUBE_CAP then
+		return nil, "tope"
+	end
+	if (notas or 0) < Economy.CUBE_PRICE then
+		return nil, "notas"
+	end
+	r.cubes += 1
+	return r, notas - Economy.CUBE_PRICE
+end
+
+--[[
+	Gastar un cubo en `levelId` (el servidor ya comprobó que su Pista está
+	cerrada). Si ya hay un intento sin empezar en ese nivel, no gasta otro.
+	Devuelve (registro, "nuevo"|"ya") o (nil, por qué).
+]]
+function Economy.useCube(record, levelId, now)
+	local r = Economy.cubesRecord(record)
+	local t = r.trial
+	if t and t.level == levelId and t.runs == 0 and now <= t.untilT then
+		return r, "ya"
+	end
+	if r.cubes <= 0 then
+		return nil, "sin"
+	end
+	r.cubes -= 1
+	r.trial = { level = levelId, untilT = now + Economy.CUBE_TRIAL_SECONDS, runs = 0 }
+	return r, "nuevo"
+end
+
+--[[
+	¿Vale esta partida de un nivel cerrado? `continuing` = continúa desde un
+	checkpoint (con su corazón) dentro del mismo intento. La primera partida
+	desde el inicio consume el intento; otra desde el inicio ya no vale.
+	Devuelve (vale, registro nuevo).
+]]
+function Economy.trialOk(record, levelId, now, continuing)
+	local r = Economy.cubesRecord(record)
+	local t = r.trial
+	if not t or t.level ~= levelId then
+		return false, r
+	end
+	if continuing then
+		return t.runs >= 1 and now <= t.untilT + Economy.CUBE_TRIAL_SECONDS, r
+	end
+	if t.runs >= 1 or now > t.untilT then
+		return false, r
+	end
+	r.trial = { level = t.level, untilT = t.untilT, runs = 1 }
+	return true, r
+end
+
 return Economy

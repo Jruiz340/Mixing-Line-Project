@@ -660,6 +660,28 @@ function MenusV3.build(deps)
 				end
 			end },
 		}
+		-- (18/11/2026) LOS CUBOS: un intento de este nivel sin abrir la Pista
+		if deps.useCube and id then
+			local n = deps.cubes and deps.cubes() or 0
+			table.insert(filas, 1, { texto = string.format("Probar con un cubo (tienes %d)", n), color = "#E2B04A", fn = function()
+				local result = deps.useCube(id)
+				if result and result.ok then
+					avisar(result.how == "abierta" and "¡A jugar!" or "Un intento con tu cubo: ¡suerte!", 3)
+					deps.play()
+				else
+					avisar((result and result.why) or "No se pudo.", 4)
+				end
+			end })
+			table.insert(filas, 2, { texto = string.format("Comprar un cubo (%d notas)", deps.cubePrice and deps.cubePrice() or 300), fn = function()
+				local result = deps.buyCube and deps.buyCube()
+				if result and result.ok then
+					avisar(string.format("Cubo comprado: tienes %d.", result.cubes or 0), 4)
+					pistaCerrada(id)
+				else
+					avisar((result and result.why) or "No se pudo.", 4)
+				end
+			end })
+		end
 		tablonFilas(1080, 300, why and (tostring(why)) or (p.name .. ": cerrada"), filas)
 	end
 

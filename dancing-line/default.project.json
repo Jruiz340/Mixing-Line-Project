@@ -51,6 +51,8 @@
           "ClaimChest": { "$className": "RemoteFunction" },
           "GetRuleta": { "$className": "RemoteFunction" },
           "SpinRuleta": { "$className": "RemoteFunction" },
+          "UseCube": { "$className": "RemoteFunction" },
+          "BuyCube": { "$className": "RemoteFunction" },
           "GetDaily": { "$className": "RemoteFunction" },
           "ClaimParkour": { "$className": "RemoteFunction" },
           "GetPremium": { "$className": "RemoteFunction" },

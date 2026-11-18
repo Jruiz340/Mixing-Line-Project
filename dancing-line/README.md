@@ -5905,3 +5905,89 @@ salirse por abajo) y va por debajo de los botones de Roblox de arriba.
 - Prueba `Golems.spec` (los 25 con datos y clips, cada uno en una zona).
 - **El césped del terreno, al mínimo**: `GrassLength` 0,1 (lo mínimo de
   Roblox; comprobado con Play que el ajuste sí cambia la hierba).
+
+### Revisión del 18/11/2026 (noche): interfaces, guía nueva, pases de calidad, cubos
+
+El dueño: "vas a hacer de pruebas: todas las interfaces, menús, lobby, que
+todo funcione y se vea bien", "que la música cambie con el fondo de la
+cúpula", "lo que ofrecemos en los pases es terrible, las alas de oro se ven
+terribles: todo lo de pago de muy buena calidad", revisar la economía,
+implementar los cubos y crear los pases. Y, urgente, la **guía nueva**
+(zip `linea-guia`).
+
+Visto con Play (capturas) y arreglado:
+- **Lobby**: la placa de latón del monolito "EMPIEZA AQUÍ" salía en blanco
+  (con StreamingEnabled la placa llega después: `lobbyUI.signWatch` la
+  rellena cuando aparece). Al entrar, la cámara quedaba detrás de la línea
+  de arcos y un poste con su viga tapaba un tercio de la pantalla: el sitio
+  de aparecer pasa a `Lobby.at(21.17, 24.5)` (dentro de la plaza, a la
+  derecha del círculo de jugar).
+- **Niveles**: los rótulos DIFICULTAD/DURACIÓN/RITMO pisaban el filo de la
+  placa; los nombres de las postales se cortaban ("Senda de Escarch") y
+  "Completado" se salía por abajo. El récord dice "precisión 30 ms".
+- **Perfil**: igual con las etiquetas colgantes y las placas de datos.
+- **Comunidad / Editor**: "Ir al Editor", "Crear nivel", "Editar" y sus
+  iconos quedaban altos dentro del botón.
+- **Tienda (cabaña)**: la moneda y el "+" salían DOBLES (el panel ya los
+  trae dibujados). Con el diseño puesto salían dos "PUESTO": el del medio
+  dice ahora "EQUIPAR" apagado.
+- Ruleta, Ofertas, Premium, pausa y resultados: bien.
+
+**La música de la cúpula**: cada cielo tiene la suya (`DomoCielos/Config`,
+`musica`; APM y Distrokid de la Creator Store, comprobadas en Studio). La
+lista de la plaza se calla mientras suena la del cielo y vuelve con "El
+campamento" (`DomoCielosCliente.alCambiarMusica`).
+
+**LA GUÍA NUEVA** (paquete del dueño, `assets/linea-guia/`): `LineaGuia`,
+`LineaGuiaConfig` y `GuiaBoton` en `ReplicatedStorage/DancingLine`, las 35
+imágenes subidas y sus ids en la config. Sustituye a las flechas
+(`refreshGuide` en LineClient; si algo fallara, vuelven las flechas):
+trazo punteado de latón por la ruta de la solución, recuadro de esquinas en
+los 3 próximos giros que se vuelve oro al acertar, y "TOCA" en Primera Luz
+(el nivel de aprender; el Tutorial ya no existe). Sin brillo en las
+partículas (regla del 12/11). Trazo un poco más opaco y "TOCA" algo más
+grande que en el paquete (en caminos claros se perdía). Vista con Play en
+Primera Luz. El medallón SÍ/NO (`GuiaBoton`) queda instalado pero el menú
+sigue con su píldora "Guías" del v3.
+
+**LOS ADORNOS DE PAGO, rehechos** (`LineDecosPremium.luau`, lo carga
+LineLook después de los 102 de LineDecosExtra; los adornos pueden traer
+`animate`, y LineLook mueve sus piezas cada frame):
+- **Alas de oro**: tres filas de plumas anchas que se solapan (cobertoras,
+  secundarias y primarias repartidas por la mano, con la curva de un ala),
+  hueso de latón y un zafiro en cada hombro; aletean como antes.
+- **Corona de diamante**: aro redondo con filos, 8 gemas engastadas,
+  terciopelo granate, 8 puntas (perlas en las altas), 4 arcos al orbe y la
+  cruz, y un diamante de cristal que flota y gira.
+- **Nebulosa**: cristal pulido de cuatro colores (material Glass con
+  reflejo) en vez de un neón que ya no brillaba.
+- **Cinco accesorios nuevos de Robux, un pase cada uno**
+  (`Premium.PASSES`: aura, halo, capa, gafas, notas; ids en
+  `Config.premium.accessories`, en 0 hasta crearlos): Aura dorada (179,
+  tres anillos de oro que orbitan y motas que suben), Halo de luz (129,
+  cuentas de cristal que brillan por turnos), Capa real (199, terciopelo
+  que ondea, armiño y broche con rubí), Gafas estrella (99, montura de oro
+  y cristal ahumado con destello), Estela de notas (149, seis notas que
+  orbitan). En la tienda Premium, Accesorios: su precio y su compra; en 0,
+  "Pronto".
+- Productos nuevos: Notas x2 de 15 min (29) y 3.000 notas (279, +27 %),
+  que eran de escaparate (`Config.premium.products.notas2corto/notas3000`).
+
+**LOS CUBOS** (`Economy` 5, con pruebas; `UseCube`/`BuyCube` en
+ProgressService; menú de una Pista cerrada en MenusV3): un cubo = un
+intento de un nivel de una Pista cerrada (no la abre; lo conseguido se
+guarda; continuar con corazón dentro del intento vale). Se empieza con 1;
++1 el primer perfecto sin revivir, +1 al completar una Pista; 300 notas;
+tope 5; nunca con Robux. Atributo "Cubos" y aviso "CuboGanado".
+
+**Economía**: revisión completa en `ECONOMIA_REVISION.md` (raíz).
+
+**Pendiente**: crear en Roblox los 5 pases y los 6 productos (Notas x2 15
+min, 3.000 notas, Fast Pass x2, corazones x2): la API pide imagen y las
+carpetas de imágenes no están aprobadas en Studio (Assistant → Settings →
+MCP Permissions → añadir `dancing-line/assets`). Imágenes definitivas:
+`ENCARGO_GROK_PASES.md` (raíz). Ver las alas nuevas con Play (la última
+sesión de Play se quedó en negro al cambiar el plugin del Assistant).
+
+Pruebas 399/399 (a veces falla una de LobbyFauna, aleatoria y de antes),
+compila 405.

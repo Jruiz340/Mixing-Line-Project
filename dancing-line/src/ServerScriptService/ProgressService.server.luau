@@ -285,6 +285,8 @@ local function syncWallet(player)
 	end
 	-- (13/11/2026) los corazones también se ven en la interfaz
 	player:SetAttribute("Hearts", Economy.heartsRecord(data._hearts).hearts)
+	-- (18/11/2026) y los cubos
+	player:SetAttribute("Cubos", Economy.cubesRecord(data._cubes).cubes)
 end
 
 -- Los corazones del jugador (Economy.heartsRecord), siempre al día.
@@ -299,6 +301,20 @@ local function setHearts(player, record)
 	local data = cache[player.UserId]
 	data._hearts = record
 	player:SetAttribute("Hearts", record.hearts)
+end
+
+-- (18/11/2026) Los cubos (Economy.cubesRecord): intentos de niveles cerrados.
+local function cubesOf(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	data._cubes = Economy.cubesRecord(data._cubes)
+	return data._cubes, data
+end
+
+local function setCubes(player, record)
+	local data = cache[player.UserId]
+	data._cubes = record
+	player:SetAttribute("Cubos", record.cubes)
 end
 
 --[[
@@ -758,7 +774,13 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		if pista and not Skins.isTester(player.UserId) then
 			local _, pdata = walletOf(player)
 			if not Pistas.open(pdata, pista.id) then
-				return
+				-- (18/11/2026) salvo que sea el intento de un CUBO (Economy)
+				local rec = cubesOf(player)
+				local okTrial, after = Economy.trialOk(rec, levelId, os.time(), from ~= nil)
+				if not okTrial then
+					return
+				end
+				setCubes(player, after)
 			end
 		end
 	end
@@ -821,6 +843,10 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 	local entry = entryOf(data, levelId)
 	-- Como estaba ANTES de esta corrida: la economía paga lo nuevo.
 	local before = { done = entry.done, diamonds = entry.diamonds, crowns = entry.crowns, clearDay = entry.clearDay }
+	-- (18/11/2026) para los cubos: ¿era ya perfecto? ¿estaba su Pista completa?
+	local cubePista = Pistas.pistaOfLevel(levelId)
+	local wasPistaComplete = cubePista ~= nil and Pistas.complete(data, cubePista)
+	local wasPerfect = entry.done and entry.diamonds >= #world.diamonds and entry.crowns >= #(world.crowns or {})
 	local changed = data[levelId] == true or data[levelId] == nil
 	if finished and not entry.done then
 		entry.done = true
@@ -845,6 +871,29 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		changed = true
 	end
 	data[levelId] = entry
+
+	-- (18/11/2026) LOS CUBOS que se ganan jugando: el primer PERFECTO de un
+	-- nivel (sin revivir: lo revivido no cuenta para "perfecto") y completar
+	-- una Pista entera por primera vez.
+	do
+		local gained, why = 0, nil
+		if finished and not from and not wasPerfect and diamonds >= #world.diamonds and crowns >= #(world.crowns or {}) then
+			gained += Economy.CUBES_PERFECT
+			why = "perfecto"
+		end
+		if finished and cubePista and not wasPistaComplete and Pistas.complete(data, cubePista) then
+			gained += Economy.CUBES_PISTA
+			why = why and (why .. "+pista") or "pista"
+		end
+		if gained > 0 then
+			local more, added = Economy.addCubes(cubesOf(player), gained)
+			setCubes(player, more)
+			if added > 0 then
+				logEconomy(player, true, "Cubos", added, more.cubes, ECO.timed, why)
+				player:SetAttribute("CuboGanado", tostring(os.clock()) .. ":" .. tostring(added) .. ":" .. why)
+			end
+		end
+	end
 
 	-- Contadores para los logros.
 	local stats = statsOf(player)
@@ -1162,6 +1211,49 @@ remote("BuyPista", "RemoteFunction").OnServerInvoke = function(player, id)
 	queueSave(player)
 	syncWallet(player)
 	return { ok = true, notas = wallet.notas, pistas = after }
+end
+
+--[[
+	(18/11/2026) LOS CUBOS. UseCube: gastar uno en un nivel de una Pista
+	cerrada (un intento). BuyCube: comprar uno con notas.
+]]
+remote("UseCube", "RemoteFunction").OnServerInvoke = function(player, levelId)
+	if typeof(levelId) ~= "string" then
+		return { ok = false, why = "no existe" }
+	end
+	local pista = Pistas.pistaOfLevel(levelId)
+	if not pista then
+		return { ok = false, why = "Ese nivel no es de una Pista" }
+	end
+	local _, pdata = walletOf(player)
+	if Pistas.open(pdata, pista.id) or Skins.isTester(player.UserId) then
+		return { ok = true, how = "abierta", cubes = cubesOf(player).cubes }
+	end
+	local after, how = Economy.useCube(cubesOf(player), levelId, os.time())
+	if not after then
+		return { ok = false, why = how == "sin" and "No te quedan cubos" or "No se pudo", cubes = cubesOf(player).cubes }
+	end
+	setCubes(player, after)
+	if how == "nuevo" then
+		logEconomy(player, false, "Cubos", 1, after.cubes, ECO.shop, "intento-" .. levelId)
+	end
+	queueSave(player)
+	return { ok = true, how = how, cubes = after.cubes }
+end
+
+remote("BuyCube", "RemoteFunction").OnServerInvoke = function(player)
+	local wallet = walletOf(player)
+	local after, leftOrWhy = Economy.buyCube(cubesOf(player), wallet.notas)
+	if not after then
+		return { ok = false, why = leftOrWhy == "tope" and string.format("Ya tienes el máximo (%d)", Economy.CUBE_CAP) or "Te faltan notas", cubes = cubesOf(player).cubes }
+	end
+	local price = wallet.notas - leftOrWhy
+	wallet.notas = leftOrWhy
+	setCubes(player, after)
+	logEconomy(player, false, "Notas", price, wallet.notas, ECO.shop, "cubo")
+	queueSave(player)
+	syncWallet(player)
+	return { ok = true, cubes = after.cubes, notas = wallet.notas }
 end
 
 -- Comprar corazones con notas (1 o 5).

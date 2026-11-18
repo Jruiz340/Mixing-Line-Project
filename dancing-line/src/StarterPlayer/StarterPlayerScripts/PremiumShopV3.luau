@@ -433,7 +433,8 @@ function PremiumShopV3.build(gui0, ctx)
 				elseif tipo == "accesorio" and it.pass and st == "comprar" then
 					-- (18/11/2026) los de pase propio: su precio de verdad
 					task.spawn(function()
-						local n = K.precioReal(it.gamepassId, "pase", it.precio)
+						-- sin pase creado en Roblox (id 0): "Pronto", no un precio
+						local n = (it.gamepassId or 0) ~= 0 and K.precioReal(it.gamepassId, "pase", it.precio) or nil
 						K.ponerTexto(cta, n and (C.ROBUX .. " " .. tostring(n)) or "Pronto")
 						cta:SetAttribute("SinPrecio", n == nil)
 					end)

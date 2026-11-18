@@ -1,5 +1,17 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
+## TURNO DE TRABAJO (18/11/2026, noche) — lo más nuevo
+La otra sesión hizo la revisión que pidió el dueño (todo en el README,
+"Revisión del 18/11/2026 (noche)", y en `PENDIENTES.md`, sección 00): la
+guía nueva (`LineaGuia`), los adornos de pago rehechos y 5 nuevos de Robux
+(`LineDecosPremium`, pases en `Premium.PASSES`), los cubos (`Economy` 5,
+`UseCube`/`BuyCube`), música por cielo, arreglos de menús, tienda y lobby,
+`ECONOMIA_REVISION.md` y `ENCARGO_GROK_PASES.md`. El dueño: "no quiero ser
+mediocre": todo lo de Robux, de muy buena calidad. Crear pases/productos
+espera a que apruebe `dancing-line/assets` en las MCP Permissions de Studio.
+OJO con `tools/edit/patch.luau`: cada bloque `<<<` necesita su propia línea
+`@@@ ruta` (si no, solo se aplica el primero y dice "ok").
+
 ## TURNO DE TRABAJO (18/11/2026, tarde) — leer primero si vienes a relevar
 
 El dueño trabaja con DOS sesiones de Claude por turnos (cuando a una se le

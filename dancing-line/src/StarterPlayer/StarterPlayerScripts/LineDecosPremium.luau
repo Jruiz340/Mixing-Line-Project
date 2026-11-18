@@ -126,21 +126,26 @@ return function(DECOS, vox, piece, pixels, rgb, INK, BRASS, CREAM)
 			local hinge = CFrame.new(side * 1.45, 0.9, 0.5) * CFrame.Angles(0, side * math.rad(-14), side * math.rad(18))
 			-- el hueso del ala, de latón
 			piece(wing, Vector3.new(3.5 * S, 0.4, 0.34), hinge * CFrame.new(side * 1.7 * S, 0.42 * S, 0) * CFrame.Angles(0, 0, side * math.rad(10)), GOLD_DEEP, METAL)
-			-- secundarias: siete plumas anchas que cuelgan y se solapan
-			for i = 0, 6 do
-				local rx = (0.15 + i * 0.44) * S
-				feather(wing, hinge, side, rx, (0.22 + i * 0.09) * S, -0.06 - (i % 2) * 0.04, -(96 - i * 5), (1.8 + i * 0.1) * S, 0.66 * S, GOLD, GOLD_PALE, "WingS")
+			-- secundarias: seis plumas anchas que cuelgan del brazo y se solapan
+			for i = 0, 5 do
+				local rx = (0.2 + i * 0.34) * S
+				feather(wing, hinge, side, rx, (0.25 + i * 0.07) * S, -0.06 - (i % 2) * 0.04, -(97 - i * 2), (1.75 + i * 0.06) * S, 0.62 * S, GOLD, GOLD_PALE, "WingS")
 			end
-			-- primarias: nueve en abanico cerrado desde la punta (se solapan)
+			-- primarias: ocho repartidas por la "mano" (no desde un punto), cada
+			-- vez más largas y más abiertas hacia fuera: el borde de atrás hace
+			-- la curva de un ala de verdad
+			for i = 0, 7 do
+				local f = i / 7
+				local rx = (2.0 + f * 1.45) * S
+				local ry = (0.62 + f * 0.5) * S
+				local angle = -84 + f * 70
+				local len = (2.0 + f * 1.15) * S
+				feather(wing, hinge, side, rx, ry, 0.08 - (i % 2) * 0.05, angle, len, 0.64 * S, GOLD_DEEP, GOLD_PALE, "WingP")
+			end
+			-- cobertoras: una fila clara sobre el brazo, delante para la cámara
 			for i = 0, 8 do
-				local angle = 30 - i * 11
-				local len = 3.15 - math.abs(i - 2) * 0.16
-				feather(wing, hinge, side, 3.1 * S, (0.95 - i * 0.04) * S, 0.08 - (i % 2) * 0.05, angle, len * S, 0.7 * S, GOLD_DEEP, GOLD_PALE, "WingP")
-			end
-			-- cobertoras: dos filas claras sobre el hueso, delante para la cámara
-			for i = 0, 6 do
-				local rx = (0.2 + i * 0.44) * S
-				feather(wing, hinge, side, rx, (0.55 + i * 0.1) * S, 0.16, -64 + i * 3, 1.15 * S, 0.6 * S, GOLD_PALE, rgb(255, 244, 200), "WingC")
+				local rx = (0.15 + i * 0.38) * S
+				feather(wing, hinge, side, rx, (0.55 + i * 0.07) * S, 0.16, -76 + i * 3, 1.05 * S, 0.56 * S, GOLD_PALE, rgb(255, 244, 200), "WingC")
 			end
 			for i = 0, 7 do
 				local rx = (0.1 + i * 0.42) * S

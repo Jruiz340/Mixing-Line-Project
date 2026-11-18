@@ -1,5 +1,19 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 00. Revisión del 18/11 (noche) — lo que queda
+- HECHO: revisión con Play de lobby, menús, tienda, Premium, ruleta,
+  ofertas, pausa (arreglos en el README); música por cielo de la cúpula;
+  la GUÍA NUEVA (paquete linea-guia); adornos de pago rehechos (alas,
+  corona, Nebulosa) y 5 accesorios nuevos de Robux; los CUBOS;
+  `ECONOMIA_REVISION.md`; `ENCARGO_GROK_PASES.md`.
+- FALTA el dueño: aprobar `dancing-line/assets` en Studio (Assistant →
+  Settings → MCP Permissions) para que Claude cree los 5 pases (aura, halo,
+  capa, gafas, notas) y 6 productos (Notas x2 15 min, 3.000 notas, Fast
+  Pass siguiente/todas, corazón 1/5) y ponga sus ids en `Config`.
+- FALTA: mandar `ENCARGO_GROK_PASES.md` a Grok y poner sus imágenes.
+- FALTA: ver con Play las alas de oro de la última vuelta y el menú de
+  los cubos con una cuenta que no sea de prueba.
+
 ## 0. Lo nuevo del 18/11 (hecho, con commit; falta que lo mire el dueño)
 - Tipografía v5, carga v5, pausa y ajustes v5, ruleta del ritmo, cúpula con
   9 cielos y palanca, 25 golems a la entrada de sus zonas, césped al mínimo.
