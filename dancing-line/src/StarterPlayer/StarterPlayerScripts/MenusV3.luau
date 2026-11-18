@@ -407,7 +407,7 @@ function MenusV3.build(deps)
 		if #quien > 12 then
 			quien = string.sub(quien, 1, 11) .. "…"
 		end
-		poner("Nivel_Record", run and string.format("Récord: %s · %.0f ms", quien, (run.accuracy or 0) * 1000)
+		poner("Nivel_Record", run and string.format("Récord: %s · precisión %.0f ms", quien, (run.accuracy or 0) * 1000)
 			or (run == false and "Sin récord: ¿serás el primero?" or "Récord: …"))
 		poner("Guias_Valor", deps.guideOn() and "Guías: sí" or "Guías: no")
 		-- bloqueado (una Pista cerrada): JUGAR lleva al de siempre, que lo explica

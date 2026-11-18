@@ -2048,8 +2048,10 @@ function SkinShop.build(gui, ctx)
 		btn(cabin.common, "CabinBack", IMG.volver, IMG.volverP, 0.0551, 0.0793, 0.0853, 0.0867, Rect.new(28, 28, 350, 206), "‹", CREAM_T, INK, function()
 			self.close()
 		end)
+		-- (18/11/2026) el panel ya trae dibujados la moneda y el "+": encima
+		-- se ponían otra moneda y otro "+" un poco movidos y se veían dobles.
+		-- Queda el panel solo; el "+" de encima es invisible (solo para pulsar).
 		pic(cabin.common, "CabinCoins", IMG.monedas, 0.8108, 0.0793, 0.1341, 0.0867)
-		pic(cabin.common, "CabinCoin", IMG.moneda, 0.8195, 0.0925, 0.0275, 0.06)
 		notasLabel.Parent = canvas
 		notasLabel.Font = CF
 		notasLabel.TextScaled = true
@@ -2059,10 +2061,11 @@ function SkinShop.build(gui, ctx)
 		notasLabel.Position, notasLabel.Size = r(0.849, 0.1, 0.052, 0.045)
 		into(cabin.common, notasLabel)
 		if ctx.openNotas then
-			btn(cabin.common, "CabinPlus", IMG.mas, nil, 0.912, 0.0885, 0.033, 0.062, nil, "", nil, nil, function()
+			local plus = btn(cabin.common, "CabinPlus", IMG.mas, nil, 0.912, 0.0885, 0.033, 0.062, nil, "", nil, nil, function()
 				self.close()
 				ctx.openNotas()
 			end)
+			plus.ImageTransparency = 1
 		end
 		if ctx.openTitles then
 			btn(cabin.common, "CabinTitles", IMG.btn, IMG.btnP, 0.69, 0.088, 0.105, 0.07, Rect.new(28, 28, 542, 270), "Títulos", INK, nil, function()
@@ -2435,7 +2438,8 @@ function SkinShop.build(gui, ctx)
 				cabin.equipBtn.ImageColor3 = Color3.new(1, 1, 1)
 			elseif st == "equipped" then
 				local removable = Skins.kindOf(skin) == "figure" and skin.id ~= "sinfigura"
-				cabin.equipLabel.Text = removable and "QUITAR" or "PUESTO"
+				-- (18/11/2026) el botón grande ya dice "✓ PUESTO": aquí no se repite
+				cabin.equipLabel.Text = removable and "QUITAR" or "EQUIPAR"
 				cabin.equipBtn.ImageColor3 = removable and Color3.new(1, 1, 1) or GREYED
 			else
 				cabin.equipLabel.Text = "EQUIPAR"

@@ -57,7 +57,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://80373869812044", Dn = "rbxassetid://82847856486522", Ft = "rbxassetid://90259269514923", Lf = "rbxassetid://80776716438622", Rt = "rbxassetid://109613437487813", Up = "rbxassetid://106858734209911" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: folk acústico tranquilo (la de siempre de la plaza)
-		musica = "",
+		musica = "rbxassetid://1839639766", -- (18/11/2026) Sunny Meadow Guitar (APM): guitarra de pradera
 		luz = {
 			ClockTime = 13.5,
 			Brightness = 2,
@@ -96,7 +96,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://80938272969391", Dn = "rbxassetid://95753130042796", Ft = "rbxassetid://113180841724251", Lf = "rbxassetid://75681832200818", Rt = "rbxassetid://84009881641387", Up = "rbxassetid://80377532911810" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: piano suave, que despierta
-		musica = "",
+		musica = "rbxassetid://1839412727", -- (18/11/2026) Morning Light (APM): suave, que despierta
 		luz = {
 			ClockTime = 6.4,
 			Brightness = 1.6,
@@ -135,7 +135,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://102137577100622", Dn = "rbxassetid://113781728620283", Ft = "rbxassetid://133180464240993", Lf = "rbxassetid://130838220191456", Rt = "rbxassetid://132463882317852", Up = "rbxassetid://136533041764525" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: guitarra alegre, de mediodía
-		musica = "",
+		musica = "rbxassetid://1835290380", -- (18/11/2026) Welcome Sunshine (APM): alegre, de mediodía
 		luz = {
 			ClockTime = 12.5,
 			Brightness = 2.4,
@@ -174,7 +174,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://73738411631305", Dn = "rbxassetid://72797187186884", Ft = "rbxassetid://97412325073420", Lf = "rbxassetid://74035453776244", Rt = "rbxassetid://70800952657492", Up = "rbxassetid://91607432595136" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: jazz cálido de tarde
-		musica = "",
+		musica = "rbxassetid://88939599170790", -- (18/11/2026) Golden Sunset Swing: jazz cálido de tarde
 		luz = {
 			ClockTime = 17.75,
 			Brightness = 1.5,
@@ -213,7 +213,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://97345787285860", Dn = "rbxassetid://116511614040642", Ft = "rbxassetid://110468867743033", Lf = "rbxassetid://118035125518132", Rt = "rbxassetid://129273945628377", Up = "rbxassetid://136151703452275" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: nana tranquila / lo-fi suave
-		musica = "",
+		musica = "rbxassetid://76778885834949", -- (18/11/2026) Moonlight's Quiet Flow: tranquila, de noche
 		luz = {
 			ClockTime = 0,
 			Brightness = 1,
@@ -253,7 +253,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://107740182186881", Dn = "rbxassetid://77966704894942", Ft = "rbxassetid://124194648749964", Lf = "rbxassetid://107529599332795", Rt = "rbxassetid://84800995689564", Up = "rbxassetid://139333034580440" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: ambiente etéreo, sintes suaves
-		musica = "",
+		musica = "rbxassetid://9046399990", -- (18/11/2026) Elixir (APM): guitarras que brillan, etérea
 		luz = {
 			ClockTime = 22,
 			Brightness = 1,
@@ -293,7 +293,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://137000543316754", Dn = "rbxassetid://81862395775589", Ft = "rbxassetid://139198843079201", Lf = "rbxassetid://74613192755050", Rt = "rbxassetid://77095299917862", Up = "rbxassetid://136160908370193" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: lluvia con piano grave
-		musica = "",
+		musica = "rbxassetid://1839682506", -- (18/11/2026) After Rain (APM): grave, de lluvia
 		luz = {
 			ClockTime = 15,
 			Brightness = 0.9,
@@ -333,7 +333,7 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://71656399080614", Dn = "rbxassetid://76933981315010", Ft = "rbxassetid://122470166754239", Lf = "rbxassetid://104369371068522", Rt = "rbxassetid://107563555088989", Up = "rbxassetid://71164838815218" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: vals espacial / caja de música
-		musica = "",
+		musica = "rbxassetid://9040117356", -- (18/11/2026) Transparencies 3 (APM): caja de música del espacio
 		luz = {
 			ClockTime = 0,
 			Brightness = 1,

@@ -1134,6 +1134,15 @@ pcall(function()
 	sfx.domo.tema(function()
 		return Lobby.themeFor(settings.dark)
 	end)
+	-- (18/11/2026) cada cielo trae su música: la lista de la plaza se
+	-- apaga mientras suena la del cielo y vuelve con "El campamento".
+	sfx.domo.alCambiarMusica = function(propia, fundido)
+		if not lobbyTrack or not lobbyTrack.IsPlaying then
+			return
+		end
+		local target = propia and 0 or Config.lobbyMusicVolume * settings.music
+		TweenService:Create(lobbyTrack, TweenInfo.new(fundido or 1, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Volume = target }):Play()
+	end
 end)
 -- Todo lo del lobby (interfaz, modelo, vida) en una tabla, por el limite
 -- de locales.
@@ -1252,6 +1261,10 @@ local function clearScene()
 	if stageData then
 		Stage.destroy(stageData)
 		stageData = nil
+	end
+	if play.guia then
+		pcall(play.guia.destruir, play.guia)
+		play.guia = nil
 	end
 	if guideModel then guideModel:Destroy() end
 	if gems.model then gems.model:Destroy() end
@@ -1455,6 +1468,10 @@ end
 	media corrida.
 ]]
 local function refreshGuide()
+	if play.guia then
+		pcall(play.guia.destruir, play.guia)
+		play.guia = nil
+	end
 	if guideModel then
 		guideModel:Destroy()
 		guideModel = nil
@@ -1467,6 +1484,29 @@ local function refreshGuide()
 		if play.world ~= world or level ~= lvl or not settings.guide or guideModel then
 			return
 		end
+		--[[
+			(18/11/2026) LA LÍNEA GUÍA NUEVA (paquete "linea-guia" del dueño,
+			LineaGuia + LineaGuiaConfig): un trazo punteado de latón por la
+			ruta de la solución y un recuadro de esquinas en los próximos
+			giros, que se vuelve oro al acertar. Sustituye a las flechas
+			(PathBuilder.buildArrows). Mismos datos: la solución del nivel.
+		]]
+		local okG, made = pcall(function()
+			local LineaGuia = require(Modules:WaitForChild("LineaGuia"))
+			local ruta = LineaGuia.rutaDesdeNivel(Run, play.world, level.solution, play.length)
+			if not ruta then
+				return nil
+			end
+			local g = LineaGuia.new(workspace, { tema = level.world or level.theme, nivel = currentLevelId, activa = true })
+			g:construir(ruta, play.from or 0)
+			return g
+		end)
+		if okG and made then
+			play.guia = made
+			guideModel = made.carpeta
+			return
+		end
+		-- si algo fallara, las flechas de siempre
 		local ok, s = pcall(Run.play, play.world, level.solution, (play.length or 600) + 5)
 		if not ok then
 			return
@@ -1695,6 +1735,10 @@ local function syncTrail(s, quiet)
 			newTrail(p.pos, p.dir, y, false)
 			if not quiet then
 				spawnBurst(Vector3.new(p.pos.X, headY(p.y), p.pos.Z), turnBurstColor(), Config.turnBurstCount)
+				-- (18/11/2026) la guía nueva: el recuadro del giro se vuelve oro
+				if play.guia and p.source == "tap" then
+					pcall(play.guia.alGirar, play.guia, p)
+				end
 			end
 		elseif p.kind == "step" and y ~= (play.trail and play.trail.y) then
 			-- (11/11/2026) un escalón: la estela sigue a la altura nueva
@@ -3084,6 +3128,16 @@ function lobbyUI.refreshBoards()
 		end
 		if worldId then
 			lobbyUI.pedestalSigns(group)
+			-- (18/11/2026) con StreamingEnabled la placa puede llegar después:
+			-- la del monolito "EMPIEZA AQUÍ" se quedaba en blanco.
+			lobbyUI.signWatch = lobbyUI.signWatch or {}
+			if not lobbyUI.signWatch[group] then
+				lobbyUI.signWatch[group] = group.ChildAdded:Connect(function(child)
+					if child.Name == "PedestalTop" then
+						task.defer(lobbyUI.pedestalSigns, group)
+					end
+				end)
+			end
 		end
 	end
 end
@@ -4083,6 +4137,9 @@ local function step()
 			-- La simulación hasta el segundo de ahora, con los toques.
 			Run.advance(s, t, play.taps)
 			syncTrail(s, false)
+			if play.guia then
+				play.guia:actualizar(s.t)
+			end
 			syncPickups()
 			updateGhost(t)
 

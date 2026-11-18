@@ -42,6 +42,18 @@ Premium.PASSES = {
 		skins = { "nebulosa", "alasoro", "coronadiamante" }, title = "superestrella" },
 	{ key = "avatar", name = "Tu avatar corriendo", icon = "🏃", tint = "pink", price = Config.avatarPrice or 199, id = Config.avatarPassId or 0,
 		desc = "Tu personaje de Roblox ES la línea: corre en su lugar", skins = { "avatar" } },
+	-- (18/11/2026) LOS ACCESORIOS DE ROBUX, uno por pase (LineDecosPremium).
+	-- Solo se ven: nada de ventaja en el juego.
+	{ key = "aura", name = "Aura dorada", icon = "", tint = "butter", price = 179, id = (ids.accessories or {}).aura or 0,
+		desc = "Tres anillos de oro orbitan tu línea y motas de oro suben a su alrededor.", skins = { "auradorada" } },
+	{ key = "halo", name = "Halo de luz", icon = "", tint = "butter", price = 129, id = (ids.accessories or {}).halo or 0,
+		desc = "Un halo de oro pulido con cuentas de cristal que brillan por turnos sobre tu línea.", skins = { "haloluz" } },
+	{ key = "capa", name = "Capa real", icon = "", tint = "pink", price = 199, id = (ids.accessories or {}).capa or 0,
+		desc = "Capa de terciopelo granate con ribete de oro y cuello de armiño que ondea al correr.", skins = { "capareal" } },
+	{ key = "gafas", name = "Gafas estrella", icon = "", tint = "lilac", price = 99, id = (ids.accessories or {}).gafas or 0,
+		desc = "Gafas de estrella con montura de oro y cristal ahumado, con un destello que las cruza.", skins = { "gafasestrella" } },
+	{ key = "notas", name = "Estela de notas", icon = "", tint = "sky", price = 149, id = (ids.accessories or {}).notas or 0,
+		desc = "Seis notas de oro giran alrededor de tu línea al ritmo, como si dejara su canción.", skins = { "estelanotas" } },
 }
 
 Premium.PRODUCTS = {
@@ -49,6 +61,11 @@ Premium.PRODUCTS = {
 		desc = "Ganas el doble de notas durante 30 minutos", boost = "notas2", seconds = 1800 },
 	{ key = "luck", name = "Suerte de pesca x3", icon = "🍀", tint = "sky", price = 39, id = products.luck or 0,
 		desc = "Tres veces más suerte en el lago durante 30 minutos", boost = "luck", seconds = 1800 },
+	-- (18/11/2026) la poción corta y el cofre de 3.000 (eran de escaparate)
+	{ key = "notas2corto", name = "Notas x2 (15 min)", icon = "⚡", tint = "mint", price = 29, id = products.notas2corto or 0,
+		desc = "Ganas el doble de notas durante 15 minutos", boost = "notas2", seconds = 900 },
+	{ key = "notas3000", name = "3000 notas", icon = "♫", tint = "peach", price = 279, id = products.notas3000 or 0,
+		desc = "Un cofre de notas (¡+27 % gratis!)", notas = 3000 },
 	{ key = "notas500", name = "500 notas", icon = "♪", tint = "peach", price = 59, id = products.notas500 or 0,
 		desc = "Un saquito de notas", notas = 500 },
 	{ key = "notas1500", name = "1500 notas", icon = "♫", tint = "pink", price = 149, id = products.notas1500 or 0,

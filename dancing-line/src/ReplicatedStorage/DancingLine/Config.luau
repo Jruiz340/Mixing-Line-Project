@@ -254,6 +254,17 @@ return {
 			notas500 = 3728101169, -- 59 R$
 			notas1500 = 3728101220, -- 149 R$
 			notas5000 = 3728101254, -- 399 R$
+			-- (18/11/2026) creados por Open Cloud; 0 = aún no
+			notas2corto = 0, -- Notas x2, 15 min (29 R$)
+			notas3000 = 0, -- 279 R$
+		},
+		-- (18/11/2026) los accesorios de Robux, un pase cada uno (Premium.PASSES)
+		accessories = {
+			aura = 0, -- Aura dorada, 179 R$
+			halo = 0, -- Halo de luz, 129 R$
+			capa = 0, -- Capa real, 199 R$
+			gafas = 0, -- Gafas estrella, 99 R$
+			notas = 0, -- Estela de notas, 149 R$
 		},
 	},
 

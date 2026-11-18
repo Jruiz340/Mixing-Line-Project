@@ -1,0 +1,262 @@
+{
+ "guia_boton_si": {
+  "archivo": "png/ui/guia_boton_si.png",
+  "w": 260,
+  "h": 304,
+  "scale_type": "Fit",
+  "uso": "botón de la guía encendida (ImageButton 130×152 px)"
+ },
+ "guia_boton_si_presionado": {
+  "archivo": "png/ui/guia_boton_si_presionado.png",
+  "w": 260,
+  "h": 304,
+  "scale_type": "Fit",
+  "uso": "mientras se pulsa"
+ },
+ "guia_boton_si_hover": {
+  "archivo": "png/ui/guia_boton_si_hover.png",
+  "w": 260,
+  "h": 304,
+  "scale_type": "Fit",
+  "uso": "ratón encima (PC)"
+ },
+ "guia_boton_no": {
+  "archivo": "png/ui/guia_boton_no.png",
+  "w": 260,
+  "h": 304,
+  "scale_type": "Fit",
+  "uso": "botón de la guía apagada (ImageButton 130×152 px)"
+ },
+ "guia_boton_no_presionado": {
+  "archivo": "png/ui/guia_boton_no_presionado.png",
+  "w": 260,
+  "h": 304,
+  "scale_type": "Fit",
+  "uso": "mientras se pulsa"
+ },
+ "guia_boton_no_hover": {
+  "archivo": "png/ui/guia_boton_no_hover.png",
+  "w": 260,
+  "h": 304,
+  "scale_type": "Fit",
+  "uso": "ratón encima (PC)"
+ },
+ "guia_insignia_notas": {
+  "archivo": "png/ui/guia_insignia_notas.png",
+  "w": 96,
+  "h": 96,
+  "scale_type": "Fit",
+  "uso": "insignia de coste en la esquina del botón (notas, la moneda del juego)"
+ },
+ "guia_insignia_anuncio": {
+  "archivo": "png/ui/guia_insignia_anuncio.png",
+  "w": 96,
+  "h": 96,
+  "scale_type": "Fit",
+  "uso": "insignia de coste (ver anuncio)"
+ },
+ "guia_coste_notas": {
+  "archivo": "png/ui/guia_coste_notas.png",
+  "w": 188,
+  "h": 76,
+  "scale_type": "Fit",
+  "uso": "píldora de coste; el número va en un TextLabel a la derecha (x 80..176)"
+ },
+ "guia_coste_anuncio": {
+  "archivo": "png/ui/guia_coste_anuncio.png",
+  "w": 188,
+  "h": 76,
+  "scale_type": "Fit",
+  "uso": "píldora 'ver anuncio'; texto a la derecha"
+ },
+ "interruptor_si": {
+  "archivo": "png/ui/interruptor_si.png",
+  "w": 168,
+  "h": 84,
+  "scale_type": "Fit",
+  "uso": "interruptor de la fila de ajustes (84×42 px)"
+ },
+ "interruptor_no": {
+  "archivo": "png/ui/interruptor_no.png",
+  "w": 168,
+  "h": 84,
+  "scale_type": "Fit",
+  "uso": "interruptor apagado"
+ },
+ "ic_guia": {
+  "archivo": "png/ui/ic_guia.png",
+  "w": 120,
+  "h": 120,
+  "scale_type": "Fit",
+  "uso": "icono de la guía para la fila de ajustes / menús (60×60 px)"
+ },
+ "fila_ajustes": {
+  "archivo": "png/ui/fila_ajustes.png",
+  "w": 744,
+  "h": 128,
+  "scale_type": "Slice",
+  "uso": "fila de ajustes (9-slice)",
+  "slice_center": [
+   50,
+   50,
+   694,
+   78
+  ],
+  "slice_scale": 0.5
+ },
+ "guia_tooltip": {
+  "archivo": "png/ui/guia_tooltip.png",
+  "w": 560,
+  "h": 224,
+  "scale_type": "Slice",
+  "uso": "tooltip de pergamino con puntero a la izquierda (9-slice)",
+  "slice_center": [
+   70,
+   116,
+   494,
+   158
+  ],
+  "slice_scale": 0.5
+ },
+ "trazo_guia": {
+  "archivo": "png/mundo/trazo_guia.png",
+  "w": 256,
+  "h": 64,
+  "scale_type": "Fit",
+  "uso": "Texture en la cara Top de cada tramo: StudsPerTileU = periodo, StudsPerTileV = ancho"
+ },
+ "trazo_diamantes": {
+  "archivo": "png/mundo/trazo_diamantes.png",
+  "w": 256,
+  "h": 64,
+  "scale_type": "Fit",
+  "uso": "variante: ruta de los diamantes (cuentas de latón)"
+ },
+ "marca_giro_normal": {
+  "archivo": "png/mundo/marca_giro_normal.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de giro: normal"
+ },
+ "marca_giro_acierto": {
+  "archivo": "png/mundo/marca_giro_acierto.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de giro: acierto"
+ },
+ "marca_giro_fallo": {
+  "archivo": "png/mundo/marca_giro_fallo.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de giro: fallo"
+ },
+ "marca_giro_inicio": {
+  "archivo": "png/mundo/marca_giro_inicio.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de giro: inicio"
+ },
+ "marca_simple_normal": {
+  "archivo": "png/mundo/marca_simple_normal.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de partida (por defecto, solo esquinas): normal"
+ },
+ "marca_simple_acierto": {
+  "archivo": "png/mundo/marca_simple_acierto.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de partida (por defecto, solo esquinas): acierto"
+ },
+ "marca_simple_fallo": {
+  "archivo": "png/mundo/marca_simple_fallo.png",
+  "w": 512,
+  "h": 512,
+  "scale_type": "Fit",
+  "uso": "recuadro de partida (por defecto, solo esquinas): fallo"
+ },
+ "etiqueta_toca": {
+  "archivo": "png/mundo/etiqueta_toca.png",
+  "w": 264,
+  "h": 156,
+  "scale_type": "Fit",
+  "uso": "BillboardGui sobre cada recuadro (cola abajo)"
+ },
+ "etiqueta_toca_dedo": {
+  "archivo": "png/mundo/etiqueta_toca_dedo.png",
+  "w": 264,
+  "h": 156,
+  "scale_type": "Fit",
+  "uso": "variante sin texto (icono de toque)"
+ },
+ "etiqueta_tarde": {
+  "archivo": "png/mundo/etiqueta_tarde.png",
+  "w": 264,
+  "h": 156,
+  "scale_type": "Fit",
+  "uso": "opcional: fallo tarde"
+ },
+ "etiqueta_pronto": {
+  "archivo": "png/mundo/etiqueta_pronto.png",
+  "w": 264,
+  "h": 156,
+  "scale_type": "Fit",
+  "uso": "opcional: fallo pronto"
+ },
+ "destello": {
+  "archivo": "png/efectos/destello.png",
+  "w": 256,
+  "h": 256,
+  "scale_type": "Fit",
+  "uso": "flash del acierto (BillboardGui/ImageLabel o ParticleEmitter)"
+ },
+ "anillo": {
+  "archivo": "png/efectos/anillo.png",
+  "w": 256,
+  "h": 256,
+  "scale_type": "Fit",
+  "uso": "onda que se expande en el suelo (Decal en Part plana)"
+ },
+ "chispa": {
+  "archivo": "png/efectos/chispa.png",
+  "w": 64,
+  "h": 64,
+  "scale_type": "Fit",
+  "uso": "ParticleEmitter: chispas"
+ },
+ "punto_luz": {
+  "archivo": "png/efectos/punto_luz.png",
+  "w": 64,
+  "h": 64,
+  "scale_type": "Fit",
+  "uso": "ParticleEmitter: motas"
+ },
+ "fragmento": {
+  "archivo": "png/efectos/fragmento.png",
+  "w": 64,
+  "h": 64,
+  "scale_type": "Fit",
+  "uso": "ParticleEmitter: esquinitas de latón (romperse)"
+ },
+ "humo_fallo": {
+  "archivo": "png/efectos/humo_fallo.png",
+  "w": 128,
+  "h": 128,
+  "scale_type": "Fit",
+  "uso": "ParticleEmitter: soplo gris del fallo"
+ },
+ "destello_hoja": {
+  "archivo": "png/efectos/destello_hoja.png",
+  "w": 1024,
+  "h": 1024,
+  "scale_type": "Fit",
+  "uso": "ParticleEmitter flipbook 4x4 (FlipbookLayout Grid4x4, 16 fotogramas)",
+  "flipbook": "Grid4x4"
+ }
+}

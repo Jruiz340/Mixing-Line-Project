@@ -209,15 +209,29 @@ Skins.LIST = {
 
 	-- EL PACK PREMIUM (Robux, ver Premium): tres piezas que solo trae el
 	-- pase `pack`. `pass` dice que pase las da.
-	{ id = "nebulosa", name = "Nebulosa", desc = "Premium: luz de cuatro colores que brilla en la noche", tab = "especiales",
-		palette = { rgb(255, 130, 210), rgb(150, 120, 255), rgb(90, 220, 255), rgb(255, 214, 120) }, neon = true,
+	-- (18/11/2026) de cuatro colores de cristal pulido (con reflejo): ya no
+	-- brilla (sin neón desde el 12/11), así que el valor está en el acabado
+	{ id = "nebulosa", name = "Nebulosa", desc = "Premium: cristal pulido de cuatro colores del cielo de noche", tab = "especiales",
+		palette = { rgb(232, 96, 184), rgb(124, 92, 236), rgb(64, 196, 236), rgb(246, 196, 92) }, material = "Glass", reflectance = 0.18,
 		glow = rgb(220, 170, 255), burst = rgb(255, 255, 255), robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
 	{ id = "cometa", kind = "trail", name = "Cometa", tab = "especiales", retired = true, replacedBy = "alasoro",
 		robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
-	{ id = "alasoro", kind = "head", name = "Alas de oro", desc = "Premium: alas de oro que aletean y brillan", tab = "especiales",
+	-- (18/11/2026) rehechas (LineDecosPremium): el dueño, "se ven terribles"
+	{ id = "alasoro", kind = "head", name = "Alas de oro", desc = "Premium: alas de oro pulido, tres filas de plumas y un zafiro en cada hombro", tab = "especiales",
 		deco = "alasoro", robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
-	{ id = "coronadiamante", kind = "head", name = "Corona de diamante", desc = "Premium: oro, cristal y un diamante que gira", tab = "especiales",
+	{ id = "coronadiamante", kind = "head", name = "Corona de diamante", desc = "Premium: corona de oro con perlas, gemas y terciopelo, y un diamante que flota y gira", tab = "especiales",
 		deco = "coronadiamante", robux = (Config.premium or {}).packPrice or 249, pass = "pack" },
+	-- (18/11/2026) LOS ACCESORIOS DE ROBUX, cada uno con su pase (Premium.PASSES)
+	{ id = "auradorada", kind = "head", name = "Aura dorada", desc = "Tres anillos de oro que orbitan tu línea y motas de oro que suben", tab = "especiales",
+		deco = "auradorada", robux = 179, pass = "aura" },
+	{ id = "haloluz", kind = "head", name = "Halo de luz", desc = "Un halo de oro pulido con cuentas de cristal que brillan por turnos", tab = "especiales",
+		deco = "haloluz", robux = 129, pass = "halo" },
+	{ id = "capareal", kind = "head", name = "Capa real", desc = "Terciopelo granate con ribete de oro y cuello de armiño que ondea al correr", tab = "especiales",
+		deco = "capareal", robux = 199, pass = "capa" },
+	{ id = "gafasestrella", kind = "head", name = "Gafas estrella", desc = "Gafas de estrella con montura de oro y cristal ahumado, con su destello", tab = "especiales",
+		deco = "gafasestrella", robux = 99, pass = "gafas" },
+	{ id = "estelanotas", kind = "head", name = "Estela de notas", desc = "Seis notas de oro que giran a tu alrededor al ritmo y dejan tu canción", tab = "especiales",
+		deco = "estelanotas", robux = 149, pass = "notas" },
 
 	-- DEL LAGO: solo sale pescando, con poca suerte (Minigames.fish).
 	{ id = "pez", kind = "head", name = "Pececito", desc = "Sale pescando en el lago (¡muy raro!)", tab = "especiales",

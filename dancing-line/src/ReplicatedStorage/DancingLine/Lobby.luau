@@ -860,7 +860,10 @@ function Lobby.spawnFrame(worldId)
 		local pos = center + toward * (1.2 * Lobby.U) + Vector3.new(0, 3.5, 0)
 		return CFrame.lookAt(pos, pos - toward)
 	end
-	local pos = Lobby.at(20, 25, 3.5)
+	-- (18/11/2026) un poco dentro de la plaza y a la derecha del círculo de
+	-- jugar: en (20, 25) la cámara quedaba detrás de la línea de arcos y un
+	-- poste y su viga tapaban un tercio de la pantalla al entrar.
+	local pos = Lobby.at(21.17, 24.5, 3.5)
 	return CFrame.lookAt(pos, Lobby.at(20, 20, 3.5))
 end
 

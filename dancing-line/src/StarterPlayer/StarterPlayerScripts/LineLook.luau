@@ -398,6 +398,14 @@ do
 	if not ok then
 		warn("[LineLook] adornos nuevos: " .. tostring(err))
 	end
+	-- (18/11/2026) LOS DE PAGO, rehechos y nuevos (LineDecosPremium):
+	-- sustituyen alasoro y coronadiamante y añaden los cinco de Robux.
+	local okP, errP = pcall(function()
+		require(script.Parent:WaitForChild("LineDecosPremium"))(DECOS, vox, piece, pixels, rgb, INK, BRASS, CREAM)
+	end)
+	if not okP then
+		warn("[LineLook] adornos de pago: " .. tostring(errP))
+	end
 end
 
 -- Arma el adorno; devuelve el Model y su definicion (o nil).
@@ -704,6 +712,18 @@ function LineLook.new(parent, opts)
 			end
 		end
 	end
+	-- (18/11/2026) los adornos con animación propia (LineDecosPremium): el
+	-- sitio de reposo de cada pieza respecto al adorno, a escala 1 (los
+	-- adornos se dibujan y se animan a escala 1)
+	if self.deco and self.decoDef.animate then
+		self.animRest = {}
+		for _, p in ipairs(self.deco:GetDescendants()) do
+			if p:IsA("BasePart") then
+				local c = p.CFrame
+				table.insert(self.animRest, { part = p, rest = c - c.Position + c.Position / scale })
+			end
+		end
+	end
 	return self
 end
 
@@ -912,6 +932,14 @@ function LineLook:update(pos, dir, air)
 		deco:PivotTo(cf)
 		if self.blink then
 			self.blink.Transparency = (t % 1.2 < 0.7) and 0 or 0.75
+		end
+		if self.animRest then
+			local ok, moved = pcall(def.animate, self.animRest, t)
+			if ok and moved then
+				for part, rel in pairs(moved) do
+					part.CFrame = cf * (rel - rel.Position + rel.Position * scale)
+				end
+			end
 		end
 		if self.wings then
 			local flap = math.sin(t * 8) * 0.5

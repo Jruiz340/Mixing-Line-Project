@@ -126,6 +126,7 @@ local function adapt(C)
 		setText(list, "+10 %", bonus(1500, 149))
 		setText(list, "7 500", "5 000")
 		setText(list, "+35 %", bonus(5000, 399))
+		setText(list, "+20 %", bonus(3000, 279))
 	end
 end
 
@@ -149,7 +150,7 @@ function PremiumShopV3.build(gui0, ctx)
 			{ id = "VIP", gamepassId = premiumIds.vipPass or 0, precio = passes.VIP and passes.VIP.price or 299, key = "vip" },
 		},
 		potenciadores = {
-			{ id = "Notas2x15", pronto = true },
+			{ id = "Notas2x15", product = Premium.product("notas2corto"), boost = "notas2" },
 			{ id = "Notas2x60", product = Premium.product("notas2"), boost = "notas2" },
 			{ id = "Notas3x30", product = Premium.product("luck"), boost = "luck" },
 		},
@@ -157,16 +158,17 @@ function PremiumShopV3.build(gui0, ctx)
 			{ id = "CoronaDiamante", skin = "coronadiamante", nombre = "Corona de diamante" },
 			{ id = "AlasOro", skin = "alasoro", nombre = "Alas de oro" },
 			{ id = "LineaNebulosa", skin = "nebulosa", nombre = "Línea Nebulosa" },
-			{ id = "AuraDorada", pronto = true },
-			{ id = "Halo", pronto = true },
-			{ id = "CapaReal", pronto = true },
-			{ id = "GafasEstrella", pronto = true },
-			{ id = "EstelaNotas", pronto = true },
+			-- (18/11/2026) ya se venden: cada uno con su pase (LineDecosPremium)
+			{ id = "AuraDorada", skin = "auradorada", nombre = "Aura dorada", pass = "aura" },
+			{ id = "Halo", skin = "haloluz", nombre = "Halo de luz", pass = "halo" },
+			{ id = "CapaReal", skin = "capareal", nombre = "Capa real", pass = "capa" },
+			{ id = "GafasEstrella", skin = "gafasestrella", nombre = "Gafas estrella", pass = "gafas" },
+			{ id = "EstelaNotas", skin = "estelanotas", nombre = "Estela de notas", pass = "notas" },
 		},
 		notas = {
 			{ id = "Notas500", product = Premium.product("notas500") },
 			{ id = "Notas1200", product = Premium.product("notas1500") },
-			{ id = "Notas3000", pronto = true },
+			{ id = "Notas3000", product = Premium.product("notas3000") },
 			{ id = "Notas7500", product = Premium.product("notas5000") },
 		},
 		titulos = {},
@@ -175,6 +177,13 @@ function PremiumShopV3.build(gui0, ctx)
 		for _, it in ipairs(list) do
 			it.productId = it.product and it.product.id or 0
 			it.precio = it.product and it.product.price
+		end
+	end
+	for _, it in ipairs(DATA.accesorios) do
+		local pass = it.pass and Premium.pass(it.pass)
+		if pass then
+			it.gamepassId = pass.id
+			it.precio = pass.price
 		end
 	end
 	-- las 7 placas de la maqueta (la última es la "bloqueada")
@@ -421,6 +430,13 @@ function PremiumShopV3.build(gui0, ctx)
 					else
 						K.ponerTexto(cta, "Cómo")
 					end
+				elseif tipo == "accesorio" and it.pass and st == "comprar" then
+					-- (18/11/2026) los de pase propio: su precio de verdad
+					task.spawn(function()
+						local n = K.precioReal(it.gamepassId, "pase", it.precio)
+						K.ponerTexto(cta, n and (C.ROBUX .. " " .. tostring(n)) or "Pronto")
+						cta:SetAttribute("SinPrecio", n == nil)
+					end)
 				elseif tipo == "accesorio" then
 					K.ponerTexto(cta, st == "equipado" and "PUESTO" or (st == "tuyo" and "TUYO" or "PACK"), (st == "tuyo" or st == "equipado") and verde() or nil)
 				elseif st == "comprar" then
@@ -531,6 +547,14 @@ function PremiumShopV3.build(gui0, ctx)
 				ctx.equip(it.skin)
 				rebuildState()
 				mostrar(paginaActual)
+			elseif st == "comprar" and it.pass then
+				if (it.gamepassId or 0) == 0 or (cta and cta:GetAttribute("SinPrecio")) then
+					say("Pronto: aún no está a la venta.")
+				else
+					pcall(function()
+						MarketplaceService:PromptGamePassPurchase(player, it.gamepassId)
+					end)
+				end
 			elseif st == "comprar" then
 				mostrar("Destacado")
 			end

@@ -617,6 +617,10 @@ local function musicaHacia(id: string, fundido: number)
 		libre:Play()
 		pistaActiva = libre
 	end
+	-- (18/11/2026) que la lista de la plaza calle o vuelva al cambiar de cielo
+	if Cliente.alCambiarMusica then
+		task.spawn(Cliente.alCambiarMusica, pistaActiva ~= nil, fundido)
+	end
 	for _, s in { pista("DomoMusicaA"), pista("DomoMusicaB") } do
 		local meta = (s == pistaActiva) and volumenBase or 0
 		local tw = TweenService:Create(s, TweenInfo.new(fundido, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut), { Volume = meta })
