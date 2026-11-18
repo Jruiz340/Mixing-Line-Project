@@ -955,6 +955,9 @@ end
 local function go()
 	entered = true
 end
+-- (18/11/2026) la carga v5 se arma aparte: si llega tarde (la carga ya
+-- acabó), se pone al día aquí abajo, en el bucle de esperar
+local v5listo = v4 ~= nil
 if v4 then
 	pcall(v4.ready, tip.Text, go)
 end
@@ -967,6 +970,11 @@ local inputConn = UserInputService.InputBegan:Connect(function(input)
 	end
 end)
 while not entered do
+	if v4 and not v5listo then
+		v5listo = true
+		pcall(v4.set, 1, "Todo listo", tip.Text)
+		pcall(v4.ready, tip.Text, go)
+	end
 	task.wait()
 end
 inputConn:Disconnect()

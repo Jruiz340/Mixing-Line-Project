@@ -4499,6 +4499,34 @@ do
 	ajustesGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 	ajustesGui.DisplayOrder = 60
 	ajustesGui.Parent = player:WaitForChild("PlayerGui")
+	-- (18/11/2026) LA RULETA DEL RITMO (RuletaV5 + Ruleta): su botón en la
+	-- plaza, debajo de las Ofertas; se abre en la capa de las pantallas v4
+	-- (así el HUD de la plaza se aparta mientras está abierta).
+	pcall(function()
+		local RV = require(Modules:WaitForChild("KitV4"):WaitForChild("RuletaV5"))
+		local botonRuleta
+		botonRuleta = RV.botonPlaza(lobbyUI.frame, function()
+			if state ~= "lobby" or RV.abierto() then
+				return
+			end
+			RV.abrir(layer, {
+				alCerrar = function()
+					botonRuleta.refrescar()
+				end,
+				alGanar = function()
+					botonRuleta.refrescar()
+				end,
+			})
+		end)
+		pauseUI.ruleta = RV
+		lobbyUI.frame:GetPropertyChangedSignal("Visible"):Connect(function()
+			if lobbyUI.frame.Visible then
+				botonRuleta.refrescar()
+			elseif RV.abierto() then
+				RV.cerrar()
+			end
+		end)
+	end)
 	function pauseUI.ajustes(pestana, alCerrar)
 		P5.ajustes(ajustesGui, {
 			pestana = pestana,

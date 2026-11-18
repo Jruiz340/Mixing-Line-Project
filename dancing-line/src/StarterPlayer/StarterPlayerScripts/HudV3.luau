@@ -265,6 +265,7 @@ function HudV3.start(lobbyUI, deps)
 				or layerV4:FindFirstChild("MinijuegoHUD") ~= nil
 				or layerV4:FindFirstChild("PausaV5") ~= nil
 				or layerV4:FindFirstChild("CuentaV5") ~= nil
+				or layerV4:FindFirstChild("RuletaV5") ~= nil
 			left.Visible = not modal
 			center.Visible = not modal
 		end

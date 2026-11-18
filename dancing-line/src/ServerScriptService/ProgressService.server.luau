@@ -1030,6 +1030,94 @@ claimChest.OnServerInvoke = function(player)
 end
 
 --[[
+	(18/11/2026) LA RULETA DEL RITMO (Ruleta, paquete v5 de Grok; premios
+	aprobados por el dueño): un giro gratis al día. El servidor elige el
+	premio y lo da; el cliente solo enseña dónde cae.
+]]
+do
+	local Ruleta = require(Modules:WaitForChild("Ruleta"))
+	local rng = Random.new()
+	local function ruletaOf(player)
+		ensureLoaded(player)
+		local data = cache[player.UserId]
+		data._ruleta = Ruleta.record(data._ruleta)
+		return data._ruleta, data
+	end
+	local function estado(player)
+		local rec = ruletaOf(player)
+		local now = os.time()
+		return {
+			puede = Ruleta.puede(rec, Daily.day(now)),
+			falta = Ruleta.falta(rec, now),
+			seguro = rec.seguro,
+			spins = rec.spins,
+		}
+	end
+	remote("GetRuleta", "RemoteFunction").OnServerInvoke = function(player)
+		return estado(player)
+	end
+	remote("SpinRuleta", "RemoteFunction").OnServerInvoke = function(player)
+		local rec, data = ruletaOf(player)
+		local after, k = Ruleta.girar(rec, Daily.day(), rng:NextNumber())
+		if not after then
+			local e = estado(player)
+			e.ok = false
+			return e
+		end
+		data._ruleta = after
+		local p = Ruleta.PREMIOS[k]
+		local premio = { id = p.id, k = k, nombre = p.nombre }
+		local wallet = walletOf(player)
+		local function notas(n)
+			wallet.notas += n
+			premio.notas = (premio.notas or 0) + n
+			logEconomy(player, true, "Notas", n, wallet.notas, ECO.timed, "ruleta")
+		end
+		if p.tipo == "notas" then
+			notas(p.n)
+		elseif p.tipo == "corazones" then
+			local more, added = Economy.addHearts(heartsOf(player), p.n)
+			setHearts(player, more)
+			premio.corazones = added
+			if added > 0 then
+				logEconomy(player, true, "Corazones", added, more.hearts, ECO.timed, "ruleta")
+			end
+			-- los que no caben (tope de corazones), en notas a su precio
+			if p.n > added then
+				notas((p.n - added) * Economy.HEART_PRICE)
+			end
+		elseif p.tipo == "x2" then
+			local prem = premiumOf(player)
+			Premium.addBoost(prem, "notas2", p.segundos, os.time())
+			premio.segundos = p.segundos
+			syncPremium(player)
+		else
+			-- el cofre grande: 1.000 notas o un diseño que no tengas
+			local stats = skinStats(data)
+			local opciones = Ruleta.disenos(Skins.LIST, function(s)
+				return Skins.owns(wallet, s, stats, player.UserId)
+			end, function(s)
+				return Skins.guardianLocked(s, stats)
+			end)
+			if #opciones > 0 and rng:NextNumber() < 0.5 then
+				local s = opciones[rng:NextInteger(1, #opciones)]
+				wallet.skins[s.id] = true
+				premio.diseno = s.id
+				premio.disenoNombre = s.name
+			else
+				notas(p.n)
+			end
+		end
+		queueSave(player)
+		syncWallet(player)
+		local e = estado(player)
+		e.ok = true
+		e.premio = premio
+		return e
+	end
+end
+
+--[[
 	CORAZONES Y GUÍA (13/11/2026, Economy). Los permisos para continuar y los
 	pases de guía viven en memoria: duran la sesión.
 ]]

@@ -5821,5 +5821,31 @@ salirse por abajo) y va por debajo de los botones de Roblox de arriba.
 - Visto con Play: pausa, ajustes (todas las pestañas), cuenta, calibrar
   encima y vuelta, y que el servidor guarda sombras/FPS (luego devueltos
   a como estaban).
-- **Falta**: la ruleta de premios (esperando que el dueño apruebe los
-  premios, todos reales: notas, corazones, x2 de notas, un diseño, cofre).
+- La ruleta, abajo (premios aprobados por el dueño el mismo día).
+
+### La RULETA DEL RITMO (18/11/2026, premios aprobados por el dueño; vista con Play)
+- **Reglas** en `Ruleta.luau` (con pruebas, `Ruleta.spec`): un giro gratis
+  al día (día UTC de `Daily.day`, se guarda en `_ruleta`), ocho premios
+  con peso: 25 notas (26), 50 (24), 150 (14), 300 (6), 1 corazón (14),
+  2 corazones (6), notas x2 15 min (7) y el **cofre grande** (3): 1.000
+  notas o, a cara o cruz, un diseño de notas de 300–1.500 que no tengas.
+  **Premio seguro**: si en 10 giros no sale el cofre, el siguiente lo es.
+  Sin gemas ni anuncios.
+- **El servidor decide** (`GetRuleta`/`SpinRuleta` en ProgressService): da
+  las notas, los corazones (los que no caben por el tope, en notas a 150
+  cada uno), el x2 (`Premium.addBoost "notas2"`) o el diseño, y apunta
+  todo en las métricas de la economía.
+- **La pantalla** (`KitV4/RuletaV5.luau`, capa PantallasV4: el HUD de la
+  plaza se aparta): rueda sin premios grabados con los iconos y textos
+  puestos en código, aro con bombillas que se encienden suaves (nada
+  parpadea de golpe; deprisa solo al girar), puntero con tic en cada
+  segmento, 5 vueltas Quint de 4,6 s, resaltado y la tarjeta del premio
+  (título en **latón**, la regla de los premios) con RECLAMAR. Los saldos
+  de arriba (notas y corazones) se quedan quietos mientras gira, para no
+  destapar el premio. Sin giro: "Próximo giro gratis en X h Y min".
+- **El botón**: una ruedita bajo el Cofre de las Ofertas, a la derecha de
+  la plaza (`RV.botonPlaza`), que dice "¡GIRO GRATIS!" cuando hay giro.
+- **Arreglo de la carga v5**: si la pantalla nueva terminaba de armarse
+  después de la carga, se quedaba en 0 % sin ENTRAR; ahora se pone al día.
+- Los remotos nuevos están en `default.project.json`; Rojo no los recogió
+  sin reiniciarse, así que se crearon también en el place.

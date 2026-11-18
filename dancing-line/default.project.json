@@ -49,6 +49,8 @@
           "EquipSkin": { "$className": "RemoteEvent" },
           "AchievementUnlocked": { "$className": "RemoteEvent" },
           "ClaimChest": { "$className": "RemoteFunction" },
+          "GetRuleta": { "$className": "RemoteFunction" },
+          "SpinRuleta": { "$className": "RemoteFunction" },
           "GetDaily": { "$className": "RemoteFunction" },
           "ClaimParkour": { "$className": "RemoteFunction" },
           "GetPremium": { "$className": "RemoteFunction" },
