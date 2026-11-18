@@ -523,21 +523,15 @@ end)
 ----------------------------------------------------------------------
 
 ----------------------------------------------------------------------
--- (16/11/2026) LA CARGA v4 (diseño de Grok, paquete carga-v4): el
--- campamento de noche pintado a pantalla completa (recortado, como Crop),
--- el logo "MIXING LINE" tallado en oro, la barra de madera y latón con la
--- cabeza de la línea, y al final el único botón dorado ENTRAR. Encima de
--- lo de arriba, que queda de respaldo si KitV4 no llega. El fondo y el
--- logo pesaban más de 1024 px: van en piezas (3x2 y 2).
--- Los consejos son los de TIPS (los del paquete hablaban de notas largas
--- y de «Perfecto», que este juego no tiene).
+-- (18/11/2026) LA CARGA v5 (diseño de Grok, paquete carga v5): bosque de
+-- noche con luciérnagas, el logo nuevo, el aviso de los audífonos, el cubo
+-- con audífonos latiendo a 120 BPM, la barra de madera y pergamino que se
+-- destapa con la cabeza roja de la línea, el % en "Mixing Rótulo" (crema)
+-- y los consejos de TIPS. Al acabar, la barra deja sitio al único botón
+-- claro, ENTRAR. Encima de la de antes (que queda de respaldo si KitV4 no
+-- llega). Los fondos van en 2x2 trozos (horizontal y vertical).
 ----------------------------------------------------------------------
 
-local V4_BG = {
-	{ "rbxassetid://73616932978832", "rbxassetid://105141021807067", "rbxassetid://131268041208465" },
-	{ "rbxassetid://115275455843198", "rbxassetid://75915868799894", "rbxassetid://104608974660897" },
-}
-local V4_LOGO = { "rbxassetid://78440486560453", "rbxassetid://124556265022875" }
 local v4 = nil
 task.spawn(function()
 	local ok, err = pcall(function()
@@ -547,20 +541,18 @@ task.spawn(function()
 		if not kit then
 			return
 		end
-		local C = require(kit:WaitForChild("CargaV4Config"))
-		local P = require(kit:WaitForChild("PantallaV4"))
+		local I = require(kit:WaitForChild("IdsV5"))
+		local BT = require(kit:WaitForChild("BitmapText"))
+		local NUNITO = "rbxasset://fonts/families/Nunito.json"
+
+		-- precargar lo que se ve primero
 		local pre = {}
-		for _, row in ipairs(V4_BG) do
-			for _, id in ipairs(row) do
-				table.insert(pre, id)
-			end
-		end
-		for _, id in ipairs(V4_LOGO) do
-			table.insert(pre, id)
-		end
-		for _, k in ipairs({ "barra_pista", "barra_relleno", "cabeza_linea", "boton_primario", "boton_halo", "charco_luz" }) do
-			if C.Imagenes[k] and C.Imagenes[k] ~= "" then
-				table.insert(pre, C.Imagenes[k])
+		for _, k in ipairs({ "c_fondo_00", "c_fondo_01", "c_fondo_10", "c_fondo_11", "c_fondo_vertical_00", "c_fondo_vertical_01",
+			"c_fondo_vertical_10", "c_fondo_vertical_11", "c_logo", "c_emblema", "c_brillo_emblema", "c_emblema_sombra",
+			"c_barra_marco", "c_barra_relleno", "c_barra_cabeza", "c_aviso_burbuja", "c_aviso_cola", "c_icono_audifonos",
+			"c_luciernaga", "r_boton_principal_normal" }) do
+			if I[k] then
+				table.insert(pre, I[k])
 			end
 		end
 		pcall(function()
@@ -569,28 +561,30 @@ task.spawn(function()
 
 		local layer = Instance.new("Frame")
 		layer.Name = "V4"
-		layer.BackgroundColor3 = rgb(14, 20, 38)
+		layer.BackgroundColor3 = rgb(27, 30, 43)
 		layer.BorderSizePixel = 0
 		layer.Size = UDim2.fromScale(1, 1)
 		layer.ZIndex = 30
 		layer.ClipsDescendants = true
 		layer.Parent = gui
-		-- el fondo en 3x2 piezas, que siempre cubre la pantalla
+
+		-- el fondo, 2x2 trozos, siempre cubriendo (vertical si la pantalla está de pie)
 		local bg = Instance.new("Frame")
 		bg.Name = "Fondo"
 		bg.BackgroundTransparency = 1
 		bg.AnchorPoint = Vector2.new(0.5, 0.5)
 		bg.Position = UDim2.fromScale(0.5, 0.5)
 		bg.Parent = layer
-		for r, row in ipairs(V4_BG) do
-			for c, id in ipairs(row) do
+		local piezas = {}
+		for f = 0, 1 do
+			for c = 0, 1 do
 				local im = Instance.new("ImageLabel")
-				im.Name = string.format("Pieza_%d%d", r - 1, c - 1)
+				im.Name = string.format("Pieza_%d%d", f, c)
 				im.BackgroundTransparency = 1
-				im.Image = id
-				im.Size = UDim2.new(1 / 3, 1, 1 / 2, 1)
-				im.Position = UDim2.fromScale((c - 1) / 3, (r - 1) / 2)
+				im.Size = UDim2.new(0.5, 1, 0.5, 1)
+				im.Position = UDim2.fromScale(c / 2, f / 2)
 				im.Parent = bg
+				piezas[f * 2 + c + 1] = { im = im, f = f, c = c }
 			end
 		end
 		local function cover()
@@ -598,73 +592,235 @@ task.spawn(function()
 			if s.X <= 0 then
 				return
 			end
-			local k = math.max(s.X / 2376, s.Y / 1080)
-			bg.Size = UDim2.fromOffset(math.ceil(2376 * k), math.ceil(1080 * k))
+			local vertical = s.Y > s.X
+			local w, h = vertical and 1080 or 1920, vertical and 1920 or 1080
+			for _, p in ipairs(piezas) do
+				p.im.Image = I[string.format(vertical and "c_fondo_vertical_%d%d" or "c_fondo_%d%d", p.f, p.c)] or ""
+			end
+			local k = math.max(s.X / w, s.Y / h)
+			bg.Size = UDim2.fromOffset(math.ceil(w * k), math.ceil(h * k))
 		end
 		layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(cover)
 		cover()
 
-		local function sinLogo(list)
-			local out = {}
-			for _, e in ipairs(list) do
-				if e.id ~= "Logo" then
-					table.insert(out, e)
-				end
-			end
-			return out
-		end
-		local function logo(h)
-			local f = Instance.new("Frame")
-			f.Name = "Logo"
-			f.BackgroundTransparency = 1
-			f.Position = UDim2.fromOffset(602.5, 24)
-			f.Size = UDim2.fromOffset(715, 370)
-			f.Parent = h.marco
-			for i, id in ipairs(V4_LOGO) do
-				local im = Instance.new("ImageLabel")
-				im.BackgroundTransparency = 1
-				im.Image = id
-				im.Size = UDim2.fromScale(0.5, 1)
-				im.Position = UDim2.fromScale((i - 1) * 0.5, 0)
-				im.Parent = f
-			end
+		-- luciérnagas: cada una con su fase, todas desde un solo RenderStepped
+		local bichos = {}
+		local rnd = Random.new()
+		for i = 1, 22 do
+			local im = Instance.new("ImageLabel")
+			im.Name = "Luciernaga"
+			im.BackgroundTransparency = 1
+			im.Image = I.c_luciernaga or ""
+			local t = rnd:NextNumber(24, 56)
+			im.Size = UDim2.fromOffset(t, t)
+			im.AnchorPoint = Vector2.new(0.5, 0.5)
+			im.ZIndex = 2
+			im.Parent = layer
+			bichos[i] = {
+				im = im, x = rnd:NextNumber(0.03, 0.97), y = rnd:NextNumber(0.35, 0.95),
+				dx = rnd:NextNumber(8, 26), dy = rnd:NextNumber(6, 18), v = rnd:NextNumber(0.6, 1.4), fase = rnd:NextNumber(0, 6.28),
+			}
 		end
 
-		local h = P.abrir(layer, C, sinLogo(C.Cargando), { nombre = "Carga" })
-		logo(h)
-		local api = {}
-		function api.set(frac, paso, consejo)
-			if not h then
-				return
-			end
-			frac = math.clamp(frac, 0, 1)
-			P.barra(h, "Progreso", frac)
-			P.texto(h, "Porcentaje", string.format("%d %%", math.floor(frac * 100)))
-			P.texto(h, "Paso", paso)
-			P.texto(h, "Consejo", consejo)
-			local pista, cabeza = h.mapa.Progreso, h.mapa.Cabeza
-			if pista and cabeza then
-				local ins = math.max(6, math.floor(pista.Size.Y.Offset * 0.2))
-				local x = pista.Position.X.Offset + ins + (pista.Size.X.Offset - 2 * ins) * frac
-				cabeza.Position = UDim2.fromOffset(x - cabeza.Size.X.Offset / 2, cabeza.Position.Y.Offset)
+		-- lo demás, en un marco de diseño 1920x1080 escalado
+		local marco = Instance.new("Frame")
+		marco.Name = "Marco"
+		marco.BackgroundTransparency = 1
+		marco.AnchorPoint = Vector2.new(0.5, 0.5)
+		marco.Position = UDim2.fromScale(0.5, 0.5)
+		marco.Size = UDim2.fromOffset(1920, 1080)
+		marco.ZIndex = 3
+		marco.Parent = layer
+		local escala = Instance.new("UIScale")
+		escala.Parent = marco
+		local function ajustar()
+			local s = layer.AbsoluteSize
+			if s.X > 0 then
+				escala.Scale = math.min(s.X / 1920, s.Y / 1080)
 			end
 		end
-		function api.ready(consejo, onEnter)
-			if h then
-				P.cerrar(h)
-				h = nil
+		layer:GetPropertyChangedSignal("AbsoluteSize"):Connect(ajustar)
+		ajustar()
+		local function img(nombre, key, x, y, w, h, z, slice)
+			local im = Instance.new("ImageLabel")
+			im.Name = nombre
+			im.BackgroundTransparency = 1
+			im.Image = I[key] or ""
+			im.AnchorPoint = Vector2.new(0.5, 0.5)
+			im.Position = UDim2.fromOffset(x, y)
+			im.Size = UDim2.fromOffset(w, h)
+			im.ZIndex = z or 4
+			if slice then
+				im.ScaleType = Enum.ScaleType.Slice
+				im.SliceCenter = slice[1]
+				im.SliceScale = slice[2] or 1
+			else
+				im.ScaleType = Enum.ScaleType.Fit
 			end
-			local h2 = P.abrir(layer, C, sinLogo(C.Listo), { nombre = "CargaLista" })
-			logo(h2)
-			P.texto(h2, "Consejo", consejo)
-			P.alPulsar(h2, "Boton_Entrar", onEnter)
+			im.Parent = marco
+			return im
+		end
+		local function texto(nombre, s, x, y, w, h, tam, peso, col, alin)
+			local t = Instance.new("TextLabel")
+			t.Name = nombre
+			t.BackgroundTransparency = 1
+			t.Text = s
+			t.FontFace = Font.new(NUNITO, peso)
+			t.TextSize = tam
+			t.TextColor3 = col
+			t.TextXAlignment = alin or Enum.TextXAlignment.Center
+			t.AnchorPoint = Vector2.new(0.5, 0.5)
+			t.Position = UDim2.fromOffset(x, y)
+			t.Size = UDim2.fromOffset(w, h)
+			t.TextWrapped = true
+			t.ZIndex = 6
+			t.Parent = marco
+			return t
+		end
+
+		img("Logo", "c_logo", 960, 157, 960, 113, 5)
+		local burbuja = img("Aviso", "c_aviso_burbuja", 960, 330, 1000, 92, 5, { Rect.new(52, 52, 852, 64), 0.8 })
+		img("AvisoCola", "c_aviso_cola", 960, 385, 40, 22, 5)
+		img("Audifonos", "c_icono_audifonos", 488, 330, 46, 46, 6)
+		texto("AvisoTexto", "Mixing Line es un juego de música: ponte audífonos para vivirlo mejor.", 985, 330, 900, 60, 30,
+			Enum.FontWeight.SemiBold, rgb(242, 234, 216))
+		local _ = burbuja
+		local brillo = img("Brillo", "c_brillo_emblema", 960, 555, 640, 640, 3)
+		local sombra = img("Sombra", "c_emblema_sombra", 960, 708, 300, 60, 4)
+		local emblema = img("Emblema", "c_emblema", 960, 555, 318, 300, 5)
+		local paso = texto("Paso", "Preparando el mundo…", 760, 732, 520, 34, 24, Enum.FontWeight.SemiBold, rgb(201, 187, 164), Enum.TextXAlignment.Left)
+		local consejo = texto("Consejo", "", 960, 872, 1100, 40, 24, Enum.FontWeight.Medium, rgb(191, 179, 162))
+
+		-- la barra: el relleno se destapa (no se estira) y la cabeza roja tapa el corte
+		local barW, barH = 900, 74
+		local barra = Instance.new("Frame")
+		barra.Name = "Barra"
+		barra.BackgroundTransparency = 1
+		barra.AnchorPoint = Vector2.new(0.5, 0.5)
+		barra.Position = UDim2.fromOffset(960, 790)
+		barra.Size = UDim2.fromOffset(barW, barH)
+		barra.ZIndex = 5
+		barra.Parent = marco
+		local sc = barW / 1020
+		local marcoBarra = Instance.new("ImageLabel")
+		marcoBarra.Name = "BarraMarco"
+		marcoBarra.BackgroundTransparency = 1
+		marcoBarra.Image = I.c_barra_marco or ""
+		marcoBarra.ScaleType = Enum.ScaleType.Slice
+		marcoBarra.SliceCenter = Rect.new(50, 16, 970, 68)
+		marcoBarra.SliceScale = sc
+		marcoBarra.Size = UDim2.fromScale(1, 1)
+		marcoBarra.ZIndex = 5
+		marcoBarra.Parent = barra
+		local clip = Instance.new("Frame")
+		clip.Name = "Clip"
+		clip.BackgroundTransparency = 1
+		clip.ClipsDescendants = true
+		clip.Size = UDim2.fromScale(0, 1)
+		clip.ZIndex = 6
+		clip.Parent = barra
+		local relleno = Instance.new("ImageLabel")
+		relleno.Name = "Relleno"
+		relleno.BackgroundTransparency = 1
+		relleno.Image = I.c_barra_relleno or ""
+		relleno.ScaleType = Enum.ScaleType.Slice
+		relleno.SliceCenter = Rect.new(50, 18, 970, 66)
+		relleno.SliceScale = sc
+		relleno.Size = UDim2.fromOffset(barW, barH)
+		relleno.ZIndex = 6
+		relleno.Parent = clip
+		local cabeza = Instance.new("ImageLabel")
+		cabeza.Name = "Cabeza"
+		cabeza.BackgroundTransparency = 1
+		cabeza.Image = I.c_barra_cabeza or ""
+		cabeza.AnchorPoint = Vector2.new(0.5, 0.5)
+		cabeza.Size = UDim2.fromOffset(48, 48)
+		cabeza.ZIndex = 8
+		cabeza.Parent = barra
+		local pct = BT.crear(barra, "0 %", { alto = 34, estilo = "crema", alin = "centro", pos = UDim2.fromOffset(barW / 2, barH / 2 - 2) })
+		pct.ZIndex = 9
+		local INI, FIN = 22 / 1020, 1 - 22 / 1020
+		local mostrado = 0
+
+		-- el pulso (120 BPM), el vaivén, las luciérnagas y el brillo
+		local t0 = os.clock()
+		local con
+		con = RunService.RenderStepped:Connect(function()
+			if not layer.Parent then
+				con:Disconnect()
+				return
+			end
+			local t = os.clock() - t0
+			local fase = (t % 0.5) / 0.5
+			local golpe = fase < 0.5 and (1 + 0.035 * (1 - fase * 2)) or 1
+			local bob = math.sin(t / 4 * math.pi * 2) * 10
+			emblema.Size = UDim2.fromOffset(318 * golpe, 300 * golpe)
+			emblema.Position = UDim2.fromOffset(960, 555 + bob)
+			sombra.Size = UDim2.fromOffset(300 * (1 - bob / 120), 60)
+			brillo.ImageTransparency = 0.5 + math.sin(t * 1.3) * 0.1
+			local c = 48 * (fase < 0.3 and (1 + 0.18 * (1 - fase / 0.3)) or 1)
+			cabeza.Size = UDim2.fromOffset(c, c)
+			local s = layer.AbsoluteSize
+			for _, b in ipairs(bichos) do
+				b.im.Position = UDim2.new(b.x, math.sin(t * b.v * 0.6 + b.fase) * b.dx, b.y, math.cos(t * b.v * 0.45 + b.fase) * b.dy)
+				b.im.ImageTransparency = 1 - (0.35 + 0.65 * (0.5 + 0.5 * math.sin(b.fase + t * b.v * 2.1)))
+			end
+			local _ = s
+		end)
+
+		local api = {}
+		function api.set(frac, textoPaso, textoConsejo)
+			frac = math.clamp(frac, 0, 1)
+			mostrado += (frac - mostrado) * 0.25
+			local x = INI + (FIN - INI) * mostrado
+			clip.Size = UDim2.new(x, 0, 1, 0)
+			cabeza.Position = UDim2.new(x, 0, 0.5, 0)
+			local nuevoPct = string.format("%d %%", math.floor(frac * 100 + 0.5))
+			if nuevoPct ~= pct.Name then
+				BT.cambiar(pct, nuevoPct)
+			end
+			paso.Text = textoPaso == "Todo listo" and "¡Listo!" or (textoPaso .. "…")
+			if textoConsejo and consejo.Text ~= textoConsejo then
+				consejo.Text = textoConsejo
+			end
+		end
+		function api.ready(textoConsejo, onEnter)
+			barra.Visible = false
+			paso.Visible = false
+			consejo.Text = textoConsejo or consejo.Text
+			local boton = Instance.new("ImageButton")
+			boton.Name = "Boton_Entrar"
+			boton.BackgroundTransparency = 1
+			boton.Image = I.r_boton_principal_normal or ""
+			boton.PressedImage = I.r_boton_principal_presionado or ""
+			boton.ScaleType = Enum.ScaleType.Slice
+			boton.SliceCenter = Rect.new(52, 52, 464, 114)
+			boton.SliceScale = 0.8
+			boton.AnchorPoint = Vector2.new(0.5, 0.5)
+			boton.Position = UDim2.fromOffset(960, 790)
+			boton.Size = UDim2.fromOffset(440, 130)
+			boton.ZIndex = 8
+			local lista = Instance.new("Frame")
+			lista.Name = "CargaLista"
+			lista.BackgroundTransparency = 1
+			lista.Size = UDim2.fromScale(1, 1)
+			lista.ZIndex = 8
+			lista.Parent = marco
+			boton.Parent = lista
+			local etq = BT.crear(boton, "ENTRAR", { alto = 50, estilo = "tinta", alin = "centro", pos = UDim2.fromOffset(220, 63) })
+			etq.ZIndex = 9
+			local esc = Instance.new("UIScale")
+			esc.Parent = boton
+			esc.Scale = 0.85
+			TweenService:Create(esc, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+			boton.Activated:Connect(onEnter)
 		end
 		api.layer = layer
 		root.Visible = false
 		v4 = api
 	end)
 	if not ok then
-		warn("[Carga v4] " .. tostring(err))
+		warn("[Carga v5] " .. tostring(err))
 	end
 end)
 

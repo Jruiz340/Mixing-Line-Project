@@ -148,6 +148,7 @@ return {
 	r_boton_gratis_normal = "rbxassetid://76362803032180",
 	r_boton_gratis_presionado = "rbxassetid://119478175619027",
 	r_boton_principal_desactivado = "rbxassetid://86728639475649",
+	r_boton_principal_normal = "rbxassetid://140544926775238",
 	r_boton_principal_presionado = "rbxassetid://84626846434311",
 	r_boton_reclamar_normal = "rbxassetid://135217584068063",
 	r_boton_reclamar_presionado = "rbxassetid://100221135921064",
