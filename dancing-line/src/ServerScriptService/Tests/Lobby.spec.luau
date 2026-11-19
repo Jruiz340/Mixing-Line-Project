@@ -610,6 +610,9 @@ return function(t)
 		-- temáticas, Biomes ~18700: la fase 8 las ordena y lo bajará.)
 		-- (04/11/2026, fase 8: las zonas ordenadas, sin flores ni piedras
 		-- sueltas: de ~18700 a ~12100; el tope baja a 26000.)
-		t.ok(parts < 26000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (18/11/2026) la Galería bajo tierra (~1300 piezas, en lugar del
+		-- laberinto): en Studio, con el Decor de verdad, el parque da ~26500;
+		-- el tope sube a 27000 (el dueño prefiere detalle a ligereza).
+		t.ok(parts < 27000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

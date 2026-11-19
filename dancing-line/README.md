@@ -6233,3 +6233,47 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
 - Visto con Play: caseta, escalera, sala, y partidas contra la máquina de Go,
   Serpientes y escaleras y Mancala. Pruebas 426/427 (falla a veces una de
   LobbyFauna, aleatoria y de antes), compila 422.
+
+### Los SONIDOS de los golems y los animales (18/11/2026; paquete del dueño: "te dejo también los sonidos de los animales y golem"; visto con Play)
+- El paquete (audio sintetizado y original, sin muestras externas;
+  `assets/sonidos/fuente/FUENTES.txt`): 1170 `.ogg`. Para los 25 golems,
+  balbuceo de 10 sílabas, 9 emotes, 3 frases, pisadas, emerger, estatua,
+  sentarse, ambiente y ding. Para los 62 animales, voces, feliz, clips
+  propios, pisadas compartidas, comer, ronquido y ambiente. Más sus módulos
+  (`SonidosCore`, `GolemSonidos`, `AnimalSonidos`, configs, `FasesPasos`).
+  Guardado tal cual en `assets/sonidos/fuente/` (con `PLAN_SONIDOS.md`).
+- **Las HOJAS de sonido**: subir 1170 audios de uno en uno no tenía sentido
+  (y Roblox limita las subidas al mes). Por eso `tools/audio/hojas.luau`
+  junta muchos `.ogg` en UNO solo SIN volver a codificar: copia los paquetes
+  Vorbis en un único flujo, rehace tiempos y CRC, y apunta dónde empieza y
+  cuánto dura cada sonido (`assets/sonidos/hojas/indice.json`). Comprueba
+  que todos tengan los mismos ajustes y que la cuenta de bloques cuadre con
+  el final de cada archivo. Salen **31 hojas** (una por golem y 6 de
+  animales, ~9 MB), ya **subidas** como Audio (ids en
+  `assets/sonidos/hojas/ids.json`; casi todas aprobadas, las de animales en
+  revisión al subirlas). Plan de las hojas: `assets/sonidos/plan_hojas.json`.
+- `tools/audio/hojas_luau.luau` escribe
+  `Animales/Sonidos/SonidosHojas.luau` (cada sonido =
+  `"rbxassetid://<hoja>|<inicio>|<duración>"`) y copia los módulos del
+  paquete a `Animales/Sonidos/` con su tabla IDS leyendo de ahí.
+  `SonidosCore` aprende el formato: el Sound toca solo su trozo
+  (`PlaybackRegion`, y `LoopRegion` en los bucles, que arrancan en un punto
+  al azar DENTRO de su trozo); `Core.duracion` para las frases de "hablar".
+- `BurbujasDialogo` lleva el parche del paquete (`op.alLetra`,
+  `op.alTerminarEscribir`, `SOPORTA_AL_LETRA`): el golem balbucea letra a
+  letra mientras escribe su globo.
+- Conectado en el lobby: **`LobbyGolems`** (`GolemSonidos.agregar` a cada
+  golem; al saludarle, ding + un globo con balbuceo, `LobbyGolems.SALUDOS`,
+  sin reglas del juego) y **`LobbyFauna`** (`AnimalSonidos.agregar` a cada
+  animal voxel; `feliz` al acariciar). Lo demás suena solo con los clips.
+- Prueba nueva `Sonidos.spec` (los 1170 con su trozo, cada golem con lo
+  suyo, cada animal de `AnimalesData` con voces, pasos y clips propios).
+  En Studio, la prueba del lobby da ~26.500 partes con el Decor de verdad
+  (la Galería): el tope sube a 27.000.
+- Visto con Play: 25 golems con sonido, el Compás saluda con "Mmm… ¡hola!"
+  y su balbuceo, el ambiente suena en bucle dentro de su trozo; el perro da
+  su voz y sus pisadas. (Yo no oigo: que el dueño escuche si el volumen y la
+  mezcla le gustan.)
+- Además, **`ENCARGO_GROK_JUEGOS_MESA.md`** (raíz): el encargo a Grok para
+  el diseño de los juegos de mesa (pantalla, fichas por juego, el autómata
+  contrincante con sus globos, marcas del tablero y cuadros de la Galería).

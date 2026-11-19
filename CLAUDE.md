@@ -1,6 +1,15 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
-## TURNO DE TRABAJO (18/11/2026, madrugada) — LEER PRIMERO
+## TURNO DE TRABAJO (18/11/2026, última noche) — LEER PRIMERO
+`PENDIENTES.md`, sección **00000**: SONIDOS de golems y animales hechos
+(1170 sonidos en 31 hojas de audio subidas; `tools/audio/hojas.luau` junta
+.ogg sin recodificar, `SonidosCore` toca cada trozo con PlaybackRegion) y
+el encargo de Grok para los juegos de mesa (`ENCARGO_GROK_JUEGOS_MESA.md`).
+Truco: las subidas de Audio por Open Cloud solo aceptan archivos dentro de
+`dancing-line/assets` (carpeta aprobada); la primera llamada de un lote a
+veces da "400 Bad request": repetirla.
+
+## TURNO DE TRABAJO (18/11/2026, madrugada)
 Lo último de la sesión de la pesca y el club está en `PENDIENTES.md`,
 sección **0000**: pesca completa, palanca para ELEGIR el cielo, cubos junto
 a los corazones, torre del ritmo hasta 426, club de juegos remodelado y LA

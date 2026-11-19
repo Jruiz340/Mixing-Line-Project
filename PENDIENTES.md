@@ -1,5 +1,26 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 00000. Tanda del 18/11 (última noche) — LEER PRIMERO
+HECHO (con commit, sin push, sin publicar; README "Los SONIDOS de los
+golems y los animales"):
+- **Sonidos de golems y animales** del paquete del dueño: 1170 sonidos en
+  31 "hojas" subidas (`tools/audio/hojas.luau`), módulos en
+  `Animales/Sonidos/`, conectados en `LobbyGolems` y `LobbyFauna`. Vistos
+  con Play (los golems balbucean al saludar; el perro ladra y pisa).
+- **`ENCARGO_GROK_JUEGOS_MESA.md`** enviado al dueño (diseño de la pantalla
+  de los juegos, fichas, autómata, marcas, cuadros de la Galería).
+FALTA:
+- Que el dueño ESCUCHE la mezcla (volúmenes en los configs de
+  `Animales/Sonidos/`). Las hojas de animales estaban "en revisión" en
+  Roblox al subirlas: si no suenan para otros, mirar su moderación.
+- Volumen de "Golems"/"Animales" (SoundGroups) en los Ajustes v5.
+- Juegos de la Galería: probar tablut y ataxx con Play; arreglos que se
+  vieron (el zorro sale con "R", marca de última jugada demasiado fuerte,
+  bordes de colores del Hex, marcas del tres en raya gigante). Lo visual,
+  cuando llegue el paquete de Grok (`assets/grok/juegos-mesa-v5/`).
+- El contrincante "Autómata" con globos (`BurbujasDialogo`) en la silla de
+  la máquina, cuando estén sus dibujos.
+
 ## 0000. Tanda del 18/11 (madrugada, sesión de la pesca/club) — LEER PRIMERO
 HECHO (con commit en `claude/cool-babbage-3hj4ks`, sin push, sin publicar;
 detalle en `dancing-line/README.md`, secciones del 18/11):

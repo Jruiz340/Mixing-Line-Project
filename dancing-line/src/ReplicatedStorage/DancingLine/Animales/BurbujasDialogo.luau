@@ -298,17 +298,20 @@ end
 
 local PAUSAS = { ["."] = 0.22, [","] = 0.1, ["!"] = 0.2, ["?"] = 0.2, ["…"] = 0.3 }
 
-local function escribir(st: Estado, t: TextLabel, velocidad: number)
+local function escribir(st: Estado, t: TextLabel, velocidad: number, op: any?)
 	local n = utf8.len(t.Text) or #t.Text
 	local i = 0
+	local alLetra = op and op.alLetra -- (sonidos) por letra: GolemSonidos pone aquí el balbuceo
 	for _, cp in utf8.codes(t.Text) do
 		if st.cancelar then break end
 		i += 1
 		t.MaxVisibleGraphemes = i
 		local ch = utf8.char(cp)
+		if alLetra then task.spawn(alLetra, i, ch) end
 		task.wait(1 / velocidad + (PAUSAS[ch] or 0))
 	end
 	t.MaxVisibleGraphemes = -1
+	if op and op.alTerminarEscribir then task.spawn(op.alTerminarEscribir) end
 	return n
 end
 
@@ -327,7 +330,7 @@ procesar = function(st: Estado)
 	task.spawn(function()
 		task.wait(0.15)
 		local n = 0
-		if t then n = escribir(st, t, op.velocidad or vel) end
+		if t then n = escribir(st, t, op.velocidad or vel, op) end
 		local espera = op.duracion
 		if not espera then
 			if tipo == "escribiendo" then espera = 1.2
@@ -380,5 +383,7 @@ function Burbujas.callar(objetivo: Instance)
 		st.cancelar = true
 	end
 end
+
+Burbujas.SOPORTA_AL_LETRA = true -- (sonidos) GolemSonidos sabe que hay op.alLetra
 
 return Burbujas

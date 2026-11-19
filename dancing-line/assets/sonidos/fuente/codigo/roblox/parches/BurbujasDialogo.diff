@@ -1,0 +1,40 @@
+--- ../../personaje-novia/roblox/BurbujasDialogo.lua	2026-11-17 23:22:35.233073435 -0500
++++ parches/BurbujasDialogo.lua	2026-11-18 20:23:00.049722910 -0500
+@@ -297,17 +297,20 @@
+ 
+ local PAUSAS = { ["."] = 0.22, [","] = 0.1, ["!"] = 0.2, ["?"] = 0.2, ["…"] = 0.3 }
+ 
+-local function escribir(st: Estado, t: TextLabel, velocidad: number)
++local function escribir(st: Estado, t: TextLabel, velocidad: number, op: any?)
+ 	local n = utf8.len(t.Text) or #t.Text
+ 	local i = 0
++	local alLetra = op and op.alLetra -- (sonidos) callback por letra: GolemSonidos pone aquí los blips de voz
+ 	for _, cp in utf8.codes(t.Text) do
+ 		if st.cancelar then break end
+ 		i += 1
+ 		t.MaxVisibleGraphemes = i
+ 		local ch = utf8.char(cp)
++		if alLetra then task.spawn(alLetra, i, ch) end
+ 		task.wait(1 / velocidad + (PAUSAS[ch] or 0))
+ 	end
+ 	t.MaxVisibleGraphemes = -1
++	if op and op.alTerminarEscribir then task.spawn(op.alTerminarEscribir) end
+ 	return n
+ end
+ 
+@@ -326,7 +329,7 @@
+ 	task.spawn(function()
+ 		task.wait(0.15)
+ 		local n = 0
+-		if t then n = escribir(st, t, op.velocidad or vel) end
++		if t then n = escribir(st, t, op.velocidad or vel, op) end
+ 		local espera = op.duracion
+ 		if not espera then
+ 			if tipo == "escribiendo" then espera = 1.2
+@@ -380,4 +383,6 @@
+ 	end
+ end
+ 
++Burbujas.SOPORTA_AL_LETRA = true -- (sonidos) GolemSonidos detecta el parche
++
+ return Burbujas

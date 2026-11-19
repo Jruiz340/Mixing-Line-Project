@@ -46,6 +46,11 @@ pcall(function()
 			CA = require(f:WaitForChild("ConstruirAnimal")),
 			AA = require(f:WaitForChild("AnimalAnimator")),
 		}
+		-- (18/11/2026) sus sonidos: voces, pisadas, comer, ronquido…
+		-- (Sonidos/AnimalSonidos, hojas de audio subidas)
+		pcall(function()
+			Voxel.Son = require(f:WaitForChild("Sonidos"):WaitForChild("AnimalSonidos"))
+		end)
 	end
 end)
 -- al acabar de estar sentado, echado o dormido, se levanta con su clip
@@ -1277,6 +1282,9 @@ function LobbyFauna.create(folder)
 				end
 				m.Name = "Fauna_" .. kind
 				anim = an
+				if Voxel.Son then
+					pcall(Voxel.Son.agregar, m, an, kind)
+				end
 				local main = m:FindFirstChild("Pivote_body", true) or m.PrimaryPart
 				local size = m:GetExtentsSize()
 				local data = Voxel.Data[kind]
@@ -2487,6 +2495,10 @@ function LobbyFauna.create(folder)
 	function self.pet(a)
 		local now = os.clock()
 		self.say(a, "❤️", 2.2)
+		-- (18/11/2026) su sonido de contento
+		if Voxel and Voxel.Son and a.body and a.body.voxel then
+			pcall(Voxel.Son.feliz, a.body.model)
+		end
 		a.happyUntil = now + 4
 		a.action = { kind = "jump", t0 = now, untilT = now + 0.6 }
 		a.fleeing = nil

@@ -1,0 +1,4839 @@
+{
+  "hojas": {
+    "animales_1": {
+      "archivos": {
+        "animales/ardilla/comer_nuez": {
+          "dur": 0.91,
+          "ini": 0
+        },
+        "animales/ardilla/feliz": {
+          "dur": 0.23,
+          "ini": 0.9346031746031747
+        },
+        "animales/ardilla/voz_1": {
+          "dur": 0.5568707482993197,
+          "ini": 1.1871201814058956
+        },
+        "animales/ardilla/voz_2": {
+          "dur": 0.32,
+          "ini": 1.761814058956916
+        },
+        "animales/ardilla/voz_3": {
+          "dur": 0.3295238095238095,
+          "ini": 2.1043083900226756
+        },
+        "animales/armadillo/feliz": {
+          "dur": 0.36700680272108843,
+          "ini": 2.4526077097505667
+        },
+        "animales/armadillo/hacerse_bola": {
+          "dur": 0.3487301587301587,
+          "ini": 2.8357369614512473
+        },
+        "animales/armadillo/rodar_bola": {
+          "dur": 0.2,
+          "ini": 3.198548752834467
+        },
+        "animales/armadillo/voz_1": {
+          "dur": 0.36700680272108843,
+          "ini": 3.4336507936507936
+        },
+        "animales/armadillo/voz_2": {
+          "dur": 0.5,
+          "ini": 3.81968253968254
+        },
+        "animales/armadillo/voz_3": {
+          "dur": 0.36700680272108843,
+          "ini": 4.345034013605442
+        },
+        "animales/avestruz/feliz": {
+          "dur": 0.6390022675736962,
+          "ini": 4.731065759637188
+        },
+        "animales/avestruz/voz_1": {
+          "dur": 0.6390022675736962,
+          "ini": 5.3841269841269845
+        },
+        "animales/avestruz/voz_2": {
+          "dur": 0.5,
+          "ini": 6.03718820861678
+        },
+        "animales/avestruz/voz_3": {
+          "dur": 0.27900226757369617,
+          "ini": 6.562539682539683
+        },
+        "animales/buitre/feliz": {
+          "dur": 0.22900226757369616,
+          "ini": 6.855691609977324
+        },
+        "animales/buitre/volar": {
+          "dur": 0.27668934240362814,
+          "ini": 7.102403628117914
+        },
+        "animales/buitre/voz_1": {
+          "dur": 0.45,
+          "ini": 7.395555555555555
+        },
+        "animales/buitre/voz_2": {
+          "dur": 0.32900226757369616,
+          "ini": 7.868662131519274
+        },
+        "animales/buitre/voz_3": {
+          "dur": 0.4,
+          "ini": 8.228571428571428
+        },
+        "animales/caballo/encabritarse": {
+          "dur": 1,
+          "ini": 8.65233560090703
+        },
+        "animales/caballo/feliz": {
+          "dur": 0.5809750566893424,
+          "ini": 9.682721088435374
+        },
+        "animales/caballo/resoplar": {
+          "dur": 0.32,
+          "ini": 10.298049886621316
+        },
+        "animales/caballo/voz_1": {
+          "dur": 1,
+          "ini": 10.631836734693877
+        },
+        "animales/caballo/voz_2": {
+          "dur": 0.5809750566893424,
+          "ini": 11.662222222222223
+        },
+        "animales/caballo/voz_3": {
+          "dur": 0.32,
+          "ini": 12.277551020408163
+        },
+        "animales/cabra/balar": {
+          "dur": 0.8390022675736961,
+          "ini": 12.620045351473923
+        },
+        "animales/cabra/feliz": {
+          "dur": 0.33900226757369617,
+          "ini": 13.482086167800453
+        },
+        "animales/cabra/voz_1": {
+          "dur": 0.6390022675736962,
+          "ini": 13.839092970521541
+        },
+        "animales/cabra/voz_2": {
+          "dur": 0.3889795918367347,
+          "ini": 14.492154195011338
+        },
+        "animales/cabra/voz_3": {
+          "dur": 0.32,
+          "ini": 14.913015873015873
+        },
+        "animales/camellito/ambiente_bucle": {
+          "dur": 5.434648526077098,
+          "ini": 15.246802721088436
+        },
+        "animales/camellito/feliz": {
+          "dur": 0.5390022675736962,
+          "ini": 20.715102040816326
+        },
+        "animales/camellito/voz_1": {
+          "dur": 0.6080045351473923,
+          "ini": 21.275283446712017
+        },
+        "animales/camellito/voz_2": {
+          "dur": 0.43900226757369615,
+          "ini": 21.89641723356009
+        },
+        "animales/camellito/voz_3": {
+          "dur": 0.32,
+          "ini": 22.363718820861678
+        },
+        "animales/camello/ambiente_bucle": {
+          "dur": 5.403106575963719,
+          "ini": 22.706213151927436
+        },
+        "animales/camello/feliz": {
+          "dur": 0.5390022675736962,
+          "ini": 28.133877551020408
+        },
+        "animales/camello/voz_1": {
+          "dur": 0.9080045351473923,
+          "ini": 28.6940589569161
+        },
+        "animales/camello/voz_2": {
+          "dur": 0.6080045351473923,
+          "ini": 29.63156462585034
+        },
+        "animales/camello/voz_3": {
+          "dur": 0.32,
+          "ini": 30.26721088435374
+        },
+        "animales/capibara/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 30.609705215419503
+        },
+        "animales/capibara/feliz": {
+          "dur": 0.32,
+          "ini": 36.237641723356006
+        },
+        "animales/capibara/voz_1": {
+          "dur": 0.32,
+          "ini": 36.577233560090704
+        },
+        "animales/capibara/voz_2": {
+          "dur": 0.5870068027210884,
+          "ini": 36.916825396825395
+        },
+        "animales/capibara/voz_3": {
+          "dur": 0.28,
+          "ini": 37.52634920634921
+        },
+        "animales/cebra/feliz": {
+          "dur": 0.7049886621315192,
+          "ini": 37.83111111111111
+        },
+        "animales/cebra/resoplar": {
+          "dur": 0.32,
+          "ini": 38.568344671201814
+        },
+        "animales/cebra/voz_1": {
+          "dur": 0.7049886621315192,
+          "ini": 38.90213151927438
+        },
+        "animales/cebra/voz_2": {
+          "dur": 0.5809750566893424,
+          "ini": 39.63936507936508
+        },
+        "animales/cebra/voz_3": {
+          "dur": 0.32,
+          "ini": 40.25469387755102
+        },
+        "animales/cerdo/feliz": {
+          "dur": 0.4580045351473923,
+          "ini": 40.59718820861678
+        },
+        "animales/cerdo/hozar": {
+          "dur": 0.61,
+          "ini": 41.073197278911564
+        },
+        "animales/cerdo/voz_1": {
+          "dur": 0.19900226757369616,
+          "ini": 41.705941043083904
+        },
+        "animales/cerdo/voz_2": {
+          "dur": 0.7570068027210884,
+          "ini": 41.941043083900226
+        },
+        "animales/cerdo/voz_3": {
+          "dur": 0.5,
+          "ini": 42.71310657596372
+        },
+        "animales/ciervo/feliz": {
+          "dur": 0.3,
+          "ini": 43.23555555555556
+        },
+        "animales/ciervo/voz_1": {
+          "dur": 0.3,
+          "ini": 43.549024943310656
+        },
+        "animales/ciervo/voz_2": {
+          "dur": 0.3,
+          "ini": 43.88281179138322
+        },
+        "animales/ciervo/voz_3": {
+          "dur": 0.28,
+          "ini": 44.21659863945578
+        },
+        "animales/conejo/binky": {
+          "dur": 0.14,
+          "ini": 44.521360544217686
+        },
+        "animales/conejo/feliz": {
+          "dur": 0.23,
+          "ini": 44.67519274376417
+        },
+        "animales/conejo/voz_1": {
+          "dur": 0.14,
+          "ini": 44.92770975056689
+        },
+        "animales/conejo/voz_2": {
+          "dur": 0.39,
+          "ini": 45.09895691609977
+        },
+        "animales/conejo/voz_3": {
+          "dur": 0.12,
+          "ini": 45.51401360544218
+        },
+        "animales/correcaminos/bip_bip": {
+          "dur": 0.31,
+          "ini": 45.66204081632653
+        },
+        "animales/correcaminos/feliz": {
+          "dur": 0.31,
+          "ini": 46.00743764172336
+        },
+        "animales/correcaminos/voz_1": {
+          "dur": 0.88,
+          "ini": 46.35283446712018
+        },
+        "animales/correcaminos/voz_2": {
+          "dur": 0.33993197278911563,
+          "ini": 47.26712018140589
+        },
+        "animales/correcaminos/voz_3": {
+          "dur": 0.88,
+          "ini": 47.629931972789116
+        },
+        "animales/coyote/aullar": {
+          "dur": 1.6,
+          "ini": 48.5384126984127
+        },
+        "animales/coyote/feliz": {
+          "dur": 0.6991609977324263,
+          "ini": 50.166712018140586
+        },
+        "animales/coyote/jadear_bucle": {
+          "dur": 3.6,
+          "ini": 50.90104308390023
+        },
+        "animales/coyote/voz_1": {
+          "dur": 0.15532879818594103,
+          "ini": 54.5059410430839
+        },
+        "animales/coyote/voz_2": {
+          "dur": 1,
+          "ini": 54.68299319727891
+        },
+        "animales/coyote/voz_3": {
+          "dur": 0.34997732426303857,
+          "ini": 55.707573696145126
+        }
+      },
+      "duracion": 56.07473922902494
+    },
+    "animales_2": {
+      "archivos": {
+        "animales/elefante/feliz": {
+          "dur": 0.5,
+          "ini": 0
+        },
+        "animales/elefante/trompeta": {
+          "dur": 1,
+          "ini": 0.5224489795918368
+        },
+        "animales/elefante/voz_1": {
+          "dur": 1,
+          "ini": 1.5528344671201815
+        },
+        "animales/elefante/voz_2": {
+          "dur": 0.9,
+          "ini": 2.5861224489795918
+        },
+        "animales/elefante/voz_3": {
+          "dur": 0.32,
+          "ini": 3.517823129251701
+        },
+        "animales/elefantito/feliz": {
+          "dur": 0.45,
+          "ini": 3.8603174603174604
+        },
+        "animales/elefantito/trompeta": {
+          "dur": 1,
+          "ini": 4.333424036281179
+        },
+        "animales/elefantito/voz_1": {
+          "dur": 1,
+          "ini": 5.366712018140589
+        },
+        "animales/elefantito/voz_2": {
+          "dur": 0.5,
+          "ini": 6.397097505668934
+        },
+        "animales/elefantito/voz_3": {
+          "dur": 0.34997732426303857,
+          "ini": 6.922448979591837
+        },
+        "animales/erizo/feliz": {
+          "dur": 0.23,
+          "ini": 7.302675736961452
+        },
+        "animales/erizo/hacerse_bola": {
+          "dur": 0.3,
+          "ini": 7.552290249433106
+        },
+        "animales/erizo/rodar_bola": {
+          "dur": 0.3987528344671202,
+          "ini": 7.877369614512472
+        },
+        "animales/erizo/voz_1": {
+          "dur": 0.5,
+          "ini": 8.298231292517007
+        },
+        "animales/erizo/voz_2": {
+          "dur": 0.14,
+          "ini": 8.823582766439909
+        },
+        "animales/erizo/voz_3": {
+          "dur": 0.27,
+          "ini": 8.99482993197279
+        },
+        "animales/escorpion/aguijon": {
+          "dur": 0.05,
+          "ini": 9.287981859410431
+        },
+        "animales/escorpion/feliz": {
+          "dur": 0.33993197278911563,
+          "ini": 9.357641723356009
+        },
+        "animales/escorpion/pinzas": {
+          "dur": 0.14496598639455782,
+          "ini": 9.720453514739228
+        },
+        "animales/escorpion/voz_1": {
+          "dur": 0.3992517006802721,
+          "ini": 9.888798185941043
+        },
+        "animales/escorpion/voz_2": {
+          "dur": 0.2099546485260771,
+          "ini": 10.303854875283447
+        },
+        "animales/escorpion/voz_3": {
+          "dur": 0.25,
+          "ini": 10.536054421768707
+        },
+        "animales/fenec/feliz": {
+          "dur": 0.5460090702947846,
+          "ini": 10.80888888888889
+        },
+        "animales/fenec/jadear_bucle": {
+          "dur": 3.6,
+          "ini": 11.374875283446713
+        },
+        "animales/fenec/voz_1": {
+          "dur": 0.14,
+          "ini": 15.000090702947846
+        },
+        "animales/fenec/voz_2": {
+          "dur": 0.13621315192743763,
+          "ini": 15.162630385487528
+        },
+        "animales/fenec/voz_3": {
+          "dur": 0.5460090702947846,
+          "ini": 15.316462585034014
+        },
+        "animales/foca/aplaudir": {
+          "dur": 0.6,
+          "ini": 15.882448979591837
+        },
+        "animales/foca/feliz": {
+          "dur": 0.7070068027210884,
+          "ini": 16.50358276643991
+        },
+        "animales/foca/idle_bostezo": {
+          "dur": 0.8290022675736961,
+          "ini": 17.240816326530613
+        },
+        "animales/foca/nadar": {
+          "dur": 0.34997732426303857,
+          "ini": 18.09124716553288
+        },
+        "animales/foca/voz_1": {
+          "dur": 0.7070068027210884,
+          "ini": 18.4627664399093
+        },
+        "animales/foca/voz_2": {
+          "dur": 0.4380045351473923,
+          "ini": 19.2
+        },
+        "animales/foca/voz_3": {
+          "dur": 0.32,
+          "ini": 19.670204081632654
+        },
+        "animales/gallina/ambiente_bucle": {
+          "dur": 6.651814058956916,
+          "ini": 20.012698412698413
+        },
+        "animales/gallina/feliz": {
+          "dur": 0.6040136054421769,
+          "ini": 26.691337868480726
+        },
+        "animales/gallina/poner_huevo": {
+          "dur": 1.0780272108843538,
+          "ini": 27.315374149659863
+        },
+        "animales/gallina/voz_1": {
+          "dur": 0.7620181405895692,
+          "ini": 28.41251700680272
+        },
+        "animales/gallina/voz_2": {
+          "dur": 0.6120181405895692,
+          "ini": 29.19328798185941
+        },
+        "animales/gallina/voz_3": {
+          "dur": 0.6040136054421769,
+          "ini": 29.831836734693876
+        },
+        "animales/gato/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 30.45877551020408
+        },
+        "animales/gato/feliz": {
+          "dur": 0.33900226757369617,
+          "ini": 36.07800453514739
+        },
+        "animales/gato/voz_1": {
+          "dur": 0.5390022675736962,
+          "ini": 36.45242630385488
+        },
+        "animales/gato/voz_2": {
+          "dur": 0.25900226757369615,
+          "ini": 37.015510204081636
+        },
+        "animales/gato/voz_3": {
+          "dur": 0.33900226757369617,
+          "ini": 37.299954648526075
+        },
+        "animales/grulla/danza_grulla": {
+          "dur": 0.5139909297052154,
+          "ini": 37.65696145124716
+        },
+        "animales/grulla/feliz": {
+          "dur": 0.5139909297052154,
+          "ini": 38.1881179138322
+        },
+        "animales/grulla/voz_1": {
+          "dur": 0.5139909297052154,
+          "ini": 38.7221768707483
+        },
+        "animales/grulla/voz_2": {
+          "dur": 0.5139909297052154,
+          "ini": 39.2562358276644
+        },
+        "animales/grulla/voz_3": {
+          "dur": 0.2119954648526077,
+          "ini": 39.790294784580496
+        },
+        "animales/jabali/feliz": {
+          "dur": 0.7170068027210884,
+          "ini": 40.01668934240363
+        },
+        "animales/jabali/hozar": {
+          "dur": 0.61,
+          "ini": 40.76843537414966
+        },
+        "animales/jabali/voz_1": {
+          "dur": 0.32900226757369616,
+          "ini": 41.40117913832199
+        },
+        "animales/jabali/voz_2": {
+          "dur": 0.4980045351473923,
+          "ini": 41.763990929705216
+        },
+        "animales/jabali/voz_3": {
+          "dur": 0.5,
+          "ini": 42.27773242630386
+        },
+        "animales/jaguar/feliz": {
+          "dur": 1.3999773242630384,
+          "ini": 42.80018140589569
+        },
+        "animales/jaguar/rugir": {
+          "dur": 1.029002267573696,
+          "ini": 44.23111111111111
+        },
+        "animales/jaguar/voz_1": {
+          "dur": 0.7289795918367347,
+          "ini": 45.29052154195011
+        },
+        "animales/jaguar/voz_2": {
+          "dur": 0.22,
+          "ini": 46.04807256235828
+        },
+        "animales/jaguar/voz_3": {
+          "dur": 0.9560090702947845,
+          "ini": 46.2918820861678
+        },
+        "animales/jirafa/ambiente_bucle": {
+          "dur": 5.554693877551021,
+          "ini": 47.275827664399095
+        },
+        "animales/jirafa/feliz": {
+          "dur": 1.1390022675736962,
+          "ini": 52.851519274376415
+        },
+        "animales/jirafa/voz_1": {
+          "dur": 1.1390022675736962,
+          "ini": 54.015419501133785
+        },
+        "animales/jirafa/voz_2": {
+          "dur": 0.32,
+          "ini": 55.179319727891155
+        },
+        "animales/jirafa/voz_3": {
+          "dur": 0.28,
+          "ini": 55.52181405895691
+        }
+      },
+      "duracion": 55.81351473922903
+    },
+    "animales_3": {
+      "archivos": {
+        "animales/koi/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "animales/koi/feliz": {
+          "dur": 0.46,
+          "ini": 8.031201814058957
+        },
+        "animales/koi/idle_burbujas": {
+          "dur": 0.59,
+          "ini": 8.518820861678005
+        },
+        "animales/koi/idle_coletazo": {
+          "dur": 0.34997732426303857,
+          "ini": 9.137052154195011
+        },
+        "animales/koi/voz_1": {
+          "dur": 0.33,
+          "ini": 9.508571428571429
+        },
+        "animales/koi/voz_2": {
+          "dur": 0.2,
+          "ini": 9.865578231292517
+        },
+        "animales/koi/voz_3": {
+          "dur": 0.1,
+          "ini": 10.091972789115646
+        },
+        "animales/lagartija/feliz": {
+          "dur": 0.39,
+          "ini": 10.213877551020408
+        },
+        "animales/lagartija/voz_1": {
+          "dur": 0.39,
+          "ini": 10.628934240362812
+        },
+        "animales/lagartija/voz_2": {
+          "dur": 0.2,
+          "ini": 11.043990929705215
+        },
+        "animales/lagartija/voz_3": {
+          "dur": 0.14,
+          "ini": 11.267482993197278
+        },
+        "animales/leon/feliz": {
+          "dur": 1.3999773242630384,
+          "ini": 11.43002267573696
+        },
+        "animales/leon/rugir": {
+          "dur": 1.329002267573696,
+          "ini": 12.863854875283447
+        },
+        "animales/leon/voz_1": {
+          "dur": 0.9290022675736962,
+          "ini": 14.225124716553289
+        },
+        "animales/leon/voz_2": {
+          "dur": 0.22,
+          "ini": 15.16843537414966
+        },
+        "animales/leon/voz_3": {
+          "dur": 0.42900226757369614,
+          "ini": 15.409342403628118
+        },
+        "animales/leona/feliz": {
+          "dur": 1.3999773242630384,
+          "ini": 15.865034013605442
+        },
+        "animales/leona/rugir": {
+          "dur": 1.1290022675736961,
+          "ini": 17.26984126984127
+        },
+        "animales/leona/voz_1": {
+          "dur": 0.8290022675736961,
+          "ini": 18.422131519274377
+        },
+        "animales/leona/voz_2": {
+          "dur": 0.22,
+          "ini": 19.272562358276645
+        },
+        "animales/leona/voz_3": {
+          "dur": 0.3789795918367347,
+          "ini": 19.51637188208617
+        },
+        "animales/liebre/binky": {
+          "dur": 0.14,
+          "ini": 19.92562358276644
+        },
+        "animales/liebre/feliz": {
+          "dur": 0.23,
+          "ini": 20.08816326530612
+        },
+        "animales/liebre/voz_1": {
+          "dur": 0.14,
+          "ini": 20.340680272108845
+        },
+        "animales/liebre/voz_2": {
+          "dur": 0.39,
+          "ini": 20.503219954648525
+        },
+        "animales/liebre/voz_3": {
+          "dur": 0.12,
+          "ini": 20.91827664399093
+        },
+        "animales/longhorn/ambiente_bucle": {
+          "dur": 5.145510204081632,
+          "ini": 21.066303854875283
+        },
+        "animales/longhorn/feliz": {
+          "dur": 0.43900226757369615,
+          "ini": 26.22984126984127
+        },
+        "animales/longhorn/voz_1": {
+          "dur": 1.1390022675736962,
+          "ini": 26.697142857142858
+        },
+        "animales/longhorn/voz_2": {
+          "dur": 0.7389795918367347,
+          "ini": 27.861043083900228
+        },
+        "animales/longhorn/voz_3": {
+          "dur": 0.32,
+          "ini": 28.63020408163265
+        },
+        "animales/loro/feliz": {
+          "dur": 0.42,
+          "ini": 28.972698412698414
+        },
+        "animales/loro/volar": {
+          "dur": 0.2785714285714286,
+          "ini": 29.41387755102041
+        },
+        "animales/loro/voz_1": {
+          "dur": 0.3319954648526077,
+          "ini": 29.72734693877551
+        },
+        "animales/loro/voz_2": {
+          "dur": 0.42,
+          "ini": 30.093061224489794
+        },
+        "animales/loro/voz_3": {
+          "dur": 0.5460090702947846,
+          "ini": 30.54004535147392
+        },
+        "animales/mariposa/feliz": {
+          "dur": 0.6,
+          "ini": 31.111836734693878
+        },
+        "animales/mariposa/volar": {
+          "dur": 0.47931972789115646,
+          "ini": 31.73297052154195
+        },
+        "animales/mariposa/voz_1": {
+          "dur": 0.6,
+          "ini": 32.229297052154195
+        },
+        "animales/mariposa/voz_2": {
+          "dur": 0.4792743764172336,
+          "ini": 32.864943310657594
+        },
+        "animales/mariposa/voz_3": {
+          "dur": 0.6,
+          "ini": 33.36126984126984
+        },
+        "animales/mono/aplaudir": {
+          "dur": 0.6,
+          "ini": 33.982403628117915
+        },
+        "animales/mono/feliz": {
+          "dur": 0.5460090702947846,
+          "ini": 34.600634920634924
+        },
+        "animales/mono/rascarse_cabeza": {
+          "dur": 0.5,
+          "ini": 35.175328798185944
+        },
+        "animales/mono/voz_1": {
+          "dur": 0.8760090702947846,
+          "ini": 35.69777777777778
+        },
+        "animales/mono/voz_2": {
+          "dur": 0.5460090702947846,
+          "ini": 36.603356009070296
+        },
+        "animales/mono/voz_3": {
+          "dur": 0.23,
+          "ini": 37.17804988662132
+        },
+        "animales/mustang/encabritarse": {
+          "dur": 1,
+          "ini": 37.43637188208617
+        },
+        "animales/mustang/feliz": {
+          "dur": 0.5809750566893424,
+          "ini": 38.46965986394558
+        },
+        "animales/mustang/resoplar": {
+          "dur": 0.32,
+          "ini": 39.08498866213152
+        },
+        "animales/mustang/voz_1": {
+          "dur": 1,
+          "ini": 39.42748299319728
+        },
+        "animales/mustang/voz_2": {
+          "dur": 0.5809750566893424,
+          "ini": 40.45786848072562
+        },
+        "animales/mustang/voz_3": {
+          "dur": 0.32,
+          "ini": 41.073197278911564
+        },
+        "animales/nu/ambiente_bucle": {
+          "dur": 5.370793650793651,
+          "ini": 41.41569160997732
+        },
+        "animales/nu/feliz": {
+          "dur": 0.7560090702947846,
+          "ini": 46.80562358276644
+        },
+        "animales/nu/voz_1": {
+          "dur": 0.3280045351473923,
+          "ini": 47.59510204081633
+        },
+        "animales/nu/voz_2": {
+          "dur": 0.3280045351473923,
+          "ini": 47.943401360544215
+        },
+        "animales/nu/voz_3": {
+          "dur": 0.32,
+          "ini": 48.30621315192744
+        },
+        "animales/osezno/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 48.64
+        },
+        "animales/osezno/feliz": {
+          "dur": 0.43900226757369615,
+          "ini": 54.265034013605444
+        },
+        "animales/osezno/voz_1": {
+          "dur": 0.43900226757369615,
+          "ini": 54.73233560090703
+        },
+        "animales/osezno/voz_2": {
+          "dur": 0.32900226757369616,
+          "ini": 55.19963718820862
+        },
+        "animales/osezno/voz_3": {
+          "dur": 0.28,
+          "ini": 55.562448979591835
+        }
+      },
+      "duracion": 55.85414965986394
+    },
+    "animales_4": {
+      "archivos": {
+        "animales/oseznopolar/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 0
+        },
+        "animales/oseznopolar/feliz": {
+          "dur": 0.43900226757369615,
+          "ini": 5.61922902494331
+        },
+        "animales/oseznopolar/voz_1": {
+          "dur": 0.43900226757369615,
+          "ini": 6.086530612244898
+        },
+        "animales/oseznopolar/voz_2": {
+          "dur": 0.32900226757369616,
+          "ini": 6.556734693877551
+        },
+        "animales/oseznopolar/voz_3": {
+          "dur": 0.28,
+          "ini": 6.919546485260771
+        },
+        "animales/oso/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 7.224308390022676
+        },
+        "animales/oso/feliz": {
+          "dur": 0.5390022675736962,
+          "ini": 12.846439909297052
+        },
+        "animales/oso/voz_1": {
+          "dur": 0.5790022675736961,
+          "ini": 13.406621315192744
+        },
+        "animales/oso/voz_2": {
+          "dur": 0.22,
+          "ini": 14.001632653061224
+        },
+        "animales/oso/voz_3": {
+          "dur": 0.39,
+          "ini": 14.242539682539682
+        },
+        "animales/osopolar/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 14.65469387755102
+        },
+        "animales/osopolar/feliz": {
+          "dur": 0.5390022675736962,
+          "ini": 20.276825396825398
+        },
+        "animales/osopolar/voz_1": {
+          "dur": 0.5790022675736961,
+          "ini": 20.83700680272109
+        },
+        "animales/osopolar/voz_2": {
+          "dur": 0.22,
+          "ini": 21.43201814058957
+        },
+        "animales/osopolar/voz_3": {
+          "dur": 0.39,
+          "ini": 21.672925170068027
+        },
+        "animales/oveja/balar": {
+          "dur": 0.8390022675736961,
+          "ini": 22.08798185941043
+        },
+        "animales/oveja/feliz": {
+          "dur": 0.33900226757369617,
+          "ini": 22.95582766439909
+        },
+        "animales/oveja/voz_1": {
+          "dur": 0.6390022675736962,
+          "ini": 23.330249433106577
+        },
+        "animales/oveja/voz_2": {
+          "dur": 0.43900226757369615,
+          "ini": 23.986213151927437
+        },
+        "animales/oveja/voz_3": {
+          "dur": 0.28,
+          "ini": 24.453514739229025
+        },
+        "animales/panda/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 24.75827664399093
+        },
+        "animales/panda/comer_bambu": {
+          "dur": 1.12,
+          "ini": 30.383310657596372
+        },
+        "animales/panda/feliz": {
+          "dur": 0.5390022675736962,
+          "ini": 31.52689342403628
+        },
+        "animales/panda/voz_1": {
+          "dur": 0.43900226757369615,
+          "ini": 32.08707482993197
+        },
+        "animales/panda/voz_2": {
+          "dur": 0.42900226757369614,
+          "ini": 32.55437641723356
+        },
+        "animales/panda/voz_3": {
+          "dur": 0.7,
+          "ini": 33.010068027210885
+        },
+        "animales/pandita/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 33.729886621315195
+        },
+        "animales/pandita/comer_bambu": {
+          "dur": 1.12,
+          "ini": 39.360725623582766
+        },
+        "animales/pandita/feliz": {
+          "dur": 0.43900226757369615,
+          "ini": 40.50430839002268
+        },
+        "animales/pandita/voz_1": {
+          "dur": 0.43900226757369615,
+          "ini": 40.97160997732426
+        },
+        "animales/pandita/voz_2": {
+          "dur": 0.14,
+          "ini": 41.43891156462585
+        },
+        "animales/pandita/voz_3": {
+          "dur": 0.7,
+          "ini": 41.60725623582766
+        },
+        "animales/patito/feliz": {
+          "dur": 0.57,
+          "ini": 42.32707482993197
+        },
+        "animales/patito/nadar": {
+          "dur": 0.34997732426303857,
+          "ini": 42.93079365079365
+        },
+        "animales/patito/voz_1": {
+          "dur": 0.41,
+          "ini": 43.30231292517007
+        },
+        "animales/patito/voz_2": {
+          "dur": 0.1919954648526077,
+          "ini": 43.74639455782313
+        },
+        "animales/patito/voz_3": {
+          "dur": 0.73,
+          "ini": 43.961179138321995
+        },
+        "animales/pato/feliz": {
+          "dur": 0.45399092970521543,
+          "ini": 44.72453514739229
+        },
+        "animales/pato/nadar": {
+          "dur": 0.34997732426303857,
+          "ini": 45.200544217687074
+        },
+        "animales/pato/voz_1": {
+          "dur": 0.1919954648526077,
+          "ini": 45.57206349206349
+        },
+        "animales/pato/voz_2": {
+          "dur": 0.7159863945578231,
+          "ini": 45.79845804988662
+        },
+        "animales/pato/voz_3": {
+          "dur": 0.45399092970521543,
+          "ini": 46.55020408163265
+        },
+        "animales/perro/ambiente_bucle": {
+          "dur": 5.6,
+          "ini": 47.03492063492064
+        },
+        "animales/perro/aullar": {
+          "dur": 1.3,
+          "ini": 52.63963718820862
+        },
+        "animales/perro/feliz": {
+          "dur": 0.3889795918367347,
+          "ini": 53.96607709750567
+        },
+        "animales/perro/jadear_bucle": {
+          "dur": 3.6,
+          "ini": 54.37823129251701
+        },
+        "animales/perro/voz_1": {
+          "dur": 0.15900226757369615,
+          "ini": 57.99183673469388
+        },
+        "animales/perro/voz_2": {
+          "dur": 0.15900226757369615,
+          "ini": 58.16888888888889
+        },
+        "animales/perro/voz_3": {
+          "dur": 0.34997732426303857,
+          "ini": 58.3459410430839
+        }
+      },
+      "duracion": 58.71310657596372
+    },
+    "animales_5": {
+      "archivos": {
+        "animales/pinguino/deslizar": {
+          "dur": 0.8,
+          "ini": 0
+        },
+        "animales/pinguino/feliz": {
+          "dur": 0.6670068027210885,
+          "ini": 0.8214058956916099
+        },
+        "animales/pinguino/nadar": {
+          "dur": 0.34997732426303857,
+          "ini": 1.5209070294784581
+        },
+        "animales/pinguino/tirarse_panza": {
+          "dur": 0.8,
+          "ini": 1.8924263038548752
+        },
+        "animales/pinguino/voz_1": {
+          "dur": 0.6670068027210885,
+          "ini": 2.713832199546485
+        },
+        "animales/pinguino/voz_2": {
+          "dur": 0.6670068027210885,
+          "ini": 3.416235827664399
+        },
+        "animales/pinguino/voz_3": {
+          "dur": 0.1919954648526077,
+          "ini": 4.118639455782313
+        },
+        "animales/pollito/feliz": {
+          "dur": 0.57,
+          "ini": 4.324716553287982
+        },
+        "animales/pollito/voz_1": {
+          "dur": 0.41,
+          "ini": 4.92843537414966
+        },
+        "animales/pollito/voz_2": {
+          "dur": 0.73,
+          "ini": 5.352199546485261
+        },
+        "animales/pollito/voz_3": {
+          "dur": 0.25,
+          "ini": 6.1184580498866215
+        },
+        "animales/rana/atrapar_mosca": {
+          "dur": 0.06,
+          "ini": 6.4
+        },
+        "animales/rana/croar": {
+          "dur": 0.79,
+          "ini": 6.478367346938776
+        },
+        "animales/rana/feliz": {
+          "dur": 0.32,
+          "ini": 7.291065759637188
+        },
+        "animales/rana/voz_1": {
+          "dur": 0.32,
+          "ini": 7.6335600907029475
+        },
+        "animales/rana/voz_2": {
+          "dur": 0.76,
+          "ini": 7.978956916099773
+        },
+        "animales/rana/voz_3": {
+          "dur": 0.32,
+          "ini": 8.765532879818593
+        },
+        "animales/reno/encabritarse": {
+          "dur": 0.42900226757369614,
+          "ini": 9.113832199546485
+        },
+        "animales/reno/feliz": {
+          "dur": 0.3,
+          "ini": 9.56952380952381
+        },
+        "animales/reno/resoplar": {
+          "dur": 0.32,
+          "ini": 9.903310657596371
+        },
+        "animales/reno/voz_1": {
+          "dur": 0.32900226757369616,
+          "ini": 10.245804988662131
+        },
+        "animales/reno/voz_2": {
+          "dur": 0.6070068027210884,
+          "ini": 10.608616780045352
+        },
+        "animales/reno/voz_3": {
+          "dur": 0.32,
+          "ini": 11.244263038548754
+        },
+        "animales/rinoceronte/feliz": {
+          "dur": 0.4380045351473923,
+          "ini": 11.586757369614512
+        },
+        "animales/rinoceronte/voz_1": {
+          "dur": 0.42900226757369614,
+          "ini": 12.045351473922903
+        },
+        "animales/rinoceronte/voz_2": {
+          "dur": 0.32,
+          "ini": 12.501043083900226
+        },
+        "animales/rinoceronte/voz_3": {
+          "dur": 0.6,
+          "ini": 12.843537414965986
+        },
+        "animales/rodadora/ambiente_bucle": {
+          "dur": 8.1,
+          "ini": 13.46467120181406
+        },
+        "animales/rodadora/feliz": {
+          "dur": 0.6,
+          "ini": 21.56843537414966
+        },
+        "animales/rodadora/idle_rafaga": {
+          "dur": 1.2,
+          "ini": 22.18956916099773
+        },
+        "animales/rodadora/rodar": {
+          "dur": 0.2,
+          "ini": 23.411519274376417
+        },
+        "animales/rodadora/saltito": {
+          "dur": 0.2,
+          "ini": 23.632108843537416
+        },
+        "animales/rodadora/voz_1": {
+          "dur": 0.8,
+          "ini": 23.84979591836735
+        },
+        "animales/rodadora/voz_2": {
+          "dur": 0.34997732426303857,
+          "ini": 24.671201814058957
+        },
+        "animales/rodadora/voz_3": {
+          "dur": 0.2,
+          "ini": 25.057233560090705
+        },
+        "animales/serpiente/atacar": {
+          "dur": 0.25,
+          "ini": 25.280725623582768
+        },
+        "animales/serpiente/cascabel": {
+          "dur": 1.7997959183673469,
+          "ini": 25.55356009070295
+        },
+        "animales/serpiente/feliz": {
+          "dur": 0.4,
+          "ini": 27.376326530612246
+        },
+        "animales/serpiente/voz_1": {
+          "dur": 0.6999773242630386,
+          "ini": 27.800090702947845
+        },
+        "animales/serpiente/voz_2": {
+          "dur": 1,
+          "ini": 28.52281179138322
+        },
+        "animales/serpiente/voz_3": {
+          "dur": 0.3,
+          "ini": 29.55609977324263
+        },
+        "animales/suricata/excavar": {
+          "dur": 0.5968934240362812,
+          "ini": 29.881179138321997
+        },
+        "animales/suricata/feliz": {
+          "dur": 0.52,
+          "ini": 30.513922902494333
+        },
+        "animales/suricata/vigilar": {
+          "dur": 0.22,
+          "ini": 31.06249433106576
+        },
+        "animales/suricata/voz_1": {
+          "dur": 0.37,
+          "ini": 31.312108843537416
+        },
+        "animales/suricata/voz_2": {
+          "dur": 0.34988662131519277,
+          "ini": 31.71265306122449
+        },
+        "animales/suricata/voz_3": {
+          "dur": 0.22,
+          "ini": 32.081269841269844
+        },
+        "animales/tanuki/feliz": {
+          "dur": 0.5460090702947846,
+          "ini": 32.330884353741496
+        },
+        "animales/tanuki/tambor_barriga": {
+          "dur": 0.96,
+          "ini": 32.905578231292516
+        },
+        "animales/tanuki/voz_1": {
+          "dur": 0.4716780045351474,
+          "ini": 33.90113378684807
+        },
+        "animales/tanuki/voz_2": {
+          "dur": 0.34997732426303857,
+          "ini": 34.38875283446712
+        },
+        "animales/tanuki/voz_3": {
+          "dur": 0.39,
+          "ini": 34.76897959183673
+        },
+        "animales/tortuga/esconderse": {
+          "dur": 0.34791383219954647,
+          "ini": 35.18403628117914
+        },
+        "animales/tortuga/feliz": {
+          "dur": 0.5390022675736962,
+          "ini": 35.56716553287982
+        },
+        "animales/tortuga/salir": {
+          "dur": 0.34997732426303857,
+          "ini": 36.12734693877551
+        },
+        "animales/tortuga/voz_1": {
+          "dur": 0.20900226757369614,
+          "ini": 36.49596371882086
+        },
+        "animales/tortuga/voz_2": {
+          "dur": 0.25,
+          "ini": 36.71945578231293
+        },
+        "animales/tortuga/voz_3": {
+          "dur": 0.20900226757369614,
+          "ini": 36.992290249433104
+        },
+        "animales/tucan/feliz": {
+          "dur": 0.4799773242630386,
+          "ini": 37.21578231292517
+        },
+        "animales/tucan/volar": {
+          "dur": 0.27843537414965985,
+          "ini": 37.712108843537415
+        },
+        "animales/tucan/voz_1": {
+          "dur": 0.4799773242630386,
+          "ini": 38.01396825396825
+        },
+        "animales/tucan/voz_2": {
+          "dur": 0.4799773242630386,
+          "ini": 38.5102947845805
+        },
+        "animales/tucan/voz_3": {
+          "dur": 0.2119954648526077,
+          "ini": 39.006621315192746
+        },
+        "animales/vaca/ambiente_bucle": {
+          "dur": 5.310181405895691,
+          "ini": 39.244625850340135
+        },
+        "animales/vaca/feliz": {
+          "dur": 0.43900226757369615,
+          "ini": 44.582312925170065
+        },
+        "animales/vaca/voz_1": {
+          "dur": 1.1390022675736962,
+          "ini": 45.049614512471656
+        },
+        "animales/vaca/voz_2": {
+          "dur": 0.6390022675736962,
+          "ini": 46.213514739229026
+        },
+        "animales/vaca/voz_3": {
+          "dur": 0.32,
+          "ini": 46.86657596371882
+        },
+        "animales/zorro/aullar": {
+          "dur": 1,
+          "ini": 47.20907029478458
+        },
+        "animales/zorro/feliz": {
+          "dur": 0.5460090702947846,
+          "ini": 48.233650793650796
+        },
+        "animales/zorro/jadear_bucle": {
+          "dur": 3.6,
+          "ini": 48.808344671201816
+        },
+        "animales/zorro/voz_1": {
+          "dur": 0.23199546485260772,
+          "ini": 52.41324263038549
+        },
+        "animales/zorro/voz_2": {
+          "dur": 0.1465079365079365,
+          "ini": 52.66285714285714
+        },
+        "animales/zorro/voz_3": {
+          "dur": 0.5460090702947846,
+          "ini": 52.83990929705215
+        },
+        "animales/zorroartico/aullar": {
+          "dur": 1,
+          "ini": 53.41750566893424
+        },
+        "animales/zorroartico/feliz": {
+          "dur": 0.5460090702947846,
+          "ini": 54.44789115646258
+        },
+        "animales/zorroartico/jadear_bucle": {
+          "dur": 3.6,
+          "ini": 55.01968253968254
+        },
+        "animales/zorroartico/voz_1": {
+          "dur": 0.2119954648526077,
+          "ini": 58.65360544217687
+        },
+        "animales/zorroartico/voz_2": {
+          "dur": 0.14410430839002267,
+          "ini": 58.88290249433106
+        },
+        "animales/zorroartico/voz_3": {
+          "dur": 0.5460090702947846,
+          "ini": 59.05995464852608
+        }
+      },
+      "duracion": 59.621587301587304
+    },
+    "animales_comun": {
+      "archivos": {
+        "animales/_comun/comer_grande": {
+          "dur": 0.7,
+          "ini": 0
+        },
+        "animales/_comun/comer_pequeno": {
+          "dur": 0.7,
+          "ini": 0.7227210884353742
+        },
+        "animales/_comun/dormir_grande_bucle": {
+          "dur": 8,
+          "ini": 1.4454421768707484
+        },
+        "animales/_comun/dormir_pequeno_bucle": {
+          "dur": 8,
+          "ini": 9.450521541950113
+        },
+        "animales/_comun/pasos/alas_1": {
+          "dur": 0.27764172335600906,
+          "ini": 17.478820861678006
+        },
+        "animales/_comun/pasos/alas_2": {
+          "dur": 0.2782766439909297,
+          "ini": 17.78358276643991
+        },
+        "animales/_comun/pasos/alas_3": {
+          "dur": 0.27988662131519276,
+          "ini": 18.094149659863945
+        },
+        "animales/_comun/pasos/alas_peq_1": {
+          "dur": 0.18,
+          "ini": 18.398911564625852
+        },
+        "animales/_comun/pasos/alas_peq_2": {
+          "dur": 0.18,
+          "ini": 18.599183673469387
+        },
+        "animales/_comun/pasos/alas_peq_3": {
+          "dur": 0.18,
+          "ini": 18.80235827664399
+        },
+        "animales/_comun/pasos/aleteo_mariposa_1": {
+          "dur": 0.25,
+          "ini": 19.002630385487528
+        },
+        "animales/_comun/pasos/aleteo_mariposa_2": {
+          "dur": 0.25,
+          "ini": 19.27546485260771
+        },
+        "animales/_comun/pasos/aleteo_mariposa_3": {
+          "dur": 0.25,
+          "ini": 19.548299319727892
+        },
+        "animales/_comun/pasos/ave_1": {
+          "dur": 0.05,
+          "ini": 19.821133786848073
+        },
+        "animales/_comun/pasos/ave_2": {
+          "dur": 0.05,
+          "ini": 19.89659863945578
+        },
+        "animales/_comun/pasos/ave_3": {
+          "dur": 0.05,
+          "ini": 19.97206349206349
+        },
+        "animales/_comun/pasos/ave_grande_1": {
+          "dur": 0.1,
+          "ini": 20.047528344671203
+        },
+        "animales/_comun/pasos/ave_grande_2": {
+          "dur": 0.1,
+          "ini": 20.17233560090703
+        },
+        "animales/_comun/pasos/ave_grande_3": {
+          "dur": 0.1,
+          "ini": 20.297142857142855
+        },
+        "animales/_comun/pasos/diminuto_1": {
+          "dur": 0.04,
+          "ini": 20.421950113378685
+        },
+        "animales/_comun/pasos/diminuto_2": {
+          "dur": 0.04,
+          "ini": 20.477097505668933
+        },
+        "animales/_comun/pasos/diminuto_3": {
+          "dur": 0.04,
+          "ini": 20.532244897959185
+        },
+        "animales/_comun/pasos/insecto_1": {
+          "dur": 0.14496598639455782,
+          "ini": 20.607709750566894
+        },
+        "animales/_comun/pasos/insecto_2": {
+          "dur": 0.14496598639455782,
+          "ini": 20.77315192743764
+        },
+        "animales/_comun/pasos/insecto_3": {
+          "dur": 0.14496598639455782,
+          "ini": 20.93859410430839
+        },
+        "animales/_comun/pasos/nado_1": {
+          "dur": 0.34997732426303857,
+          "ini": 21.104036281179138
+        },
+        "animales/_comun/pasos/nado_2": {
+          "dur": 0.34997732426303857,
+          "ini": 21.475555555555555
+        },
+        "animales/_comun/pasos/nado_3": {
+          "dur": 0.34997732426303857,
+          "ini": 21.847074829931973
+        },
+        "animales/_comun/pasos/oso_1": {
+          "dur": 0.16,
+          "ini": 22.21859410430839
+        },
+        "animales/_comun/pasos/oso_2": {
+          "dur": 0.16,
+          "ini": 22.413061224489795
+        },
+        "animales/_comun/pasos/oso_3": {
+          "dur": 0.16,
+          "ini": 22.604625850340135
+        },
+        "animales/_comun/pasos/palmipedo_1": {
+          "dur": 0.08,
+          "ini": 22.799092970521542
+        },
+        "animales/_comun/pasos/palmipedo_2": {
+          "dur": 0.08,
+          "ini": 22.900680272108843
+        },
+        "animales/_comun/pasos/palmipedo_3": {
+          "dur": 0.08,
+          "ini": 23.002267573696145
+        },
+        "animales/_comun/pasos/pequeno_1": {
+          "dur": 0.07,
+          "ini": 23.103854875283446
+        },
+        "animales/_comun/pasos/pequeno_2": {
+          "dur": 0.07,
+          "ini": 23.188027210884353
+        },
+        "animales/_comun/pasos/pequeno_3": {
+          "dur": 0.07,
+          "ini": 23.289614512471655
+        },
+        "animales/_comun/pasos/pesado_1": {
+          "dur": 0.4,
+          "ini": 23.391201814058956
+        },
+        "animales/_comun/pasos/pesado_2": {
+          "dur": 0.4,
+          "ini": 23.817868480725625
+        },
+        "animales/_comun/pasos/pesado_3": {
+          "dur": 0.4,
+          "ini": 24.250340136054422
+        },
+        "animales/_comun/pasos/pezuna_1": {
+          "dur": 0.12,
+          "ini": 24.67700680272109
+        },
+        "animales/_comun/pasos/pezuna_2": {
+          "dur": 0.12,
+          "ini": 24.825034013605443
+        },
+        "animales/_comun/pasos/pezuna_3": {
+          "dur": 0.12,
+          "ini": 24.973061224489797
+        },
+        "animales/_comun/pasos/pezuna_grande_1": {
+          "dur": 0.18,
+          "ini": 25.12108843537415
+        },
+        "animales/_comun/pasos/pezuna_grande_2": {
+          "dur": 0.18,
+          "ini": 25.315555555555555
+        },
+        "animales/_comun/pasos/pezuna_grande_3": {
+          "dur": 0.18,
+          "ini": 25.530340136054424
+        },
+        "animales/_comun/pasos/pinguino_1": {
+          "dur": 0.1,
+          "ini": 25.724807256235827
+        },
+        "animales/_comun/pasos/pinguino_2": {
+          "dur": 0.1,
+          "ini": 25.849614512471657
+        },
+        "animales/_comun/pasos/pinguino_3": {
+          "dur": 0.1,
+          "ini": 25.98312925170068
+        },
+        "animales/_comun/pasos/reptante_1": {
+          "dur": 0.45,
+          "ini": 26.11374149659864
+        },
+        "animales/_comun/pasos/reptante_2": {
+          "dur": 0.45,
+          "ini": 26.583945578231294
+        },
+        "animales/_comun/pasos/reptante_3": {
+          "dur": 0.45,
+          "ini": 27.057052154195013
+        },
+        "animales/_comun/pasos/rodar_1": {
+          "dur": 0.2,
+          "ini": 27.527256235827664
+        },
+        "animales/_comun/pasos/rodar_2": {
+          "dur": 0.2,
+          "ini": 27.74784580498866
+        },
+        "animales/_comun/pasos/rodar_3": {
+          "dur": 0.2,
+          "ini": 27.98294784580499
+        },
+        "animales/_comun/pasos/salto_1": {
+          "dur": 0.12,
+          "ini": 28.206439909297053
+        },
+        "animales/_comun/pasos/salto_2": {
+          "dur": 0.12,
+          "ini": 28.354467120181408
+        },
+        "animales/_comun/pasos/salto_3": {
+          "dur": 0.12,
+          "ini": 28.50249433106576
+        },
+        "animales/_comun/pasos/zarpa_1": {
+          "dur": 0.1,
+          "ini": 28.65342403628118
+        },
+        "animales/_comun/pasos/zarpa_2": {
+          "dur": 0.1,
+          "ini": 28.778231292517006
+        },
+        "animales/_comun/pasos/zarpa_3": {
+          "dur": 0.1,
+          "ini": 28.903038548752836
+        },
+        "animales/_comun/sacudirse": {
+          "dur": 0.45,
+          "ini": 29.02784580498866
+        }
+      },
+      "duracion": 29.487891156462585
+    },
+    "golem_arrecife": {
+      "archivos": {
+        "golems/arrecife/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/arrecife/sfx/despertar_estatua": {
+          "dur": 2.1324036281179137,
+          "ini": 8.034104308390022
+        },
+        "golems/arrecife/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.202267573696146
+        },
+        "golems/arrecife/sfx/emerger": {
+          "dur": 2.54140589569161,
+          "ini": 11.131065759637188
+        },
+        "golems/arrecife/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.69687074829932
+        },
+        "golems/arrecife/sfx/paso_1": {
+          "dur": 0.22433106575963718,
+          "ini": 15.31936507936508
+        },
+        "golems/arrecife/sfx/paso_2": {
+          "dur": 0.22741496598639455,
+          "ini": 15.574784580498866
+        },
+        "golems/arrecife/sfx/paso_3": {
+          "dur": 0.22462585034013605,
+          "ini": 15.830204081632653
+        },
+        "golems/arrecife/sfx/sentarse": {
+          "dur": 0.5351927437641724,
+          "ini": 16.068208616780044
+        },
+        "golems/arrecife/voz/emote_afirmar": {
+          "dur": 0.3611111111111111,
+          "ini": 16.616780045351472
+        },
+        "golems/arrecife/voz/emote_bostezo": {
+          "dur": 0.9888888888888889,
+          "ini": 17.01151927437642
+        },
+        "golems/arrecife/voz/emote_enojo": {
+          "dur": 0.4114285714285714,
+          "ini": 18.027392290249434
+        },
+        "golems/arrecife/voz/emote_negar": {
+          "dur": 0.34941043083900225,
+          "ini": 18.456961451247164
+        },
+        "golems/arrecife/voz/emote_pregunta": {
+          "dur": 0.40179138321995467,
+          "ini": 18.83718820861678
+        },
+        "golems/arrecife/voz/emote_risa": {
+          "dur": 0.7053514739229025,
+          "ini": 19.266757369614513
+        },
+        "golems/arrecife/voz/emote_saludo": {
+          "dur": 0.3359637188208617,
+          "ini": 19.98657596371882
+        },
+        "golems/arrecife/voz/emote_sorpresa": {
+          "dur": 0.26310657596371884,
+          "ini": 20.346485260770976
+        },
+        "golems/arrecife/voz/emote_triste": {
+          "dur": 0.5552154195011337,
+          "ini": 20.64544217687075
+        },
+        "golems/arrecife/voz/hablar_1": {
+          "dur": 0.7069841269841269,
+          "ini": 21.2259410430839
+        },
+        "golems/arrecife/voz/hablar_2": {
+          "dur": 0.9151020408163265,
+          "ini": 21.963174603174604
+        },
+        "golems/arrecife/voz/hablar_3": {
+          "dur": 1.1859183673469387,
+          "ini": 22.891972789115645
+        },
+        "golems/arrecife/voz/silaba_01": {
+          "dur": 0.10324263038548753,
+          "ini": 24.1081179138322
+        },
+        "golems/arrecife/voz/silaba_02": {
+          "dur": 0.09414965986394558,
+          "ini": 24.247437641723355
+        },
+        "golems/arrecife/voz/silaba_03": {
+          "dur": 0.10732426303854875,
+          "ini": 24.360634920634922
+        },
+        "golems/arrecife/voz/silaba_04": {
+          "dur": 0.08356009070294784,
+          "ini": 24.499954648526078
+        },
+        "golems/arrecife/voz/silaba_05": {
+          "dur": 0.08063492063492063,
+          "ini": 24.610249433106574
+        },
+        "golems/arrecife/voz/silaba_06": {
+          "dur": 0.09988662131519274,
+          "ini": 24.706031746031748
+        },
+        "golems/arrecife/voz/silaba_07": {
+          "dur": 0.11126984126984127,
+          "ini": 24.825034013605443
+        },
+        "golems/arrecife/voz/silaba_08": {
+          "dur": 0.08122448979591837,
+          "ini": 24.9643537414966
+        },
+        "golems/arrecife/voz/silaba_09": {
+          "dur": 0.10260770975056689,
+          "ini": 25.063038548752836
+        },
+        "golems/arrecife/voz/silaba_10": {
+          "dur": 0.11272108843537415,
+          "ini": 25.184943310657598
+        }
+      },
+      "duracion": 25.319909297052153
+    },
+    "golem_aurora": {
+      "archivos": {
+        "golems/aurora/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/aurora/sfx/despertar_estatua": {
+          "dur": 2.179183673469388,
+          "ini": 8.016689342403629
+        },
+        "golems/aurora/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.216780045351474
+        },
+        "golems/aurora/sfx/emerger": {
+          "dur": 2.478049886621315,
+          "ini": 11.145578231292516
+        },
+        "golems/aurora/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.647528344671201
+        },
+        "golems/aurora/sfx/paso_1": {
+          "dur": 0.44047619047619047,
+          "ini": 15.267120181405895
+        },
+        "golems/aurora/sfx/paso_2": {
+          "dur": 0.4413832199546485,
+          "ini": 15.740226757369614
+        },
+        "golems/aurora/sfx/paso_3": {
+          "dur": 0.44029478458049887,
+          "ini": 16.207528344671204
+        },
+        "golems/aurora/sfx/sentarse": {
+          "dur": 0.5291836734693878,
+          "ini": 16.674829931972788
+        },
+        "golems/aurora/voz/emote_afirmar": {
+          "dur": 0.4565532879818594,
+          "ini": 17.23501133786848
+        },
+        "golems/aurora/voz/emote_bostezo": {
+          "dur": 1.32297052154195,
+          "ini": 17.711020408163265
+        },
+        "golems/aurora/voz/emote_enojo": {
+          "dur": 0.5578004535147393,
+          "ini": 19.066485260770975
+        },
+        "golems/aurora/voz/emote_negar": {
+          "dur": 0.45439909297052156,
+          "ini": 19.655691609977325
+        },
+        "golems/aurora/voz/emote_pregunta": {
+          "dur": 0.5460770975056689,
+          "ini": 20.128798185941044
+        },
+        "golems/aurora/voz/emote_risa": {
+          "dur": 0.8724036281179138,
+          "ini": 20.694784580498865
+        },
+        "golems/aurora/voz/emote_saludo": {
+          "dur": 0.4473242630385488,
+          "ini": 21.600362811791385
+        },
+        "golems/aurora/voz/emote_sorpresa": {
+          "dur": 0.35854875283446713,
+          "ini": 22.073469387755104
+        },
+        "golems/aurora/voz/emote_triste": {
+          "dur": 0.7461224489795918,
+          "ini": 22.456598639455784
+        },
+        "golems/aurora/voz/hablar_1": {
+          "dur": 1.2727210884353741,
+          "ini": 23.234467120181407
+        },
+        "golems/aurora/voz/hablar_2": {
+          "dur": 1.8693877551020408,
+          "ini": 24.52027210884354
+        },
+        "golems/aurora/voz/hablar_3": {
+          "dur": 2.0546485260770977,
+          "ini": 26.418503401360546
+        },
+        "golems/aurora/voz/silaba_01": {
+          "dur": 0.168843537414966,
+          "ini": 28.487981859410432
+        },
+        "golems/aurora/voz/silaba_02": {
+          "dur": 0.13512471655328798,
+          "ini": 28.676643990929705
+        },
+        "golems/aurora/voz/silaba_03": {
+          "dur": 0.12829931972789116,
+          "ini": 28.842086167800453
+        },
+        "golems/aurora/voz/silaba_04": {
+          "dur": 0.16365079365079366,
+          "ini": 28.990113378684807
+        },
+        "golems/aurora/voz/silaba_05": {
+          "dur": 0.0918140589569161,
+          "ini": 29.178775510204083
+        },
+        "golems/aurora/voz/silaba_06": {
+          "dur": 0.16721088435374148,
+          "ini": 29.30358276643991
+        },
+        "golems/aurora/voz/silaba_07": {
+          "dur": 0.11410430839002268,
+          "ini": 29.492244897959182
+        },
+        "golems/aurora/voz/silaba_08": {
+          "dur": 0.13131519274376416,
+          "ini": 29.640272108843536
+        },
+        "golems/aurora/voz/silaba_09": {
+          "dur": 0.1363265306122449,
+          "ini": 29.78829931972789
+        },
+        "golems/aurora/voz/silaba_10": {
+          "dur": 0.1573922902494331,
+          "ini": 29.95374149659864
+        }
+      },
+      "duracion": 30.12934240362812
+    },
+    "golem_bambu": {
+      "archivos": {
+        "golems/bambu/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/bambu/sfx/despertar_estatua": {
+          "dur": 2.1891156462585033,
+          "ini": 8.013786848072563
+        },
+        "golems/bambu/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.234195011337869
+        },
+        "golems/bambu/sfx/emerger": {
+          "dur": 2.5114285714285716,
+          "ini": 11.162993197278912
+        },
+        "golems/bambu/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.708480725623582
+        },
+        "golems/bambu/sfx/paso_1": {
+          "dur": 0.32639455782312926,
+          "ini": 15.330975056689342
+        },
+        "golems/bambu/sfx/paso_2": {
+          "dur": 0.31532879818594106,
+          "ini": 15.687981859410431
+        },
+        "golems/bambu/sfx/paso_3": {
+          "dur": 0.3183219954648526,
+          "ini": 16.021768707482995
+        },
+        "golems/bambu/sfx/sentarse": {
+          "dur": 0.5354195011337869,
+          "ini": 16.355555555555554
+        },
+        "golems/bambu/voz/emote_afirmar": {
+          "dur": 0.3980045351473923,
+          "ini": 16.909931972789117
+        },
+        "golems/bambu/voz/emote_bostezo": {
+          "dur": 1.1180045351473924,
+          "ini": 17.339501133786847
+        },
+        "golems/bambu/voz/emote_enojo": {
+          "dur": 0.46800453514739226,
+          "ini": 18.485986394557823
+        },
+        "golems/bambu/voz/emote_negar": {
+          "dur": 0.39,
+          "ini": 18.973605442176872
+        },
+        "golems/bambu/voz/emote_pregunta": {
+          "dur": 0.45099773242630387,
+          "ini": 19.382857142857144
+        },
+        "golems/bambu/voz/emote_risa": {
+          "dur": 0.7699092970521542,
+          "ini": 19.853061224489796
+        },
+        "golems/bambu/voz/emote_saludo": {
+          "dur": 0.37900226757369615,
+          "ini": 20.639637188208617
+        },
+        "golems/bambu/voz/emote_sorpresa": {
+          "dur": 0.3,
+          "ini": 21.04308390022676
+        },
+        "golems/bambu/voz/emote_triste": {
+          "dur": 0.6290022675736961,
+          "ini": 21.373968253968254
+        },
+        "golems/bambu/voz/hablar_1": {
+          "dur": 0.7987755102040817,
+          "ini": 22.035736961451246
+        },
+        "golems/bambu/voz/hablar_2": {
+          "dur": 1.1638548752834468,
+          "ini": 22.86875283446712
+        },
+        "golems/bambu/voz/hablar_3": {
+          "dur": 1.460408163265306,
+          "ini": 24.064580498866214
+        },
+        "golems/bambu/voz/silaba_01": {
+          "dur": 0.10646258503401361,
+          "ini": 25.53904761904762
+        },
+        "golems/bambu/voz/silaba_02": {
+          "dur": 0.10444444444444445,
+          "ini": 25.666757369614512
+        },
+        "golems/bambu/voz/silaba_03": {
+          "dur": 0.10643990929705216,
+          "ini": 25.803174603174604
+        },
+        "golems/bambu/voz/silaba_04": {
+          "dur": 0.09301587301587301,
+          "ini": 25.92798185941043
+        },
+        "golems/bambu/voz/silaba_05": {
+          "dur": 0.09848072562358276,
+          "ini": 26.049886621315192
+        },
+        "golems/bambu/voz/silaba_06": {
+          "dur": 0.11272108843537415,
+          "ini": 26.171791383219954
+        },
+        "golems/bambu/voz/silaba_07": {
+          "dur": 0.10569160997732427,
+          "ini": 26.31981859410431
+        },
+        "golems/bambu/voz/silaba_08": {
+          "dur": 0.08882086167800453,
+          "ini": 26.444625850340135
+        },
+        "golems/bambu/voz/silaba_09": {
+          "dur": 0.10204081632653061,
+          "ini": 26.569433106575964
+        },
+        "golems/bambu/voz/silaba_10": {
+          "dur": 0.0935374149659864,
+          "ini": 26.69424036281179
+        }
+      },
+      "duracion": 26.805986394557824
+    },
+    "golem_cerezo": {
+      "archivos": {
+        "golems/cerezo/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/cerezo/sfx/despertar_estatua": {
+          "dur": 2.1936281179138324,
+          "ini": 8.013786848072563
+        },
+        "golems/cerezo/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.231292517006803
+        },
+        "golems/cerezo/sfx/emerger": {
+          "dur": 2.439387755102041,
+          "ini": 11.165895691609977
+        },
+        "golems/cerezo/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.638820861678004
+        },
+        "golems/cerezo/sfx/paso_1": {
+          "dur": 0.45,
+          "ini": 15.26421768707483
+        },
+        "golems/cerezo/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.746031746031745
+        },
+        "golems/cerezo/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.22784580498866
+        },
+        "golems/cerezo/sfx/sentarse": {
+          "dur": 0.5324036281179139,
+          "ini": 16.692244897959185
+        },
+        "golems/cerezo/voz/emote_afirmar": {
+          "dur": 0.4233560090702948,
+          "ini": 17.246621315192744
+        },
+        "golems/cerezo/voz/emote_bostezo": {
+          "dur": 1.2068480725623583,
+          "ini": 17.684897959183672
+        },
+        "golems/cerezo/voz/emote_enojo": {
+          "dur": 0.5069160997732426,
+          "ini": 18.92426303854875
+        },
+        "golems/cerezo/voz/emote_negar": {
+          "dur": 0.4179138321995465,
+          "ini": 19.449614512471655
+        },
+        "golems/cerezo/voz/emote_pregunta": {
+          "dur": 0.4728344671201814,
+          "ini": 19.902403628117913
+        },
+        "golems/cerezo/voz/emote_risa": {
+          "dur": 0.8143537414965987,
+          "ini": 20.39292517006803
+        },
+        "golems/cerezo/voz/emote_saludo": {
+          "dur": 0.40861678004535146,
+          "ini": 21.237551020408162
+        },
+        "golems/cerezo/voz/emote_sorpresa": {
+          "dur": 0.32537414965986394,
+          "ini": 21.678730158730158
+        },
+        "golems/cerezo/voz/emote_triste": {
+          "dur": 0.6797732426303855,
+          "ini": 22.02122448979592
+        },
+        "golems/cerezo/voz/hablar_1": {
+          "dur": 1.0869614512471655,
+          "ini": 22.726530612244897
+        },
+        "golems/cerezo/voz/hablar_2": {
+          "dur": 1.3501360544217686,
+          "ini": 23.838185941043083
+        },
+        "golems/cerezo/voz/hablar_3": {
+          "dur": 1.702108843537415,
+          "ini": 25.219773242630385
+        },
+        "golems/cerezo/voz/silaba_01": {
+          "dur": 0.12972789115646258,
+          "ini": 26.938049886621314
+        },
+        "golems/cerezo/voz/silaba_02": {
+          "dur": 0.12780045351473923,
+          "ini": 27.088979591836736
+        },
+        "golems/cerezo/voz/silaba_03": {
+          "dur": 0.12390022675736961,
+          "ini": 27.237006802721087
+        },
+        "golems/cerezo/voz/silaba_04": {
+          "dur": 0.12766439909297053,
+          "ini": 27.390839002267573
+        },
+        "golems/cerezo/voz/silaba_05": {
+          "dur": 0.1553061224489796,
+          "ini": 27.538866213151927
+        },
+        "golems/cerezo/voz/silaba_06": {
+          "dur": 0.1446938775510204,
+          "ini": 27.710113378684806
+        },
+        "golems/cerezo/voz/silaba_07": {
+          "dur": 0.0801360544217687,
+          "ini": 27.88716553287982
+        },
+        "golems/cerezo/voz/silaba_08": {
+          "dur": 0.13437641723356009,
+          "ini": 27.98875283446712
+        },
+        "golems/cerezo/voz/silaba_09": {
+          "dur": 0.11224489795918367,
+          "ini": 28.142585034013607
+        },
+        "golems/cerezo/voz/silaba_10": {
+          "dur": 0.15755102040816327,
+          "ini": 28.273197278911564
+        }
+      },
+      "duracion": 28.434285714285714
+    },
+    "golem_compas": {
+      "archivos": {
+        "golems/compas/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/compas/sfx/despertar_estatua": {
+          "dur": 2.186122448979592,
+          "ini": 8.031201814058957
+        },
+        "golems/compas/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.242902494331066
+        },
+        "golems/compas/sfx/emerger": {
+          "dur": 2.4964172335600905,
+          "ini": 11.15718820861678
+        },
+        "golems/compas/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.670748299319728
+        },
+        "golems/compas/sfx/paso_1": {
+          "dur": 0.45,
+          "ini": 15.290340136054422
+        },
+        "golems/compas/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.760544217687075
+        },
+        "golems/compas/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.23074829931973
+        },
+        "golems/compas/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 16.703854875283447
+        },
+        "golems/compas/voz/emote_afirmar": {
+          "dur": 0.3840136054421769,
+          "ini": 17.258231292517006
+        },
+        "golems/compas/voz/emote_bostezo": {
+          "dur": 1.0691156462585034,
+          "ini": 17.66458049886621
+        },
+        "golems/compas/voz/emote_enojo": {
+          "dur": 0.44657596371882086,
+          "ini": 18.767528344671202
+        },
+        "golems/compas/voz/emote_negar": {
+          "dur": 0.37462585034013607,
+          "ini": 19.246439909297052
+        },
+        "golems/compas/voz/emote_pregunta": {
+          "dur": 0.4283673469387755,
+          "ini": 19.641179138321995
+        },
+        "golems/compas/voz/emote_risa": {
+          "dur": 0.7454875283446712,
+          "ini": 20.08816326530612
+        },
+        "golems/compas/voz/emote_saludo": {
+          "dur": 0.3626984126984127,
+          "ini": 20.860226757369613
+        },
+        "golems/compas/voz/emote_sorpresa": {
+          "dur": 0.286031746031746,
+          "ini": 21.24625850340136
+        },
+        "golems/compas/voz/emote_triste": {
+          "dur": 0.6010657596371882,
+          "ini": 21.565532879818594
+        },
+        "golems/compas/voz/hablar_1": {
+          "dur": 0.8395238095238096,
+          "ini": 22.180861678004536
+        },
+        "golems/compas/voz/hablar_2": {
+          "dur": 1.0875283446712019,
+          "ini": 23.034195011337868
+        },
+        "golems/compas/voz/hablar_3": {
+          "dur": 1.224467120181406,
+          "ini": 24.14294784580499
+        },
+        "golems/compas/voz/silaba_01": {
+          "dur": 0.10111111111111111,
+          "ini": 25.396825396825395
+        },
+        "golems/compas/voz/silaba_02": {
+          "dur": 0.11040816326530613,
+          "ini": 25.52453514739229
+        },
+        "golems/compas/voz/silaba_03": {
+          "dur": 0.11596371882086168,
+          "ini": 25.65514739229025
+        },
+        "golems/compas/voz/silaba_04": {
+          "dur": 0.11614512471655329,
+          "ini": 25.78575963718821
+        },
+        "golems/compas/voz/silaba_05": {
+          "dur": 0.0727891156462585,
+          "ini": 25.92798185941043
+        },
+        "golems/compas/voz/silaba_06": {
+          "dur": 0.11439909297052155,
+          "ini": 26.0237641723356
+        },
+        "golems/compas/voz/silaba_07": {
+          "dur": 0.0734920634920635,
+          "ini": 26.15437641723356
+        },
+        "golems/compas/voz/silaba_08": {
+          "dur": 0.09691609977324263,
+          "ini": 26.261768707482993
+        },
+        "golems/compas/voz/silaba_09": {
+          "dur": 0.09827664399092971,
+          "ini": 26.374965986394557
+        },
+        "golems/compas/voz/silaba_10": {
+          "dur": 0.09437641723356009,
+          "ini": 26.505578231292517
+        }
+      },
+      "duracion": 26.60281179138322
+    },
+    "golem_cristal": {
+      "archivos": {
+        "golems/cristal/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/cristal/sfx/despertar_estatua": {
+          "dur": 2.1997278911564626,
+          "ini": 8.02249433106576
+        },
+        "golems/cristal/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.245804988662131
+        },
+        "golems/cristal/sfx/emerger": {
+          "dur": 2.511950113378685,
+          "ini": 11.174603174603174
+        },
+        "golems/cristal/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.705578231292517
+        },
+        "golems/cristal/sfx/paso_1": {
+          "dur": 0.45,
+          "ini": 15.31936507936508
+        },
+        "golems/cristal/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.792471655328798
+        },
+        "golems/cristal/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.27718820861678
+        },
+        "golems/cristal/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 16.761904761904763
+        },
+        "golems/cristal/voz/emote_afirmar": {
+          "dur": 0.4142176870748299,
+          "ini": 17.31918367346939
+        },
+        "golems/cristal/voz/emote_bostezo": {
+          "dur": 1.1747845804988661,
+          "ini": 17.757460317460318
+        },
+        "golems/cristal/voz/emote_enojo": {
+          "dur": 0.4928798185941043,
+          "ini": 18.950385487528344
+        },
+        "golems/cristal/voz/emote_negar": {
+          "dur": 0.40784580498866213,
+          "ini": 19.475736961451247
+        },
+        "golems/cristal/voz/emote_pregunta": {
+          "dur": 0.4726077097505669,
+          "ini": 19.90530612244898
+        },
+        "golems/cristal/voz/emote_risa": {
+          "dur": 0.7982993197278911,
+          "ini": 20.410340136054423
+        },
+        "golems/cristal/voz/emote_saludo": {
+          "dur": 0.39791383219954646,
+          "ini": 21.2259410430839
+        },
+        "golems/cristal/voz/emote_sorpresa": {
+          "dur": 0.31621315192743765,
+          "ini": 21.652607709750566
+        },
+        "golems/cristal/voz/emote_triste": {
+          "dur": 0.6614512471655328,
+          "ini": 21.995102040816327
+        },
+        "golems/cristal/voz/hablar_1": {
+          "dur": 0.9594104308390022,
+          "ini": 22.680090702947847
+        },
+        "golems/cristal/voz/hablar_2": {
+          "dur": 1.3444444444444446,
+          "ini": 23.66403628117914
+        },
+        "golems/cristal/voz/hablar_3": {
+          "dur": 1.520952380952381,
+          "ini": 25.031111111111112
+        },
+        "golems/cristal/voz/silaba_01": {
+          "dur": 0.14922902494331067,
+          "ini": 26.583945578231294
+        },
+        "golems/cristal/voz/silaba_02": {
+          "dur": 0.15020408163265306,
+          "ini": 26.749387755102042
+        },
+        "golems/cristal/voz/silaba_03": {
+          "dur": 0.11058956916099773,
+          "ini": 26.923537414965985
+        },
+        "golems/cristal/voz/silaba_04": {
+          "dur": 0.10170068027210884,
+          "ini": 27.051247165532878
+        },
+        "golems/cristal/voz/silaba_05": {
+          "dur": 0.1254875283446712,
+          "ini": 27.16734693877551
+        },
+        "golems/cristal/voz/silaba_06": {
+          "dur": 0.14249433106575965,
+          "ini": 27.315374149659863
+        },
+        "golems/cristal/voz/silaba_07": {
+          "dur": 0.0927437641723356,
+          "ini": 27.48081632653061
+        },
+        "golems/cristal/voz/silaba_08": {
+          "dur": 0.08673469387755102,
+          "ini": 27.59401360544218
+        },
+        "golems/cristal/voz/silaba_09": {
+          "dur": 0.1546031746031746,
+          "ini": 27.704308390022675
+        },
+        "golems/cristal/voz/silaba_10": {
+          "dur": 0.11741496598639456,
+          "ini": 27.88136054421769
+        }
+      },
+      "duracion": 28.001814058956917
+    },
+    "golem_desierto": {
+      "archivos": {
+        "golems/desierto/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/desierto/sfx/despertar_estatua": {
+          "dur": 2.1996145124716553,
+          "ini": 8.005079365079364
+        },
+        "golems/desierto/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.222585034013605
+        },
+        "golems/desierto/sfx/emerger": {
+          "dur": 2.4483219954648527,
+          "ini": 11.15718820861678
+        },
+        "golems/desierto/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.633015873015873
+        },
+        "golems/desierto/sfx/paso_1": {
+          "dur": 0.23430839002267573,
+          "ini": 15.252607709750567
+        },
+        "golems/desierto/sfx/paso_2": {
+          "dur": 0.22918367346938776,
+          "ini": 15.51673469387755
+        },
+        "golems/desierto/sfx/paso_3": {
+          "dur": 0.23124716553287983,
+          "ini": 15.780861678004536
+        },
+        "golems/desierto/sfx/sentarse": {
+          "dur": 0.5351473922902494,
+          "ini": 16.027573696145126
+        },
+        "golems/desierto/voz/emote_afirmar": {
+          "dur": 0.3840136054421769,
+          "ini": 16.581950113378685
+        },
+        "golems/desierto/voz/emote_bostezo": {
+          "dur": 1.0691156462585034,
+          "ini": 16.98249433106576
+        },
+        "golems/desierto/voz/emote_enojo": {
+          "dur": 0.44657596371882086,
+          "ini": 18.06512471655329
+        },
+        "golems/desierto/voz/emote_negar": {
+          "dur": 0.37462585034013607,
+          "ini": 18.538231292517008
+        },
+        "golems/desierto/voz/emote_pregunta": {
+          "dur": 0.44936507936507936,
+          "ini": 18.930068027210883
+        },
+        "golems/desierto/voz/emote_risa": {
+          "dur": 0.7454875283446712,
+          "ini": 19.39736961451247
+        },
+        "golems/desierto/voz/emote_saludo": {
+          "dur": 0.3626984126984127,
+          "ini": 20.160725623582767
+        },
+        "golems/desierto/voz/emote_sorpresa": {
+          "dur": 0.286031746031746,
+          "ini": 20.538049886621316
+        },
+        "golems/desierto/voz/emote_triste": {
+          "dur": 0.6010657596371882,
+          "ini": 20.85732426303855
+        },
+        "golems/desierto/voz/hablar_1": {
+          "dur": 1.0091156462585034,
+          "ini": 21.49297052154195
+        },
+        "golems/desierto/voz/hablar_2": {
+          "dur": 1.3628344671201813,
+          "ini": 22.517551020408163
+        },
+        "golems/desierto/voz/hablar_3": {
+          "dur": 1.356326530612245,
+          "ini": 23.91655328798186
+        },
+        "golems/desierto/voz/silaba_01": {
+          "dur": 0.11124716553287982,
+          "ini": 25.301043083900225
+        },
+        "golems/desierto/voz/silaba_02": {
+          "dur": 0.11594104308390023,
+          "ini": 25.446167800453516
+        },
+        "golems/desierto/voz/silaba_03": {
+          "dur": 0.10392290249433106,
+          "ini": 25.59419501133787
+        },
+        "golems/desierto/voz/silaba_04": {
+          "dur": 0.12183673469387755,
+          "ini": 25.71609977324263
+        },
+        "golems/desierto/voz/silaba_05": {
+          "dur": 0.12126984126984126,
+          "ini": 25.85251700680272
+        },
+        "golems/desierto/voz/silaba_06": {
+          "dur": 0.1546031746031746,
+          "ini": 25.994739229024944
+        },
+        "golems/desierto/voz/silaba_07": {
+          "dur": 0.1295238095238095,
+          "ini": 26.165986394557823
+        },
+        "golems/desierto/voz/silaba_08": {
+          "dur": 0.14541950113378685,
+          "ini": 26.33142857142857
+        },
+        "golems/desierto/voz/silaba_09": {
+          "dur": 0.11594104308390023,
+          "ini": 26.493968253968255
+        },
+        "golems/desierto/voz/silaba_10": {
+          "dur": 0.11671201814058957,
+          "ini": 26.644897959183673
+        }
+      },
+      "duracion": 26.77986394557823
+    },
+    "golem_girasoles": {
+      "archivos": {
+        "golems/girasoles/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/girasoles/sfx/despertar_estatua": {
+          "dur": 2.1806349206349207,
+          "ini": 8.016689342403629
+        },
+        "golems/girasoles/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.222585034013605
+        },
+        "golems/girasoles/sfx/emerger": {
+          "dur": 2.4645578231292515,
+          "ini": 11.15138321995465
+        },
+        "golems/girasoles/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.638820861678004
+        },
+        "golems/girasoles/sfx/paso_1": {
+          "dur": 0.25117913832199545,
+          "ini": 15.27002267573696
+        },
+        "golems/girasoles/sfx/paso_2": {
+          "dur": 0.24532879818594105,
+          "ini": 15.557369614512472
+        },
+        "golems/girasoles/sfx/paso_3": {
+          "dur": 0.2504988662131519,
+          "ini": 15.81859410430839
+        },
+        "golems/girasoles/sfx/sentarse": {
+          "dur": 0.5346258503401361,
+          "ini": 16.082721088435374
+        },
+        "golems/girasoles/voz/emote_afirmar": {
+          "dur": 0.3611111111111111,
+          "ini": 16.637097505668933
+        },
+        "golems/girasoles/voz/emote_bostezo": {
+          "dur": 0.9888888888888889,
+          "ini": 17.026031746031745
+        },
+        "golems/girasoles/voz/emote_enojo": {
+          "dur": 0.4114285714285714,
+          "ini": 18.033197278911565
+        },
+        "golems/girasoles/voz/emote_negar": {
+          "dur": 0.34941043083900225,
+          "ini": 18.465668934240362
+        },
+        "golems/girasoles/voz/emote_pregunta": {
+          "dur": 0.39780045351473925,
+          "ini": 18.834285714285713
+        },
+        "golems/girasoles/voz/emote_risa": {
+          "dur": 0.7053514739229025,
+          "ini": 19.260952380952382
+        },
+        "golems/girasoles/voz/emote_saludo": {
+          "dur": 0.3359637188208617,
+          "ini": 19.98077097505669
+        },
+        "golems/girasoles/voz/emote_sorpresa": {
+          "dur": 0.26310657596371884,
+          "ini": 20.337777777777777
+        },
+        "golems/girasoles/voz/emote_triste": {
+          "dur": 0.5552154195011337,
+          "ini": 20.63673469387755
+        },
+        "golems/girasoles/voz/hablar_1": {
+          "dur": 0.6889569160997733,
+          "ini": 21.2259410430839
+        },
+        "golems/girasoles/voz/hablar_2": {
+          "dur": 0.8612698412698413,
+          "ini": 21.948662131519274
+        },
+        "golems/girasoles/voz/hablar_3": {
+          "dur": 1.012312925170068,
+          "ini": 22.83392290249433
+        },
+        "golems/girasoles/voz/silaba_01": {
+          "dur": 0.1054875283446712,
+          "ini": 23.864308390022675
+        },
+        "golems/girasoles/voz/silaba_02": {
+          "dur": 0.0838095238095238,
+          "ini": 23.986213151927437
+        },
+        "golems/girasoles/voz/silaba_03": {
+          "dur": 0.08736961451247166,
+          "ini": 24.090702947845806
+        },
+        "golems/girasoles/voz/silaba_04": {
+          "dur": 0.09716553287981859,
+          "ini": 24.198095238095238
+        },
+        "golems/girasoles/voz/silaba_05": {
+          "dur": 0.10668934240362812,
+          "ini": 24.31419501133787
+        },
+        "golems/girasoles/voz/silaba_06": {
+          "dur": 0.07301587301587302,
+          "ini": 24.439002267573695
+        },
+        "golems/girasoles/voz/silaba_07": {
+          "dur": 0.09383219954648526,
+          "ini": 24.546394557823128
+        },
+        "golems/girasoles/voz/silaba_08": {
+          "dur": 0.08888888888888889,
+          "ini": 24.66249433106576
+        },
+        "golems/girasoles/voz/silaba_09": {
+          "dur": 0.10319727891156463,
+          "ini": 24.77278911564626
+        },
+        "golems/girasoles/voz/silaba_10": {
+          "dur": 0.08360544217687074,
+          "ini": 24.89469387755102
+        }
+      },
+      "duracion": 24.986122448979593
+    },
+    "golem_glaciar": {
+      "archivos": {
+        "golems/glaciar/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/glaciar/sfx/despertar_estatua": {
+          "dur": 2.1972108843537415,
+          "ini": 8.016689342403629
+        },
+        "golems/glaciar/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.228390022675738
+        },
+        "golems/glaciar/sfx/emerger": {
+          "dur": 2.4591609977324262,
+          "ini": 11.15718820861678
+        },
+        "golems/glaciar/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.647528344671201
+        },
+        "golems/glaciar/sfx/paso_1": {
+          "dur": 0.45,
+          "ini": 15.27873015873016
+        },
+        "golems/glaciar/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.751836734693878
+        },
+        "golems/glaciar/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.233650793650792
+        },
+        "golems/glaciar/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 16.703854875283447
+        },
+        "golems/glaciar/voz/emote_afirmar": {
+          "dur": 0.4852607709750567,
+          "ini": 17.264036281179138
+        },
+        "golems/glaciar/voz/emote_bostezo": {
+          "dur": 1.423514739229025,
+          "ini": 17.77777777777778
+        },
+        "golems/glaciar/voz/emote_enojo": {
+          "dur": 0.6018367346938776,
+          "ini": 19.22612244897959
+        },
+        "golems/glaciar/voz/emote_negar": {
+          "dur": 0.4860090702947846,
+          "ini": 19.861768707482995
+        },
+        "golems/glaciar/voz/emote_pregunta": {
+          "dur": 0.5633786848072563,
+          "ini": 20.375510204081632
+        },
+        "golems/glaciar/voz/emote_risa": {
+          "dur": 0.9226757369614512,
+          "ini": 20.964716553287982
+        },
+        "golems/glaciar/voz/emote_saludo": {
+          "dur": 0.4808390022675737,
+          "ini": 21.91963718820862
+        },
+        "golems/glaciar/voz/emote_sorpresa": {
+          "dur": 0.38727891156462585,
+          "ini": 22.415963718820862
+        },
+        "golems/glaciar/voz/emote_triste": {
+          "dur": 0.8035827664399093,
+          "ini": 22.836825396825397
+        },
+        "golems/glaciar/voz/hablar_1": {
+          "dur": 1.45140589569161,
+          "ini": 23.658231292517005
+        },
+        "golems/glaciar/voz/hablar_2": {
+          "dur": 2.137278911564626,
+          "ini": 25.135600907029477
+        },
+        "golems/glaciar/voz/hablar_3": {
+          "dur": 2.4992743764172336,
+          "ini": 27.295056689342402
+        },
+        "golems/glaciar/voz/silaba_01": {
+          "dur": 0.0980045351473923,
+          "ini": 29.80861678004535
+        },
+        "golems/glaciar/voz/silaba_02": {
+          "dur": 0.12258503401360545,
+          "ini": 29.927619047619046
+        },
+        "golems/glaciar/voz/silaba_03": {
+          "dur": 0.10956916099773242,
+          "ini": 30.072743764172337
+        },
+        "golems/glaciar/voz/silaba_04": {
+          "dur": 0.13113378684807256,
+          "ini": 30.203356009070294
+        },
+        "golems/glaciar/voz/silaba_05": {
+          "dur": 0.1245578231292517,
+          "ini": 30.368798185941042
+        },
+        "golems/glaciar/voz/silaba_06": {
+          "dur": 0.12240362811791383,
+          "ini": 30.513922902494333
+        },
+        "golems/glaciar/voz/silaba_07": {
+          "dur": 0.11997732426303855,
+          "ini": 30.656145124716552
+        },
+        "golems/glaciar/voz/silaba_08": {
+          "dur": 0.12394557823129251,
+          "ini": 30.801269841269843
+        },
+        "golems/glaciar/voz/silaba_09": {
+          "dur": 0.1322675736961451,
+          "ini": 30.943492063492062
+        },
+        "golems/glaciar/voz/silaba_10": {
+          "dur": 0.14666666666666667,
+          "ini": 31.111836734693878
+        }
+      },
+      "duracion": 31.27002267573696
+    },
+    "golem_hongos": {
+      "archivos": {
+        "golems/hongos/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/hongos/sfx/despertar_estatua": {
+          "dur": 2.18249433106576,
+          "ini": 8.028299319727891
+        },
+        "golems/hongos/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.237097505668935
+        },
+        "golems/hongos/sfx/emerger": {
+          "dur": 2.5153968253968255,
+          "ini": 11.171700680272108
+        },
+        "golems/hongos/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.720090702947846
+        },
+        "golems/hongos/sfx/paso_1": {
+          "dur": 0.2953968253968254,
+          "ini": 15.348390022675737
+        },
+        "golems/hongos/sfx/paso_2": {
+          "dur": 0.29297052154195014,
+          "ini": 15.658956916099774
+        },
+        "golems/hongos/sfx/paso_3": {
+          "dur": 0.30326530612244895,
+          "ini": 15.96952380952381
+        },
+        "golems/hongos/sfx/sentarse": {
+          "dur": 0.5328798185941043,
+          "ini": 16.303310657596374
+        },
+        "golems/hongos/voz/emote_afirmar": {
+          "dur": 0.4333786848072562,
+          "ini": 16.866394557823128
+        },
+        "golems/hongos/voz/emote_bostezo": {
+          "dur": 1.2419047619047618,
+          "ini": 17.316281179138322
+        },
+        "golems/hongos/voz/emote_enojo": {
+          "dur": 0.5222675736961451,
+          "ini": 18.581768707482993
+        },
+        "golems/hongos/voz/emote_negar": {
+          "dur": 0.4289342403628118,
+          "ini": 19.127437641723358
+        },
+        "golems/hongos/voz/emote_pregunta": {
+          "dur": 0.5251927437641724,
+          "ini": 19.574421768707484
+        },
+        "golems/hongos/voz/emote_risa": {
+          "dur": 0.8319047619047619,
+          "ini": 20.134603174603175
+        },
+        "golems/hongos/voz/emote_saludo": {
+          "dur": 0.42029478458049885,
+          "ini": 20.996643990929705
+        },
+        "golems/hongos/voz/emote_sorpresa": {
+          "dur": 0.3353968253968254,
+          "ini": 21.45233560090703
+        },
+        "golems/hongos/voz/emote_triste": {
+          "dur": 0.6998185941043084,
+          "ini": 21.80934240362812
+        },
+        "golems/hongos/voz/hablar_1": {
+          "dur": 1.1334013605442177,
+          "ini": 22.543673469387755
+        },
+        "golems/hongos/voz/hablar_2": {
+          "dur": 1.433265306122449,
+          "ini": 23.698866213151927
+        },
+        "golems/hongos/voz/hablar_3": {
+          "dur": 1.8458730158730159,
+          "ini": 25.153015873015875
+        },
+        "golems/hongos/voz/silaba_01": {
+          "dur": 0.10777777777777778,
+          "ini": 27.013514739229024
+        },
+        "golems/hongos/voz/silaba_02": {
+          "dur": 0.15977324263038548,
+          "ini": 27.135419501133786
+        },
+        "golems/hongos/voz/silaba_03": {
+          "dur": 0.13015873015873017,
+          "ini": 27.324081632653062
+        },
+        "golems/hongos/voz/silaba_04": {
+          "dur": 0.12961451247165534,
+          "ini": 27.46920634920635
+        },
+        "golems/hongos/voz/silaba_05": {
+          "dur": 0.14839002267573695,
+          "ini": 27.614331065759636
+        },
+        "golems/hongos/voz/silaba_06": {
+          "dur": 0.09009070294784581,
+          "ini": 27.779773242630384
+        },
+        "golems/hongos/voz/silaba_07": {
+          "dur": 0.09439909297052154,
+          "ini": 27.904580498866213
+        },
+        "golems/hongos/voz/silaba_08": {
+          "dur": 0.12421768707482993,
+          "ini": 28.02938775510204
+        },
+        "golems/hongos/voz/silaba_09": {
+          "dur": 0.10297052154195012,
+          "ini": 28.177414965986394
+        },
+        "golems/hongos/voz/silaba_10": {
+          "dur": 0.10979591836734694,
+          "ini": 28.308027210884354
+        }
+      },
+      "duracion": 28.419773242630384
+    },
+    "golem_invierno": {
+      "archivos": {
+        "golems/invierno/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/invierno/sfx/despertar_estatua": {
+          "dur": 2.198503401360544,
+          "ini": 8.005079365079364
+        },
+        "golems/invierno/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.228390022675738
+        },
+        "golems/invierno/sfx/emerger": {
+          "dur": 2.473378684807256,
+          "ini": 11.15718820861678
+        },
+        "golems/invierno/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.664943310657597
+        },
+        "golems/invierno/sfx/paso_1": {
+          "dur": 0.44875283446712017,
+          "ini": 15.299047619047618
+        },
+        "golems/invierno/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.783764172335601
+        },
+        "golems/invierno/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.253968253968253
+        },
+        "golems/invierno/sfx/sentarse": {
+          "dur": 0.5281859410430839,
+          "ini": 16.738684807256234
+        },
+        "golems/invierno/voz/emote_afirmar": {
+          "dur": 0.4142176870748299,
+          "ini": 17.28145124716553
+        },
+        "golems/invierno/voz/emote_bostezo": {
+          "dur": 1.1747845804988661,
+          "ini": 17.711020408163265
+        },
+        "golems/invierno/voz/emote_enojo": {
+          "dur": 0.4928798185941043,
+          "ini": 18.909750566893425
+        },
+        "golems/invierno/voz/emote_negar": {
+          "dur": 0.40784580498866213,
+          "ini": 19.42639455782313
+        },
+        "golems/invierno/voz/emote_pregunta": {
+          "dur": 0.4726077097505669,
+          "ini": 19.85015873015873
+        },
+        "golems/invierno/voz/emote_risa": {
+          "dur": 0.7982993197278911,
+          "ini": 20.34358276643991
+        },
+        "golems/invierno/voz/emote_saludo": {
+          "dur": 0.39791383219954646,
+          "ini": 21.15918367346939
+        },
+        "golems/invierno/voz/emote_sorpresa": {
+          "dur": 0.31621315192743765,
+          "ini": 21.582947845804988
+        },
+        "golems/invierno/voz/emote_triste": {
+          "dur": 0.6614512471655328,
+          "ini": 21.913832199546484
+        },
+        "golems/invierno/voz/hablar_1": {
+          "dur": 0.9148526077097505,
+          "ini": 22.604625850340135
+        },
+        "golems/invierno/voz/hablar_2": {
+          "dur": 1.1800226757369614,
+          "ini": 23.53922902494331
+        },
+        "golems/invierno/voz/hablar_3": {
+          "dur": 1.689501133786848,
+          "ini": 24.735056689342404
+        },
+        "golems/invierno/voz/silaba_01": {
+          "dur": 0.1319047619047619,
+          "ini": 26.45043083900227
+        },
+        "golems/invierno/voz/silaba_02": {
+          "dur": 0.10662131519274376,
+          "ini": 26.60426303854875
+        },
+        "golems/invierno/voz/silaba_03": {
+          "dur": 0.13723356009070295,
+          "ini": 26.746485260770974
+        },
+        "golems/invierno/voz/silaba_04": {
+          "dur": 0.10297052154195012,
+          "ini": 26.90612244897959
+        },
+        "golems/invierno/voz/silaba_05": {
+          "dur": 0.12380952380952381,
+          "ini": 27.02512471655329
+        },
+        "golems/invierno/voz/silaba_06": {
+          "dur": 0.12374149659863945,
+          "ini": 27.184761904761906
+        },
+        "golems/invierno/voz/silaba_07": {
+          "dur": 0.08374149659863946,
+          "ini": 27.329886621315193
+        },
+        "golems/invierno/voz/silaba_08": {
+          "dur": 0.0963265306122449,
+          "ini": 27.434376417233562
+        },
+        "golems/invierno/voz/silaba_09": {
+          "dur": 0.1208843537414966,
+          "ini": 27.544671201814058
+        },
+        "golems/invierno/voz/silaba_10": {
+          "dur": 0.10891156462585035,
+          "ini": 27.69560090702948
+        }
+      },
+      "duracion": 27.82766439909297
+    },
+    "golem_luciernagas": {
+      "archivos": {
+        "golems/luciernagas/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/luciernagas/sfx/despertar_estatua": {
+          "dur": 2.179886621315193,
+          "ini": 8.016689342403629
+        },
+        "golems/luciernagas/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.210975056689342
+        },
+        "golems/luciernagas/sfx/emerger": {
+          "dur": 2.4898639455782314,
+          "ini": 11.139773242630385
+        },
+        "golems/luciernagas/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.647528344671201
+        },
+        "golems/luciernagas/sfx/paso_1": {
+          "dur": 0.45,
+          "ini": 15.281632653061225
+        },
+        "golems/luciernagas/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.754739229024944
+        },
+        "golems/luciernagas/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.233650793650792
+        },
+        "golems/luciernagas/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 16.703854875283447
+        },
+        "golems/luciernagas/voz/emote_afirmar": {
+          "dur": 0.37183673469387757,
+          "ini": 17.261133786848074
+        },
+        "golems/luciernagas/voz/emote_bostezo": {
+          "dur": 1.0265079365079366,
+          "ini": 17.655873015873016
+        },
+        "golems/luciernagas/voz/emote_enojo": {
+          "dur": 0.427891156462585,
+          "ini": 18.715283446712018
+        },
+        "golems/luciernagas/voz/emote_negar": {
+          "dur": 0.36122448979591837,
+          "ini": 19.170975056689343
+        },
+        "golems/luciernagas/voz/emote_pregunta": {
+          "dur": 0.41612244897959183,
+          "ini": 19.548299319727892
+        },
+        "golems/luciernagas/voz/emote_risa": {
+          "dur": 0.724172335600907,
+          "ini": 19.98657596371882
+        },
+        "golems/luciernagas/voz/emote_saludo": {
+          "dur": 0.3484807256235828,
+          "ini": 20.723809523809525
+        },
+        "golems/luciernagas/voz/emote_sorpresa": {
+          "dur": 0.2738548752834467,
+          "ini": 21.086621315192744
+        },
+        "golems/luciernagas/voz/emote_triste": {
+          "dur": 0.5767120181405896,
+          "ini": 21.37687074829932
+        },
+        "golems/luciernagas/voz/hablar_1": {
+          "dur": 0.6729478458049887,
+          "ini": 21.9718820861678
+        },
+        "golems/luciernagas/voz/hablar_2": {
+          "dur": 0.9605442176870749,
+          "ini": 22.659773242630386
+        },
+        "golems/luciernagas/voz/hablar_3": {
+          "dur": 1.2048979591836735,
+          "ini": 23.65532879818594
+        },
+        "golems/luciernagas/voz/silaba_01": {
+          "dur": 0.08585034013605441,
+          "ini": 24.883083900226758
+        },
+        "golems/luciernagas/voz/silaba_02": {
+          "dur": 0.0982312925170068,
+          "ini": 24.99628117913832
+        },
+        "golems/luciernagas/voz/silaba_03": {
+          "dur": 0.08673469387755102,
+          "ini": 25.118185941043084
+        },
+        "golems/luciernagas/voz/silaba_04": {
+          "dur": 0.10126984126984127,
+          "ini": 25.219773242630385
+        },
+        "golems/luciernagas/voz/silaba_05": {
+          "dur": 0.09467120181405896,
+          "ini": 25.356190476190477
+        },
+        "golems/luciernagas/voz/silaba_06": {
+          "dur": 0.11473922902494331,
+          "ini": 25.48390022675737
+        },
+        "golems/luciernagas/voz/silaba_07": {
+          "dur": 0.07385487528344671,
+          "ini": 25.631927437641725
+        },
+        "golems/luciernagas/voz/silaba_08": {
+          "dur": 0.098140589569161,
+          "ini": 25.73641723356009
+        },
+        "golems/luciernagas/voz/silaba_09": {
+          "dur": 0.13666666666666666,
+          "ini": 25.86122448979592
+        },
+        "golems/luciernagas/voz/silaba_10": {
+          "dur": 0.07600907029478458,
+          "ini": 26.0324716553288
+        }
+      },
+      "duracion": 26.120997732426304
+    },
+    "golem_manglar": {
+      "archivos": {
+        "golems/manglar/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/manglar/sfx/despertar_estatua": {
+          "dur": 2.1367573696145126,
+          "ini": 8.031201814058957
+        },
+        "golems/manglar/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.19936507936508
+        },
+        "golems/manglar/sfx/emerger": {
+          "dur": 2.4547392290249435,
+          "ini": 11.128163265306123
+        },
+        "golems/manglar/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.612698412698412
+        },
+        "golems/manglar/sfx/paso_1": {
+          "dur": 0.42097505668934243,
+          "ini": 15.240997732426305
+        },
+        "golems/manglar/sfx/paso_2": {
+          "dur": 0.44682539682539685,
+          "ini": 15.693786848072563
+        },
+        "golems/manglar/sfx/paso_3": {
+          "dur": 0.45,
+          "ini": 16.158185941043083
+        },
+        "golems/manglar/sfx/sentarse": {
+          "dur": 0.5360090702947846,
+          "ini": 16.631292517006802
+        },
+        "golems/manglar/voz/emote_afirmar": {
+          "dur": 0.44439909297052155,
+          "ini": 17.182766439909297
+        },
+        "golems/manglar/voz/emote_bostezo": {
+          "dur": 1.2804081632653062,
+          "ini": 17.65877551020408
+        },
+        "golems/manglar/voz/emote_enojo": {
+          "dur": 0.5391383219954649,
+          "ini": 18.973605442176872
+        },
+        "golems/manglar/voz/emote_negar": {
+          "dur": 0.4410204081632653,
+          "ini": 19.548299319727892
+        },
+        "golems/manglar/voz/emote_pregunta": {
+          "dur": 0.5398639455782313,
+          "ini": 20.00689342403628
+        },
+        "golems/manglar/voz/emote_risa": {
+          "dur": 0.8511337868480726,
+          "ini": 20.572879818594103
+        },
+        "golems/manglar/voz/emote_saludo": {
+          "dur": 0.4331065759637188,
+          "ini": 21.443628117913832
+        },
+        "golems/manglar/voz/emote_sorpresa": {
+          "dur": 0.3463945578231293,
+          "ini": 21.89061224489796
+        },
+        "golems/manglar/voz/emote_triste": {
+          "dur": 0.7218140589569161,
+          "ini": 22.250521541950114
+        },
+        "golems/manglar/voz/hablar_1": {
+          "dur": 1.29718820861678,
+          "ini": 22.987755102040815
+        },
+        "golems/manglar/voz/hablar_2": {
+          "dur": 1.5077097505668935,
+          "ini": 24.308390022675738
+        },
+        "golems/manglar/voz/hablar_3": {
+          "dur": 1.951609977324263,
+          "ini": 25.83800453514739
+        },
+        "golems/manglar/voz/silaba_01": {
+          "dur": 0.14503401360544219,
+          "ini": 27.808798185941043
+        },
+        "golems/manglar/voz/silaba_02": {
+          "dur": 0.10337868480725623,
+          "ini": 27.980045351473922
+        },
+        "golems/manglar/voz/silaba_03": {
+          "dur": 0.14657596371882087,
+          "ini": 28.107755102040816
+        },
+        "golems/manglar/voz/silaba_04": {
+          "dur": 0.10705215419501134,
+          "ini": 28.281904761904762
+        },
+        "golems/manglar/voz/silaba_05": {
+          "dur": 0.16786848072562358,
+          "ini": 28.409614512471656
+        },
+        "golems/manglar/voz/silaba_06": {
+          "dur": 0.1279591836734694,
+          "ini": 28.59827664399093
+        },
+        "golems/manglar/voz/silaba_07": {
+          "dur": 0.09689342403628118,
+          "ini": 28.752108843537414
+        },
+        "golems/manglar/voz/silaba_08": {
+          "dur": 0.16750566893424038,
+          "ini": 28.862403628117914
+        },
+        "golems/manglar/voz/silaba_09": {
+          "dur": 0.09106575963718821,
+          "ini": 29.062675736961452
+        },
+        "golems/manglar/voz/silaba_10": {
+          "dur": 0.1143764172335601,
+          "ini": 29.17297052154195
+        }
+      },
+      "duracion": 29.305034013605443
+    },
+    "golem_montana": {
+      "archivos": {
+        "golems/montana/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/montana/sfx/despertar_estatua": {
+          "dur": 2.1836961451247165,
+          "ini": 8.016689342403629
+        },
+        "golems/montana/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.231292517006803
+        },
+        "golems/montana/sfx/emerger": {
+          "dur": 2.4215419501133786,
+          "ini": 11.160090702947846
+        },
+        "golems/montana/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.60108843537415
+        },
+        "golems/montana/sfx/paso_1": {
+          "dur": 0.36643990929705217,
+          "ini": 15.220680272108844
+        },
+        "golems/montana/sfx/paso_2": {
+          "dur": 0.36113378684807257,
+          "ini": 15.600907029478458
+        },
+        "golems/montana/sfx/paso_3": {
+          "dur": 0.3594331065759637,
+          "ini": 15.98984126984127
+        },
+        "golems/montana/sfx/sentarse": {
+          "dur": 0.5327437641723356,
+          "ini": 16.375873015873015
+        },
+        "golems/montana/voz/emote_afirmar": {
+          "dur": 0.5024943310657597,
+          "ini": 16.930249433106574
+        },
+        "golems/montana/voz/emote_bostezo": {
+          "dur": 1.483809523809524,
+          "ini": 17.452698412698414
+        },
+        "golems/montana/voz/emote_enojo": {
+          "dur": 0.6282312925170068,
+          "ini": 18.95328798185941
+        },
+        "golems/montana/voz/emote_negar": {
+          "dur": 0.5049433106575963,
+          "ini": 19.600544217687077
+        },
+        "golems/montana/voz/emote_pregunta": {
+          "dur": 0.6173469387755102,
+          "ini": 20.120090702947845
+        },
+        "golems/montana/voz/emote_risa": {
+          "dur": 0.9528344671201814,
+          "ini": 20.77315192743764
+        },
+        "golems/montana/voz/emote_saludo": {
+          "dur": 0.5009297052154195,
+          "ini": 21.757097505668934
+        },
+        "golems/montana/voz/emote_sorpresa": {
+          "dur": 0.4045124716553288,
+          "ini": 22.282448979591837
+        },
+        "golems/montana/voz/emote_triste": {
+          "dur": 0.8380272108843537,
+          "ini": 22.703310657596372
+        },
+        "golems/montana/voz/hablar_1": {
+          "dur": 1.5279138321995465,
+          "ini": 23.576961451247165
+        },
+        "golems/montana/voz/hablar_2": {
+          "dur": 2.004829931972789,
+          "ini": 25.132698412698414
+        },
+        "golems/montana/voz/hablar_3": {
+          "dur": 2.5323129251700682,
+          "ini": 27.17315192743764
+        },
+        "golems/montana/voz/silaba_01": {
+          "dur": 0.1383219954648526,
+          "ini": 29.724444444444444
+        },
+        "golems/montana/voz/silaba_02": {
+          "dur": 0.15811791383219956,
+          "ini": 29.895691609977323
+        },
+        "golems/montana/voz/silaba_03": {
+          "dur": 0.17219954648526076,
+          "ini": 30.072743764172337
+        },
+        "golems/montana/voz/silaba_04": {
+          "dur": 0.13639455782312926,
+          "ini": 30.273015873015872
+        },
+        "golems/montana/voz/silaba_05": {
+          "dur": 0.1390702947845805,
+          "ini": 30.441360544217687
+        },
+        "golems/montana/voz/silaba_06": {
+          "dur": 0.14820861678004535,
+          "ini": 30.606802721088435
+        },
+        "golems/montana/voz/silaba_07": {
+          "dur": 0.14600907029478458,
+          "ini": 30.772244897959183
+        },
+        "golems/montana/voz/silaba_08": {
+          "dur": 0.128843537414966,
+          "ini": 30.949297052154193
+        },
+        "golems/montana/voz/silaba_09": {
+          "dur": 0.14124716553287983,
+          "ini": 31.094421768707484
+        },
+        "golems/montana/voz/silaba_10": {
+          "dur": 0.15612244897959185,
+          "ini": 31.251156462585033
+        }
+      },
+      "duracion": 31.409342403628116
+    },
+    "golem_oasis": {
+      "archivos": {
+        "golems/oasis/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/oasis/sfx/despertar_estatua": {
+          "dur": 2.1999546485260772,
+          "ini": 8.016689342403629
+        },
+        "golems/oasis/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.24
+        },
+        "golems/oasis/sfx/emerger": {
+          "dur": 2.444625850340136,
+          "ini": 11.168798185941043
+        },
+        "golems/oasis/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.633015873015873
+        },
+        "golems/oasis/sfx/paso_1": {
+          "dur": 0.2910204081632653,
+          "ini": 15.249705215419501
+        },
+        "golems/oasis/sfx/paso_2": {
+          "dur": 0.30054421768707484,
+          "ini": 15.560272108843538
+        },
+        "golems/oasis/sfx/paso_3": {
+          "dur": 0.30038548752834465,
+          "ini": 15.8940589569161
+        },
+        "golems/oasis/sfx/sentarse": {
+          "dur": 0.5373696145124717,
+          "ini": 16.22784580498866
+        },
+        "golems/oasis/voz/emote_afirmar": {
+          "dur": 0.44439909297052155,
+          "ini": 16.785124716553288
+        },
+        "golems/oasis/voz/emote_bostezo": {
+          "dur": 1.2798185941043083,
+          "ini": 17.264036281179138
+        },
+        "golems/oasis/voz/emote_enojo": {
+          "dur": 0.5391383219954649,
+          "ini": 18.575963718820862
+        },
+        "golems/oasis/voz/emote_negar": {
+          "dur": 0.4410204081632653,
+          "ini": 19.136145124716553
+        },
+        "golems/oasis/voz/emote_pregunta": {
+          "dur": 0.5398639455782313,
+          "ini": 19.60925170068027
+        },
+        "golems/oasis/voz/emote_risa": {
+          "dur": 0.8511337868480726,
+          "ini": 20.175238095238097
+        },
+        "golems/oasis/voz/emote_saludo": {
+          "dur": 0.4331065759637188,
+          "ini": 21.051791383219953
+        },
+        "golems/oasis/voz/emote_sorpresa": {
+          "dur": 0.3463945578231293,
+          "ini": 21.50748299319728
+        },
+        "golems/oasis/voz/emote_triste": {
+          "dur": 0.7218140589569161,
+          "ini": 21.873197278911565
+        },
+        "golems/oasis/voz/hablar_1": {
+          "dur": 1.2223809523809523,
+          "ini": 22.630748299319727
+        },
+        "golems/oasis/voz/hablar_2": {
+          "dur": 1.5221768707482992,
+          "ini": 23.887528344671203
+        },
+        "golems/oasis/voz/hablar_3": {
+          "dur": 1.9443083900226756,
+          "ini": 25.43455782312925
+        },
+        "golems/oasis/voz/silaba_01": {
+          "dur": 0.14759637188208616,
+          "ini": 27.40825396825397
+        },
+        "golems/oasis/voz/silaba_02": {
+          "dur": 0.09537414965986395,
+          "ini": 27.573696145124718
+        },
+        "golems/oasis/voz/silaba_03": {
+          "dur": 0.11238095238095239,
+          "ini": 27.698503401360544
+        },
+        "golems/oasis/voz/silaba_04": {
+          "dur": 0.14054421768707484,
+          "ini": 27.84362811791383
+        },
+        "golems/oasis/voz/silaba_05": {
+          "dur": 0.14113378684807257,
+          "ini": 27.997460317460316
+        },
+        "golems/oasis/voz/silaba_06": {
+          "dur": 0.11555555555555555,
+          "ini": 28.162902494331068
+        },
+        "golems/oasis/voz/silaba_07": {
+          "dur": 0.08478458049886621,
+          "ini": 28.305124716553287
+        },
+        "golems/oasis/voz/silaba_08": {
+          "dur": 0.09111111111111111,
+          "ini": 28.415419501133787
+        },
+        "golems/oasis/voz/silaba_09": {
+          "dur": 0.12410430839002268,
+          "ini": 28.525714285714287
+        },
+        "golems/oasis/voz/silaba_10": {
+          "dur": 0.09909297052154195,
+          "ini": 28.67374149659864
+        }
+      },
+      "duracion": 28.78839002267574
+    },
+    "golem_oeste": {
+      "archivos": {
+        "golems/oeste/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/oeste/sfx/despertar_estatua": {
+          "dur": 2.1723356009070294,
+          "ini": 8.02249433106576
+        },
+        "golems/oeste/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.216780045351474
+        },
+        "golems/oeste/sfx/emerger": {
+          "dur": 2.503560090702948,
+          "ini": 11.145578231292516
+        },
+        "golems/oeste/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.68235827664399
+        },
+        "golems/oeste/sfx/paso_1": {
+          "dur": 0.30777777777777776,
+          "ini": 15.301950113378684
+        },
+        "golems/oeste/sfx/paso_2": {
+          "dur": 0.31816326530612243,
+          "ini": 15.62702947845805
+        },
+        "golems/oeste/sfx/paso_3": {
+          "dur": 0.33714285714285713,
+          "ini": 15.972426303854876
+        },
+        "golems/oeste/sfx/sentarse": {
+          "dur": 0.5355555555555556,
+          "ini": 16.33233560090703
+        },
+        "golems/oeste/voz/emote_afirmar": {
+          "dur": 0.4333786848072562,
+          "ini": 16.90122448979592
+        },
+        "golems/oeste/voz/emote_bostezo": {
+          "dur": 1.2419047619047618,
+          "ini": 17.368526077097506
+        },
+        "golems/oeste/voz/emote_enojo": {
+          "dur": 0.5222675736961451,
+          "ini": 18.63111111111111
+        },
+        "golems/oeste/voz/emote_negar": {
+          "dur": 0.4289342403628118,
+          "ini": 19.18548752834467
+        },
+        "golems/oeste/voz/emote_pregunta": {
+          "dur": 0.5151927437641723,
+          "ini": 19.63827664399093
+        },
+        "golems/oeste/voz/emote_risa": {
+          "dur": 0.8319047619047619,
+          "ini": 20.181043083900228
+        },
+        "golems/oeste/voz/emote_saludo": {
+          "dur": 0.42029478458049885,
+          "ini": 21.037278911564627
+        },
+        "golems/oeste/voz/emote_sorpresa": {
+          "dur": 0.3353968253968254,
+          "ini": 21.487165532879818
+        },
+        "golems/oeste/voz/emote_triste": {
+          "dur": 0.6998185941043084,
+          "ini": 21.849977324263037
+        },
+        "golems/oeste/voz/hablar_1": {
+          "dur": 1.0144444444444445,
+          "ini": 22.578503401360543
+        },
+        "golems/oeste/voz/hablar_2": {
+          "dur": 1.3531519274376418,
+          "ini": 23.61469387755102
+        },
+        "golems/oeste/voz/hablar_3": {
+          "dur": 1.7310657596371881,
+          "ini": 24.993378684807258
+        },
+        "golems/oeste/voz/silaba_01": {
+          "dur": 0.153718820861678,
+          "ini": 26.74358276643991
+        },
+        "golems/oeste/voz/silaba_02": {
+          "dur": 0.16020408163265307,
+          "ini": 26.91482993197279
+        },
+        "golems/oeste/voz/silaba_03": {
+          "dur": 0.12863945578231292,
+          "ini": 27.109297052154194
+        },
+        "golems/oeste/voz/silaba_04": {
+          "dur": 0.1055328798185941,
+          "ini": 27.260226757369615
+        },
+        "golems/oeste/voz/silaba_05": {
+          "dur": 0.11469387755102041,
+          "ini": 27.382131519274377
+        },
+        "golems/oeste/voz/silaba_06": {
+          "dur": 0.132562358276644,
+          "ini": 27.515646258503402
+        },
+        "golems/oeste/voz/silaba_07": {
+          "dur": 0.12963718820861678,
+          "ini": 27.683990929705214
+        },
+        "golems/oeste/voz/silaba_08": {
+          "dur": 0.10249433106575964,
+          "ini": 27.832018140589568
+        },
+        "golems/oeste/voz/silaba_09": {
+          "dur": 0.12233560090702948,
+          "ini": 27.95392290249433
+        },
+        "golems/oeste/voz/silaba_10": {
+          "dur": 0.12775510204081633,
+          "ini": 28.099047619047617
+        }
+      },
+      "duracion": 28.239818594104307
+    },
+    "golem_otono": {
+      "archivos": {
+        "golems/otono/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/otono/sfx/despertar_estatua": {
+          "dur": 2.134875283446712,
+          "ini": 8.013786848072563
+        },
+        "golems/otono/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.17904761904762
+        },
+        "golems/otono/sfx/emerger": {
+          "dur": 2.499659863945578,
+          "ini": 11.0962358276644
+        },
+        "golems/otono/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.624308390022676
+        },
+        "golems/otono/sfx/paso_1": {
+          "dur": 0.45,
+          "ini": 15.252607709750567
+        },
+        "golems/otono/sfx/paso_2": {
+          "dur": 0.45,
+          "ini": 15.737324263038548
+        },
+        "golems/otono/sfx/paso_3": {
+          "dur": 0.442108843537415,
+          "ini": 16.219138321995466
+        },
+        "golems/otono/sfx/sentarse": {
+          "dur": 0.5338775510204081,
+          "ini": 16.689342403628117
+        },
+        "golems/otono/voz/emote_afirmar": {
+          "dur": 0.4852607709750567,
+          "ini": 17.246621315192744
+        },
+        "golems/otono/voz/emote_bostezo": {
+          "dur": 1.423514739229025,
+          "ini": 17.760362811791385
+        },
+        "golems/otono/voz/emote_enojo": {
+          "dur": 0.6018367346938776,
+          "ini": 19.208707482993198
+        },
+        "golems/otono/voz/emote_negar": {
+          "dur": 0.4860090702947846,
+          "ini": 19.826938775510204
+        },
+        "golems/otono/voz/emote_pregunta": {
+          "dur": 0.59437641723356,
+          "ini": 20.331972789115646
+        },
+        "golems/otono/voz/emote_risa": {
+          "dur": 0.9226757369614512,
+          "ini": 20.947301587301588
+        },
+        "golems/otono/voz/emote_saludo": {
+          "dur": 0.4808390022675737,
+          "ini": 21.89641723356009
+        },
+        "golems/otono/voz/emote_sorpresa": {
+          "dur": 0.38727891156462585,
+          "ini": 22.392743764172337
+        },
+        "golems/otono/voz/emote_triste": {
+          "dur": 0.8035827664399093,
+          "ini": 22.804897959183673
+        },
+        "golems/otono/voz/hablar_1": {
+          "dur": 1.5140589569160998,
+          "ini": 23.62630385487528
+        },
+        "golems/otono/voz/hablar_2": {
+          "dur": 2.0511791383219955,
+          "ini": 25.1762358276644
+        },
+        "golems/otono/voz/hablar_3": {
+          "dur": 2.4080725623582766,
+          "ini": 27.257324263038548
+        },
+        "golems/otono/voz/silaba_01": {
+          "dur": 0.1454421768707483,
+          "ini": 29.698321995464852
+        },
+        "golems/otono/voz/silaba_02": {
+          "dur": 0.13113378684807256,
+          "ini": 29.8637641723356
+        },
+        "golems/otono/voz/silaba_03": {
+          "dur": 0.13691609977324262,
+          "ini": 30.017596371882085
+        },
+        "golems/otono/voz/silaba_04": {
+          "dur": 0.1598639455782313,
+          "ini": 30.174331065759638
+        },
+        "golems/otono/voz/silaba_05": {
+          "dur": 0.12321995464852607,
+          "ini": 30.354285714285716
+        },
+        "golems/otono/voz/silaba_06": {
+          "dur": 0.10102040816326531,
+          "ini": 30.502312925170067
+        },
+        "golems/otono/voz/silaba_07": {
+          "dur": 0.12607709750566892,
+          "ini": 30.62421768707483
+        },
+        "golems/otono/voz/silaba_08": {
+          "dur": 0.1327437641723356,
+          "ini": 30.772244897959183
+        },
+        "golems/otono/voz/silaba_09": {
+          "dur": 0.1322222222222222,
+          "ini": 30.920272108843537
+        },
+        "golems/otono/voz/silaba_10": {
+          "dur": 0.14024943310657598,
+          "ini": 31.08281179138322
+        }
+      },
+      "duracion": 31.232290249433106
+    },
+    "golem_pantano": {
+      "archivos": {
+        "golems/pantano/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/pantano/sfx/despertar_estatua": {
+          "dur": 2.184285714285714,
+          "ini": 8.031201814058957
+        },
+        "golems/pantano/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.231292517006803
+        },
+        "golems/pantano/sfx/emerger": {
+          "dur": 2.463786848072562,
+          "ini": 11.160090702947846
+        },
+        "golems/pantano/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.64172335600907
+        },
+        "golems/pantano/sfx/paso_1": {
+          "dur": 0.3628344671201814,
+          "ini": 15.258412698412698
+        },
+        "golems/pantano/sfx/paso_2": {
+          "dur": 0.35882086167800453,
+          "ini": 15.638639455782313
+        },
+        "golems/pantano/sfx/paso_3": {
+          "dur": 0.38015873015873014,
+          "ini": 16.015963718820863
+        },
+        "golems/pantano/sfx/sentarse": {
+          "dur": 0.5314965986394558,
+          "ini": 16.419410430839
+        },
+        "golems/pantano/voz/emote_afirmar": {
+          "dur": 0.32476190476190475,
+          "ini": 16.98249433106576
+        },
+        "golems/pantano/voz/emote_bostezo": {
+          "dur": 0.8617006802721089,
+          "ini": 17.342403628117914
+        },
+        "golems/pantano/voz/emote_enojo": {
+          "dur": 0.3557142857142857,
+          "ini": 18.239274376417235
+        },
+        "golems/pantano/voz/emote_negar": {
+          "dur": 0.30943310657596373,
+          "ini": 18.61079365079365
+        },
+        "golems/pantano/voz/emote_pregunta": {
+          "dur": 0.3533560090702948,
+          "ini": 18.94748299319728
+        },
+        "golems/pantano/voz/emote_risa": {
+          "dur": 0.6417687074829932,
+          "ini": 19.33641723356009
+        },
+        "golems/pantano/voz/emote_saludo": {
+          "dur": 0.29356009070294786,
+          "ini": 20.00689342403628
+        },
+        "golems/pantano/voz/emote_sorpresa": {
+          "dur": 0.22675736961451248,
+          "ini": 20.323265306122448
+        },
+        "golems/pantano/voz/emote_triste": {
+          "dur": 0.48253968253968255,
+          "ini": 20.564172335600908
+        },
+        "golems/pantano/voz/hablar_1": {
+          "dur": 0.5143083900226757,
+          "ini": 21.066303854875283
+        },
+        "golems/pantano/voz/hablar_2": {
+          "dur": 0.7768027210884354,
+          "ini": 21.606167800453516
+        },
+        "golems/pantano/voz/hablar_3": {
+          "dur": 0.8901133786848072,
+          "ini": 22.39854875283447
+        },
+        "golems/pantano/voz/silaba_01": {
+          "dur": 0.11260770975056689,
+          "ini": 23.30702947845805
+        },
+        "golems/pantano/voz/silaba_02": {
+          "dur": 0.09560090702947846,
+          "ini": 23.44925170068027
+        },
+        "golems/pantano/voz/silaba_03": {
+          "dur": 0.1265532879818594,
+          "ini": 23.562448979591835
+        },
+        "golems/pantano/voz/silaba_04": {
+          "dur": 0.08578231292517007,
+          "ini": 23.704671201814058
+        },
+        "golems/pantano/voz/silaba_05": {
+          "dur": 0.08163265306122448,
+          "ini": 23.817868480725625
+        },
+        "golems/pantano/voz/silaba_06": {
+          "dur": 0.10299319727891157,
+          "ini": 23.92816326530612
+        },
+        "golems/pantano/voz/silaba_07": {
+          "dur": 0.0599546485260771,
+          "ini": 24.05297052154195
+        },
+        "golems/pantano/voz/silaba_08": {
+          "dur": 0.07244897959183673,
+          "ini": 24.14875283446712
+        },
+        "golems/pantano/voz/silaba_09": {
+          "dur": 0.08142857142857143,
+          "ini": 24.235827664399093
+        },
+        "golems/pantano/voz/silaba_10": {
+          "dur": 0.07956916099773242,
+          "ini": 24.337414965986394
+        }
+      },
+      "duracion": 24.437551020408165
+    },
+    "golem_playa": {
+      "archivos": {
+        "golems/playa/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/playa/sfx/despertar_estatua": {
+          "dur": 2.191156462585034,
+          "ini": 8.005079365079364
+        },
+        "golems/playa/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.216780045351474
+        },
+        "golems/playa/sfx/emerger": {
+          "dur": 2.46609977324263,
+          "ini": 11.145578231292516
+        },
+        "golems/playa/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.64172335600907
+        },
+        "golems/playa/sfx/paso_1": {
+          "dur": 0.23142857142857143,
+          "ini": 15.267120181405895
+        },
+        "golems/playa/sfx/paso_2": {
+          "dur": 0.22666666666666666,
+          "ini": 15.53124716553288
+        },
+        "golems/playa/sfx/paso_3": {
+          "dur": 0.2336734693877551,
+          "ini": 15.772154195011337
+        },
+        "golems/playa/sfx/sentarse": {
+          "dur": 0.5334240362811792,
+          "ini": 16.03628117913832
+        },
+        "golems/playa/voz/emote_afirmar": {
+          "dur": 0.3777324263038549,
+          "ini": 16.59936507936508
+        },
+        "golems/playa/voz/emote_bostezo": {
+          "dur": 1.0471201814058957,
+          "ini": 17.005714285714287
+        },
+        "golems/playa/voz/emote_enojo": {
+          "dur": 0.43691609977324264,
+          "ini": 18.082539682539682
+        },
+        "golems/playa/voz/emote_negar": {
+          "dur": 0.3677097505668934,
+          "ini": 18.53532879818594
+        },
+        "golems/playa/voz/emote_pregunta": {
+          "dur": 0.4199773242630386,
+          "ini": 18.935873015873018
+        },
+        "golems/playa/voz/emote_risa": {
+          "dur": 0.7344671201814059,
+          "ini": 19.382857142857144
+        },
+        "golems/playa/voz/emote_saludo": {
+          "dur": 0.35537414965986397,
+          "ini": 20.134603174603175
+        },
+        "golems/playa/voz/emote_sorpresa": {
+          "dur": 0.27975056689342404,
+          "ini": 20.517732426303855
+        },
+        "golems/playa/voz/emote_triste": {
+          "dur": 0.5885034013605442,
+          "ini": 20.82829931972789
+        },
+        "golems/playa/voz/hablar_1": {
+          "dur": 0.679047619047619,
+          "ini": 21.440725623582768
+        },
+        "golems/playa/voz/hablar_2": {
+          "dur": 1.0871428571428572,
+          "ini": 22.151836734693877
+        },
+        "golems/playa/voz/hablar_3": {
+          "dur": 1.199297052154195,
+          "ini": 23.26639455782313
+        },
+        "golems/playa/voz/silaba_01": {
+          "dur": 0.118140589569161,
+          "ini": 24.49705215419501
+        },
+        "golems/playa/voz/silaba_02": {
+          "dur": 0.10421768707482994,
+          "ini": 24.639274376417234
+        },
+        "golems/playa/voz/silaba_03": {
+          "dur": 0.10215419501133786,
+          "ini": 24.77859410430839
+        },
+        "golems/playa/voz/silaba_04": {
+          "dur": 0.08746031746031746,
+          "ini": 24.91501133786848
+        },
+        "golems/playa/voz/silaba_05": {
+          "dur": 0.10707482993197279,
+          "ini": 25.019501133786846
+        },
+        "golems/playa/voz/silaba_06": {
+          "dur": 0.08755102040816326,
+          "ini": 25.158820861678006
+        },
+        "golems/playa/voz/silaba_07": {
+          "dur": 0.09424036281179138,
+          "ini": 25.26331065759637
+        },
+        "golems/playa/voz/silaba_08": {
+          "dur": 0.09569160997732426,
+          "ini": 25.391020408163264
+        },
+        "golems/playa/voz/silaba_09": {
+          "dur": 0.10052154195011338,
+          "ini": 25.501315192743764
+        },
+        "golems/playa/voz/silaba_10": {
+          "dur": 0.10981859410430839,
+          "ini": 25.617414965986395
+        }
+      },
+      "duracion": 25.732063492063492
+    },
+    "golem_primavera": {
+      "archivos": {
+        "golems/primavera/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/primavera/sfx/despertar_estatua": {
+          "dur": 2.149160997732426,
+          "ini": 8.016689342403629
+        },
+        "golems/primavera/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.17904761904762
+        },
+        "golems/primavera/sfx/emerger": {
+          "dur": 2.4860544217687073,
+          "ini": 11.0962358276644
+        },
+        "golems/primavera/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.598185941043084
+        },
+        "golems/primavera/sfx/paso_1": {
+          "dur": 0.27732426303854874,
+          "ini": 15.211972789115647
+        },
+        "golems/primavera/sfx/paso_2": {
+          "dur": 0.29140589569160996,
+          "ini": 15.522539682539682
+        },
+        "golems/primavera/sfx/paso_3": {
+          "dur": 0.29068027210884356,
+          "ini": 15.833106575963718
+        },
+        "golems/primavera/sfx/sentarse": {
+          "dur": 0.5331292517006803,
+          "ini": 16.143673469387757
+        },
+        "golems/primavera/voz/emote_afirmar": {
+          "dur": 0.3980045351473923,
+          "ini": 16.69514739229025
+        },
+        "golems/primavera/voz/emote_bostezo": {
+          "dur": 1.1180045351473924,
+          "ini": 17.10730158730159
+        },
+        "golems/primavera/voz/emote_enojo": {
+          "dur": 0.46800453514739226,
+          "ini": 18.245079365079366
+        },
+        "golems/primavera/voz/emote_negar": {
+          "dur": 0.39,
+          "ini": 18.729795918367348
+        },
+        "golems/primavera/voz/emote_pregunta": {
+          "dur": 0.44700680272108845,
+          "ini": 19.136145124716553
+        },
+        "golems/primavera/voz/emote_risa": {
+          "dur": 0.7699092970521542,
+          "ini": 19.60344671201814
+        },
+        "golems/primavera/voz/emote_saludo": {
+          "dur": 0.37900226757369615,
+          "ini": 20.395827664399093
+        },
+        "golems/primavera/voz/emote_sorpresa": {
+          "dur": 0.3,
+          "ini": 20.802176870748298
+        },
+        "golems/primavera/voz/emote_triste": {
+          "dur": 0.6290022675736961,
+          "ini": 21.13015873015873
+        },
+        "golems/primavera/voz/hablar_1": {
+          "dur": 0.8937641723356009,
+          "ini": 21.79482993197279
+        },
+        "golems/primavera/voz/hablar_2": {
+          "dur": 1.2640589569160998,
+          "ini": 22.720725623582766
+        },
+        "golems/primavera/voz/hablar_3": {
+          "dur": 1.4607709750566893,
+          "ini": 24.015238095238097
+        },
+        "golems/primavera/voz/silaba_01": {
+          "dur": 0.09873015873015872,
+          "ini": 25.501315192743764
+        },
+        "golems/primavera/voz/silaba_02": {
+          "dur": 0.0980045351473923,
+          "ini": 25.617414965986395
+        },
+        "golems/primavera/voz/silaba_03": {
+          "dur": 0.07693877551020409,
+          "ini": 25.73641723356009
+        },
+        "golems/primavera/voz/silaba_04": {
+          "dur": 0.11861678004535148,
+          "ini": 25.83800453514739
+        },
+        "golems/primavera/voz/silaba_05": {
+          "dur": 0.11156462585034013,
+          "ini": 25.974421768707483
+        },
+        "golems/primavera/voz/silaba_06": {
+          "dur": 0.10337868480725623,
+          "ini": 26.105034013605444
+        },
+        "golems/primavera/voz/silaba_07": {
+          "dur": 0.10755102040816326,
+          "ini": 26.241451247165532
+        },
+        "golems/primavera/voz/silaba_08": {
+          "dur": 0.09396825396825396,
+          "ini": 26.377868480725624
+        },
+        "golems/primavera/voz/silaba_09": {
+          "dur": 0.11469387755102041,
+          "ini": 26.491065759637188
+        },
+        "golems/primavera/voz/silaba_10": {
+          "dur": 0.12068027210884354,
+          "ini": 26.63328798185941
+        }
+      },
+      "duracion": 26.762448979591838
+    },
+    "golem_ruinas": {
+      "archivos": {
+        "golems/ruinas/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/ruinas/sfx/despertar_estatua": {
+          "dur": 2.186689342403628,
+          "ini": 8.028299319727891
+        },
+        "golems/ruinas/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.248707482993197
+        },
+        "golems/ruinas/sfx/emerger": {
+          "dur": 2.478684807256236,
+          "ini": 11.162993197278912
+        },
+        "golems/ruinas/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.662040816326531
+        },
+        "golems/ruinas/sfx/paso_1": {
+          "dur": 0.42095238095238097,
+          "ini": 15.296145124716553
+        },
+        "golems/ruinas/sfx/paso_2": {
+          "dur": 0.42970521541950113,
+          "ini": 15.737324263038548
+        },
+        "golems/ruinas/sfx/paso_3": {
+          "dur": 0.42700680272108843,
+          "ini": 16.20172335600907
+        },
+        "golems/ruinas/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 16.663219954648525
+        },
+        "golems/ruinas/voz/emote_afirmar": {
+          "dur": 0.4565532879818594,
+          "ini": 17.217596371882085
+        },
+        "golems/ruinas/voz/emote_bostezo": {
+          "dur": 1.32297052154195,
+          "ini": 17.69360544217687
+        },
+        "golems/ruinas/voz/emote_enojo": {
+          "dur": 0.5578004535147393,
+          "ini": 19.04907029478458
+        },
+        "golems/ruinas/voz/emote_negar": {
+          "dur": 0.45439909297052156,
+          "ini": 19.626666666666665
+        },
+        "golems/ruinas/voz/emote_pregunta": {
+          "dur": 0.5560770975056689,
+          "ini": 20.11138321995465
+        },
+        "golems/ruinas/voz/emote_risa": {
+          "dur": 0.8724036281179138,
+          "ini": 20.694784580498865
+        },
+        "golems/ruinas/voz/emote_saludo": {
+          "dur": 0.4473242630385488,
+          "ini": 21.582947845804988
+        },
+        "golems/ruinas/voz/emote_sorpresa": {
+          "dur": 0.35854875283446713,
+          "ini": 22.056054421768707
+        },
+        "golems/ruinas/voz/emote_triste": {
+          "dur": 0.7461224489795918,
+          "ini": 22.442086167800454
+        },
+        "golems/ruinas/voz/hablar_1": {
+          "dur": 1.2000226757369614,
+          "ini": 23.217052154195013
+        },
+        "golems/ruinas/voz/hablar_2": {
+          "dur": 1.9158049886621316,
+          "ini": 24.43609977324263
+        },
+        "golems/ruinas/voz/hablar_3": {
+          "dur": 1.8754648526077098,
+          "ini": 26.36625850340136
+        },
+        "golems/ruinas/voz/silaba_01": {
+          "dur": 0.11424036281179138,
+          "ini": 28.25578231292517
+        },
+        "golems/ruinas/voz/silaba_02": {
+          "dur": 0.14448979591836736,
+          "ini": 28.38639455782313
+        },
+        "golems/ruinas/voz/silaba_03": {
+          "dur": 0.13886621315192743,
+          "ini": 28.55183673469388
+        },
+        "golems/ruinas/voz/silaba_04": {
+          "dur": 0.15088435374149659,
+          "ini": 28.723083900226758
+        },
+        "golems/ruinas/voz/silaba_05": {
+          "dur": 0.16789115646258504,
+          "ini": 28.894331065759637
+        },
+        "golems/ruinas/voz/silaba_06": {
+          "dur": 0.13249433106575964,
+          "ini": 29.082993197278913
+        },
+        "golems/ruinas/voz/silaba_07": {
+          "dur": 0.13714285714285715,
+          "ini": 29.236825396825395
+        },
+        "golems/ruinas/voz/silaba_08": {
+          "dur": 0.15412698412698414,
+          "ini": 29.402267573696147
+        },
+        "golems/ruinas/voz/silaba_09": {
+          "dur": 0.10399092970521542,
+          "ini": 29.59092970521542
+        },
+        "golems/ruinas/voz/silaba_10": {
+          "dur": 0.1402267573696145,
+          "ini": 29.718639455782313
+        }
+      },
+      "duracion": 29.876825396825396
+    },
+    "golem_sabana": {
+      "archivos": {
+        "golems/sabana/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/sabana/sfx/despertar_estatua": {
+          "dur": 2.192222222222222,
+          "ini": 8.025396825396825
+        },
+        "golems/sabana/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.231292517006803
+        },
+        "golems/sabana/sfx/emerger": {
+          "dur": 2.42578231292517,
+          "ini": 11.145578231292516
+        },
+        "golems/sabana/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.598185941043084
+        },
+        "golems/sabana/sfx/paso_1": {
+          "dur": 0.3066893424036281,
+          "ini": 15.214875283446712
+        },
+        "golems/sabana/sfx/paso_2": {
+          "dur": 0.2954421768707483,
+          "ini": 15.554467120181405
+        },
+        "golems/sabana/sfx/paso_3": {
+          "dur": 0.29349206349206347,
+          "ini": 15.885351473922903
+        },
+        "golems/sabana/sfx/sentarse": {
+          "dur": 0.5321541950113379,
+          "ini": 16.207528344671204
+        },
+        "golems/sabana/voz/emote_afirmar": {
+          "dur": 0.4233560090702948,
+          "ini": 16.764807256235827
+        },
+        "golems/sabana/voz/emote_bostezo": {
+          "dur": 1.2068480725623583,
+          "ini": 17.20308390022676
+        },
+        "golems/sabana/voz/emote_enojo": {
+          "dur": 0.5069160997732426,
+          "ini": 18.42503401360544
+        },
+        "golems/sabana/voz/emote_negar": {
+          "dur": 0.4179138321995465,
+          "ini": 18.95328798185941
+        },
+        "golems/sabana/voz/emote_pregunta": {
+          "dur": 0.5118367346938776,
+          "ini": 19.400272108843538
+        },
+        "golems/sabana/voz/emote_risa": {
+          "dur": 0.8143537414965987,
+          "ini": 19.937233560090704
+        },
+        "golems/sabana/voz/emote_saludo": {
+          "dur": 0.40861678004535146,
+          "ini": 20.78766439909297
+        },
+        "golems/sabana/voz/emote_sorpresa": {
+          "dur": 0.32537414965986394,
+          "ini": 21.22013605442177
+        },
+        "golems/sabana/voz/emote_triste": {
+          "dur": 0.6797732426303855,
+          "ini": 21.559727891156463
+        },
+        "golems/sabana/voz/hablar_1": {
+          "dur": 1.0822902494331066,
+          "ini": 22.270839002267575
+        },
+        "golems/sabana/voz/hablar_2": {
+          "dur": 1.2876190476190477,
+          "ini": 23.373786848072562
+        },
+        "golems/sabana/voz/hablar_3": {
+          "dur": 1.6353968253968254,
+          "ini": 24.68281179138322
+        },
+        "golems/sabana/voz/silaba_01": {
+          "dur": 0.10174603174603175,
+          "ini": 26.337233560090702
+        },
+        "golems/sabana/voz/silaba_02": {
+          "dur": 0.13664399092970522,
+          "ini": 26.470748299319727
+        },
+        "golems/sabana/voz/silaba_03": {
+          "dur": 0.1308390022675737,
+          "ini": 26.624580498866212
+        },
+        "golems/sabana/voz/silaba_04": {
+          "dur": 0.12589569160997732,
+          "ini": 26.778412698412698
+        },
+        "golems/sabana/voz/silaba_05": {
+          "dur": 0.1492063492063492,
+          "ini": 26.932244897959183
+        },
+        "golems/sabana/voz/silaba_06": {
+          "dur": 0.11510204081632654,
+          "ini": 27.109297052154194
+        },
+        "golems/sabana/voz/silaba_07": {
+          "dur": 0.10414965986394557,
+          "ini": 27.254421768707484
+        },
+        "golems/sabana/voz/silaba_08": {
+          "dur": 0.10684807256235827,
+          "ini": 27.382131519274377
+        },
+        "golems/sabana/voz/silaba_09": {
+          "dur": 0.12845804988662132,
+          "ini": 27.50403628117914
+        },
+        "golems/sabana/voz/silaba_10": {
+          "dur": 0.12970521541950114,
+          "ini": 27.64625850340136
+        }
+      },
+      "duracion": 27.78702947845805
+    },
+    "golem_selva": {
+      "archivos": {
+        "golems/selva/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/selva/sfx/despertar_estatua": {
+          "dur": 2.1009750566893426,
+          "ini": 8.016689342403629
+        },
+        "golems/selva/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.152925170068027
+        },
+        "golems/selva/sfx/emerger": {
+          "dur": 2.4323809523809525,
+          "ini": 11.067210884353742
+        },
+        "golems/selva/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.519818594104308
+        },
+        "golems/selva/sfx/paso_1": {
+          "dur": 0.32405895691609976,
+          "ini": 15.13360544217687
+        },
+        "golems/selva/sfx/paso_2": {
+          "dur": 0.33156462585034013,
+          "ini": 15.487709750566893
+        },
+        "golems/selva/sfx/paso_3": {
+          "dur": 0.32263038548752837,
+          "ini": 15.850521541950114
+        },
+        "golems/selva/sfx/sentarse": {
+          "dur": 0.5356009070294785,
+          "ini": 16.204625850340136
+        },
+        "golems/selva/voz/emote_afirmar": {
+          "dur": 0.3515192743764172,
+          "ini": 16.75609977324263
+        },
+        "golems/selva/voz/emote_bostezo": {
+          "dur": 0.9553968253968254,
+          "ini": 17.12761904761905
+        },
+        "golems/selva/voz/emote_enojo": {
+          "dur": 0.39675736961451247,
+          "ini": 18.114467120181406
+        },
+        "golems/selva/voz/emote_negar": {
+          "dur": 0.3388888888888889,
+          "ini": 18.53532879818594
+        },
+        "golems/selva/voz/emote_pregunta": {
+          "dur": 0.38503401360544215,
+          "ini": 18.901043083900227
+        },
+        "golems/selva/voz/emote_risa": {
+          "dur": 0.6886167800453514,
+          "ini": 19.304489795918368
+        },
+        "golems/selva/voz/emote_saludo": {
+          "dur": 0.3247845804988662,
+          "ini": 20.012698412698413
+        },
+        "golems/selva/voz/emote_sorpresa": {
+          "dur": 0.2535374149659864,
+          "ini": 20.352290249433107
+        },
+        "golems/selva/voz/emote_triste": {
+          "dur": 0.5360770975056689,
+          "ini": 20.639637188208617
+        },
+        "golems/selva/voz/hablar_1": {
+          "dur": 0.6099546485260771,
+          "ini": 21.21142857142857
+        },
+        "golems/selva/voz/hablar_2": {
+          "dur": 0.8875283446712018,
+          "ini": 21.838367346938774
+        },
+        "golems/selva/voz/hablar_3": {
+          "dur": 1.0089795918367348,
+          "ini": 22.749750566893425
+        },
+        "golems/selva/voz/silaba_01": {
+          "dur": 0.09582766439909297,
+          "ini": 23.780136054421767
+        },
+        "golems/selva/voz/silaba_02": {
+          "dur": 0.10403628117913832,
+          "ini": 23.893333333333334
+        },
+        "golems/selva/voz/silaba_03": {
+          "dur": 0.0963265306122449,
+          "ini": 24.02394557823129
+        },
+        "golems/selva/voz/silaba_04": {
+          "dur": 0.11249433106575964,
+          "ini": 24.13424036281179
+        },
+        "golems/selva/voz/silaba_05": {
+          "dur": 0.09655328798185941,
+          "ini": 24.282267573696146
+        },
+        "golems/selva/voz/silaba_06": {
+          "dur": 0.08034013605442177,
+          "ini": 24.40707482993197
+        },
+        "golems/selva/voz/silaba_07": {
+          "dur": 0.09435374149659864,
+          "ini": 24.52027210884354
+        },
+        "golems/selva/voz/silaba_08": {
+          "dur": 0.09655328798185941,
+          "ini": 24.642176870748298
+        },
+        "golems/selva/voz/silaba_09": {
+          "dur": 0.07371882086167801,
+          "ini": 24.769886621315194
+        },
+        "golems/selva/voz/silaba_10": {
+          "dur": 0.09643990929705215,
+          "ini": 24.86857142857143
+        }
+      },
+      "duracion": 24.968707482993196
+    },
+    "golem_tormenta": {
+      "archivos": {
+        "golems/tormenta/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/tormenta/sfx/despertar_estatua": {
+          "dur": 2.1999773242630387,
+          "ini": 8.016689342403629
+        },
+        "golems/tormenta/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.242902494331066
+        },
+        "golems/tormenta/sfx/emerger": {
+          "dur": 2.522562358276644,
+          "ini": 11.15718820861678
+        },
+        "golems/tormenta/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.702675736961451
+        },
+        "golems/tormenta/sfx/paso_1": {
+          "dur": 0.439297052154195,
+          "ini": 15.336780045351475
+        },
+        "golems/tormenta/sfx/paso_2": {
+          "dur": 0.4393197278911565,
+          "ini": 15.789569160997733
+        },
+        "golems/tormenta/sfx/paso_3": {
+          "dur": 0.43517006802721087,
+          "ini": 16.248163265306122
+        },
+        "golems/tormenta/sfx/sentarse": {
+          "dur": 0.5189795918367347,
+          "ini": 16.718367346938777
+        },
+        "golems/tormenta/voz/emote_afirmar": {
+          "dur": 0.3611111111111111,
+          "ini": 17.252426303854875
+        },
+        "golems/tormenta/voz/emote_bostezo": {
+          "dur": 0.9870748299319728,
+          "ini": 17.629750566893424
+        },
+        "golems/tormenta/voz/emote_enojo": {
+          "dur": 0.4114285714285714,
+          "ini": 18.634013605442178
+        },
+        "golems/tormenta/voz/emote_negar": {
+          "dur": 0.34941043083900225,
+          "ini": 19.06358276643991
+        },
+        "golems/tormenta/voz/emote_pregunta": {
+          "dur": 0.40179138321995467,
+          "ini": 19.435102040816325
+        },
+        "golems/tormenta/voz/emote_risa": {
+          "dur": 0.7053514739229025,
+          "ini": 19.858866213151927
+        },
+        "golems/tormenta/voz/emote_saludo": {
+          "dur": 0.3359637188208617,
+          "ini": 20.578684807256234
+        },
+        "golems/tormenta/voz/emote_sorpresa": {
+          "dur": 0.26310657596371884,
+          "ini": 20.947301587301588
+        },
+        "golems/tormenta/voz/emote_triste": {
+          "dur": 0.5552154195011337,
+          "ini": 21.2259410430839
+        },
+        "golems/tormenta/voz/hablar_1": {
+          "dur": 0.582358276643991,
+          "ini": 21.80063492063492
+        },
+        "golems/tormenta/voz/hablar_2": {
+          "dur": 0.9944897959183674,
+          "ini": 22.401451247165532
+        },
+        "golems/tormenta/voz/hablar_3": {
+          "dur": 1.1480725623582766,
+          "ini": 23.431836734693878
+        },
+        "golems/tormenta/voz/silaba_01": {
+          "dur": 0.10351473922902495,
+          "ini": 24.61605442176871
+        },
+        "golems/tormenta/voz/silaba_02": {
+          "dur": 0.10247165532879819,
+          "ini": 24.73795918367347
+        },
+        "golems/tormenta/voz/silaba_03": {
+          "dur": 0.08403628117913832,
+          "ini": 24.85986394557823
+        },
+        "golems/tormenta/voz/silaba_04": {
+          "dur": 0.09827664399092971,
+          "ini": 24.958548752834467
+        },
+        "golems/tormenta/voz/silaba_05": {
+          "dur": 0.09929705215419501,
+          "ini": 25.089160997732428
+        },
+        "golems/tormenta/voz/silaba_06": {
+          "dur": 0.08034013605442177,
+          "ini": 25.219773242630385
+        },
+        "golems/tormenta/voz/silaba_07": {
+          "dur": 0.10811791383219954,
+          "ini": 25.324263038548754
+        },
+        "golems/tormenta/voz/silaba_08": {
+          "dur": 0.07707482993197279,
+          "ini": 25.46358276643991
+        },
+        "golems/tormenta/voz/silaba_09": {
+          "dur": 0.07625850340136055,
+          "ini": 25.56517006802721
+        },
+        "golems/tormenta/voz/silaba_10": {
+          "dur": 0.07705215419501134,
+          "ini": 25.666757369614512
+        }
+      },
+      "duracion": 25.76689342403628
+    },
+    "golem_volcan": {
+      "archivos": {
+        "golems/volcan/sfx/ambiente_bucle": {
+          "dur": 8,
+          "ini": 0
+        },
+        "golems/volcan/sfx/despertar_estatua": {
+          "dur": 2.1908843537414966,
+          "ini": 8.031201814058957
+        },
+        "golems/volcan/sfx/ding": {
+          "dur": 0.9,
+          "ini": 10.24
+        },
+        "golems/volcan/sfx/emerger": {
+          "dur": 2.4605442176870747,
+          "ini": 11.168798185941043
+        },
+        "golems/volcan/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 13.662040816326531
+        },
+        "golems/volcan/sfx/paso_1": {
+          "dur": 0.3404081632653061,
+          "ini": 15.275827664399094
+        },
+        "golems/volcan/sfx/paso_2": {
+          "dur": 0.3766893424036281,
+          "ini": 15.638639455782313
+        },
+        "golems/volcan/sfx/paso_3": {
+          "dur": 0.36077097505668937,
+          "ini": 16.033378684807257
+        },
+        "golems/volcan/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 16.410702947845806
+        },
+        "golems/volcan/voz/emote_afirmar": {
+          "dur": 0.3980045351473923,
+          "ini": 16.985396825396826
+        },
+        "golems/volcan/voz/emote_bostezo": {
+          "dur": 1.1180045351473924,
+          "ini": 17.412063492063492
+        },
+        "golems/volcan/voz/emote_enojo": {
+          "dur": 0.46800453514739226,
+          "ini": 18.5556462585034
+        },
+        "golems/volcan/voz/emote_negar": {
+          "dur": 0.39,
+          "ini": 19.051972789115645
+        },
+        "golems/volcan/voz/emote_pregunta": {
+          "dur": 0.44700680272108845,
+          "ini": 19.455419501133786
+        },
+        "golems/volcan/voz/emote_risa": {
+          "dur": 0.7699092970521542,
+          "ini": 19.91981859410431
+        },
+        "golems/volcan/voz/emote_saludo": {
+          "dur": 0.37900226757369615,
+          "ini": 20.718004535147394
+        },
+        "golems/volcan/voz/emote_sorpresa": {
+          "dur": 0.3,
+          "ini": 21.13015873015873
+        },
+        "golems/volcan/voz/emote_triste": {
+          "dur": 0.6290022675736961,
+          "ini": 21.45814058956916
+        },
+        "golems/volcan/voz/hablar_1": {
+          "dur": 0.8990476190476191,
+          "ini": 22.10249433106576
+        },
+        "golems/volcan/voz/hablar_2": {
+          "dur": 1.057392290249433,
+          "ini": 23.019682539682538
+        },
+        "golems/volcan/voz/hablar_3": {
+          "dur": 1.3084580498866214,
+          "ini": 24.105215419501135
+        },
+        "golems/volcan/voz/silaba_01": {
+          "dur": 0.11668934240362812,
+          "ini": 25.437460317460317
+        },
+        "golems/volcan/voz/silaba_02": {
+          "dur": 0.08648526077097506,
+          "ini": 25.582585034013604
+        },
+        "golems/volcan/voz/silaba_03": {
+          "dur": 0.09303854875283447,
+          "ini": 25.69578231292517
+        },
+        "golems/volcan/voz/silaba_04": {
+          "dur": 0.12120181405895691,
+          "ini": 25.820589569160997
+        },
+        "golems/volcan/voz/silaba_05": {
+          "dur": 0.0990249433106576,
+          "ini": 25.97732426303855
+        },
+        "golems/volcan/voz/silaba_06": {
+          "dur": 0.10757369614512471,
+          "ini": 26.093424036281178
+        },
+        "golems/volcan/voz/silaba_07": {
+          "dur": 0.08659863945578232,
+          "ini": 26.21532879818594
+        },
+        "golems/volcan/voz/silaba_08": {
+          "dur": 0.10151927437641724,
+          "ini": 26.33433106575964
+        },
+        "golems/volcan/voz/silaba_09": {
+          "dur": 0.07687074829931972,
+          "ini": 26.453333333333333
+        },
+        "golems/volcan/voz/silaba_10": {
+          "dur": 0.10682539682539682,
+          "ini": 26.543310657596372
+        }
+      },
+      "duracion": 26.65795918367347
+    }
+  }
+}

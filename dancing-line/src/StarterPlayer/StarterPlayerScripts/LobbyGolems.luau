@@ -27,8 +27,17 @@ local Carpeta = Modules:WaitForChild("Animales")
 local Golem = require(Carpeta:WaitForChild("Golem"))
 local AA = require(Carpeta:WaitForChild("AnimalAnimator"))
 local GolemsData = require(Carpeta:WaitForChild("GolemsData"))
+-- (18/11/2026) sus sonidos: balbuceo al hablar, emotes, pisadas, ambiente
+local GolemSonidos = nil
+pcall(function()
+	GolemSonidos = require(Carpeta:WaitForChild("Sonidos"):WaitForChild("GolemSonidos"))
+end)
+-- Lo que dice un golem al saludarle (balbucea, no habla ningún idioma).
+-- Sin explicar reglas del juego (LORE §9, regla 6).
+local SALUDOS_GOLEM = { "¡Hola, viajero!", "¡Qué alegría verte!", "¿Oyes el ritmo?", "Mmm… ¡hola!", "¡Buenas!" }
 
 local LobbyGolems = {}
+LobbyGolems.SALUDOS = SALUDOS_GOLEM
 
 -- Dónde vive cada uno: la zona del parque ("plaza" = la plaza del centro).
 LobbyGolems.ZONAS = {
@@ -332,6 +341,9 @@ function LobbyGolems.start(padre)
 				local mira = Vector3.new(Lobby.ORIGIN.X, p.Y, Lobby.ORIGIN.Z)
 				local modelo, anim = Golem.crear(nombre, CFrame.lookAt(p, mira), carpeta, gestor)
 				anim:cerebro({ centro = p, radio = LobbyGolems.PASEO, medio = "tierra" }, #lista + 7)
+				if GolemSonidos then
+					pcall(GolemSonidos.agregar, modelo, anim, nombre)
+				end
 				local d = GolemsData["golem_" .. nombre]
 				-- Saludar: saluda a su manera y luego se alegra
 				local raiz = modelo.PrimaryPart or modelo:FindFirstChildWhichIsA("BasePart")
@@ -353,6 +365,11 @@ function LobbyGolems.start(padre)
 							return
 						end
 						ocupado = true
+						if GolemSonidos then
+							pcall(GolemSonidos.ding, modelo)
+							local frases = LobbyGolems.SALUDOS
+							pcall(GolemSonidos.decir, modelo, frases[math.random(1, #frases)], { duracion = 2.6 })
+						end
 						anim:accion("saludar", {
 							alTerminar = function()
 								anim:accion("feliz", {

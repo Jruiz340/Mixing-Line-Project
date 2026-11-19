@@ -1,0 +1,13 @@
+FUENTES DE AUDIO — pack de sonidos golems + animales
+=====================================================
+Todo el audio de este pack es ORIGINAL y se generó por síntesis en código (Python 3 + numpy/scipy,
+codificado con ffmpeg/libvorbis). No hay grabaciones, muestras, librerías de sonido ni audio
+extraído de juegos, películas o internet.
+
+· Voces de golems: síntesis de formantes (fuente glotal + 3 resonadores) + capas de "material".
+· Animales: los mismos sintetizadores con perfiles por especie (ladrido, maullido, mugido, balido…),
+  ruido filtrado, síntesis modal y burbujas.
+· Pisadas, efectos y ambientes: ruido filtrado, síntesis modal, impulsos y bucles por fundido cruzado.
+
+Fuentes CC0 externas usadas: NINGUNA.
+Los scripts que regeneran todo están en codigo/_gen (golems.py, animales.py, dsp.py, voz.py, comun.py).
