@@ -6197,3 +6197,39 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
   en go, mancala, nim, tablut, serpientes, zorro).
 - FALTA (ver `PENDIENTES.md` 0000): la Galería bajo tierra en el sitio del
   laberinto, sus mesas, las fichas en 3D y la pantalla.
+
+### La Galería de juegos bajo tierra (18/11/2026)
+
+El dueño: "unos 20 juegos de mesa ... un pasadizo subterráneo bien grande"
+en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
+(`JuegosMesa.luau`); ahora el sitio, las mesas, las fichas y la pantalla.
+- **Fuera el laberinto** (`Lobby.MINIGAMES` ya no tiene `maze`; `Lobby.MAZE`
+  y sus funciones siguen, sin usarse; `minigameAt("maze")` da la Galería).
+- **`Lobby.GALERIA`** (`floor` -38, `ceil` -17, sala `hallW` 104 x `hallD`
+  84 desde `hallZ0` 4, hacia la plaza): caseta de piedra y nogal con tejado
+  a dos aguas y el letrero GALERÍA DE JUEGOS, barandilla alrededor del
+  hueco, escalera de dos tramos con descansillo y faroles (tramo A baja
+  hacia el fondo, tramo B vuelve hacia la plaza), y la sala: tablones,
+  ladrillo con zócalo, vigas, 8 columnas, alfombras, apliques y una lámpara
+  sobre cada mesa. `Lobby.carveGaleria()` cava el terreno del hueco al
+  final de `Lobby.build` (después de `groundUnderParts`).
+- **`Lobby.GALERIA_TABLES`**: 15 mesas (`galeria1..15`, una por juego de
+  `JM.ORDEN`, tres filas de cinco, `sala = "galeria"`); `clubTable`,
+  `tableFrame` (con `Lobby.galeriaFrame()`), `cellOffset` y `boardCell`
+  sirven para las dos salas. Tableros según `d.tablero`: casillas a/b/e,
+  líneas de lado a lado (go, cinco en línea), segmentos y diagonales (zorro,
+  alquerque), hexágonos corridos (Hex), hoyos (mancala), separadores de
+  latón (tres en raya gigante) y escaleras y serpientes dibujadas.
+- **BoardService**: busca también las mesas de la Galería; `fichaNueva`
+  pinta piedra, peón, rey (con corona), palito, semillas (bolitas y número),
+  ficha (las dos juntas) y X/O; manda `payload.info`.
+- **BoardGamesUI**: colores, nombres y casillas de cada juego (las que no
+  hay, invisibles), Hex corrido, separadores, botones **Pasar** (go) y
+  **Tirar el dado** (serpientes), puntos solo en los juegos que los piden
+  (pequeños y en la esquina) y la ayuda + lo que cuenta el juego en la pista.
+- Prueba del lobby: 15 mesas con dos sillas, tablero dentro de la sala y a
+  la altura de la mesa, sala entre el terreno y el disco. Las líneas
+  enteras dejaron el lobby bajo el tope de partes (la Galería ~1.300).
+- Visto con Play: caseta, escalera, sala, y partidas contra la máquina de Go,
+  Serpientes y escaleras y Mancala. Pruebas 426/427 (falla a veces una de
+  LobbyFauna, aleatoria y de antes), compila 422.

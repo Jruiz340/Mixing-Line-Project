@@ -3,6 +3,7 @@
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Lobby = require(Modules:WaitForChild("Lobby"))
+local BoardGames = require(Modules:WaitForChild("BoardGames"))
 
 local function cell(p)
 	return (p.X - Lobby.ORIGIN.X) / Lobby.U + 20, (p.Z - Lobby.ORIGIN.Z) / Lobby.U + 20
@@ -124,7 +125,7 @@ return function(t)
 	-- Los minijuegos tienen sus disparadores fuera de las salas, en su sitio.
 	local GAME_TRIGGERS = {
 		parkour = true, parkourStart = true, parkourDown = true, fish = true, parkourPuesto = true,
-		simon = true, tiles = true, maze = true, mazeStart = true, notes = true,
+		simon = true, tiles = true, notes = true,
 		portal = true,
 	}
 
@@ -485,34 +486,37 @@ return function(t)
 			local near = id == "maze" and Lobby.mazeEntry() or (Lobby.gameFrame(id) * CFrame.new(0, 0, 5)).Position
 			t.ok((near - Lobby.ORIGIN).Magnitude < (center - Lobby.ORIGIN).Magnitude, id .. ": la entrada, del lado del pueblo")
 		end
-		-- Laberinto perfecto: se llega de la entrada (columna del medio, fila
-		-- de la plaza) al centro.
-		local east, south = Lobby.mazeWalls()
-		local n = Lobby.MAZE.cells
-		local mid = (n + 1) // 2
-		local seen, queue = { [mid .. "," .. n] = true }, { { mid, n } }
-		while #queue > 0 do
-			local c = table.remove(queue)
-			local i, j = c[1], c[2]
-			local moves = {}
-			if i < n and not east[i][j] then table.insert(moves, { i + 1, j }) end
-			if i > 1 and not east[i - 1][j] then table.insert(moves, { i - 1, j }) end
-			if j < n and not south[i][j] then table.insert(moves, { i, j + 1 }) end
-			if j > 1 and not south[i][j - 1] then table.insert(moves, { i, j - 1 }) end
-			for _, m in ipairs(moves) do
-				local key = m[1] .. "," .. m[2]
-				if not seen[key] then
-					seen[key] = true
-					table.insert(queue, m)
+		-- (18/11/2026) el laberinto ya no está: en su sitio, la Galería
+		t.ok(model:FindFirstChild("Game_maze") == nil, "sin laberinto")
+	end)
+
+	t.test("la Galería de juegos: quince mesas con su juego y dos sillas, dentro de la sala y bajo el terreno", function()
+		local G = Lobby.GALERIA
+		local gal = model:FindFirstChild("Galeria")
+		t.ok(gal ~= nil, "la Galería se construye")
+		t.eq(#Lobby.GALERIA_TABLES, 15)
+		local hall = Lobby.galeriaFrame()
+		for _, def in ipairs(Lobby.GALERIA_TABLES) do
+			local tm = gal and gal:FindFirstChild("Table_" .. def.id)
+			t.ok(tm ~= nil, "mesa " .. def.id)
+			local seats = 0
+			for _, s in ipairs(tm and tm:GetChildren() or {}) do
+				if s:IsA("Seat") and s:GetAttribute("Table") == def.id then
+					seats += 1
 				end
 			end
+			t.eq(seats, 2, def.id .. ": dos sillas")
+			-- el tablero entero, dentro de la sala y a la altura de la mesa
+			local d = BoardGames.J.DEFS[def.game]
+			for _, rc in ipairs({ { 1, 1 }, { d.rows, d.cols }, { 1, d.cols }, { d.rows, 1 } }) do
+				local p = Lobby.boardCell(def.id, rc[1], rc[2]).Position
+				local loc = hall:PointToObjectSpace(p)
+				t.ok(math.abs(loc.X) < G.hallW / 2 - 4 and math.abs(loc.Z) < G.hallD / 2 - 4, def.id .. ": casilla dentro de la sala")
+				t.ok(p.Y > G.floor and p.Y < G.floor + 6, def.id .. ": a la altura de la mesa")
+			end
 		end
-		t.ok(seen[mid .. "," .. mid], "se llega al cofre del centro")
-		local count = 0
-		for _ in pairs(seen) do
-			count += 1
-		end
-		t.eq(count, n * n, "y a todas las celdas")
+		-- la sala, entre el terreno del parque (y = -16) y el disco de seguridad (-40)
+		t.ok(G.ceil <= -16.5 and G.floor >= -39, "sala entre el terreno y el disco")
 	end)
 
 	t.test("la vida del cliente se arma: nubes, montanas, pocos pajaros y patos", function()

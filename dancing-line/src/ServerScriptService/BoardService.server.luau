@@ -138,6 +138,95 @@ local RunService = game:GetService("RunService")
 local CLARO, OSCURO = "AjedrezArce", "AjedrezNogal"
 local LATON = rgb(206, 160, 76)
 
+--[[
+	(18/11/2026) LAS FICHAS DE LOS JUEGOS NUEVOS (JuegosMesa, la Galería):
+	J.ver dice su forma y su lado; aquí se arman a la medida de su casilla.
+	  piedra  disco (go, cinco en línea, hex, ataxx...)
+	  peon    disco con cuello y bola (hasami, avance, alquerque...)
+	  rey     el peón más alto con corona de latón (tablut)
+	  palito  un palito de madera tumbado (nim)
+	  semillas tantas bolitas como semillas, y el número encima (mancala)
+	  ficha   la ficha de serpientes (las dos juntas si comparten casilla)
+	  marca   X / O del tres en raya gigante
+]]
+local J = BoardGames.J
+for _, d in ipairs(J.ORDEN) do
+	SIDE_COLOR[d.id] = {
+		rgb(d.colores[1][1], d.colores[1][2], d.colores[1][3]),
+		rgb(d.colores[2][1], d.colores[2][2], d.colores[2][3]),
+	}
+end
+local function fichaNueva(m, cf, game, v)
+	local d = J.DEFS[game]
+	local s = d.celda
+	local info = J.ver(game, v)
+	if not info then
+		return
+	end
+	local colors = SIDE_COLOR[game]
+	local color = info.lado and colors[info.lado] or rgb(222, 190, 130)
+	local forma = info.forma
+	if forma == "piedra" then
+		column(m, cf, 0, 0.2, s * 0.82, color)
+		column(m, cf, 0.2, 0.04, s * 0.5, color:Lerp(Color3.new(1, 1, 1), 0.18))
+	elseif forma == "peon" or forma == "rey" or (forma == "ficha" and not info.dos) then
+		local alto = forma == "rey" and 1.4 or 1
+		column(m, cf, 0, 0.16, s * 0.72, color)
+		column(m, cf, 0.16, 0.36 * alto, s * 0.3, color)
+		part(m, Vector3.new(s * 0.4, s * 0.4, s * 0.4), cf * CFrame.new(0, 0.16 + 0.36 * alto + s * 0.15, 0), color, Enum.PartType.Ball)
+		if forma == "rey" or info.rey then
+			for i = 0, 5 do
+				local a = i / 6 * math.pi * 2
+				part(m, Vector3.new(0.09, 0.2, 0.09), cf * CFrame.new(math.cos(a) * s * 0.17, 0.16 + 0.36 * alto + s * 0.36, math.sin(a) * s * 0.17), LATON, nil, Enum.Material.Metal)
+			end
+		end
+	elseif forma == "ficha" then
+		-- las dos fichas en la misma casilla, una junto a la otra
+		for lado = 1, 2 do
+			local c2 = cf * CFrame.new((lado == 1 and -1 or 1) * s * 0.2, 0, 0)
+			column(m, c2, 0, 0.14, s * 0.4, colors[lado])
+			part(m, Vector3.new(s * 0.3, s * 0.3, s * 0.3), c2 * CFrame.new(0, 0.14 + s * 0.15, 0), colors[lado], Enum.PartType.Ball)
+		end
+	elseif forma == "palito" then
+		part(m, Vector3.new(s * 0.14, 0.12, s * 0.84), cf * CFrame.new(0, 0.07, 0), rgb(222, 186, 124), nil, Enum.Material.Wood)
+	elseif forma == "semillas" then
+		local n = info.n or 0
+		for i = 1, math.min(n, 12) do
+			local a = i * 2.4
+			local rr = s * 0.08 * math.sqrt(i)
+			local tono = ({ rgb(196, 160, 96), rgb(150, 110, 70), rgb(210, 190, 140) })[i % 3 + 1]
+			part(m, Vector3.new(0.2, 0.2, 0.2), cf * CFrame.new(math.cos(a) * rr, 0.1 + (i > 7 and 0.14 or 0), math.sin(a) * rr), tono, Enum.PartType.Ball, Enum.Material.Wood)
+		end
+		local anchor = part(m, Vector3.new(0.1, 0.1, 0.1), cf * CFrame.new(0, 0.6, 0), color)
+		anchor.Transparency = 1
+		local bb = Instance.new("BillboardGui")
+		bb.Size = UDim2.fromOffset(34, 22)
+		bb.MaxDistance = 40
+		bb.AlwaysOnTop = false
+		bb.Parent = anchor
+		local tl = Instance.new("TextLabel")
+		tl.BackgroundTransparency = 1
+		tl.Size = UDim2.fromScale(1, 1)
+		tl.FontFace = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.ExtraBold)
+		tl.TextScaled = true
+		tl.TextColor3 = rgb(239, 227, 200)
+		tl.TextStrokeTransparency = 0.3
+		tl.Text = tostring(n)
+		tl.Parent = bb
+	elseif forma == "marca" then
+		if info.lado == 1 then
+			for _, a in ipairs({ 45, -45 }) do
+				part(m, Vector3.new(s * 0.78, 0.16, 0.18), cf * CFrame.new(0, 0.1, 0) * CFrame.Angles(0, math.rad(a), 0), color)
+			end
+		else
+			for i = 0, 11 do
+				local a = i / 12 * math.pi * 2
+				part(m, Vector3.new(0.16, 0.16, s * 0.2), cf * CFrame.new(math.cos(a) * s * 0.3, 0.1, math.sin(a) * s * 0.3) * CFrame.Angles(0, -a, 0), color)
+			end
+		end
+	end
+end
+
 local function madera(model, lado)
 	for _, p in ipairs(model:GetDescendants()) do
 		if p:IsA("BasePart") then
@@ -216,7 +305,9 @@ local function render(t)
 			if v ~= nil then
 				local cf = Lobby.boardCell(t.def.id, r, c)
 				local m = celda(folder, r, c)
-				if game == "ajedrez" then
+				if J.DEFS[game] then
+					fichaNueva(m, cf, game, v)
+				elseif game == "ajedrez" then
 					chessPiece(m, cf, v.p, colors[v.s], v.s)
 					for _, p in ipairs(m:GetChildren()) do
 						if p:IsA("BasePart") and p.Color ~= colors[v.s] then
@@ -369,6 +460,8 @@ local function send(t)
 				if not state.over and state.turn == side then
 					payload.legal = BoardGames.legal(state)
 				end
+				-- (18/11/2026) lo que cuenta cada juego nuevo (puntos, granero...)
+				payload.info = BoardGames.info(state)
 			end
 			boardUpdate:FireClient(player, payload)
 		end
@@ -543,10 +636,20 @@ local function setup(lobby)
 		warn("BoardService: no hay club en el lobby")
 		return
 	end
+	-- (18/11/2026) y las quince mesas de la Galería, bajo tierra
+	local galeria = lobby:FindFirstChild("Galeria", true) or lobby:WaitForChild("Galeria", 30)
+	local todas = {}
 	for _, def in ipairs(Lobby.CLUB_TABLES) do
+		table.insert(todas, { def = def, sala = club })
+	end
+	for _, def in ipairs(Lobby.GALERIA_TABLES) do
+		table.insert(todas, { def = def, sala = galeria })
+	end
+	for _, entry in ipairs(todas) do
+		local def = entry.def
 		local t = { def = def, players = {}, seats = {} }
 		tables[def.id] = t
-		local tm = club:WaitForChild("Table_" .. def.id, 10)
+		local tm = entry.sala and entry.sala:WaitForChild("Table_" .. def.id, 10)
 		if tm then
 			for _, seat in ipairs(tm:GetChildren()) do
 				if seat:IsA("Seat") then

@@ -52,6 +52,15 @@ local SIDE_NAME = {
 -- (18/11/2026) el club remodelado: la pantalla con el estilo v5 (madera,
 -- pergamino, Nunito y Mixing Rótulo); las damas en madera como en la mesa
 SIDE_COLOR.damas = { rgb(232, 212, 172), rgb(92, 60, 40) }
+-- (18/11/2026) los quince juegos nuevos de la Galería (JuegosMesa)
+local J = BoardGames.J
+for _, d in ipairs(J.ORDEN) do
+	SIDE_COLOR[d.id] = { rgb(d.colores[1][1], d.colores[1][2], d.colores[1][3]), rgb(d.colores[2][1], d.colores[2][2], d.colores[2][3]) }
+	SIDE_NAME[d.id] = d.nombres
+end
+local function c3(t, def)
+	return t and rgb(t[1], t[2], t[3]) or def
+end
 local NUNITO = "rbxasset://fonts/families/Nunito.json"
 local CREMA, NEUTRO = rgb(239, 227, 200), rgb(203, 191, 169)
 
@@ -176,6 +185,14 @@ function BoardGamesUI.start(ctx)
 	local againButton = boton("Again", "Otra partida", 200, true, function()
 		ask("again")
 	end)
+	-- (18/11/2026) el go se puede pasar; en serpientes se tira el dado
+	local passButton = boton("Pass", "Pasar", 140, false, function()
+		ask("move", { pasar = true })
+	end)
+	local diceButton = boton("Dice", "Tirar el dado", 200, true, function()
+		ask("move", { tirar = true })
+	end)
+	passButton.Visible, diceButton.Visible = false, false
 	local hint = label("Salta para levantarte (a media partida es rendirse).", 12, 0, 18, NEUTRO)
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Position = UDim2.new(0, 16, 1, -10)
@@ -212,7 +229,11 @@ function BoardGamesUI.start(ctx)
 		if not data or not data.legal or data.over then
 			return
 		end
-		if data.game == "tres" or data.game == "reversi" then
+		local jd = J.DEFS[data.game]
+		if jd and jd.tipo == "dado" then
+			return
+		end
+		if data.game == "tres" or data.game == "reversi" or (jd and jd.tipo == "poner") then
 			ask("move", { r = r, c = c })
 		elseif data.game == "cuatro" then
 			ask("move", { c = c })
@@ -247,9 +268,11 @@ function BoardGamesUI.start(ctx)
 			child:Destroy()
 		end
 		cells = {}
-		local size = math.floor(math.min(360 / g.cols, 360 / g.rows))
-		board.Size = UDim2.new(0, size * g.cols + 8, 0, size * g.rows + 8)
-		board.BackgroundColor3 = data.game == "cuatro" and rgb(74, 52, 36) or data.game == "tres" and rgb(239, 227, 200)
+		local jd = J.DEFS[data.game]
+		local hexCols = (jd and jd.hex) and (g.rows - 1) / 2 or 0
+		local size = math.floor(math.min(360 / (g.cols + hexCols), 360 / g.rows))
+		board.Size = UDim2.new(0, size * (g.cols + hexCols) + 8, 0, size * g.rows + 8)
+		board.BackgroundColor3 = jd and c3(jd.tablero.fondo, rgb(92, 66, 46)) or data.game == "cuatro" and rgb(74, 52, 36) or data.game == "tres" and rgb(239, 227, 200)
 			or data.game == "reversi" and rgb(16, 52, 32) or rgb(120, 84, 60)
 		for sr = 1, g.rows do
 			for sc = 1, g.cols do
@@ -259,10 +282,52 @@ function BoardGamesUI.start(ctx)
 				b.AutoButtonColor = false
 				b.Text = ""
 				b.BorderSizePixel = 0
-				b.Position = UDim2.new(0, 4 + (sc - 1) * size, 0, 4 + (sr - 1) * size)
+				-- (el Hex: cada fila de la pantalla, media casilla más a la derecha)
+				local dx = hexCols > 0 and (g.rows - sr) * size / 2 or 0
+				b.Position = UDim2.new(0, 4 + (sc - 1) * size + dx, 0, 4 + (sr - 1) * size)
 				b.Size = UDim2.new(0, size, 0, size)
 				b.Parent = board
-				if data.game == "tres" then
+				if jd then
+					local kind = J.casilla(data.game, r, c)
+					if not kind then
+						b.BackgroundTransparency = 1
+						b.Active = false
+					else
+						local tb = jd.tablero
+						b.BackgroundColor3 = kind == "b" and c3(tb.b, c3(tb.a)) or kind == "e" and c3(tb.e, rgb(168, 128, 60)) or c3(tb.a)
+						local stroke = Instance.new("UIStroke")
+						stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+						stroke.Color = c3(tb.fondo, rgb(92, 66, 46))
+						stroke.Thickness = 1
+						stroke.Parent = b
+						if jd.hex or jd.ficha == "semillas" then
+							local rc = Instance.new("UICorner")
+							rc.CornerRadius = UDim.new(jd.hex and 0.35 or 0.5, 0)
+							rc.Parent = b
+						end
+						-- el tres en raya gigante: los nueve tableros, separados
+						if tb.separa and c % tb.separa == 0 and c < g.cols then
+							local sep = Instance.new("Frame")
+							sep.BackgroundColor3 = rgb(217, 164, 65)
+							sep.BorderSizePixel = 0
+							sep.AnchorPoint = Vector2.new(0.5, 0)
+							sep.Position = UDim2.new(data.you == 2 and 0 or 1, 0, 0, 0)
+							sep.Size = UDim2.new(0, 3, 1, 0)
+							sep.ZIndex = 4
+							sep.Parent = b
+						end
+						if tb.separa and r % tb.separa == 0 and r < g.rows then
+							local sep = Instance.new("Frame")
+							sep.BackgroundColor3 = rgb(217, 164, 65)
+							sep.BorderSizePixel = 0
+							sep.AnchorPoint = Vector2.new(0, 0.5)
+							sep.Position = UDim2.new(0, 0, data.you == 2 and 1 or 0, 0)
+							sep.Size = UDim2.new(1, 0, 0, 3)
+							sep.ZIndex = 4
+							sep.Parent = b
+						end
+					end
+				elseif data.game == "tres" then
 					b.BackgroundColor3 = rgb(239, 227, 200)
 					local stroke = Instance.new("UIStroke")
 					stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
@@ -370,7 +435,68 @@ function BoardGamesUI.start(ctx)
 				if rim then
 					rim.Thickness = 0
 				end
-				if data.game == "cuatro" then
+				local jd = J.DEFS[data.game]
+				if jd then
+					-- (18/11/2026) las fichas de los juegos nuevos
+					local info = v ~= nil and J.ver(data.game, v) or nil
+					cell.dot.Visible = false
+					cell.piece.Size = UDim2.new(0.78, 0, 0.78, 0)
+					local pc = cell.piece:FindFirstChildOfClass("UICorner")
+					if pc then
+						pc.CornerRadius = UDim.new(1, 0)
+					end
+					if info then
+						local forma = info.forma
+						if forma == "marca" then
+							cell.glyph.Text = info.lado == 1 and "X" or "O"
+							cell.glyph.TextColor3 = colors[info.lado]
+						elseif forma == "semillas" then
+							cell.glyph.Text = tostring(info.n or 0)
+							cell.glyph.TextColor3 = rgb(239, 227, 200)
+							cell.glyph.TextStrokeColor3 = rgb(40, 28, 20)
+							cell.glyph.TextStrokeTransparency = 0.2
+						elseif forma == "palito" then
+							cell.piece.Visible = true
+							cell.piece.Size = UDim2.new(0.18, 0, 0.82, 0)
+							cell.piece.BackgroundColor3 = rgb(222, 186, 124)
+							if pc then
+								pc.CornerRadius = UDim.new(0.3, 0)
+							end
+						elseif info.dos then
+							cell.piece.Visible = true
+							cell.piece.BackgroundColor3 = colors[1]
+							cell.glyph.Text = "2"
+							cell.glyph.TextColor3 = rgb(255, 255, 255)
+						else
+							cell.piece.Visible = true
+							cell.piece.BackgroundColor3 = colors[info.lado] or rgb(200, 200, 200)
+							if rim and colors[info.lado] then
+								rim.Thickness = 2
+								rim.Color = colors[info.lado]:Lerp(Color3.new(0, 0, 0), 0.45)
+							end
+							if info.rey or forma == "rey" then
+								cell.glyph.Text = "R"
+								cell.glyph.TextColor3 = rgb(255, 214, 90)
+								cell.glyph.TextStrokeColor3 = rgb(60, 40, 20)
+								cell.glyph.TextStrokeTransparency = 0.3
+							end
+						end
+					end
+					-- donde puedes poner, solo en los que lo piden (mancala,
+					-- tres en raya gigante): en el go o el hex, todo el tablero
+					-- lleno de puntos estorbaba
+					if jd.tipo == "poner" and data.legal and jd.puntos then
+						for _, m in ipairs(data.legal) do
+							if m.r == r and m.c == c then
+								-- pequeño y en la esquina: no tapa las semillas ni la marca
+								cell.dot.Position = UDim2.new(0.82, 0, 0.18, 0)
+								cell.dot.Size = UDim2.new(0.24, 0, 0.24, 0)
+								cell.dot.Visible = true
+								break
+							end
+						end
+					end
+				elseif data.game == "cuatro" then
 					cell.piece.Visible = true
 					cell.piece.BackgroundColor3 = v and colors[v] or rgb(40, 28, 20)
 				elseif data.game == "reversi" then
@@ -414,7 +540,9 @@ function BoardGamesUI.start(ctx)
 						end
 					end
 				end
-				cell.dot.Visible = targets[r .. "," .. c] == true
+				if not J.DEFS[data.game] or J.DEFS[data.game].tipo ~= "poner" then
+					cell.dot.Visible = targets[r .. "," .. c] == true
+				end
 				-- en el Reversi, un punto donde puedes poner
 				if data.game == "reversi" and data.legal and not v then
 					for _, m in ipairs(data.legal) do
@@ -449,6 +577,25 @@ function BoardGamesUI.start(ctx)
 		-- En ajedrez, que quiere decir cada letra.
 		hint.Text = data.game == "ajedrez" and "R rey · D dama · T torre · A alfil · C caballo · P peón"
 			or "Salta para levantarte (a media partida es rendirse)."
+		-- (18/11/2026) los juegos nuevos: cómo se juega y lo que llevan
+		local jdef = J.DEFS[data.game]
+		hint.Size = UDim2.new(1, -32, 0, jdef and 34 or 18)
+		hint.TextSize = jdef and 11 or 12
+		if jdef then
+			hint.Text = (data.info and (tostring(data.info) .. "   ·   ") or "") .. (jdef.ayuda or "")
+			local hayPasar, hayDado = false, false
+			for _, m in ipairs(data.legal or {}) do
+				if m.pasar then
+					hayPasar = true
+				elseif m.tirar then
+					hayDado = true
+				end
+			end
+			passButton.Visible = hayPasar and data.over == nil
+			diceButton.Visible = hayDado and data.over == nil
+		else
+			passButton.Visible, diceButton.Visible = false, false
+		end
 		local names = data.names or {}
 		local you = data.you
 		local mine, theirs = SIDE_NAME[data.game][you], SIDE_NAME[data.game][3 - you]

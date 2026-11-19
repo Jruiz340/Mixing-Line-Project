@@ -321,7 +321,8 @@ Lobby.MINIGAMES = {
 	tiles = { at = { 45.5, 45.5 }, pathFrom = { 37.5, 37.5 }, radius = 5.5 },
 	-- 04/11/2026: más grande (13 x 13) y un poco más cerca del parque
 	-- para no tocar el seto con las puertas.
-	maze = { at = { -6.5, 46.5 }, pathFrom = { 3.5, 38.5 }, radius = 9.5 },
+	-- (18/11/2026) el LABERINTO se fue: en su sitio, la entrada de la
+	-- GALERÍA DE JUEGOS bajo tierra (Lobby.GALERIA, más abajo)
 	-- 04/11/2026: la lluvia de notas pasó al hueco del lago viejo (su
 	-- sitio, pasada la avenida, es ahora la zona del lago).
 	notes = { at = { 36, 4 }, pathFrom = { 26, 14 }, radius = 7 },
@@ -336,6 +337,23 @@ Lobby.MINIGAMES = {
 	delataba el centro.
 ]]
 Lobby.MAZE = { cells = 13, size = 6.5, seed = 2027, height = 16 }
+--[[
+	(18/11/2026) LA GALERÍA DE JUEGOS, BAJO TIERRA. El dueño: "unos 20
+	juegos de mesa ... un pasadizo subterráneo bien grande" en lugar del
+	laberinto. En la superficie, una caseta de piedra y madera con el
+	letrero; dentro, una escalera de dos tramos con descansillo que baja a
+	una SALA grande (suelo en `floor`, techo en `ceil`, absolutos) con las
+	quince mesas de los juegos nuevos (JuegosMesa). El terreno del parque
+	llega a y = -16 y el disco de seguridad está entre -64 y -40: la sala
+	queda en medio; solo se cava el terreno donde baja la escalera.
+	Marco: el de los minijuegos (z hacia la plaza); la sala va hacia la
+	plaza, de z = `hallZ0` a `hallZ0 + hallD`, y de ancho `hallW`.
+]]
+Lobby.GALERIA = {
+	at = { -6.5, 46.5 }, pathFrom = { 3.5, 38.5 }, radius = 9.5,
+	floor = -38, ceil = -17,
+	hallW = 104, hallD = 84, hallZ0 = 4,
+}
 -- Lo que mide cada juego (studs), para el constructor y el cliente.
 Lobby.GAME_SIZE = {
 	simon = { pad = 10, gap = 12, stage = 40, arch = 25, leave = 34 },
@@ -345,7 +363,8 @@ Lobby.GAME_SIZE = {
 
 -- El centro de un minijuego, en el mundo (a ras del cesped).
 function Lobby.minigameAt(id)
-	local g = Lobby.MINIGAMES[id]
+	-- (18/11/2026) la Galería (y "maze", el laberinto de antes, en su sitio)
+	local g = Lobby.MINIGAMES[id] or ((id == "galeria" or id == "maze") and Lobby.GALERIA)
 	return Lobby.at(g.at[1], g.at[2], -0.25)
 end
 
@@ -451,6 +470,7 @@ Lobby.ZONES = {
 for _, g in pairs(Lobby.MINIGAMES) do
 	table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = g.pathFrom })
 end
+table.insert(Lobby.ZONES, { at = Lobby.GALERIA.at, radius = Lobby.GALERIA.radius + 1.5, pathFrom = Lobby.GALERIA.pathFrom })
 table.insert(Lobby.ZONES, { at = Lobby.WORLD_ZONE.at, radius = Lobby.WORLD_ZONE.radius / Lobby.U + 2, pathFrom = Lobby.WORLD_ZONE.pathFrom })
 
 --[[
@@ -482,6 +502,22 @@ Lobby.TABLE_HEIGHT = 3.6
 Lobby.BOARD_TOP = Lobby.TABLE_HEIGHT + 1.13
 -- Lo que mide cada casilla en la mesa.
 Lobby.CELL = { ajedrez = 0.9, damas = 0.9, cuatro = 1, tres = 2, reversi = 0.9 }
+--[[
+	(18/11/2026) LAS MESAS DE LA GALERÍA: los quince juegos nuevos
+	(JuegosMesa), en tres filas de cinco. `x`, `z` en el marco de la sala
+	(Lobby.galeriaFrame: su centro, z hacia la plaza). `sala = "galeria"`.
+	Cada casilla mide lo que diga su juego (`celda`).
+]]
+local JM = require(script.Parent:WaitForChild("JuegosMesa"))
+Lobby.GALERIA_TABLES = {}
+do
+	local xs, zs = { -40, -20, 0, 20, 40 }, { -24, 0, 24 }
+	for i, d in ipairs(JM.ORDEN) do
+		local fila, col = math.floor((i - 1) / 5) + 1, (i - 1) % 5 + 1
+		table.insert(Lobby.GALERIA_TABLES, { id = "galeria" .. i, game = d.id, x = xs[col], z = zs[fila], sala = "galeria" })
+		Lobby.CELL[d.id] = d.celda
+	end
+end
 table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lobby.U + 1.5, pathFrom = Lobby.CLUB.pathFrom })
 
 --[[
@@ -697,13 +733,40 @@ function Lobby.clubTable(id)
 			return t
 		end
 	end
+	for _, t in ipairs(Lobby.GALERIA_TABLES) do
+		if t.id == id then
+			return t
+		end
+	end
 	return nil
+end
+
+--[[
+	(18/11/2026) El marco de la sala de la Galería: su centro, a la altura
+	en que el club tiene la tarima (el suelo de la sala queda 0,8 por
+	encima, como la tarima del club: las mesas se arman igual).
+]]
+function Lobby.galeriaFrame()
+	local G = Lobby.GALERIA
+	local gf = gameFrame("galeria")
+	return gf * CFrame.new(0, (G.floor - 0.8) - gf.Position.Y, G.hallZ0 + G.hallD / 2)
 end
 
 -- El centro de la tabla de una mesa (encima del tablero), en el mundo.
 function Lobby.tableFrame(id)
 	local t = Lobby.clubTable(id)
-	return Lobby.clubFrame() * CFrame.new(t.x, Lobby.BOARD_TOP, t.z)
+	local base = t.sala == "galeria" and Lobby.galeriaFrame() or Lobby.clubFrame()
+	return base * CFrame.new(t.x, Lobby.BOARD_TOP, t.z)
+end
+
+-- (18/11/2026) Dónde va la casilla (r, c) de un juego nuevo, en el marco
+-- de su mesa: la fila 1 del lado del jugador 1 (-z), la columna 1 a su
+-- izquierda; en el Hex cada fila corrida media casilla más que la de antes.
+function Lobby.cellOffset(game, r, c)
+	local d = JM.DEFS[game]
+	local cell = d.celda
+	local shift = d.hex and ((r - 1) / 2 - (d.rows - 1) / 4) or 0
+	return ((d.cols + 1) / 2 - c - shift) * cell, (r - (d.rows + 1) / 2) * cell
 end
 
 --[[
@@ -715,6 +778,10 @@ function Lobby.boardCell(id, r, c)
 	local t = Lobby.clubTable(id)
 	local f = Lobby.tableFrame(id)
 	local cell = Lobby.CELL[t.game]
+	if JM.DEFS[t.game] then
+		local x, z = Lobby.cellOffset(t.game, r, c)
+		return f * CFrame.new(x, 0, z)
+	end
 	if t.game == "cuatro" then
 		-- (La columna 1 a la izquierda del jugador 1, como en su pantalla.)
 		return f * CFrame.new((4 - c) * cell, 0.62 + (r - 0.5) * cell, 0)
@@ -4768,6 +4835,375 @@ local function bigScreen(group, k, x, z, w, name, text, color)
 	return back
 end
 
+--[[
+	(18/11/2026) LA GALERÍA DE JUEGOS, construida (ver Lobby.GALERIA y
+	Lobby.GALERIA_TABLES). Arriba, una caseta de piedra y nogal con su
+	letrero y una barandilla alrededor del hueco; dentro, la escalera de dos
+	tramos (el primero baja hacia el fondo, el segundo vuelve hacia la
+	plaza) con faroles; abajo, la sala: suelo de tablones, paredes de
+	ladrillo con zócalo de madera, vigas, columnas de piedra, alfombras, una
+	lámpara sobre cada mesa y el letrero del fondo. Las mesas se arman como
+	las del club, con el tablero de su juego (casillas, líneas, hexágonos,
+	hoyos, escaleras y serpientes, según JuegosMesa).
+]]
+local function galeriaMesa(group, hk, t)
+	local wood, darkWood, ink = rgb(176, 122, 69), rgb(107, 68, 41), rgb(74, 46, 28)
+	local brass, cream = rgb(217, 164, 65), rgb(242, 234, 216)
+	local d = JM.DEFS[t.game]
+	local tg = Instance.new("Model")
+	tg.Name = "Table_" .. t.id
+	tg.Parent = group
+	local tk = kit(tg, hk.at(t.x, 0, t.z).Position, hk.frame.LookVector * -1)
+	local H = Lobby.TABLE_HEIGHT
+	tk.cyl("TableFoot", 0.4, 4, 0, 1, 0, darkWood, Enum.Material.WoodPlanks, true)
+	tk.box("TableLeg", Vector3.new(1.2, H - 1, 1.2), 0, 0.8 + (H - 1) / 2, 0, darkWood, Enum.Material.WoodPlanks, true)
+	tk.box("TableTop", Vector3.new(11, 0.5, 10), 0, H - 0.05 + 0.8, 0, wood, Enum.Material.WoodPlanks, true)
+	local top = H + 0.8 + 0.2
+	local cell = d.celda
+	local tb = d.tablero
+	local function col(c3)
+		return c3 and rgb(c3[1], c3[2], c3[3]) or nil
+	end
+	local fondo, ca, cb = col(tb.fondo), col(tb.a), col(tb.b)
+	local ce = col(tb.e) or rgb(168, 128, 60)
+	-- lo que mide el tablero (el Hex, con su corrimiento)
+	local w = (d.cols + (d.hex and (d.rows - 1) / 2 or 0)) * cell
+	local h = d.rows * cell
+	tk.box("BoardEdge", Vector3.new(w + 0.7, 0.2, h + 0.7), 0, top - 0.02, 0, fondo, Enum.Material.Wood)
+	tk.box("BoardBrass", Vector3.new(w + 0.3, 0.12, h + 0.3), 0, top + 0.05, 0, brass, Enum.Material.Metal)
+	local function at(r, c)
+		return Lobby.cellOffset(t.game, r, c)
+	end
+	local Y = top + 0.1
+	if tb.lineas then
+		-- tablero de LÍNEAS (go, cinco en línea, zorro, alquerque): las
+		-- piedras van en los cruces
+		tk.box("BoardFace", Vector3.new(w - 0.05, 0.06, h - 0.05), 0, Y, 0, ca, Enum.Material.Wood)
+		local function seg(r1, c1, r2, c2)
+			local x1, z1 = at(r1, c1)
+			local x2, z2 = at(r2, c2)
+			local a, b = Vector3.new(x1, 0, z1), Vector3.new(x2, 0, z2)
+			local len = (b - a).Magnitude
+			local mid = (a + b) / 2
+			local p = tk.box("Line", Vector3.new(0.07, 0.03, len + 0.07), mid.X, Y + 0.045, mid.Z, ink)
+			p.CFrame = tk.frame * CFrame.lookAt(Vector3.new(mid.X, Y + 0.045, mid.Z), Vector3.new(b.X, Y + 0.045, b.Z))
+		end
+		-- tablero entero y sin diagonales (go, cinco en línea): una línea
+		-- por fila y por columna, de lado a lado (muchas menos piezas)
+		local entero = not d.valida and not tb.diagonales
+		if entero then
+			for r = 1, d.rows do
+				seg(r, 1, r, d.cols)
+			end
+			for c = 1, d.cols do
+				seg(1, c, d.rows, c)
+			end
+		end
+		for r = 1, entero and 0 or d.rows do
+			for c = 1, d.cols do
+				if JM.valida(d, r, c) then
+					local dirs = { { 0, 1 }, { 1, 0 } }
+					if tb.diagonales and (r + c) % 2 == 0 then
+						table.insert(dirs, { 1, 1 })
+						table.insert(dirs, { 1, -1 })
+					end
+					for _, dd in ipairs(dirs) do
+						local r2, c2 = r + dd[1], c + dd[2]
+						if JM.valida(d, r2, c2) then
+							seg(r, c, r2, c2)
+						end
+					end
+				end
+			end
+		end
+	else
+		for r = 1, d.rows do
+			for c = 1, d.cols do
+				local kind = JM.casilla(t.game, r, c)
+				if kind then
+					local x, z = at(r, c)
+					local color = kind == "b" and (cb or ca) or kind == "e" and ce or ca
+					if d.hex or d.ficha == "semillas" then
+						-- casillas redondas: el Hex y los hoyos del mancala
+						tk.cyl("Square", 0.06, cell * 0.92, x, Y, z, color, Enum.Material.Wood)
+					else
+						tk.box("Square", Vector3.new(cell * 0.94, 0.06, cell * 0.94), x, Y, z, color, Enum.Material.Wood)
+					end
+				end
+			end
+		end
+		-- el tres en raya gigante: los nueve tableros pequeños, separados
+		if tb.separa then
+			local n = tb.separa
+			for k2 = 1, math.floor(d.rows / n) - 1 do
+				local edge = k2 * n + 0.5
+				local x1 = ((d.cols + 1) / 2 - edge) * cell
+				local z1 = (edge - (d.rows + 1) / 2) * cell
+				tk.box("Separa", Vector3.new(0.16, 0.08, h), x1, Y + 0.05, 0, brass, Enum.Material.Metal)
+				tk.box("Separa", Vector3.new(w, 0.08, 0.16), 0, Y + 0.05, z1, brass, Enum.Material.Metal)
+			end
+		end
+		-- serpientes y escaleras, dibujadas en su tablero
+		if t.game == "serpientes" then
+			local S = JM.DEFS.serpientes
+			local function pos(n)
+				local r, c = JM.casillaDe(n)
+				local x, z = at(r, c)
+				return Vector3.new(x, Y + 0.08, z)
+			end
+			for a, b in pairs(S.ESCALERAS) do
+				local p1, p2 = pos(a), pos(b)
+				local dir = (p2 - p1).Unit
+				local side = Vector3.yAxis:Cross(dir).Unit * 0.18
+				for _, sg in ipairs({ -1, 1 }) do
+					local q1, q2 = p1 + side * sg, p2 + side * sg
+					local rail = tk.box("Escalera", Vector3.new(0.06, 0.05, (q2 - q1).Magnitude), 0, 0, 0, rgb(150, 104, 60), Enum.Material.Wood)
+					rail.CFrame = tk.frame * CFrame.lookAt((q1 + q2) / 2, q2)
+				end
+				local n = math.floor((p2 - p1).Magnitude / 0.35)
+				for i = 1, n - 1 do
+					local m = p1 + (p2 - p1) * (i / n)
+					local rung = tk.box("Peldano", Vector3.new(0.4, 0.04, 0.05), 0, 0, 0, rgb(170, 122, 72), Enum.Material.Wood)
+					rung.CFrame = tk.frame * CFrame.lookAt(m, m + side)
+					rung.Size = Vector3.new(0.05, 0.04, 0.4)
+				end
+			end
+			for a, b in pairs(S.SERPIENTES) do
+				local p1, p2 = pos(a), pos(b)
+				local tramos = 6
+				local prev = p1
+				local side = Vector3.yAxis:Cross((p2 - p1).Unit)
+				for i = 1, tramos do
+					local f = i / tramos
+					local q = p1:Lerp(p2, f) + side * math.sin(f * math.pi * 2) * 0.22
+					local body = tk.box("Serpiente", Vector3.new(0.16, 0.08, (q - prev).Magnitude + 0.08), 0, 0, 0, rgb(70, 126, 66), Enum.Material.SmoothPlastic)
+					body.CFrame = tk.frame * CFrame.lookAt((q + prev) / 2, q)
+					prev = q
+				end
+				local head = tk.box("SerpienteCabeza", Vector3.new(0.28, 0.12, 0.28), 0, 0, 0, rgb(56, 104, 54), Enum.Material.SmoothPlastic)
+				head.CFrame = tk.frame * CFrame.new(p1)
+			end
+		end
+	end
+	-- el nombre del juego, grabado en las dos puntas de la mesa
+	local plaque = tk.box("TablePlaque", Vector3.new(0.25, 1.1, 4.4), 5.2, top + 0.55, 0, ink, Enum.Material.WoodPlanks)
+	headerSign(plaque, string.upper(d.name), cream, Enum.NormalId.Right)
+	headerSign(plaque, string.upper(d.name), cream, Enum.NormalId.Left)
+	-- las dos sillas, mirando a la mesa (como en el club)
+	for side = 1, 2 do
+		local z = side == 1 and -6.1 or 6.1
+		local seatPos = tk.at(0, 2.6, z).Position
+		local tableAt = tk.at(0, 2.6, 0).Position
+		local seat = Instance.new("Seat")
+		seat.Name = "BoardSeat"
+		seat.Anchored = true
+		seat.Size = Vector3.new(3.2, 0.6, 2.6)
+		seat.Color = side == 1 and rgb(140, 46, 62) or rgb(48, 80, 132)
+		seat.Material = Enum.Material.Fabric
+		seat.TopSurface = Enum.SurfaceType.Smooth
+		seat.CFrame = CFrame.lookAt(seatPos, tableAt)
+		seat:SetAttribute("Table", t.id)
+		seat:SetAttribute("Side", side)
+		seat.Parent = tg
+		for _, p in ipairs({
+			{ "SeatBack", Vector3.new(3.2, 3, 0.4), CFrame.new(0, 1.5, 1.3) },
+			{ "SeatBase", Vector3.new(2.6, 1.6, 2), CFrame.new(0, -1.1, 0) },
+		}) do
+			local part = Instance.new("Part")
+			part.Name = p[1]
+			part.Anchored = true
+			part.Size = p[2]
+			part.Color = darkWood
+			part.Material = Enum.Material.WoodPlanks
+			part.CFrame = seat.CFrame * p[3]
+			part.Parent = tg
+		end
+	end
+	-- la lámpara de la mesa: un aro de latón colgado con su bombilla
+	local lampY = (Lobby.GALERIA.ceil - Lobby.GALERIA.floor) - 3.4 + 0.8
+	tk.box("LampRod", Vector3.new(0.15, 3, 0.15), 0, lampY + 1.9, 0, ink)
+	tk.cyl("LampRing", 0.25, 3.4, 0, lampY, 0, brass, Enum.Material.Metal)
+	local bulb = tk.ball("LampBulb", 1, 0, lampY - 0.3, 0, rgb(255, 222, 160), Enum.Material.Neon)
+	local light = Instance.new("PointLight")
+	light.Color = rgb(255, 214, 150)
+	light.Range = 22
+	light.Brightness = 1.3
+	light.Shadows = false
+	light.Parent = bulb
+end
+
+local function galeria(model)
+	local G = Lobby.GALERIA
+	local group = Instance.new("Model")
+	group.Name = "Galeria"
+	group.Parent = model
+	local gf = gameFrame("galeria")
+	local k = kit(group, gf.Position, -gf.LookVector)
+	local stone, stoneD, wood, walnut, brass, cream = rgb(150, 142, 130), rgb(104, 98, 92), rgb(176, 122, 69), rgb(107, 68, 41), rgb(217, 164, 65), rgb(242, 234, 216)
+	local brick = rgb(132, 96, 78)
+	local D = G.floor - gf.Position.Y -- el suelo de la sala (relativo)
+	local C = G.ceil - gf.Position.Y -- su techo
+	local RUN = 1.58
+	--------------------------------------------------------------
+	-- LA ESCALERA: tramo A (x -4) baja hacia el fondo; descansillo;
+	-- tramo B (x +4) vuelve hacia la plaza hasta el suelo de la sala.
+	--------------------------------------------------------------
+	local Z0 = 6
+	for i = 1, 19 do
+		k.box("StepA", Vector3.new(7, 1.2, RUN + 0.02), -4, -i - 0.6 + 1, Z0 - (i - 0.5) * RUN, stone, Enum.Material.Slate, true)
+	end
+	local zLand = Z0 - 19 * RUN -- -24
+	k.box("Landing", Vector3.new(16.4, 1.2, 9), 0, -20 - 0.6 + 1, zLand - 4.5, stone, Enum.Material.Slate, true)
+	local nB = 18
+	local dropB = (-19 - D) / nB
+	for j = 1, nB do
+		local yTop = -19 - j * dropB
+		k.box("StepB", Vector3.new(7, 1.2, RUN + 0.02), 4, yTop - 0.6, zLand + (j - 0.5) * RUN, stone, Enum.Material.Slate, true)
+	end
+	-- las paredes del hueco de la escalera (y el muro entre los dos tramos)
+	local zBack = zLand - 9.6
+	local hTop = 1.4
+	local function muro(name, size, x, y, z, color, mat)
+		return k.box(name, size, x, y, z, color or stoneD, mat or Enum.Material.Cobblestone, true)
+	end
+	for _, sx in ipairs({ -1, 1 }) do
+		muro("StairWall", Vector3.new(1.2, hTop - D, G.hallZ0 - zBack), sx * 8.8, (hTop + D) / 2, (G.hallZ0 + zBack) / 2)
+		muro("StairWallTop", Vector3.new(1.2, hTop - C, Z0 + 0.6 - G.hallZ0), sx * 8.8, (hTop + C) / 2, (Z0 + 0.6 + G.hallZ0) / 2)
+	end
+	muro("StairBack", Vector3.new(18.8, hTop - D, 1.2), 0, (hTop + D) / 2, zBack - 0.6)
+	muro("StairDivider", Vector3.new(0.8, hTop - D, G.hallZ0 - zLand), 0, (hTop + D) / 2, (G.hallZ0 + zLand) / 2)
+	muro("StairDividerTop", Vector3.new(0.8, hTop - C, Z0 + 0.6 - G.hallZ0), 0, (hTop + C) / 2, (Z0 + 0.6 + G.hallZ0) / 2)
+	-- el frente bajo tierra (cierra el hueco por encima de la sala)
+	muro("StairFront", Vector3.new(18.8, -0.4 - C, 1.2), 0, (-0.4 + C) / 2, Z0 + 1.2)
+	-- faroles de pared bajando
+	for _, p in ipairs({ { -7.9, -4, 0 }, { -7.9, -12, -12 }, { 7.9, -24, -16 }, { 7.9, -32, -4 }, { 0, -19, zLand - 9 } }) do
+		local lamp = k.box("StairLamp", Vector3.new(0.6, 0.9, 0.6), p[1], p[2], p[3], rgb(255, 214, 150), Enum.Material.Neon)
+		local pl = Instance.new("PointLight")
+		pl.Color = rgb(255, 210, 150)
+		pl.Range = 16
+		pl.Brightness = 1
+		pl.Parent = lamp
+		k.box("StairLampCap", Vector3.new(0.9, 0.2, 0.9), p[1], p[2] + 0.55, p[3], brass, Enum.Material.Metal)
+	end
+	--------------------------------------------------------------
+	-- LA CASETA de la superficie: bordillo, barandilla (abierta solo en
+	-- la boca del tramo A), pilares, tejado y el letrero hacia la plaza.
+	--------------------------------------------------------------
+	local zF, zB2 = Z0 + 1.8, zBack - 1.2
+	local midZ = (zF + zB2) / 2
+	local lenZ = zF - zB2
+	for _, sx in ipairs({ -1, 1 }) do
+		k.box("Curb", Vector3.new(1.6, 0.8, lenZ), sx * 9.6, 0.15, midZ, stone, Enum.Material.Slate, true)
+		k.box("Rail", Vector3.new(0.35, 0.35, lenZ), sx * 9.6, 3.3, midZ, walnut, Enum.Material.WoodPlanks, true)
+		for z = zB2, zF, 6 do
+			k.box("RailPost", Vector3.new(0.5, 3, 0.5), sx * 9.6, 1.9, z, walnut, Enum.Material.WoodPlanks, true)
+		end
+	end
+	k.box("Curb", Vector3.new(20.8, 0.8, 1.6), 0, 0.15, zB2, stone, Enum.Material.Slate, true)
+	k.box("Rail", Vector3.new(20.8, 0.35, 0.35), 0, 3.3, zB2, walnut, Enum.Material.WoodPlanks, true)
+	-- delante: barandilla solo sobre el tramo B (la boca es el tramo A)
+	k.box("Curb", Vector3.new(9.6, 0.8, 1.6), 4.8, 0.15, zF, stone, Enum.Material.Slate, true)
+	k.box("Rail", Vector3.new(9.6, 0.35, 0.35), 4.8, 3.3, zF, walnut, Enum.Material.WoodPlanks, true)
+	-- pilares y tejado a dos aguas
+	local pillarH = 11
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, z in ipairs({ zF, midZ, zB2 }) do
+			k.box("Pillar", Vector3.new(1.6, pillarH, 1.6), sx * 10.6, pillarH / 2, z, stone, Enum.Material.Slate, true)
+			k.box("PillarCap", Vector3.new(2.1, 0.5, 2.1), sx * 10.6, pillarH + 0.25, z, brass, Enum.Material.Metal)
+		end
+		local roof = k.box("Roof", Vector3.new(13.2, 0.6, lenZ + 4), sx * 5.6, pillarH + 2.4, midZ, walnut, Enum.Material.WoodPlanks, true)
+		roof.CFrame = k.at(sx * 5.6, pillarH + 2.4, midZ) * CFrame.Angles(0, 0, sx * -math.rad(26))
+	end
+	k.box("RoofRidge", Vector3.new(0.8, 0.8, lenZ + 4.4), 0, pillarH + 5.3, midZ, brass, Enum.Material.Metal)
+	for _, z in ipairs({ zF, zB2 }) do
+		k.box("Beam", Vector3.new(22.6, 0.9, 0.9), 0, pillarH + 0.9, z, walnut, Enum.Material.WoodPlanks, true)
+	end
+	local sign = k.box("GaleriaSign", Vector3.new(15, 2.6, 0.5), 0, pillarH - 1.6, zF + 0.4, walnut, Enum.Material.WoodPlanks)
+	headerSign(sign, "GALERÍA DE JUEGOS", cream, Enum.NormalId.Back)
+	k.box("GaleriaSignTrim", Vector3.new(15.4, 0.25, 0.6), 0, pillarH - 0.2, zF + 0.4, brass, Enum.Material.Metal)
+	streetLamp(group, k.at(-12.5, 0, zF + 2.5).Position)
+	streetLamp(group, k.at(12.5, 0, zF + 2.5).Position)
+	--------------------------------------------------------------
+	-- LA SALA
+	--------------------------------------------------------------
+	local hz0, hd, hw = G.hallZ0, G.hallD, G.hallW
+	local hzc = hz0 + hd / 2
+	k.box("HallFloor", Vector3.new(hw, 1, hd), 0, D - 0.5, hzc, rgb(150, 104, 64), Enum.Material.WoodPlanks, true)
+	k.box("HallCeiling", Vector3.new(hw + 2.4, 1, hd + 2.4), 0, C + 0.5, hzc, rgb(66, 44, 30), Enum.Material.WoodPlanks, true)
+	local hh = C - D
+	-- paredes de ladrillo con zócalo de madera (la de atrás, con el hueco del tramo B)
+	for _, sx in ipairs({ -1, 1 }) do
+		k.box("HallWall", Vector3.new(1.2, hh, hd + 2.4), sx * (hw / 2 + 0.6), D + hh / 2, hzc, brick, Enum.Material.Brick, true)
+		k.box("Wainscot", Vector3.new(0.3, 4, hd), sx * (hw / 2 - 0.15), D + 2, hzc, walnut, Enum.Material.WoodPlanks)
+	end
+	local far = k.box("HallWall", Vector3.new(hw + 2.4, hh, 1.2), 0, D + hh / 2, hz0 + hd + 0.6, brick, Enum.Material.Brick, true)
+	k.box("Wainscot", Vector3.new(hw, 4, 0.3), 0, D + 2, hz0 + hd - 0.15, walnut, Enum.Material.WoodPlanks)
+	-- atrás: de -hw/2 a -8.8 y de 8.8 a hw/2 entera; entre medias, cerrada
+	-- bajo el tramo A y abierta donde llega el tramo B
+	local sideW = hw / 2 - 8.8
+	for _, sx in ipairs({ -1, 1 }) do
+		k.box("HallWall", Vector3.new(sideW + 1.2, hh, 1.2), sx * (8.8 + sideW / 2), D + hh / 2, hz0 - 0.6, brick, Enum.Material.Brick, true)
+		k.box("Wainscot", Vector3.new(sideW, 4, 0.3), sx * (8.8 + sideW / 2), D + 2, hz0 + 0.15, walnut, Enum.Material.WoodPlanks)
+	end
+	k.box("HallWall", Vector3.new(8.8, hh, 1.2), -4.4, D + hh / 2, hz0 - 0.6, brick, Enum.Material.Brick, true)
+	-- el letrero del fondo, mirando a la sala
+	local back = k.box("GaleriaHallSign", Vector3.new(30, 4, 0.4), 0, D + hh - 5, hz0 + hd - 0.2, walnut, Enum.Material.WoodPlanks)
+	headerSign(back, "GALERÍA DE JUEGOS", cream, Enum.NormalId.Front)
+	k.box("GaleriaHallSignTrim", Vector3.new(30.6, 0.3, 0.6), 0, D + hh - 2.8, hz0 + hd - 0.3, brass, Enum.Material.Metal)
+	-- vigas del techo y columnas de piedra
+	for z = hz0 + 6, hz0 + hd - 4, 12 do
+		k.box("Beam", Vector3.new(hw, 1.2, 1), 0, C - 0.6, z, walnut, Enum.Material.WoodPlanks)
+	end
+	for _, x in ipairs({ -30, -10, 10, 30 }) do
+		for _, dz in ipairs({ -12, 12 }) do
+			k.box("Column", Vector3.new(2, hh, 2), x, D + hh / 2, hzc + dz, stone, Enum.Material.Slate, true)
+			k.box("ColumnBase", Vector3.new(2.8, 1, 2.8), x, D + 0.5, hzc + dz, stoneD, Enum.Material.Slate, true)
+			k.box("ColumnCap", Vector3.new(2.6, 0.5, 2.6), x, C - 0.25, hzc + dz, brass, Enum.Material.Metal)
+		end
+	end
+	-- alfombras por los pasillos entre filas
+	for _, dz in ipairs({ -12, 12 }) do
+		k.box("Rug", Vector3.new(hw - 10, 0.06, 4.2), 0, D + 0.03, hzc + dz, rgb(118, 36, 46), Enum.Material.Fabric)
+		k.box("RugEdge", Vector3.new(hw - 9, 0.04, 4.8), 0, D + 0.01, hzc + dz, brass, Enum.Material.Fabric)
+	end
+	-- apliques en las paredes largas
+	for z = hz0 + 10, hz0 + hd - 6, 16 do
+		for _, sx in ipairs({ -1, 1 }) do
+			local lamp = k.box("WallLamp", Vector3.new(0.6, 1, 0.6), sx * (hw / 2 - 0.6), D + 9, z, rgb(255, 214, 150), Enum.Material.Neon)
+			local pl = Instance.new("PointLight")
+			pl.Color = rgb(255, 206, 140)
+			pl.Range = 18
+			pl.Brightness = 0.9
+			pl.Parent = lamp
+		end
+	end
+	-- LAS MESAS (en el marco de la sala: Lobby.galeriaFrame)
+	local hk = kit(group, Lobby.galeriaFrame().Position, -Lobby.galeriaFrame().LookVector)
+	for _, t in ipairs(Lobby.GALERIA_TABLES) do
+		galeriaMesa(group, hk, t)
+	end
+	-- el sendero desde el pueblo hasta la caseta
+	gravelPath(model, Lobby.at(G.pathFrom[1], G.pathFrom[2]), k.at(-4, 0, zF + 6).Position, 4)
+	return group
+end
+
+--[[
+	Cavar el terreno donde baja la escalera (se llama al final de
+	Lobby.build, después de rellenar el parque y la tierra bajo los suelos).
+]]
+function Lobby.carveGaleria()
+	local t = workspace:FindFirstChildOfClass("Terrain")
+	if not t then
+		return
+	end
+	local gf = gameFrame("galeria")
+	local Z0 = 6
+	local zBack = Z0 - 19 * 1.58 - 9.6
+	pcall(function()
+		t:FillBlock(gf * CFrame.new(0, -9, (Z0 + 1.2 + zBack) / 2), Vector3.new(18.6, 22, Z0 + 1.2 - zBack + 1), Enum.Material.Air)
+	end)
+end
+
 local function minigames(model)
 	local white = rgb(252, 252, 255)
 	local function gameKit(group, id)
@@ -4845,98 +5281,8 @@ local function minigames(model)
 			end
 		end
 	end
-	-- EL LABERINTO DE SETOS: 11x11, setos altos, entrada del lado del
-	-- sendero y un haz de luz sobre el cofre para saber hacia donde ir.
-	do
-		local group = Instance.new("Model")
-		group.Name = "Game_maze"
-		group.Parent = model
-		local k = gameKit(group, "maze")
-		local n, s = Lobby.MAZE.cells, Lobby.MAZE.size
-		local half = n * s / 2
-		local hedge = rgb(66, 108, 58)
-		local H = Lobby.MAZE.height
-		local east, south = Lobby.mazeWalls()
-		-- Celda (i, j): x = (i - 0.5) * s - half, z = (j - 0.5) * s - half.
-		-- La entrada: el borde de +z (hacia la plaza) en la columna del medio.
-		local mid = (n + 1) / 2
-		k.box("MazeFloor", Vector3.new(n * s + 2, 0.2, n * s + 2), 0, 0.1, 0, rgb(206, 196, 168), Enum.Material.Ground, true)
-		local function wall(x0, z0, x1, z1)
-			local len = math.max(math.abs(x1 - x0), math.abs(z1 - z0)) + 1.6
-			local size = (x0 == x1) and Vector3.new(1.6, H, len) or Vector3.new(len, H, 1.6)
-			local w = k.box("Hedge", size, (x0 + x1) / 2, H / 2, (z0 + z1) / 2, hedge, Enum.Material.Grass, true)
-			w.CastShadow = false
-		end
-		-- Paredes horizontales (al sur de cada celda, y el borde norte), unidas.
-		for j = 0, n do
-			local run = nil
-			for i = 1, n + 1 do
-				local has
-				if i > n then
-					has = false
-				elseif j == 0 then
-					has = true
-				elseif j == n then
-					has = not (i == mid)
-				else
-					has = south[i][j]
-				end
-				if has and not run then
-					run = i
-				elseif not has and run then
-					local z = j * s - half
-					wall((run - 1) * s - half, z, (i - 1) * s - half, z)
-					run = nil
-				end
-			end
-		end
-		for i = 0, n do
-			local run = nil
-			for j = 1, n + 1 do
-				local has
-				if j > n then
-					has = false
-				elseif i == 0 or i == n then
-					has = true
-				else
-					has = east[i][j]
-				end
-				if has and not run then
-					run = j
-				elseif not has and run then
-					local x = i * s - half
-					wall(x, (run - 1) * s - half, x, (j - 1) * s - half)
-					run = nil
-				end
-			end
-		end
-		-- El cofre del centro (meta), con un haz de luz que se ve desde fuera.
-		local goal = k.box("MazeGoal", Vector3.new(4, 0.3, 4), 0, 0.25, 0, rgb(255, 214, 90), Enum.Material.Neon)
-		trigger(goal, "maze", "maze", 3.5)
-		k.box("MazeChest", Vector3.new(2.6, 1.7, 1.7), 0, 1.2, -1.6, rgb(186, 132, 86), Enum.Material.WoodPlanks, true)
-		k.box("MazeChestLid", Vector3.new(2.8, 0.55, 1.9), 0, 2.3, -1.6, rgb(255, 200, 70), Enum.Material.Foil)
-		-- (sin haz de luz: delataba el centro desde lejos) Un farolito sobre
-		-- el cofre, que solo se ve al llegar.
-		local glowPart = k.box("MazeChestLight", Vector3.new(0.6, 0.6, 0.6), 0, 3.2, -1.6, rgb(255, 210, 140), Enum.Material.Neon)
-		local light = Instance.new("PointLight")
-		light.Range = 10
-		light.Brightness = 1
-		light.Color = rgb(255, 210, 140)
-		light.Parent = glowPart
-		gameArch(group, k, half + 5, "LABERINTO", rgb(70, 140, 70))
-		local entry = k.box("MazeEntry", Vector3.new(6, 0.2, 4), 0, 0.15, half + 3, rgb(252, 252, 255))
-		trigger(entry, "mazeStart", "mazeStart", 3.5)
-		-- Faroles a los lados de la entrada.
-		for _, x in ipairs({ -6, 6 }) do
-			k.box("MazeLampPost", Vector3.new(0.5, 6, 0.5), x, 3, half + 1.5, rgb(70, 76, 96))
-			local lamp = k.ball("MazeLamp", 1.4, x, 6.4, half + 1.5, rgb(255, 230, 150), Enum.Material.Neon)
-			local light = Instance.new("PointLight")
-			light.Range = 14
-			light.Brightness = 1
-			light.Color = rgb(255, 220, 150)
-			light.Parent = lamp
-		end
-	end
+	-- (18/11/2026) donde estaba el LABERINTO DE SETOS: la GALERÍA DE JUEGOS
+	galeria(model)
 	-- LLUVIA DE NOTAS: una pradera grande y redonda con esculturas de notas.
 	do
 		local group = Instance.new("Model")
@@ -7534,6 +7880,8 @@ function Lobby.build(parent)
 	end
 
 	groundUnderParts(model)
+	-- (18/11/2026) el hueco de la escalera de la Galería
+	Lobby.carveGaleria()
 
 	-- Donde aparece quien entra: en la plaza, al sur del disco.
 	local spawn = Instance.new("SpawnLocation")

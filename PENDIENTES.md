@@ -30,7 +30,13 @@ pasadizo subterráneo bien grande" en lugar del laberinto.
   `Tests/JuegosMesa.spec` (partidas enteras máquina contra azar + reglas).
   Medido: hasami, tablut y ataxx a profundidad 2 tardaban hasta 1 s por
   jugada; quedaron a 1 (piensan solo su jugada). El resto, < 0,1 s.
-- FALTA, en orden:
+- **HECHO 18/11 (sesión siguiente): LA GALERÍA, pasos 1-4, vista con Play**
+  (README, "La Galería de juegos bajo tierra"). Caseta con letrero, escalera
+  de dos tramos, sala de 104 x 84 con las 15 mesas; jugados con Play el Go,
+  Serpientes y escaleras (dado) y el Mancala contra la máquina. FALTA: jugar
+  los otros 12 con Play, guardar el place (Prefabs) cuando el dueño diga, y
+  que el dueño la mire.
+- (Lo que había que hacer, para el registro:)
   1. **La Galería subterránea** en el sitio del laberinto (`Lobby.MINIGAMES.maze`,
      grid -6.5, 46.5): quitar el laberinto (y lo que lo usa: `mazeStart`,
      `Lobby.mazeEntry/mazeGoal`, LobbyMinigames, Minigames, pruebas) y poner
