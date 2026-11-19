@@ -17,7 +17,7 @@ if not RunService:IsStudio() or Config.runTests == false then
 end
 
 local Spec = require(script.Parent:WaitForChild("Spec"))
-local results = Spec.runAll(script.Parent, require)
+local results = Spec.runAll(script.Parent, require, task.wait)
 local text = Spec.report(results)
 if results.failed > 0 then
 	warn(text)

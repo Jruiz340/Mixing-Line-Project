@@ -24,11 +24,14 @@ local AnimalesData = require(script.Parent:WaitForChild("AnimalesData")) :: any
 -- (18/11/2026) los golems de bioma de Grok (GolemsData, mismo formato; claves "golem_<nombre>")
 local modGolems = script.Parent:FindFirstChild("GolemsData")
 local GolemsData = if modGolems then require(modGolems :: ModuleScript) :: any else {}
+-- (18/11/2026) los personajes (PersonajesData, mismo formato; p. ej. "novia")
+local modPersonajes = script.Parent:FindFirstChild("PersonajesData")
+local PersonajesData = if modPersonajes then require(modPersonajes :: ModuleScript) :: any else {}
 
 local CA = {}
 
 function CA.datos(especie: string): any
-	return AnimalesData[especie] or GolemsData[especie]
+	return AnimalesData[especie] or GolemsData[especie] or PersonajesData[especie]
 end
 
 local function cf(c: { number }, r: { number }): CFrame
@@ -112,14 +115,17 @@ end
 local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "tail", "tail2", "wingL", "wingR", "leg1", "leg2", "leg3", "leg4",
 	-- golems (GolemsData): brazos y piernas, segundo par de brazos y criaturas compañeras
 	-- (las criaturas van al final porque pueden colgar de body, head, armL/armR o Raiz)
-	"armL", "armR", "legL", "legR", "arm2L", "arm2R", "crit1", "crit2", "crit3", "crit4" }
+	"armL", "armR", "legL", "legR", "arm2L", "arm2R", "crit1", "crit2", "crit3", "crit4",
+	-- (18/11/2026) personajes humanoides (PersonajesData): hair cuelga de head,
+	-- las mariquitas de hair; bugSide de Raiz
+	"hair", "bugHair", "bug1", "bug2", "bug3", "bugSide" }
 
 -- (Mixing Line, 16/11/2026) `escala`: a qué tamaño se construye (1 = el de
 -- los datos). Escala posiciones, tamaños y articulaciones; el motor
 -- (AnimalAnimator) escala con ella las traslaciones de los clips y la
 -- velocidad (atributo "Escala").
 function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala: number?): Model
-	local d = AnimalesData[especie] or GolemsData[especie]
+	local d = AnimalesData[especie] or GolemsData[especie] or PersonajesData[especie]
 	assert(d, "[ConstruirAnimal] especie desconocida: " .. especie)
 	local e = escala or 1
 	local function cf(c: { number }, r: { number }): CFrame

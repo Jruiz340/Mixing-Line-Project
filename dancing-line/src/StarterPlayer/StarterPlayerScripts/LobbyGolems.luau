@@ -44,6 +44,24 @@ LobbyGolems.ZONAS = {
 }
 LobbyGolems.PASEO = 3 -- radio (studs) de su paseo: poco, para no salirse de su sitio
 
+-- (18/11/2026) La novia, en la plaza: sitios a probar (ángulo, radio) en
+-- el anillo de fuera, lejos del golem del Compás (137°) y de la palanca.
+-- (mirado en Play: en 205° quedaba pegada a un farol que la tapaba; en
+-- 225°/26 no hay nada a menos de 8,5 studs)
+LobbyGolems.SITIOS_NOVIA = { { 225, 26 }, { 230, 24 }, { 315, 26 }, { 90, 26 } }
+-- Lo que dice al hablarle (la primera, al saludar). Sin explicar reglas
+-- del juego (LORE §9, regla 6): solo su forma de ser.
+LobbyGolems.FRASES_NOVIA = {
+	{ texto = "¡Hola! Qué bueno verte por aquí.", gesto = "saludar", emote = "corazon", quienEmote = "lado" },
+	{ texto = "¡Mi afro está esponjosito!", gesto = "tocar_afro", emote = "nota", quienEmote = "pelo" },
+	{ texto = "Mira, ¡se me posó en la mano!", gesto = "mirar_mariquita" },
+	{ texto = "¿Bailamos un ratito?", gesto = "feliz", emote = "nota", quienEmote = "lado" },
+	{ texto = "¡Esa canción me encanta!", gesto = "feliz" },
+	{ texto = "Mmm… ¿y si me esponjo el afro otra vez?", tipo = "pensamiento", gesto = "timida" },
+	{ texto = "¡bzz bzz!", quien = "lado", gesto = "mirar_mariquita" },
+	{ texto = "Aquí arribita se está genial.", quien = "pelo", gesto = "tocar_afro" },
+}
+
 local function huella(nombre)
 	local d = GolemsData["golem_" .. nombre]
 	local s = d and d.totalSize or { 6, 8, 6 }
@@ -202,6 +220,88 @@ function LobbyGolems.start(padre)
 		return ex
 	end
 
+	--[[
+		(18/11/2026) LA NOVIA (paquete "personaje-novia-v2" del dueño: chica
+		afro voxel con sus mariquitas). El dueño: "añádela en la zona del
+		lobby; ya después le vamos a dar un trabajo en la historia". Vive en
+		la plaza, pasea un poco, hace sus gestos (se esponja el afro, mira su
+		mariquita...) y al hablarle dice algo en su burbuja de pergamino.
+		Para la historia: self.de("novia") da { modelo, anim } y
+		PersonajeNovia.decir/emote hacen hablar a ella o a sus mariquitas.
+	]]
+	task.spawn(function()
+		local ok, err = pcall(function()
+			local PN = require(Carpeta:WaitForChild("PersonajeNovia"))
+			local ex = excluir()
+			local p
+			for _, c in LobbyGolems.SITIOS_NOVIA do
+				local q = Lobby.polar(c[1], c[2], 0)
+				if libreDePartes(q, 3.5, 6, ex) then
+					p = q
+					break
+				end
+			end
+			p = p or Lobby.polar(LobbyGolems.SITIOS_NOVIA[1][1], LobbyGolems.SITIOS_NOVIA[1][2], 0)
+			p = Vector3.new(p.X, sueloEn(p, ex), p.Z)
+			local mira = Vector3.new(Lobby.ORIGIN.X, p.Y, Lobby.ORIGIN.Z)
+			local modelo, anim = PN.crear(CFrame.lookAt(p, mira), carpeta, gestor)
+			modelo.Name = "Novia"
+			anim:cerebro({ centro = p, radio = 4, medio = "tierra" }, 1402)
+			local raiz = modelo.PrimaryPart or modelo:FindFirstChildWhichIsA("BasePart")
+			if raiz then
+				local prompt = Instance.new("ProximityPrompt")
+				prompt.Name = "NoviaPrompt"
+				prompt.ObjectText = "Novia"
+				prompt.ActionText = "Hablar"
+				prompt.KeyboardKeyCode = Enum.KeyCode.E
+				prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+				prompt.RequiresLineOfSight = false
+				prompt.MaxActivationDistance = 10
+				prompt.HoldDuration = 0
+				prompt.UIOffset = Vector2.new(0, 18)
+				prompt.Parent = raiz
+				local rng = Random.new()
+				local ocupado = false
+				local turno = 0
+				prompt.Triggered:Connect(function()
+					if ocupado then
+						return
+					end
+					ocupado = true
+					turno += 1
+					local char = Players.LocalPlayer.Character
+					local hrp = char and char:FindFirstChild("HumanoidRootPart")
+					if hrp then
+						pcall(function()
+							anim:mirar(hrp.Position)
+						end)
+					end
+					-- la primera vez saluda; luego, una frase con su gesto
+					local f = turno == 1 and LobbyGolems.FRASES_NOVIA[1] or LobbyGolems.FRASES_NOVIA[rng:NextInteger(2, #LobbyGolems.FRASES_NOVIA)]
+					-- (mirado en Play: con el tiempo de serie se iba antes de poder leerla)
+					pcall(PN.decir, modelo, f.quien or "novia", f.texto, { tipo = f.tipo, duracion = 2.6 + 0.06 * utf8.len(f.texto) })
+					if f.emote then
+						task.delay(1.2, function()
+							pcall(PN.emote, modelo, f.quienEmote or "lado", f.emote)
+						end)
+					end
+					pcall(function()
+						anim:accion(f.gesto or "saludar")
+					end)
+					task.delay(4, function()
+						ocupado = false
+					end)
+				end)
+			end
+			local g = { nombre = "novia", zona = "plaza", modelo = modelo, anim = anim, PN = PN }
+			table.insert(lista, g)
+			porNombre.novia = g
+		end)
+		if not ok then
+			warn("[LobbyGolems] novia: " .. tostring(err))
+		end
+	end)
+
 	-- se arman aparte (pedir cargar cada zona espera un poco): LobbyLife sigue
 	task.spawn(function()
 	local ocupados = {}
@@ -294,7 +394,8 @@ function LobbyGolems.start(padre)
 				elseif t >= cuando then
 					proximo[g] = t + rng:NextNumber(14, 32)
 					if not g.anim.estadoReposo and not g.anim.dormido then
-						pcall(Golem.gestoAleatorio, g.anim, rng)
+						-- (la novia tiene sus propios gestos)
+						pcall(g.PN and g.PN.gestoAleatorio or Golem.gestoAleatorio, g.anim, rng)
 					end
 				end
 			end

@@ -6155,3 +6155,26 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
 - **La pantalla** (`BoardGamesUI`) al estilo v5: tablón de madera, Nunito
   crema, botones de pergamino/madera, sin emojis; en el Reversi, puntos donde
   puedes poner y la cuenta de fichas.
+
+### LA NOVIA en la plaza (18/11/2026; paquete `personaje-novia-v2` del dueño: "añádela en la zona del lobby; ya después le vamos a dar un trabajo en la historia"; visto con Play)
+- Chica afro voxel (241 piezas, sin gafas) con sus **mariquitas**: tres que
+  vuelan alrededor del afro, una posada en el pelo y la compañera grande a su
+  lado. Mismo motor que los animales y los golems.
+- Archivos en `Animales/`: `PersonajesData` (el modelo), `Clips/novia` (15
+  animaciones: idle, caminar, saludar, **tocar_afro** —su gesto—,
+  mirar_mariquita, feliz, abrazar, tímida, sentarse, bailar…),
+  `PersonajeNovia` (`PN.crear`, `PN.decir`, `PN.emote`) y `BurbujasDialogo`
+  (burbujas de pergamino que escriben letra a letra; las **14 imágenes
+  subidas** al place, ids en `Burbujas.IMAGENES`). `ConstruirAnimal` y
+  `AnimalAnimator` aprenden los grupos nuevos (pelo y mariquitas).
+- Vive en la **plaza**, en el anillo de fuera (225°, entre dos faroles, mirando
+  al centro; `LobbyGolems.SITIOS_NOVIA`), pasea un poco y hace gestos sueltos.
+  **"Hablar"** (E / X): la primera vez saluda; luego una frase al azar con su
+  gesto (`LobbyGolems.FRASES_NOVIA`, sin explicar reglas del juego: LORE §9).
+  A veces habla una mariquita, o sale un corazón o una nota.
+- **Para la historia**: `LobbyGolems.de("novia")` da `{ modelo, anim, PN }`;
+  `PN.decir(modelo, "novia" | "lado" | "pelo" | "vuela1..3", texto, { tipo =
+  "pensamiento" | "grito" })`, `anim:accion("abrazar")`, `anim:bailar(bpm)`.
+- Prueba `Tests/Novia.spec` (grupos, padres y clips en orden).
+- De paso: las pruebas en Studio (`RunTests`) ya hacen una pausa entre archivo
+  y archivo (con tantas, Studio las cortaba por tiempo).

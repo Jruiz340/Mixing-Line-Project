@@ -97,7 +97,10 @@ end
 	Corre todos los *.spec de una carpeta (en orden alfabetico). requireFn
 	es `require` en Studio y el require propio del ejecutor de Lune.
 ]]
-function Spec.runAll(folder, requireFn)
+-- `pausa` (opcional): se llama entre archivo y archivo. En Studio es
+-- task.wait (18/11/2026: con tantas pruebas, todas de un tirón pasaban del
+-- tiempo máximo de un script y Studio las cortaba).
+function Spec.runAll(folder, requireFn, pausa)
 	local results = { total = 0, passed = 0, failed = 0, failures = {}, files = 0 }
 	local modules = {}
 	for _, child in ipairs(folder:GetChildren()) do
@@ -108,6 +111,9 @@ function Spec.runAll(folder, requireFn)
 	table.sort(modules, function(a, b) return a.Name < b.Name end)
 
 	for _, module in ipairs(modules) do
+		if pausa then
+			pausa()
+		end
 		local file = string.sub(module.Name, 1, -6)
 		results.files += 1
 		local ok, err = pcall(function()
