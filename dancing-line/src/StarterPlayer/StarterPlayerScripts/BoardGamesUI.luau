@@ -201,6 +201,7 @@ function BoardGamesUI.start(ctx)
 	-- Pintar
 
 	local cells = {}
+	local ganFrames = {} -- (18/11/2026) tres en raya gigante: velo de cada tablero pequeño ganado
 	local layoutKey = nil
 	local timeLeftAt, timeLeft = 0, 0
 
@@ -268,6 +269,7 @@ function BoardGamesUI.start(ctx)
 			child:Destroy()
 		end
 		cells = {}
+		ganFrames = {}
 		local jd = J.DEFS[data.game]
 		local hexCols = (jd and jd.hex) and (g.rows - 1) / 2 or 0
 		local size = math.floor(math.min(360 / (g.cols + hexCols), 360 / g.rows))
@@ -304,6 +306,68 @@ function BoardGamesUI.start(ctx)
 							local rc = Instance.new("UICorner")
 							rc.CornerRadius = UDim.new(jd.hex and 0.35 or 0.5, 0)
 							rc.Parent = b
+						end
+						-- (18/11/2026) el Hex: los bordes de cada uno, de su color
+						-- (rojas arriba y abajo, azules a los lados)
+						if jd.hex then
+							local function banda(pos, tam, col)
+								local f = Instance.new("Frame")
+								f.Name = "Borde"
+								f.BackgroundColor3 = col
+								f.BorderSizePixel = 0
+								f.Position = pos
+								f.Size = tam
+								f.ZIndex = 0
+								local fc = Instance.new("UICorner")
+								fc.CornerRadius = UDim.new(1, 0)
+								fc.Parent = f
+								f.Parent = b
+							end
+							local rojo, azul = c3(jd.colores[1]), c3(jd.colores[2])
+							if sr == 1 then
+								banda(UDim2.new(0.12, 0, -0.16, 0), UDim2.new(0.76, 0, 0.12, 0), rojo)
+							end
+							if sr == g.rows then
+								banda(UDim2.new(0.12, 0, 1.04, 0), UDim2.new(0.76, 0, 0.12, 0), rojo)
+							end
+							if sc == 1 then
+								banda(UDim2.new(-0.16, 0, 0.12, 0), UDim2.new(0.12, 0, 0.76, 0), azul)
+							end
+							if sc == g.cols then
+								banda(UDim2.new(1.04, 0, 0.12, 0), UDim2.new(0.12, 0, 0.76, 0), azul)
+							end
+						end
+						-- (18/11/2026) tres en raya gigante: un velo por tablero
+						-- pequeño (se enciende cuando alguien lo gana)
+						if tb.separa and (sr - 1) % tb.separa == 0 and (sc - 1) % tb.separa == 0 then
+							local n = tb.separa
+							local s = math.floor((r - 1) / n) * n + math.floor((c - 1) / n) + 1
+							local v = Instance.new("Frame")
+							v.Name = "Ganado" .. s
+							v.BorderSizePixel = 0
+							v.BackgroundTransparency = 1
+							v.Position = UDim2.new(0, 4 + (sc - 1) * size, 0, 4 + (sr - 1) * size)
+							v.Size = UDim2.new(0, size * n, 0, size * n)
+							v.ZIndex = 6
+							v.Active = false
+							local vc = Instance.new("UICorner")
+							vc.CornerRadius = UDim.new(0.08, 0)
+							vc.Parent = v
+							local vg = Instance.new("TextLabel")
+							vg.Name = "Marca"
+							vg.BackgroundTransparency = 1
+							vg.AnchorPoint = Vector2.new(0.5, 0.5)
+							vg.Position = UDim2.new(0.5, 0, 0.5, 0)
+							vg.Size = UDim2.new(0.86, 0, 0.86, 0)
+							vg.FontFace = Font.new("rbxasset://fonts/families/Nunito.json", Enum.FontWeight.Heavy)
+							vg.TextScaled = true
+							vg.Text = ""
+							vg.TextStrokeColor3 = rgb(40, 28, 20)
+							vg.TextStrokeTransparency = 0.35
+							vg.ZIndex = 7
+							vg.Parent = v
+							v.Parent = board
+							ganFrames[s] = v
 						end
 						-- el tres en raya gigante: los nueve tableros, separados
 						if tb.separa and c % tb.separa == 0 and c < g.cols then
@@ -407,6 +471,24 @@ function BoardGamesUI.start(ctx)
 		local g = BoardGames.BY_ID[data.game]
 		local cellsOf = BoardGames.decode(data.game, data.text)
 		local colors = SIDE_COLOR[data.game]
+		-- (18/11/2026) tres en raya gigante: X u O grande en cada tablero ganado
+		for s, v in pairs(ganFrames) do
+			local gnr = data.gan and data.gan[s] or 0
+			local marca = v:FindFirstChild("Marca")
+			if gnr == 1 or gnr == 2 then
+				v.BackgroundColor3 = colors[gnr]
+				v.BackgroundTransparency = 0.62
+				marca.Text = gnr == 1 and "X" or "O"
+				marca.TextColor3 = colors[gnr]:Lerp(Color3.new(1, 1, 1), 0.15)
+			elseif gnr == 3 then
+				v.BackgroundColor3 = rgb(120, 110, 100)
+				v.BackgroundTransparency = 0.6
+				marca.Text = ""
+			else
+				v.BackgroundTransparency = 1
+				marca.Text = ""
+			end
+		end
 		-- En damas, si hay que seguir comiendo, la ficha ya va elegida.
 		if data.chain and data.legal then
 			self.selected = { r = data.chain.r, c = data.chain.c }
@@ -441,6 +523,13 @@ function BoardGamesUI.start(ctx)
 					local info = v ~= nil and J.ver(data.game, v) or nil
 					cell.dot.Visible = false
 					cell.piece.Size = UDim2.new(0.78, 0, 0.78, 0)
+					cell.glyph.Size = UDim2.new(0.6, 0, 0.6, 0)
+					-- (18/11/2026) los adornos del zorro y del ganso, apagados
+					for _, adorno in ipairs(cell.piece:GetChildren()) do
+						if adorno:GetAttribute("Adorno") then
+							adorno.Visible = false
+						end
+					end
 					local pc = cell.piece:FindFirstChildOfClass("UICorner")
 					if pc then
 						pc.CornerRadius = UDim.new(1, 0)
@@ -450,6 +539,47 @@ function BoardGamesUI.start(ctx)
 						if forma == "marca" then
 							cell.glyph.Text = info.lado == 1 and "X" or "O"
 							cell.glyph.TextColor3 = colors[info.lado]
+							cell.glyph.Size = UDim2.new(0.86, 0, 0.86, 0)
+						elseif forma == "zorro" or forma == "ganso" then
+							-- (18/11/2026) el zorro con orejas, hocico y nariz; el ganso, con su pico
+							cell.piece.Visible = true
+							cell.piece.BackgroundColor3 = colors[info.lado] or rgb(200, 200, 200)
+							if rim then
+								rim.Thickness = 2
+								rim.Color = (colors[info.lado] or rgb(200, 200, 200)):Lerp(Color3.new(0, 0, 0), 0.45)
+							end
+							local function adorno(nombre, pos, tam, col, redondo, giro)
+								local a = cell.piece:FindFirstChild(nombre)
+								if not a then
+									a = Instance.new("Frame")
+									a.Name = nombre
+									a:SetAttribute("Adorno", true)
+									a.AnchorPoint = Vector2.new(0.5, 0.5)
+									a.BorderSizePixel = 0
+									a.ZIndex = 2
+									if redondo then
+										local ac = Instance.new("UICorner")
+										ac.CornerRadius = UDim.new(1, 0)
+										ac.Parent = a
+									end
+									a.Parent = cell.piece
+								end
+								a.Position, a.Size, a.BackgroundColor3, a.Rotation = pos, tam, col, giro or 0
+								a.Visible = true
+							end
+							if forma == "zorro" then
+								local rojizo = colors[info.lado] or rgb(210, 108, 46)
+								adorno("OrejaI", UDim2.new(0.2, 0, 0.1, 0), UDim2.new(0.3, 0, 0.3, 0), rojizo:Lerp(Color3.new(0, 0, 0), 0.2), false, 45)
+								adorno("OrejaD", UDim2.new(0.8, 0, 0.1, 0), UDim2.new(0.3, 0, 0.3, 0), rojizo:Lerp(Color3.new(0, 0, 0), 0.2), false, 45)
+								adorno("Hocico", UDim2.new(0.5, 0, 0.7, 0), UDim2.new(0.46, 0, 0.36, 0), rgb(244, 236, 222), true)
+								adorno("Nariz", UDim2.new(0.5, 0, 0.6, 0), UDim2.new(0.14, 0, 0.12, 0), rgb(40, 30, 26), true)
+								adorno("OjoI", UDim2.new(0.34, 0, 0.42, 0), UDim2.new(0.09, 0, 0.09, 0), rgb(40, 30, 26), true)
+								adorno("OjoD", UDim2.new(0.66, 0, 0.42, 0), UDim2.new(0.09, 0, 0.09, 0), rgb(40, 30, 26), true)
+							else
+								adorno("Pico", UDim2.new(0.5, 0, 0.62, 0), UDim2.new(0.22, 0, 0.14, 0), rgb(232, 150, 52), true)
+								adorno("OjoI", UDim2.new(0.36, 0, 0.42, 0), UDim2.new(0.08, 0, 0.08, 0), rgb(40, 30, 26), true)
+								adorno("OjoD", UDim2.new(0.64, 0, 0.42, 0), UDim2.new(0.08, 0, 0.08, 0), rgb(40, 30, 26), true)
+							end
 						elseif forma == "semillas" then
 							cell.glyph.Text = tostring(info.n or 0)
 							cell.glyph.TextColor3 = rgb(239, 227, 200)

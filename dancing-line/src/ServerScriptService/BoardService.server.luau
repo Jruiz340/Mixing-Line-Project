@@ -187,6 +187,26 @@ local function fichaNueva(m, cf, game, v)
 			column(m, c2, 0, 0.14, s * 0.4, colors[lado])
 			part(m, Vector3.new(s * 0.3, s * 0.3, s * 0.3), c2 * CFrame.new(0, 0.14 + s * 0.15, 0), colors[lado], Enum.PartType.Ball)
 		end
+	elseif forma == "zorro" then
+		-- (18/11/2026) cabeza de zorro: base, cabeza, dos orejas, hocico blanco y nariz
+		local rojizo, blanco, negro = color, rgb(244, 236, 222), rgb(40, 30, 26)
+		column(m, cf, 0, 0.14, s * 0.74, rojizo:Lerp(Color3.new(0, 0, 0), 0.25))
+		local cabeza = cf * CFrame.new(0, 0.14 + s * 0.24, 0)
+		part(m, Vector3.new(s * 0.56, s * 0.44, s * 0.5), cabeza, rojizo)
+		for _, lado in ipairs({ -1, 1 }) do
+			part(m, Vector3.new(s * 0.16, s * 0.24, s * 0.1), cabeza * CFrame.new(lado * s * 0.18, s * 0.3, s * 0.06) * CFrame.Angles(0, 0, math.rad(-lado * 14)), rojizo)
+			part(m, Vector3.new(s * 0.08, s * 0.14, s * 0.04), cabeza * CFrame.new(lado * s * 0.18, s * 0.28, s * 0.0), negro)
+		end
+		part(m, Vector3.new(s * 0.3, s * 0.2, s * 0.26), cabeza * CFrame.new(0, -s * 0.08, -s * 0.32), blanco)
+		part(m, Vector3.new(s * 0.1, s * 0.08, s * 0.06), cabeza * CFrame.new(0, -s * 0.02, -s * 0.46), negro)
+	elseif forma == "ganso" then
+		-- un ganso: cuerpo blanco, cuello, cabeza y pico naranja
+		local blanco, naranja = color, rgb(232, 150, 52)
+		column(m, cf, 0, 0.12, s * 0.62, blanco:Lerp(Color3.new(0, 0, 0), 0.12))
+		part(m, Vector3.new(s * 0.5, s * 0.34, s * 0.6), cf * CFrame.new(0, 0.12 + s * 0.17, s * 0.04), blanco, Enum.PartType.Ball)
+		part(m, Vector3.new(s * 0.12, s * 0.34, s * 0.12), cf * CFrame.new(0, 0.12 + s * 0.42, -s * 0.18), blanco)
+		part(m, Vector3.new(s * 0.2, s * 0.18, s * 0.22), cf * CFrame.new(0, 0.12 + s * 0.62, -s * 0.2), blanco, Enum.PartType.Ball)
+		part(m, Vector3.new(s * 0.08, s * 0.06, s * 0.16), cf * CFrame.new(0, 0.12 + s * 0.6, -s * 0.36), naranja)
 	elseif forma == "palito" then
 		part(m, Vector3.new(s * 0.14, 0.12, s * 0.84), cf * CFrame.new(0, 0.07, 0), rgb(222, 186, 124), nil, Enum.Material.Wood)
 	elseif forma == "semillas" then
@@ -342,13 +362,50 @@ local function render(t)
 			end
 		end
 	end
-	-- La ultima jugada, marcada.
+	-- La ultima jugada, marcada. (18/11/2026) con cuatro esquinas de latón,
+	-- finas y quietas (antes, un cuadrado de neón que tapaba la casilla); la
+	-- casilla de donde salió, con las esquinas más tenues.
 	if state.last and game ~= "cuatro" then
 		local cell = Lobby.CELL[game]
-		for _, at in ipairs({ { state.last.r, state.last.c }, state.last.fr and { state.last.fr, state.last.fc } or nil }) do
+		for k, at in ipairs({ { state.last.r, state.last.c }, state.last.fr and { state.last.fr, state.last.fc } or nil }) do
 			if at then
-				local p = part(folder, Vector3.new(cell * 0.96, 0.04, cell * 0.96), Lobby.boardCell(t.def.id, at[1], at[2]) * CFrame.new(0, 0.01, 0), rgb(255, 214, 90), nil, Enum.Material.Neon)
-				p.Transparency = 0.55
+				local base = Lobby.boardCell(t.def.id, at[1], at[2]) * CFrame.new(0, 0.03, 0)
+				local largo, ancho, e = cell * 0.26, math.max(0.05, cell * 0.06), cell * 0.47
+				for _, sx in ipairs({ -1, 1 }) do
+					for _, sz in ipairs({ -1, 1 }) do
+						local a = part(folder, Vector3.new(largo, 0.05, ancho), base * CFrame.new(sx * (e - largo / 2), 0, sz * (e - ancho / 2)), LATON, nil, Enum.Material.Metal)
+						local b = part(folder, Vector3.new(ancho, 0.05, largo), base * CFrame.new(sx * (e - ancho / 2), 0, sz * (e - largo / 2)), LATON, nil, Enum.Material.Metal)
+						if k == 2 then
+							a.Transparency, b.Transparency = 0.5, 0.5
+						end
+					end
+				end
+			end
+		end
+	end
+	-- (18/11/2026) tres en raya gigante: los tableros pequeños ganados, con
+	-- una X o una O grande encima (los empatados, con un velo gris)
+	if game == "ultimate" and state.gan then
+		local cell = Lobby.CELL[game]
+		local colors = SIDE_COLOR[game]
+		for sIdx = 1, 9 do
+			local g = state.gan[sIdx]
+			if g then
+				local r0 = math.floor((sIdx - 1) / 3) * 3 + 2
+				local c0 = (sIdx - 1) % 3 * 3 + 2
+				local centro = Lobby.boardCell(t.def.id, r0, c0) * CFrame.new(0, 0.3, 0)
+				local velo = part(folder, Vector3.new(cell * 2.9, 0.04, cell * 2.9), centro * CFrame.new(0, -0.12, 0), g == 3 and rgb(120, 110, 100) or colors[g])
+				velo.Transparency = 0.6
+				if g == 1 then
+					for _, a in ipairs({ 45, -45 }) do
+						part(folder, Vector3.new(cell * 3.4, 0.14, cell * 0.36), centro * CFrame.Angles(0, math.rad(a), 0), colors[1])
+					end
+				elseif g == 2 then
+					for i = 0, 15 do
+						local a = i / 16 * math.pi * 2
+						part(folder, Vector3.new(cell * 0.32, 0.14, cell * 0.44), centro * CFrame.new(math.cos(a) * cell * 1.05, 0, math.sin(a) * cell * 1.05) * CFrame.Angles(0, -a, 0), colors[2])
+					end
+				end
 			end
 		end
 	end
@@ -462,6 +519,14 @@ local function send(t)
 				end
 				-- (18/11/2026) lo que cuenta cada juego nuevo (puntos, granero...)
 				payload.info = BoardGames.info(state)
+				-- (18/11/2026) los tableros pequeños ganados del tres en raya gigante
+				if t.def.game == "ultimate" and state.gan then
+					local gan = {}
+					for i = 1, 9 do
+						gan[i] = state.gan[i] or 0
+					end
+					payload.gan = gan
+				end
 			end
 			boardUpdate:FireClient(player, payload)
 		end

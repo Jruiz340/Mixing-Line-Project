@@ -14,10 +14,12 @@ FALTA:
   `Animales/Sonidos/`). Las hojas de animales estaban "en revisión" en
   Roblox al subirlas: si no suenan para otros, mirar su moderación.
 - Volumen de "Golems"/"Animales" (SoundGroups) en los Ajustes v5.
-- Juegos de la Galería: probar tablut y ataxx con Play; arreglos que se
-  vieron (el zorro sale con "R", marca de última jugada demasiado fuerte,
-  bordes de colores del Hex, marcas del tres en raya gigante). Lo visual,
-  cuando llegue el paquete de Grok (`assets/grok/juegos-mesa-v5/`).
+- HECHO después (README "Publicado y juegos de la Galería pulidos"):
+  PUBLICADO (versión 853) con los sonidos y la Galería; luego, sin publicar
+  aún: los 15 juegos probados con Play, zorro y gansos de verdad, última
+  jugada con esquinas de latón, bordes del Hex, tableros ganados del tres en
+  raya gigante. Lo visual grande, cuando llegue el paquete de Grok
+  (`assets/grok/juegos-mesa-v5/`).
 - El contrincante "Autómata" con globos (`BurbujasDialogo`) en la silla de
   la máquina, cuando estén sus dibujos.
 

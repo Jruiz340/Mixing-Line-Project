@@ -1008,8 +1008,9 @@ local zorro = def({
 	colores = { { 240, 234, 220 }, { 210, 108, 46 } },
 	nombres = { "gansos", "zorro" },
 	tablero = { fondo = { 92, 66, 46 }, a = { 168, 186, 120 }, lineas = true },
+	-- (18/11/2026) un zorro de verdad (orejas y hocico) y gansos, no "rey" y peones
 	ficha = function(v)
-		return v == 2 and "rey" or "peon"
+		return v == 2 and "zorro" or "ganso"
 	end,
 	ayuda = "Los gansos avanzan y encierran al zorro; el zorro salta sobre ellos para comérselos (con 8 gana).",
 })

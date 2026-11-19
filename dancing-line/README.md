@@ -6277,3 +6277,27 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
 - Además, **`ENCARGO_GROK_JUEGOS_MESA.md`** (raíz): el encargo a Grok para
   el diseño de los juegos de mesa (pantalla, fichas por juego, el autómata
   contrincante con sus globos, marcas del tablero y cuadros de la Galería).
+
+### Publicado y juegos de la Galería pulidos (18/11/2026, noche; el dueño: "guardar y publicar" y "sigue con la ruta de trabajo")
+- **Publicado** en Roblox a petición del dueño: guardado (versión 853, "Sonidos
+  de golems y animales, Galería de juegos") y publicado con Alt+P en Studio
+  (el registro de Studio dice "Publish succeeded"). Lo de abajo vino DESPUÉS
+  y no está publicado.
+- **Probados con Play los 15 juegos** de la Galería: faltaban tablut y ataxx
+  (sin errores).
+- **Zorro y gansos**: `J.ver` da `zorro` / `ganso` (antes "rey" y peones con
+  una "R"). En 3D (`fichaNueva`): cabeza de zorro con orejas, hocico blanco y
+  nariz; ganso con cuerpo, cuello, cabeza y pico naranja. En la pantalla
+  (`BoardGamesUI`), adornos con atributo `Adorno`: orejas, hocico, nariz y
+  ojos del zorro; pico y ojos del ganso.
+- **La última jugada** en la mesa 3D: cuatro esquinas finas de latón (antes,
+  un cuadrado de neón que tapaba la casilla); la casilla de salida, más tenue.
+- **Hex**: los bordes de cada jugador de su color, en la mesa
+  (`HexBorde` en `galeriaMesa`, sobre el canto de latón) y en la pantalla
+  (bandas en las casillas del borde): rojas arriba y abajo, azules a los lados.
+- **Tres en raya gigante**: X/O más grandes; cada tablero pequeño ganado, con
+  un velo de su color y una X u O grande (pantalla: `ganFrames`; mesa: X u O
+  grande encima; el servidor manda `payload.gan`). Los empatados, velo gris.
+- Arreglado durante la prueba: `Enum.FontWeight.Black` no existe (es
+  `Heavy`); rompía la pantalla del tres en raya gigante.
+- Pruebas 430/430, compila 432.

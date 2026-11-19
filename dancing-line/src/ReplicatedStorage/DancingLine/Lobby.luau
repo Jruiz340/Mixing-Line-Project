@@ -4932,6 +4932,24 @@ local function galeriaMesa(group, hk, t)
 				end
 			end
 		end
+		-- (18/11/2026) el Hex: el borde de cada jugador, de su color (rojas
+		-- unen arriba y abajo; azules, los lados), en el canto de latón
+		if d.hex then
+			local rojo = rgb(d.colores[1][1], d.colores[1][2], d.colores[1][3])
+			local azul = rgb(d.colores[2][1], d.colores[2][2], d.colores[2][3])
+			for c = 1, d.cols do
+				for _, r in ipairs({ 0.36, d.rows + 0.64 }) do
+					local x, z = at(r, c)
+					tk.box("HexBorde", Vector3.new(cell * 0.8, 0.07, cell * 0.16), x, Y + 0.03, z, rojo, Enum.Material.SmoothPlastic)
+				end
+			end
+			for r = 1, d.rows do
+				for _, c in ipairs({ 0.36, d.cols + 0.64 }) do
+					local x, z = at(r, c)
+					tk.box("HexBorde", Vector3.new(cell * 0.16, 0.07, cell * 0.8), x, Y + 0.03, z, azul, Enum.Material.SmoothPlastic)
+				end
+			end
+		end
 		-- el tres en raya gigante: los nueve tableros pequeños, separados
 		if tb.separa then
 			local n = tb.separa
