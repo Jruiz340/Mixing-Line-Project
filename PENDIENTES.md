@@ -15,7 +15,8 @@ FALTA:
   Roblox al subirlas: si no suenan para otros, mirar su moderación.
 - Volumen de "Golems"/"Animales" (SoundGroups) en los Ajustes v5.
 - HECHO después (README "Publicado y juegos de la Galería pulidos"):
-  PUBLICADO (versión 853) con los sonidos y la Galería; luego, sin publicar
+  PUBLICADO (versión 853) con los sonidos y la Galería, y luego TODO (versión
+  858, publicada) con lo siguiente; hecho después
   aún: los 15 juegos probados con Play, zorro y gansos de verdad, última
   jugada con esquinas de latón, bordes del Hex, tableros ganados del tres en
   raya gigante, y la nota "Cómo se juega" de los 20 juegos (sale sola la

@@ -6318,4 +6318,8 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   sin emojis, y ninguna nota de un juego que no existe.
 - Visto con Play (mancala y ajedrez, la nota más larga): sale sola al
   sentarse, cabe entera con letra grande, "¡A jugar!" la cierra y "?" la
-  abre. Pruebas 431/431, compila 434. Sin publicar todavía.
+  abre. Pruebas 431/431, compila 434.
+- **PUBLICADO** a petición del dueño ("antes de quedarte sin uso guarda y
+  publica"): guardado como versión 858 y publicado con Alt+P (registro de
+  Studio: "Publish succeeded", 19/11 04:39 UTC). Va TODO lo de hoy: sonidos,
+  Galería, juegos pulidos y "Cómo se juega".
