@@ -40,13 +40,20 @@ local SIDE_COLOR = {
 	damas = { rgb(240, 70, 80), rgb(46, 44, 58) },
 	cuatro = { rgb(240, 70, 80), rgb(255, 210, 60) },
 	tres = { rgb(255, 110, 160), rgb(80, 160, 255) },
+	reversi = { rgb(240, 234, 220), rgb(34, 30, 36) },
 }
 local SIDE_NAME = {
 	ajedrez = { "blancas", "negras" },
-	damas = { "rojas", "negras" },
+	damas = { "claras", "oscuras" },
 	cuatro = { "rojas", "amarillas" },
-	tres = { "✕", "◯" },
+	tres = { "X", "O" },
+	reversi = { "blancas", "negras" },
 }
+-- (18/11/2026) el club remodelado: la pantalla con el estilo v5 (madera,
+-- pergamino, Nunito y Mixing Rótulo); las damas en madera como en la mesa
+SIDE_COLOR.damas = { rgb(232, 212, 172), rgb(92, 60, 40) }
+local NUNITO = "rbxasset://fonts/families/Nunito.json"
+local CREMA, NEUTRO = rgb(239, 227, 200), rgb(203, 191, 169)
 
 function BoardGamesUI.start(ctx)
 	local UI = ctx.UI
@@ -63,29 +70,42 @@ function BoardGamesUI.start(ctx)
 	panel.AnchorPoint = Vector2.new(1, 0.5)
 	panel.Position = UDim2.new(1, -18, 0.5, 0)
 	panel.Size = UDim2.new(0, 400, 0, 590)
-	panel.BackgroundColor3 = rgb(36, 32, 58)
+	panel.BackgroundTransparency = 1
 	panel.Visible = false
 	panel.Parent = ctx.gui
-	UI.corner(panel, 24)
-	UI.stroke(panel, rgb(150, 126, 230), 3, 0)
 	UI.fit(panel, 1280, 760, 0.55, 1)
+	-- el tablón de madera v5 de fondo
+	do
+		local I = require(Modules:WaitForChild("KitV4"):WaitForChild("IdsV5"))
+		local fondo = Instance.new("ImageLabel")
+		fondo.Name = "Fondo"
+		fondo.BackgroundTransparency = 1
+		fondo.Image = I.p_tablero or ""
+		fondo.ScaleType = Enum.ScaleType.Slice
+		fondo.SliceCenter = Rect.new(46, 46, 978, 568)
+		fondo.SliceScale = 0.5
+		fondo.Size = UDim2.fromScale(1, 1)
+		fondo.ZIndex = 0
+		fondo.Parent = panel
+		self.I = I
+	end
 
 	local function label(text, size, y, h, color, font)
 		local l = Instance.new("TextLabel")
 		l.BackgroundTransparency = 1
-		l.Font = font or UI.font.bold
+		l.FontFace = Font.new(NUNITO, font == UI.font.display and Enum.FontWeight.ExtraBold or Enum.FontWeight.Bold)
 		l.Text = text
 		l.TextSize = size
-		l.TextColor3 = color or Color3.new(1, 1, 1)
+		l.TextColor3 = color or CREMA
 		l.TextWrapped = true
 		l.Position = UDim2.new(0, 16, 0, y)
 		l.Size = UDim2.new(1, -32, 0, h)
 		l.Parent = panel
 		return l
 	end
-	local title = label("", 24, 10, 30, Color3.new(1, 1, 1), UI.font.display)
-	local who = label("", 15, 42, 22, rgb(214, 206, 240))
-	local status = label("", 17, 66, 24, rgb(255, 230, 140))
+	local title = label("", 26, 14, 30, CREMA, UI.font.display)
+	local who = label("", 15, 44, 22, NEUTRO)
+	local status = label("", 17, 66, 24, rgb(232, 196, 120))
 
 	local board = Instance.new("Frame")
 	board.Name = "Board"
@@ -121,19 +141,42 @@ function BoardGamesUI.start(ctx)
 			end
 		end)
 	end
-	local botButton = UI.tile(buttons, { name = "Bot", icon = "🤖", text = "Contra la máquina", tint = "sky", layout = "row", width = UDim2.new(0, 250, 0, 52), radius = 20, textSize = 18, iconSize = 18,
-		onClick = function()
-			ask("bot")
-		end })
-	local resignButton = UI.tile(buttons, { name = "Resign", icon = "🏳️", text = "Rendirse", tint = "coral", layout = "row", width = UDim2.new(0, 190, 0, 52), radius = 20, textSize = 18, iconSize = 18,
-		onClick = function()
-			ask("resign")
-		end })
-	local againButton = UI.tile(buttons, { name = "Again", icon = "🔁", text = "Otra", tint = "mint", layout = "row", width = UDim2.new(0, 170, 0, 52), radius = 20, textSize = 18, iconSize = 18,
-		onClick = function()
-			ask("again")
-		end })
-	local hint = label("Salta para levantarte (a media partida es rendirse).", 12, 0, 18, rgb(170, 160, 210))
+	-- botones de madera v5 (el claro, de pergamino, para lo principal)
+	local function boton(nombre, texto, ancho, claro, fn)
+		local b = Instance.new("ImageButton")
+		b.Name = nombre
+		b.BackgroundTransparency = 1
+		b.AutoButtonColor = false
+		b.Image = (claro and self.I.r_boton_principal_normal or self.I.r_boton_secundario_normal) or ""
+		b.ScaleType = Enum.ScaleType.Slice
+		b.SliceCenter = Rect.new(52, 52, 464, 114)
+		b.SliceScale = 0.32
+		b.Size = UDim2.new(0, ancho, 0, 52)
+		b.Parent = buttons
+		local t = Instance.new("TextLabel")
+		t.BackgroundTransparency = 1
+		t.Size = UDim2.fromScale(1, 1)
+		t.FontFace = Font.new(NUNITO, Enum.FontWeight.ExtraBold)
+		t.TextSize = 18
+		t.TextColor3 = claro and rgb(42, 29, 21) or CREMA
+		t.Text = texto
+		t.Parent = b
+		b.Activated:Connect(function()
+			pcall(UI.click)
+			fn()
+		end)
+		return b
+	end
+	local botButton = boton("Bot", "Contra la máquina", 250, true, function()
+		ask("bot")
+	end)
+	local resignButton = boton("Resign", "Rendirse", 170, false, function()
+		ask("resign")
+	end)
+	local againButton = boton("Again", "Otra partida", 200, true, function()
+		ask("again")
+	end)
+	local hint = label("Salta para levantarte (a media partida es rendirse).", 12, 0, 18, NEUTRO)
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Position = UDim2.new(0, 16, 1, -10)
 
@@ -169,7 +212,7 @@ function BoardGamesUI.start(ctx)
 		if not data or not data.legal or data.over then
 			return
 		end
-		if data.game == "tres" then
+		if data.game == "tres" or data.game == "reversi" then
 			ask("move", { r = r, c = c })
 		elseif data.game == "cuatro" then
 			ask("move", { c = c })
@@ -206,7 +249,8 @@ function BoardGamesUI.start(ctx)
 		cells = {}
 		local size = math.floor(math.min(360 / g.cols, 360 / g.rows))
 		board.Size = UDim2.new(0, size * g.cols + 8, 0, size * g.rows + 8)
-		board.BackgroundColor3 = data.game == "cuatro" and rgb(60, 104, 210) or data.game == "tres" and rgb(250, 248, 255) or rgb(120, 84, 60)
+		board.BackgroundColor3 = data.game == "cuatro" and rgb(74, 52, 36) or data.game == "tres" and rgb(239, 227, 200)
+			or data.game == "reversi" and rgb(16, 52, 32) or rgb(120, 84, 60)
 		for sr = 1, g.rows do
 			for sc = 1, g.cols do
 				local r, c = screenToBoard(data, sr, sc, g.rows, g.cols)
@@ -219,14 +263,21 @@ function BoardGamesUI.start(ctx)
 				b.Size = UDim2.new(0, size, 0, size)
 				b.Parent = board
 				if data.game == "tres" then
-					b.BackgroundColor3 = rgb(250, 248, 255)
+					b.BackgroundColor3 = rgb(239, 227, 200)
 					local stroke = Instance.new("UIStroke")
 					stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
-					stroke.Color = rgb(150, 126, 230)
+					stroke.Color = rgb(122, 92, 52)
 					stroke.Thickness = 3
 					stroke.Parent = b
 				elseif data.game == "cuatro" then
 					b.BackgroundTransparency = 1
+				elseif data.game == "reversi" then
+					b.BackgroundColor3 = rgb(36, 110, 66)
+					local stroke = Instance.new("UIStroke")
+					stroke.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+					stroke.Color = rgb(16, 52, 32)
+					stroke.Thickness = 1
+					stroke.Parent = b
 				else
 					b.BackgroundColor3 = (r + c) % 2 == 0 and rgb(120, 84, 60) or rgb(246, 232, 204)
 				end
@@ -321,7 +372,16 @@ function BoardGamesUI.start(ctx)
 				end
 				if data.game == "cuatro" then
 					cell.piece.Visible = true
-					cell.piece.BackgroundColor3 = v and colors[v] or rgb(200, 220, 255)
+					cell.piece.BackgroundColor3 = v and colors[v] or rgb(40, 28, 20)
+				elseif data.game == "reversi" then
+					if v then
+						cell.piece.Visible = true
+						cell.piece.BackgroundColor3 = colors[v]
+						if rim then
+							rim.Thickness = 2
+							rim.Color = colors[3 - v]
+						end
+					end
 				elseif data.game == "tres" then
 					if v then
 						cell.glyph.Text = v == 1 and "X" or "O"
@@ -355,6 +415,15 @@ function BoardGamesUI.start(ctx)
 					end
 				end
 				cell.dot.Visible = targets[r .. "," .. c] == true
+				-- en el Reversi, un punto donde puedes poner
+				if data.game == "reversi" and data.legal and not v then
+					for _, m in ipairs(data.legal) do
+						if m.r == r and m.c == c then
+							cell.dot.Visible = true
+							break
+						end
+					end
+				end
 				-- Bordes: la ultima jugada (dorado), la elegida (verde),
 				-- las que puedes mover (verde suave), el rey en jaque (rojo).
 				local stroke, color = 0, rgb(255, 214, 90)
@@ -383,7 +452,12 @@ function BoardGamesUI.start(ctx)
 		local names = data.names or {}
 		local you = data.you
 		local mine, theirs = SIDE_NAME[data.game][you], SIDE_NAME[data.game][3 - you]
-		title.Text = (BoardGames.BY_ID[data.game].icon or "") .. "  " .. BoardGames.BY_ID[data.game].name
+		title.Text = string.upper(BoardGames.BY_ID[data.game].name)
+		-- en el Reversi, cuántas lleva cada uno
+		if data.game == "reversi" then
+			local a, b = BoardGames.reversiCount(cellsOf)
+			hint.Text = string.format("Blancas %d · Negras %d   ·   Encierra fichas del otro para voltearlas", a, b)
+		end
 		who.Text = string.format("Tú (%s)  vs  %s (%s)", mine, names[3 - you] ~= "" and names[3 - you] or "…", theirs)
 		botButton.Visible = data.waiting == true or (data.over ~= nil and not data.bot and names[3 - you] == "")
 		resignButton.Visible = data.waiting ~= true and data.over == nil
@@ -393,9 +467,9 @@ function BoardGamesUI.start(ctx)
 		elseif data.over then
 			local w = data.over.winner
 			local why = data.over.why and (" · " .. data.over.why) or ""
-			status.Text = (w == 0 and "🤝 Tablas" or w == you and "🏆 ¡Ganaste!" or "😅 Perdiste") .. why
+			status.Text = (w == 0 and "Tablas" or w == you and "¡Ganaste!" or "Perdiste") .. why
 		elseif data.turn == you then
-			status.Text = (data.check and "⚠️ ¡Jaque! " or "") .. string.format("👉 Tu turno · %d s", math.max(0, timeLeft - math.floor(os.clock() - timeLeftAt)))
+			status.Text = (data.check and "¡Jaque! " or "") .. string.format("Tu turno · %d s", math.max(0, timeLeft - math.floor(os.clock() - timeLeftAt)))
 		else
 			status.Text = (data.check and "¡Jaque! " or "") .. string.format("Turno de %s · %d s", names[3 - you] or "…", math.max(0, timeLeft - math.floor(os.clock() - timeLeftAt)))
 		end
@@ -457,6 +531,43 @@ function BoardGamesUI.start(ctx)
 		task.spawn(watch, player.Character)
 	end
 	player.CharacterAdded:Connect(watch)
+
+	-- (18/11/2026) la estatua del caballo del club gira despacio (solo se ve aquí)
+	task.spawn(function()
+		local est
+		local base
+		local buscado = 0
+		game:GetService("RunService").RenderStepped:Connect(function()
+			if not (est and est.Parent) then
+				-- buscarla cuesta: como mucho cada 2 s
+				if os.clock() - buscado < 2 then
+					return
+				end
+				buscado = os.clock()
+				est = workspace:FindFirstChild("ClubEstatua", true)
+				-- girar alrededor del eje del pedestal (el pivote del modelo no sirve)
+				local ped = est and est:FindFirstChild("Pedestal")
+				if not ped then
+					est = nil
+					return
+				end
+				base = CFrame.new(ped.Position)
+			end
+			local giro = os.clock() * 0.35
+			local caballo = {}
+			for _, p in ipairs(est:GetChildren()) do
+				if p:IsA("BasePart") and p.Name:sub(1, 7) == "Caballo" then
+					if not p:GetAttribute("Ofs") then
+						p:SetAttribute("Ofs", base:ToObjectSpace(p.CFrame))
+					end
+					table.insert(caballo, p)
+				end
+			end
+			for _, p in ipairs(caballo) do
+				p.CFrame = base * CFrame.Angles(0, giro, 0) * p:GetAttribute("Ofs")
+			end
+		end)
+	end)
 
 	function self.setActive(on)
 		if not on then

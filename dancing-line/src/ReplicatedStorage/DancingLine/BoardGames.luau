@@ -30,6 +30,10 @@ BoardGames.LIST = {
 	{ id = "damas", name = "Damas", icon = "⛀", rows = 8, cols = 8, turnTime = 60 },
 	{ id = "cuatro", name = "4 en línea", icon = "🔴", rows = 6, cols = 7, turnTime = 45 },
 	{ id = "tres", name = "Tres en raya", icon = "⭕", rows = 3, cols = 3, turnTime = 30 },
+	-- (18/11/2026) el club remodelado: REVERSI (Otelo). Pones una ficha que
+	-- encierre fichas del otro en línea recta y se vuelven tuyas; si no
+	-- puedes poner, pasas solo; acaba cuando nadie puede y gana quien tenga más.
+	{ id = "reversi", name = "Reversi", icon = "●", rows = 8, cols = 8, turnTime = 45 },
 }
 BoardGames.BY_ID = {}
 for _, g in ipairs(BoardGames.LIST) do
@@ -94,6 +98,55 @@ local function lineAt(board, rows, cols, r, c, need)
 end
 
 ----------------------------------------------------------------------
+-- REVERSI (celdas 0/1/2 -> nil/1/2): las que se voltean al poner en (r, c)
+local DIRS8 = { { 1, 0 }, { -1, 0 }, { 0, 1 }, { 0, -1 }, { 1, 1 }, { 1, -1 }, { -1, 1 }, { -1, -1 } }
+local function reversiFlips(board, r, c, side)
+	if board[r][c] ~= nil then
+		return {}
+	end
+	local out = {}
+	for _, d in ipairs(DIRS8) do
+		local line = {}
+		local rr, cc = r + d[1], c + d[2]
+		while rr >= 1 and rr <= 8 and cc >= 1 and cc <= 8 and board[rr][cc] ~= nil and board[rr][cc] ~= side do
+			table.insert(line, { rr, cc })
+			rr += d[1]
+			cc += d[2]
+		end
+		if #line > 0 and rr >= 1 and rr <= 8 and cc >= 1 and cc <= 8 and board[rr][cc] == side then
+			for _, x in ipairs(line) do
+				table.insert(out, x)
+			end
+		end
+	end
+	return out
+end
+local function reversiMoves(board, side)
+	local out = {}
+	for r = 1, 8 do
+		for c = 1, 8 do
+			if board[r][c] == nil and #reversiFlips(board, r, c, side) > 0 then
+				table.insert(out, { r = r, c = c })
+			end
+		end
+	end
+	return out
+end
+BoardGames.reversiFlips = reversiFlips
+function BoardGames.reversiCount(board)
+	local a, b = 0, 0
+	for r = 1, 8 do
+		for c = 1, 8 do
+			if board[r][c] == 1 then
+				a += 1
+			elseif board[r][c] == 2 then
+				b += 1
+			end
+		end
+	end
+	return a, b
+end
+
 -- DAMAS: celda = { s = lado, king = bool }
 ----------------------------------------------------------------------
 
@@ -451,6 +504,9 @@ function BoardGames.new(id, first)
 		state.turn = 1 -- en ajedrez siempre empiezan las blancas
 		state.castle = { { k = true, q = true }, { k = true, q = true } }
 		state.quiet = 0
+	elseif id == "reversi" then
+		state.board[4][4], state.board[5][5] = 2, 2
+		state.board[4][5], state.board[5][4] = 1, 1
 	end
 	return state
 end
@@ -481,6 +537,8 @@ function BoardGames.legal(state)
 		return out
 	elseif state.game == "damas" then
 		return checkersLegal(state)
+	elseif state.game == "reversi" then
+		return reversiMoves(state.board, state.turn)
 	else
 		return chessLegal(state)
 	end
@@ -516,6 +574,13 @@ local function finish(state)
 	elseif state.game == "damas" then
 		if #BoardGames.legal(state) == 0 then
 			return { winner = other(state.turn), why = "sin jugadas" }
+		end
+	elseif state.game == "reversi" then
+		-- (apply ya pasa el turno si uno no puede; si ninguno puede, se cuenta)
+		if #BoardGames.legal(state) == 0 then
+			local a, b = BoardGames.reversiCount(state.board)
+			local why = string.format("%d a %d", math.max(a, b), math.min(a, b))
+			return { winner = a > b and 1 or (b > a and 2 or 0), why = why }
 		end
 	else
 		if #BoardGames.legal(state) == 0 then
@@ -590,6 +655,22 @@ function BoardGames.apply(state, chosen)
 	elseif state.game == "damas" then
 		nextTurn = checkersApply(state, chosen)
 		state.last = { r = chosen.tr, c = chosen.tc, fr = chosen.fr, fc = chosen.fc }
+	elseif state.game == "reversi" then
+		local flips = reversiFlips(state.board, chosen.r, chosen.c, state.turn)
+		state.board[chosen.r][chosen.c] = state.turn
+		for _, x in ipairs(flips) do
+			state.board[x[1]][x[2]] = state.turn
+		end
+		state.last = { r = chosen.r, c = chosen.c }
+		state.flipped = flips
+		-- si el otro no puede poner y tú sí, vuelve a ser tu turno (pasa solo)
+		local foe = other(state.turn)
+		if #reversiMoves(state.board, foe) == 0 and #reversiMoves(state.board, state.turn) > 0 then
+			nextTurn = false
+			state.passed = foe
+		else
+			state.passed = nil
+		end
 	else
 		chessApply(state, chosen)
 		state.last = { r = chosen.tr, c = chosen.tc, fr = chosen.fr, fc = chosen.fc }
@@ -621,7 +702,7 @@ function BoardGames.encode(state)
 			local v = state.board[r][c]
 			local ch = "."
 			if v ~= nil then
-				if state.game == "tres" or state.game == "cuatro" then
+				if state.game == "tres" or state.game == "cuatro" or state.game == "reversi" then
 					ch = tostring(v)
 				elseif state.game == "damas" then
 					ch = v.s == 1 and (v.king and "A" or "a") or (v.king and "B" or "b")
@@ -649,7 +730,7 @@ function BoardGames.decode(id, text)
 			i += 1
 			local ch = text:sub(i, i)
 			if ch ~= "." and ch ~= "" then
-				if id == "tres" or id == "cuatro" then
+				if id == "tres" or id == "cuatro" or id == "reversi" then
 					b[r][c] = tonumber(ch)
 				elseif id == "damas" then
 					b[r][c] = { s = (ch == "a" or ch == "A") and 1 or 2, king = ch == "A" or ch == "B" }
@@ -826,6 +907,32 @@ function BoardGames.bot(state, rng)
 			return good[random(1, #good)]
 		end
 		return moves[random(1, #moves)]
+	end
+	if state.game == "reversi" then
+		-- Esquinas sí; las casillas junto a una esquina vacía, no; y mejor lo
+		-- que deja al otro con pocas jugadas. Con un poco de azar.
+		local PESO = {
+			{ 100, -20, 10, 5, 5, 10, -20, 100 },
+			{ -20, -40, -2, -2, -2, -2, -40, -20 },
+			{ 10, -2, 2, 1, 1, 2, -2, 10 },
+			{ 5, -2, 1, 0, 0, 1, -2, 5 },
+			{ 5, -2, 1, 0, 0, 1, -2, 5 },
+			{ 10, -2, 2, 1, 1, 2, -2, 10 },
+			{ -20, -40, -2, -2, -2, -2, -40, -20 },
+			{ 100, -20, 10, 5, 5, 10, -20, 100 },
+		}
+		local best, bestV = moves[1], -math.huge
+		for _, m in ipairs(moves) do
+			local s = clone(state)
+			BoardGames.apply(s, m)
+			local v = PESO[m.r][m.c] + #reversiFlips(state.board, m.r, m.c, side) * 1.5
+			v -= #reversiMoves(s.board, other(side)) * 2
+			v += (rng and rng:NextNumber(0, 6) or math.random() * 6)
+			if v > bestV then
+				best, bestV = m, v
+			end
+		end
+		return best
 	end
 	-- Damas y ajedrez: dos medias jugadas por delante, con un poco de azar
 	-- para que no juegue siempre igual.

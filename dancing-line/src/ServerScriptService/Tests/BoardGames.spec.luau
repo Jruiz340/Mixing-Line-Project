@@ -206,4 +206,32 @@ return function(t)
 		local reply = BoardGames.bot(q, rng)
 		t.eq(BoardGames.key(reply), BoardGames.key(mv("f6", "d5")), "come la dama")
 	end)
+
+	t.test("reversi: empieza con cuatro, voltea y acaba contando", function()
+		local s = BoardGames.new("reversi")
+		local a, b = BoardGames.reversiCount(s.board)
+		t.eq(a + b, 4)
+		local moves = BoardGames.legal(s)
+		t.eq(#moves, 4, "cuatro aperturas")
+		t.ok(BoardGames.play(s, moves[1]))
+		local a2, b2 = BoardGames.reversiCount(s.board)
+		t.eq(a2, 4, "una puesta y una volteada")
+		t.eq(b2, 1)
+		t.no((BoardGames.play(s, { r = 1, c = 1 })), "donde no voltea, no vale")
+		-- dos máquinas hasta el final: siempre acaba y el tablero cuadra
+		local rng = Random.new(5)
+		local g = BoardGames.new("reversi")
+		for _ = 1, 80 do
+			if g.over then
+				break
+			end
+			local m = BoardGames.bot(g, rng)
+			t.ok(m ~= nil, "la máquina siempre tiene jugada si no acabó")
+			BoardGames.play(g, m)
+		end
+		t.ok(g.over ~= nil, "acaba")
+		local x, y = BoardGames.reversiCount(g.board)
+		t.eq(g.over.winner, x > y and 1 or (y > x and 2 or 0))
+		t.eq(BoardGames.decode("reversi", BoardGames.encode(g))[4][4], g.board[4][4])
+	end)
 end

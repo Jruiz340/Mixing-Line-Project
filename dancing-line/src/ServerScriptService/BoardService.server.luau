@@ -51,6 +51,7 @@ local SIDE_COLOR = {
 	damas = { rgb(240, 70, 80), rgb(46, 44, 58) },
 	cuatro = { rgb(240, 70, 80), rgb(255, 210, 60) },
 	tres = { rgb(255, 110, 160), rgb(80, 160, 255) },
+	reversi = { rgb(240, 234, 220), rgb(34, 30, 36) },
 }
 
 -- tables[id] = { def, seats = {Seat, Seat}, players = {Player?, Player?},
@@ -124,16 +125,86 @@ local function chessPiece(parent, base, kind, color, side)
 	end
 end
 
-local function render(t)
-	if t.folder then
-		t.folder:Destroy()
+--[[
+	(18/11/2026, el club remodelado) LAS FICHAS, cada una en su grupo (para
+	animarla) y con la MADERA nueva: el ajedrez y las damas de arce (claras)
+	y de nogal (oscuras) con remates de latón (MaterialVariant AjedrezArce /
+	AjedrezNogal, en MaterialService; si falta, madera de Roblox). El Reversi,
+	discos de dos caras. Y se ANIMAN: la pieza que se mueve salta de su
+	casilla a la nueva, la del 4 en línea cae por su columna rebotando, en el
+	Reversi la puesta cae y las volteadas giran una tras otra.
+]]
+local RunService = game:GetService("RunService")
+local CLARO, OSCURO = "AjedrezArce", "AjedrezNogal"
+local LATON = rgb(206, 160, 76)
+
+local function madera(model, lado)
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") then
+			if p:GetAttribute("Remate") then
+				p.Material = Enum.Material.Metal
+				p.Color = LATON
+			else
+				p.Material = Enum.Material.Wood
+				p.MaterialVariant = lado == 1 and CLARO or OSCURO
+				p.Color = lado == 1 and rgb(255, 250, 240) or rgb(170, 150, 140)
+			end
+		end
 	end
+end
+
+local function celda(folder, r, c)
+	local m = Instance.new("Model")
+	m.Name = r .. "," .. c
+	m.Parent = folder
+	return m
+end
+
+-- un disco de Reversi: la cara de arriba del dueño y la de abajo del otro
+local REVERSI = { rgb(240, 234, 220), rgb(34, 30, 36) }
+local function disco(m, cf, lado)
+	column(m, cf, 0.02, 0.1, 0.74, REVERSI[3 - lado])
+	column(m, cf, 0.12, 0.1, 0.74, REVERSI[lado])
+end
+
+-- mueve un grupo de A a B en `dur` segundos (con un saltito de `alto`)
+local function animar(m, desde, hasta, dur, alto, giro)
+	if not m.Parent then
+		return
+	end
+	local t0 = os.clock()
+	m:PivotTo(desde)
+	local con
+	con = RunService.Heartbeat:Connect(function()
+		if not m.Parent then
+			con:Disconnect()
+			return
+		end
+		local k = math.clamp((os.clock() - t0) / dur, 0, 1)
+		local e = 1 - (1 - k) ^ 3
+		local cf = desde:Lerp(hasta, e) * CFrame.new(0, math.sin(math.pi * k) * alto, 0)
+		if giro then
+			cf = cf * CFrame.Angles(math.pi * (1 - e), 0, 0)
+		end
+		m:PivotTo(cf)
+		if k >= 1 then
+			m:PivotTo(hasta)
+			con:Disconnect()
+		end
+	end)
+end
+
+local function render(t)
+	local viejo = t.folder
 	local folder = Instance.new("Model")
 	folder.Name = "Pieces_" .. t.def.id
 	t.folder = folder
 	local state = t.state
 	if not state then
 		folder.Parent = workspace
+		if viejo then
+			viejo:Destroy()
+		end
 		return
 	end
 	local game = t.def.game
@@ -144,26 +215,36 @@ local function render(t)
 			local v = state.board[r][c]
 			if v ~= nil then
 				local cf = Lobby.boardCell(t.def.id, r, c)
+				local m = celda(folder, r, c)
 				if game == "ajedrez" then
-					chessPiece(folder, cf, v.p, colors[v.s], v.s)
-				elseif game == "damas" then
-					column(folder, cf, 0, 0.22, 0.72, colors[v.s])
-					if v.king then
-						column(folder, cf, 0.22, 0.22, 0.72, colors[v.s])
-						column(folder, cf, 0.44, 0.06, 0.4, rgb(255, 214, 90))
+					chessPiece(m, cf, v.p, colors[v.s], v.s)
+					for _, p in ipairs(m:GetChildren()) do
+						if p:IsA("BasePart") and p.Color ~= colors[v.s] then
+							p:SetAttribute("Remate", true)
+						end
 					end
+					madera(m, v.s)
+				elseif game == "damas" then
+					column(m, cf, 0, 0.22, 0.72, colors[v.s])
+					column(m, cf, 0.22, 0.03, 0.5, colors[v.s]):SetAttribute("Remate", true)
+					if v.king then
+						column(m, cf, 0.25, 0.22, 0.72, colors[v.s])
+						column(m, cf, 0.47, 0.08, 0.4, colors[v.s]):SetAttribute("Remate", true)
+					end
+					madera(m, v.s)
+				elseif game == "reversi" then
+					disco(m, cf, v)
 				elseif game == "cuatro" then
-					-- Una ficha de pie, de cara a los dos jugadores.
-					part(folder, Vector3.new(0.3, 0.86, 0.86), cf * CFrame.Angles(0, math.rad(90), 0), colors[v], Enum.PartType.Cylinder, Enum.Material.SmoothPlastic)
+					part(m, Vector3.new(0.3, 0.86, 0.86), cf * CFrame.Angles(0, math.rad(90), 0), colors[v], Enum.PartType.Cylinder, Enum.Material.SmoothPlastic)
 				else
 					if v == 1 then
 						for _, a in ipairs({ 45, -45 }) do
-							part(folder, Vector3.new(1.5, 0.25, 0.3), cf * CFrame.new(0, 0.15, 0) * CFrame.Angles(0, math.rad(a), 0), colors[1], nil, Enum.Material.Neon)
+							part(m, Vector3.new(1.5, 0.25, 0.3), cf * CFrame.new(0, 0.15, 0) * CFrame.Angles(0, math.rad(a), 0), colors[1], nil, Enum.Material.Neon)
 						end
 					else
 						for i = 0, 11 do
 							local a = i / 12 * math.pi * 2
-							part(folder, Vector3.new(0.3, 0.25, 0.42), cf * CFrame.new(math.cos(a) * 0.6, 0.15, math.sin(a) * 0.6) * CFrame.Angles(0, -a, 0), colors[2], nil, Enum.Material.Neon)
+							part(m, Vector3.new(0.3, 0.25, 0.42), cf * CFrame.new(math.cos(a) * 0.6, 0.15, math.sin(a) * 0.6) * CFrame.Angles(0, -a, 0), colors[2], nil, Enum.Material.Neon)
 						end
 					end
 				end
@@ -181,6 +262,74 @@ local function render(t)
 		end
 	end
 	folder.Parent = workspace
+	if viejo then
+		viejo:Destroy()
+	end
+	-- LAS ANIMACIONES de la última jugada (solo si es nueva)
+	local last = state.last
+	local llave = last and (tostring(last.fr) .. "," .. tostring(last.fc) .. ">" .. last.r .. "," .. last.c .. "#" .. state.plies)
+	if not last or t.animada == llave then
+		return
+	end
+	t.animada = llave
+	local m = folder:FindFirstChild(last.r .. "," .. last.c)
+	if not m then
+		return
+	end
+	local hasta = m:GetPivot()
+	if last.fr then
+		-- salta de su casilla a la nueva
+		local desde = Lobby.boardCell(t.def.id, last.fr, last.fc)
+		local off = desde.Position - Lobby.boardCell(t.def.id, last.r, last.c).Position
+		animar(m, hasta + off, hasta, 0.42, 1.1)
+	elseif game == "cuatro" then
+		local alto = (g.rows - last.r + 1) * Lobby.CELL.cuatro + 0.6
+		animar(m, hasta + Vector3.new(0, alto, 0), hasta, 0.32 + 0.04 * (g.rows - last.r), 0)
+	else
+		animar(m, hasta + Vector3.new(0, 1.4, 0), hasta, 0.3, 0)
+	end
+	if game == "reversi" and state.flipped then
+		for i, x in ipairs(state.flipped) do
+			local fm = folder:FindFirstChild(x[1] .. "," .. x[2])
+			if fm then
+				local h = fm:GetPivot()
+				fm:PivotTo(h * CFrame.Angles(math.pi, 0, 0))
+				task.delay(0.25 + i * 0.07, function()
+					animar(fm, h, h, 0.35, 0.5, true)
+				end)
+			end
+		end
+	end
+end
+
+-- El confeti de la victoria, sobre la mesa.
+local function confeti(t)
+	local ok, f = pcall(Lobby.tableFrame, t.def.id)
+	if not ok or not f then
+		return
+	end
+	local p = Instance.new("Part")
+	p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch = true, false, false, false
+	p.Transparency = 1
+	p.Size = Vector3.new(1, 1, 1)
+	p.CFrame = f * CFrame.new(0, 2, 0)
+	p.Parent = workspace
+	local e = Instance.new("ParticleEmitter")
+	e.Texture = "rbxasset://textures/particles/sparkles_main.dds"
+	e.Color = ColorSequence.new({
+		ColorSequenceKeypoint.new(0, rgb(232, 87, 74)),
+		ColorSequenceKeypoint.new(0.5, rgb(217, 164, 65)),
+		ColorSequenceKeypoint.new(1, rgb(240, 234, 220)),
+	})
+	e.Size = NumberSequence.new(0.5, 0)
+	e.Lifetime = NumberRange.new(1, 1.8)
+	e.Speed = NumberRange.new(10, 18)
+	e.SpreadAngle = Vector2.new(60, 60)
+	e.Acceleration = Vector3.new(0, -25, 0)
+	e.Rate = 0
+	e.Parent = p
+	e:Emit(70)
+	game:GetService("Debris"):AddItem(p, 3)
 end
 
 ----------------------------------------------------------------------
@@ -257,6 +406,9 @@ local botMove
 
 local function ended(t)
 	local over = t.state.over
+	if over.winner ~= 0 then
+		confeti(t)
+	end
 	if over.winner == 0 then
 		for side = 1, 2 do
 			if t.bot ~= side and t.bot == nil then

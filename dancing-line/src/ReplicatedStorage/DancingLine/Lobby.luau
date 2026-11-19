@@ -462,21 +462,26 @@ table.insert(Lobby.ZONES, { at = Lobby.WORLD_ZONE.at, radius = Lobby.WORLD_ZONE.
 	Cada mesa: `x`, `z` en el marco del club (z hacia la plaza), y su juego.
 	El jugador 1 se sienta del lado -z de su mesa, el 2 del lado +z.
 ]]
-Lobby.CLUB = { at = { -5.5, -5.5 }, pathFrom = { 1.5, 1.5 }, radius = 32 }
+-- (18/11/2026, el dueño: "se ve pequeño y estrecho... más grande, más
+-- minijuegos") el club crece (radio 32 -> 42) y pasa de seis a OCHO mesas,
+-- con dos de Reversi; en el centro, la estatua del caballo.
+Lobby.CLUB = { at = { -5.5, -5.5 }, pathFrom = { 1.5, 1.5 }, radius = 42 }
 Lobby.CLUB_TABLES = {
-	{ id = "mesa1", game = "ajedrez", x = -17, z = -9 },
-	{ id = "mesa2", game = "damas", x = 0, z = -9 },
-	{ id = "mesa3", game = "ajedrez", x = 17, z = -9 },
-	{ id = "mesa4", game = "cuatro", x = -17, z = 10 },
-	{ id = "mesa5", game = "tres", x = 0, z = 10 },
-	{ id = "mesa6", game = "cuatro", x = 17, z = 10 },
+	{ id = "mesa1", game = "ajedrez", x = -27, z = -13 },
+	{ id = "mesa2", game = "damas", x = -9, z = -13 },
+	{ id = "mesa3", game = "reversi", x = 9, z = -13 },
+	{ id = "mesa4", game = "ajedrez", x = 27, z = -13 },
+	{ id = "mesa5", game = "cuatro", x = -27, z = 13 },
+	{ id = "mesa6", game = "tres", x = -9, z = 13 },
+	{ id = "mesa7", game = "reversi", x = 9, z = 13 },
+	{ id = "mesa8", game = "cuatro", x = 27, z = 13 },
 }
 Lobby.TABLE_HEIGHT = 3.6
 -- La superficie del tablero, sobre el suelo del club (la mesa mide
 -- TABLE_HEIGHT + 1 y las casillas sobresalen un poco).
 Lobby.BOARD_TOP = Lobby.TABLE_HEIGHT + 1.13
 -- Lo que mide cada casilla en la mesa.
-Lobby.CELL = { ajedrez = 0.9, damas = 0.9, cuatro = 1, tres = 2 }
+Lobby.CELL = { ajedrez = 0.9, damas = 0.9, cuatro = 1, tres = 2, reversi = 0.9 }
 table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lobby.U + 1.5, pathFrom = Lobby.CLUB.pathFrom })
 
 --[[
@@ -6784,20 +6789,52 @@ local function boardClub(model)
 		local x, z = math.cos(a) * (R - 2), math.sin(a) * (R - 2)
 		-- Sin poste justo en la entrada (+z).
 		if not (z > R - 8 and math.abs(x) < 10) then
-			k.box("PergolaPost", Vector3.new(1.2, 11, 1.2), x, 5.9, z, white, Enum.Material.WoodPlanks, true)
+			-- (18/11/2026, el dueño: "el techo es ultra bajo, más elevado y espacioso")
+			-- los postes suben de 11 a 20 de alto
+			k.box("PergolaPost", Vector3.new(1.4, 20, 1.4), x, 10.4, z, white, Enum.Material.WoodPlanks, true)
+			k.box("PergolaPostCap", Vector3.new(1.9, 0.5, 1.9), x, 20.6, z, brass, Enum.Material.Metal)
 		end
 		local a2 = (i + 1.5) / posts * math.pi * 2
 		local x2, z2 = math.cos(a2) * (R - 2), math.sin(a2) * (R - 2)
-		local mid = Vector3.new((x + x2) / 2, 11.2, (z + z2) / 2)
+		local mid = Vector3.new((x + x2) / 2, 20.2, (z + z2) / 2)
 		local len = (Vector3.new(x2, 0, z2) - Vector3.new(x, 0, z)).Magnitude
 		local beam = k.box("PergolaBeam", Vector3.new(len + 1.2, 0.8, 0.8), mid.X, mid.Y, mid.Z, white, Enum.Material.WoodPlanks)
 		beam.CFrame = k.at(mid.X, mid.Y, mid.Z) * CFrame.Angles(0, -math.atan2(z2 - z, x2 - x), 0)
-		stringLights(group, k.at(x, 10.6, z).Position, k.at(0, 9.2, 0).Position, 1.2)
+		stringLights(group, k.at(x, 19.6, z).Position, k.at(0, 18.2, 0).Position, 1.6)
 	end
-	k.cyl("PergolaHub", 1, 3, 0, 9.4, 0, white, Enum.Material.WoodPlanks)
+	k.cyl("PergolaHub", 1, 3, 0, 18.4, 0, white, Enum.Material.WoodPlanks)
 	-- El techo del centro: octógonos de pizarra escalonados (dos cuadrados
 	-- girados 45° hacen cada piso), con filetes de latón y un remate.
-	for i, t in ipairs({ { R * 1.05, 12.6 }, { R * 0.72, 13.8 }, { R * 0.4, 15 } }) do
+	-- (18/11/2026) el club remodelado: sin el techo grande (tapaba las mesas y
+	-- lo hacía oscuro y estrecho); una PÉRGOLA ABIERTA con vigas que salen del
+	-- centro a los postes, y un tejadito solo sobre la estatua.
+	for i = 0, posts - 1 do
+		local a = (i + 0.5) / posts * math.pi * 2
+		local x, z = math.cos(a) * (R - 2), math.sin(a) * (R - 2)
+		local mid = Vector3.new(x / 2, 21.2, z / 2)
+		local len = Vector3.new(x, 0, z).Magnitude
+		local rayo = k.box("PergolaRadial", Vector3.new(len, 0.7, 0.7), mid.X, mid.Y, mid.Z, white, Enum.Material.WoodPlanks)
+		rayo.CFrame = k.at(mid.X, mid.Y, mid.Z) * CFrame.Angles(0, -math.atan2(z, x), math.rad(-4))
+		-- farolillos colgando a lo largo de cada viga
+		for _, f in ipairs({ 0.35, 0.65 }) do
+			local fx, fz = x * f, z * f
+			k.box("FarolCuerda", Vector3.new(0.12, 3.4, 0.12), fx, 19.3, fz, rgb(46, 42, 44))
+			-- farolillo de papel (el neón entero deslumbraba): papel cálido y una llamita
+			local farol = k.box("Farolillo", Vector3.new(1.3, 1.6, 1.3), fx, 17, fz, rgb(236, 196, 140), Enum.Material.SmoothPlastic)
+			farol.CastShadow = false
+			farol.Transparency = 0.15
+			k.box("FarolTapa", Vector3.new(1.45, 0.2, 1.45), fx, 17.85, fz, rgb(122, 92, 52), Enum.Material.WoodPlanks).CastShadow = false
+			k.box("FarolLlama", Vector3.new(0.35, 0.5, 0.35), fx, 17, fz, rgb(255, 190, 110), Enum.Material.Neon).CastShadow = false
+			if f == 0.65 and i % 2 == 0 then
+				local luz = Instance.new("PointLight")
+				luz.Color = rgb(255, 200, 140)
+				luz.Range = 18
+				luz.Brightness = 0.7
+				luz.Parent = farol
+			end
+		end
+	end
+	for i, t in ipairs({ { R * 0.3, 22.2 }, { R * 0.18, 23.4 } }) do
 		for _, rot in ipairs({ 0, 45 }) do
 			local tier = k.box("ClubRoof", Vector3.new(t[1], 1.2, t[1]), 0, t[2], 0, i % 2 == 1 and slate or rgb(70, 64, 72), Enum.Material.Slate)
 			tier.CFrame = k.at(0, t[2], 0) * CFrame.Angles(0, math.rad(rot + 22.5), 0)
@@ -6805,7 +6842,45 @@ local function boardClub(model)
 			trim.CFrame = k.at(0, t[2] - 0.6, 0) * CFrame.Angles(0, math.rad(rot + 22.5), 0)
 		end
 	end
-	k.box("ClubRoofTop", Vector3.new(1.4, 2, 1.4), 0, 16.6, 0, brass, Enum.Material.Metal)
+	k.box("ClubRoofTop", Vector3.new(1.4, 2, 1.4), 0, 25, 0, brass, Enum.Material.Metal)
+	--[[
+		(18/11/2026) LA ESTATUA DEL CABALLO, en el centro: un pedestal de
+		piedra con aro de latón y un caballo de ajedrez gigante de nogal
+		(la misma madera que las piezas). El cliente lo hace girar despacio.
+	]]
+	do
+		local est = Instance.new("Model")
+		est.Name = "ClubEstatua"
+		est.Parent = group
+		local ek = kit(est, k.at(0, 0, 0).Position, -k.frame.LookVector)
+		ek.cyl("Pedestal", 2.4, 6, 0, 1.6, 0, rgb(132, 126, 118), Enum.Material.Cobblestone, true)
+		ek.cyl("PedestalAro", 0.4, 6.4, 0, 2.9, 0, brass, Enum.Material.Metal, false)
+		ek.cyl("PedestalTapa", 0.5, 5.2, 0, 3.05, 0, rgb(96, 90, 84), Enum.Material.Slate, true)
+		local function pieza(nombre, size, x, y, z, rx)
+			local p = ek.box(nombre, size, x, y, z, rgb(170, 150, 140), Enum.Material.Wood, false)
+			p.MaterialVariant = "AjedrezNogal"
+			p.CFrame = ek.at(x, y, z) * CFrame.Angles(math.rad(rx or 0), 0, 0)
+			return p
+		end
+		ek.cyl("CaballoBase", 0.6, 4, 0, 3.6, 0, rgb(170, 150, 140), Enum.Material.Wood, false).MaterialVariant = "AjedrezNogal"
+		ek.cyl("CaballoAro", 0.25, 4.2, 0, 3.95, 0, brass, Enum.Material.Metal, false)
+		pieza("CaballoCuerpo", Vector3.new(2.4, 3, 2.6), 0, 5.4, 0)
+		pieza("CaballoCuello", Vector3.new(2, 3.2, 2.2), 0, 7.4, -0.5, -22)
+		pieza("CaballoCabeza", Vector3.new(1.9, 1.6, 3.2), 0, 8.8, -1.4, 12)
+		pieza("CaballoHocico", Vector3.new(1.6, 1.1, 1.2), 0, 8.4, -3, 18)
+		pieza("CaballoOreja", Vector3.new(0.5, 0.9, 0.5), -0.55, 9.9, -0.6)
+		pieza("CaballoOreja", Vector3.new(0.5, 0.9, 0.5), 0.55, 9.9, -0.6)
+		local crin = ek.box("CaballoCrin", Vector3.new(0.6, 3.4, 0.7), 0, 7.6, 0.9, brass, Enum.Material.Metal, false)
+		crin.CFrame = ek.at(0, 7.6, 0.9) * CFrame.Angles(math.rad(-22), 0, 0)
+		local ojo = ek.box("CaballoOjo", Vector3.new(2, 0.3, 0.3), 0, 9.1, -2, rgb(30, 24, 20))
+		local _ = ojo
+		local luz = Instance.new("PointLight")
+		luz.Color = rgb(255, 214, 150)
+		luz.Range = 16
+		luz.Brightness = 0.8
+		luz.Parent = crin
+		est:SetAttribute("Gira", true)
+	end
 	-- El arco de la entrada, del lado del pueblo (como los de los minijuegos).
 	for _, side in ipairs({ -1, 1 }) do
 		k.box("ClubArchBase", Vector3.new(2.4, 1.2, 2.4), side * 7, 0.6, R + 2, rgb(118, 112, 104), Enum.Material.Cobblestone, true)
@@ -6837,12 +6912,29 @@ local function boardClub(model)
 		local game = t.game
 		local cell = Lobby.CELL[game]
 		if game == "ajedrez" or game == "damas" then
+			-- (18/11/2026) casillas de madera de verdad (TableroClaro/Oscuro) con marco de latón
 			tk.box("BoardEdge", Vector3.new(8 * cell + 0.6, 0.2, 8 * cell + 0.6), 0, top - 0.02, 0, darkWood, Enum.Material.Wood)
+			tk.box("BoardBrass", Vector3.new(8 * cell + 0.2, 0.12, 8 * cell + 0.2), 0, top + 0.05, 0, brass, Enum.Material.Metal)
 			for r = 1, 8 do
 				for c = 1, 8 do
 					local x, z = (4.5 - c) * cell, (r - 4.5) * cell
-					tk.box("Square", Vector3.new(cell, 0.06, cell), x, top + 0.1, z, (r + c) % 2 == 0 and DARK or LIGHT, Enum.Material.SmoothPlastic)
+					local sq = tk.box("Square", Vector3.new(cell, 0.06, cell), x, top + 0.1, z, (r + c) % 2 == 0 and DARK or LIGHT, Enum.Material.Wood)
+					sq.MaterialVariant = (r + c) % 2 == 0 and "TableroOscuro" or "TableroClaro"
+					sq.Color = (r + c) % 2 == 0 and rgb(190, 170, 160) or rgb(255, 252, 244)
 				end
+			end
+		elseif game == "reversi" then
+			-- el tapete verde de siempre, con sus rayas oscuras
+			tk.box("BoardEdge", Vector3.new(8 * cell + 0.6, 0.2, 8 * cell + 0.6), 0, top - 0.02, 0, darkWood, Enum.Material.Wood)
+			tk.box("BoardFelt", Vector3.new(8 * cell, 0.1, 8 * cell), 0, top + 0.08, 0, rgb(22, 74, 46), Enum.Material.Fabric)
+			for r = 1, 8 do
+				for c = 1, 8 do
+					local x, z = (4.5 - c) * cell, (r - 4.5) * cell
+					tk.box("Square", Vector3.new(cell - 0.06, 0.04, cell - 0.06), x, top + 0.14, z, rgb(36, 110, 66), Enum.Material.Fabric)
+				end
+			end
+			for _, d in ipairs({ { 2, 2 }, { 2, 6 }, { 6, 2 }, { 6, 6 } }) do
+				tk.ball("Punto", 0.16, (4.5 - d[2] - 0.5) * cell, top + 0.16, (d[1] + 0.5 - 4.5) * cell, rgb(16, 52, 32))
 			end
 		elseif game == "tres" then
 			tk.box("BoardEdge", Vector3.new(3 * cell + 0.4, 0.12, 3 * cell + 0.4), 0, top, 0, darkWood, Enum.Material.WoodPlanks)
@@ -6868,7 +6960,7 @@ local function boardClub(model)
 		end
 		-- El nombre del juego, grabado en una placa blanca en la punta de
 		-- la mesa (nada de carteles de madera: decision del dueño).
-		local def = { ajedrez = "AJEDREZ", damas = "DAMAS", cuatro = "4 EN LÍNEA", tres = "TRES EN RAYA" }
+		local def = { ajedrez = "AJEDREZ", damas = "DAMAS", cuatro = "4 EN LÍNEA", tres = "TRES EN RAYA", reversi = "REVERSI" }
 		local plaque = tk.box("TablePlaque", Vector3.new(0.25, 1.1, 3.6), 4.7, top + 0.55, 0, white, Enum.Material.WoodPlanks)
 		headerSign(plaque, def[game], cream, Enum.NormalId.Right)
 		headerSign(plaque, def[game], cream, Enum.NormalId.Left)

@@ -6132,3 +6132,26 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
   "Escalador del Ritmo" como antes.
 - Cliente `TorreParkour.luau` (lo arranca LobbyGames): plataformas que tiemblan
   y caen, barras que giran, lava, trampolines y la pastilla.
+
+### EL CLUB DE JUEGOS DE MESA, remodelado (18/11/2026; el dueño: "se ve pequeño y estrecho... animaciones, más grande, mejor diseño, más juegos, textura para el ajedrez, interfaces tematizadas"; visto con Play)
+- **Más grande y abierto**: radio 32 → 42; sin el techo de pizarra que tapaba
+  todo (el dueño: "el techo es ultra bajo"): **pérgola abierta de 20 de alto**
+  con vigas radiales, farolillos de papel colgando y guirnaldas arriba, y un
+  tejadito pequeño solo sobre el centro.
+- **Ocho mesas** (antes seis): ajedrez ×2, damas, tres en raya, 4 en línea ×2 y
+  el juego nuevo, **Reversi** ×2 (tapete verde).
+- **Estatua del caballo** en el centro: pedestal de piedra con aro de latón y un
+  caballo de ajedrez gigante de nogal con crin de latón; gira despacio.
+- **Texturas propias de madera** (generadas y subidas): arce claro y nogal
+  oscuro para las piezas (ajedrez y damas, con remates de latón) y dos maderas
+  para las casillas. Van como `MaterialVariant` en MaterialService del place
+  (`AjedrezArce`, `AjedrezNogal`, `TableroClaro`, `TableroOscuro`; si faltan,
+  madera de Roblox).
+- **Animaciones** (`BoardService`): la pieza que se mueve salta de su casilla a
+  la nueva, la ficha del 4 en línea cae por su columna, en el Reversi la puesta
+  cae y las volteadas giran una tras otra, y **confeti** al ganar.
+- **Reversi** (`BoardGames`, con pruebas): voltear en línea recta, pasa solo si
+  no puede, acaba contando; máquina con esquinas y movilidad.
+- **La pantalla** (`BoardGamesUI`) al estilo v5: tablón de madera, Nunito
+  crema, botones de pergamino/madera, sin emojis; en el Reversi, puntos donde
+  puedes poner y la cuenta de fichas.
