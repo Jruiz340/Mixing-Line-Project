@@ -4,11 +4,12 @@
 Lo último de la sesión de la pesca y el club está en `PENDIENTES.md`,
 sección **0000**: pesca completa, palanca para ELEGIR el cielo, cubos junto
 a los corazones, torre del ritmo hasta 426, club de juegos remodelado y LA
-NOVIA en la plaza (todo con commit y en el README). A MEDIAS: los 20 juegos
-de mesa y la Galería subterránea en lugar del laberinto: las REGLAS de los
-15 juegos nuevos ya están (`JuegosMesa.luau`, conectadas en `BoardGames`,
-con pruebas); faltan la sala bajo tierra, las mesas, pintar las fichas y la
-pantalla (pasos 1-5 en PENDIENTES 0000). Sin push, sin publicar.
+NOVIA en la plaza (todo con commit y en el README). HECHA después la
+**Galería de juegos bajo tierra** en lugar del laberinto (README, "La
+Galería de juegos bajo tierra"): caseta, escalera de dos tramos, sala con
+las 15 mesas de `JuegosMesa`, fichas 3D y pantalla; vista con Play (go,
+serpientes, mancala). Falta jugar los otros 12 con Play y que el dueño la
+mire. Sin push, sin publicar.
 
 ## TURNO DE TRABAJO (18/11/2026, última tanda) — LEER PRIMERO
 Lo hecho y lo que falta está en `PENDIENTES.md`, sección **000** (editor
