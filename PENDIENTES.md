@@ -18,7 +18,8 @@ FALTA:
   PUBLICADO (versión 853) con los sonidos y la Galería; luego, sin publicar
   aún: los 15 juegos probados con Play, zorro y gansos de verdad, última
   jugada con esquinas de latón, bordes del Hex, tableros ganados del tres en
-  raya gigante. Lo visual grande, cuando llegue el paquete de Grok
+  raya gigante, y la nota "Cómo se juega" de los 20 juegos (sale sola la
+  primera vez y con el disco "?"). Lo visual grande, cuando llegue el paquete de Grok
   (`assets/grok/juegos-mesa-v5/`).
 - El contrincante "Autómata" con globos (`BurbujasDialogo`) en la silla de
   la máquina, cuando estén sus dibujos.

@@ -198,6 +198,165 @@ function BoardGamesUI.start(ctx)
 	hint.Position = UDim2.new(0, 16, 1, -10)
 
 	----------------------------------------------------------------
+	-- (18/11/2026) CÓMO SE JUEGA (el dueño: "debe haber un mini tutorial o
+	-- nota que diga cómo se juegan los juegos"). Una hoja de pergamino sobre
+	-- el tablero con la meta, los pasos, cómo se gana y qué tocar
+	-- (`ComoSeJuega.luau`). Sale sola la primera vez que te sientas en cada
+	-- juego (en esta visita) y siempre con el disco "?" de arriba.
+	local Como = require(Modules:WaitForChild("ComoSeJuega"))
+	local TINTA, TINTA_SUAVE = rgb(58, 38, 24), rgb(112, 84, 58)
+	local vistos = {}
+	local hoja = Instance.new("Frame")
+	hoja.Name = "ComoSeJuega"
+	hoja.AnchorPoint = Vector2.new(0.5, 0)
+	hoja.Position = UDim2.new(0.5, 0, 0, 92)
+	hoja.Size = UDim2.new(1, -30, 1, -110)
+	hoja.BackgroundColor3 = rgb(241, 229, 202)
+	hoja.ZIndex = 20
+	hoja.Visible = false
+	hoja.Active = true
+	hoja.Parent = panel
+	UI.corner(hoja, 12)
+	do
+		local borde = Instance.new("UIStroke")
+		borde.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+		borde.Color = rgb(150, 108, 62)
+		borde.Thickness = 3
+		borde.Parent = hoja
+		local brillo = Instance.new("UIGradient")
+		brillo.Rotation = 90
+		brillo.Color = ColorSequence.new(rgb(255, 255, 255), rgb(222, 206, 172))
+		brillo.Parent = hoja
+	end
+	local function texto(padre, t, tam, col, peso, alto)
+		local l = Instance.new("TextLabel")
+		l.BackgroundTransparency = 1
+		l.FontFace = Font.new(NUNITO, peso or Enum.FontWeight.Bold)
+		l.Text = t
+		l.TextSize = tam
+		l.TextColor3 = col or TINTA
+		l.TextWrapped = true
+		l.TextXAlignment = Enum.TextXAlignment.Left
+		l.TextYAlignment = Enum.TextYAlignment.Top
+		l.Size = UDim2.new(1, 0, 0, alto or 0)
+		l.AutomaticSize = alto and Enum.AutomaticSize.None or Enum.AutomaticSize.Y
+		l.ZIndex = 21
+		l.Parent = padre
+		return l
+	end
+	local hojaTitulo = texto(hoja, "Cómo se juega", 28, TINTA, Enum.FontWeight.ExtraBold, 30)
+	hojaTitulo.Position = UDim2.new(0, 18, 0, 12)
+	hojaTitulo.Size = UDim2.new(1, -36, 0, 30)
+	local hojaJuego = texto(hoja, "", 17, TINTA_SUAVE, Enum.FontWeight.Bold, 18)
+	hojaJuego.Position = UDim2.new(0, 18, 0, 40)
+	hojaJuego.Size = UDim2.new(1, -36, 0, 18)
+	local raya = Instance.new("Frame")
+	raya.BackgroundColor3 = rgb(196, 160, 104)
+	raya.BorderSizePixel = 0
+	raya.Position = UDim2.new(0, 18, 0, 62)
+	raya.Size = UDim2.new(1, -36, 0, 2)
+	raya.ZIndex = 21
+	raya.Parent = hoja
+	local cuerpo = Instance.new("ScrollingFrame")
+	cuerpo.BackgroundTransparency = 1
+	cuerpo.BorderSizePixel = 0
+	cuerpo.Position = UDim2.new(0, 18, 0, 70)
+	cuerpo.Size = UDim2.new(1, -30, 1, -136)
+	cuerpo.CanvasSize = UDim2.new(0, 0, 0, 0)
+	cuerpo.AutomaticCanvasSize = Enum.AutomaticSize.Y
+	cuerpo.ScrollBarThickness = 4
+	cuerpo.ScrollBarImageColor3 = rgb(150, 108, 62)
+	cuerpo.ZIndex = 21
+	cuerpo.Parent = hoja
+	local lista = Instance.new("UIListLayout")
+	lista.Padding = UDim.new(0, 9)
+	lista.SortOrder = Enum.SortOrder.LayoutOrder
+	lista.Parent = cuerpo
+	local cerrarHoja = Instance.new("ImageButton")
+	cerrarHoja.Name = "Entendido"
+	cerrarHoja.BackgroundTransparency = 1
+	cerrarHoja.AutoButtonColor = false
+	cerrarHoja.Image = self.I.r_boton_principal_normal or ""
+	cerrarHoja.ScaleType = Enum.ScaleType.Slice
+	cerrarHoja.SliceCenter = Rect.new(52, 52, 464, 114)
+	cerrarHoja.SliceScale = 0.32
+	cerrarHoja.AnchorPoint = Vector2.new(0.5, 1)
+	cerrarHoja.Position = UDim2.new(0.5, 0, 1, -12)
+	cerrarHoja.Size = UDim2.new(0, 190, 0, 48)
+	cerrarHoja.ZIndex = 22
+	cerrarHoja.Parent = hoja
+	do
+		local t = texto(cerrarHoja, "¡A jugar!", 18, rgb(42, 29, 21), Enum.FontWeight.ExtraBold, 48)
+		t.Size = UDim2.fromScale(1, 1)
+		t.TextXAlignment = Enum.TextXAlignment.Center
+		t.TextYAlignment = Enum.TextYAlignment.Center
+		t.ZIndex = 23
+	end
+	cerrarHoja.Activated:Connect(function()
+		pcall(UI.click)
+		hoja.Visible = false
+	end)
+	local function mostrarComo(game)
+		local c = Como[game]
+		if not c then
+			return
+		end
+		for _, x in ipairs(cuerpo:GetChildren()) do
+			if x:IsA("GuiObject") then
+				x:Destroy()
+			end
+		end
+		local g = BoardGames.BY_ID[game]
+		hojaJuego.Text = g and g.name or ""
+		local n = 0
+		local function linea(t, tam, col, peso)
+			n += 1
+			local l = texto(cuerpo, t, tam, col, peso)
+			l.LayoutOrder = n
+			l.Size = UDim2.new(1, -8, 0, 0)
+			return l
+		end
+		-- (letra grande: el panel se ve a ~0,57 en un portátil)
+		linea(c.meta, 22, TINTA, Enum.FontWeight.ExtraBold)
+		for i, p in ipairs(c.pasos) do
+			linea(i .. ".  " .. p, 19, TINTA, Enum.FontWeight.SemiBold)
+		end
+		linea("Cómo se gana", 18, rgb(150, 96, 40), Enum.FontWeight.ExtraBold)
+		linea(c.gana, 19, TINTA, Enum.FontWeight.SemiBold)
+		linea("En la pantalla", 18, rgb(150, 96, 40), Enum.FontWeight.ExtraBold)
+		linea(c.toca, 19, TINTA_SUAVE, Enum.FontWeight.SemiBold)
+		cuerpo.CanvasPosition = Vector2.zero
+		hoja.Visible = true
+	end
+	self.comoSeJuega = mostrarComo
+	-- el disco "?" de arriba a la derecha: abre (o cierra) la hoja
+	local disco = Instance.new("ImageButton")
+	disco.Name = "ComoSeJuegaBoton"
+	disco.BackgroundTransparency = 1
+	disco.AutoButtonColor = false
+	disco.Image = self.I.p_disco_pergamino_normal or ""
+	disco.AnchorPoint = Vector2.new(1, 0)
+	disco.Position = UDim2.new(1, -14, 0, 12)
+	disco.Size = UDim2.new(0, 40, 0, 40)
+	disco.ZIndex = 5
+	disco.Parent = panel
+	do
+		local t = texto(disco, "?", 22, TINTA, Enum.FontWeight.ExtraBold, 40)
+		t.Size = UDim2.fromScale(1, 1)
+		t.TextXAlignment = Enum.TextXAlignment.Center
+		t.TextYAlignment = Enum.TextYAlignment.Center
+		t.ZIndex = 6
+	end
+	disco.Activated:Connect(function()
+		pcall(UI.click)
+		if hoja.Visible then
+			hoja.Visible = false
+		elseif self.data then
+			mostrarComo(self.data.game)
+		end
+	end)
+
+	----------------------------------------------------------------
 	-- Pintar
 
 	local cells = {}
@@ -775,10 +934,19 @@ function BoardGamesUI.start(ctx)
 		if not self.data or self.data.table ~= data.table or self.data.text ~= data.text then
 			self.selected = nil
 		end
+		local otraMesa = not self.data or self.data.table ~= data.table
 		self.data = data
 		timeLeft, timeLeftAt = data.timeLeft or 0, os.clock()
 		panel.Visible = true
 		paint()
+		-- (18/11/2026) la primera vez en cada juego, la hoja de cómo se juega
+		if otraMesa then
+			hoja.Visible = false
+		end
+		if not vistos[data.game] and not data.over then
+			vistos[data.game] = true
+			mostrarComo(data.game)
+		end
 	end)
 
 	-- El reloj del turno, una vez por segundo.

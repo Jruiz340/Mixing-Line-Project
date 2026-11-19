@@ -6301,3 +6301,21 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
 - Arreglado durante la prueba: `Enum.FontWeight.Black` no existe (es
   `Heavy`); rompía la pantalla del tres en raya gigante.
 - Pruebas 430/430, compila 432.
+
+### CÓMO SE JUEGA cada juego de mesa (18/11/2026; el dueño: "debe haber un mini tutorial o nota que diga cómo se juegan los juegos"; visto con Play)
+- **`ComoSeJuega.luau`** (ReplicatedStorage/DancingLine): una nota por juego,
+  los 5 del club y los 15 de la Galería, con frases cortas: `meta` (de qué
+  va), `pasos` (2 a 4), `gana` (cómo se gana) y `toca` (qué tocar en la
+  pantalla). Escritas mirando las reglas de verdad (`BoardGames`,
+  `JuegosMesa`): si cambian allí, cambiar también aquí.
+- **En la pantalla del tablero** (`BoardGamesUI`): una hoja de pergamino
+  encima del tablero ("Cómo se juega", el nombre del juego, la meta en
+  negrita, los pasos numerados, "Cómo se gana" y "En la pantalla"; se
+  desplaza si no cabe) con el botón "¡A jugar!". Sale **sola la primera vez
+  que te sientas en cada juego** (en cada visita) y siempre con el **disco
+  "?"** de arriba a la derecha del panel (abre y cierra).
+- Prueba `ComoSeJuega.spec`: los 20 juegos con su nota completa, corta y
+  sin emojis, y ninguna nota de un juego que no existe.
+- Visto con Play (mancala y ajedrez, la nota más larga): sale sola al
+  sentarse, cabe entera con letra grande, "¡A jugar!" la cierra y "?" la
+  abre. Pruebas 431/431, compila 434. Sin publicar todavía.
