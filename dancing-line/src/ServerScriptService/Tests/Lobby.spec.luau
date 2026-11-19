@@ -123,7 +123,7 @@ return function(t)
 
 	-- Los minijuegos tienen sus disparadores fuera de las salas, en su sitio.
 	local GAME_TRIGGERS = {
-		parkour = true, parkourStart = true, parkourDown = true, fish = true,
+		parkour = true, parkourStart = true, parkourDown = true, fish = true, parkourPuesto = true,
 		simon = true, tiles = true, maze = true, mazeStart = true, notes = true,
 		portal = true,
 	}

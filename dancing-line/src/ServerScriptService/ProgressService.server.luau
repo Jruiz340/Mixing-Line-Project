@@ -1487,32 +1487,53 @@ end)
 	la meta (cerca en horizontal y a su altura). El premio y la espera los
 	decide Minigames.parkour.
 ]]
-claimParkour.OnServerInvoke = function(player)
+--[[
+	(18/11/2026) LA TORRE QUE SIGUE SUBIENDO (TorreArriba): cada PUESTO
+	(1 = el disco de siempre, 10 = la cumbre) da notas según la altura: mucho
+	la primera vez en tu vida, algo la primera de cada día. El servidor mira
+	que estés en ese puesto, que vengas del anterior de esta subida y que no
+	haya sido demasiado deprisa.
+]]
+local TorreA = require(Modules:WaitForChild("TorreArriba"))
+local subidas = {}
+Players.PlayerRemoving:Connect(function(player)
+	subidas[player.UserId] = nil
+end)
+claimParkour.OnServerInvoke = function(player, n)
+	n = math.floor(tonumber(n) or 1)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root then
+	local donde = Lobby.parkourPuestoPos(n)
+	if not root or not donde then
 		return { ok = false }
 	end
-	local goal = Lobby.parkourGoal()
-	local offset = root.Position - goal
-	if Vector2.new(offset.X, offset.Z).Magnitude > 9 or offset.Y < -3 or offset.Y > 9 then
+	local offset = root.Position - donde
+	local radio = n == #TorreA.TRAMOS + 1 and 12 or 7
+	if Vector2.new(offset.X, offset.Z).Magnitude > radio or offset.Y < -4 or offset.Y > 10 then
 		return { ok = false }
+	end
+	local vale, subida = TorreA.valePuesto(subidas[player.UserId], n, os.clock())
+	subidas[player.UserId] = subida
+	if not vale then
+		return { ok = false, n = n }
 	end
 	ensureLoaded(player)
 	local data = cache[player.UserId]
-	local after, notasOrWait = Minigames.parkour(data._parkour, os.time())
-	if not after then
-		return { ok = false, wait = notasOrWait }
-	end
+	local after, notas, info = TorreA.llegar(data._parkour, n, Daily.day(), os.time())
 	data._parkour = after
-	local wallet = walletOf(player)
-	local reward = boosted(player, notasOrWait)
-	wallet.notas += reward
+	local reward = 0
+	if notas > 0 then
+		local wallet = walletOf(player)
+		reward = boosted(player, notas)
+		wallet.notas += reward
+		logEconomy(player, true, "Notas", reward, wallet.notas, ECO.gameplay, "torre-" .. n)
+		syncWallet(player)
+	end
 	queueSave(player)
-	syncWallet(player)
-	-- Subir 10 veces da un titulo: que se vea al momento.
+	-- Subir a la cumbre 10 veces da un título: que se vea al momento.
 	syncPremium(player)
-	return { ok = true, reward = reward, count = after.count, first = after.count == 1 }
+	return { ok = true, n = n, reward = reward, primera = info.vida, hoy = info.hoy, best = after.best, count = after.count,
+		first = info.vida and n == #TorreA.TRAMOS + 1 }
 end
 
 -- Lo premium de un jugador, para su tienda: pases, potenciadores (segundos

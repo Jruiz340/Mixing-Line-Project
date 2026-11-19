@@ -6106,3 +6106,29 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
   por el primer perfecto de un nivel, 1 por completar una Pista, se empieza
   con 1) y cómo se usan ("Probar con un cubo" en un nivel cerrado del menú).
   Botón **COMPRAR · 300 NOTAS** (`BuyCube`; tope 5). Cifras de `Economy`.
+
+### LA TORRE DEL RITMO SIGUE SUBIENDO, por una escotilla de la cúpula (18/11/2026; vista con Play)
+- El dueño: "ábrele una escotilla a la cúpula para que la torre pueda seguir
+  subiendo naturalmente, súper alta y cada vez más difícil, con mecánicas de
+  parkour de Roblox; según cuánto suba, más notas".
+- **La escotilla** (`Lobby.buildDome`): fuera lo que caía sobre la torre
+  (hueco de 27), aro de latón sobre la esfera, marco de nogal y dos tapas de
+  vidrio abiertas a los lados.
+- **Nueve tramos nuevos** (`TorreArriba.luau`, datos y cuentas con pruebas)
+  desde el disco de 77 hasta la **cumbre a 426**, cada uno con una mecánica
+  clásica de obby y más difícil: escalera de rejilla y postes (la escotilla),
+  cuerda floja, plataformas que caen, barras que giran, trampolines, rodeos
+  (wraparound alrededor de una pared), cintas que empujan hacia atrás, lava, y
+  la cumbre con todo mezclado y más pequeño. Las pruebas miran que **cada
+  salto se pueda hacer** (hueco < 9,5, sube ≤ 5 salvo trampolín/rejilla) y
+  que nada se pise.
+- **Diez puestos** (checkpoints, cartel "PUESTO n · tramo"): guardan dónde
+  vuelves; la lava y las barras te devuelven al puesto; botón "Al puesto" en
+  la pastilla de la torre ("Puesto n de 10 · altura h / 426").
+- **Notas por altura** (el servidor juzga, `ClaimParkour(n)`): la primera vez
+  en tu vida 20 + 14·n (la cumbre, +500 más), y la primera de cada día
+  4 + 3·n. No se pueden saltar puestos ni subir de golpe (mínimo 4 s entre
+  puestos, siempre el siguiente al último). La cumbre cuenta para el título
+  "Escalador del Ritmo" como antes.
+- Cliente `TorreParkour.luau` (lo arranca LobbyGames): plataformas que tiemblan
+  y caen, barras que giran, lava, trampolines y la pastilla.

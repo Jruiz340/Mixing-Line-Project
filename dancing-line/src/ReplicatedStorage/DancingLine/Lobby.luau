@@ -186,6 +186,27 @@ function Lobby.parkourGoal()
 	return Lobby.at(p.at[1], p.at[2], -0.25 + p.top + 1)
 end
 
+-- (18/11/2026) Donde está el puesto n de la torre (TorreArriba): el 1 es el
+-- disco de siempre; los demás, sus losas. Lo usa el servidor para mirar
+-- que estás de verdad allí.
+function Lobby.parkourPuestoPos(n)
+	if n == 1 then
+		return Lobby.parkourGoal()
+	end
+	local TA = require(script.Parent:WaitForChild("TorreArriba"))
+	local pu = TA.pasos().puestos[n]
+	if not pu then
+		return nil
+	end
+	local p = Lobby.PARKOUR
+	local center = Lobby.at(p.at[1], p.at[2], Lobby.GRASS_TOP or -0.25)
+	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
+	local right = Vector3.yAxis:Cross(toward)
+	local frame = CFrame.fromMatrix(center, right, Vector3.yAxis, toward)
+	local v = TA.local_(pu.ang, pu.y, pu.r)
+	return (frame * CFrame.new(v.X, v.Y + 1, v.Z)).Position
+end
+
 -- Donde empieza: delante de la torre, mirando a ella.
 function Lobby.parkourStart()
 	local p = Lobby.PARKOUR
@@ -4221,6 +4242,11 @@ end
 ]]
 -- (04/11/2026) madera, piedra y latón que se turnan (antes caramelo pastel):
 -- siguen siendo distintos entre sí para leer los saltos.
+-- (18/11/2026) el nombre del tramo que acaba en el puesto n
+local function T_nombre(TA, n)
+	local tr = TA.TRAMOS[n - 1]
+	return tr and tr.nombre or ""
+end
 local PARKOUR_TINTS = {
 	rgb(176, 122, 69), rgb(128, 122, 116), rgb(122, 35, 51),
 	rgb(107, 68, 41), rgb(196, 150, 70), rgb(80, 76, 86),
@@ -4294,6 +4320,156 @@ local function parkourTower(model)
 			truss.Size = Vector3.new(2, height, 2)
 			truss.CFrame = k.at(x, from + height / 2 - 1, z) * CFrame.Angles(0, math.rad(angle), 0)
 			truss.Parent = group
+		end
+	end
+
+	--[[
+		(18/11/2026) LA TORRE SIGUE SUBIENDO (TorreArriba): la columna sigue
+		hasta la cumbre, por la escotilla de la cúpula, con los nueve tramos y
+		sus puestos. Lo que se mueve (barras, plataformas que caen,
+		trampolines, lava) lo anima el cliente (TorreParkour) con los
+		atributos que se ponen aquí; las cintas empujan con la física.
+	]]
+	do
+		local TA = require(script.Parent:WaitForChild("TorreArriba"))
+		local datos = TA.pasos()
+		local cumbre = datos.cumbre
+		local alto = cumbre - p.top
+		k.cyl("PillarArriba", alto, 9, 0, p.top + alto / 2, 0, rgb(136, 128, 120), Enum.Material.Slate, true)
+		for yy = p.top + 9, cumbre - 4, 9 do
+			k.cyl("PillarRing", 1.4, 9.6, 0, yy, 0, gold, Enum.Material.Metal, false)
+		end
+		local cuerdaCol, lavaCol, iron = rgb(206, 182, 140), rgb(255, 110, 40), rgb(46, 42, 44)
+		local anterior = nil
+		for idx, s in ipairs(datos.pasos) do
+			local v = TA.local_(s.ang, s.y, s.r)
+			local x, y, z = v.X, v.Y, v.Z
+			local name = "Arriba" .. idx
+			local tint = PARKOUR_TINTS[(idx - 1) % #PARKOUR_TINTS + 1]
+			local giro = CFrame.Angles(0, math.rad(s.ang), 0)
+			local tangente = CFrame.Angles(0, math.rad(s.ang + 90), 0)
+			local function losa(nombre, tam, color, material)
+				local part = k.box(nombre, Vector3.new(tam, 1.2, tam), x, y - 0.6, z, color, material or Enum.Material.SmoothPlastic, true)
+				part.CFrame = k.at(x, y - 0.6, z) * giro
+				local lip = k.box(nombre .. "Lip", Vector3.new(tam + 0.3, 0.3, tam + 0.3), x, y - 1.3, z, white)
+				lip.CFrame = k.at(x, y - 1.3, z) * giro
+				return part
+			end
+			if s.tipo == "poste" then
+				k.cyl(name, 1.2, s.tam, x, y - 0.6, z, tint, Enum.Material.SmoothPlastic, true)
+				k.box(name .. "Stem", Vector3.new(0.8, 4, 0.8), x, y - 3.2, z, white)
+			elseif s.tipo == "rejilla" then
+				local truss = Instance.new("TrussPart")
+				truss.Name = name
+				truss.Anchored = true
+				truss.Color = gold
+				truss.Material = Enum.Material.Metal
+				truss.Size = Vector3.new(2, TA.REJILLA + 2, 2)
+				truss.CFrame = k.at(x, y - TA.REJILLA / 2, z) * giro
+				truss.Parent = group
+			elseif s.tipo == "cuerda" then
+				local part = k.box(name, Vector3.new(s.tam, 0.6, 11), x, y - 0.3, z, cuerdaCol, Enum.Material.Fabric, true)
+				part.CFrame = k.at(x, y - 0.3, z) * tangente
+				for _, e in ipairs({ -1, 1 }) do
+					local cap = k.box(name .. "Nudo", Vector3.new(1.2, 1.2, 1.2), x, y - 0.3, z, rgb(107, 68, 41), Enum.Material.WoodPlanks, true)
+					cap.CFrame = part.CFrame * CFrame.new(0, 0, e * 5.5)
+				end
+			elseif s.tipo == "cae" then
+				local part = losa(name, s.tam, rgb(214, 186, 140), Enum.Material.WoodPlanks)
+				part:SetAttribute("Cae", true)
+			elseif s.tipo == "barra" then
+				losa(name, s.tam, tint)
+				k.cyl(name .. "Eje", 1.6, 1, x, y + 0.6, z, iron, Enum.Material.Metal, false).CFrame = k.at(x, y + 0.6, z) * CFrame.Angles(0, 0, math.rad(90))
+				local barra = k.box(name .. "Barra", Vector3.new(s.tam * 1.8, 0.7, 0.7), x, y + 1.4, z, rgb(160, 40, 44), Enum.Material.Metal, false)
+				barra:SetAttribute("Gira", (idx % 2 == 0) and 1.7 or -1.7)
+				barra:SetAttribute("Centro", k.at(x, y + 1.4, z).Position)
+				barra:SetAttribute("Devuelve", true)
+			elseif s.tipo == "trampolin" then
+				local part = losa(name, s.tam, gold, Enum.Material.Metal)
+				local tela = k.box(name .. "Salto", Vector3.new(s.tam - 0.8, 0.3, s.tam - 0.8), x, y + 0.15, z, rgb(200, 50, 56), Enum.Material.Fabric, true)
+				tela.CFrame = k.at(x, y + 0.15, z) * giro
+				tela:SetAttribute("Salto", TA.SALTO)
+				local _ = part
+			elseif s.tipo == "rodeo" then
+				losa(name, s.tam, tint)
+				-- la pared entre este y el de antes: hay que rodearla por fuera
+				if anterior and anterior.tipo == "rodeo" then
+					local mid = math.rad((anterior.ang + s.ang) / 2)
+					local dir = Vector3.new(math.sin(mid), 0, math.cos(mid))
+					local largo = 11
+					local cen = dir * (5 + largo / 2)
+					local yy = (anterior.y + s.y) / 2 + 3
+					local pared = k.box(name .. "Pared", Vector3.new(1, 13, largo), cen.X, yy, cen.Z, rgb(128, 122, 116), Enum.Material.Cobblestone, true)
+					pared.CFrame = k.at(cen.X, yy, cen.Z) * CFrame.Angles(0, math.atan2(dir.X, dir.Z), 0)
+				end
+			elseif s.tipo == "cinta" then
+				local part = k.box(name, Vector3.new(3, 0.8, 10), x, y - 0.4, z, rgb(40, 38, 40), Enum.Material.Rubber, true)
+				part.CFrame = k.at(x, y - 0.4, z) * tangente
+				-- empuja hacia atrás (hacia el paso de antes)
+				local a = math.rad(s.ang)
+				local avance = k.frame:VectorToWorldSpace(Vector3.new(math.cos(a), 0, -math.sin(a)))
+				part.AssemblyLinearVelocity = -avance * TA.CINTA
+				for _, e in ipairs({ -1, 1 }) do
+					local rod = k.box(name .. "Rodillo", Vector3.new(3.4, 1, 1), x, y - 0.4, z, gold, Enum.Material.Metal, false)
+					rod.CFrame = part.CFrame * CFrame.new(0, 0, e * 5)
+				end
+			elseif s.tipo == "lava" then
+				losa(name, s.tam, rgb(80, 76, 86), Enum.Material.Slate)
+				local lado = (idx % 2 == 0) and 1 or -1
+				local lava = k.box(name .. "Lava", Vector3.new(s.tam * 0.55, 0.25, s.tam), x, y + 0.1, z, lavaCol, Enum.Material.Neon, true)
+				lava.CFrame = k.at(x, y + 0.1, z) * giro * CFrame.new(lado * s.tam * 0.22, 0, 0)
+				lava:SetAttribute("Lava", true)
+				lava:SetAttribute("Devuelve", true)
+			elseif s.tipo == "puesto" then
+				local esCumbre = s.n == #TA.TRAMOS + 1
+				local tam = esCumbre and 20 or s.tam
+				local pad
+				if esCumbre then
+					pad = k.cyl(name, 1.2, tam, x, y - 0.6, z, rgb(176, 122, 69), Enum.Material.WoodPlanks, true)
+					k.cyl(name .. "Aro", 0.8, tam + 1.5, x, y - 1, z, gold, Enum.Material.Metal, false)
+				else
+					pad = losa(name, tam, rgb(107, 68, 41), Enum.Material.WoodPlanks)
+					local aro = k.box(name .. "Aro", Vector3.new(tam + 0.6, 0.4, tam + 0.6), x, y - 0.15, z, gold, Enum.Material.Metal, false)
+					aro.CFrame = k.at(x, y - 0.15, z) * giro
+				end
+				local _ = pad
+				-- el cartel del puesto, mirando hacia fuera
+				local fuera = Vector3.new(x, 0, z).Unit
+				local cartel = k.box(name .. "Cartel", Vector3.new(5.6, 1.8, 0.3), x + fuera.X * (tam / 2 - 0.4), y + 2.8, z + fuera.Z * (tam / 2 - 0.4), white)
+				cartel.CFrame = k.at(x + fuera.X * (tam / 2 - 0.4), y + 2.8, z + fuera.Z * (tam / 2 - 0.4)) * CFrame.lookAt(Vector3.zero, Vector3.new(fuera.X, 0, fuera.Z))
+				local texto = esCumbre and "¡LA CUMBRE!" or string.format("PUESTO %d · %s", s.n, string.upper(T_nombre(TA, s.n)))
+				headerSign(cartel, texto, rgb(242, 234, 216), Enum.NormalId.Front)
+				headerSign(cartel, texto, rgb(242, 234, 216), Enum.NormalId.Back)
+				k.box(name .. "Poste", Vector3.new(0.3, 2.2, 0.3), x + fuera.X * (tam / 2 - 0.4), y + 1.1, z + fuera.Z * (tam / 2 - 0.4), iron)
+				local disp = k.box(name .. "Puesto", Vector3.new(tam - 1, 1, tam - 1), x, y + 1.2, z, gold)
+				disp.Transparency = 1
+				disp.Name = "ParkourPuesto" .. s.n
+				trigger(disp, "parkourPuesto", tostring(s.n), esCumbre and 7 or 3.5)
+				if esCumbre then
+					-- la nota gigante de la cumbre y la nube para bajar
+					local nota = Instance.new("Model")
+					nota.Name = "CumbreNota"
+					nota.Parent = group
+					local head = Scenery.block(nota, center, Vector3.new(5, 4.2, 2.6), gold, 0, Enum.Material.Metal)
+					head.CFrame = k.at(x - 2, y + 5.5, z)
+					local stem = Scenery.block(nota, center, Vector3.new(1, 11, 1), gold, 0, Enum.Material.Metal)
+					stem.CFrame = k.at(x + 0.3, y + 11, z)
+					local flag = Scenery.block(nota, center, Vector3.new(4.2, 1.6, 1), gold, 0, Enum.Material.Metal)
+					flag.CFrame = k.at(x + 2.2, y + 15.4, z) * CFrame.Angles(0, 0, math.rad(-25))
+					local luz = Instance.new("PointLight")
+					luz.Color = gold
+					luz.Range = 30
+					luz.Brightness = 2
+					luz.Parent = head
+					local dx, dz = -fuera.X, -fuera.Z
+					local down = k.box("ParkourDownCumbre", Vector3.new(3.4, 0.6, 3.4), x + dx * 7, y + 0.3, z + dz * 7, rgb(210, 235, 255), Enum.Material.SmoothPlastic, true)
+					trigger(down, "parkourDown", "parkourDown", 2.6)
+					local downSign = k.box("DownSignCumbre", Vector3.new(3.6, 1.2, 0.2), x + dx * 8.6, y + 2.6, z + dz * 8.6, white)
+					headerSign(downSign, "Bajar", rgb(96, 158, 226), Enum.NormalId.Front)
+					headerSign(downSign, "Bajar", rgb(96, 158, 226), Enum.NormalId.Back)
+				end
+			end
+			anterior = s
 		end
 	end
 
@@ -7676,6 +7852,57 @@ function Lobby.buildDome(parent)
 	end
 	part("ChandelierHub", Vector3.new(2.4, 3, 2.4), CFrame.new(O.X, lampY + 1, O.Z), brass, Enum.Material.Metal)
 	part("ChandelierDrop", Vector3.new(1.2, 1.2, 1.2), CFrame.new(O.X, lampY - 5.2, O.Z) * CFrame.Angles(math.rad(45), 0, math.rad(45)), brass, Enum.Material.Metal)
+
+	--[[
+		(18/11/2026) LA ESCOTILLA DE LA TORRE: la cúpula se abre sobre la Torre
+		del Ritmo para que siga subiendo (TorreArriba). Fuera lo que caiga en
+		el hueco; un aro de latón sobre la esfera, el marco de nogal y dos
+		tapas de vidrio abiertas hacia los lados.
+	]]
+	do
+		local tp = Lobby.at(Lobby.PARKOUR.at[1], Lobby.PARKOUR.at[2], 0)
+		local HUECO = 27
+		for _, d in ipairs(model:GetDescendants()) do
+			if d:IsA("BasePart") then
+				local pos = d.CFrame.Position
+				local dx, dz = pos.X - tp.X, pos.Z - tp.Z
+				if dx * dx + dz * dz < HUECO * HUECO and pos.Y > wallTop + 20 then
+					d:Destroy()
+				end
+			end
+		end
+		local function enEsfera(a, rr)
+			local x, z = tp.X + math.cos(a) * rr, tp.Z + math.sin(a) * rr
+			local h2 = (x - O.X) ^ 2 + (z - O.Z) ^ 2
+			return Vector3.new(x, cy + math.sqrt(math.max(0, S * S - h2)), z)
+		end
+		local N2 = 28
+		for kk = 0, N2 - 1 do
+			local a0, a1 = kk / N2 * math.pi * 2, (kk + 1) / N2 * math.pi * 2
+			beam("DomeHatchRim", enEsfera(a0, HUECO), enEsfera(a1, HUECO), 1.6, brass, Enum.Material.Metal)
+			beam("DomeHatchFrame", enEsfera(a0, HUECO + 1.6), enEsfera(a1, HUECO + 1.6), 1, walnutD, Enum.Material.WoodPlanks)
+		end
+		-- las dos tapas abiertas, a los lados (perpendiculares a la plaza)
+		local haciaPlaza = Vector3.new(O.X - tp.X, 0, O.Z - tp.Z).Unit
+		local lado = Vector3.yAxis:Cross(haciaPlaza)
+		for _, sgn in ipairs({ -1, 1 }) do
+			local a = math.atan2(lado.Z * sgn, lado.X * sgn)
+			local bisagra = enEsfera(a, HUECO)
+			local fuera = Vector3.new(lado.X * sgn, 0, lado.Z * sgn)
+			local alto = HUECO * 0.95
+			-- casi de pie, abierta hacia fuera
+			local cf = CFrame.lookAt(bisagra, bisagra + haciaPlaza) * CFrame.Angles(0, 0, 0)
+			cf = CFrame.fromMatrix(bisagra, haciaPlaza, (Vector3.yAxis + fuera * 0.35).Unit)
+			local tapa = glass("DomeHatchLid", Vector3.new(HUECO * 1.5, alto, 0.3), cf * CFrame.new(0, alto / 2, 0))
+			local _ = tapa
+			part("DomeHatchLidFrame", Vector3.new(HUECO * 1.5, 0.8, 0.6), cf * CFrame.new(0, alto, 0), walnutD, Enum.Material.WoodPlanks)
+			part("DomeHatchLidFrame", Vector3.new(HUECO * 1.5, 0.8, 0.6), cf * CFrame.new(0, 0.4, 0), brass, Enum.Material.Metal)
+			for _, e in ipairs({ -1, 1 }) do
+				part("DomeHatchLidFrame", Vector3.new(0.8, alto, 0.6), cf * CFrame.new(e * HUECO * 0.75, alto / 2, 0), walnutD, Enum.Material.WoodPlanks)
+			end
+			part("DomeHatchLidBar", Vector3.new(0.35, alto, 0.4), cf * CFrame.new(0, alto / 2, 0), brass, Enum.Material.Metal)
+		end
+	end
 	return model
 end
 

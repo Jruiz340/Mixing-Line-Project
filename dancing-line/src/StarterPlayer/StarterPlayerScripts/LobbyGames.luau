@@ -879,6 +879,10 @@ function LobbyGames.start(ctx)
 	end
 
 	local fishing = startFishing(ctx, self)
+	-- (18/11/2026) la torre que sigue subiendo: lo que se mueve y los puestos
+	pcall(function()
+		self.torre = require(script.Parent:WaitForChild("TorreParkour")).start(ctx.gui)
+	end)
 	-- Los cuatro minijuegos del parque (Eco del Ritmo, Baldosas Locas,
 	-- Laberinto, Lluvia de Notas).
 	local minis = require(script.Parent:WaitForChild("LobbyMinigames")).start({
@@ -932,30 +936,45 @@ function LobbyGames.start(ctx)
 			self.startedAt = nil
 			timer.Visible = false
 			return true
-		elseif trigger.kind == "parkour" then
+		elseif trigger.kind == "parkour" or trigger.kind == "parkourPuesto" then
+			--[[
+				(18/11/2026) LOS PUESTOS de la torre (TorreArriba): el 1 es el
+				disco de siempre; el 10, la cumbre. Se guarda dónde vuelves y el
+				servidor paga por subir (mucho la primera vez, algo cada día).
+			]]
+			local n = trigger.kind == "parkour" and 1 or (tonumber(trigger.id) or 1)
+			if self.torre then
+				self.torre.marcar(n, trigger.part and trigger.part.Position or trigger.center)
+			end
+			local TA = require(Modules:WaitForChild("TorreArriba"))
+			local cumbre = n == #TA.TRAMOS + 1
 			local seconds = self.startedAt and (os.clock() - self.startedAt) or nil
-			self.startedAt = nil
-			timer.Visible = false
+			if cumbre then
+				self.startedAt = nil
+				timer.Visible = false
+			end
 			task.spawn(function()
 				if not self.claimParkour then
 					return
 				end
 				local ok, result = pcall(function()
-					return self.claimParkour:InvokeServer()
+					return self.claimParkour:InvokeServer(n)
 				end)
-				if not ok or typeof(result) ~= "table" then
+				if not ok or typeof(result) ~= "table" or not result.ok then
 					return
 				end
-				local time = seconds and ("Tiempo: " .. clockOf(seconds)) or "¡Lo lograste!"
-				if result.ok then
+				local tramo = TA.TRAMOS[n - 1]
+				if (result.reward or 0) > 0 then
+					local time = seconds and ("Tiempo: " .. clockOf(seconds)) or nil
 					LobbyGames.celebrate(ctx, {
 						icon = "🏆",
-						title = result.first and "¡PRIMERA CIMA!" or "¡CIMA!",
-						subtitle = time,
+						title = cumbre and (result.first and "¡PRIMERA CUMBRE!" or "¡LA CUMBRE!")
+							or string.format("PUESTO %d", n),
+						subtitle = (cumbre and time) or (result.primera and "¡Más alto que nunca!" or (tramo and tramo.nombre or "La torre")),
 						notas = result.reward,
 					})
-				elseif result.wait then
-					ctx.toast(string.format("¡Cima! %s · el próximo premio en %s", time, Minigames.clock(result.wait)))
+				else
+					ctx.toast(string.format("Puesto %d guardado%s", n, tramo and (" · " .. tramo.nombre) or ""))
 				end
 			end)
 			return true
