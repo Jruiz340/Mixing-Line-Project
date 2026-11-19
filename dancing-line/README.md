@@ -6094,3 +6094,15 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
 - **Aurora**: "Elixir" sonaba casi en silencio (medido con PlaybackLoudness:
   media 9,7 frente a ~80 de las otras). Ahora "Northern Lights" (APM,
   instrumental, 4:32, media 60).
+
+### Los CUBOS, a la vista y explicados (18/11/2026; el dueño: "el jugador no sabe para qué sirven y deben estar al lado de los corazones"; visto con Play)
+- En el HUD de la plaza, una **pastilla de cubos** a la derecha de la de
+  corazones (copia de la suya, icono de cubo propio subido, `Cubos` del
+  servidor, siempre al día).
+- Al tocarla, **`CubosInfo.luau`**: tablero v5 con un **cubo 3D de verdad**
+  girando (madera clara, aristas de latón y la línea roja), "x / 5 cubos
+  guardados" y tres bloques: para qué sirven (un intento de un nivel de una
+  Pista cerrada; no la abre; lo que consigas se guarda), cómo se ganan (1
+  por el primer perfecto de un nivel, 1 por completar una Pista, se empieza
+  con 1) y cómo se usan ("Probar con un cubo" en un nivel cerrado del menú).
+  Botón **COMPRAR · 300 NOTAS** (`BuyCube`; tope 5). Cifras de `Economy`.

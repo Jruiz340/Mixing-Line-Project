@@ -144,6 +144,63 @@ function HudV3.start(lobbyUI, deps)
 	refreshWallet()
 	player:GetAttributeChangedSignal("Notas"):Connect(refreshWallet)
 	player:GetAttributeChangedSignal("Hearts"):Connect(refreshWallet)
+	--[[
+		(18/11/2026, el dueño: "el jugador no sabe para qué sirven los cubos y
+		deben estar también al lado de los corazones") LA PASTILLA DE LOS
+		CUBOS: copia de la de los corazones, a su derecha, con el icono del
+		cubo; al tocarla, CubosInfo explica qué son y deja comprar uno.
+	]]
+	pcall(function()
+		local pildora, corazon
+		for _, o in ipairs(left:GetDescendants()) do
+			if o:IsA("ImageLabel") and o.Image == (C.Imagenes and C.Imagenes.hud_pildora) and o.Position.X.Offset > 300 and o.Position.X.Offset < 340 then
+				pildora = o
+			elseif o:IsA("ImageLabel") and o.Image == (C.Imagenes and C.Imagenes.ic_corazon) then
+				corazon = o
+			end
+		end
+		local vidas = mapLeft.Vidas
+		if not (pildora and corazon and vidas) then
+			return
+		end
+		local dx = pildora.Size.X.Offset + 12
+		local p2 = pildora:Clone()
+		p2.Name = "PildoraCubos"
+		p2.Position = pildora.Position + UDim2.fromOffset(dx, 0)
+		p2.Parent = pildora.Parent
+		local i2 = corazon:Clone()
+		i2.Name = "IconoCubos"
+		i2.Image = "rbxassetid://97915642689325"
+		i2.ImageColor3 = Color3.fromHex("#9FD3E0")
+		i2.Position = corazon.Position + UDim2.fromOffset(dx, 0)
+		i2.Parent = corazon.Parent
+		local t2 = vidas:Clone()
+		t2.Name = "Cubos"
+		t2.Position = vidas.Position + UDim2.fromOffset(dx, 0)
+		t2.Parent = vidas.Parent
+		local function pintar()
+			t2.Text = tostring(player:GetAttribute("Cubos") or 0)
+		end
+		pintar()
+		player:GetAttributeChangedSignal("Cubos"):Connect(pintar)
+		local boton = Instance.new("TextButton")
+		boton.Name = "Boton_Cubos"
+		boton.Text = ""
+		boton.BackgroundTransparency = 1
+		boton.Position = p2.Position
+		boton.Size = p2.Size
+		boton.AnchorPoint = p2.AnchorPoint
+		boton.ZIndex = p2.ZIndex + 5
+		boton.Parent = p2.Parent
+		boton.Activated:Connect(function()
+			pcall(UI.click)
+			local pg = player:WaitForChild("PlayerGui")
+			local capa = pg:FindFirstChild("PantallasV4")
+			if capa then
+				require(script.Parent:WaitForChild("CubosInfo")).abrir(capa)
+			end
+		end)
+	end)
 	-- tu cara de verdad en el disco
 	local face = mapLeft.Jugador_Avatar
 	if face and face:IsA("ImageLabel") then
