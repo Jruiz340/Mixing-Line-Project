@@ -6052,3 +6052,32 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
   (Texture, `Skins.STAR_TEXTURE`) en 5 caras; sin Glass.
 - **Pack Premium**: `Premium.PACK_BONUS` 1,15 y `PACK_LUCK` 1,5 (se suman
   al VIP y a la poción); descripción del pase en Roblox actualizada.
+
+### LA PESCA, modo de juego completo (18/11/2026; el dueño: "no solo hacer clic, es aburrido"; vista con Play)
+- **Reglas** en `Pesca.luau` (con pruebas, `Pesca.spec`); lo que pica sigue
+  en `Minigames.FISH` (16 cosas: 6 especies nuevas — trucha, perca,
+  anguila, koi, lucio y esturión ancestral).
+- **Un solo botón que se mantiene** (el grande de la barra v4, Espacio, E o A):
+  1. **Lanzar con fuerza**: la fuerza sube y baja mientras se mantiene; al
+     soltar, más fuerza = más lejos = más suerte con lo raro, y en la franja
+     dorada, **lanzamiento perfecto** (x1,9 de suerte).
+  2. **Esperar**: el corcho hace **amagos**; tirar en un amago asusta al pez.
+  3. **Clavar**: cuando se hunde de verdad hay 1,1 s.
+  4. **Pelear** (la barra de tensión de Grok, por fin con su juego): mantener
+     tensa y soltar afloja; la zona dorada es el pez y se mueve a su manera
+     (dificultad 1–5 por especie); con la aguja encima sube la captura, fuera
+     baja; a tope de tensión mucho rato **se rompe el hilo**.
+- **Tallas** (cm) por especie: lo grande paga más (x0,8–x1,3) y cada especie
+  guarda tu **récord**. **Pez del día** (paga el doble, igual para todos),
+  **racha** de capturas seguidas (+10 % cada una, hasta +50 %) y **de noche**
+  (cielos noche, aurora, cosmos de la cúpula) pican más los nocturnos.
+- **Libro de peces** (`LibroPeces.luau`, botón "Libro" junto a Salir): las 16
+  con nombre, rareza, cuántas y récord (en latón); lo que falta, en silueta.
+- **El servidor manda**: `FishCast(fuerza)` decide cuándo pica, `FishHook`
+  (nuevo) qué pica y su talla (solo si clavas a tiempo), `FishReel` solo
+  paga si la pelea duró algo creíble (2–60 s); `FishBook` (nuevo) da el libro.
+  Mismo tope diario de notas que antes (`Economy.fishPay`).
+- **Caña nueva** (el dueño: "está bien fea"): mango de corcho, carrete de
+  latón con manivela, vara de nogal en tres tramos con anillas y puntera.
+- Equilibrio medido con un jugador simulado con 0,25 s de reflejos: fáciles
+  siempre, dificultad 4 ~80 %, 5 ~50 % (el esturión y el pececito cuestan).

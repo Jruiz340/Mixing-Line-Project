@@ -60,6 +60,8 @@
           "EquipTitle": { "$className": "RemoteEvent" },
           "FishCast": { "$className": "RemoteFunction" },
           "FishReel": { "$className": "RemoteFunction" },
+          "FishHook": { "$className": "RemoteFunction" },
+          "FishBook": { "$className": "RemoteFunction" },
           "ClaimTutor": { "$className": "RemoteFunction" },
           "ClaimMinigame": { "$className": "RemoteFunction" },
           "EditorSubmit": { "$className": "RemoteFunction" },

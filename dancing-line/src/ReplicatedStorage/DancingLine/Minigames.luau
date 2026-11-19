@@ -59,6 +59,13 @@ Minigames.FISH = {
 	{ id = "pulpo", name = "Pulpo", icon = "🐙", rarity = "raro", notas = 8, weight = 3 },
 	{ id = "dorado", name = "Pez dorado", icon = "✨", rarity = "épico", notas = 25, weight = 1.5 },
 	{ id = "tesoro", name = "Cofre del lago", icon = "💰", rarity = "épico", notas = 60, weight = 0.6 },
+	-- (18/11/2026) la pesca nueva: más especies (tallas y dificultad en Pesca)
+	{ id = "trucha", name = "Trucha arcoíris", icon = "🐟", rarity = "común", notas = 3, weight = 18 },
+	{ id = "perca", name = "Perca del lago", icon = "🐠", rarity = "común", notas = 2, weight = 18 },
+	{ id = "anguila", name = "Anguila", icon = "🐟", rarity = "poco común", notas = 7, weight = 6 },
+	{ id = "koi", name = "Koi del jardín", icon = "🐠", rarity = "raro", notas = 12, weight = 2.6 },
+	{ id = "lucio", name = "Lucio", icon = "🐟", rarity = "raro", notas = 14, weight = 2.2 },
+	{ id = "esturion", name = "Esturión ancestral", icon = "🐟", rarity = "épico", notas = 45, weight = 0.7 },
 	{ id = "pececito", name = "¡El Pececito mágico!", icon = "🐟", rarity = "legendario", notas = 0, weight = 0.35, skin = "pez" },
 	{ id = "titulo", name = "¡Título: Pescador Legendario!", icon = "🎣", rarity = "legendario", notas = 0, weight = 0.35, title = "pescador" },
 }

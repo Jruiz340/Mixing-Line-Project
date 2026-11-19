@@ -1576,7 +1576,18 @@ local function nearFishSpot(player)
 	return Vector2.new(offset.X, offset.Z).Magnitude < 7 and offset.Y > -3 and offset.Y < 9
 end
 
-fishCast.OnServerInvoke = function(player)
+--[[
+	(18/11/2026) LA PESCA NUEVA (Pesca): lanzar con fuerza (FishCast), clavar
+	cuando pica de verdad (FishHook: aquí se decide QUÉ pica y su talla, con
+	la suerte del potenciador y la del lanzamiento) y la pelea en el cliente;
+	recoger (FishReel) solo vale si la pelea duró algo creíble.
+]]
+local PescaR = require(Modules:WaitForChild("Pesca"))
+local fishRachas = {} -- capturas seguidas en esta sesión (se pierde si se escapa uno)
+Players.PlayerRemoving:Connect(function(player)
+	fishRachas[player.UserId] = nil
+end)
+fishCast.OnServerInvoke = function(player, fuerza)
 	if not nearFishSpot(player) then
 		return { ok = false }
 	end
@@ -1584,10 +1595,42 @@ fishCast.OnServerInvoke = function(player)
 	if last and os.clock() - last.at < 1.5 then
 		return { ok = false }
 	end
-	local bite = fishRng:NextNumber(Minigames.BITE[1], Minigames.BITE[2])
+	local bite = fishRng:NextNumber(PescaR.MORDIDA[1], PescaR.MORDIDA[2])
 	local token = fishRng:NextInteger(1, 1e9)
-	casts[player.UserId] = { at = os.clock(), bite = bite, token = token }
+	fuerza = math.clamp(tonumber(fuerza) or 0.5, 0, 1)
+	casts[player.UserId] = { at = os.clock(), bite = bite, token = token, fuerza = fuerza }
 	return { ok = true, bite = bite, token = token }
+end
+
+remote("FishHook", "RemoteFunction").OnServerInvoke = function(player, token)
+	local cast = casts[player.UserId]
+	if not cast or cast.token ~= token or cast.fish or not PescaR.clavarATiempo(cast.at, cast.bite, os.clock()) then
+		return { ok = false }
+	end
+	local rec = premiumOf(player)
+	-- de noche (cielo de la cúpula) pican más los nocturnos
+	local estadoCielo = Modules:FindFirstChild("DomoCielosEstado")
+	local deNoche = estadoCielo ~= nil and PescaR.CIELOS_NOCHE[estadoCielo:GetAttribute("Cielo") or ""] == true
+	local fish = PescaR.elegir(fishRng:NextNumber(), Premium.luck(rec, os.time()) * PescaR.suerteLanzar(cast.fuerza), deNoche)
+	cast.fish = fish
+	cast.talla = PescaR.talla(fish.id, fishRng:NextNumber())
+	cast.hooked = os.clock()
+	local esp = PescaR.especie(fish.id)
+	-- la dificultad (y cuánto pesa, por el tirón) sí se dice; QUÉ es, al sacarlo
+	return { ok = true, dif = esp.dif, semilla = fishRng:NextInteger(1, 1e6) }
+end
+
+remote("FishBook", "RemoteFunction").OnServerInvoke = function(player)
+	ensureLoaded(player)
+	local data = cache[player.UserId]
+	local fishing = PescaR.registro(data and data._fishing)
+	local estadoCielo = Modules:FindFirstChild("DomoCielosEstado")
+	return {
+		count = fishing.count, caught = fishing.caught, best = fishing.best,
+		delDia = PescaR.pezDelDia(Daily.day()),
+		racha = fishRachas[player.UserId] or 0,
+		noche = estadoCielo ~= nil and PescaR.CIELOS_NOCHE[estadoCielo:GetAttribute("Cielo") or ""] == true,
+	}
 end
 
 fishReel.OnServerInvoke = function(player, token, success)
@@ -1597,18 +1640,28 @@ fishReel.OnServerInvoke = function(player, token, success)
 	end
 	-- El lance se gasta (pero se recuerda la hora, para el freno de lanzar).
 	casts[player.UserId] = { at = os.clock(), token = -1, bite = 0 }
-	if success ~= true or not Minigames.reelInTime(cast.at, cast.bite, os.clock()) then
+	if success ~= true or not cast.fish or not PescaR.peleaCreible(cast.hooked, os.clock()) then
+		fishRachas[player.UserId] = 0
 		return { ok = false, escaped = true }
 	end
-	local rec, data = premiumOf(player)
-	local fish = Minigames.fish(fishRng:NextNumber(), Premium.luck(rec, os.time()))
-	local fishing = Minigames.fishRecord(data._fishing)
-	fishing.count += 1
-	fishing.caught[fish.id] = (fishing.caught[fish.id] or 0) + 1
+	local racha = (fishRachas[player.UserId] or 0) + 1
+	fishRachas[player.UserId] = racha
+	local _, data = premiumOf(player)
+	local fish = cast.fish
+	local fishing = PescaR.registro(data._fishing)
+	local record = PescaR.apuntar(fishing, fish.id, cast.talla)
 	data._fishing = fishing
 	local wallet = walletOf(player)
-	local out = { ok = true, id = fish.id, name = fish.name, icon = fish.icon, rarity = fish.rarity, count = fishing.count }
-	local notas = fish.notas
+	local out = { ok = true, id = fish.id, name = fish.name, icon = fish.icon, rarity = fish.rarity, count = fishing.count,
+		talla = cast.talla, record = record, nuevo = fishing.caught[fish.id] == 1 }
+	local notas = PescaR.notas(fish.notas, fish.id, cast.talla)
+	-- el pez del día paga el doble; la racha suma hasta +50 %
+	if fish.id == PescaR.pezDelDia(Daily.day()) then
+		notas *= 2
+		out.delDia = true
+	end
+	notas = math.floor(notas * PescaR.multRacha(racha - 1) + 0.5)
+	out.racha = racha
 	if fish.skin then
 		if wallet.skins[fish.skin] then
 			notas, out.duplicate = 60, true
