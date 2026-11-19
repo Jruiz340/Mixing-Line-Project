@@ -231,3 +231,18 @@ verdad, al FINAL; los modos de juego, más adelante.
   exportar en el editor (E6).
 - Filtrar la nota del dueño al rechazar niveles (no urge).
 - Subir a GitHub cuando lo pidas (ahora no).
+
+## 000000. A MEDIAS (19/11, madrugada; se acabó el uso) — LEER PRIMERO
+Paquete de Grok de los juegos de mesa (tablero-v5 + fichas-v5) en
+`dancing-line/assets/grok/juegos-mesa-v5/`: las 122 imágenes SUBIDAS (ids en
+`KitV4/IdsMesaV5.luau`; 6 achicadas a 1024 px, su factor en `I.ESCALA`).
+Escrito `StarterPlayerScripts/BoardGamesV5.luau` (panel, cabecera, tarjetas
+con retrato, reloj, botones oro/pergamino/madera, marco/fondo, sprites de
+fichas, tarjeta del final) pero AÚN NO SE USA. Falta conectarlo en
+`BoardGamesUI`: panel 840x1032·0,7 con `UI.fit(panel,1280,790,0.45,1)`,
+`V5.armar(panel,{title,who,status,hint})`, `boton()` → `V5.boton`
+(Bot oro/maquina, Resign madera/bandera, Again/Pass/Dice pergamino), tablero
+en `V5.TABLERO_CENTRO` con `V5.marco`, capa de sprites encima de las casillas
+(`V5.ficha`), tarjetas en paint (`V5.retrato`, `V5.fichaDeLado`, `V5.brillo`),
+`V5.reloj`, `V5.final` al acabar; ataxx a verdes/moradas y serpientes a
+claro/oscuro. Probar con Play y publicar si el dueño lo pide.

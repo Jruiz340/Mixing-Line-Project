@@ -1,0 +1,834 @@
+{
+ "panel_tablero": {
+  "archivo": "png/panel_tablero.png",
+  "w": 864,
+  "h": 864,
+  "uso": "Panel de nogal tallado con escuadras de latón (escritorio). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   208,
+   208,
+   656,
+   656
+  ],
+  "pad": 52
+ },
+ "hoja_inferior": {
+  "archivo": "png/hoja_inferior.png",
+  "w": 864,
+  "h": 864,
+  "uso": "Hoja inferior del móvil: mismo nogal, solo esquinas de arriba. 9-slice (el borde de abajo queda fuera de pantalla).",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   208,
+   208,
+   656,
+   656
+  ],
+  "pad": 52
+ },
+ "hoja_asa": {
+  "archivo": "png/hoja_asa.png",
+  "w": 264,
+  "h": 52,
+  "uso": "Asa de arrastre de la hoja inferior (móvil).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cabecera_pergamino": {
+  "archivo": "png/cabecera_pergamino.png",
+  "w": 896,
+  "h": 264,
+  "uso": "Cabecera de pergamino para el nombre del juego y el subtítulo. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   100,
+   100,
+   796,
+   164
+  ],
+  "pad": 28
+ },
+ "tarjeta_jugador": {
+  "archivo": "png/tarjeta_jugador.png",
+  "w": 816,
+  "h": 304,
+  "uso": "Tarjeta de jugador (nogal). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   104,
+   104,
+   712,
+   200
+  ],
+  "pad": 40
+ },
+ "tarjeta_jugador_turno": {
+  "archivo": "png/tarjeta_jugador_turno.png",
+  "w": 816,
+  "h": 304,
+  "uso": "Brillo cálido alrededor de la tarjeta del jugador que tiene el turno (mismo tamaño que la tarjeta, encima). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   100,
+   100,
+   716,
+   204
+  ],
+  "pad": 40
+ },
+ "placa_nombre": {
+  "archivo": "png/placa_nombre.png",
+  "w": 432,
+  "h": 112,
+  "uso": "Placa de latón y pergamino para el nombre del jugador. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   48,
+   48,
+   384,
+   64
+  ],
+  "pad": 16
+ },
+ "retrato_fondo": {
+  "archivo": "png/retrato_fondo.png",
+  "w": 224,
+  "h": 224,
+  "uso": "Fondo del retrato (debajo de la foto o del autómata de C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 16
+ },
+ "retrato_marco": {
+  "archivo": "png/retrato_marco.png",
+  "w": 224,
+  "h": 224,
+  "uso": "Aro de latón perlado del retrato (encima de la foto; centro transparente).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 16
+ },
+ "hueco_ficha": {
+  "archivo": "png/hueco_ficha.png",
+  "w": 96,
+  "h": 96,
+  "uso": "Hueco de latón para la ficha de color del jugador (pon encima el sprite de fichas-v5).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 8
+ },
+ "medallon_vs": {
+  "archivo": "png/medallon_vs.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Medallón de nogal y latón entre las dos tarjetas (escribe 'VS' o deja vacío).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 16
+ },
+ "turno_pista": {
+  "archivo": "png/turno_pista.png",
+  "w": 624,
+  "h": 76,
+  "uso": "Pista de la barra de turno (hundida). 9-slice horizontal.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   42,
+   36,
+   582,
+   40
+  ],
+  "pad": 12
+ },
+ "turno_relleno": {
+  "archivo": "png/turno_relleno.png",
+  "w": 624,
+  "h": 76,
+  "uso": "Relleno de pergamino de la barra de turno (se vacía con el tiempo). 9-slice horizontal.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   42,
+   36,
+   582,
+   40
+  ],
+  "pad": 12
+ },
+ "reloj_esfera": {
+  "archivo": "png/reloj_esfera.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Esfera del reloj de turno (latón y nogal). El número de segundos va encima.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_000": {
+  "archivo": "png/reloj_arco_000.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 0 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_010": {
+  "archivo": "png/reloj_arco_010.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 10 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_020": {
+  "archivo": "png/reloj_arco_020.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 20 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_030": {
+  "archivo": "png/reloj_arco_030.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 30 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_040": {
+  "archivo": "png/reloj_arco_040.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 40 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_050": {
+  "archivo": "png/reloj_arco_050.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 50 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_060": {
+  "archivo": "png/reloj_arco_060.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 60 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_070": {
+  "archivo": "png/reloj_arco_070.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 70 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_080": {
+  "archivo": "png/reloj_arco_080.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 80 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_090": {
+  "archivo": "png/reloj_arco_090.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 90 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "reloj_arco_100": {
+  "archivo": "png/reloj_arco_100.png",
+  "w": 152,
+  "h": 152,
+  "uso": "Arco de latón del reloj al 100 % (se vacía en sentido horario). Encima de la esfera.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "marco_tablero_cuadrado": {
+  "archivo": "png/marco_tablero_cuadrado.png",
+  "w": 688,
+  "h": 688,
+  "uso": "Marco del tablero cuadrado (3x3 a 19x19). Centro transparente con sombra interior. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   140,
+   140,
+   548,
+   548
+  ],
+  "pad": 44
+ },
+ "marco_tablero_serpientes": {
+  "archivo": "png/marco_tablero_serpientes.png",
+  "w": 688,
+  "h": 688,
+  "uso": "Marco de serpientes y escaleras (10x10): cerezo con filete de fieltro verde. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   140,
+   140,
+   548,
+   548
+  ],
+  "pad": 44
+ },
+ "marco_tablero_mancala": {
+  "archivo": "png/marco_tablero_mancala.png",
+  "w": 1208,
+  "h": 548,
+  "uso": "Marco largo de mancala (2 filas de hoyos + 2 almacenes). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   140,
+   140,
+   1068,
+   408
+  ],
+  "pad": 44
+ },
+ "marco_tablero_hex": {
+  "archivo": "png/marco_tablero_hex.png",
+  "w": 1610,
+  "h": 1032,
+  "uso": "Marco en rombo para hex 11x11 (casillas con punta arriba). Fit; geometría interior en el .md.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 44
+ },
+ "casilla_hex_clara": {
+  "archivo": "png/casilla_hex_clara.png",
+  "w": 88,
+  "h": 100,
+  "uso": "Casilla hexagonal (punta arriba) de arce, 40 px de ancho a 1x.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "casilla_hex_media": {
+  "archivo": "png/casilla_hex_media.png",
+  "w": 88,
+  "h": 100,
+  "uso": "Casilla hexagonal de madera media (alternativa).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fondo_madera_clara": {
+  "archivo": "png/fondos/fondo_madera_clara.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Fondo tileable de arce (512 px). ScaleType Tile, TileSize 256 a 1x.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fondo_madera_oscura": {
+  "archivo": "png/fondos/fondo_madera_oscura.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Fondo tileable de nogal.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fondo_madera_media": {
+  "archivo": "png/fondos/fondo_madera_media.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Fondo tileable de madera media (casillas oscuras de damas/ajedrez).",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fondo_fieltro_verde": {
+  "archivo": "png/fondos/fondo_fieltro_verde.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Fondo tileable de fieltro verde.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fondo_pizarra": {
+  "archivo": "png/fondos/fondo_pizarra.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Fondo tileable de pizarra.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fondo_pergamino": {
+  "archivo": "png/fondos/fondo_pergamino.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Fondo tileable de pergamino.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "rejilla_go_madera": {
+  "archivo": "png/fondos/rejilla_go_madera.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Casilla tileable de go: arce con líneas de tinta por el centro (TileSize = tamaño de casilla).",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "rejilla_pergamino": {
+  "archivo": "png/fondos/rejilla_pergamino.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Casilla tileable de pergamino con borde de tinta (rejilla).",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "punto_estrella_go": {
+  "archivo": "png/punto_estrella_go.png",
+  "w": 80,
+  "h": 80,
+  "uso": "Punto de estrella (hoshi) del go.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_oro_normal": {
+  "archivo": "png/botones/boton_oro_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_hover": {
+  "archivo": "png/botones/boton_oro_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_presionado": {
+  "archivo": "png/botones/boton_oro_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_desactivado": {
+  "archivo": "png/botones/boton_oro_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_normal": {
+  "archivo": "png/botones/boton_pergamino_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_hover": {
+  "archivo": "png/botones/boton_pergamino_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_presionado": {
+  "archivo": "png/botones/boton_pergamino_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_desactivado": {
+  "archivo": "png/botones/boton_pergamino_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_normal": {
+  "archivo": "png/botones/boton_madera_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de madera (Rendirse) · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_hover": {
+  "archivo": "png/botones/boton_madera_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de madera (Rendirse) · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_presionado": {
+  "archivo": "png/botones/boton_madera_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de madera (Rendirse) · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_desactivado": {
+  "archivo": "png/botones/boton_madera_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de madera (Rendirse) · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "icono_dado_crema": {
+  "archivo": "png/iconos/icono_dado_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono dado (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_dado_tinta": {
+  "archivo": "png/iconos/icono_dado_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono dado (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_bandera_crema": {
+  "archivo": "png/iconos/icono_bandera_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono bandera (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_bandera_tinta": {
+  "archivo": "png/iconos/icono_bandera_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono bandera (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_reiniciar_crema": {
+  "archivo": "png/iconos/icono_reiniciar_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono reiniciar (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_reiniciar_tinta": {
+  "archivo": "png/iconos/icono_reiniciar_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono reiniciar (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_pasar_crema": {
+  "archivo": "png/iconos/icono_pasar_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono pasar (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_pasar_tinta": {
+  "archivo": "png/iconos/icono_pasar_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono pasar (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_maquina_crema": {
+  "archivo": "png/iconos/icono_maquina_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono maquina (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_maquina_tinta": {
+  "archivo": "png/iconos/icono_maquina_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono maquina (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_trofeo_crema": {
+  "archivo": "png/iconos/icono_trofeo_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono trofeo (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_trofeo_tinta": {
+  "archivo": "png/iconos/icono_trofeo_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono trofeo (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_jugar_crema": {
+  "archivo": "png/iconos/icono_jugar_crema.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono jugar (crema) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_jugar_tinta": {
+  "archivo": "png/iconos/icono_jugar_tinta.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Icono jugar (tinta) para botones.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "separador_laton": {
+  "archivo": "png/separador_laton.png",
+  "w": 1224,
+  "h": 72,
+  "uso": "Regla ornamental de latón con rombo de cera central (separa secciones). Fit, 600x24 a 1x.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 12
+ },
+ "cinta_info": {
+  "archivo": "png/cinta_info.png",
+  "w": 800,
+  "h": 128,
+  "uso": "Cinta de pergamino de la tira de ayuda/capturas/puntos. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   104,
+   62,
+   696,
+   66
+  ],
+  "pad": 20
+ },
+ "bandeja_capturas": {
+  "archivo": "png/bandeja_capturas.png",
+  "w": 208,
+  "h": 440,
+  "uso": "Bandeja de fieltro con borde de latón para las fichas capturadas. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   64,
+   64,
+   144,
+   376
+  ],
+  "pad": 20
+ },
+ "final_tarjeta": {
+  "archivo": "png/final_tarjeta.png",
+  "w": 736,
+  "h": 736,
+  "uso": "Tarjeta del final (pergamino con marco de nogal y latón). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   168,
+   168,
+   568,
+   568
+  ],
+  "pad": 48
+ },
+ "final_cinta_victoria": {
+  "archivo": "png/final_cinta_victoria.png",
+  "w": 1304,
+  "h": 256,
+  "uso": "Banda de tela del final (victoria) para el título. Fit.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 32
+ },
+ "final_cinta_derrota": {
+  "archivo": "png/final_cinta_derrota.png",
+  "w": 1304,
+  "h": 256,
+  "uso": "Banda de tela del final (derrota) para el título. Fit.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 32
+ },
+ "final_cinta_empate": {
+  "archivo": "png/final_cinta_empate.png",
+  "w": 1304,
+  "h": 256,
+  "uso": "Banda de tela del final (empate) para el título. Fit.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 32
+ },
+ "final_destello": {
+  "archivo": "png/final_destello.png",
+  "w": 600,
+  "h": 600,
+  "uso": "Resplandor cálido detrás del trofeo.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "final_trofeo_laton": {
+  "archivo": "png/final_trofeo_laton.png",
+  "w": 386,
+  "h": 668,
+  "uso": "Trofeo de latón (solo victoria).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "final_sello_rojo": {
+  "archivo": "png/final_sello_rojo.png",
+  "w": 427,
+  "h": 424,
+  "uso": "Sello de cera roja (victoria).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "final_sello_verde": {
+  "archivo": "png/final_sello_verde.png",
+  "w": 427,
+  "h": 424,
+  "uso": "Sello de cera verde (empate).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "final_sello_oscuro": {
+  "archivo": "png/final_sello_oscuro.png",
+  "w": 427,
+  "h": 424,
+  "uso": "Sello de cera oscura (derrota).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ }
+}

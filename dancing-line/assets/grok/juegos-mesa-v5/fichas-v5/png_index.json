@@ -1,0 +1,618 @@
+{
+ "go_piedra_negra": {
+  "archivo": "png/go_piedra_negra.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Piedra negra (pizarra)",
+  "juego": "go_cinco",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.691,
+   0.697
+  ]
+ },
+ "go_piedra_blanca": {
+  "archivo": "png/go_piedra_blanca.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Piedra blanca (concha)",
+  "juego": "go_cinco",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.684,
+   0.684
+  ]
+ },
+ "hex_ficha_roja": {
+  "archivo": "png/hex_ficha_roja.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Ficha hexagonal roja (punta arriba)",
+  "juego": "hex",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.629,
+   0.711
+  ]
+ },
+ "hex_ficha_azul": {
+  "archivo": "png/hex_ficha_azul.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Ficha hexagonal azul (punta arriba)",
+  "juego": "hex",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.629,
+   0.711
+  ]
+ },
+ "reversi_oscura": {
+  "archivo": "png/reversi_oscura.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Disco, cara oscura",
+  "juego": "reversi",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.684,
+   0.686
+  ]
+ },
+ "reversi_clara": {
+  "archivo": "png/reversi_clara.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Disco, cara clara",
+  "juego": "reversi",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.688,
+   0.689
+  ]
+ },
+ "reversi_giro_1": {
+  "archivo": "png/reversi_giro_1.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Giro 1/3 (50°)",
+  "juego": "reversi",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.684,
+   0.473
+  ]
+ },
+ "reversi_giro_2": {
+  "archivo": "png/reversi_giro_2.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Giro 2/3 (canto)",
+  "juego": "reversi",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.684,
+   0.1
+  ]
+ },
+ "reversi_giro_3": {
+  "archivo": "png/reversi_giro_3.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Giro 3/3 (130°)",
+  "juego": "reversi",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.703,
+   0.521
+  ]
+ },
+ "dama_clara": {
+  "archivo": "png/dama_clara.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Pieza clara (arce)",
+  "juego": "damas",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.711,
+   0.715
+  ]
+ },
+ "dama_oscura": {
+  "archivo": "png/dama_oscura.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Pieza oscura (nogal)",
+  "juego": "damas",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.717,
+   0.719
+  ]
+ },
+ "dama_clara_rey": {
+  "archivo": "png/dama_clara_rey.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Rey claro: corona y aro de latón",
+  "juego": "damas",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.711,
+   0.715
+  ]
+ },
+ "dama_oscura_rey": {
+  "archivo": "png/dama_oscura_rey.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Rey oscuro: corona y aro de latón",
+  "juego": "damas",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.717,
+   0.719
+  ]
+ },
+ "avance_peon_claro": {
+  "archivo": "png/avance_peon_claro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Peón claro",
+  "juego": "avance",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.533,
+   0.533
+  ]
+ },
+ "avance_peon_oscuro": {
+  "archivo": "png/avance_peon_oscuro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Peón oscuro",
+  "juego": "avance",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.533,
+   0.535
+  ]
+ },
+ "canto_claro": {
+  "archivo": "png/canto_claro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Canto rodado claro",
+  "juego": "clobber_konane",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.676,
+   0.58
+  ]
+ },
+ "canto_oscuro": {
+  "archivo": "png/canto_oscuro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Canto rodado oscuro",
+  "juego": "clobber_konane",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.668,
+   0.564
+  ]
+ },
+ "tablut_atacante": {
+  "archivo": "png/tablut_atacante.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Atacante (oscuro)",
+  "juego": "tablut",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.518,
+   0.52
+  ]
+ },
+ "tablut_defensor": {
+  "archivo": "png/tablut_defensor.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Defensor (claro)",
+  "juego": "tablut",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.518,
+   0.518
+  ]
+ },
+ "tablut_rey": {
+  "archivo": "png/tablut_rey.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Rey (claro, más grande, corona de latón)",
+  "juego": "tablut",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.732,
+   0.732
+  ]
+ },
+ "zorro": {
+  "archivo": "png/zorro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Zorro (cabeza vista desde arriba)",
+  "juego": "zorro_ocas",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.703,
+   0.705
+  ]
+ },
+ "oca": {
+  "archivo": "png/oca.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Oca (blanca, pico naranja)",
+  "juego": "zorro_ocas",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.67,
+   0.701
+  ]
+ },
+ "nim_palito": {
+  "archivo": "png/nim_palito.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Palito de madera (sin fuego), en diagonal",
+  "juego": "nim",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.521,
+   0.648
+  ]
+ },
+ "semilla_ambar": {
+  "archivo": "png/semilla_ambar.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Semilla ámbar",
+  "juego": "mancala",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.518,
+   0.443
+  ]
+ },
+ "semilla_verde": {
+  "archivo": "png/semilla_verde.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Semilla verde",
+  "juego": "mancala",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.52,
+   0.445
+  ]
+ },
+ "semilla_azul": {
+  "archivo": "png/semilla_azul.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Semilla azul",
+  "juego": "mancala",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.52,
+   0.443
+  ]
+ },
+ "semilla_rubi": {
+  "archivo": "png/semilla_rubi.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Semilla rubí",
+  "juego": "mancala",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.521,
+   0.445
+  ]
+ },
+ "mancala_hoyo": {
+  "archivo": "png/mancala_hoyo.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Hoyo vacío tallado",
+  "juego": "mancala",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.738,
+   0.742
+  ]
+ },
+ "mancala_almacen": {
+  "archivo": "png/mancala_almacen.png",
+  "w": 512,
+  "h": 1024,
+  "uso": "Almacén vacío tallado (alto)",
+  "juego": "mancala",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.723,
+   0.823
+  ]
+ },
+ "ataxx_gema_verde": {
+  "archivo": "png/ataxx_gema_verde.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Gema verde",
+  "juego": "ataxx",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.592,
+   0.527
+  ]
+ },
+ "ataxx_gema_morada": {
+  "archivo": "png/ataxx_gema_morada.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Gema morada",
+  "juego": "ataxx",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.57,
+   0.525
+  ]
+ },
+ "marca_x": {
+  "archivo": "png/marca_x.png",
+  "w": 512,
+  "h": 512,
+  "uso": "X de latón",
+  "juego": "tres_en_raya",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.494,
+   0.498
+  ]
+ },
+ "marca_o": {
+  "archivo": "png/marca_o.png",
+  "w": 512,
+  "h": 512,
+  "uso": "O crema",
+  "juego": "tres_en_raya",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.592,
+   0.592
+  ]
+ },
+ "marca_x_grande": {
+  "archivo": "png/marca_x_grande.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "X grande: cubre un subtablero ganado",
+  "juego": "tres_en_raya",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.494,
+   0.497
+  ]
+ },
+ "marca_o_grande": {
+  "archivo": "png/marca_o_grande.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "O grande: cubre un subtablero ganado",
+  "juego": "tres_en_raya",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.592,
+   0.592
+  ]
+ },
+ "serpientes_peon_claro": {
+  "archivo": "png/serpientes_peon_claro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Peón cónico claro",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.482,
+   0.482
+  ]
+ },
+ "serpientes_peon_oscuro": {
+  "archivo": "png/serpientes_peon_oscuro.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Peón cónico oscuro",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.484,
+   0.484
+  ]
+ },
+ "dado_1": {
+  "archivo": "png/dado_1.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Dado de madera, cara 1",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.473,
+   0.488
+  ]
+ },
+ "dado_2": {
+  "archivo": "png/dado_2.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Dado de madera, cara 2",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.492,
+   0.486
+  ]
+ },
+ "dado_3": {
+  "archivo": "png/dado_3.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Dado de madera, cara 3",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.482,
+   0.496
+  ]
+ },
+ "dado_4": {
+  "archivo": "png/dado_4.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Dado de madera, cara 4",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.473,
+   0.473
+  ]
+ },
+ "dado_5": {
+  "archivo": "png/dado_5.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Dado de madera, cara 5",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.492,
+   0.506
+  ]
+ },
+ "dado_6": {
+  "archivo": "png/dado_6.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Dado de madera, cara 6",
+  "juego": "serpientes",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.484,
+   0.479
+  ]
+ },
+ "insignia_pila": {
+  "archivo": "png/insignia_pila.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Insignia de pila: aro de latón vacío (el número lo escribes tú)",
+  "juego": "comun",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "cuerpo": [
+   0.643,
+   0.645
+  ]
+ }
+}
