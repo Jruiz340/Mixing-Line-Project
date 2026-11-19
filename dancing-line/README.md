@@ -6081,3 +6081,16 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
   latón con manivela, vara de nogal en tres tramos con anillas y puntera.
 - Equilibrio medido con un jugador simulado con 0,25 s de reflejos: fáciles
   siempre, dificultad 4 ~80 %, 5 ~50 % (el esturión y el pececito cuestan).
+
+### La palanca de la cúpula: ELEGIR el cielo, y música para la aurora (18/11/2026; vistas con Play)
+- El dueño: "que el jugador pueda elegir cuál poner, y no como ahora que
+  solo es en orden". Tirar de la palanca ("Elegir el cielo") abre un tablero
+  de madera v5 (`SelectorCielos.luau`) con los 9 cielos: cada ficha enseña
+  el cielo DE VERDAD (una cara de su skybox; el de siempre, sus colores),
+  su nombre y "PUESTO AHORA" en el actual. Al tocar uno, `DomoElegir`
+  (RemoteFunction nueva) lo pone para todos; el servidor mira que estés
+  junto a la palanca, las esperas (6 s global, 2 s por jugador) y que no
+  sea el que ya está. La palanca baja igual y el dial gira al elegido.
+- **Aurora**: "Elixir" sonaba casi en silencio (medido con PlaybackLoudness:
+  media 9,7 frente a ~80 de las otras). Ahora "Northern Lights" (APM,
+  instrumental, 4:32, media 60).

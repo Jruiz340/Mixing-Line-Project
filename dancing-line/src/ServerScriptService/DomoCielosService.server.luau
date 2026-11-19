@@ -104,24 +104,51 @@ local function enfriamientoRestante()
 	return math.max(0, Config.palanca.enfriamiento - (os.clock() - ultimo))
 end
 
-prompt.Triggered:Connect(function(jugador)
+--[[
+	(18/11/2026, el dueño: "que el jugador pueda elegir cuál poner, y no como
+	ahora que solo es en orden") Tirar de la palanca abre en el cliente el
+	tablero de los cielos (SelectorCielos); el que elige llega aquí. El
+	servidor mira que esté junto a la palanca, las esperas (global y por
+	jugador) y que el cielo exista; si vale, lo pone para todos.
+]]
+local remotos = Modules:WaitForChild("Remotes")
+local elegir = remotos:FindFirstChild("DomoElegir")
+if not elegir then
+	elegir = Instance.new("RemoteFunction")
+	elegir.Name = "DomoElegir"
+	elegir.Parent = remotos
+end
+elegir.OnServerInvoke = function(jugador, i)
+	if typeof(i) ~= "number" or i ~= i or not Config.cielos[math.floor(i)] then
+		return { ok = false, motivo = "ese cielo no existe" }
+	end
+	i = math.floor(i)
+	local raiz = jugador.Character and jugador.Character:FindFirstChild("HumanoidRootPart")
+	local pivote = model:GetPivot().Position
+	if not raiz or (raiz.Position - pivote).Magnitude > Config.palanca.distancia + 8 then
+		return { ok = false, motivo = "acércate a la palanca" }
+	end
 	local ahora = os.clock()
 	if ahora - (porJugador[jugador] or -math.huge) < Config.palanca.porJugador then
-		return
+		return { ok = false, motivo = "espera un momento" }
+	end
+	if enfriamientoRestante() > 0 then
+		return { ok = false, motivo = "el cielo está cambiando", espera = enfriamientoRestante() }
+	end
+	if i == indice then
+		return { ok = false, motivo = "ese cielo ya está puesto" }
 	end
 	porJugador[jugador] = ahora
-	if enfriamientoRestante() > 0 then
-		return
-	end
 	ultimo = ahora
-	indice = Logica.siguiente(indice, #Config.cielos)
+	indice = i
 	publicar(jugador)
-	-- Mientras dura el enfriamiento, la palanca no se puede tirar (y el texto lo dice).
+	-- Mientras dura el enfriamiento, la palanca no se puede tirar.
 	prompt.Enabled = false
 	task.delay(Config.palanca.enfriamiento, function()
 		prompt.Enabled = true
 	end)
-end)
+	return { ok = true }
+end
 
 Players.PlayerRemoving:Connect(function(jugador)
 	porJugador[jugador] = nil

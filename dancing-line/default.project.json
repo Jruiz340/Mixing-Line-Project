@@ -62,6 +62,7 @@
           "FishReel": { "$className": "RemoteFunction" },
           "FishHook": { "$className": "RemoteFunction" },
           "FishBook": { "$className": "RemoteFunction" },
+          "DomoElegir": { "$className": "RemoteFunction" },
           "ClaimTutor": { "$className": "RemoteFunction" },
           "ClaimMinigame": { "$className": "RemoteFunction" },
           "EditorSubmit": { "$className": "RemoteFunction" },

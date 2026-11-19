@@ -253,7 +253,10 @@ Config.cielos = {
 		skybox = { Bk = "rbxassetid://107740182186881", Dn = "rbxassetid://77966704894942", Ft = "rbxassetid://124194648749964", Lf = "rbxassetid://107529599332795", Rt = "rbxassetid://84800995689564", Up = "rbxassetid://139333034580440" },
 		-- MÚSICA: PENDIENTE (Juan). Id de un audio del Creator Store, p. ej. "rbxassetid://123". Vacío = suena la lista normal de la plaza.
 		-- Idea: ambiente etéreo, sintes suaves
-		musica = "rbxassetid://9046399990", -- (18/11/2026) Elixir (APM): guitarras que brillan, etérea
+		-- (18/11/2026, el dueño: "la aurora no tiene sonido") "Elixir" sonaba casi
+		-- en silencio (medido: volumen medio 9,7 frente a ~80 de las demás).
+		-- Ahora "Northern Lights" (APM, instrumental, 4:32): media 60.
+		musica = "rbxassetid://1837446999",
 		luz = {
 			ClockTime = 22,
 			Brightness = 1,
@@ -387,7 +390,7 @@ Config.palanca = {
 	rejilla = { 22, 23.47 },
 	enfriamiento = 6, -- segundos entre cambios (para todos: el cielo es global)
 	porJugador = 2, -- segundos mínimos entre tirones de un mismo jugador
-	textoAccion = "Cambiar el cielo",
+	textoAccion = "Elegir el cielo",
 	textoObjeto = "Palanca del domo",
 	distancia = 9,
 	mantener = 0.2, -- HoldDuration del ProximityPrompt

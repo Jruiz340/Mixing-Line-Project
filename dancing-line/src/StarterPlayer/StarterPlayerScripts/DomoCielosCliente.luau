@@ -875,6 +875,39 @@ function Cliente.start()
 	rayo = propio("ColorCorrectionEffect", "DomoRayo")
 	rayo.Brightness = 0
 	sky()
+	-- (18/11/2026) Tirar de la palanca abre el tablero para ELEGIR el cielo
+	-- (SelectorCielos); el servidor lo pone para todos (DomoElegir).
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt)
+		local pal = buscarPalanca()
+		if not (pal and prompt:IsDescendantOf(pal)) then
+			return
+		end
+		local ok, Selector = pcall(require, script.Parent:WaitForChild("SelectorCielos"))
+		if not ok then
+			return
+		end
+		local pg = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")
+		local capa = pg:FindFirstChild("SelectorCielosGui")
+		if not capa then
+			capa = Instance.new("ScreenGui")
+			capa.Name = "SelectorCielosGui"
+			capa.IgnoreGuiInset = true
+			capa.ResetOnSpawn = false
+			capa.DisplayOrder = 55
+			capa.ZIndexBehavior = Enum.ZIndexBehavior.Sibling -- (si no, el título en mapa de bits queda debajo)
+			capa.Parent = pg
+		end
+		Selector.abrir(capa, {
+			cielos = Config.cielos,
+			actual = indiceServidor,
+			alElegir = function(i)
+				local okR, r = pcall(function()
+					return Modules:WaitForChild("Remotes"):WaitForChild("DomoElegir", 5):InvokeServer(i)
+				end)
+				return okR and r or { ok = false, motivo = "no se pudo" }
+			end,
+		})
+	end)
 	local estado = Modules:WaitForChild("DomoCielosEstado")
 	indiceServidor = estado:GetAttribute("Indice") or Logica.indice(Config.cielos, Config.cieloInicial) or 1
 	-- Los paneles pueden tardar en existir (el lobby se arma al entrar): se buscan unos segundos.
