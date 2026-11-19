@@ -6178,3 +6178,22 @@ Todo detallado en `PENDIENTES.md` (sección 000). En corto:
 - Prueba `Tests/Novia.spec` (grupos, padres y clips en orden).
 - De paso: las pruebas en Studio (`RunTests`) ya hacen una pausa entre archivo
   y archivo (con tantas, Studio las cortaba por tiempo).
+
+### QUINCE JUEGOS DE MESA NUEVOS: las reglas (18/11/2026; el dueño: "unos 20 juegos de mesa que existan… un pasadizo subterráneo bien grande"; A MEDIAS)
+- `JuegosMesa.luau` (sin Roblox, se prueba en Lune): Cinco en línea (13x13),
+  Hex (9x9), Tres en raya gigante, Go 9x9 (pases, ko, territorio, komi 6,5),
+  Mancala (Kalah), Nim (1-3-5-7, quien se lleva el último pierde), Zorro y
+  gansos, Hasami shogi, Avance (Breakthrough), Clobber, Konane, Alquerque,
+  Tablut, Ataxx y Serpientes y escaleras. Cada uno: reglas, su máquina
+  (propia o minimax con poda) y cómo se ve (colores, nombres de los lados,
+  casillas, forma de ficha: `J.ver`, `J.casilla`).
+- `BoardGames` los lista (20 en total) y reparte las llamadas (`legal`,
+  `play`, `apply`, `encode` con una letra por casilla, `bot`, `info`); jugadas
+  nuevas `{ pasar = true }` (go) y `{ tirar = true }` (serpientes).
+- Medido en Lune: la máquina tarda < 0,1 s por jugada (hasami, tablut y ataxx,
+  que a profundidad 2 llegaban a 1 s, piensan solo su jugada).
+- Prueba `Tests/JuegosMesa.spec`: partidas enteras máquina contra azar en los
+  15, texto que va y vuelve, y reglas concretas (cinco en línea, Hex, captura
+  en go, mancala, nim, tablut, serpientes, zorro).
+- FALTA (ver `PENDIENTES.md` 0000): la Galería bajo tierra en el sitio del
+  laberinto, sus mesas, las fichas en 3D y la pantalla.

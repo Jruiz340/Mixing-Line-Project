@@ -1,5 +1,15 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
+## TURNO DE TRABAJO (18/11/2026, madrugada) — LEER PRIMERO
+Lo último de la sesión de la pesca y el club está en `PENDIENTES.md`,
+sección **0000**: pesca completa, palanca para ELEGIR el cielo, cubos junto
+a los corazones, torre del ritmo hasta 426, club de juegos remodelado y LA
+NOVIA en la plaza (todo con commit y en el README). A MEDIAS: los 20 juegos
+de mesa y la Galería subterránea en lugar del laberinto: las REGLAS de los
+15 juegos nuevos ya están (`JuegosMesa.luau`, conectadas en `BoardGames`,
+con pruebas); faltan la sala bajo tierra, las mesas, pintar las fichas y la
+pantalla (pasos 1-5 en PENDIENTES 0000). Sin push, sin publicar.
+
 ## TURNO DE TRABAJO (18/11/2026, última tanda) — LEER PRIMERO
 Lo hecho y lo que falta está en `PENDIENTES.md`, sección **000** (editor
 privado, ruleta con notas, 22 logros nuevos y pantalla `LogrosV5`, títulos

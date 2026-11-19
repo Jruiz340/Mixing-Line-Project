@@ -1,5 +1,62 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 0000. Tanda del 18/11 (madrugada, sesión de la pesca/club) — LEER PRIMERO
+HECHO (con commit en `claude/cool-babbage-3hj4ks`, sin push, sin publicar;
+detalle en `dancing-line/README.md`, secciones del 18/11):
+- **Pesca completa** (`Pesca.luau`, `LibroPeces.luau`, caña nueva): lanzar
+  con fuerza, amagos, clavar, pelea con tensión, 16 especies con tallas y
+  récords, pez del día x2, racha, peces de noche. FALTA: pescar uno entero
+  con Play (no se llegó a sacar ninguno en la prueba).
+- **Palanca de la cúpula**: el jugador ELIGE el cielo en un tablero con la
+  foto de cada uno (`SelectorCielos`, `DomoElegir`); aurora con música nueva.
+- **Cubos**: pastilla junto a los corazones + tablero que explica (`CubosInfo`).
+- **Torre del ritmo** por la escotilla de la cúpula hasta 426, 9 tramos de
+  parkour, 10 puestos, notas por altura (`TorreArriba`, `TorreParkour`).
+- **Club de juegos remodelado**: radio 42, pérgola alta (techo a 20),
+  8 mesas, Reversi, estatua del caballo, maderas propias, animaciones, UI v5.
+- **La novia** en la plaza (225°, entre dos faroles): mariquitas, 15
+  animaciones, burbujas de pergamino (14 imágenes subidas), "Hablar" con
+  frases; para la historia `LobbyGolems.de("novia")` y `PN.decir`.
+- Pruebas en Studio con pausa entre archivos (antes Studio las cortaba).
+
+A MEDIAS (lo último que pidió el dueño): "unos 20 juegos de mesa" y "un
+pasadizo subterráneo bien grande" en lugar del laberinto.
+- HECHO: las REGLAS de 15 juegos nuevos en
+  `ReplicatedStorage/DancingLine/JuegosMesa.luau` (gomoku, hex, tres en raya
+  gigante, go 9x9, mancala, nim, zorro y gansos, hasami shogi, avance,
+  clobber, konane, alquerque, tablut, ataxx, serpientes y escaleras), cada
+  uno con su máquina; conectados en `BoardGames` (LIST = 20, `BoardGames.J`,
+  `BoardGames.info`, jugadas `{pasar}` / `{tirar}`). Pruebas
+  `Tests/JuegosMesa.spec` (partidas enteras máquina contra azar + reglas).
+  Medido: hasami, tablut y ataxx a profundidad 2 tardaban hasta 1 s por
+  jugada; quedaron a 1 (piensan solo su jugada). El resto, < 0,1 s.
+- FALTA, en orden:
+  1. **La Galería subterránea** en el sitio del laberinto (`Lobby.MINIGAMES.maze`,
+     grid -6.5, 46.5): quitar el laberinto (y lo que lo usa: `mazeStart`,
+     `Lobby.mazeEntry/mazeGoal`, LobbyMinigames, Minigames, pruebas) y poner
+     una entrada con escalera de dos tramos que baje a una sala grande.
+     OJO: el terreno del parque solo llega a y = -16 (debajo no hay nada) y
+     el disco invisible de seguridad está entre -64 y -40: la sala de
+     PARTES entre -38 (suelo) y -17 (techo); cavar con `FillBlock` Air solo
+     donde la escalera cruza el terreno.
+  2. **Mesas de los 15 juegos** en la Galería: `Lobby.CLUB_TABLES` con
+     `sala = "galeria"` (o lista aparte) y que `tableFrame` use el marco de
+     la sala; `Lobby.CELL` → `d.celda`; `boardCell` con filas/columnas del
+     juego y el corrimiento del Hex (`d.hex`: fila r corrida (r-1)/2
+     casillas); tablero según `J.casilla(id, r, c)` y `d.tablero` (fondo,
+     a/b, `lineas`, `diagonales`, `separa`, especiales); escaleras y
+     serpientes dibujadas en su tablero.
+  3. **BoardService**: buscar las mesas también en la Galería; pintar las
+     fichas con `J.ver(id, v)` (piedra, peón, rey, palito, semillas con
+     número, ficha, marca X/O) y colores `d.colores`; mandar
+     `payload.info = BoardGames.info(state)`.
+  4. **BoardGamesUI**: colores y nombres de `d.colores/d.nombres`; casillas
+     con `J.casilla` (las que no hay, invisibles); Hex corrido; botón
+     "Pasar" (go) y "Tirar el dado" (serpientes) cuando `legal` los trae;
+     `d.puntos` = enseñar dónde se puede poner; `d.ayuda` e `info` en la pista.
+  5. Ver con Play, README, commit, guardar el place.
+- Lo de la sección 000 sigue igual (Academia del editor, insignias, Play).
+
 ## 000. Tanda del 18/11 (noche, la última) — LEER PRIMERO
 HECHO (con commit, sin push, sin publicar):
 - **Editor privado**: los que editan ya no se ven ni se chocan (cliente

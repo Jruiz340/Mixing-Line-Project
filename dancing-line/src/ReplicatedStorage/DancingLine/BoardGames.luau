@@ -35,6 +35,13 @@ BoardGames.LIST = {
 	-- puedes poner, pasas solo; acaba cuando nadie puede y gana quien tenga más.
 	{ id = "reversi", name = "Reversi", icon = "●", rows = 8, cols = 8, turnTime = 45 },
 }
+-- (18/11/2026) los QUINCE juegos nuevos de la Galería (JuegosMesa): cada
+-- uno trae sus reglas; aquí solo se listan y se reparten las llamadas.
+local J = require(script.Parent:WaitForChild("JuegosMesa"))
+BoardGames.J = J
+for _, d in ipairs(J.ORDEN) do
+	table.insert(BoardGames.LIST, { id = d.id, name = d.name, icon = "", rows = d.rows, cols = d.cols, turnTime = d.turnTime, extra = true })
+end
 BoardGames.BY_ID = {}
 for _, g in ipairs(BoardGames.LIST) do
 	BoardGames.BY_ID[g.id] = g
@@ -481,6 +488,10 @@ function BoardGames.new(id, first)
 	local g = BoardGames.BY_ID[id]
 	assert(g, "juego desconocido")
 	local state = { game = id, board = emptyBoard(g.rows, g.cols), turn = first or 1, plies = 0 }
+	if J.DEFS[id] then
+		J.DEFS[id].nuevo(state)
+		return state
+	end
 	if id == "damas" then
 		for r = 1, 8 do
 			for c = 1, 8 do
@@ -517,6 +528,9 @@ function BoardGames.legal(state)
 		return {}
 	end
 	local g = BoardGames.BY_ID[state.game]
+	if J.DEFS[state.game] then
+		return J.DEFS[state.game].legal(state)
+	end
 	if state.game == "tres" then
 		local out = {}
 		for r = 1, 3 do
@@ -552,6 +566,11 @@ function BoardGames.key(move)
 	local function n(v)
 		return typeof(v) == "number" and tostring(math.floor(v)) or "?"
 	end
+	if move.pasar then
+		return "pasar"
+	elseif move.tirar then
+		return "tirar"
+	end
 	if move.fr then
 		return n(move.fr) .. "," .. n(move.fc) .. ">" .. n(move.tr) .. "," .. n(move.tc)
 	elseif move.r then
@@ -563,6 +582,17 @@ end
 -- Como acaba (o nil si sigue): { winner = 1|2, why } o { winner = 0, why }.
 local function finish(state)
 	local g = BoardGames.BY_ID[state.game]
+	local d = J.DEFS[state.game]
+	if d then
+		local res = d.fin(state)
+		if res then
+			return res
+		end
+		if state.plies >= (d.maxPlies or BoardGames.MAX_PLIES) then
+			return { winner = 0, why = "demasiado largo" }
+		end
+		return nil
+	end
 	if state.game == "tres" or state.game == "cuatro" then
 		local need = state.game == "tres" and 3 or 4
 		if state.last and lineAt(state.board, g.rows, g.cols, state.last.r, state.last.c, need) then
@@ -641,6 +671,10 @@ end
 -- Hacer una jugada que ya se sabe legal (sin comprobar ni mirar si acaba:
 -- es lo que usa la maquina para pensar deprisa).
 function BoardGames.apply(state, chosen)
+	if J.DEFS[state.game] then
+		J.aplicar(J.DEFS[state.game], state, chosen)
+		return
+	end
 	local nextTurn = true
 	if state.game == "tres" then
 		state.board[chosen.r][chosen.c] = state.turn
@@ -697,12 +731,15 @@ local CHESS_CHAR = { P = "p", N = "n", B = "b", R = "r", Q = "q", K = "k" }
 function BoardGames.encode(state)
 	local g = BoardGames.BY_ID[state.game]
 	local out = table.create(g.rows * g.cols)
+	local extra = J.DEFS[state.game] ~= nil
 	for r = 1, g.rows do
 		for c = 1, g.cols do
 			local v = state.board[r][c]
 			local ch = "."
 			if v ~= nil then
-				if state.game == "tres" or state.game == "cuatro" or state.game == "reversi" then
+				if extra then
+					ch = J.ALFA:sub(v + 1, v + 1)
+				elseif state.game == "tres" or state.game == "cuatro" or state.game == "reversi" then
 					ch = tostring(v)
 				elseif state.game == "damas" then
 					ch = v.s == 1 and (v.king and "A" or "a") or (v.king and "B" or "b")
@@ -730,7 +767,10 @@ function BoardGames.decode(id, text)
 			i += 1
 			local ch = text:sub(i, i)
 			if ch ~= "." and ch ~= "" then
-				if id == "tres" or id == "cuatro" or id == "reversi" then
+				if J.DEFS[id] then
+					local k = J.ALFA:find(ch, 1, true)
+					b[r][c] = k and (k - 1) or nil
+				elseif id == "tres" or id == "cuatro" or id == "reversi" then
 					b[r][c] = tonumber(ch)
 				elseif id == "damas" then
 					b[r][c] = { s = (ch == "a" or ch == "A") and 1 or 2, king = ch == "A" or ch == "B" }
@@ -826,7 +866,16 @@ local function search(state, side, depth)
 	return best
 end
 
+-- Un texto corto con lo que no se ve en el tablero (capturas, el dado...).
+function BoardGames.info(state)
+	local d = J.DEFS[state.game]
+	return d and d.info and d.info(state) or nil
+end
+
 function BoardGames.bot(state, rng)
+	if J.DEFS[state.game] then
+		return J.bot(state, rng or Random.new())
+	end
 	local moves = BoardGames.legal(state)
 	if #moves == 0 then
 		return nil
