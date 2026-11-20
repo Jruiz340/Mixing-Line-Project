@@ -613,6 +613,8 @@ return function(t)
 		-- (18/11/2026) la Galería bajo tierra (~1300 piezas, en lugar del
 		-- laberinto): en Studio, con el Decor de verdad, el parque da ~26500;
 		-- el tope sube a 27000 (el dueño prefiere detalle a ligereza).
-		t.ok(parts < 27000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (19/11/2026) la Galería más grande, con pilares, cuadros y sillas
+		-- trabajadas (~+500 piezas): el tope sube a 27600.
+		t.ok(parts < 27600, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

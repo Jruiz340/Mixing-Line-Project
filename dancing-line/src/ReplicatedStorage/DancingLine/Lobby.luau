@@ -352,7 +352,8 @@ Lobby.MAZE = { cells = 13, size = 6.5, seed = 2027, height = 16 }
 Lobby.GALERIA = {
 	at = { -6.5, 46.5 }, pathFrom = { 3.5, 38.5 }, radius = 9.5,
 	floor = -38, ceil = -17,
-	hallW = 104, hallD = 84, hallZ0 = 4,
+	-- (19/11/2026, el dueño: "muy poco espacio entre mesa y mesa") más grande
+	hallW = 128, hallD = 100, hallZ0 = 4,
 }
 -- Lo que mide cada juego (studs), para el constructor y el cliente.
 Lobby.GAME_SIZE = {
@@ -511,7 +512,9 @@ Lobby.CELL = { ajedrez = 0.9, damas = 0.9, cuatro = 1, tres = 2, reversi = 0.9 }
 local JM = require(script.Parent:WaitForChild("JuegosMesa"))
 Lobby.GALERIA_TABLES = {}
 do
-	local xs, zs = { -40, -20, 0, 20, 40 }, { -24, 0, 24 }
+	-- (19/11/2026) más separadas: 13 studs libres entre mesas de lado y ~15
+	-- entre filas (antes 9), para que quepa más gente sin agobio
+	local xs, zs = { -48, -24, 0, 24, 48 }, { -30, 0, 30 }
 	for i, d in ipairs(JM.ORDEN) do
 		local fila, col = math.floor((i - 1) / 5) + 1, (i - 1) % 5 + 1
 		table.insert(Lobby.GALERIA_TABLES, { id = "galeria" .. i, game = d.id, x = xs[col], z = zs[fila], sala = "galeria" })
@@ -5007,7 +5010,9 @@ local function galeriaMesa(group, hk, t)
 	local plaque = tk.box("TablePlaque", Vector3.new(0.25, 1.1, 4.4), 5.2, top + 0.55, 0, ink, Enum.Material.WoodPlanks)
 	headerSign(plaque, string.upper(d.name), cream, Enum.NormalId.Right)
 	headerSign(plaque, string.upper(d.name), cream, Enum.NormalId.Left)
-	-- las dos sillas, mirando a la mesa (como en el club)
+	-- las dos sillas, mirando a la mesa (como en el club). (19/11/2026, el
+	-- dueño: "un poco simples") sillas de nogal con patas torneadas, respaldo
+	-- tapizado con remate de latón, brazos y el cojín del color de cada lado
 	for side = 1, 2 do
 		local z = side == 1 and -6.1 or 6.1
 		local seatPos = tk.at(0, 2.6, z).Position
@@ -5015,26 +5020,55 @@ local function galeriaMesa(group, hk, t)
 		local seat = Instance.new("Seat")
 		seat.Name = "BoardSeat"
 		seat.Anchored = true
-		seat.Size = Vector3.new(3.2, 0.6, 2.6)
-		seat.Color = side == 1 and rgb(140, 46, 62) or rgb(48, 80, 132)
+		seat.Size = Vector3.new(3.2, 0.5, 2.6)
+		seat.Color = side == 1 and rgb(122, 40, 52) or rgb(40, 66, 104)
 		seat.Material = Enum.Material.Fabric
 		seat.TopSurface = Enum.SurfaceType.Smooth
 		seat.CFrame = CFrame.lookAt(seatPos, tableAt)
 		seat:SetAttribute("Table", t.id)
 		seat:SetAttribute("Side", side)
 		seat.Parent = tg
+		local cojin = seat.Color
 		for _, p in ipairs({
-			{ "SeatBack", Vector3.new(3.2, 3, 0.4), CFrame.new(0, 1.5, 1.3) },
-			{ "SeatBase", Vector3.new(2.6, 1.6, 2), CFrame.new(0, -1.1, 0) },
+			-- el bastidor y las cuatro patas (hasta el suelo, a 1,8 bajo el cojín)
+			{ "SeatFrame", Vector3.new(3.5, 0.35, 2.9), CFrame.new(0, -0.42, 0) },
+			{ "SeatLeg", Vector3.new(0.34, 1.25, 0.34), CFrame.new(-1.5, -1.18, -1.2) },
+			{ "SeatLeg", Vector3.new(0.34, 1.25, 0.34), CFrame.new(1.5, -1.18, -1.2) },
+			{ "SeatLeg", Vector3.new(0.34, 1.25, 0.34), CFrame.new(-1.5, -1.18, 1.2) },
+			{ "SeatLeg", Vector3.new(0.34, 1.25, 0.34), CFrame.new(1.5, -1.18, 1.2) },
+			-- el respaldo: dos postes, el panel tapizado y el copete
+			{ "SeatPost", Vector3.new(0.36, 3.6, 0.36), CFrame.new(-1.5, 1.2, 1.25) },
+			{ "SeatPost", Vector3.new(0.36, 3.6, 0.36), CFrame.new(1.5, 1.2, 1.25) },
+			{ "SeatBack", Vector3.new(2.7, 2.3, 0.3), CFrame.new(0, 1.35, 1.25), cojin, Enum.Material.Fabric },
+			{ "SeatCrest", Vector3.new(3.5, 0.5, 0.46), CFrame.new(0, 2.85, 1.25) },
+			-- los brazos
+			{ "SeatArm", Vector3.new(0.34, 0.26, 2.7), CFrame.new(-1.62, 0.95, 0) },
+			{ "SeatArm", Vector3.new(0.34, 0.26, 2.7), CFrame.new(1.62, 0.95, 0) },
+			{ "SeatArmPost", Vector3.new(0.26, 1.1, 0.26), CFrame.new(-1.6, 0.35, -1.15) },
+			{ "SeatArmPost", Vector3.new(0.26, 1.1, 0.26), CFrame.new(1.6, 0.35, -1.15) },
 		}) do
 			local part = Instance.new("Part")
 			part.Name = p[1]
 			part.Anchored = true
 			part.Size = p[2]
-			part.Color = darkWood
-			part.Material = Enum.Material.WoodPlanks
+			part.Color = p[4] or darkWood
+			part.Material = p[5] or Enum.Material.WoodPlanks
+			part.TopSurface = Enum.SurfaceType.Smooth
+			part.BottomSurface = Enum.SurfaceType.Smooth
 			part.CFrame = seat.CFrame * p[3]
 			part.Parent = tg
+		end
+		-- remates de latón en los postes del respaldo
+		for _, sx in ipairs({ -1, 1 }) do
+			local remate = Instance.new("Part")
+			remate.Name = "SeatFinial"
+			remate.Shape = Enum.PartType.Ball
+			remate.Anchored = true
+			remate.Size = Vector3.new(0.55, 0.55, 0.55)
+			remate.Color = brass
+			remate.Material = Enum.Material.Metal
+			remate.CFrame = seat.CFrame * CFrame.new(sx * 1.5, 3.25, 1.25)
+			remate.Parent = tg
 		end
 	end
 	-- la lámpara de la mesa: un aro de latón colgado con su bombilla
@@ -5149,21 +5183,45 @@ local function galeria(model)
 	k.box("HallFloor", Vector3.new(hw, 1, hd), 0, D - 0.5, hzc, rgb(150, 104, 64), Enum.Material.WoodPlanks, true)
 	k.box("HallCeiling", Vector3.new(hw + 2.4, 1, hd + 2.4), 0, C + 0.5, hzc, rgb(66, 44, 30), Enum.Material.WoodPlanks, true)
 	local hh = C - D
-	-- paredes de ladrillo con zócalo de madera (la de atrás, con el hueco del tramo B)
-	for _, sx in ipairs({ -1, 1 }) do
-		k.box("HallWall", Vector3.new(1.2, hh, hd + 2.4), sx * (hw / 2 + 0.6), D + hh / 2, hzc, brick, Enum.Material.Brick, true)
-		k.box("Wainscot", Vector3.new(0.3, 4, hd), sx * (hw / 2 - 0.15), D + 2, hzc, walnut, Enum.Material.WoodPlanks)
+	-- (19/11/2026, el dueño: el ladrillo "hace un contraste negativo con los
+	-- cuadros") paredes de estuco liso verde salvia oscuro, como en una sala
+	-- de museo, con zócalo alto de nogal y una moldura de latón encima
+	local estuco = rgb(70, 88, 76)
+	local function zocalo(size, x, z)
+		k.box("Wainscot", Vector3.new(size.X, 4.6, size.Z), x, D + 2.3, z, walnut, Enum.Material.WoodPlanks)
+		k.box("WainscotRail", Vector3.new(size.X + (size.X > 1 and 0 or 0.1), 0.3, size.Z + (size.Z > 1 and 0 or 0.1)), x, D + 4.75, z, brass, Enum.Material.Metal)
 	end
-	local far = k.box("HallWall", Vector3.new(hw + 2.4, hh, 1.2), 0, D + hh / 2, hz0 + hd + 0.6, brick, Enum.Material.Brick, true)
-	k.box("Wainscot", Vector3.new(hw, 4, 0.3), 0, D + 2, hz0 + hd - 0.15, walnut, Enum.Material.WoodPlanks)
+	for _, sx in ipairs({ -1, 1 }) do
+		k.box("HallWall", Vector3.new(1.2, hh, hd + 2.4), sx * (hw / 2 + 0.6), D + hh / 2, hzc, estuco, Enum.Material.Plaster, true)
+		zocalo(Vector3.new(0.3, 0, hd), sx * (hw / 2 - 0.15), hzc)
+	end
+	local far = k.box("HallWall", Vector3.new(hw + 2.4, hh, 1.2), 0, D + hh / 2, hz0 + hd + 0.6, estuco, Enum.Material.Plaster, true)
+	zocalo(Vector3.new(hw, 0, 0.3), 0, hz0 + hd - 0.15)
 	-- atrás: de -hw/2 a -8.8 y de 8.8 a hw/2 entera; entre medias, cerrada
 	-- bajo el tramo A y abierta donde llega el tramo B
 	local sideW = hw / 2 - 8.8
 	for _, sx in ipairs({ -1, 1 }) do
-		k.box("HallWall", Vector3.new(sideW + 1.2, hh, 1.2), sx * (8.8 + sideW / 2), D + hh / 2, hz0 - 0.6, brick, Enum.Material.Brick, true)
-		k.box("Wainscot", Vector3.new(sideW, 4, 0.3), sx * (8.8 + sideW / 2), D + 2, hz0 + 0.15, walnut, Enum.Material.WoodPlanks)
+		k.box("HallWall", Vector3.new(sideW + 1.2, hh, 1.2), sx * (8.8 + sideW / 2), D + hh / 2, hz0 - 0.6, estuco, Enum.Material.Plaster, true)
+		zocalo(Vector3.new(sideW, 0, 0.3), sx * (8.8 + sideW / 2), hz0 + 0.15)
 	end
-	k.box("HallWall", Vector3.new(8.8, hh, 1.2), -4.4, D + hh / 2, hz0 - 0.6, brick, Enum.Material.Brick, true)
+	k.box("HallWall", Vector3.new(8.8, hh, 1.2), -4.4, D + hh / 2, hz0 - 0.6, estuco, Enum.Material.Plaster, true)
+	-- (19/11/2026) PILARES DE NOGAL: en las cuatro esquinas y a lo largo de
+	-- las paredes largas, enmarcando cada cuadro (con su aplique de luz)
+	local function pilar(x, z, ancho, fondo)
+		k.box("Pilar", Vector3.new(ancho, hh, fondo), x, D + hh / 2, z, walnut, Enum.Material.WoodPlanks, true)
+		k.box("PilarBase", Vector3.new(ancho + 0.5, 1.2, fondo + 0.5), x, D + 0.6, z, rgb(74, 48, 30), Enum.Material.WoodPlanks)
+		k.box("PilarCapitel", Vector3.new(ancho + 0.6, 0.6, fondo + 0.6), x, C - 0.9, z, brass, Enum.Material.Metal)
+	end
+	for _, sx in ipairs({ -1, 1 }) do
+		pilar(sx * (hw / 2 - 1.2), hz0 + 1.2, 2.4, 2.4)
+		pilar(sx * (hw / 2 - 1.2), hz0 + hd - 1.2, 2.4, 2.4)
+		for _, z in ipairs({ hz0 + 25, hz0 + 50, hz0 + 75 }) do
+			pilar(sx * (hw / 2 - 0.5), z, 1.8, 1)
+		end
+	end
+	for _, sx in ipairs({ -1, 1 }) do
+		pilar(sx * 25, hz0 + hd - 0.5, 1.8, 1)
+	end
 	-- el letrero del fondo, mirando a la sala
 	local back = k.box("GaleriaHallSign", Vector3.new(30, 4, 0.4), 0, D + hh - 5, hz0 + hd - 0.2, walnut, Enum.Material.WoodPlanks)
 	headerSign(back, "GALERÍA DE JUEGOS", cream, Enum.NormalId.Front)
@@ -5172,22 +5230,23 @@ local function galeria(model)
 	for z = hz0 + 6, hz0 + hd - 4, 12 do
 		k.box("Beam", Vector3.new(hw, 1.2, 1), 0, C - 0.6, z, walnut, Enum.Material.WoodPlanks)
 	end
-	for _, x in ipairs({ -30, -10, 10, 30 }) do
-		for _, dz in ipairs({ -12, 12 }) do
+	for _, x in ipairs({ -36, -12, 12, 36 }) do
+		for _, dz in ipairs({ -15, 15 }) do
 			k.box("Column", Vector3.new(2, hh, 2), x, D + hh / 2, hzc + dz, stone, Enum.Material.Slate, true)
 			k.box("ColumnBase", Vector3.new(2.8, 1, 2.8), x, D + 0.5, hzc + dz, stoneD, Enum.Material.Slate, true)
 			k.box("ColumnCap", Vector3.new(2.6, 0.5, 2.6), x, C - 0.25, hzc + dz, brass, Enum.Material.Metal)
 		end
 	end
 	-- alfombras por los pasillos entre filas
-	for _, dz in ipairs({ -12, 12 }) do
+	for _, dz in ipairs({ -15, 15 }) do
 		k.box("Rug", Vector3.new(hw - 10, 0.06, 4.2), 0, D + 0.03, hzc + dz, rgb(118, 36, 46), Enum.Material.Fabric)
 		k.box("RugEdge", Vector3.new(hw - 9, 0.04, 4.8), 0, D + 0.01, hzc + dz, brass, Enum.Material.Fabric)
 	end
 	-- apliques en las paredes largas
-	for z = hz0 + 10, hz0 + hd - 6, 16 do
+	-- (19/11/2026) sobre los pilares de las paredes largas
+	for _, z in ipairs({ hz0 + 25, hz0 + 50, hz0 + 75 }) do
 		for _, sx in ipairs({ -1, 1 }) do
-			local lamp = k.box("WallLamp", Vector3.new(0.6, 1, 0.6), sx * (hw / 2 - 0.6), D + 9, z, rgb(255, 214, 150), Enum.Material.Neon)
+			local lamp = k.box("WallLamp", Vector3.new(0.6, 1, 0.6), sx * (hw / 2 - 1.3), D + 10, z, rgb(255, 214, 150), Enum.Material.Neon)
 			local pl = Instance.new("PointLight")
 			pl.Color = rgb(255, 206, 140)
 			pl.Range = 18
@@ -5222,12 +5281,13 @@ local function galeria(model)
 			tablut = "cuadro_tablut", ataxx = "cuadro_ataxx", serpientes = "cuadro_serpientes",
 		}
 		local sitios = {}
+		-- entre los pilares (z 25, 50, 75) y las esquinas: un cuadro por hueco
 		for _, sx in ipairs({ -1, 1 }) do
-			for _, z in ipairs({ hz0 + 18, hz0 + 34, hz0 + 50, hz0 + 66 }) do
+			for _, z in ipairs({ hz0 + 13, hz0 + 37.5, hz0 + 62.5, hz0 + 87 }) do
 				table.insert(sitios, { x = sx * (hw / 2 - 0.18), z = z, eje = "x", cara = sx == 1 and Enum.NormalId.Left or Enum.NormalId.Right })
 			end
 		end
-		for _, x in ipairs({ -46, -36, -26, 0, 26, 36, 46 }) do
+		for _, x in ipairs({ -54, -44, -34, 0, 34, 44, 54 }) do
 			table.insert(sitios, { x = x, z = hz0 + hd - 0.18, eje = "z", cara = Enum.NormalId.Front })
 		end
 		for i, d in ipairs(JM.ORDEN) do
@@ -5275,6 +5335,26 @@ function Lobby.carveGaleria()
 	pcall(function()
 		t:FillBlock(gf * CFrame.new(0, -9, (Z0 + 1.2 + zBack) / 2), Vector3.new(18.6, 22, Z0 + 1.2 - zBack + 1), Enum.Material.Air)
 	end)
+	-- (19/11/2026) y la sala entera: al agrandarla, el terreno del parque
+	-- asomaba por debajo del techo (se veía tierra en vez de madera)
+	-- Hasta encima de la losa del techo (el terreno va en celdas de 4 studs
+	-- y una celda a medias asomaba por debajo), desde el centro de la sala
+	-- (galeriaFrame, comprobado en Studio) y otra vez a los 3 s por si algo
+	-- escribe terreno después de armar el parque.
+	local G = Lobby.GALERIA
+	local function vaciar()
+		local hall = Lobby.galeriaFrame()
+		local arriba = G.ceil + 1.6
+		local cf = hall * CFrame.new(0, (G.floor + arriba) / 2 - hall.Position.Y, 0)
+		pcall(function()
+			t:FillBlock(cf, Vector3.new(G.hallW + 4, arriba - G.floor, G.hallD + 4), Enum.Material.Air)
+			-- y una franja de 8 a la altura del techo (el bloque alto no
+			-- limpiaba esa última celda; esta sí, comprobado en Studio)
+			t:FillBlock(hall * CFrame.new(0, (G.ceil - 1) - hall.Position.Y, 0), Vector3.new(G.hallW + 4, 8, G.hallD + 4), Enum.Material.Air)
+		end)
+	end
+	vaciar()
+	task.delay(3, vaciar)
 end
 
 local function minigames(model)

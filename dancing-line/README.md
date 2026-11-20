@@ -6365,3 +6365,23 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   se comprobó que quedaron iguales que en el disco. Guardado (versión 864),
   sin publicar.
 - Pruebas 431/431, compila 436.
+
+### La Galería, más bonita y más amplia (19/11/2026; el dueño: el ladrillo "hace un contraste negativo con los cuadros", las sillas "un poco simples", "muy poco espacio entre mesa y mesa", "pilares de madera en las esquinas"; visto con Play)
+- **Paredes de estuco liso verde salvia oscuro** (`Plaster`), como una sala de
+  museo, con **zócalo alto de nogal** y moldura de latón (antes ladrillo).
+- **Pilares de nogal** con base y capitel de latón: en las cuatro esquinas, tres
+  por pared larga enmarcando los cuadros (con el aplique de luz encima) y dos
+  en la pared del fondo. Los cuadros, uno por hueco.
+- **Sala más grande** (`Lobby.GALERIA` 128x100, antes 104x84) y **mesas más
+  separadas** (x -48..48 de 24 en 24, filas a ±30): unos 13-15 studs libres
+  entre mesas (antes ~9). Columnas, alfombras y apliques, recolocados.
+- **Sillas nuevas**: bastidor y cuatro patas de nogal, respaldo tapizado del
+  color de cada lado (burdeos / azul profundo) entre dos postes con remate
+  de latón, copete y brazos.
+- Arreglado: con la sala más grande, el terreno del parque asomaba bajo el
+  techo (se veía tierra). `Lobby.carveGaleria` vacía ahora la sala desde
+  `galeriaFrame` y una franja de 8 a la altura del techo (el bloque alto solo
+  no limpiaba esa última celda de 4 studs), y lo repite a los 3 s.
+- Rojo volvió a conectarse en Studio (los cambios llegan solos). Tope de
+  piezas del lobby: 27 600. Pruebas 431/431, compila 436. Guardado (versión
+  867), sin publicar.
