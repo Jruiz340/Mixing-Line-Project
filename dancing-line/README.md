@@ -6425,5 +6425,7 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   Galería de juegos" (las de mesa ya contaban).
 - Pruebas: la del lobby comprueba que no quedan los minijuegos y que el centro
   de los sitios libres está vacío; las de premios usan los juegos de mesa.
-  431/431, compila 428. Visto con Play (la carga v5 y el césped). Guardado,
+  431/431, compila 428. Visto con Play (la carga v5 y el césped). Guardado
+  (versión 870) y PUBLICADO a petición del dueño (registro de Studio: "Publish
+  succeeded", 20/11 01:24 UTC), junto con los sonidos de animales más bajos.
   sin publicar.
