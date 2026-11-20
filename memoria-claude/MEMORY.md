@@ -14,3 +14,4 @@
 - [Paquete ui-juego](paquete-ui-juego.md) — UI del dueño (assets/ui-juego) en el menú con UISkin; qué falta vestir
 - [Turnos entre dos sesiones](turnos-dos-sesiones.md) — el dueño alterna dos Claude; traspaso en CLAUDE.md "TURNO DE TRABAJO" + PENDIENTES
 - [Calidad de lo que se paga](calidad-productos-pago.md) — lo de Robux, de calidad y que valga la pena; se enseña el objeto REAL en 3D, nunca un dibujo parecido
+- [Niveles al final, a propósito](estrategia-niveles-al-final.md) — el dueño pule primero lo de fuera; niveles = lo más difícil, uno por tanda; él prueba casi todo; sesión multijugador futura
