@@ -1,6 +1,9 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
 ## TURNO DE TRABAJO (19/11/2026, noche) — LEER PRIMERO
+TAMBIÉN (después): el Tambor con GUÍA DEL RITMO y COLISIONES en personajes y
+lobby (README), y LA COMBA DE LOS GOLEMS (minijuego 2 de 5) montada y
+publicada (README "LA COMBA DE LOS GOLEMS"; PENDIENTES sección 0000000000).
 `PENDIENTES.md`, sección **000000000**: EL TAMBOR DEL COMPÁS (minijuego 1 de
 5 del dueño) montado, con el MODO DÚO activo (`TamborDuoService`) y PUBLICADO (v876). Falta
 probar el dúo con dos jugadores reales. Sin push; sin publicar.

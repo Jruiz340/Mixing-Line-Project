@@ -314,9 +314,11 @@ end
 ]]
 Lobby.MINIGAMES = {
 	tambor = { at = { 55, 20 }, pathFrom = { 39.4, 20 }, radius = 5.5, reach = 21 },
+	-- (19/11/2026) LA COMBA DE LOS GOLEMS (minijuego 2 de 5), donde estaba
+	-- Baldosas locas: zona de 44 x 44 (Minijuegos/Comba/ConstruirZonaComba)
+	comba = { at = { 45.5, 45.5 }, pathFrom = { 37.5, 37.5 }, radius = 7.5, reach = 23 },
 }
 Lobby.SITIOS_LIBRES = {
-	{ at = { 45.5, 45.5 }, radius = 7.5 }, -- donde estaba Baldosas locas
 	{ at = { 36, 4 }, radius = 9 }, -- donde estaba Lluvia de notas
 }
 --[[
@@ -5184,6 +5186,16 @@ local function minigames(model)
 		group.Parent = model
 		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Tambor"):WaitForChild("ConstruirZonaTambor"))
 		CZ.construir(gameFrame("tambor"), group)
+	end
+	-- (19/11/2026) LA COMBA DE LOS GOLEMS (minijuego 2 de 5): la tarima, los
+	-- pedestales de los golems, las gradas y las anclas; la cola y las rondas
+	-- las lleva el servidor (CombaService), el juego, el cliente (MinijuegoComba)
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_comba"
+		group.Parent = model
+		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Comba"):WaitForChild("ConstruirZonaComba"))
+		CZ.construir(gameFrame("comba"), group)
 	end
 	-- la Galería (donde estaba el laberinto)
 	galeria(model)

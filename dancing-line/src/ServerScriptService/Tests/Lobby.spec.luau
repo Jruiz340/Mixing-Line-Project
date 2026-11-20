@@ -468,6 +468,10 @@ return function(t)
 		end
 		-- (19/11/2026) el primero de los nuevos: el Tambor del Compás
 		t.ok(model:FindFirstChild("Game_tambor") ~= nil, "la zona del Tambor del Compás")
+		-- y el segundo: la Comba de los Golems (donde estaba Baldosas locas)
+		t.ok(model:FindFirstChild("Game_comba") ~= nil, "la zona de la Comba")
+		local zc = model:FindFirstChild("Zona_CombaGolems", true)
+		t.ok(zc and zc:FindFirstChild("Anclas") and zc:FindFirstChild("PadEntrada", true), "la Comba con sus anclas y su entrada")
 		local zona = model:FindFirstChild("Zona_TamborCompas", true)
 		t.ok(zona and zona:FindFirstChild("Anclas") and zona:FindFirstChild("PadEntrada", true), "con sus anclas y su entrada")
 		-- nada construido encima de los sitios reservados (ni árboles ni adornos)

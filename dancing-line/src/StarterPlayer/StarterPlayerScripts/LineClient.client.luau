@@ -3500,6 +3500,9 @@ local function openWorld(worldId, levelId)
 		if lobbyUI.games.tambor then
 			lobbyUI.games.tambor.stop()
 		end
+		if lobbyUI.games.comba then
+			lobbyUI.games.comba.stop()
+		end
 	end
 	worldFilter = worldId
 	selectedIndex = 1
@@ -3537,6 +3540,9 @@ local function openHome(tab)
 		lobbyUI.games.fishing.stop()
 		if lobbyUI.games.tambor then
 			lobbyUI.games.tambor.stop()
+		end
+		if lobbyUI.games.comba then
+			lobbyUI.games.comba.stop()
 		end
 	end
 	worldFilter = nil

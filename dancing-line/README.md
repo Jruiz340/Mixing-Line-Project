@@ -6504,3 +6504,41 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   plano; quedan atravesables puertas, verjas, cortinas, arcos, agua, flores y
   hierba, y lo que tenga el atributo `Atravesable`. Probado: el golem y un pino
   frenan al jugador; en el tambor sigues en tu sitio.
+
+### LA COMBA DE LOS GOLEMS, minijuego 2 de 5 (19/11/2026; paquete del dueño en 8 zips, `assets/minijuegos/2-comba`, guía `IMPLEMENTACION.md`; visto con Play)
+- **Dónde**: en el sitio de Baldosas locas (`Lobby.MINIGAMES.comba`, grid 45.5,
+  45.5), la zona del paquete (tarima, círculo de salto de 12 sitios, pedestales
+  de los golems, campana, marcador, gradas, 50 anclas) en `gameFrame("comba")`.
+- **Quién**: Tío Molinete (golem cabrestante) y Doña Badajo (golem campanario)
+  baten la cuerda; Pita Cuentasaltos (árbitra) y Tito Cordel (animador), con sus
+  clips, diálogos y voces (`GolemsDataComba`, `PersonajesDataComba`,
+  `PersonajesComba`, `DialogosComba`; `RegistroRitmo` v2 registra Tambor y Comba).
+- **El juego** (`Minijuegos/Comba`: `CombaPatrones` reglas compartidas,
+  `CombaJuego` cliente, `VFXComba` cuerda y efectos, `CombaUIConfig` pantallas;
+  servidor `ServerScriptService/Minijuegos/CombaRonda` + `CombaServidor`, lo
+  arranca `CombaService`; cliente `MinijuegoComba` + `CombaUI`): al acercarte a la
+  alfombra se abre el menú con la COLA de hasta 12; "¡Me apunto!" (o pisar la
+  alfombra) y a los 10 s empieza la ronda para todos a la vez (misma semilla y
+  mismo tiempo 0). Salta (Espacio / A / botón de salto) cuando la cuerda toca la
+  tarima; quieto en los SILENCIOS; DOBLE tiempo = salto alto; cada 8 saltos más
+  rápido (90 → 150 bpm). Gana el último en pie (solo: contra el récord). El
+  servidor vuelve a juzgar cada salto. Premio: `ClaimMinigame("comba")` = medio
+  punto por salto (+6 si ganas, tope 24 = 12 notas), recortado en el servidor
+  con `CombaServidor.scoreMaximo`.
+- **La pantalla** (`CombaUI`, sobre el constructor de `TamborUI`): las maquetas
+  se completan (brillo en cada cuenta, un halo y un cursor que se mueven a la
+  activa, 8º segmento del dial, nombres de las 12 plazas, avisos de silencio /
+  doble / más rápido dentro del HUD). Piezas giradas (`rot`).
+- **Imágenes**: 90 subidas (75 de pantalla y 15 de efectos), ids en
+  `assets/minijuegos/2-comba/ids_imagenes.json` → `IdsComba` con
+  `tools/minijuegos/ids_comba.luau`.
+- **Sonidos**: 164 en 5 hojas subidas (juego con la música a 100/120/140/160
+  bpm, los dos golems, Pita y Tito; `assets/minijuegos/2-comba/_hojas`) →
+  `SonidosHojasComba` con `tools/minijuegos/hojas_comba.luau`. Estaban "en
+  revisión" en Roblox al subirlas.
+- Prueba `Tests/Comba.spec` (plan determinista, tempo, saltador perfecto,
+  silencio elimina, premio y rangos). Visto con Play: menú y cola, ronda con la
+  cuerda girando y los golems, HUD, resultados. FALTA probarlo con varios
+  jugadores y que el dueño salte una ronda entera.
+- Las texturas de efectos nuevas (cuerda, tiza, polvo...) aún se procesaban en
+  Roblox al probar.

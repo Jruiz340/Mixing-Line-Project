@@ -1746,6 +1746,13 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 	if flat.Magnitude > 45 then
 		return { ok = false }
 	end
+	-- (19/11/2026) la Comba: nunca más de lo que el servidor vio saltar
+	if id == "comba" then
+		local ok, CS = pcall(function()
+			return require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("CombaServidor"))
+		end)
+		score = math.min(tonumber(score) or 0, ok and CS.scoreMaximo(player) or 0)
+	end
 	local _, data = walletOf(player)
 	local after, notasOrWhy, wait = Minigames.claimGame(data._games, id, score, os.time(), Daily.day())
 	if not after then

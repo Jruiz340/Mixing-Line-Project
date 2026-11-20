@@ -1,26 +1,32 @@
 --!strict
 --[[
-	RegistroRitmo (ModuleScript) · Mixing Line · minijuegos de ritmo
-	Fusiona los golems y personajes ÚNICOS de los minijuegos en las tablas que ya lee ConstruirAnimal
+	RegistroRitmo (ModuleScript) · Mixing Line · minijuegos de ritmo · v2 (sustituye a la de 1-tambor; compatible)
+	Fusiona los golems y personajes ÚNICOS de TODOS los minijuegos de ritmo en las tablas que ya lee ConstruirAnimal
 	(GolemsData / PersonajesData), sin editar esos archivos. require() devuelve siempre la misma tabla,
 	así que basta con llamar a RegistroRitmo.registrar() UNA vez (cliente y servidor) antes de construir.
 
-	Colocación (misma carpeta que ConstruirAnimal, p. ej. ReplicatedStorage.Animales):
-	  GolemsDataRitmo, PersonajesDataRitmo, RegistroRitmo, PersonajesTambor, DialogosTambor
-	  Clips/golem_metronomo, Clips/maestra_celestina, Clips/don_garzon
+	Fuentes (las que existan en la carpeta; las que falten se ignoran):
+	  GolemsData      <- GolemsDataRitmo (Tambor), GolemsDataComba (Comba), …
+	  PersonajesData  <- PersonajesDataRitmo (Tambor), PersonajesDataComba (Comba), …
+	Para añadir otro minijuego: añade su módulo a FUENTES.
 
-	Requisito: que existan los ModuleScripts GolemsData y PersonajesData en esa carpeta (ConstruirAnimal
-	usa {} si faltan; en ese caso crea un GolemsData/PersonajesData que devuelva {} para que el registro funcione).
+	Colocación (misma carpeta que ConstruirAnimal, p. ej. ReplicatedStorage.Animales).
 ]]
 local RegistroRitmo = {}
 local hecho = false
+
+RegistroRitmo.FUENTES = {
+	GolemsData = { "GolemsDataRitmo", "GolemsDataComba" },
+	PersonajesData = { "PersonajesDataRitmo", "PersonajesDataComba" },
+}
 
 local function fusionar(destinoNombre: string, origenNombre: string): number
 	local carpeta = script.Parent :: Instance
 	local mDestino = carpeta:FindFirstChild(destinoNombre)
 	local mOrigen = carpeta:FindFirstChild(origenNombre)
-	if not (mDestino and mOrigen) then
-		warn(("[RegistroRitmo] falta %s o %s en %s"):format(destinoNombre, origenNombre, carpeta:GetFullName()))
+	if not mOrigen then return 0 end
+	if not mDestino then
+		warn(("[RegistroRitmo] falta %s en %s (crea un ModuleScript que devuelva {})"):format(destinoNombre, carpeta:GetFullName()))
 		return 0
 	end
 	local destino = require(mDestino :: ModuleScript) :: any
@@ -37,9 +43,11 @@ end
 
 function RegistroRitmo.registrar(): boolean
 	if hecho then return true end
-	local a = fusionar("GolemsData", "GolemsDataRitmo")
-	local b = fusionar("PersonajesData", "PersonajesDataRitmo")
-	hecho = (a + b) > 0
+	local total = 0
+	for destino, fuentes in RegistroRitmo.FUENTES do
+		for _, f in fuentes do total += fusionar(destino, f) end
+	end
+	hecho = total > 0
 	return hecho
 end
 

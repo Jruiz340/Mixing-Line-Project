@@ -1,5 +1,16 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 0000000000. LA COMBA DE LOS GOLEMS (19/11, minijuego 2 de 5) — LEER PRIMERO
+HECHO (commit; README "LA COMBA DE LOS GOLEMS" y "El Tambor: GUÍA DEL RITMO y
+COLISIONES"): la Comba montada entera (zona, 2 golems + Pita + Tito, cola de
+12, rondas del servidor, pantalla, 90 imágenes y 5 hojas de sonido), y en el
+Tambor la guía del ritmo y las colisiones. Publicado.
+FALTA:
+- Probar la Comba con varios jugadores y que el dueño salte una ronda entera.
+- Revisar que las hojas de sonido de la Comba salieron de "revisión" en Roblox
+  y las texturas de efectos nuevas.
+- Minijuegos 3-5 (Duelo, Orquesta, Campanería) cuando lleguen sus paquetes.
+
 ## 000000000. EL TAMBOR DEL COMPÁS (19/11, minijuego 1 de 5) — LEER PRIMERO
 HECHO (commit, sin push, sin publicar; README "EL TAMBOR DEL COMPÁS"):
 montado entero desde el paquete `assets/minijuegos/1-tambor` (zona en el

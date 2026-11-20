@@ -893,10 +893,22 @@ function LobbyGames.start(ctx)
 		})
 	end)
 
+	-- (19/11/2026) el segundo: LA COMBA DE LOS GOLEMS
+	pcall(function()
+		self.comba = require(script.Parent:WaitForChild("MinijuegoComba")).start({
+			gui = ctx.gui,
+			toast = ctx.toast,
+			offset = ctx.offset,
+		})
+	end)
+
 	function self.step(root)
 		fishing.step(root)
 		if self.tambor then
 			self.tambor.step(root)
+		end
+		if self.comba then
+			self.comba.step(root)
 		end
 		if not self.startedAt then
 			return

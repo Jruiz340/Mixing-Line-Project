@@ -1,0 +1,137 @@
+{
+ "cuerda_trenzada": {
+  "archivo": "png/cuerda_trenzada.png",
+  "w": 512,
+  "h": 64,
+  "uso": "Textura del Beam de la cuerda (TextureMode Static/Wrap, TextureLength 1.6, TextureSpeed 0). Color propio.",
+  "flipbook": null,
+  "blanco": false,
+  "modo": "Beam"
+ },
+ "cuerda_brillo": {
+  "archivo": "png/cuerda_brillo.png",
+  "w": 512,
+  "h": 64,
+  "uso": "Halo del Beam de la cuerda (2º Beam más ancho, LightEmission 1). Se tiñe: oro normal / rojo en silencio.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Beam"
+ },
+ "estela_cuerda": {
+  "archivo": "png/estela_cuerda.png",
+  "w": 256,
+  "h": 128,
+  "uso": "Estela 'whoosh' del barrido de la cuerda (Trail, TextureMode Stretch, Lifetime 0.12-0.2). Se tiñe.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Trail"
+ },
+ "tiza": {
+  "archivo": "png/tiza.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Bocanada de tiza en flipbook 2x2 (Grid2x2, OneShot): salto, aterrizaje, golpe de la cuerda en el suelo.",
+  "flipbook": "Grid2x2",
+  "blanco": true,
+  "modo": null
+ },
+ "polvo": {
+  "archivo": "png/polvo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Polvo del escenario (tropiezo, pisadas de los golems).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "mota": {
+  "archivo": "png/mota.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Mota suave (granitos de tiza, chispitas lejanas).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "anillo_perfecto": {
+  "archivo": "png/anillo_perfecto.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Aro dorado de salto PERFECTO a los pies (Orientation VelocityPerpendicular, plano del suelo).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "onda": {
+  "archivo": "png/onda.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Onda expansiva fina (sube el tempo, superviviente).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "chispa": {
+  "archivo": "png/chispa.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Destello de 4 puntas (perfecto, victoria).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "brillo": {
+  "archivo": "png/brillo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Resplandor suave (flash).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "aspa_tropiezo": {
+  "archivo": "png/aspa_tropiezo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Aspa roja (pincel) que salta sobre la cabeza del que se enreda (BillboardGui o partícula, ya en color).",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "chispa_tropiezo": {
+  "archivo": "png/chispa_tropiezo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Estallido dentado del tropiezo (se tiñe rojo/naranja).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "estrella": {
+  "archivo": "png/estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Estrella de 5 puntas (victoria).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "confeti": {
+  "archivo": "png/confeti.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Confeti con colores de marca y trocitos de cuerda: flipbook 4x4 (Grid4x4, Random). Color blanco.",
+  "flipbook": "Grid4x4",
+  "blanco": false,
+  "modo": null
+ },
+ "haz": {
+  "archivo": "png/haz.png",
+  "w": 128,
+  "h": 512,
+  "uso": "Beam de los focos (TextureMode Stretch).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Beam"
+ }
+}

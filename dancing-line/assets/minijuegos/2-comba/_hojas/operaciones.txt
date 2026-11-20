@@ -1,0 +1,5 @@
+comba_juego 17cced38-adf0-450b-b464-6c6d46425fd3
+comba_cabrestante cb6b67da-ef60-44a8-a35b-af05aaea5d6a
+comba_campanario 8675e19b-f6dd-495d-9247-70e225439425
+comba_pita d392af64-e255-41a8-92ef-9ad9a5d3462a
+comba_tito 167bdca0-f6b2-431d-8e23-eb2bff698f46
