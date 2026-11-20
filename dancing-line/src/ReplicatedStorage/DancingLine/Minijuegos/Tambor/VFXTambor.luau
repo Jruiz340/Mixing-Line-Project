@@ -75,6 +75,9 @@ VFX.Eventos = {
 	},
 	-- (Mixing Line, 19/11/2026) el golpe del otro jugador en el dúo: se ve y se
 	-- oye en su tambor, sin juicio (el juez es de cada uno)
+	-- (Mixing Line, 19/11/2026) la GUÍA: tu tambor se enciende en el momento
+	-- en que te toca dar ese golpe
+	guia = { iluminar = { dur = 0.16 } },
 	golpe_rival = {
 		emisores = { { "aro_bien", "VFX_{golpe}_{quien}" } }, iluminar = { dur = 0.1 }, sonido = "{golpe_min}",
 	},
@@ -229,10 +232,22 @@ function VFX.disparar(zona: Model, evento: string, ctx: any?)
 	if ev.iluminar then
 		local p = zona:FindFirstChild("Zona_" .. (ctx.golpe or "PUM") .. "_" .. (ev.iluminar.quien or ctx.quien or "Jugador"), true)
 		if p and p:IsA("BasePart") then
-			local mat, col = p.Material, p.Color
+			-- (Mixing Line) lo de antes se guarda UNA vez: si dos luces se
+			-- pisaban, la segunda guardaba el Neon y el parche se quedaba encendido
+			if p:GetAttribute("ColorOrig") == nil then
+				p:SetAttribute("ColorOrig", p.Color)
+				p:SetAttribute("MatOrig", p.Material.Name)
+			end
+			local n = (p:GetAttribute("Luces") or 0) + 1
+			p:SetAttribute("Luces", n)
 			p.Material = Enum.Material.Neon
 			p.Color = if (ctx.golpe or "PUM") == "PUM" then hex("F2D7A0") else hex("FFE2A8")
-			task.delay(ev.iluminar.dur or 0.12, function() p.Material = mat; p.Color = col end)
+			task.delay(ev.iluminar.dur or 0.12, function()
+				if p:GetAttribute("Luces") == n then
+					p.Material = Enum.Material[p:GetAttribute("MatOrig")]
+					p.Color = p:GetAttribute("ColorOrig")
+				end
+			end)
 		end
 	end
 	if ev.sacudida and ctx.camara then VFX.sacudir(ctx.camara, ev.sacudida[1], ev.sacudida[2]) end

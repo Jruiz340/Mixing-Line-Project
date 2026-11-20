@@ -435,11 +435,90 @@ function U:frase(cuentas, _modo, n)
 		if c ~= "silencio" then
 			table.insert(self.indices, i)
 		end
-		task.delay((i - 1) * 0.3, function()
-			self:anim("cuenta_" .. i .. "_golpe", "cuenta_entrar")
-		end)
+		-- (19/11/2026) apagadas hasta que suenan: las enciende el cursor
+		-- (U:cursor) al compás, cuando el Maestro las toca y cuando te tocan
+		local g = self:_el("cuenta_" .. i .. "_golpe")
+		if g then
+			g.ImageTransparency = 0.65
+		end
 	end
+	self:_ponerAro(nil)
 	self:texto("frase_contador", string.format("Frase %d / 12", n or 1))
+end
+
+--[[
+	(19/11/2026, el dueño: "no sé cómo seguirle el ritmo, no se señala bien")
+	EL CURSOR DEL RITMO: un aro recorre las 8 cuentas al compás (una por
+	corchea). Al escuchar, cada golpe del Maestro enciende su cuenta; en tu
+	turno se apagan otra vez y se encienden justo cuando debes tocarlas, y el
+	botón de ese golpe (PUM o TAC) da un salto: ¡ahora!
+]]
+local COLOR_ARO = {
+	escucha = Color3.fromRGB(239, 227, 200),
+	pum = Color3.fromRGB(226, 84, 66),
+	tac = Color3.fromRGB(246, 214, 140),
+	silencio = Color3.fromRGB(150, 138, 120),
+}
+function U:_ponerAro(slot, color, grueso)
+	if not self.aro then
+		local aro = Instance.new("Frame")
+		aro.Name = "CursorRitmo"
+		aro.BackgroundTransparency = 1
+		aro.AnchorPoint = Vector2.new(0.5, 0.5)
+		aro.Position = UDim2.fromScale(0.5, 0.5)
+		aro.Size = UDim2.fromScale(1.32, 1.32)
+		aro.ZIndex = 60
+		local st = Instance.new("UIStroke")
+		st.Name = "Trazo"
+		st.Thickness = 5
+		st.Parent = aro
+		local cr = Instance.new("UICorner")
+		cr.CornerRadius = UDim.new(1, 0)
+		cr.Parent = aro
+		self.aro = aro
+	end
+	if not slot then
+		self.aro.Parent = nil
+		return
+	end
+	self.aro.Parent = slot
+	self.aro.Trazo.Color = color or COLOR_ARO.escucha
+	self.aro.Trazo.Thickness = grueso or 4
+	self.aro.Size = UDim2.fromScale(1.55, 1.55)
+	TweenService:Create(self.aro, TweenInfo.new(0.12, Enum.EasingStyle.Quad), { Size = UDim2.fromScale(1.32, 1.32) }):Play()
+end
+
+-- fase: "escucha" | "eco"; tipo: "pum" | "tac" | "silencio"
+function U:cursor(i, fase, tipo)
+	local slot = self:_el("cuenta_" .. i)
+	if not slot then
+		return
+	end
+	if i == 1 and fase == "eco" then
+		for k = 1, 8 do
+			local g = self:_el("cuenta_" .. k .. "_golpe")
+			if g then
+				g.ImageTransparency = 0.65
+			end
+		end
+	end
+	local suena = tipo == "pum" or tipo == "tac"
+	if fase == "escucha" then
+		self:_ponerAro(slot, COLOR_ARO.escucha, 3)
+	else
+		self:_ponerAro(slot, suena and COLOR_ARO[tipo] or COLOR_ARO.silencio, suena and 6 or 3)
+	end
+	if suena then
+		local g = self:_el("cuenta_" .. i .. "_golpe")
+		if g then
+			g.ImageTransparency = 0
+		end
+		self:anim("cuenta_" .. i .. "_golpe", "cuenta_entrar")
+		if fase == "eco" then
+			-- ¡ahora! el botón de ese golpe salta
+			self:anim("boton_" .. tipo, "golpe_combo")
+		end
+	end
 end
 
 -- marca la cuenta del golpe que se acaba de juzgar

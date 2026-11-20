@@ -73,12 +73,14 @@ Juez.__index = Juez
 RC.Juez = Juez
 
 -- Ventanas en segundos (a cada lado del golpe) y puntos. Ajustables por juego.
+-- (Mixing Line, 19/11/2026, el dueño: "no doy con ninguna") más margen:
+-- antes ±50/100/150 ms, demasiado justo para Roblox (entrada y sonido).
 RC.VENTANAS = {
-	{ tipo = "perfecto", ventana = 0.050, puntos = 3 },
-	{ tipo = "bien", ventana = 0.100, puntos = 2 },
-	{ tipo = "justo", ventana = 0.150, puntos = 1 },
+	{ tipo = "perfecto", ventana = 0.070, puntos = 3 },
+	{ tipo = "bien", ventana = 0.130, puntos = 2 },
+	{ tipo = "justo", ventana = 0.200, puntos = 1 },
 }
-RC.MAX_VENTANA = 0.150
+RC.MAX_VENTANA = 0.200
 
 function Juez.nuevo(offset: number?, ventanas: { any }?)
 	local self = setmetatable({}, Juez)

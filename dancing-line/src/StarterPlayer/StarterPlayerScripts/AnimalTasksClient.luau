@@ -311,6 +311,14 @@ function AnimalTasksClient.start(ctx)
 			r.jumpConn:Disconnect()
 		end
 		r.animal.override = { kind = "stay", untilT = os.clock() + 2 }
+		-- (19/11/2026) su caja de choque vuelve a chocar
+		local m = r.animal.body and r.animal.body.model
+		local choque = m and m:FindFirstChild("Choque")
+		if choque then
+			task.delay(1, function()
+				choque.CanCollide = true
+			end)
+		end
 		fauna.say(r.animal, "❤️", 2)
 	end
 	self.dismount = dismount
@@ -338,6 +346,14 @@ function AnimalTasksClient.start(ctx)
 			end)
 		end
 		a.override = { kind = "ridden" }
+		-- (19/11/2026) montado, su caja de choque no te empuja
+		do
+			local m = a.body and a.body.model
+			local choque = m and m:FindFirstChild("Choque")
+			if choque then
+				choque.CanCollide = false
+			end
+		end
 		r.jumpConn = humanoid.Jumping:Connect(function(on)
 			if on then
 				dismount()

@@ -187,6 +187,33 @@ function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala:
 		w.Parent = part
 		part.Parent = modelo
 	end
+	--[[
+		(19/11/2026, el dueño: "añade colisiones a los personajes para que no
+		los traspase") EL CHOQUE: una caja invisible del tamaño del cuerpo,
+		pegada a la Raiz (se mueve con ella), que es lo único que choca: así
+		no se cruzan el jugador y el personaje sin que cada pieza choque. Los
+		que vuelan o nadan, sin caja. Montar un animal la apaga (AnimalTasks).
+	]]
+	if d.totalSize and not d.hoverHeight and not d.swimDepth then
+		local s = d.totalSize
+		local alto = math.max(0.6, s[2] * e * 0.92)
+		local choque = Instance.new("Part")
+		choque.Name = "Choque"
+		choque.Size = Vector3.new(math.max(0.6, s[1] * e * 0.7), alto, math.max(0.6, s[3] * e * 0.7))
+		choque.CFrame = origen * CFrame.new(0, alto / 2, 0)
+		choque.Transparency = 1
+		choque.CanCollide = true
+		choque.CanQuery = false
+		choque.CanTouch = false
+		-- (probado con Play: con Massless el jugador la atravesaba)
+		choque.CastShadow = false
+		choque.Anchored = false
+		local wc = Instance.new("WeldConstraint")
+		wc.Part0 = raiz
+		wc.Part1 = choque
+		wc.Parent = choque
+		choque.Parent = modelo
+	end
 	modelo:SetAttribute("Especie", especie)
 	modelo:SetAttribute("Escala", e)
 	modelo:SetAttribute("BackHeight", (d.backHeight or 0) * e)

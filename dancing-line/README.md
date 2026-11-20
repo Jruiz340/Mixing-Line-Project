@@ -6474,3 +6474,33 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
 - **PUBLICADO** a petición del dueño ("Publícalo", 19/11): guardado como
   versión 876 y publicado con Alt+P (registro de Studio: "Publish succeeded",
   20/11 02:56 UTC). Va el Tambor del Compás con el modo Dúo.
+
+### El Tambor: GUÍA DEL RITMO y COLISIONES (19/11/2026; el dueño: "no sé cómo seguirle el ritmo... no se señala bien... ni doy con ninguna" y "añade colisiones a los personajes y cosas que no lo tienen"; visto con Play)
+- **Por qué no se acertaba**: (1) nada marcaba CUÁNDO tocar: las 8 cuentas salían
+  todas al empezar la frase con un retraso fijo, sin seguir al golem ni tu
+  turno; (2) fallo de tiempo: la frase siguiente no se preparaba hasta acabar de
+  juzgar la anterior (fin + ventana), así que su primer golpe sonaba ~0,15 s
+  tarde; (3) ventanas muy justas (±50/100/150 ms); (4) el juez restaba el
+  retraso calibrado de los niveles (hasta 0,3 s): siguiendo la guía a la vista,
+  los toques a tiempo contaban como adelantados; (5) cada sonido se creaba y
+  cargaba en cada golpe.
+- **Arreglado**: EL CURSOR DEL RITMO (`TamborJuego:_cursor`, `TamborUI:cursor`):
+  un aro recorre las 8 cuentas al compás; al escuchar, cada golpe del Maestro
+  enciende su cuenta; en tu turno se apagan y se encienden justo cuando debes
+  tocar (aro rojo = PUM, crema = TAC), el botón de ese golpe da un salto y tu
+  tambor se ilumina (VFX `guia`); tic suave en cada tiempo. Cada frase se
+  programa un tiempo antes y el juicio del eco corre aparte. Ventanas
+  ±70/130/200 ms. Retraso calibrado, como mucho 0,05 s. Sonidos reutilizados
+  (4 copias por sonido) y las hojas precargadas; PUM/TAC más fuertes. Arreglada
+  una luz de tambor que podía quedarse encendida (dos luces seguidas).
+- **Colisiones**: (1) personajes hechos con `ConstruirAnimal` (golems, novia,
+  Maestra, Garzón, animales de las zonas): una caja invisible "Choque" del
+  tamaño del cuerpo, pegada a la Raiz (los que vuelan o nadan, sin caja; al
+  montar un animal se apaga). OJO: con `Massless` el jugador la atravesaba.
+  (2) La zona del Tambor: choca todo lo que tiene cuerpo (tambores, atril,
+  decorado), no luces ni lo fino. (3) El lobby: `Lobby.solidificar` vuelve
+  sólido lo que tiene cuerpo a la altura de una persona (pinos, arbustos, rocas,
+  tiendas, troncos, portales, estatuas, zonas): visible, no neón, ni fino ni
+  plano; quedan atravesables puertas, verjas, cortinas, arcos, agua, flores y
+  hierba, y lo que tenga el atributo `Atravesable`. Probado: el golem y un pino
+  frenan al jugador; en el tambor sigues en tu sitio.

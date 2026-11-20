@@ -7220,6 +7220,55 @@ local function boardClub(model)
 end
 
 --[[
+	LO QUE SE ATRAVESABA, SÓLIDO (19/11/2026, el dueño: "añade colisiones a
+	las cosas que no lo tienen para que no los traspase"). Mirado con Play:
+	pinos, arbustos, rocas, tiendas, troncos, portales, estatuas y lo de las
+	zonas no chocaban. Choca todo lo que tiene CUERPO a la altura de una
+	persona: visible, no de neón, no fino (cuerdas, ribetes), no plano
+	(losas, alfombras) y que llegue por debajo de 6 studs sobre el césped.
+	Se quedan como estaban las puertas, cortinas, arcos y verjas (que se
+	abren o se cruzan) y lo marcado con el atributo "Atravesable".
+]]
+local NO_SOLIDO = { "Door", "Puerta", "Gate", "Verja", "Cortina", "Curtain", "Arch", "Arco", "Water", "Agua", "Flower", "Flor", "Grass", "Hierba", "Leaf", "Hoja" }
+local function solidificar(model)
+	local n = 0
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and not p.CanCollide and p.Transparency < 0.5 and p.Material ~= Enum.Material.Neon
+			and not p:GetAttribute("Atravesable") then
+			local s = p.Size
+			local cf = p.CFrame
+			-- tamaño en el mundo (las piezas giradas)
+			local ex = math.abs(cf.RightVector.X) * s.X + math.abs(cf.UpVector.X) * s.Y + math.abs(cf.LookVector.X) * s.Z
+			local ey = math.abs(cf.RightVector.Y) * s.X + math.abs(cf.UpVector.Y) * s.Y + math.abs(cf.LookVector.Y) * s.Z
+			local ez = math.abs(cf.RightVector.Z) * s.X + math.abs(cf.UpVector.Z) * s.Y + math.abs(cf.LookVector.Z) * s.Z
+			local abajo = cf.Position.Y - ey / 2
+			if ey >= 1 and math.max(ex, ez) >= 1 and math.min(s.X, s.Y, s.Z) >= 0.4 and abajo < GRASS_TOP + 6 then
+				local libre = false
+				local q = p
+				while q and q ~= model do
+					for _, w in ipairs(NO_SOLIDO) do
+						if string.find(q.Name, w, 1, true) then
+							libre = true
+							break
+						end
+					end
+					if libre then
+						break
+					end
+					q = q.Parent
+				end
+				if not libre then
+					p.CanCollide = true
+					n += 1
+				end
+			end
+		end
+	end
+	return n
+end
+Lobby.solidificar = solidificar
+
+--[[
 	TIERRA DEBAJO DE LO QUE SE PISA (04/11/2026). El pasto animado de
 	Roblox atraviesa las piezas finas que hay encima del terreno; así que,
 	si el parque es terreno, debajo de cada pieza que toca el suelo (losas,
@@ -7748,6 +7797,7 @@ function Lobby.build(parent)
 		end
 	end
 
+	solidificar(model)
 	groundUnderParts(model)
 	-- (18/11/2026) el hueco de la escalera de la Galería
 	Lobby.carveGaleria()

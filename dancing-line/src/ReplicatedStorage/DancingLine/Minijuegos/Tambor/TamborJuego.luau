@@ -176,54 +176,121 @@ function T:_jugar()
 	task.spawn(function() self:_bucleFrases() end)
 end
 
--- Bucle principal: cada frase arranca en un golpe múltiplo de 8.
+--[[
+	(Mixing Line, 19/11/2026) EL CURSOR: recorre las 8 corcheas de una fase
+	(escucha o eco) al compás del reloj, con un tic en cada tiempo; en tu
+	turno, cuando toca un golpe, tu tambor se enciende (VFX "guia").
+]]
+function T:_cursor(tIni: number, fase: string, cuentas: { string })
+	task.spawn(function()
+		local beat = self.reloj.beat
+		for i = 1, 8 do
+			local t = tIni + (i - 1) * 0.5 * beat
+			while self.reloj:ahora() < t do
+				if self.flujo.estado ~= "juego" then return end
+				task.wait()
+			end
+			if self.flujo.estado ~= "juego" then return end
+			local c = cuentas[i] or "silencio"
+			if self.ctx.ui then self.ctx.ui:cursor(i, fase, c) end
+			if i % 2 == 1 and self.ctx.sonar then self.ctx.sonar("metronomo_tic") end
+			if fase == "eco" and c ~= "silencio" then
+				VFX.disparar(self.zona, "guia", { golpe = if c == "pum" then "PUM" else "TAC", quien = self:_quien() })
+			end
+		end
+	end)
+end
+
+-- espera (sin bloquear el resto) hasta el segundo `t` del reloj; false si la partida acabó
+function T:_esperarHasta(t: number): boolean
+	while self.reloj:ahora() < t do
+		if self.flujo.estado ~= "juego" then return false end
+		task.wait()
+	end
+	return self.flujo.estado == "juego"
+end
+
+--[[
+	Bucle principal: cada frase arranca en un golpe múltiplo de 8.
+	(Mixing Line, 19/11/2026) Antes la frase siguiente no se preparaba hasta
+	acabar de juzgar la anterior (fin + ventana), así que su primer golpe
+	sonaba tarde y el ritmo se descuadraba. Ahora cada frase se programa un
+	tiempo ANTES de empezar (para que la maza del golem caiga a su hora) y
+	el juicio del eco corre aparte, sin frenar a la siguiente.
+]]
 function T:_bucleFrases()
 	local beat = self.reloj.beat
+	local juzgando = 0
 	for n = 1, Frases.TOTAL do
 		if self.flujo.estado ~= "juego" then return end
-		self.nFrase = n
 		local fr = Frases.frase(n, self.rng)
+		local cuentas = Frases.cuentas(fr)
 		local inicio = (n - 1) * (T.GOLPES_ESCUCHA + T.GOLPES_ECO)          -- en golpes
+		local tIni = inicio * beat
+		if not self:_esperarHasta(tIni - beat) then return end
 		-- ESCUCHA: el golem toca. Se programan los golpes en el reloj (el clip se adelanta PT.IMPACTO para caer a tiempo).
-		if self.ctx.ui then self.ctx.ui:frase(Frases.cuentas(fr), "escucha", n) end
-		if self.duo then self:_textoDuo() end                                        -- (dúo) los puntos del otro
-		if self.garzon and n % 4 == 1 then PT.decir(self.garzon, "don_garzon", "frase", { p = n }) end
 		for _, g in fr.golpes do
 			local t = (inicio + g.t) * beat
 			local clip = if g.golpe == "PUM" then "golpe_pum" else "golpe_tac"
 			task.delay(math.max(0, t - self.reloj:ahora() - (PT.IMPACTO[clip] or 0)), function() reproducir(self.animGolem, clip) end)
 			task.delay(math.max(0, t - self.reloj:ahora()), function()
+				if self.flujo.estado ~= "juego" then return end
 				VFX.disparar(self.zona, "golpe_maestro", { golpe = g.golpe, quien = "Maestro", sonar = self.ctx.sonar })
 			end)
 		end
+		task.delay(math.max(0, tIni - self.reloj:ahora()), function()
+			if self.flujo.estado ~= "juego" then return end
+			self.nFrase = n
+			if self.ctx.ui then self.ctx.ui:frase(cuentas, "escucha", n) end
+			if self.duo then self:_textoDuo() end                                        -- (dúo) los puntos del otro
+			if self.garzon and n % 4 == 1 then PT.decir(self.garzon, "don_garzon", "frase", { p = n }) end
+		end)
+		self:_cursor(tIni, "escucha", cuentas)
 		-- TU TURNO: golpes pendientes para el juez
 		local ecoIni = inicio + T.GOLPES_ESCUCHA
-		while self.reloj:tiempo() < ecoIni - 0.25 do task.wait() end
+		if not self:_esperarHasta((ecoIni - 0.25) * beat) then return end
 		reproducir(self.animGolem, "escuchar")
 		if self.ctx.ui then self.ctx.ui:turno(true) end
-		self.pendientes = {}
-		for _, g in fr.golpes do table.insert(self.pendientes, { t = (ecoIni + g.t) * beat, golpe = g.golpe }) end
+		local pend = {}
+		for _, g in fr.golpes do table.insert(pend, { t = (ecoIni + g.t) * beat, golpe = g.golpe }) end
+		self.pendientes = pend
 		self.fraseOk, self.frasePerfecta = true, true
+		self:_cursor(ecoIni * beat, "eco", cuentas)
 		local fin = (ecoIni + T.GOLPES_ECO) * beat
-		while self.reloj:ahora() < fin + RC.MAX_VENTANA do
-			for _, g in self.juez:caducados(self.reloj:ahora(), self.pendientes) do self:_resultado(g, { tipo = "fallo", puntos = 0, error = 0 }) end
-			task.wait()
-		end
-		self.pendientes = nil
-		if self.ctx.ui then self.ctx.ui:turno(false) end
-		local cambio = self.marcador:frase(self.fraseOk, self.frasePerfecta)
-		if self.duo then
-			if self.ctx.duo then self.ctx.duo.puntos(self.marcador.puntos) end
-			self:_textoDuo()
-		end
-		if self.fraseOk then VFX.disparar(self.zona, "frase_completa", { sonar = self.ctx.sonar, golem = self.animGolem }) end
-		if cambio == "fiebre_on" then
-			VFX.disparar(self.zona, "fiebre_on", { camara = workspace.CurrentCamera, sonar = self.ctx.sonar, golem = self.animGolem })
-			if self.maestra then PT.decir(self.maestra, "maestra_celestina", "fiebre") end
-		elseif cambio == "fiebre_off" then
-			VFX.fiebre(self.zona, false)
+		juzgando += 1
+		task.spawn(function()
+			-- el juicio de este eco, aparte: los golpes que nadie tocó son fallos
+			while self.reloj:ahora() < fin + RC.MAX_VENTANA and self.flujo.estado == "juego" do
+				for _, g in self.juez:caducados(self.reloj:ahora(), pend) do self:_resultado(g, { tipo = "fallo", puntos = 0, error = 0 }) end
+				task.wait()
+			end
+			if self.pendientes == pend then self.pendientes = nil end
+			if self.flujo.estado == "juego" then
+				local cambio = self.marcador:frase(self.fraseOk, self.frasePerfecta)
+				if self.duo then
+					if self.ctx.duo then self.ctx.duo.puntos(self.marcador.puntos) end
+					self:_textoDuo()
+				end
+				if self.fraseOk then VFX.disparar(self.zona, "frase_completa", { sonar = self.ctx.sonar, golem = self.animGolem }) end
+				if cambio == "fiebre_on" then
+					VFX.disparar(self.zona, "fiebre_on", { camara = workspace.CurrentCamera, sonar = self.ctx.sonar, golem = self.animGolem })
+					if self.maestra then PT.decir(self.maestra, "maestra_celestina", "fiebre") end
+				elseif cambio == "fiebre_off" then
+					VFX.fiebre(self.zona, false)
+				end
+			end
+			juzgando -= 1
+		end)
+		-- se sigue con la siguiente frase sin esperar al final del juicio
+		if not self:_esperarHasta(fin - beat * 0.5) then return end
+		if self.ctx.ui then
+			task.delay(math.max(0, fin - self.reloj:ahora()), function()
+				if self.flujo.estado == "juego" and self.ctx.ui then self.ctx.ui:turno(false) end
+			end)
 		end
 	end
+	while juzgando > 0 and self.flujo.estado == "juego" do task.wait() end
+	if self.flujo.estado ~= "juego" then return end
 	self.flujo:ir("resultados")
 end
 

@@ -50,6 +50,7 @@ function M.start(ctx)
 	grupo.Volume = 0.8
 	grupo.Parent = SoundService
 	local bucles = {}
+	local pool = {}
 	local enOrden = {}
 	local rng = Random.new()
 	local function sonido(id)
@@ -93,11 +94,45 @@ function M.start(ctx)
 			bucles[clave] = s
 			return
 		end
-		local s, dur = sonido(id)
-		s.Volume = e.bus == "ui" and 0.5 or e.bus == "voz" and 0.6 or 0.7
+		-- (19/11/2026, el dueño: "no se escucha bien") cada sonido se crea UNA
+		-- vez (4 copias, para golpes seguidos) y se reutiliza: antes se creaba
+		-- uno nuevo en cada golpe y podía sonar tarde mientras cargaba
+		local p = pool[id]
+		if not p then
+			p = { i = 0 }
+			for k = 1, 4 do
+				p[k] = sonido(id)
+			end
+			pool[id] = p
+		end
+		p.i = p.i % 4 + 1
+		local s = p[p.i]
+		s.Volume = clave == "metronomo_tic" and 0.3 or (clave == "pum" or clave == "tac") and 1 or e.bus == "ui" and 0.5 or e.bus == "voz" and 0.6 or 0.75
+		local ini = id:match("|([%d%.]+)|")
+		s.TimePosition = tonumber(ini) or 0
 		s:Play()
-		task.delay(dur + 0.3, function()
-			s:Destroy()
+	end
+	-- las hojas de audio, cargadas antes de jugar
+	local precargado = false
+	local function precargar()
+		if precargado then
+			return
+		end
+		precargado = true
+		task.spawn(function()
+			local vistas, lista = {}, {}
+			for _, v in pairs(SC.IDS) do
+				local base = tostring(v):match("^([^|]+)")
+				if base and not vistas[base] then
+					vistas[base] = true
+					local s = Instance.new("Sound")
+					s.SoundId = base
+					table.insert(lista, s)
+				end
+			end
+			pcall(function()
+				game:GetService("ContentProvider"):PreloadAsync(lista)
+			end)
 		end)
 	end
 	local function callarBucles()
@@ -260,11 +295,15 @@ function M.start(ctx)
 		if not (zona and zona:FindFirstChild("Anclas") and zona:FindFirstChild("PadEntrada", true)) then
 			return false
 		end
+		precargar()
 		ui = TUI.nuevo(ctx.gui)
 		juego = TJ.nuevo({
 			zona = zona,
 			gui = ctx.gui,
-			settings = { offset = ctx.offset and ctx.offset() or 0 },
+			-- (19/11/2026) del retraso calibrado de los niveles, como mucho
+			-- 0,05 s: aquí se sigue sobre todo a la vista (el aro y las luces) y
+			-- un retraso grande hacía que los toques a tiempo contaran como fallos
+			settings = { offset = math.min(ctx.offset and ctx.offset() or 0, 0.05) },
 			sonar = sonar,
 			ui = ui,
 			claim = premio,

@@ -46,7 +46,14 @@ function CZ.construir(marco: CFrame, padre: Instance?): Model
 		part.BottomSurface = Enum.SurfaceType.Smooth
 		part.Anchored = true
 		local grande = math.max(p.size[1], p.size[2], p.size[3]) >= GRANDES
-		part.CanCollide = (COLISION[p.grupo] == true and grande) or p.name:find("Poste") ~= nil or p.name:find("Torre") ~= nil or p.sensor == true
+		-- (Mixing Line, 19/11/2026, el dueño: "colisiones a las cosas que no lo
+		-- tienen") choca todo lo que tiene cuerpo: tambores, atril, decorado,
+		-- fondo y entrada; no las luces, ni lo muy fino (cuerdas, ribetes), ni
+		-- lo transparente o de neón
+		local mini = math.min(p.size[1], p.size[2], p.size[3])
+		local cuerpo = p.grupo ~= "Luces" and math.max(p.size[1], p.size[2], p.size[3]) >= 1.2 and mini >= 0.25
+			and (p.transparency or 0) < 0.5 and p.material ~= "Neon"
+		part.CanCollide = (COLISION[p.grupo] == true and grande) or cuerpo or p.name:find("Poste") ~= nil or p.name:find("Torre") ~= nil or p.sensor == true
 		part.CanQuery = part.CanCollide or p.sensor == true or p.rol ~= nil
 		part.CanTouch = p.sensor == true
 		part.CastShadow = grande and p.material ~= "Neon"
