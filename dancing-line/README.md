@@ -6542,3 +6542,6 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   jugadores y que el dueño salte una ronda entera.
 - Las texturas de efectos nuevas (cuerda, tiza, polvo...) aún se procesaban en
   Roblox al probar.
+- **PUBLICADO** a petición del dueño (19/11): guardado como versión 884 y publicado
+  con Alt+P (registro de Studio: "Publish succeeded", 20/11 03:49 UTC). Antes, a
+  mitad de la Comba, se publicó la 880 con el Tambor arreglado (03:34 UTC).
