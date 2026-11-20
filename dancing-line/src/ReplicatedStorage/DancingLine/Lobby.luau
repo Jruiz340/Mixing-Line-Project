@@ -305,9 +305,17 @@ end
 	quedan de CÉSPED, reservados (Lobby.SITIOS_LIBRES: sin árboles ni adornos
 	encima y sin sendero) hasta que lleguen.
 ]]
-Lobby.MINIGAMES = {}
+--[[
+	(19/11/2026) LOS MINIJUEGOS NUEVOS del dueño (5, de uno en uno; paquetes
+	en assets/minijuegos/). El primero, EL TAMBOR DEL COMPÁS, donde estaba Eco
+	del ritmo: la zona (47 x 48 studs, Minijuegos/Tambor/ConstruirZonaTambor)
+	se arma en gameFrame("tambor"); el juego, en el cliente (MinijuegoTambor).
+	`reach` = hasta dónde llega su sendero (studs desde el centro, hacia la plaza).
+]]
+Lobby.MINIGAMES = {
+	tambor = { at = { 55, 20 }, pathFrom = { 39.4, 20 }, radius = 5.5, reach = 21 },
+}
 Lobby.SITIOS_LIBRES = {
-	{ at = { 55, 20 }, radius = 8 }, -- donde estaba Eco del ritmo
 	{ at = { 45.5, 45.5 }, radius = 7.5 }, -- donde estaba Baldosas locas
 	{ at = { 36, 4 }, radius = 9 }, -- donde estaba Lluvia de notas
 }
@@ -5168,9 +5176,23 @@ function Lobby.carveGaleria()
 end
 
 local function minigames(model)
-	-- (19/11/2026) los minijuegos del parque se quitaron; queda la Galería
-	-- (donde estaba el laberinto)
+	-- (19/11/2026) EL TAMBOR DEL COMPÁS (minijuego 1 de 5 del dueño): su zona,
+	-- con el escenario, los tambores, las gradas y las anclas del juego
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_tambor"
+		group.Parent = model
+		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Tambor"):WaitForChild("ConstruirZonaTambor"))
+		CZ.construir(gameFrame("tambor"), group)
+	end
+	-- la Galería (donde estaba el laberinto)
 	galeria(model)
+	-- los senderos desde el pueblo hasta la entrada de cada minijuego
+	for id, g in pairs(Lobby.MINIGAMES) do
+		local from = Lobby.at(g.pathFrom[1], g.pathFrom[2])
+		local to = (gameFrame(id) * CFrame.new(0, 0, g.reach or 20)).Position
+		gravelPath(model, from, to, 4)
+	end
 end
 
 --[[

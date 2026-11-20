@@ -1,5 +1,10 @@
 # Notas para Claude (traspaso, 04/10/2026; laptop nueva, 13/11/2026)
 
+## TURNO DE TRABAJO (19/11/2026, noche) — LEER PRIMERO
+`PENDIENTES.md`, sección **000000000**: EL TAMBOR DEL COMPÁS (minijuego 1 de
+5 del dueño) montado y con el MODO DÚO activo (`TamborDuoService`). Falta
+probar el dúo con dos jugadores reales. Sin push; sin publicar.
+
 ## TURNO DE TRABAJO (18/11/2026, última noche) — LEER PRIMERO
 `PENDIENTES.md`, sección **00000**: SONIDOS de golems y animales hechos
 (1170 sonidos en 31 hojas de audio subidas; `tools/audio/hojas.luau` junta

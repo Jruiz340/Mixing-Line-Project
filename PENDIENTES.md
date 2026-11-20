@@ -1,5 +1,20 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 000000000. EL TAMBOR DEL COMPÁS (19/11, minijuego 1 de 5) — LEER PRIMERO
+HECHO (commit, sin push, sin publicar; README "EL TAMBOR DEL COMPÁS"):
+montado entero desde el paquete `assets/minijuegos/1-tambor` (zona en el
+sitio de Eco del ritmo, golem Metrónomo + Maestra + Garzón, 12 frases,
+juicio, fiebre, rangos, premio 2 notas/frase), 4 hojas de sonido subidas,
+interfaz de la plaza escondida mientras juegas, y el **MODO DÚO** activo
+(`TamborDuoService`, remoto `TamborDuo`). Visto con Play (solo entero; dúo con
+un compañero simulado).
+FALTA:
+- Probar el Dúo con DOS jugadores de verdad (Studio: Test → 2 jugadores).
+- Que el dueño lo mire y diga qué cambiar; publicar solo si lo pide.
+- Revisar las 3 texturas de efectos que Roblox aún procesaba.
+- Los minijuegos 2-5 (Comba, Duelo, Orquesta, Campanería) cuando lleguen sus
+  paquetes; `RitmoCore` ya sirve para todos.
+
 ## 00000. Tanda del 18/11 (última noche) — LEER PRIMERO
 HECHO (con commit, sin push, sin publicar; README "Los SONIDOS de los
 golems y los animales"):

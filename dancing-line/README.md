@@ -6428,3 +6428,46 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   431/431, compila 428. Visto con Play (la carga v5 y el césped). Guardado
   (versión 870) y PUBLICADO a petición del dueño (registro de Studio: "Publish
   succeeded", 20/11 01:24 UTC), junto con los sonidos de animales más bajos.
+
+### EL TAMBOR DEL COMPÁS, minijuego 1 de 5 (19/11/2026; paquete del dueño `assets/minijuegos/1-tambor`, guía `IMPLEMENTACION.md`; visto con Play)
+- **Dónde**: en el sitio de Eco del ritmo (`Lobby.MINIGAMES.tambor`, grid 55, 20),
+  la zona del paquete (escenario, tambores, gradas, 25 anclas) armada en
+  `gameFrame("tambor")` con `Minijuegos/Tambor/ConstruirZonaTambor`.
+- **Quién**: el golem Metrónomo "Maese Péndulo" (`GolemsDataRitmo`), la
+  Maestra Celestina y Don Garzón (`PersonajesDataRitmo`, `PersonajesTambor`,
+  `DialogosTambor`, clips), solo en el cliente, con sus voces.
+- **El juego** (`RitmoCore` común a los 5 minijuegos, `TamborFrases`,
+  `TamborJuego`, `VFXTambor`; pantalla `TamborUI` con `TamborUIConfig` e
+  `IdsTambor`; cliente `MinijuegoTambor`, lo arranca `LobbyGames`): al pisar la
+  entrada se abre el menú; 3-2-1 y 12 frases a 100 bpm: el golem toca, tú
+  repites con PUM (F / botón izq.) y TAC (J / botón der.); juicio
+  perfecto/bien/justo con el retraso calibrado; combo, fiebre x2 y rango
+  S/A/B/C. Premio: `ClaimMinigame("tambor", frases)` = 2 notas por frase (24
+  como mucho, 30 s entre premios, `Minigames.GAMES.tambor`).
+- **Sonidos**: 127 en 4 hojas de audio subidas (juego, golem, maestra, garzón;
+  ids en `assets/minijuegos/1-tambor/_hojas/ids.json`); módulo generado
+  `SonidosHojasTambor` con `lune run tools/minijuegos/hojas_tambor.luau`.
+- **Arreglos tras verlo con Play**: mientras está abierto se esconde la
+  interfaz de la plaza (`LobbyHUD`: pastillas, JUGAR, ofertas, ruleta) y se
+  vuelve a enseñar al salir; tu personaje se ve medio transparente y sin el
+  nombre encima mientras tocas (estaba entre la cámara y el golem).
+- **MODO DÚO** (el dueño: "debe quedar el modo dúo activo"):
+  `TamborDuoService` (remoto `TamborDuo`, lo crea el servidor) empareja al
+  primero que elige Dúo y toca "¡A tocar!" con el siguiente que lo haga (los
+  dos cerca de la zona). A los dos les manda la MISMA semilla de frases y el
+  MISMO tiempo 0 (hora del servidor + 7,5 s), así que tocan a la vez. El
+  lado 1 toca en su tambor de siempre y el lado 2 en el del golem, que pasa a
+  árbitro a un lado (`PuntoNPC_Golem_Lado`), con la cámara del dúo. Ves y
+  oyes los golpes del otro en su tambor (efecto `golpe_rival`, sin juicio) y
+  sus puntos junto a la frase ("Frase 4 / 12 · Ana 640"); al final, "¡GANASTE
+  EL DUELO!", "GANÓ …" o "¡EMPATE!" con "Tú … · … …". Si el otro se va, ganas.
+  Cada uno cobra sus notas como en Solo. "Otra vez" en el dúo vuelve al menú
+  para buscar pareja.
+- Probado con Play: Solo entero (menú, cámara de entrada, frases, resultados,
+  salir) y el Dúo con un compañero simulado desde el servidor (espera, inicio
+  sincronizado en el lado 2, golpes y puntos del otro, resultados). FALTA
+  probarlo con dos jugadores de verdad (Studio: Test → Clientes y servidores,
+  2 jugadores).
+- Las texturas de efectos `anillo_golpe`, `anillo_roto` y `polvo` estaban aún
+  procesándose en Roblox al probar ("No asset content representation"):
+  mirarlas otra vez.

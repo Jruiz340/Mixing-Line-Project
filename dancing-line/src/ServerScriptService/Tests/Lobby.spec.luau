@@ -466,7 +466,10 @@ return function(t)
 		for _, id in ipairs({ "simon", "tiles", "notes", "maze" }) do
 			t.ok(model:FindFirstChild("Game_" .. id) == nil, "sin " .. id)
 		end
-		t.eq(next(Lobby.MINIGAMES), nil, "Lobby.MINIGAMES vacío")
+		-- (19/11/2026) el primero de los nuevos: el Tambor del Compás
+		t.ok(model:FindFirstChild("Game_tambor") ~= nil, "la zona del Tambor del Compás")
+		local zona = model:FindFirstChild("Zona_TamborCompas", true)
+		t.ok(zona and zona:FindFirstChild("Anclas") and zona:FindFirstChild("PadEntrada", true), "con sus anclas y su entrada")
 		-- nada construido encima de los sitios reservados (ni árboles ni adornos)
 		for _, s in ipairs(Lobby.SITIOS_LIBRES) do
 			local c = Lobby.at(s.at[1], s.at[2], 0)
@@ -611,6 +614,7 @@ return function(t)
 		-- el tope sube a 27000 (el dueño prefiere detalle a ligereza).
 		-- (19/11/2026) la Galería más grande, con pilares, cuadros y sillas
 		-- trabajadas (~+500 piezas): el tope sube a 27600.
-		t.ok(parts < 27600, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (19/11/2026) + el Tambor del Compás (687 piezas): tope 28 400.
+		t.ok(parts < 28400, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

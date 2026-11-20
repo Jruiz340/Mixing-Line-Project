@@ -1,0 +1,98 @@
+{
+ "chispa": {
+  "archivo": "png/chispa.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Destello de 4 puntas (aciertos, fiebre, victoria).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "anillo_golpe": {
+  "archivo": "png/anillo_golpe.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Aro de golpe sobre el parche (Orientation = VelocityPerpendicular / plano del parche).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "onda": {
+  "archivo": "png/onda.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Onda expansiva fina (frase completa, golpe perfecto).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "anillo_roto": {
+  "archivo": "png/anillo_roto.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Aro partido gris para el fallo.",
+  "flipbook": null,
+  "blanco": true
+ },
+ "brillo": {
+  "archivo": "png/brillo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Resplandor suave genérico (flash de golpe).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "brillo_fiebre": {
+  "archivo": "png/brillo_fiebre.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Halo cálido de fiebre (detrás del golem y en el medallón). Ya coloreado.",
+  "flipbook": null,
+  "blanco": false
+ },
+ "humo": {
+  "archivo": "png/humo.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Humo/polvo en flipbook 2x2 (FlipbookLayout Grid2x2, OneShot).",
+  "flipbook": "Grid2x2",
+  "blanco": true
+ },
+ "polvo": {
+  "archivo": "png/polvo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Polvo del escenario (fallo, pisadas del golem).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "haz": {
+  "archivo": "png/haz.png",
+  "w": 128,
+  "h": 512,
+  "uso": "Textura del Beam de los focos (TextureMode Stretch).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "nota": {
+  "archivo": "png/nota.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Silueta de corchea (frase completa).",
+  "flipbook": null,
+  "blanco": true
+ },
+ "confeti": {
+  "archivo": "png/confeti.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Confeti con colores de marca: flipbook 4x4 (FlipbookLayout Grid4x4, Random). Color = blanco.",
+  "flipbook": "Grid4x4",
+  "blanco": false
+ },
+ "estrella": {
+  "archivo": "png/estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Estrella de 5 puntas (victoria, rango S).",
+  "flipbook": null,
+  "blanco": true
+ }
+}

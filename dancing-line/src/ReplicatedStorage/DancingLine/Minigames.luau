@@ -130,7 +130,10 @@ end
 ]]
 Minigames.GAMES = {
 	-- (19/11/2026) Eco del ritmo, Baldosas locas, Lluvia de notas y el
-	-- laberinto se quitaron; los minijuegos nuevos se añadirán aquí.
+	-- laberinto se quitaron; los minijuegos nuevos se añaden aquí.
+	-- EL TAMBOR DEL COMPÁS: el cliente manda las frases superadas (0..12):
+	-- 2 notas por frase, como mucho 24 por partida, 30 s entre premios.
+	tambor = { rate = 2, cap = 12, cooldown = 30 },
 	-- Los juegos de mesa del club (los cobra el servidor, BoardService:
 	-- ganar a una persona 15, empatar 5, ganar a la maquina 5).
 	mesa = { rate = 1, cap = 15, cooldown = 120 },

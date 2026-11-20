@@ -3458,6 +3458,10 @@ local function enterLobby(worldId)
 				gui = gui,
 				toast = lobbyUI.lobbyToast,
 				sounds = { reward = sfx.reward, fanfare = sfx.fanfare, splash = sfx.splash, reel = sfx.reel },
+				-- (19/11/2026) el Tambor del Compás juzga con el retraso calibrado
+				offset = function()
+					return settings.offset or 0
+				end,
 			})
 		end
 		-- El club de juegos de mesa: el tablero en pantalla al sentarse.
@@ -3490,9 +3494,12 @@ end
 -- niveles de ese mundo, parada en ese nivel si se dice cual.
 local function openWorld(worldId, levelId)
 	lobbyUI.stopPreview()
-	-- Si estaba pescando, se deja.
+	-- Si estaba pescando (o en un minijuego), se deja.
 	if lobbyUI.games then
 		lobbyUI.games.fishing.stop()
+		if lobbyUI.games.tambor then
+			lobbyUI.games.tambor.stop()
+		end
 	end
 	worldFilter = worldId
 	selectedIndex = 1
@@ -3528,6 +3535,9 @@ local function openHome(tab)
 	lobbyUI.stopPreview()
 	if lobbyUI.games then
 		lobbyUI.games.fishing.stop()
+		if lobbyUI.games.tambor then
+			lobbyUI.games.tambor.stop()
+		end
 	end
 	worldFilter = nil
 	local character = player.Character

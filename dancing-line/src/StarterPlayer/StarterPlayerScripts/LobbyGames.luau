@@ -883,11 +883,21 @@ function LobbyGames.start(ctx)
 	pcall(function()
 		self.torre = require(script.Parent:WaitForChild("TorreParkour")).start(ctx.gui)
 	end)
-	-- (19/11/2026) los minijuegos del parque (LobbyMinigames) se quitaron:
-	-- el dueño prepara otros
+	-- (19/11/2026) los minijuegos del parque (LobbyMinigames) se quitaron;
+	-- los nuevos del dueño, uno por módulo: EL TAMBOR DEL COMPÁS
+	pcall(function()
+		self.tambor = require(script.Parent:WaitForChild("MinijuegoTambor")).start({
+			gui = ctx.gui,
+			toast = ctx.toast,
+			offset = ctx.offset,
+		})
+	end)
 
 	function self.step(root)
 		fishing.step(root)
+		if self.tambor then
+			self.tambor.step(root)
+		end
 		if not self.startedAt then
 			return
 		end
