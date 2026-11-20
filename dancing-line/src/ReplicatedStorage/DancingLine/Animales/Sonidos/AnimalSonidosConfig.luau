@@ -1,13 +1,18 @@
 -- Configuración de sonidos de los 62 animales (generado por sonidos/_gen/config_luau.py).
 -- Sube los .ogg de sonidos/animales y pega los ids en IDS (clave = ruta sin .ogg). Ids vacíos = silencio.
 return {
-	DISTANCIA_MIN = 6,
-	DISTANCIA_MAX = 50,
+	-- (19/11/2026, el dueño: "todos los pasos de los animales suenan
+	-- fuertísimo y se escucha súper saturado todo el ambiente") mucho más
+	-- bajo y más cerca: las pisadas casi un susurro y solo de los que tienes
+	-- al lado; las voces, menos a menudo y sin oírse de tan lejos
+	DISTANCIA_MIN = 4,
+	DISTANCIA_MAX = 32,
 	VOLUMEN_GENERAL = 1.0,
-	PASOS_DISTANCIA = 30,
-	AMBIENTE_DISTANCIA = 28,
-	VOCES_ESPONTANEAS = { min = 9, max = 22, distancia = 35 }, -- cada cuánto (s) un animal en idle hace un sonido si hay un jugador cerca
-	VOLUMEN = { voz = 0.5, paso = 0.28, sfx = 0.5, ambiente = 0.2 },
+	PASOS_DISTANCIA = 14,
+	AMBIENTE_DISTANCIA = 16,
+	VOCES_ESPONTANEAS = { min = 20, max = 45, distancia = 20 }, -- cada cuánto (s) un animal en idle hace un sonido si hay un jugador cerca
+	VOLUMEN = { voz = 0.3, paso = 0.06, sfx = 0.3, ambiente = 0.1 },
+	VOLUMEN_GRUPO = 0.75, -- el SoundGroup "Animales" entero
 
 	-- clips comunes a todos los animales → sonido (rutas relativas a la carpeta del animal, "_comun/..." = compartido)
 	ACCIONES = {

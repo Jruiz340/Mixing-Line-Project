@@ -8,7 +8,7 @@ return {
 	DISTANCIA_MAX = 70,      -- studs en que se deja de oír (RollOff InverseTapered)
 	VOLUMEN_GENERAL = 1.0,
 	MAX_VOCES = 10,          -- sonidos simultáneos (todas las fuentes) antes de descartar los nuevos menos importantes
-	PASOS_DISTANCIA = 45,    -- más lejos de la cámara no se reproducen pisadas
+	PASOS_DISTANCIA = 24,    -- más lejos de la cámara no se reproducen pisadas (19/11/2026: antes 45)
 	AMBIENTE_DISTANCIA = 40, -- el bucle de criaturas solo suena cerca
 	VOLUMEN = { voz = 0.55, emote = 0.6, paso = 0.32, sfx = 0.6, ambiente = 0.22, ding = 0.5 },
 
@@ -22,7 +22,7 @@ return {
 	},
 	-- mientras el clip "hablar" está activo y no hay burbuja escribiendo: frases hablar_1..3 con pausas
 	HABLAR = { clip = "hablar", pausaMin = 0.25, pausaMax = 0.8 },
-	MARCHAS = { caminar = 1.0, correr = 1.15 }, -- volumen relativo de pisadas por clip
+	MARCHAS = { caminar = 0.45, correr = 0.5 }, -- volumen relativo de pisadas por clip (19/11/2026: más bajas)
 
 	-- personalidad → blips de diálogo
 	PERFIL = {

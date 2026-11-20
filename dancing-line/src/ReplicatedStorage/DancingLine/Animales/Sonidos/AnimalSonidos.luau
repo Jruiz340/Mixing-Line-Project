@@ -17,6 +17,7 @@ local AnimalSonidos = {}
 local porModelo: { [Model]: any } = {}
 local rng = Random.new()
 local grupo = Core.grupo("Animales")
+grupo.Volume = CFG.VOLUMEN_GRUPO or 1 -- (19/11/2026) todo un poco más bajo
 
 local function ruta(f: any, r: string): (string?, number)
 	local tono = 1

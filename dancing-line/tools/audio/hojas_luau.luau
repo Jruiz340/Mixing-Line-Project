@@ -87,8 +87,10 @@ local function ids_de(texto: string, grupo: string): string
 end
 for _, m in { "SonidosCore", "GolemSonidos", "AnimalSonidos", "FasesPasos", "GolemSonidosConfig", "AnimalSonidosConfig" } do
 	local destino = DEST .. m .. ".luau"
-	if fs.isFile(destino) and m ~= "GolemSonidosConfig" and m ~= "AnimalSonidosConfig" then
-		-- los módulos ya copiados pueden llevar arreglos nuestros: no se pisan
+	if fs.isFile(destino) then
+		-- los módulos ya copiados llevan arreglos nuestros (las hojas en
+		-- SonidosCore, los volúmenes más bajos del 19/11 en los configs): no
+		-- se pisan. Para volver a copiar uno, bórralo antes.
 		continue
 	end
 	local t = fs.readFile(SRC .. m .. ".lua")

@@ -6386,3 +6386,15 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   piezas del lobby: 27 600. Pruebas 431/431, compila 436. Guardado (versión
   867) y PUBLICADO a petición del dueño (Alt+P en Studio; registro:
   "Publish succeeded", 20/11 00:38 UTC). Va todo: juegos v5 y Galería nueva.
+
+### Sonidos de los animales, más bajos (19/11/2026; el dueño: "todos los pasos de los animales suenan fuertísimo y se escucha súper saturado todo el ambiente")
+- `AnimalSonidosConfig`: pisadas de 0,28 a **0,06** y solo a menos de **14 studs**
+  (antes 30); voces y efectos de 0,5 a 0,3; ambiente de 0,2 a 0,1; se oyen hasta
+  32 studs (antes 50); las voces sueltas cada 20-45 s (antes 9-22) y solo con
+  un jugador a menos de 20. El SoundGroup "Animales" entero, a 0,75
+  (`VOLUMEN_GRUPO`).
+- Golems: pisadas al 45 % (`MARCHAS`) y solo a menos de 24 studs (antes 45).
+- `tools/audio/hojas_luau.luau` ya no pisa los módulos ni los configs que
+  existen (para no perder estos volúmenes).
+- Medido con Play entre 11 animales: de media 1,7 sonidos a la vez (máx. 4).
+  Sin publicar.
