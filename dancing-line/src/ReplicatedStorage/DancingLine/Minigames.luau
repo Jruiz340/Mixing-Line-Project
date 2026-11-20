@@ -129,10 +129,8 @@ end
 	{ day, earned, last = { [juego] = os.time } }.
 ]]
 Minigames.GAMES = {
-	simon = { rate = 2, cap = 12, cooldown = 30 },
-	tiles = { rate = 0.5, cap = 24, cooldown = 30 },
-	notes = { rate = 1, cap = 40, cooldown = 30 },
-	maze = { fixed = 25, cooldown = 600 },
+	-- (19/11/2026) Eco del ritmo, Baldosas locas, Lluvia de notas y el
+	-- laberinto se quitaron; los minijuegos nuevos se añadirán aquí.
 	-- Los juegos de mesa del club (los cobra el servidor, BoardService:
 	-- ganar a una persona 15, empatar 5, ganar a la maquina 5).
 	mesa = { rate = 1, cap = 15, cooldown = 120 },
@@ -193,17 +191,6 @@ function Minigames.claimGame(raw, id, score, now, day)
 	return rec, notas
 end
 
---[[
-	EL LABERINTO, sin trampas (07/10/2026): al pisar la entrada el cliente
-	avisa (ClaimMinigame "mazeStart") y el servidor apunta la hora; el cofre
-	solo paga si se entro hace al menos MAZE_MIN segundos (nadie llega antes
-	andando) y no mas de MAZE_MAX.
-]]
-Minigames.MAZE_MIN = 8
-Minigames.MAZE_MAX = 900
-function Minigames.mazeTimeOk(startedAt, now)
-	return typeof(startedAt) == "number" and now - startedAt >= Minigames.MAZE_MIN and now - startedAt <= Minigames.MAZE_MAX
-end
 
 -- El diploma de la Academia del Editor (una vez en la vida).
 Minigames.TUTOR_REWARD = 100

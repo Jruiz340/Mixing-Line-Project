@@ -125,7 +125,6 @@ return function(t)
 	-- Los minijuegos tienen sus disparadores fuera de las salas, en su sitio.
 	local GAME_TRIGGERS = {
 		parkour = true, parkourStart = true, parkourDown = true, fish = true, parkourPuesto = true,
-		simon = true, tiles = true, notes = true,
 		portal = true,
 	}
 
@@ -461,33 +460,30 @@ return function(t)
 		end
 	end)
 
-	t.test("los minijuegos: cada uno construido, fuera de las salas, y el laberinto tiene salida", function()
-		for id in pairs(Lobby.MINIGAMES) do
-			t.ok(model:FindFirstChild("Game_" .. id), id)
-			t.no(overSomething(Lobby.minigameAt(id)), id .. " sin sala debajo")
+	t.test("los minijuegos del parque se quitaron: sus sitios quedan de césped libre", function()
+		-- (19/11/2026) Eco del ritmo, Baldosas locas y Lluvia de notas se
+		-- quitaron (el dueño prepara otros); el laberinto ya no estaba
+		for _, id in ipairs({ "simon", "tiles", "notes", "maze" }) do
+			t.ok(model:FindFirstChild("Game_" .. id) == nil, "sin " .. id)
 		end
-		t.eq(#Lobby.simonPads(), 4)
-		t.eq(#Lobby.tilePads(), Lobby.GAME_SIZE.tiles.n ^ 2)
-		-- Cada baldosa construida esta justo donde el juego mira (antes se
-		-- construian giradas media vuelta: se encendia una y contaba otra).
-		local simon = model:FindFirstChild("Game_simon")
-		for i, p in ipairs(Lobby.simonPads()) do
-			local pad = simon:FindFirstChild("SimonPad" .. i)
-			t.ok(pad and (pad.CFrame.Position - p).Magnitude < 0.01, "baldosa " .. i .. " de Eco del Ritmo en su sitio")
+		t.eq(next(Lobby.MINIGAMES), nil, "Lobby.MINIGAMES vacío")
+		-- nada construido encima de los sitios reservados (ni árboles ni adornos)
+		for _, s in ipairs(Lobby.SITIOS_LIBRES) do
+			local c = Lobby.at(s.at[1], s.at[2], 0)
+			for _, d in ipairs(model:GetDescendants()) do
+				-- (los senderos generales del parque pueden rozarlos: son suelo)
+				local suelo = d.Name == "ParkGround" or d.Name == "Path" or d.Name == "PathBed" or d:FindFirstAncestor("Walks") ~= nil
+				if d:IsA("BasePart") and d.Transparency < 1 and not suelo then
+					local p = d.CFrame.Position
+					local flat = Vector3.new(p.X - c.X, 0, p.Z - c.Z).Magnitude
+					-- (el centro del sitio: por el borde pasan jardines y senderos de antes)
+					if flat < s.radius * Lobby.U * 0.6 and p.Y > -1 and p.Y < 30 then
+						t.ok(false, "algo encima de un sitio libre: " .. d:GetFullName())
+						break
+					end
+				end
+			end
 		end
-		local tiles = model:FindFirstChild("Game_tiles")
-		for i, p in ipairs(Lobby.tilePads()) do
-			local tile = tiles:FindFirstChild("Tile" .. i)
-			t.ok(tile and (tile.CFrame.Position - p).Magnitude < 0.01, "baldosa " .. i .. " de Baldosas Locas en su sitio")
-		end
-		-- La entrada del laberinto y los circulos de salida miran a la plaza.
-		for id in pairs(Lobby.MINIGAMES) do
-			local center = Lobby.minigameAt(id)
-			local near = id == "maze" and Lobby.mazeEntry() or (Lobby.gameFrame(id) * CFrame.new(0, 0, 5)).Position
-			t.ok((near - Lobby.ORIGIN).Magnitude < (center - Lobby.ORIGIN).Magnitude, id .. ": la entrada, del lado del pueblo")
-		end
-		-- (18/11/2026) el laberinto ya no está: en su sitio, la Galería
-		t.ok(model:FindFirstChild("Game_maze") == nil, "sin laberinto")
 	end)
 
 	t.test("la Galería de juegos: quince mesas con su juego y dos sillas, dentro de la sala y bajo el terreno", function()

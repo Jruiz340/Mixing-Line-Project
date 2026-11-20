@@ -6,11 +6,11 @@
 
 	1. EL AVISO DE LUCES FUERTES (fotosensibilidad): sobre negro, se ve unos
 	   segundos, se desvanece (o se salta tocando) y deja ver la carga.
-	2. LA CARGA, de noche y elegante: un valle de montañas de cubitos en tres
-	   capas que derivan despacio, niebla, estrellas que titilan; la línea
-	   coral traza su zigzag recogiendo diamantes dorados; el logo MIXING LINE
-	   en letras crema con contorno de latón; abajo una barra fina dorada, lo
-	   que se está cargando y un consejo que rota.
+	2. LA CARGA: la v5 de Grok (más abajo, "CARGA v5"). Debajo queda una de
+	   respaldo, sencilla (fondo de noche, el logo, la barra fina dorada, lo
+	   que se carga, un consejo y ENTRAR), por si KitV4 no llega. (19/11/2026:
+	   el valle dibujado de antes —montañas, estrellas, la línea que corría—
+	   se quitó: ya no se veía, la v5 va encima.)
 	3. NO SE SALTA SOLA: cuando todo está listo, la barra se cambia por el
 	   botón ENTRAR (que late). Se entra tocando la pantalla, con clic, con
 	   una tecla o con el mando. Entonces se desvanece y avisa a la
@@ -20,8 +20,6 @@
 	armar el lobby), al menos MIN_SECONDS. Si pasa MAX_SECONDS, se puede
 	entrar igual.
 
-	BACKGROUND: el fondo pintado (la imagen A1 del encargo a Grok) cuando se
-	suba; con "" se usa el valle dibujado aquí.
 ]]
 
 local ReplicatedFirst = game:GetService("ReplicatedFirst")
@@ -39,7 +37,6 @@ local playerGui = player:WaitForChild("PlayerGui")
 local MIN_SECONDS = 3.5
 local MAX_SECONDS = 30
 local WARNING_SECONDS = 3.4
-local BACKGROUND = ""
 local W, H = 1280, 720
 
 local function rgb(r, g, b)
@@ -52,8 +49,7 @@ local NIGHT_DEEP = rgb(13, 15, 23)
 local CREAM = rgb(242, 234, 216)
 local CREAM_SOFT = rgb(176, 170, 160)
 local BRASS = rgb(217, 164, 65)
-local LINE = rgb(232, 87, 74)
-local MOUNTAINS = { rgb(38, 42, 66), rgb(29, 32, 52), rgb(20, 22, 36) }
+local LINE = rgb(232, 87, 74) -- (el botón ENTRAR de respaldo)
 
 local TITLE_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Heavy)
 local BODY_FONT = Font.new("rbxasset://fonts/families/Montserrat.json", Enum.FontWeight.Medium)
@@ -130,7 +126,7 @@ gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
 gui.Parent = playerGui
 
 ----------------------------------------------------------------------
--- El fondo: noche, estrellas, montañas de cubitos, niebla
+-- El fondo: noche (degradado liso)
 ----------------------------------------------------------------------
 
 local root = frame(gui, { name = "Root", color = NIGHT })
@@ -142,94 +138,6 @@ sky.Color = ColorSequence.new({
 	ColorSequenceKeypoint.new(1, NIGHT_DEEP),
 })
 sky.Parent = root
-
-if BACKGROUND ~= "" then
-	local art = Instance.new("ImageLabel")
-	art.Name = "Art"
-	art.BackgroundTransparency = 1
-	art.Image = BACKGROUND
-	art.ScaleType = Enum.ScaleType.Crop
-	art.Size = UDim2.new(1, 0, 1, 0)
-	art.ZIndex = 1
-	art.Parent = root
-	ContentProvider:PreloadAsync({ art })
-end
-
--- Un brillo cálido en el horizonte, detrás de las montañas.
-local glow = frame(root, { name = "Horizon", color = rgb(232, 120, 90), size = UDim2.new(1.2, 0, 0.5, 0), pos = UDim2.new(0.5, 0, 0.62, 0), anchor = Vector2.new(0.5, 0.5), z = 1 })
-local glowFade = Instance.new("UIGradient")
-glowFade.Rotation = 90
-glowFade.Transparency = NumberSequence.new({
-	NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.8), NumberSequenceKeypoint.new(1, 1),
-})
-glowFade.Parent = glow
-
-local stars = {}
-do
-	local rng = Random.new(7)
-	for i = 1, 70 do
-		local s = rng:NextInteger(1, 3)
-		local star = frame(root, { name = "Star", color = CREAM, size = UDim2.new(0, s, 0, s), pos = UDim2.new(rng:NextNumber(), 0, rng:NextNumber() * 0.55, 0), z = 1 })
-		stars[i] = { f = star, phase = rng:NextNumber() * 6.28, speed = rng:NextNumber(0.6, 2.2), base = rng:NextNumber(0.2, 0.6) }
-	end
-end
-
--- Tres capas de montañas de cubitos. Cada una mide DOS pantallas (el
--- dibujo se repite) y deriva hacia la izquierda; al llegar a la mitad
--- vuelve al principio sin que se note.
-local layers = {}
-do
-	local COLS = 56
-	local specs = {
-		{ color = MOUNTAINS[1], base = 0.6, peak = 0.22, speed = 0.006, seed = 1 },
-		{ color = MOUNTAINS[2], base = 0.68, peak = 0.2, speed = 0.011, seed = 2 },
-		{ color = MOUNTAINS[3], base = 0.78, peak = 0.16, speed = 0.018, seed = 3 },
-	}
-	for li, spec in ipairs(specs) do
-		local layer = frame(root, { name = "Mountains" .. li, alpha = 1, size = UDim2.new(2, 0, 1, 0), z = 1 + li })
-		-- Picos en pirámide: cada uno con su sitio, ancho y altura; la
-		-- montaña en cada columna es el pico más alto que la cubre. El
-		-- dibujo se repite cada COLS columnas (para la deriva sin cortes).
-		local rng = Random.new(spec.seed * 31)
-		local peaks = {}
-		for _ = 1, 6 do
-			table.insert(peaks, { x = rng:NextNumber() * COLS, w = rng:NextNumber(5, 11), h = rng:NextNumber(0.45, 1) })
-		end
-		local function heightAt(c)
-			local x = c % COLS
-			local h = 0.08
-			for _, p in ipairs(peaks) do
-				for _, shift in ipairs({ -COLS, 0, COLS }) do
-					h = math.max(h, p.h * (1 - math.abs(x - p.x - shift) / p.w))
-				end
-			end
-			-- en escalones, como vóxeles
-			return math.floor(math.clamp(h, 0, 1) * 12 + 0.5) / 12
-		end
-		for c = 0, COLS * 2 - 1 do
-			local h = spec.peak * heightAt(c)
-			local top = spec.base - h
-			local col = frame(layer, { name = "Col", color = spec.color, size = UDim2.new(1 / (COLS * 2) + 0.0008, 0, 1 - top, 0), pos = UDim2.new(c / (COLS * 2), 0, top, 0), z = 1 + li })
-			-- un borde de nieve en las cumbres altas de la capa lejana
-			if li <= 2 and h > spec.peak * 0.8 then
-				frame(col, { name = "Snow", color = rgb(150, 156, 190), size = UDim2.new(1, 0, 0, 3), z = 1 + li })
-			end
-		end
-		layers[li] = { f = layer, speed = spec.speed, x = 0 }
-	end
-end
-
--- Niebla entre capas.
-for i, y in ipairs({ 0.66, 0.76 }) do
-	local fog = frame(root, { name = "Fog" .. i, color = rgb(120, 116, 150), size = UDim2.new(1, 0, 0.14, 0), pos = UDim2.new(0, 0, y, 0), z = 2 + i })
-	local fade = Instance.new("UIGradient")
-	fade.Rotation = 90
-	fade.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.5, 0.82), NumberSequenceKeypoint.new(1, 1) })
-	fade.Parent = fog
-end
-
--- El suelo de delante y su borde.
-frame(root, { name = "Ground", color = NIGHT_DEEP, size = UDim2.new(1, 0, 0.18, 0), pos = UDim2.new(0, 0, 0.82, 0), z = 5 })
 
 ----------------------------------------------------------------------
 -- El lienzo de 1280 x 720 (se escala a cualquier pantalla)
@@ -253,170 +161,8 @@ local title = text(logo, "MIXING LINE", { font = TITLE_FONT, size = 104, color =
 stroke(title, BRASS, 3)
 local shadow = text(logo, "MIXING LINE", { font = TITLE_FONT, size = 104, color = rgb(10, 10, 16), alpha = 0.35, box = UDim2.new(1, 0, 0, 120), pos = UDim2.new(0, 4, 0, 6), z = 8 })
 shadow.Name = "Shadow"
--- la línea en zigzag bajo las letras
-do
-	local pts = { { 170, 132 }, { 330, 132 }, { 360, 150 }, { 560, 150 }, { 590, 132 }, { 730, 132 } }
-	for i = 1, #pts - 1 do
-		local a, b = pts[i], pts[i + 1]
-		local dx, dy = b[1] - a[1], b[2] - a[2]
-		local len = math.sqrt(dx * dx + dy * dy)
-		frame(logo, { name = "Zig", color = LINE, size = UDim2.new(0, len + 6, 0, 6), pos = UDim2.new(0, (a[1] + b[1]) / 2, 0, (a[2] + b[2]) / 2), anchor = Vector2.new(0.5, 0.5), rotation = math.deg(math.atan2(dy, dx)), z = 8, radius = 3 })
-	end
-	local head = frame(logo, { name = "Head", color = LINE, size = UDim2.new(0, 14, 0, 14), pos = UDim2.new(0, 736, 0, 132), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 2 })
-	stroke(head, rgb(255, 170, 150), 2, 0.3)
-end
 local tagline = text(logo, spaced("UN JUEGO DE RITMO"), { font = BOLD_FONT, size = 15, color = BRASS, pos = UDim2.new(0, 0, 0, 168), z = 9 })
 tagline.Name = "Tagline"
-
-----------------------------------------------------------------------
--- La línea que traza su zigzag sobre el valle
-----------------------------------------------------------------------
-
---[[
-	(12/11/2026) El dueño: "la pantalla de inicio después del aviso está mal
-	hecha, la línea y los diamantes no van bien". Antes la línea iba en
-	diagonales de pendiente desigual, los tramos no casaban en las esquinas
-	y los diamantes flotaban por encima y se iban cuando la línea pasaba por
-	debajo. Ahora, como en el juego: un CAMINO de losas claro, la línea
-	avanza por los dos ejes isométricos (giros de 90° del mundo), las
-	esquinas casan (una junta redonda en cada vértice), la cabeza es un cubo
-	con su cara de arriba, y los diamantes están SOBRE el camino, flotan, y
-	estallan en chispas justo cuando la línea llega a ellos.
-]]
-local ISO = Vector2.new(1, 0.5).Unit -- un eje isométrico (2:1)
-local PATH = {}
-do
-	local rng = Random.new(11)
-	local p = Vector2.new(-80, 520)
-	PATH[1] = p
-	local up = true
-	while p.X < W + 100 do
-		local run = rng:NextInteger(3, 6) * 26
-		-- sin salirse de la franja del valle
-		-- (por encima de la barra de carga y sus textos, que empiezan en ~585)
-		if p.Y - run * ISO.Y < 452 then
-			up = false
-		elseif p.Y + run * ISO.Y > 556 then
-			up = true
-		end
-		p += Vector2.new(ISO.X, up and -ISO.Y or ISO.Y) * run
-		table.insert(PATH, p)
-		up = not up
-	end
-end
-local pathLen = {}
-local totalLen = 0
-for i = 1, #PATH - 1 do
-	pathLen[i] = (PATH[i + 1] - PATH[i]).Magnitude
-	totalLen += pathLen[i]
-end
-local LINE_W, ROAD_W = 12, 30
-local lineLayer = frame(canvas, { name = "Line", alpha = 1, z = 6 })
--- el camino: losas claras con un borde más oscuro, y juntas redondas
-local function bar(parent, a, b, width, color, z, alpha)
-	local mid, d = (a + b) / 2, b - a
-	return frame(parent, { name = "Bar", color = color, alpha = alpha or 0, size = UDim2.new(0, d.Magnitude, 0, width), pos = UDim2.new(0, mid.X, 0, mid.Y), anchor = Vector2.new(0.5, 0.5), rotation = math.deg(math.atan2(d.Y, d.X)), z = z })
-end
-local function joint(parent, at, width, color, z, alpha)
-	return frame(parent, { name = "Joint", color = color, alpha = alpha or 0, size = UDim2.new(0, width, 0, width), pos = UDim2.new(0, at.X, 0, at.Y), anchor = Vector2.new(0.5, 0.5), z = z, radius = width })
-end
--- en tres pasadas (sombra, borde, losa), para que ningún borde pise una losa
-for i = 1, #PATH - 1 do
-	bar(lineLayer, PATH[i] + Vector2.new(0, 5), PATH[i + 1] + Vector2.new(0, 5), ROAD_W, rgb(10, 11, 18), 6, 0.45)
-end
-for i = 1, #PATH - 1 do
-	bar(lineLayer, PATH[i], PATH[i + 1], ROAD_W + 4, rgb(120, 110, 132), 6)
-	joint(lineLayer, PATH[i], ROAD_W + 4, rgb(120, 110, 132), 6)
-end
-for i = 1, #PATH - 1 do
-	bar(lineLayer, PATH[i], PATH[i + 1], ROAD_W, rgb(196, 186, 204), 6)
-	joint(lineLayer, PATH[i], ROAD_W, rgb(196, 186, 204), 6)
-end
--- la línea (cada tramo se estira hasta la cabeza) y sus juntas
-local segments, joints = {}, {}
-for i = 1, #PATH - 1 do
-	segments[i] = frame(lineLayer, { name = "Seg" .. i, color = LINE, size = UDim2.new(0, 0, 0, LINE_W), anchor = Vector2.new(0.5, 0.5), z = 7 })
-	segments[i].Visible = false
-	joints[i] = joint(lineLayer, PATH[i], LINE_W, LINE, 7)
-	joints[i].Visible = false
-end
--- la cabeza: un cubo con su cara de arriba más clara
-local headShadow = frame(lineLayer, { name = "HeadShadow", color = rgb(10, 11, 18), alpha = 0.55, size = UDim2.new(0, 22, 0, 10), anchor = Vector2.new(0.5, 0.5), z = 7, radius = 6 })
-local headBox = frame(lineLayer, { name = "Head", color = rgb(196, 70, 58), size = UDim2.new(0, 20, 0, 20), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 3 })
-local headTop = frame(headBox, { name = "Top", color = rgb(255, 140, 120), size = UDim2.new(1, 0, 0.42, 0), z = 9, radius = 3 })
-stroke(headBox, rgb(120, 36, 30), 1.5, 0.1)
-
--- Los diamantes, SOBRE el camino (a una distancia del recorrido).
-local diamonds = {}
-do
-	local acc = 0
-	for i = 1, #PATH - 1 do
-		if i % 2 == 0 then
-			local dist = acc + pathLen[i] * 0.55
-			local at = PATH[i]:Lerp(PATH[i + 1], 0.55)
-			local shadow = frame(lineLayer, { name = "GemShadow", color = rgb(10, 11, 18), alpha = 0.6, size = UDim2.new(0, 16, 0, 6), pos = UDim2.new(0, at.X, 0, at.Y + 4), anchor = Vector2.new(0.5, 0.5), z = 8, radius = 4 })
-			local d = frame(lineLayer, { name = "Diamond", color = BRASS, size = UDim2.new(0, 16, 0, 16), pos = UDim2.new(0, at.X, 0, at.Y - 16), anchor = Vector2.new(0.5, 0.5), rotation = 45, z = 9, radius = 2 })
-			local g = Instance.new("UIGradient")
-			g.Rotation = -45
-			g.Color = ColorSequence.new(rgb(255, 236, 170), rgb(196, 132, 40))
-			g.Parent = d
-			local edge = stroke(d, rgb(255, 240, 190), 1.5, 0.2)
-			table.insert(diamonds, { f = d, edge = edge, shadow = shadow, at = at, dist = dist, taken = false, phase = i })
-		end
-		acc += pathLen[i]
-	end
-end
--- las chispas de recoger un diamante
-local function burst(at)
-	for k = 1, 7 do
-		local a = k / 7 * math.pi * 2
-		local s = frame(lineLayer, { name = "Spark", color = rgb(255, 226, 150), size = UDim2.new(0, 6, 0, 6), pos = UDim2.new(0, at.X, 0, at.Y), anchor = Vector2.new(0.5, 0.5), rotation = 45, z = 10 })
-		local to = at + Vector2.new(math.cos(a), math.sin(a)) * 30
-		tween(s, 0.45, { Position = UDim2.new(0, to.X, 0, to.Y), BackgroundTransparency = 1, Size = UDim2.new(0, 2, 0, 2) })
-		task.delay(0.5, function()
-			s:Destroy()
-		end)
-	end
-end
-
-local function pointAt(dist)
-	local acc = 0
-	for i = 1, #PATH - 1 do
-		if dist <= acc + pathLen[i] then
-			local t = (dist - acc) / pathLen[i]
-			return PATH[i]:Lerp(PATH[i + 1], t), i, t
-		end
-		acc += pathLen[i]
-	end
-	return PATH[#PATH], #PATH - 1, 1
-end
-
-local function drawLine(dist, alpha)
-	local head, index, t = pointAt(dist)
-	for i, seg in ipairs(segments) do
-		local a, b = PATH[i], PATH[i + 1]
-		local on = i < index or (i == index and t > 0)
-		if i == index then
-			b = a:Lerp(b, t)
-		end
-		seg.Visible = on
-		joints[i].Visible = on
-		if on then
-			local mid, d = (a + b) / 2, b - a
-			seg.Size = UDim2.new(0, d.Magnitude, 0, LINE_W)
-			seg.Position = UDim2.new(0, mid.X, 0, mid.Y)
-			seg.Rotation = math.deg(math.atan2(d.Y, d.X))
-			seg.BackgroundTransparency = alpha
-			joints[i].BackgroundTransparency = alpha
-		end
-	end
-	headBox.Position = UDim2.new(0, head.X, 0, head.Y - 6)
-	headShadow.Position = UDim2.new(0, head.X, 0, head.Y + 4)
-	headBox.BackgroundTransparency = alpha
-	headTop.BackgroundTransparency = alpha
-	headShadow.BackgroundTransparency = 0.55 + alpha * 0.45
-	return head
-end
 
 ----------------------------------------------------------------------
 -- Abajo: la barra, lo que se carga, el consejo, y el botón ENTRAR
@@ -827,8 +573,6 @@ end)
 local t0 = os.clock()
 local initialQueue = math.max(ContentProvider.RequestQueueSize, 1)
 local shown = 0
-local lineDist = 0
-local lineAlpha = 0
 local tipClock = os.clock()
 
 local function progress()
@@ -855,48 +599,6 @@ local entered = false
 local conn
 conn = RunService.RenderStepped:Connect(function(dt)
 	local now = os.clock()
-	-- estrellas
-	for _, s in ipairs(stars) do
-		s.f.BackgroundTransparency = s.base + (1 - s.base) * (0.5 + 0.5 * math.sin(now * s.speed + s.phase)) * 0.8
-	end
-	-- montañas que derivan
-	for _, l in ipairs(layers) do
-		l.x = (l.x + l.speed * dt) % 1
-		l.f.Position = UDim2.new(-l.x, 0, 0, 0)
-	end
-	-- la línea: avanza, recoge diamantes, se desvanece al final y vuelve
-	lineDist += dt * 260
-	if lineDist > totalLen + 140 then
-		lineAlpha = math.min(1, lineAlpha + dt * 2.5)
-		if lineAlpha >= 1 then
-			lineDist = 0
-			lineAlpha = 0
-			for _, d in ipairs(diamonds) do
-				d.taken = false
-				d.f.Size = UDim2.new(0, 16, 0, 16)
-				d.f.BackgroundTransparency = 0
-				d.edge.Transparency = 0.2
-				d.shadow.BackgroundTransparency = 0.6
-			end
-		end
-	end
-	drawLine(math.min(lineDist, totalLen), lineAlpha)
-	for _, d in ipairs(diamonds) do
-		if not d.taken then
-			-- flota sobre el camino y gira un poco
-			local bob = math.sin(now * 2.4 + d.phase) * 3
-			d.f.Position = UDim2.new(0, d.at.X, 0, d.at.Y - 18 + bob)
-			d.f.Rotation = 45 + math.sin(now * 1.7 + d.phase) * 8
-			if lineDist >= d.dist then
-				-- la línea llega: estalla
-				d.taken = true
-				tween(d.f, 0.3, { Size = UDim2.new(0, 30, 0, 30), BackgroundTransparency = 1 })
-				tween(d.edge, 0.3, { Transparency = 1 })
-				tween(d.shadow, 0.3, { BackgroundTransparency = 1 })
-				burst(d.at - Vector2.new(0, 18))
-			end
-		end
-	end
 	-- el botón ENTRAR late
 	if enter.Visible then
 		local k = 0.5 + 0.5 * math.sin(now * 3.2)

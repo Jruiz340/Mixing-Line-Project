@@ -6398,3 +6398,32 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   existen (para no perder estos volúmenes).
 - Medido con Play entre 11 animales: de media 1,7 sonidos a la vez (máx. 4).
   Sin publicar.
+
+### Fuera los minijuegos del parque y lo que ya no se usa (19/11/2026; el dueño: "elimínalos ... deja el espacio libre, solo césped" y "todos los recursos que ya no usemos o que fueron reemplazados ... toca quitarlos")
+- **Quitados Eco del ritmo, Baldosas locas y Lluvia de notas** (el dueño prepara
+  otros): su construcción (escenarios, baldosas, pradera, arcos, pantallas,
+  círculos de salida, senderos) y los ayudantes que solo usaban ellos
+  (`gameArch`, `startPad`, `bigScreen`), `Lobby.GAME_SIZE`, `simonPads`,
+  `tilePads` y lo que quedaba del laberinto (`Lobby.MAZE`, `mazeWalls`,
+  `mazeEntry`, `mazeGoal`); el cliente `LobbyMinigames.luau`; en el servidor,
+  la parte del laberinto de `ClaimMinigame`; en `Minigames`, sus premios y
+  `mazeTimeOk`. `Lobby.MINIGAMES` queda **vacío** y `ClaimMinigame` listo para
+  los nuevos. `minigames(model)` solo arma la Galería.
+- Sus sitios quedan de **césped reservado** (`Lobby.SITIOS_LIBRES`: entran en
+  `Lobby.ZONES` sin sendero, así no crecen árboles ni adornos encima).
+- **Módulos sin uso, borrados**: `GuiaBoton` (guía vieja), `KitV4/CargaV4Config`
+  (carga v4), `KitV4/DialogosV4` y su config (nunca se conectaron),
+  `KitV4/FuenteMaderaOro` (la letra vieja; ahora `FuenteRotulo`),
+  `KitV4/Tokens` y `PremiumShop.luau` (la Premium vieja; ahora la v3).
+- **La carga vieja**, de `Loading.client.luau`: fuera el valle dibujado
+  (montañas, estrellas, niebla, la línea que corría con diamantes), que ya no
+  se veía porque la v5 va encima. Queda una de respaldo sencilla (fondo de
+  noche, logo, barra, consejo y ENTRAR) por si KitV4 no llega. 995 → 696 líneas.
+- Se queda `KitV4/MinijuegosV4` (lo usan la pesca y su libro; sus pantallas de
+  "Cómo se juega", cuenta y resultado servirán para los minijuegos nuevos).
+- El logro "Jugón de la plaza" ahora dice "Juega 20 partidas en el club o en la
+  Galería de juegos" (las de mesa ya contaban).
+- Pruebas: la del lobby comprueba que no quedan los minijuegos y que el centro
+  de los sitios libres está vacío; las de premios usan los juegos de mesa.
+  431/431, compila 428. Visto con Play (la carga v5 y el césped). Guardado,
+  sin publicar.

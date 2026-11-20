@@ -252,3 +252,9 @@ el dado animado en serpientes (`dado_1..6`), las bandejas de capturas, el
 autómata en 3D sentado en la silla de la máquina (hay hoja de referencia en
 `automata-v5/png/referencia`), y que el dueño lo mire y diga qué cambiar.
 OJO: si Studio se reinicia, darle a "Connect" en el plugin de Rojo.
+
+## 0000000. Minijuegos del parque QUITADOS (19/11): esperan los NUEVOS del dueño
+Sus sitios, de césped reservado (`Lobby.SITIOS_LIBRES` en Lobby.luau). Para
+poner uno nuevo: añadirlo a `Lobby.MINIGAMES` (at, pathFrom, radius) y a
+`Minigames.GAMES` (premio), construirlo en `minigames(model)` y su cliente en
+`LobbyGames`; el kit de pantallas `KitV4/MinijuegosV4` sigue disponible.

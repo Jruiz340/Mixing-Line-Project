@@ -3490,10 +3490,9 @@ end
 -- niveles de ese mundo, parada en ese nivel si se dice cual.
 local function openWorld(worldId, levelId)
 	lobbyUI.stopPreview()
-	-- Si estaba pescando (o en un minijuego), se deja.
+	-- Si estaba pescando, se deja.
 	if lobbyUI.games then
 		lobbyUI.games.fishing.stop()
-		lobbyUI.games.minis.stop()
 	end
 	worldFilter = worldId
 	selectedIndex = 1
@@ -3529,7 +3528,6 @@ local function openHome(tab)
 	lobbyUI.stopPreview()
 	if lobbyUI.games then
 		lobbyUI.games.fishing.stop()
-		lobbyUI.games.minis.stop()
 	end
 	worldFilter = nil
 	local character = player.Character
@@ -4964,7 +4962,7 @@ home.shop = require(script.Parent:WaitForChild("SkinShop")).build(gui, {
 })
 -- La tienda Premium (Robux): potenciadores, accesorios, titulos y notas.
 -- (15/11/2026) la tienda Premium v3 del dueño (escaparate ilustrado); la
--- de antes sigue en PremiumShop.luau
+-- de antes (PremiumShop.luau) se borró el 19/11/2026
 home.premium = require(script.Parent:WaitForChild("PremiumShopV3")).build(gui, {
 	UI = UI,
 	Skins = home.Skins,

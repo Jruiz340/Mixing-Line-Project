@@ -62,7 +62,7 @@ Achievements.LIST = {
 	{ id = "racha-7", name = "Semana perfecta", desc = "Llega a 7 días de racha en el cofre diario", stat = "streakMax", goal = 7, reward = 300 },
 	{ id = "desafio-1", name = "Retado", desc = "Supera un desafío diario", stat = "challenges", goal = 1, reward = 100 },
 	{ id = "desafio-10", name = "Campeón del día", desc = "Supera 10 desafíos diarios", stat = "challenges", goal = 10, reward = 400 },
-	{ id = "minijuegos-20", name = "Jugón de la plaza", desc = "Juega 20 partidas de minijuegos en el parque", stat = "minigames", goal = 20, reward = 150 },
+	{ id = "minijuegos-20", name = "Jugón de la plaza", desc = "Juega 20 partidas en el club o en la Galería de juegos", stat = "minigames", goal = 20, reward = 150 },
 	{ id = "pesca-25", name = "Pescador", desc = "Pesca 25 peces en el lago", stat = "fish", goal = 25, reward = 150 },
 	{ id = "cubo-1", name = "Curioso", desc = "Usa un cubo para probar un nivel cerrado", stat = "cubes", goal = 1, reward = 100 },
 	{ id = "pista-1", name = "Pista completa", desc = "Completa todos los niveles de una Pista", stat = "pistas", goal = 1, reward = 300 },

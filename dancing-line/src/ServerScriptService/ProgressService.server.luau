@@ -1728,41 +1728,22 @@ end)
 ]]
 --[[
 	LOS MINIJUEGOS DEL PARQUE: el servidor mira que estes de verdad en el
-	juego (cerca de su centro; en el laberinto, sobre el cofre) y aplica
-	las esperas y el tope del dia (Minigames.claimGame).
+	juego (cerca de su centro) y aplica las esperas y el tope del dia
+	(Minigames.claimGame). (19/11/2026) Ahora no hay ninguno (se quitaron
+	Eco del ritmo, Baldosas locas y Lluvia de notas; el laberinto ya no
+	estaba): queda listo para los nuevos (Lobby.MINIGAMES + Minigames.GAMES).
 ]]
-local mazeStarts = {}
-Players.PlayerRemoving:Connect(function(player)
-	mazeStarts[player.UserId] = nil
-end)
 claimMinigame.OnServerInvoke = function(player, id, score)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	-- La entrada del laberinto: se apunta la hora (ver Minigames.mazeTimeOk).
-	if id == "mazeStart" then
-		if root and ((root.Position - Lobby.mazeEntry()) * Vector3.new(1, 0, 1)).Magnitude < 16 then
-			mazeStarts[player.UserId] = os.clock()
-			return { ok = true }
-		end
-		return { ok = false }
-	end
 	if typeof(id) ~= "string" or not Minigames.GAMES[id] or not Lobby.MINIGAMES[id] then
 		return { ok = false }
 	end
 	if not root then
 		return { ok = false }
 	end
-	if id == "maze" then
-		local started = mazeStarts[player.UserId]
-		mazeStarts[player.UserId] = nil
-		if not Minigames.mazeTimeOk(started, os.clock()) then
-			return { ok = false, why = "trampa" }
-		end
-	end
-	local center = id == "maze" and Lobby.mazeGoal() or Lobby.minigameAt(id)
-	local reach = id == "maze" and 8 or 45
-	local flat = (root.Position - center) * Vector3.new(1, 0, 1)
-	if flat.Magnitude > reach then
+	local flat = (root.Position - Lobby.minigameAt(id)) * Vector3.new(1, 0, 1)
+	if flat.Magnitude > 45 then
 		return { ok = false }
 	end
 	local _, data = walletOf(player)
