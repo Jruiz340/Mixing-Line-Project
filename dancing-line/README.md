@@ -6567,3 +6567,5 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   cerca, medio transparentes (0,6), solo en tu pantalla (`MinijuegoComba`).
 - Pruebas: calentamiento sin silencios, empieza a 70, saltar en un silencio quita
   una vida, tres fallos echan. 434/434.
+- **PUBLICADO** a petición del dueño (19/11): versión 886, publicada con Alt+P
+  (registro de Studio: "Publish succeeded", 20/11 04:12 UTC).
