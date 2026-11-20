@@ -6384,4 +6384,5 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   no limpiaba esa última celda de 4 studs), y lo repite a los 3 s.
 - Rojo volvió a conectarse en Studio (los cambios llegan solos). Tope de
   piezas del lobby: 27 600. Pruebas 431/431, compila 436. Guardado (versión
-  867), sin publicar.
+  867) y PUBLICADO a petición del dueño (Alt+P en Studio; registro:
+  "Publish succeeded", 20/11 00:38 UTC). Va todo: juegos v5 y Galería nueva.
