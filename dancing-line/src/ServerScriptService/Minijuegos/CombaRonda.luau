@@ -24,7 +24,9 @@ R.__index = R
 R.MAX = 12
 R.ESPERA = 10            -- s de cola desde que entra el primero
 R.ESPERA_LLENO = 3
-R.PREPARACION = 7.5      -- s entre "inicio" y t0 (recorrido de cámara ~4.6 s + cuenta 3-2-1 a 90 bpm)
+-- (Mixing Line, 19/11/2026) 9,5 s (antes 7,5): a 70 bpm la cuenta es más larga y
+-- el dueño la notaba "demasiado rápida"
+R.PREPARACION = 9.5      -- s entre "inicio" y t0 (recorrido de cámara ~4.6 s + cuenta 3-2-1)
 R.GRACIA = 0.5           -- s de margen para que lleguen los saltos antes de juzgar un golpe
 R.FIN = 7                -- s mostrando resultados antes de abrir la cola
 R.TOLERANCIA_FUTURO = 0.25

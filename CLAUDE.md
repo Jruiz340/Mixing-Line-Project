@@ -4,6 +4,8 @@
 TAMBIÉN (después): el Tambor con GUÍA DEL RITMO y COLISIONES en personajes y
 lobby (README), y LA COMBA DE LOS GOLEMS (minijuego 2 de 5) montada y
 publicada (README "LA COMBA DE LOS GOLEMS"; PENDIENTES sección 0000000000).
+Luego, la SEGUNDA VUELTA de la Comba (README "La Comba, segunda vuelta"): golem
+centrado, X arreglada, más lenta y progresiva con 3 vidas, tú visible al saltar.
 `PENDIENTES.md`, sección **000000000**: EL TAMBOR DEL COMPÁS (minijuego 1 de
 5 del dueño) montado, con el MODO DÚO activo (`TamborDuoService`) y PUBLICADO (v876). Falta
 probar el dúo con dos jugadores reales. Sin push; sin publicar.

@@ -39,7 +39,14 @@ return function(t)
 		for _, g in a.golpes do
 			maxBpm = math.max(maxBpm, g.bpm)
 		end
-		t.ok(maxBpm <= P.BPM_MAX and maxBpm > P.BPM_INICIO, "sube el tempo sin pasar de 150")
+		t.ok(maxBpm <= P.BPM_MAX and maxBpm > P.BPM_INICIO, "sube el tempo sin pasar del tope")
+		-- calentamiento: las 3 primeras frases, solo saltos
+		for _, g in a.golpes do
+			if g.i <= P.GOLPES_CALENTAR then
+				t.ok(g.tipo == "salto", "calentamiento sin silencios ni dobles")
+			end
+		end
+		t.ok(a.golpes[1].bpm == P.BPM_INICIO and P.BPM_INICIO <= 70, "empieza despacio")
 	end)
 
 	t.test("comba: el saltador perfecto aguanta y saltar en un silencio elimina", function()
@@ -57,9 +64,24 @@ return function(t)
 				end
 			end
 			if sil then
+				-- (19/11/2026) con 3 vidas: saltar en un silencio quita una, no echa
 				local es = P.evaluar(plan, bot(plan, 0, sil.i), math.huge, RC)
-				t.ok(es.eliminado and es.eliminado.causa == "silencio", "saltar en el silencio elimina")
+				t.ok(es.eliminado == nil and es.tropiezos == 1 and es.vidas == P.VIDAS - 1, "saltar en el silencio quita una vida")
 			end
+			-- y no saltar en 3 golpes seguidos (después del calentamiento) echa
+			local s = bot(plan, 0)
+			local quitar = {}
+			for k = 30, 32 do
+				quitar[k] = true
+			end
+			local menos = {}
+			for k, x in s do
+				if not quitar[k] then
+					table.insert(menos, x)
+				end
+			end
+			local e3 = P.evaluar(plan, menos, math.huge, RC)
+			t.ok(e3.eliminado ~= nil and e3.tropiezos == P.VIDAS, "tres fallos, fuera")
 		end
 	end)
 

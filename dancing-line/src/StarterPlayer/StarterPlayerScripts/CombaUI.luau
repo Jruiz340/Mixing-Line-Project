@@ -380,6 +380,12 @@ local function completar(nombre, avisos)
 			table.insert(nuevo, { t = "ImageLabel", p = "compas", r = { x = e.r.x - 8.6, y = e.r.y - 8.6, w = e.r.w + 17.2, h = e.r.h + 17.2 },
 				id = "compas_t" .. i .. "_brillo", png = "cuenta_superada" })
 		end
+		-- (19/11/2026) en el paquete la X del menú era una imagen, no un botón (por
+		-- eso no se podía salir de la cola): todo "boton_*" es un botón
+		if e.t == "ImageLabel" and e.id:match("^boton_") and not e.id:match("_icono$") and not e.id:match("_texto$") then
+			e = table.clone(e)
+			e.t = "ImageButton"
+		end
 		if not e.id:match("^compas_t%d_halo$") then
 			table.insert(nuevo, e)
 		end
@@ -431,6 +437,8 @@ function U:mostrar(nombre, datos)
 	datos = datos or {}
 	if nombre == "menu" then
 		self:cola(datos.cola or self.ultimaCola or {}, datos.queda, datos.record)
+	elseif nombre == "cuenta" then
+		self:supervivientes(self.vivos or 1, self.total or 1)
 	elseif nombre == "hud" then
 		self:visible("silencio_borde", false)
 		self:visible("aviso", false)
@@ -527,6 +535,25 @@ function U:supervivientes(vivos, total)
 	self.vivos, self.total = vivos, total
 	self:texto("supervivientes_valor", string.format("%d / %d", vivos or 0, total or 0))
 	self:anim("supervivientes_valor", "golpe_valor")
+	self:vidas(self.nVidas)
+end
+
+-- (19/11/2026) tus vidas: debajo de "en pie"; al perder una, la placa tiembla
+function U:vidas(n, perdida)
+	self.nVidas = n
+	if n then
+		self:texto("supervivientes_etiqueta", string.format("en pie · %d %s", n, n == 1 and "vida" or "vidas"))
+	end
+	if perdida then
+		self:anim("supervivientes", "aviso_sacudida")
+		local o = self:_el("supervivientes")
+		if o then
+			o.ImageColor3 = Color3.fromRGB(255, 140, 120)
+			task.delay(0.5, function()
+				o.ImageColor3 = Color3.new(1, 1, 1)
+			end)
+		end
+	end
 end
 
 -- EL DIAL: tus saltos, los escalones hasta el próximo tempo (8) y los bpm

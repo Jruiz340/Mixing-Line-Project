@@ -82,7 +82,15 @@ function C:prepararPersonajes()
 		local a = CZ.ancla(self.zona, nombre)
 		return if a then a.WorldCFrame else CFrame.new()
 	end
-	local gI, aI = PC.crearGolem("cabrestante", cf("PuntoGolem_Izq"), self.zona)
+	-- (Mixing Line, 19/11/2026, el dueño: "el golem gordo no está bien ubicado")
+	-- su ancla estaba 1,85 studs fuera del centro de la tapa del pedestal y le
+	-- quedaban los pies colgando del borde: se pone en el centro de la tapa
+	local cfIzq = cf("PuntoGolem_Izq")
+	local tapa = self.zona:FindFirstChild("Pedestal_Izq_Tapa", true)
+	if tapa and tapa:IsA("BasePart") then
+		cfIzq = cfIzq - cfIzq.Position + Vector3.new(tapa.Position.X, cfIzq.Position.Y, tapa.Position.Z)
+	end
+	local gI, aI = PC.crearGolem("cabrestante", cfIzq, self.zona)
 	local gD, aD = PC.crearGolem("campanario", cf("PuntoGolem_Der"), self.zona)
 	self.golems = { cabrestante = aI, campanario = aD }
 	self.modelos = { cabrestante = gI, campanario = gD }
@@ -149,6 +157,7 @@ function C:_inicio(d: any)
 	self.iGolpe, self.iPase = 0, 1
 	CZ.marcador(self.zona, self.vivos, self.total)
 	self:_ui("supervivientes", self.vivos, self.total)   -- (Mixing Line) "12 / 12 en pie" desde el principio
+	self:_ui("vidas", P.VIDAS)
 	self:_bucle()
 	if not self.juego then return end
 	-- jugador: intro de cámara (~4.6 s) y 3-2-1 al compás que acaba 1 tiempo antes de t0 (como RC.cuentaAtras)
@@ -314,6 +323,13 @@ function C:_evaluar(t: number)
 	if est.racha > 0 and est.racha % 16 == 0 and (not antes or antes.racha ~= est.racha) then
 		self:_sonar("racha")
 		if self.pita then PC.decir(self.pita, "pita_cuentasaltos", "racha", { s = est.racha }) end
+	end
+	-- (Mixing Line) un tropiezo que no te echa: te quita una vida
+	if not est.eliminado and est.tropiezos > (antes and antes.tropiezos or 0) then
+		self:_sonar("tropiezo")
+		VFX.disparar(self.zona, "tropiezo_otro", { pos = raiz and raiz.Position - Vector3.new(0, 3, 0), sonar = self.ctx.sonar })
+		self:_ui("vidas", est.vidas, true)
+		if self.pita and est.ultimoTropiezo and est.ultimoTropiezo.causa == "silencio" then PC.decir(self.pita, "pita_cuentasaltos", "silencio") end
 	end
 	if est.eliminado and not self.eliminado then self:_caer(est.eliminado.causa) end
 end

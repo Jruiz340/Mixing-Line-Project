@@ -115,13 +115,9 @@ function CS.iniciar(z: Model)
 	end
 
 	-- pisar la alfombra de entrada = apuntarse (además del botón "¡Me apunto!")
-	local pad = z:FindFirstChild("PadEntrada", true) :: BasePart?
-	if pad then
-		pad.Touched:Connect(function(hit)
-			local pl = Players:GetPlayerFromCharacter(hit.Parent)
-			if pl and ronda.estado == "espera" then unirse(pl) end
-		end)
-	end
+	-- (Mixing Line, 19/11/2026) ya NO te apunta pisar la alfombra (sólo el botón
+	-- "¡Me apunto!"): pulsabas X para salir de la cola y, como seguías encima,
+	-- te volvía a apuntar al momento
 
 	rem.OnServerEvent:Connect(function(pl: Player, accion: any, dato: any)
 		if accion == "unirse" then

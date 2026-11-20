@@ -18,12 +18,18 @@
 ]]
 local P = {}
 
-P.BPM_INICIO = 90
-P.BPM_PASO = 10
-P.BPM_MAX = 150
-P.SALTOS_POR_TEMPO = 8
+-- (Mixing Line, 19/11/2026, el dueño: "empieza demasiado rápido y frenético,
+-- demasiado castigador, no es progresivo") antes 90 bpm, +10 cada 8 saltos
+-- hasta 150, silencios desde la 3ª frase, dobles desde la 5ª y un fallo te
+-- echaba. Ahora: 70 bpm, +5 cada 12 saltos hasta 125, 3 frases de
+-- calentamiento, silencios desde la 5ª, dobles desde la 8ª y 3 VIDAS.
+P.BPM_INICIO = 70
+P.BPM_PASO = 5
+P.BPM_MAX = 125
+P.SALTOS_POR_TEMPO = 12
 P.DURACION_MAX = 120          -- s; si quedan varios en pie al final, empate entre los supervivientes
-P.GOLPES_CALENTAR = 8         -- 2 frases sin silencios ni dobles al empezar
+P.GOLPES_CALENTAR = 24        -- 3 frases sin silencios ni dobles al empezar
+P.VIDAS = 3                   -- tropiezos que aguantas: al tercero, fuera
 P.FRASE = 8                   -- golpes por frase (lo que enseña la barra del HUD)
 P.GRAVEDAD = 196.2            -- workspace.Gravity por defecto
 
@@ -32,15 +38,16 @@ function P.ventanas(bpm: number, doble: boolean?)
 	local beat = 60 / bpm
 	if doble then   -- el salto tiene que cubrir los dos pases (±0.15 del tiempo): ventanas más estrechas
 		return {
-			{ tipo = "perfecto", ventana = 0.05, puntos = 3 },
-			{ tipo = "bien", ventana = 0.08, puntos = 2 },
-			{ tipo = "justo", ventana = math.max(0.11, 0.16 * beat), puntos = 1 },
+			{ tipo = "perfecto", ventana = 0.06, puntos = 3 },
+			{ tipo = "bien", ventana = 0.10, puntos = 2 },
+			{ tipo = "justo", ventana = math.max(0.14, 0.2 * beat), puntos = 1 },
 		}
 	end
+	-- (Mixing Line) más margen que en el paquete (antes ±70/120/130-200 ms)
 	return {   -- justo ≈ el margen físico: la cuerda pasa por debajo mientras estás en el aire (±0.3 del tiempo)
-		{ tipo = "perfecto", ventana = 0.07, puntos = 3 },
-		{ tipo = "bien", ventana = 0.12, puntos = 2 },
-		{ tipo = "justo", ventana = math.clamp(0.3 * beat, 0.13, 0.2), puntos = 1 },
+		{ tipo = "perfecto", ventana = 0.08, puntos = 3 },
+		{ tipo = "bien", ventana = 0.14, puntos = 2 },
+		{ tipo = "justo", ventana = math.clamp(0.35 * beat, 0.16, 0.26), puntos = 1 },
 	}
 end
 P.VENTANA_SILENCIO = 0.30     -- fracción del tiempo alrededor del golpe en silencio en la que saltar enreda
@@ -77,9 +84,10 @@ local function frase(r, nFrase: number, gAbs: number): { string }
 	local t = table.create(P.FRASE, "salto") :: { string }
 	if gAbs < P.GOLPES_CALENTAR then return t end
 	-- silencios: 1 por frase desde la 3ª; desde la 6ª, 35% de que haya 2 (nunca seguidos, nunca el 1er golpe)
-	local nSil = 1
-	if nFrase >= 5 and r.n() < 0.35 then nSil = 2 end
-	if nFrase == 2 and r.n() < 0.3 then nSil = 0 end
+	-- (Mixing Line) silencios desde la 5ª frase (la 5ª y la 6ª, a veces sin), 2 desde la 10ª
+	local nSil = if nFrase < 4 then 0 else 1
+	if nFrase >= 9 and r.n() < 0.35 then nSil = 2 end
+	if (nFrase == 4 or nFrase == 5) and r.n() < 0.35 then nSil = 0 end
 	local usados = {}
 	for _ = 1, nSil do
 		for _ = 1, 8 do
@@ -88,8 +96,9 @@ local function frase(r, nFrase: number, gAbs: number): { string }
 		end
 	end
 	-- dobles desde la 5ª frase (40%); desde la 9ª pueden venir 2 seguidos
-	if nFrase >= 4 and r.n() < 0.4 then
-		local nDob = if nFrase >= 8 and r.n() < 0.5 then 2 else 1
+	-- (Mixing Line) dobles desde la 8ª frase (35 %), 2 seguidos desde la 13ª
+	if nFrase >= 7 and r.n() < 0.35 then
+		local nDob = if nFrase >= 12 and r.n() < 0.5 then 2 else 1
 		for _ = 1, 8 do
 			local i = r.entero(2, P.FRASE - nDob + 1)
 			local ok = true
@@ -255,7 +264,21 @@ end
 function P.evaluar(plan: any, saltos: { number }, hasta: number, RC: any?)
 	local juzgar = juzgador(RC)
 	local usado = {}
-	local est = { saltos = 0, perfectos = 0, bien = 0, justos = 0, silencios = 0, racha = 0, rachaMax = 0, eliminado = nil :: any, juicios = {} }
+	local est = { saltos = 0, perfectos = 0, bien = 0, justos = 0, silencios = 0, racha = 0, rachaMax = 0, eliminado = nil :: any, juicios = {},
+		tropiezos = 0, vidas = P.VIDAS }
+	-- (Mixing Line) un fallo quita una vida; con la última, fuera
+	local function tropezar(g: any, causa: string): boolean
+		est.tropiezos += 1
+		est.vidas = math.max(0, P.VIDAS - est.tropiezos)
+		est.racha = 0
+		est.juicios[g.i] = { tipo = "fallo", error = 0, puntos = 0 }
+		est.ultimoTropiezo = { t = g.t, golpe = g.i, causa = causa }
+		if est.tropiezos >= P.VIDAS then
+			est.eliminado = { t = g.t, golpe = g.i, causa = causa }
+			return true
+		end
+		return false
+	end
 	local j0 = 1
 	for _, g in plan.golpes do
 		local doble = g.tipo == "doble"
@@ -277,28 +300,26 @@ function P.evaluar(plan: any, saltos: { number }, hasta: number, RC: any?)
 		while j0 <= #saltos and saltos[j0] + medio < obj - margen do j0 += 1 end
 		if g.tipo == "silencio" then
 			if elegido then
-				est.eliminado = { t = g.t, golpe = g.i, causa = "silencio" }
-				est.juicios[g.i] = { tipo = "fallo", error = 0, puntos = 0 }
-				break
+				usado[elegido] = true
+				if tropezar(g, "silencio") then break end
+			else
+				est.silencios += 1
 			end
-			est.silencios += 1
 		else
-			if not elegido then
-				est.eliminado = { t = g.t, golpe = g.i, causa = "enredo" }
-				est.juicios[g.i] = { tipo = "fallo", error = 0, puntos = 0 }
-				break
+			local res = nil
+			if elegido then
+				usado[elegido] = true
+				res = juzgar(saltos[elegido] + medio, obj, g.bpm, doble)
 			end
-			usado[elegido] = true
-			local res = juzgar(saltos[elegido] + medio, obj, g.bpm, doble)
-			est.juicios[g.i] = res
-			if res.tipo == "fallo" then
-				est.eliminado = { t = g.t, golpe = g.i, causa = "enredo" }
-				break
+			if not res or res.tipo == "fallo" then
+				if tropezar(g, "enredo") then break end
+			else
+				est.juicios[g.i] = res
+				est.saltos += 1
+				est.racha += 1
+				est.rachaMax = math.max(est.rachaMax, est.racha)
+				if res.tipo == "perfecto" then est.perfectos += 1 elseif res.tipo == "bien" then est.bien += 1 else est.justos += 1; est.racha = 0 end
 			end
-			est.saltos += 1
-			est.racha += 1
-			est.rachaMax = math.max(est.rachaMax, est.racha)
-			if res.tipo == "perfecto" then est.perfectos += 1 elseif res.tipo == "bien" then est.bien += 1 else est.justos += 1; est.racha = 0 end
 		end
 	end
 	return est

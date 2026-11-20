@@ -6545,3 +6545,25 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
 - **PUBLICADO** a petición del dueño (19/11): guardado como versión 884 y publicado
   con Alt+P (registro de Studio: "Publish succeeded", 20/11 03:49 UTC). Antes, a
   mitad de la Comba, se publicó la 880 con el Tambor arreglado (03:34 UTC).
+
+### La Comba, segunda vuelta (19/11/2026; el dueño la probó: golem mal colocado, la X de la cola no iba, "demasiado rápido, frenético y castigador, no es progresivo", "mi personaje es invisible al saltar"; visto con Play)
+- **El golem gordo** (Tío Molinete): su ancla del paquete estaba 1,85 studs fuera
+  del centro de la tapa del pedestal (para que su mano cayera en el eje de la
+  cuerda) y le colgaban los pies del borde. Ahora va en el centro de la tapa
+  (`CombaJuego:prepararPersonajes`).
+- **La X**: en el paquete era una IMAGEN, no un botón (`CombaUI` convierte todo
+  `boton_*` en botón). Además pisar la alfombra ya NO apunta a la cola (solo
+  "¡Me apunto!"): al salir te volvía a apuntar por seguir encima.
+- **Más progresivo y menos castigador** (`CombaPatrones`): empieza a 70 bpm
+  (antes 90), sube +5 cada 12 saltos (antes +10 cada 8) hasta 125 (antes 150), 3
+  frases de calentamiento (antes 1), silencios desde la 5ª frase (antes 3ª), dobles
+  desde la 8ª (antes 5ª), ventanas más anchas (±80/140/160-260 ms) y **3 VIDAS**:
+  un fallo (no saltar, a destiempo o saltar en un silencio) quita una vida y la
+  ronda sigue; al tercero, fuera. El servidor juzga igual (mismo `P.evaluar`).
+  En pantalla, "en pie · 2 vidas" y la placa tiembla al perder una. 9,5 s de
+  preparación antes del 3-2-1 (antes 7,5).
+- **Visibilidad**: la cámara de Roblox desvanecía tu personaje al saltar hacia
+  ella. Mientras está abierta la comba, tú siempre visible y los demás jugadores
+  cerca, medio transparentes (0,6), solo en tu pantalla (`MinijuegoComba`).
+- Pruebas: calentamiento sin silencios, empieza a 70, saltar en un silencio quita
+  una vida, tres fallos echan. 434/434.

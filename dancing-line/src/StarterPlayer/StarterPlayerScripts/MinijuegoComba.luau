@@ -205,8 +205,56 @@ function M.start(ctx)
 		end)
 	end
 
+	--[[
+		(19/11/2026, el dueño: "mi personaje es invisible cuando salto; lo ideal
+		es que la skin se vea, y los demás, difuminados para no distraernos pero
+		saber que hay gente jugando") La cámara de Roblox desvanece tu personaje
+		cuando la tiene cerca (al saltar hacia ella). Mientras está abierta la
+		comba: tú, siempre visible; los demás jugadores cerca de la zona, medio
+		transparentes (solo en tu pantalla).
+	]]
+	local RunService = game:GetService("RunService")
+	local visibleOn = false
+	local function transparencia(char, k)
+		for _, d in char:GetDescendants() do
+			if d:IsA("BasePart") or d:IsA("Decal") then
+				d.LocalTransparencyModifier = k
+			end
+		end
+	end
+	local function visibilidad(on)
+		if on == visibleOn then
+			return
+		end
+		visibleOn = on
+		if on then
+			RunService:BindToRenderStep("CombaVisibilidad", Enum.RenderPriority.Camera.Value + 1, function()
+				for _, pl in Players:GetPlayers() do
+					local ch = pl.Character
+					local r = ch and ch:FindFirstChild("HumanoidRootPart")
+					if r then
+						if pl == player then
+							transparencia(ch, 0)
+						else
+							local d = Vector3.new(r.Position.X - centro.X, 0, r.Position.Z - centro.Z).Magnitude
+							transparencia(ch, d < 40 and 0.6 or 0)
+						end
+					end
+				end
+			end)
+		else
+			RunService:UnbindFromRenderStep("CombaVisibilidad")
+			for _, pl in Players:GetPlayers() do
+				if pl ~= player and pl.Character then
+					transparencia(pl.Character, 0)
+				end
+			end
+		end
+	end
+
 	local function cerrar()
 		abierto = false
+		visibilidad(false)
 		callarBucles()
 		velarPlaza(false)
 		if ui then
@@ -317,6 +365,7 @@ function M.start(ctx)
 		if e == "cuenta" or e == "juego" then
 			abierto = true
 			velarPlaza(true)
+			visibilidad(true)
 			return
 		end
 		local pad = zona:FindFirstChild("PadEntrada", true)
@@ -329,6 +378,7 @@ function M.start(ctx)
 				fueraDelPad = false
 				abierto = true
 				velarPlaza(true)
+				visibilidad(true)
 				sonar("ambiente")
 				juego:abrirMenu()
 			end
