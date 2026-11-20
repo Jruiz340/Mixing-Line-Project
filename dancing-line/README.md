@@ -6471,3 +6471,6 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
 - Las texturas de efectos `anillo_golpe`, `anillo_roto` y `polvo` estaban aún
   procesándose en Roblox al probar ("No asset content representation"):
   mirarlas otra vez.
+- **PUBLICADO** a petición del dueño ("Publícalo", 19/11): guardado como
+  versión 876 y publicado con Alt+P (registro de Studio: "Publish succeeded",
+  20/11 02:56 UTC). Va el Tambor del Compás con el modo Dúo.

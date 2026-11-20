@@ -2,7 +2,7 @@
 
 ## TURNO DE TRABAJO (19/11/2026, noche) — LEER PRIMERO
 `PENDIENTES.md`, sección **000000000**: EL TAMBOR DEL COMPÁS (minijuego 1 de
-5 del dueño) montado y con el MODO DÚO activo (`TamborDuoService`). Falta
+5 del dueño) montado, con el MODO DÚO activo (`TamborDuoService`) y PUBLICADO (v876). Falta
 probar el dúo con dos jugadores reales. Sin push; sin publicar.
 
 ## TURNO DE TRABAJO (18/11/2026, última noche) — LEER PRIMERO

@@ -7,7 +7,7 @@ sitio de Eco del ritmo, golem Metrónomo + Maestra + Garzón, 12 frases,
 juicio, fiebre, rangos, premio 2 notas/frase), 4 hojas de sonido subidas,
 interfaz de la plaza escondida mientras juegas, y el **MODO DÚO** activo
 (`TamborDuoService`, remoto `TamborDuo`). Visto con Play (solo entero; dúo con
-un compañero simulado).
+un compañero simulado). PUBLICADO el 19/11 (versión 876).
 FALTA:
 - Probar el Dúo con DOS jugadores de verdad (Studio: Test → 2 jugadores).
 - Que el dueño lo mire y diga qué cambiar; publicar solo si lo pide.
