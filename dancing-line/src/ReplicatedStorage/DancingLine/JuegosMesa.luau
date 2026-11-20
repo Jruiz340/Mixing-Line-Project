@@ -1709,8 +1709,9 @@ local ataxx = def({
 	turnTime = 45,
 	tipo = "mover",
 	celda = 1,
-	colores = { { 196, 72, 60 }, { 60, 104, 168 } },
-	nombres = { "rojas", "azules" },
+	-- (19/11/2026) las gemas de Grok: verdes y moradas
+	colores = { { 72, 160, 96 }, { 130, 84, 170 } },
+	nombres = { "verdes", "moradas" },
 	tablero = { fondo = { 60, 54, 50 }, a = { 190, 180, 166 }, b = { 168, 158, 146 } },
 	ayuda = "A una casilla te clonas; a dos, saltas. Las del otro que queden a tu lado se vuelven tuyas.",
 	maxPlies = 250,
@@ -1777,7 +1778,7 @@ function ataxx.evaluar(state, side)
 	return cuenta(ataxx, state.board, side) - cuenta(ataxx, state.board, otro(side))
 end
 function ataxx.info(state)
-	return string.format("Rojas %d · Azules %d", cuenta(ataxx, state.board, 1), cuenta(ataxx, state.board, 2))
+	return string.format("Verdes %d · Moradas %d", cuenta(ataxx, state.board, 1), cuenta(ataxx, state.board, 2))
 end
 ataxx.profundidad = 1
 
@@ -1792,8 +1793,9 @@ local serpientes = def({
 	turnTime = 25,
 	tipo = "dado",
 	celda = 0.82,
-	colores = { { 196, 72, 60 }, { 60, 104, 168 } },
-	nombres = { "rojo", "azul" },
+	-- (19/11/2026) los peones de Grok: claro y oscuro
+	colores = { { 236, 222, 196 }, { 74, 54, 40 } },
+	nombres = { "claro", "oscuro" },
 	tablero = { fondo = { 92, 66, 46 }, a = { 239, 227, 200 }, b = { 222, 204, 168 } },
 	ficha = "ficha",
 	ayuda = "Tira el dado y avanza. Las escaleras suben, las serpientes bajan. Hay que caer justo en la 100.",

@@ -1,0 +1,356 @@
+{
+ "marco_cuadro": {
+  "archivo": "png/marco/marco_cuadro.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Marco solo (nogal tallado, filete y escuadras de latón). Centro opaco: el lienzo va encima en (78,78,868,868) si usas los lienzos sueltos.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cuadro_cinco_en_linea": {
+  "archivo": "png/cuadros/cuadro_cinco_en_linea.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Cinco en línea: Una mano coloca la quinta piedra de la diagonal junto a la ventana, al atardecer. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "cinco_en_linea"
+ },
+ "lienzo_cinco_en_linea": {
+  "archivo": "png/lienzos/lienzo_cinco_en_linea.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Cinco en línea: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "cinco_en_linea"
+ },
+ "cuadro_hex": {
+  "archivo": "png/cuadros/cuadro_hex.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Hex: Un camino de fichas rojas cruza el rombo de casillas hexagonales como un río; el azul intenta cortarlo. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "hex"
+ },
+ "lienzo_hex": {
+  "archivo": "png/lienzos/lienzo_hex.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Hex: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "hex"
+ },
+ "cuadro_tres_en_raya": {
+  "archivo": "png/cuadros/cuadro_tres_en_raya.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Tres en raya gigante: Tablero de nueve subtableros con incrustaciones de latón; dos ya ganados con una X y una O grandes. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "tres_en_raya"
+ },
+ "lienzo_tres_en_raya": {
+  "archivo": "png/lienzos/lienzo_tres_en_raya.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Tres en raya gigante: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "tres_en_raya"
+ },
+ "cuadro_go": {
+  "archivo": "png/cuadros/cuadro_go.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Go: Partida a medias en un tablero gastado, té humeante, hoja de arce y farol de papel. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "go"
+ },
+ "lienzo_go": {
+  "archivo": "png/lienzos/lienzo_go.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Go: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "go"
+ },
+ "cuadro_mancala": {
+  "archivo": "png/cuadros/cuadro_mancala.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Mancala: Manos que siembran semillas de cristal en los hoyos tallados, junto al fuego. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "mancala"
+ },
+ "lienzo_mancala": {
+  "archivo": "png/lienzos/lienzo_mancala.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Mancala: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "mancala"
+ },
+ "cuadro_nim": {
+  "archivo": "png/cuadros/cuadro_nim.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Nim: Palitos en filas sobre fieltro oscuro; una mano retira uno a la luz de una vela. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "nim"
+ },
+ "lienzo_nim": {
+  "archivo": "png/lienzos/lienzo_nim.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Nim: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "nim"
+ },
+ "cuadro_zorro_ocas": {
+  "archivo": "png/cuadros/cuadro_zorro_ocas.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "El zorro y las ocas: El zorro rodeado por la bandada en un corral nevado, sendero en cruz bajo la nieve. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "zorro_ocas"
+ },
+ "lienzo_zorro_ocas": {
+  "archivo": "png/lienzos/lienzo_zorro_ocas.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "El zorro y las ocas: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "zorro_ocas"
+ },
+ "cuadro_hasami": {
+  "archivo": "png/cuadros/cuadro_hasami.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Hasami shogi: Tablero de arce y nogal junto a la ventana, con las pinzas de latón al lado. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "hasami"
+ },
+ "lienzo_hasami": {
+  "archivo": "png/lienzos/lienzo_hasami.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Hasami shogi: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "hasami"
+ },
+ "cuadro_avance": {
+  "archivo": "png/cuadros/cuadro_avance.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Avance (breakthrough): Dos filas de peones frente a frente; uno claro ha llegado al otro extremo y recibe la luz. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "avance"
+ },
+ "lienzo_avance": {
+  "archivo": "png/lienzos/lienzo_avance.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Avance (breakthrough): el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "avance"
+ },
+ "cuadro_clobber": {
+  "archivo": "png/cuadros/cuadro_clobber.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Clobber: Losa de pizarra mojada llena de cantos; uno claro golpea al vecino y salpica. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "clobber"
+ },
+ "lienzo_clobber": {
+  "archivo": "png/lienzos/lienzo_clobber.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Clobber: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "clobber"
+ },
+ "cuadro_konane": {
+  "archivo": "png/cuadros/cuadro_konane.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Konane: Losa volcánica con cantos negros y blancos en una terraza junto al mar, al ponerse el sol. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "konane"
+ },
+ "lienzo_konane": {
+  "archivo": "png/lienzos/lienzo_konane.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Konane: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "konane"
+ },
+ "cuadro_alquerque": {
+  "archivo": "png/cuadros/cuadro_alquerque.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Alquerque: Tablero de piedra con la retícula de diagonales en un patio con arco y olivo. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "alquerque"
+ },
+ "lienzo_alquerque": {
+  "archivo": "png/lienzos/lienzo_alquerque.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Alquerque: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "alquerque"
+ },
+ "cuadro_tablut": {
+  "archivo": "png/cuadros/cuadro_tablut.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Tablut: El rey con corona de latón y sus defensores en el centro de una casa de madera junto al fuego. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "tablut"
+ },
+ "lienzo_tablut": {
+  "archivo": "png/lienzos/lienzo_tablut.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Tablut: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "tablut"
+ },
+ "cuadro_ataxx": {
+  "archivo": "png/cuadros/cuadro_ataxx.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Ataxx: Gemas verdes y moradas que se multiplican por la cuadrícula como musgo. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "ataxx"
+ },
+ "lienzo_ataxx": {
+  "archivo": "png/lienzos/lienzo_ataxx.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Ataxx: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "ataxx"
+ },
+ "cuadro_serpientes": {
+  "archivo": "png/cuadros/cuadro_serpientes.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Serpientes y escaleras: Tablero de pergamino con escaleras de madera, serpientes verde musgo, peones y dado. 1024x1024 con marco.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "serpientes"
+ },
+ "lienzo_serpientes": {
+  "archivo": "png/lienzos/lienzo_serpientes.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Serpientes y escaleras: el lienzo sin marco (por si haces el marco en 3D).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "juego": "serpientes"
+ },
+ "estandarte_entrada": {
+  "archivo": "png/estandartes/estandarte_entrada.png",
+  "w": 512,
+  "h": 1536,
+  "uso": "Estandarte de la ENTRADA: paño granate, bordado de latón con dado y laurel, sello de cera rojo, borlas. 512x1536, fondo transparente.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "estandarte_fondo": {
+  "archivo": "png/estandartes/estandarte_fondo.png",
+  "w": 512,
+  "h": 1536,
+  "uso": "Estandarte de la PARED DEL FONDO: paño verde azulado, bordado de latón con panal hex y laurel, sello verde. 512x1536.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cartel_dados": {
+  "archivo": "png/carteles/cartel_dados.png",
+  "w": 768,
+  "h": 1024,
+  "uso": "Cartel de DADOS: dos dados de madera (Blender) sobre rayos de sol, pergamino y filetes de tinta y latón. 768x1024, sin texto (la cinta inferior queda libre).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cartel_trofeo": {
+  "archivo": "png/carteles/cartel_trofeo.png",
+  "w": 768,
+  "h": 1024,
+  "uso": "Cartel del TROFEO: copa de latón (la misma de la pantalla final). 768x1024.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cartel_automata": {
+  "archivo": "png/carteles/cartel_automata.png",
+  "w": 768,
+  "h": 1024,
+  "uso": "Cartel del AUTÓMATA: el contrincante de automata-v5 en 3/4, contento. 768x1024.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ }
+}

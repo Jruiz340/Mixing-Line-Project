@@ -232,7 +232,7 @@ verdad, al FINAL; los modos de juego, más adelante.
 - Filtrar la nota del dueño al rechazar niveles (no urge).
 - Subir a GitHub cuando lo pidas (ahora no).
 
-## 000000. A MEDIAS (19/11, madrugada; se acabó el uso) — LEER PRIMERO
+## 000000. HECHO (19/11): juegos de mesa v5 de Grok montados (README "Los juegos de mesa v5 de Grok, montados")
 Paquete de Grok de los juegos de mesa (tablero-v5 + fichas-v5) en
 `dancing-line/assets/grok/juegos-mesa-v5/`: las 122 imágenes SUBIDAS (ids en
 `KitV4/IdsMesaV5.luau`; 6 achicadas a 1024 px, su factor en `I.ESCALA`).
@@ -246,3 +246,9 @@ en `V5.TABLERO_CENTRO` con `V5.marco`, capa de sprites encima de las casillas
 (`V5.ficha`), tarjetas en paint (`V5.retrato`, `V5.fichaDeLado`, `V5.brillo`),
 `V5.reloj`, `V5.final` al acabar; ataxx a verdes/moradas y serpientes a
 claro/oscuro. Probar con Play y publicar si el dueño lo pide.
+FALTA de los juegos de mesa v5: la versión de MÓVIL (hoja inferior,
+`hoja_inferior` + `hoja_asa`), el giro animado del Reversi (`reversi_giro_1..3`),
+el dado animado en serpientes (`dado_1..6`), las bandejas de capturas, el
+autómata en 3D sentado en la silla de la máquina (hay hoja de referencia en
+`automata-v5/png/referencia`), y que el dueño lo mire y diga qué cambiar.
+OJO: si Studio se reinicia, darle a "Connect" en el plugin de Rojo.

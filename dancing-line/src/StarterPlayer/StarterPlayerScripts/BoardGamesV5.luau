@@ -142,14 +142,14 @@ function V5.armar(panel, labels)
 	local pista = V5.img(turno, "turno_pista", 58, 2, 708, 50, { 42, 36, 582, 40 }, 1)
 	r.relleno = V5.img(pista, "turno_relleno", 0, 0, 708, 50, { 42, 36, 582, 40 }, 2)
 	r.rellenoAncho = 708 * K
-	recolocar(labels.status, turno, 88, 8, 660, 38, 19 * K + 2, TINTA, "izq", 4)
+	recolocar(labels.status, turno, 88, 8, 660, 38, 19 * K + 5, TINTA, "izq", 4)
 	local esfera = V5.img(turno, "reloj_esfera", -9.62, -9.62, 71.25, 71.25, nil, 5)
 	r.arco = V5.img(esfera, "reloj_arco_100", 0, 0, 71.25, 71.25, nil, 6)
 	r.segundos = V5.texto(esfera, "", 5.62, 5.62, 60, 58, 22 * K + 2, CREMA, Enum.FontWeight.Heavy, nil, 7)
 	-- el separador y la cinta de ayuda
 	V5.img(panel, "separador_laton", 114, 859, 612, 36, nil, 1)
 	local cinta = V5.img(panel, "cinta_info", 70, 964, 700, 64, { 104, 62, 696, 66 }, 1)
-	recolocar(labels.hint, cinta, 44, 6, 612, 50, 15 * K + 3, TINTA, nil, 3)
+	recolocar(labels.hint, cinta, 44, 6, 612, 50, 15 * K + 7, TINTA, nil, 3)
 	labels.hint.TextWrapped = true
 	labels.hint.TextScaled = false
 	-- el marco y el fondo del tablero (se ajustan a cada juego)
@@ -441,6 +441,125 @@ function V5.final(panel)
 	api.frame = f
 	local _ = pista
 	return api
+end
+
+-- (19/11/2026) EL AUTÓMATA (automata-v5): su cara según el ánimo
+V5.ANIMO = {
+	neutral = "automata_retrato_neutral",
+	pensando = "automata_retrato_pensando",
+	contento = "automata_retrato_contento",
+	sorpresa = "automata_retrato_sorpresa",
+	triste = "automata_retrato_triste",
+}
+function V5.automata(img, animo)
+	img.Image = I[V5.ANIMO[animo] or V5.ANIMO.neutral] or ""
+	img.ScaleType = Enum.ScaleType.Crop
+end
+
+-- sus globos sobre su tarjeta: normal, grito ("¡Tu turno!") y pensando
+-- (tres puntos que se mueven). Cola a la izquierda, como en la maqueta.
+local GLOBO = {
+	normal = { "globo_normal_izq", { 124, 70, 350, 130 }, 236, 120 },
+	grito = { "globo_grito_izq", { 112, 96, 264, 126 }, 186, 126 },
+	pensando = { "globo_pensando_izq", { 112, 72, 228, 86 }, 150, 105 },
+}
+function V5.globo(tarjeta)
+	local g = Instance.new("ImageLabel")
+	g.Name = "GloboMaquina"
+	g.BackgroundTransparency = 1
+	g.ScaleType = Enum.ScaleType.Slice
+	g.ZIndex = 12
+	g.Visible = false
+	g.Parent = tarjeta.frame
+	local t = Instance.new("TextLabel")
+	t.BackgroundTransparency = 1
+	t.FontFace = Font.new(NUNITO, Enum.FontWeight.Heavy)
+	t.TextColor3 = TINTA
+	t.TextScaled = true
+	t.TextWrapped = true
+	t.Position = UDim2.new(0, 24 * K, 0, 16 * K)
+	t.Size = UDim2.new(1, -48 * K, 1, -48 * K)
+	t.ZIndex = 13
+	t.Parent = g
+	local tope = Instance.new("UITextSizeConstraint")
+	tope.MaxTextSize = 18
+	tope.Parent = t
+	local puntos = V5.img(g, "puntos_pensando_1", 0, 0, 68, 28, nil, 13)
+	puntos.AnchorPoint = Vector2.new(0.5, 0.5)
+	puntos.Position = UDim2.fromScale(0.55, 0.42)
+	local api = {}
+	local turno, pensando = 0, false
+	local function poner(tipo)
+		local d = GLOBO[tipo]
+		g.Image = I[d[1]] or ""
+		g.SliceCenter = Rect.new(d[2][1], d[2][2], d[2][3], d[2][4])
+		g.SliceScale = 0.5 * K
+		g.Position = U(150, -d[4] + 18)
+		g.Size = U(d[3], d[4])
+	end
+	function api.decir(tipo, texto, dur)
+		pensando = false
+		turno += 1
+		local mio = turno
+		poner(tipo)
+		t.Text = texto
+		t.Visible = true
+		puntos.Visible = false
+		g.Visible = true
+		g.ImageTransparency = 1
+		TweenService:Create(g, TweenInfo.new(0.18), { ImageTransparency = 0 }):Play()
+		task.delay(dur or 2, function()
+			if turno == mio and not pensando then
+				g.Visible = false
+			end
+		end)
+	end
+	function api.pensar(on)
+		if on == pensando then
+			return
+		end
+		pensando = on
+		turno += 1
+		if on then
+			poner("pensando")
+			t.Visible = false
+			puntos.Visible = true
+			g.Visible = true
+			task.spawn(function()
+				local k = 1
+				while pensando do
+					puntos.Image = I["puntos_pensando_" .. k] or ""
+					k = k % 3 + 1
+					task.wait(0.25)
+				end
+			end)
+		else
+			g.Visible = false
+		end
+	end
+	function api.ocultar()
+		pensando = false
+		turno += 1
+		g.Visible = false
+	end
+	return api
+end
+
+-- (19/11/2026) marcas-v5: una marca sobre una casilla (última jugada, brillo
+-- de la ficha elegida), dentro de su sitio de la capa de fichas
+function V5.marca(parent, id, escala, z)
+	local m = Instance.new("ImageLabel")
+	m.Name = id
+	m.BackgroundTransparency = 1
+	m.Image = I[id] or ""
+	m.ScaleType = Enum.ScaleType.Fit
+	m.AnchorPoint = Vector2.new(0.5, 0.5)
+	m.Position = UDim2.fromScale(0.5, 0.5)
+	m.Size = UDim2.fromScale(escala, escala)
+	m.ZIndex = z or 0
+	m.Visible = false
+	m.Parent = parent
+	return m
 end
 
 return V5

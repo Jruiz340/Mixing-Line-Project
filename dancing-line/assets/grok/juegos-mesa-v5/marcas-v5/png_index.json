@@ -1,0 +1,132 @@
+{
+ "ultimo_movimiento_esquinas": {
+  "archivo": "png/ultimo_movimiento_esquinas.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Última jugada: 4 escuadras de latón en las esquinas de la casilla (no tapan la ficha). Encima de la casilla, debajo de la ficha.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": "aparecer"
+ },
+ "ultimo_movimiento_aro": {
+  "archivo": "png/ultimo_movimiento_aro.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Última jugada (alternativa): aro fino de latón. En hex, alrededor de la ficha (130 % de la casilla); en go, pequeño ENCIMA de la piedra (55 % de la casilla).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": "aparecer"
+ },
+ "jugada_legal_punto": {
+  "archivo": "png/jugada_legal_punto.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Jugada legal: punto crema con contorno oscuro (~25 % de la casilla). Opcional: latido suave de escala 0.9-1.0.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": "latido"
+ },
+ "jugada_captura_aro": {
+  "archivo": "png/jugada_captura_aro.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Captura posible: aro crema con contorno oscuro alrededor de la ficha que se puede comer (no la tapa).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": "latido"
+ },
+ "jugada_captura_aro_pequeno": {
+  "archivo": "png/jugada_captura_aro_pequeno.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Captura posible en casilla vacía de destino (salto de damas/alquerque/konane): aro pequeño.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": "latido"
+ },
+ "seleccion_brillo": {
+  "archivo": "png/seleccion_brillo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Ficha seleccionada: brillo cálido en anillo, DEBAJO de la ficha (BlendMode normal; si quieres más luz, duplica con transparencia 0.5).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": "respirar"
+ },
+ "subtablero_ganado_claro": {
+  "archivo": "png/subtablero_ganado_claro.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Subtablero ganado (tres en raya gigante), tinte claro (para tableros oscuros). 9-slice: estíralo sobre el subtablero; encima va marca_x_grande / marca_o_grande de fichas-v5.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   64,
+   64,
+   192,
+   192
+  ],
+  "pad": 0,
+  "anim": "aparecer"
+ },
+ "subtablero_ganado_oscuro": {
+  "archivo": "png/subtablero_ganado_oscuro.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Subtablero ganado, tinte oscuro (para tableros claros / pergamino). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   64,
+   64,
+   192,
+   192
+  ],
+  "pad": 0,
+  "anim": "aparecer"
+ },
+ "banda_hex_roja": {
+  "archivo": "png/banda_hex_roja.png",
+  "w": 512,
+  "h": 40,
+  "uso": "Banda de borde hex ROJA (arriba y abajo). 9-slice horizontal; gírala al ángulo del borde.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   24,
+   0,
+   488,
+   40
+  ],
+  "pad": 0,
+  "anim": null
+ },
+ "banda_hex_azul": {
+  "archivo": "png/banda_hex_azul.png",
+  "w": 512,
+  "h": 40,
+  "uso": "Banda de borde hex AZUL (izquierda y derecha). 9-slice horizontal; gírala al ángulo del borde (60°).",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   24,
+   0,
+   488,
+   40
+  ],
+  "pad": 0,
+  "anim": null
+ },
+ "bordes_hex_superpuesto": {
+  "archivo": "png/bordes_hex_superpuesto.png",
+  "w": 1610,
+  "h": 1032,
+  "uso": "Las 4 bandas ya colocadas: misma imagen y caja que marco_tablero_hex (tablero-v5). Ponla justo encima del marco y debajo de las casillas. Rojo arriba/abajo, azul izquierda/derecha.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "anim": null
+ }
+}

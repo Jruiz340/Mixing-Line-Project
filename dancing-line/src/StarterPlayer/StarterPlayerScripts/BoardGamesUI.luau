@@ -19,6 +19,8 @@ local Players = game:GetService("Players")
 
 local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local BoardGames = require(Modules:WaitForChild("BoardGames"))
+-- (19/11/2026) el dibujo v5 de Grok (tablero-v5 + fichas-v5)
+local V5 = require(script.Parent:WaitForChild("BoardGamesV5"))
 
 local BoardGamesUI = {}
 
@@ -78,11 +80,12 @@ function BoardGamesUI.start(ctx)
 	panel.Name = "BoardPanel"
 	panel.AnchorPoint = Vector2.new(1, 0.5)
 	panel.Position = UDim2.new(1, -18, 0.5, 0)
-	panel.Size = UDim2.new(0, 400, 0, 590)
+	-- (19/11/2026) el panel v5: 840x1032 de la maqueta de Grok, por V5.K
+	panel.Size = UDim2.fromOffset(V5.PANEL.X, V5.PANEL.Y)
 	panel.BackgroundTransparency = 1
 	panel.Visible = false
 	panel.Parent = ctx.gui
-	UI.fit(panel, 1280, 760, 0.55, 1)
+	UI.fit(panel, 1280, 790, 0.45, 1)
 	-- el tablón de madera v5 de fondo
 	do
 		local I = require(Modules:WaitForChild("KitV4"):WaitForChild("IdsV5"))
@@ -96,6 +99,7 @@ function BoardGamesUI.start(ctx)
 		fondo.Size = UDim2.fromScale(1, 1)
 		fondo.ZIndex = 0
 		fondo.Parent = panel
+		fondo.Visible = false -- (19/11/2026) ahora el nogal del panel v5
 		self.I = I
 	end
 
@@ -118,23 +122,26 @@ function BoardGamesUI.start(ctx)
 
 	local board = Instance.new("Frame")
 	board.Name = "Board"
-	board.AnchorPoint = Vector2.new(0.5, 0)
-	board.Position = UDim2.new(0.5, 0, 0, 98)
-	board.Size = UDim2.new(0, 360, 0, 360)
+	board.AnchorPoint = Vector2.new(0.5, 0.5)
+	board.Position = UDim2.fromOffset(V5.TABLERO_CENTRO.X, V5.TABLERO_CENTRO.Y)
+	board.Size = UDim2.new(0, 300, 0, 300)
 	board.BackgroundColor3 = rgb(120, 84, 60)
+	board.BackgroundTransparency = 1
+	board.ZIndex = 2
 	board.Parent = panel
-	UI.corner(board, 10)
 
 	local buttons = Instance.new("Frame")
 	buttons.BackgroundTransparency = 1
-	buttons.AnchorPoint = Vector2.new(0.5, 1)
-	buttons.Position = UDim2.new(0.5, 0, 1, -34)
-	buttons.Size = UDim2.new(1, -32, 0, 54)
+	-- (19/11/2026) la fila de botones de la maqueta v5 (y = 870)
+	buttons.AnchorPoint = Vector2.new(0.5, 0)
+	buttons.Position = UDim2.new(0.5, 0, 0, 870 * V5.K)
+	buttons.Size = UDim2.new(1, -20, 0, 108 * V5.K)
+	buttons.ZIndex = 5
 	buttons.Parent = panel
 	local list = Instance.new("UIListLayout")
 	list.FillDirection = Enum.FillDirection.Horizontal
 	list.HorizontalAlignment = Enum.HorizontalAlignment.Center
-	list.Padding = UDim.new(0, 10)
+	list.Padding = UDim.new(0, -12 * V5.K)
 	list.Parent = buttons
 	local function ask(what, arg)
 		local data = self.data
@@ -151,30 +158,18 @@ function BoardGamesUI.start(ctx)
 		end)
 	end
 	-- botones de madera v5 (el claro, de pergamino, para lo principal)
-	local function boton(nombre, texto, ancho, claro, fn)
-		local b = Instance.new("ImageButton")
-		b.Name = nombre
-		b.BackgroundTransparency = 1
-		b.AutoButtonColor = false
-		b.Image = (claro and self.I.r_boton_principal_normal or self.I.r_boton_secundario_normal) or ""
-		b.ScaleType = Enum.ScaleType.Slice
-		b.SliceCenter = Rect.new(52, 52, 464, 114)
-		b.SliceScale = 0.32
-		b.Size = UDim2.new(0, ancho, 0, 52)
-		b.Parent = buttons
-		local t = Instance.new("TextLabel")
-		t.BackgroundTransparency = 1
-		t.Size = UDim2.fromScale(1, 1)
-		t.FontFace = Font.new(NUNITO, Enum.FontWeight.ExtraBold)
-		t.TextSize = 18
-		t.TextColor3 = claro and rgb(42, 29, 21) or CREMA
-		t.Text = texto
-		t.Parent = b
-		b.Activated:Connect(function()
-			pcall(UI.click)
-			fn()
-		end)
-		return b
+	-- (19/11/2026) los botones v5: oro solo para "Contra la máquina",
+	-- madera para Rendirse y pergamino para lo demás, cada uno con su icono
+	local ESTILO_BOTON = {
+		Bot = { "oro", "maquina", 340 },
+		Resign = { "madera", "bandera", 276 },
+		Again = { "pergamino", "reiniciar", 300 },
+		Pass = { "pergamino", "pasar", 276 },
+		Dice = { "pergamino", "dado", 300 },
+	}
+	local function boton(nombre, texto, _ancho, _claro, fn)
+		local e = ESTILO_BOTON[nombre] or { "pergamino", nil, 276 }
+		return V5.boton(buttons, nombre, texto, e[1], e[2], e[3], fn, UI.click)
 	end
 	local botButton = boton("Bot", "Contra la máquina", 250, true, function()
 		ask("bot")
@@ -196,6 +191,12 @@ function BoardGamesUI.start(ctx)
 	local hint = label("Salta para levantarte (a media partida es rendirse).", 12, 0, 18, NEUTRO)
 	hint.AnchorPoint = Vector2.new(0, 1)
 	hint.Position = UDim2.new(0, 16, 1, -10)
+	-- (19/11/2026) el panel v5: nogal, cabecera de pergamino, tarjetas de los
+	-- dos jugadores, barra de turno con reloj, cinta de ayuda, marco del
+	-- tablero y la tarjeta del final (BoardGamesV5)
+	local v5 = V5.armar(panel, { title = title, who = who, status = status, hint = hint })
+	local finalV5 = V5.final(panel)
+	local globoV5 = V5.globo(v5.der)
 
 	----------------------------------------------------------------
 	-- (18/11/2026) CÓMO SE JUEGA (el dueño: "debe haber un mini tutorial o
@@ -209,8 +210,8 @@ function BoardGamesUI.start(ctx)
 	local hoja = Instance.new("Frame")
 	hoja.Name = "ComoSeJuega"
 	hoja.AnchorPoint = Vector2.new(0.5, 0)
-	hoja.Position = UDim2.new(0.5, 0, 0, 92)
-	hoja.Size = UDim2.new(1, -30, 1, -110)
+	hoja.Position = UDim2.new(0.5, 0, 0, 262 * V5.K)
+	hoja.Size = UDim2.new(1, -60 * V5.K, 0, 600 * V5.K)
 	hoja.BackgroundColor3 = rgb(241, 229, 202)
 	hoja.ZIndex = 20
 	hoja.Visible = false
@@ -431,10 +432,22 @@ function BoardGamesUI.start(ctx)
 		ganFrames = {}
 		local jd = J.DEFS[data.game]
 		local hexCols = (jd and jd.hex) and (g.rows - 1) / 2 or 0
-		local size = math.floor(math.min(360 / (g.cols + hexCols), 360 / g.rows))
+		-- (19/11/2026) el hueco del tablero v5 (los largos, como el mancala, más anchos)
+		local size = math.floor(math.min(680 * V5.K / (g.cols + hexCols), V5.TABLERO_MAX / g.rows))
 		board.Size = UDim2.new(0, size * (g.cols + hexCols) + 8, 0, size * g.rows + 8)
 		board.BackgroundColor3 = jd and c3(jd.tablero.fondo, rgb(92, 66, 46)) or data.game == "cuatro" and rgb(74, 52, 36) or data.game == "tres" and rgb(239, 227, 200)
 			or data.game == "reversi" and rgb(16, 52, 32) or rgb(120, 84, 60)
+		-- (19/11/2026) v5: el marco de nogal y latón y el fondo (madera,
+		-- fieltro, pergamino) alrededor; las fichas, como imágenes, en una
+		-- capa encima de todas las casillas
+		board.BackgroundTransparency = 1
+		V5.marco(v5, board, data.game)
+		local capa = Instance.new("Frame")
+		capa.Name = "Fichas"
+		capa.BackgroundTransparency = 1
+		capa.Size = UDim2.fromScale(1, 1)
+		capa.ZIndex = 8
+		capa.Parent = board
 		for sr = 1, g.rows do
 			for sc = 1, g.cols do
 				local r, c = screenToBoard(data, sr, sc, g.rows, g.cols)
@@ -448,6 +461,25 @@ function BoardGamesUI.start(ctx)
 				b.Position = UDim2.new(0, 4 + (sc - 1) * size + dx, 0, 4 + (sr - 1) * size)
 				b.Size = UDim2.new(0, size, 0, size)
 				b.Parent = board
+				local sitio = Instance.new("Frame")
+				sitio.BackgroundTransparency = 1
+				sitio.Position, sitio.Size = b.Position, b.Size
+				sitio.Parent = capa
+				local spr = Instance.new("ImageLabel")
+				spr.Name = "Sprite"
+				spr.BackgroundTransparency = 1
+				spr.AnchorPoint = Vector2.new(0.5, 0.5)
+				spr.Position = UDim2.fromScale(0.5, 0.5)
+				spr.ScaleType = Enum.ScaleType.Fit
+				spr.Visible = false
+				spr.ZIndex = 2
+				spr.Parent = sitio
+				-- (19/11/2026) marcas-v5: la última jugada (escuadras de latón; un
+				-- aro en el go, el cinco en línea y el Hex) y el brillo de la
+				-- ficha elegida, debajo de la ficha
+				local enCruces = jd and (jd.hex or (jd.tablero.lineas and not jd.tablero.diagonales and not jd.valida))
+				local ultima = V5.marca(sitio, enCruces and "ultimo_movimiento_aro" or "ultimo_movimiento_esquinas", enCruces and 1.15 or 1, 1)
+				local brillo = V5.marca(sitio, "seleccion_brillo", 1.45, 1)
 				if jd then
 					local kind = J.casilla(data.game, r, c)
 					if not kind then
@@ -569,6 +601,40 @@ function BoardGamesUI.start(ctx)
 				else
 					b.BackgroundColor3 = (r + c) % 2 == 0 and rgb(120, 84, 60) or rgb(246, 232, 204)
 				end
+				-- (19/11/2026) v5: las casillas dejan ver la madera o el fieltro
+				-- de debajo; el go y el cinco en línea, con su rejilla de tinta;
+				-- el Hex, con casillas de arce; el mancala, con hoyos tallados
+				if b.BackgroundTransparency < 1 then
+					b.BackgroundTransparency = 0.35
+				end
+				if jd and J.casilla(data.game, r, c) then
+					local tb5 = jd.tablero
+					local img5, esc5 = nil, 1
+					if tb5.lineas and not tb5.diagonales and not jd.valida then
+						img5 = "rejilla_go_madera"
+					elseif jd.hex then
+						img5, esc5 = "casilla_hex_clara", 1.1
+					elseif jd.ficha == "semillas" then
+						img5, esc5 = "mancala_hoyo", 1.24
+					end
+					if img5 and V5.I[img5] then
+						b.BackgroundTransparency = 1
+						local st = b:FindFirstChildOfClass("UIStroke")
+						if st then
+							st.Thickness = 0
+						end
+						local fondo5 = Instance.new("ImageLabel")
+						fondo5.Name = "Fondo5"
+						fondo5.BackgroundTransparency = 1
+						fondo5.Image = V5.I[img5]
+						fondo5.ScaleType = img5 == "rejilla_go_madera" and Enum.ScaleType.Stretch or Enum.ScaleType.Fit
+						fondo5.AnchorPoint = Vector2.new(0.5, 0.5)
+						fondo5.Position = UDim2.fromScale(0.5, 0.5)
+						fondo5.Size = UDim2.fromScale(esc5, img5 == "casilla_hex_clara" and 1.25 or esc5)
+						fondo5.ZIndex = 0
+						fondo5.Parent = b
+					end
+				end
 				-- La ficha: un circulo (o una letra de ajedrez).
 				local piece = Instance.new("Frame")
 				piece.Name = "Piece"
@@ -605,6 +671,17 @@ function BoardGamesUI.start(ctx)
 				dot.ZIndex = 3
 				dot.Visible = false
 				dot.Parent = b
+				-- (19/11/2026) marcas-v5: el punto crema con contorno
+				dot.BackgroundTransparency = 1
+				local punto = Instance.new("ImageLabel")
+				punto.Name = "Punto"
+				punto.BackgroundTransparency = 1
+				punto.Image = V5.I.jugada_legal_punto or ""
+				punto.AnchorPoint = Vector2.new(0.5, 0.5)
+				punto.Position = UDim2.fromScale(0.5, 0.5)
+				punto.Size = UDim2.fromScale(3.1, 3.1)
+				punto.ZIndex = 3
+				punto.Parent = dot
 				local dr = Instance.new("UICorner")
 				dr.CornerRadius = UDim.new(1, 0)
 				dr.Parent = dot
@@ -616,7 +693,7 @@ function BoardGamesUI.start(ctx)
 				b.MouseButton1Click:Connect(function()
 					onCell(r, c)
 				end)
-				cells[r .. "," .. c] = { button = b, piece = piece, glyph = glyph, dot = dot, mark = mark, r = r, c = c }
+				cells[r .. "," .. c] = { button = b, piece = piece, glyph = glyph, dot = dot, mark = mark, r = r, c = c, spr = spr, ultima = ultima, brillo = brillo }
 			end
 		end
 	end
@@ -647,6 +724,43 @@ function BoardGamesUI.start(ctx)
 				v.BackgroundTransparency = 1
 				marca.Text = ""
 			end
+			-- (19/11/2026) v5: la X o la O grande de latón / crema
+			local grande = v:FindFirstChild("Grande")
+			if not grande then
+				grande = Instance.new("ImageLabel")
+				grande.Name = "Grande"
+				grande.BackgroundTransparency = 1
+				grande.AnchorPoint = Vector2.new(0.5, 0.5)
+				grande.Position = UDim2.fromScale(0.5, 0.5)
+				grande.Size = UDim2.fromScale(1.7, 1.7)
+				grande.ScaleType = Enum.ScaleType.Fit
+				grande.ZIndex = 8
+				grande.Parent = v
+			end
+			local gid = gnr == 1 and "marca_x_grande" or gnr == 2 and "marca_o_grande" or nil
+			grande.Image = gid and V5.I[gid] or ""
+			grande.Visible = gid ~= nil
+			if gid then
+				marca.Text = ""
+			end
+			-- (19/11/2026) marcas-v5: el velo del subtablero ganado (tinte oscuro
+			-- sobre el pergamino)
+			local velo = v:FindFirstChild("Velo")
+			if not velo then
+				velo = Instance.new("ImageLabel")
+				velo.Name = "Velo"
+				velo.BackgroundTransparency = 1
+				velo.Image = V5.I.subtablero_ganado_oscuro or ""
+				velo.ScaleType = Enum.ScaleType.Slice
+				velo.SliceCenter = Rect.new(64, 64, 192, 192)
+				velo.SliceScale = 0.25
+				velo.Size = UDim2.fromScale(1, 1)
+				velo.ZIndex = 7
+				velo.Parent = v
+			end
+			velo.Visible = gnr ~= 0
+			velo.ImageTransparency = gnr == 3 and 0.4 or 0
+			v.BackgroundTransparency = 1
 		end
 		-- En damas, si hay que seguir comiendo, la ficha ya va elegida.
 		if data.chain and data.legal then
@@ -829,6 +943,22 @@ function BoardGamesUI.start(ctx)
 						end
 					end
 				end
+				-- (19/11/2026) v5: la ficha como imagen (fichas-v5 de Grok)
+				do
+					local info5 = J.DEFS[data.game] and v ~= nil and J.ver(data.game, v) or nil
+					local id5 = V5.ficha(data.game, v, info5)
+					local img5 = id5 and V5.I[id5]
+					if img5 then
+						cell.spr.Image = img5
+						local a = V5.ANCHO[id5] or 1.2
+						cell.spr.Size = UDim2.fromScale(a, a)
+						cell.spr.Visible = true
+						cell.piece.Visible = false
+						cell.glyph.Text = ""
+					else
+						cell.spr.Visible = false
+					end
+				end
 				if not J.DEFS[data.game] or J.DEFS[data.game].tipo ~= "poner" then
 					cell.dot.Visible = targets[r .. "," .. c] == true
 				end
@@ -843,16 +973,19 @@ function BoardGamesUI.start(ctx)
 				end
 				-- Bordes: la ultima jugada (dorado), la elegida (verde),
 				-- las que puedes mover (verde suave), el rey en jaque (rojo).
-				local stroke, color = 0, rgb(255, 214, 90)
+				local stroke, color = 0, rgb(239, 227, 200)
 				local last = data.last
-				if last and ((last.r == r and last.c == c) or (last.fr == r and last.fc == c)) then
-					stroke, color = 3, rgb(255, 214, 90)
-				end
+				-- (19/11/2026) marcas-v5: la última jugada con escuadras de latón,
+				-- la ficha elegida con su brillo y las que puedes mover, con un
+				-- filete crema fino
+				cell.ultima.Visible = last ~= nil and ((last.r == r and last.c == c) or (last.fr == r and last.fc == c)) or false
 				if playable[r .. "," .. c] then
-					stroke, color = 2, rgb(150, 240, 170)
+					stroke, color = 1.5, rgb(239, 227, 200)
 				end
-				if self.selected and self.selected.r == r and self.selected.c == c then
-					stroke, color = 4, rgb(80, 230, 120)
+				local elegida = (self.selected and self.selected.r == r and self.selected.c == c) and true or false
+				cell.brillo.Visible = elegida
+				if elegida then
+					stroke = 0
 				end
 				cell.mark.Thickness = stroke
 				cell.mark.Color = color
@@ -895,6 +1028,41 @@ function BoardGamesUI.start(ctx)
 			hint.Text = string.format("Blancas %d · Negras %d   ·   Encierra fichas del otro para voltearlas", a, b)
 		end
 		who.Text = string.format("Tú (%s)  vs  %s (%s)", mine, names[3 - you] ~= "" and names[3 - you] or "…", theirs)
+		-- (19/11/2026) v5: las tarjetas de los dos jugadores y el reloj
+		do
+			local izq, der = v5.izq, v5.der
+			izq.nombre.Text = "Tú"
+			der.nombre.Text = data.bot and "Máquina" or (names[3 - you] ~= "" and names[3 - you] or "Esperando…")
+			V5.retrato(izq.retrato, Players.LocalPlayer.DisplayName, false)
+			if data.bot then
+				-- (19/11/2026) el autómata: piensa en su turno, se alegra si gana
+				-- y se pone triste si pierde
+				local animo = "neutral"
+				if data.over then
+					animo = data.over.winner == you and "triste" or data.over.winner == 0 and "neutral" or "contento"
+				elseif not data.waiting and data.turn ~= you then
+					animo = "pensando"
+				end
+				V5.automata(der.retrato, animo)
+			else
+				V5.retrato(der.retrato, names[3 - you] or "", false)
+			end
+			local fi, fd = V5.fichaDeLado(data.game, you), V5.fichaDeLado(data.game, 3 - you)
+			izq.ficha.Image = fi and V5.I[fi] or ""
+			der.ficha.Image = fd and V5.I[fd] or ""
+			local function mayus(s)
+				s = tostring(s or "")
+				return s:sub(1, 1):upper() .. s:sub(2)
+			end
+			izq.dato.Text = mayus(mine)
+			der.dato.Text = mayus(theirs)
+			local jugando = not data.over and not data.waiting
+			V5.brillo(izq, jugando and data.turn == you)
+			V5.brillo(der, jugando and data.turn ~= you)
+			local total = BoardGames.BY_ID[data.game].turnTime or 60
+			local quedan = jugando and math.max(0, timeLeft - math.floor(os.clock() - timeLeftAt)) or (data.over and 0 or total)
+			V5.reloj(v5, quedan, total)
+		end
 		botButton.Visible = data.waiting == true or (data.over ~= nil and not data.bot and names[3 - you] == "")
 		resignButton.Visible = data.waiting ~= true and data.over == nil
 		againButton.Visible = data.over ~= nil and (data.bot or names[3 - you] ~= "")
@@ -935,10 +1103,41 @@ function BoardGamesUI.start(ctx)
 			self.selected = nil
 		end
 		local otraMesa = not self.data or self.data.table ~= data.table
+		local yaAcabo = not otraMesa and self.data.over ~= nil
+		local previo = self.data
 		self.data = data
 		timeLeft, timeLeftAt = data.timeLeft or 0, os.clock()
 		panel.Visible = true
 		paint()
+		-- (19/11/2026) v5: la tarjeta del final (victoria, derrota o empate)
+		if data.over and not yaAcabo then
+			local w = data.over.winner
+			local why = tostring(data.over.why or "")
+			finalV5.mostrar(w == 0 and "empate" or w == data.you and "victoria" or "derrota", why:sub(1, 1):upper() .. why:sub(2))
+		elseif not data.over then
+			finalV5.ocultar()
+		end
+		-- (19/11/2026) el autómata habla (solo contra la máquina)
+		if data.bot then
+			if data.over and not yaAcabo then
+				local w = data.over.winner
+				globoV5.decir("normal", w == data.you and "¡Bien jugado!" or w == 0 and "¡Empate!" or "¡Te gané!", 3)
+			elseif not data.over then
+				local nueva = otraMesa or previo == nil or previo.over ~= nil or previo.waiting == true
+				if nueva then
+					globoV5.decir("normal", "¿Jugamos?", 2)
+				elseif data.turn == data.you and previo.turn ~= data.you and math.random() < 0.35 then
+					globoV5.decir("grito", "¡Tu turno!", 1.6)
+				end
+				if data.turn ~= data.you then
+					globoV5.pensar(true)
+				else
+					globoV5.pensar(false)
+				end
+			end
+		else
+			globoV5.ocultar()
+		end
 		-- (18/11/2026) la primera vez en cada juego, la hoja de cómo se juega
 		if otraMesa then
 			hoja.Visible = false

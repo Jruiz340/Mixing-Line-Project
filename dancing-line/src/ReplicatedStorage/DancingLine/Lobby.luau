@@ -5195,6 +5195,61 @@ local function galeria(model)
 			pl.Parent = lamp
 		end
 	end
+	-- (19/11/2026) EL ARTE DE LA GALERÍA (galeria-arte-v5 de Grok): un cuadro
+	-- al óleo por juego con su placa de latón (paredes largas entre los
+	-- apliques y la del fondo), estandartes a los lados del letrero y de la
+	-- escalera, y tres carteles en la pared de la entrada
+	do
+		local IM = require(script.Parent:WaitForChild("KitV4"):WaitForChild("IdsMesaV5"))
+		local function lamina(name, img, w, h, x, y, z, eje, cara, invisible)
+			local size = eje == "x" and Vector3.new(0.25, h, w) or Vector3.new(w, h, 0.25)
+			local p = k.box(name, size, x, y, z, walnut, Enum.Material.WoodPlanks)
+			if invisible then
+				p.Transparency = 1
+			end
+			if img then
+				local d = Instance.new("Decal")
+				d.Texture = IM[img] or ""
+				d.Face = cara
+				d.Parent = p
+			end
+			return p
+		end
+		local CUADRO = {
+			gomoku = "cuadro_cinco_en_linea", hex = "cuadro_hex", ultimate = "cuadro_tres_en_raya", go = "cuadro_go",
+			mancala = "cuadro_mancala", nim = "cuadro_nim", zorro = "cuadro_zorro_ocas", hasami = "cuadro_hasami",
+			avance = "cuadro_avance", clobber = "cuadro_clobber", konane = "cuadro_konane", alquerque = "cuadro_alquerque",
+			tablut = "cuadro_tablut", ataxx = "cuadro_ataxx", serpientes = "cuadro_serpientes",
+		}
+		local sitios = {}
+		for _, sx in ipairs({ -1, 1 }) do
+			for _, z in ipairs({ hz0 + 18, hz0 + 34, hz0 + 50, hz0 + 66 }) do
+				table.insert(sitios, { x = sx * (hw / 2 - 0.18), z = z, eje = "x", cara = sx == 1 and Enum.NormalId.Left or Enum.NormalId.Right })
+			end
+		end
+		for _, x in ipairs({ -46, -36, -26, 0, 26, 36, 46 }) do
+			table.insert(sitios, { x = x, z = hz0 + hd - 0.18, eje = "z", cara = Enum.NormalId.Front })
+		end
+		for i, d in ipairs(JM.ORDEN) do
+			local s = sitios[i]
+			if s and CUADRO[d.id] then
+				lamina("Cuadro_" .. d.id, CUADRO[d.id], 7, 7, s.x, D + 9.2, s.z, s.eje, s.cara)
+				local placa = lamina("CuadroPlaca", nil, 4.6, 0.9, s.x, D + 5, s.z, s.eje, s.cara)
+				placa.Color = brass
+				placa.Material = Enum.Material.Metal
+				headerSign(placa, d.name, rgb(42, 29, 21), s.cara)
+			end
+		end
+		-- estandartes: a los lados del letrero del fondo y de la escalera
+		for _, sx in ipairs({ -1, 1 }) do
+			lamina("Estandarte", "estandarte_fondo", 3.5, 10.5, sx * 18.5, D + 11, hz0 + hd - 0.18, "z", Enum.NormalId.Front, true)
+			lamina("Estandarte", "estandarte_entrada", 3.5, 10.5, sx * 12.5, D + 11, hz0 + 0.18, "z", Enum.NormalId.Back, true)
+		end
+		-- carteles en la pared de la entrada
+		for _, c in ipairs({ { "cartel_automata", -26 }, { "cartel_trofeo", 26 }, { "cartel_dados", -42 } }) do
+			lamina("Cartel", c[1], 4.5, 6, c[2], D + 9, hz0 + 0.18, "z", Enum.NormalId.Back, true)
+		end
+	end
 	-- LAS MESAS (en el marco de la sala: Lobby.galeriaFrame)
 	local hk = kit(group, Lobby.galeriaFrame().Position, -Lobby.galeriaFrame().LookVector)
 	for _, t in ipairs(Lobby.GALERIA_TABLES) do

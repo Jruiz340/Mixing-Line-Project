@@ -1,0 +1,212 @@
+{
+ "automata_retrato_neutral": {
+  "archivo": "png/retratos/automata_retrato_neutral.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Neutral: esperando su turno. Va en tarjeta_*_retrato (68x68 en 1x; 74x74 móvil) entre retrato_fondo y retrato_marco de tablero-v5; la ventana visible es el 79 % central.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_retrato_pensando": {
+  "archivo": "png/retratos/automata_retrato_pensando.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Pensando: mira arriba, ceja ladeada, vapor por la chimenea. Va en tarjeta_*_retrato (68x68 en 1x; 74x74 móvil) entre retrato_fondo y retrato_marco de tablero-v5; la ventana visible es el 79 % central.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_retrato_contento": {
+  "archivo": "png/retratos/automata_retrato_contento.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Contento: ganó o hizo una buena jugada (ojo sonriente, mejillas encendidas). Va en tarjeta_*_retrato (68x68 en 1x; 74x74 móvil) entre retrato_fondo y retrato_marco de tablero-v5; la ventana visible es el 79 % central.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_retrato_sorpresa": {
+  "archivo": "png/retratos/automata_retrato_sorpresa.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Sorpresa: hiciste una gran jugada (ojo abierto, pupila pequeña, boca en O, vapor). Va en tarjeta_*_retrato (68x68 en 1x; 74x74 móvil) entre retrato_fondo y retrato_marco de tablero-v5; la ventana visible es el 79 % central.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_retrato_triste": {
+  "archivo": "png/retratos/automata_retrato_triste.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Triste: perdió (párpado caído, ceja preocupada, cabeza gacha, antena apagada). Va en tarjeta_*_retrato (68x68 en 1x; 74x74 móvil) entre retrato_fondo y retrato_marco de tablero-v5; la ventana visible es el 79 % central.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_referencia_3vistas": {
+  "archivo": "png/referencia/automata_referencia_3vistas.png",
+  "w": 3272,
+  "h": 1104,
+  "uso": "Hoja de referencia para vóxeles: frente, lado (derecho), espalda y 3/4. Ortográficas a la misma escala; rejilla: 1 cuadro = 1 vóxel (0,1 u), línea gruesa cada 5. Cotas punteadas: tapa de la cabeza, ojo, hombros. Línea oscura = suelo.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_vista_frente": {
+  "archivo": "png/referencia/automata_vista_frente.png",
+  "w": 768,
+  "h": 1024,
+  "uso": "Vista frente suelta, fondo transparente.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_vista_lado": {
+  "archivo": "png/referencia/automata_vista_lado.png",
+  "w": 768,
+  "h": 1024,
+  "uso": "Vista lado suelta, fondo transparente.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_vista_espalda": {
+  "archivo": "png/referencia/automata_vista_espalda.png",
+  "w": 768,
+  "h": 1024,
+  "uso": "Vista espalda suelta, fondo transparente.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "automata_vista_tres_cuartos": {
+  "archivo": "png/referencia/automata_vista_tres_cuartos.png",
+  "w": 1024,
+  "h": 1024,
+  "uso": "Vista tres cuartos suelta, fondo transparente.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "globo_normal_izq": {
+  "archivo": "png/globos/globo_normal_izq.png",
+  "w": 420,
+  "h": 232,
+  "uso": "Globo normal del autómata, cola abajo a la izquierda. 9-slice (SliceScale 0.5). Texto dentro de la caja menos 40 px (1x) por lado.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   124,
+   70,
+   350,
+   130
+  ],
+  "pad": 14,
+  "SliceScale": 0.5
+ },
+ "globo_pensando_izq": {
+  "archivo": "png/globos/globo_pensando_izq.png",
+  "w": 300,
+  "h": 210,
+  "uso": "Globo 'pensando' (cola de burbujitas a la izquierda). 9-slice. Pon encima puntos_pensando_1..3 centrados (animación 3 frames, 0,25 s por frame).",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   112,
+   72,
+   228,
+   86
+  ],
+  "pad": 14,
+  "SliceScale": 0.5
+ },
+ "globo_grito_izq": {
+  "archivo": "png/globos/globo_grito_izq.png",
+  "w": 360,
+  "h": 250,
+  "uso": "Globo 'grito' pequeño (¡Tu turno!), cola a la izquierda. 9-slice; el estallido va en las esquinas y no se deforma. Texto 1 línea.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   112,
+   96,
+   264,
+   126
+  ],
+  "pad": 14,
+  "SliceScale": 0.5
+ },
+ "globo_normal_der": {
+  "archivo": "png/globos/globo_normal_der.png",
+  "w": 420,
+  "h": 232,
+  "uso": "Globo normal del autómata, cola abajo a la derecha. 9-slice (SliceScale 0.5). Texto dentro de la caja menos 40 px (1x) por lado.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   70,
+   70,
+   296,
+   130
+  ],
+  "pad": 14,
+  "SliceScale": 0.5
+ },
+ "globo_pensando_der": {
+  "archivo": "png/globos/globo_pensando_der.png",
+  "w": 300,
+  "h": 210,
+  "uso": "Globo 'pensando' (cola de burbujitas a la derecha). 9-slice. Pon encima puntos_pensando_1..3 centrados (animación 3 frames, 0,25 s por frame).",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   72,
+   72,
+   188,
+   86
+  ],
+  "pad": 14,
+  "SliceScale": 0.5
+ },
+ "globo_grito_der": {
+  "archivo": "png/globos/globo_grito_der.png",
+  "w": 360,
+  "h": 250,
+  "uso": "Globo 'grito' pequeño (¡Tu turno!), cola a la derecha. 9-slice; el estallido va en las esquinas y no se deforma. Texto 1 línea.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   96,
+   96,
+   248,
+   126
+  ],
+  "pad": 14,
+  "SliceScale": 0.5
+ },
+ "puntos_pensando_1": {
+  "archivo": "png/globos/puntos_pensando_1.png",
+  "w": 136,
+  "h": 56,
+  "uso": "Puntos de 'pensando', frame 1/3 (el punto 1 sube y se oscurece). Fit, se coloca centrado en globo_pensando.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "SliceScale": null
+ },
+ "puntos_pensando_2": {
+  "archivo": "png/globos/puntos_pensando_2.png",
+  "w": 136,
+  "h": 56,
+  "uso": "Puntos de 'pensando', frame 2/3 (el punto 2 sube y se oscurece). Fit, se coloca centrado en globo_pensando.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "SliceScale": null
+ },
+ "puntos_pensando_3": {
+  "archivo": "png/globos/puntos_pensando_3.png",
+  "w": 136,
+  "h": 56,
+  "uso": "Puntos de 'pensando', frame 3/3 (el punto 3 sube y se oscurece). Fit, se coloca centrado en globo_pensando.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0,
+  "SliceScale": null
+ }
+}

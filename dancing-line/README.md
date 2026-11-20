@@ -6323,3 +6323,45 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   publica"): guardado como versión 858 y publicado con Alt+P (registro de
   Studio: "Publish succeeded", 19/11 04:39 UTC). Va TODO lo de hoy: sonidos,
   Galería, juegos pulidos y "Cómo se juega".
+
+### Los juegos de mesa v5 de Grok, montados (19/11/2026; el dueño mandó tablero-v5, fichas-v5, automata-v5, marcas-v5 y galeria-arte-v5; visto con Play)
+- Paquetes en `dancing-line/assets/grok/juegos-mesa-v5/`. **164 imágenes subidas**
+  (ids en `KitV4/IdsMesaV5.luau`; las de más de 1024 px se achicaron, su
+  factor en `I.ESCALA`). Las referencias 3D del autómata y los lienzos sin
+  marco no se subieron (no hacen falta en el juego).
+- **`BoardGamesV5.luau`** (cliente) dibuja; `BoardGamesUI` sigue con la lógica:
+  panel de nogal 840x1032·0,7 (`V5.K`), cabecera de pergamino, **tarjetas de
+  los dos jugadores** (tu cabeza de avatar; la máquina es el **autómata**, que
+  pone cara de pensar en su turno, contento si gana y triste si pierde),
+  medallón VS, **barra de turno con reloj** de latón (arco por pasos de 10 %),
+  marco del tablero (cuadrado, mancala o serpientes) con fondo de madera,
+  fieltro o pergamino, **botones** oro (solo "Contra la máquina"), pergamino y
+  madera con su icono, cinta de ayuda y **tarjeta del final** (cinta de
+  victoria/derrota/empate, trofeo con destello o sello; se cierra tocándola).
+- **Fichas como imágenes** (`V5.ficha`, capa encima de las casillas): piedras
+  del go y del cinco en línea, fichas del Hex, discos del Reversi, damas y
+  reyes (damas, alquerque, hasami), peones del avance, cantos (clobber,
+  konane), tablut con su rey, zorro y ocas, palito del nim, gemas del ataxx
+  (ahora **verdes y moradas**), X/O de latón y crema (y grandes en los
+  subtableros ganados), peones de serpientes (ahora **claro y oscuro**). El
+  ajedrez y el 4 en línea siguen como estaban (no venían en el paquete).
+- Casillas: el go y el cinco en línea con rejilla de tinta, el Hex con casillas
+  de arce, el mancala con hoyos tallados.
+- **Marcas** (`marcas-v5`): última jugada con escuadras de latón (aro en el go,
+  el cinco en línea y el Hex), punto crema para las jugadas posibles, brillo
+  cálido bajo la ficha elegida, filete crema en las que puedes mover y velo
+  oscuro en los subtableros ganados.
+- **El autómata habla** (`V5.globo`, globos de pergamino de `automata-v5`):
+  "¿Jugamos?" al empezar, los tres puntos mientras piensa, a veces "¡Tu
+  turno!", y al acabar "¡Te gané!", "¡Bien jugado!" o "¡Empate!".
+- **La Galería, decorada** (`galeria-arte-v5`): un cuadro al óleo por juego con
+  su placa de latón (4 en cada pared larga, entre los apliques, y 7 en la del
+  fondo), estandartes a los lados del letrero del fondo y de la escalera, y
+  los carteles del autómata, el trofeo y los dados en la pared de la entrada.
+- En Studio el **plugin de Rojo no estaba conectado** (Studio se reinició) y
+  Windows no dejó traer la ventana delante para pulsar "Connect": los cambios
+  se pasaron a Studio con el MCP (`ScriptEditorService:UpdateSourceAsync`, que
+  admite archivos grandes como `Lobby.luau`; `Source` tiene tope de 200 000) y
+  se comprobó que quedaron iguales que en el disco. Guardado (versión 864),
+  sin publicar.
+- Pruebas 431/431, compila 436.
