@@ -6597,3 +6597,42 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   hasta el perfil"): el disco `p_disco_ajustes` de los Ajustes v5; abre Gráficos.
 - **PUBLICADO** a petición del dueño (21/11): versión 891, con Alt+P
   (registro de Studio: "Publish succeeded", 21/11 22:50 UTC).
+
+### Fauna, lago de los koi, MUROS ENTRE ZONAS, puertas y dinero de pruebas (21/11/2026; visto con Play)
+- **Fauna** (el dueño: "los pingüinos y las focas están debajo del hielo y casi no
+  se mueven; los peces y las garzas se quedan en el lago todas saturadas"): los
+  animales pisan el suelo de verdad (rayo al terreno, guardado por celdas de 2
+  studs; antes la altura plana de la zona: en el lago helado quedaban 1,3 studs
+  por debajo). Medido: pies a ±0,1 del hielo, y en 8 s andan de 1 a 15 studs.
+  Rutas nuevas: paseos de 10 a 34 studs hacia delante (no vueltas en el sitio),
+  visitas a los sitios de su zona, sin acercarse a menos de 8 studs del borde.
+  Pingüinos y focas con más radio y más velocidad; 3 garzas en la orilla.
+- **El lago de los koi**, grande (radio 22; antes un estanque): 10 koi en
+  círculo, el puente, 16 nenúfares con flor, y en la orilla cerezos, piedras con
+  musgo y faroles japoneses (no salían: el propio lago "apartaba" su orilla).
+- **Muros entre zonas** (el dueño: "un muro bonito y tematizado entre cada zona,
+  que se irán desbloqueando mientras pasas canciones; cada muro con su puerta
+  estilizada; solo a mí se me abren"; y luego "cada muro con decoración de su
+  zona"): 8 muros rectos (`Lobby.ZONE_WALL`, `zoneWalls`), del seto a los
+  peñascos, 10 de alto, con una barrera invisible encima (no se salta desde un
+  árbol). Cada CARA viste su zona: granja (tablones rojos, cruces blancas, heno,
+  jardineras), otoño (piedra, calabazas, hojas, guirnalda), bambú (encalado con
+  tejas, bambú, farolillos), selva (piedra con musgo, lianas, helechos), oeste
+  (tablones, barriles, ruedas de carreta), desierto (arenisca, almenas,
+  vasijas), sabana (adobe pintado, hierba seca, vasijas), invierno (pizarra,
+  nieve, carámbanos, ventisqueros). En medio, una puerta de dos hojas entre dos
+  torres, con el nombre de la zona a la que se entra. **Solo se abren para el
+  dueño** (`Config.editors`, en `LobbyGates`), hacia el lado contrario de donde
+  viene; para los demás, cerradas. Las rocas y matas del borde se apartan al pie
+  del muro. ~1.700 piezas (tope de la prueba del lobby: 30 000).
+- **Las puertas del seto** (el dueño: "el marco redondo con la puerta cuadrada
+  buguea la animación y se traspasa"): detrás de cada puerta está el arco
+  redondo de la cúpula de cristal, y las hojas se abrían 100° hacia la zona,
+  atravesándolo (y metiéndose en las torres, y empujando al que venía de la
+  zona). Ahora se abren hacia el PARQUE, 88°, sobre una bisagra un poco dentro
+  del hueco, con un rebote suave, y no chocan mientras se mueven.
+- **Dinero de pruebas del dueño**: en su panel (botón Dueño), notas ±1000,
+  corazones ±5 y cubos ±1, y "0" para vaciar (remoto `OwnerWallet` en
+  `ProgressService`, que comprueba que es el dueño). Probado: suma y quita bien.
+- La prueba de los noobs que montan fallaba a veces (100 s no siempre bastaban
+  con los paseos más largos): ahora simula 160 s.

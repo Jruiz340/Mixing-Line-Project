@@ -53,6 +53,7 @@
           "SpinRuleta": { "$className": "RemoteFunction" },
           "UseCube": { "$className": "RemoteFunction" },
           "BuyCube": { "$className": "RemoteFunction" },
+          "OwnerWallet": { "$className": "RemoteFunction" },
           "GetDaily": { "$className": "RemoteFunction" },
           "ClaimParkour": { "$className": "RemoteFunction" },
           "GetPremium": { "$className": "RemoteFunction" },

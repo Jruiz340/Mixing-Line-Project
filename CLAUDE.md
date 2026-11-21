@@ -22,6 +22,13 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   `CalidadGrafica` (Ajustes → Gráficos → Calidad: AUTO/BAJA/MEDIA/ALTA; plaza
   de ~14 a 30-61 FPS) y la rueda de Ajustes arriba a la derecha de la plaza.
   Falta probarlo en un móvil de verdad (PENDIENTES, sección 00000000000).
+- HECHO el 21/11 (noche, PUBLICADO): muros con puerta entre las 8 zonas
+  (`Lobby.ZONE_WALL`; cada cara con los adornos de su zona; las puertas SOLO
+  se abren para el dueño, en `LobbyGates`), puertas del seto arregladas (se
+  abren hacia el parque: antes atravesaban el arco de la cúpula), lago grande
+  de los koi, fauna sobre el hielo y con rutas nuevas, y dinero de pruebas en
+  el panel del dueño (`OwnerWallet`). Falta decidir con el dueño si se cierran
+  también las puertas del seto (PENDIENTES, sección 000000000000).
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).

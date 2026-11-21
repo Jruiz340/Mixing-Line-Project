@@ -1987,6 +1987,48 @@ getDaily.OnServerInvoke = function(player)
 	return out
 end
 
+--[[
+	(21/11/2026) La cartera de pruebas del DUEÑO (Config.editors): sumar,
+	quitar o poner a cero notas, corazones y cubos desde su panel. Solo él;
+	a cualquier otro se le dice que no. Corazones y cubos, con su tope.
+	  OwnerWallet:InvokeServer("notas" | "corazones" | "cubos", n | "cero")
+]]
+local EditorAccess = require(Modules:WaitForChild("EditorAccess"))
+remote("OwnerWallet", "RemoteFunction").OnServerInvoke = function(player, kind, n)
+	if not EditorAccess.isOwner(player.UserId) then
+		return { ok = false, why = "dueño" }
+	end
+	local cero = n == "cero"
+	if not cero and (typeof(n) ~= "number" or n ~= n or math.abs(n) > 1e7) then
+		return { ok = false, why = "cantidad" }
+	end
+	local function poner(antes, tope)
+		return math.clamp(cero and 0 or math.floor(antes + n), 0, tope)
+	end
+	if kind == "notas" then
+		local wallet = walletOf(player)
+		wallet.notas = poner(wallet.notas, 1e9)
+	elseif kind == "corazones" then
+		local r = table.clone((heartsOf(player)))
+		r.hearts = poner(r.hearts, Economy.HEART_CAP)
+		setHearts(player, r)
+	elseif kind == "cubos" then
+		local r = table.clone((cubesOf(player)))
+		r.cubes = poner(r.cubes, Economy.CUBE_CAP)
+		setCubes(player, r)
+	else
+		return { ok = false, why = "tipo" }
+	end
+	syncWallet(player)
+	queueSave(player)
+	return {
+		ok = true,
+		notas = player:GetAttribute("Notas"),
+		corazones = player:GetAttribute("Hearts"),
+		cubos = player:GetAttribute("Cubos"),
+	}
+end
+
 getProgress.OnServerInvoke = function(player)
 	ensureLoaded(player)
 	return cache[player.UserId]

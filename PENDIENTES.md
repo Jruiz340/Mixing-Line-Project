@@ -1,5 +1,17 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 000000000000. Muros entre zonas, fauna y dinero de pruebas (21/11) — LEER PRIMERO
+- Hecho (ver README, misma fecha): muros con puerta entre las 8 zonas (solo el
+  dueño las abre), adornos de cada zona en su cara, puertas del seto arregladas,
+  lago grande de los koi, fauna sobre el hielo y con rutas nuevas, dinero de
+  pruebas en el panel del dueño.
+- FALTA DECIDIR (preguntado al dueño): las puertas del SETO del parque siguen
+  abiertas para todos, así que desde el parque se entra a cualquier zona. Si las
+  zonas se desbloquean con canciones, habrá que cerrarlas también y decir qué
+  canción abre cada zona (y entonces abrir las puertas a quien la tenga).
+- Mirar en un móvil: ~1.700 piezas más (los muros); con CalidadGrafica BAJA/MEDIA
+  las sombras pequeñas ya se quitan.
+
 ## 00000000000. Revisión y calidad gráfica (21/11) — LEER PRIMERO
 HECHO (commit; README "Revisión de fallos y CALIDAD GRÁFICA"): CLAUDE.md corto
 (historia en docs/), búsqueda de fallos sin errores de código, `CalidadGrafica`

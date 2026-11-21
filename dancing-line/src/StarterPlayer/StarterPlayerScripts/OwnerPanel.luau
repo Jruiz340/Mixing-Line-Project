@@ -10,6 +10,10 @@
 	  - SACAR: la lista de los jugadores del servidor; dos toques en "Sacar"
 	    (el segundo confirma) y el servidor lo expulsa (OwnerService
 	    comprueba que eres tú).
+	  - DINERO DE PRUEBAS (21/11/2026, el dueño: "dame un botón a mí para
+	    agregarme dinero del juego y poder quitármelo, para hacer pruebas"):
+	    notas, corazones y cubos con − / + / 0 (OwnerWallet en
+	    ProgressService; el servidor comprueba que eres tú).
 ]]
 
 local Players = game:GetService("Players")
@@ -56,7 +60,10 @@ function OwnerPanel.build(ctx)
 	local frame = Instance.new("Frame")
 	frame.AnchorPoint = Vector2.new(1, 0.5)
 	frame.Position = UDim2.new(1, -16, 0.5, 0)
-	frame.Size = UDim2.fromOffset(300, 420)
+	frame.Size = UDim2.new(0, 300, 1, -40)
+	local tope = Instance.new("UISizeConstraint")
+	tope.MaxSize = Vector2.new(300, 600)
+	tope.Parent = frame
 	frame.BackgroundColor3 = PANEL
 	frame.BackgroundTransparency = 0.06
 	frame.Parent = gui
@@ -79,16 +86,69 @@ function OwnerPanel.build(ctx)
 	local upB = button(frame, "▲ Subir", UDim2.fromOffset(16, 100), UDim2.new(0.5, -20, 0, 36))
 	local downB = button(frame, "▼ Bajar", UDim2.new(0.5, 4, 0, 100), UDim2.new(0.5, -20, 0, 36))
 
+	-- EL DINERO DE PRUEBAS: una fila por moneda, con su cantidad y − / + / 0
+	local moneyTitle = title:Clone()
+	moneyTitle.Text = "Dinero de pruebas"
+	moneyTitle.TextSize = 15
+	moneyTitle.Position = UDim2.fromOffset(16, 144)
+	moneyTitle.Parent = frame
+	local walletRemote = ctx.Remotes:WaitForChild("OwnerWallet", 10)
+	local MONEY = {
+		{ kind = "notas", name = "Notas", attr = "Notas", step = 1000 },
+		{ kind = "corazones", name = "Corazones", attr = "Hearts", step = 5 },
+		{ kind = "cubos", name = "Cubos", attr = "Cubos", step = 1 },
+	}
+	for i, m in ipairs(MONEY) do
+		local y = 176 + (i - 1) * 38
+		local label = Instance.new("TextLabel")
+		label.BackgroundTransparency = 1
+		label.Font = Enum.Font.GothamMedium
+		label.TextSize = 14
+		label.TextColor3 = INK
+		label.TextXAlignment = Enum.TextXAlignment.Left
+		label.Position = UDim2.fromOffset(16, y)
+		label.Size = UDim2.new(1, -170, 0, 32)
+		label.Parent = frame
+		local function show()
+			label.Text = string.format("%s: %d", m.name, player:GetAttribute(m.attr) or 0)
+		end
+		show()
+		player:GetAttributeChangedSignal(m.attr):Connect(show)
+		local function send(n)
+			if not walletRemote then
+				return
+			end
+			task.spawn(function()
+				pcall(function()
+					walletRemote:InvokeServer(m.kind, n)
+				end)
+			end)
+		end
+		local minus = button(frame, "−" .. m.step, UDim2.new(1, -152, 0, y), UDim2.fromOffset(56, 32))
+		local plus = button(frame, "+" .. m.step, UDim2.new(1, -92, 0, y), UDim2.fromOffset(56, 32))
+		local zero = button(frame, "0", UDim2.new(1, -32, 0, y), UDim2.fromOffset(24, 32), RED)
+		minus.TextSize, plus.TextSize = 13, 13
+		minus.MouseButton1Click:Connect(function()
+			send(-m.step)
+		end)
+		plus.MouseButton1Click:Connect(function()
+			send(m.step)
+		end)
+		zero.MouseButton1Click:Connect(function()
+			send("cero")
+		end)
+	end
+
 	local listTitle = title:Clone()
 	listTitle.Text = "Jugadores en el servidor"
 	listTitle.TextSize = 15
-	listTitle.Position = UDim2.fromOffset(16, 146)
+	listTitle.Position = UDim2.fromOffset(16, 294)
 	listTitle.Parent = frame
 	local list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
-	list.Position = UDim2.fromOffset(12, 178)
-	list.Size = UDim2.new(1, -24, 1, -190)
+	list.Position = UDim2.fromOffset(12, 326)
+	list.Size = UDim2.new(1, -24, 1, -338)
 	list.AutomaticCanvasSize = Enum.AutomaticSize.Y
 	list.CanvasSize = UDim2.new()
 	list.ScrollBarThickness = 4

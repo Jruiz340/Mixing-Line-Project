@@ -903,7 +903,7 @@ S.rinoceronte = { speed = 2.4, graze = true, idles = { "look", "lie", "sleep", "
 end }
 
 ---------------------------------------------------------------- INVIERNO
-S.pinguino = { speed = 2, waddle = true, curious = true, idles = { "look", "flap", "sleep" }, tasks = { "feed" }, build = function(b)
+S.pinguino = { speed = 2.5, waddle = true, curious = true, idles = { "look", "flap", "sleep" }, tasks = { "feed" }, build = function(b)
 	local black = rgb(36, 36, 46)
 	b.egg(Vector3.new(1.15, 1.8, 1.05), CFrame.new(0, 1.05, 0), black, nil, SMOOTH)
 	b.egg(Vector3.new(0.9, 1.45, 0.4), CFrame.new(0, 0.95, -0.38), WHITE, nil, SMOOTH)
@@ -933,7 +933,7 @@ S.oseznopolar = { speed = 3.6, follows = true, idles = { "sit", "jump", "roll", 
 	quad(b, { L = 1.7, W = 1.15, H = 1.15, leg = 0.6, color = rgb(250, 250, 246), paw = rgb(234, 234, 228), head = Vector3.new(0.95, 0.9, 0.85), snout = Vector3.new(0.38, 0.32, 0.36),
 		ears = Vector3.new(0.27, 0.27, 0.13), inner = rgb(210, 210, 210), earTilt = 0.1, cheek = true, eye = 1.05 })
 end }
-S.foca = { speed = 1.2, curious = true, idles = { "clap", "sleep", "look" }, tasks = { "feed" }, build = function(b)
+S.foca = { speed = 1.9, curious = true, idles = { "clap", "sleep", "look" }, tasks = { "feed" }, build = function(b)
 	b.egg(Vector3.new(1.45, 1.15, 2.7), CFrame.new(0, 0.58, 0), rgb(140, 150, 166), nil, SMOOTH)
 	for i = 1, 6 do
 		b.egg(Vector3.new(0.1, 0.25, 0.25), CFrame.new((i % 2 == 0 and 1 or -1) * 0.68, 0.7, (i - 3.5) * 0.4), rgb(110, 120, 136), nil, SMOOTH)
@@ -1063,8 +1063,10 @@ LobbyFauna.POPULATION = {
 	-- Bambu
 	{ "panda", 2, "bambu" },
 	{ "pandita", 1, "bambu" },
-	{ "grulla", 3, "bambu", home = "koi", range = 11, inside = true },
-	{ "koi", 7, "bambu", circle = { "koi", 8, -0.05 } },
+	-- (21/11/2026) el estanque de los koi, ahora un LAGO grande (Lobby.LAGOONS):
+	-- los peces nadan por todo él y las garzas pasean por la orilla
+	{ "grulla", 3, "bambu", home = "koi", range = 32 },
+	{ "koi", 10, "bambu", circle = { "koi", 15, -0.05 } },
 	{ "ciervo", 3, "bambu", herd = true },
 	{ "tanuki", 2, "bambu" },
 	{ "mariposa", 5, "bambu", circle = { nil, 12, 3 } },
@@ -1104,9 +1106,10 @@ LobbyFauna.POPULATION = {
 	{ "avestruz", 2, "sabana" },
 	{ "rinoceronte", 1, "sabana", drink = "waterhole" },
 	-- Invierno
-	{ "pinguino", 7, "invierno", caravan = true, home = "frozenLake", range = 26 },
+	-- (21/11/2026) más sitio en el hielo (antes no se movían casi)
+	{ "pinguino", 7, "invierno", caravan = true, home = "frozenLake", range = 32 },
 	{ "osopolar", 1, "invierno", family = { "oseznopolar", 2 } },
-	{ "foca", 3, "invierno", home = "frozenLake", range = 16 },
+	{ "foca", 3, "invierno", home = "frozenLake", range = 24 },
 	{ "reno", 4, "invierno", herd = true },
 	{ "liebre", 2, "invierno" },
 	{ "zorroartico", 1, "invierno", chase = "liebre" },
@@ -1195,6 +1198,49 @@ function LobbyFauna.create(folder)
 	local self = { player = nil, playerSpeed = 0, playerYaw = 0 }
 	local rng = Random.new(77)
 	local groundY = (Lobby.GRASS_TOP or -0.25) + 0.12
+	--[[
+		(21/11/2026, el dueño: "los pingüinos y las focas están debajo del
+		hielo") En las zonas el suelo no es plano: el hielo del lago helado
+		queda 1,3 studs por encima de BIOME_Y y los animales se hundían.
+		Ahora se mira la altura del TERRENO de verdad (rayo, guardado por
+		casillas de 2 studs; sin el agua: se pisa el fondo, pero el agua ya la
+		evitan). En el parque, plano como siempre.
+	]]
+	local alturas = {}
+	local rayoTerreno = nil
+	local function alturaSuelo(p)
+		local base = Lobby.groundY(p)
+		if base ~= Lobby.BIOME_Y then
+			return base
+		end
+		if not rayoTerreno then
+			-- (en las pruebas de Lune no hay rayos: el suelo de siempre)
+			local ok, rp = pcall(function()
+				local r = RaycastParams.new()
+				r.FilterType = Enum.RaycastFilterType.Include
+				r.FilterDescendantsInstances = { workspace.Terrain }
+				r.IgnoreWater = true
+				return r
+			end)
+			if not ok then
+				return base
+			end
+			rayoTerreno = rp
+		end
+		local k = math.floor(p.X / 2) * 100000 + math.floor(p.Z / 2)
+		local y = alturas[k]
+		if y == nil then
+			local okR, r = pcall(function()
+				return workspace:Raycast(Vector3.new(p.X, base + 30, p.Z), Vector3.new(0, -60, 0), rayoTerreno)
+			end)
+			if not okR or not r then
+				return base -- (aún sin cargar: no se guarda)
+			end
+			y = math.clamp(r.Position.Y, base - 3, base + 4)
+			alturas[k] = y
+		end
+		return y
+	end
 	local PARK_MAX = Lobby.AVENUE_RADIUS + 60
 
 	local obstacles = {}
@@ -1452,7 +1498,7 @@ function LobbyFauna.create(folder)
 		local an = a.anim
 		local pos = a.pos
 		if a.mode ~= "circle" and not (a.override and a.override.kind == "carried") then
-			pos = Vector3.new(pos.X, Lobby.groundY(pos) + 0.02 + (a.liftY or 0), pos.Z)
+			pos = Vector3.new(pos.X, alturaSuelo(pos) + 0.02 + (a.liftY or 0), pos.Z)
 		end
 		if a.hidden then
 			pos = Vector3.new(pos.X, -400, pos.Z)
@@ -1540,7 +1586,7 @@ function LobbyFauna.create(folder)
 		-- de las zonas), salvo lo que vuela, nada o va en tu cabeza.
 		local pos = a.pos
 		if a.mode ~= "circle" and not (a.override and a.override.kind == "carried") then
-			pos = Vector3.new(pos.X, Lobby.groundY(pos) + 0.12 + (a.liftY or 0), pos.Z)
+			pos = Vector3.new(pos.X, alturaSuelo(pos) + 0.12 + (a.liftY or 0), pos.Z)
 		end
 		if a.hidden then
 			pos = Vector3.new(pos.X, -400, pos.Z)
@@ -1652,14 +1698,36 @@ function LobbyFauna.create(folder)
 	-- Cerebro
 	----------------------------------------------------------------
 
+	--[[
+		(21/11/2026, el dueño: "mejora las rutas de los animales") Antes, 8
+		puntos al azar alrededor y, si ninguno valía, se quedaban quietos (por
+		eso algunos casi no se movían). Ahora: 16 intentos, los paseos siguen
+		más o menos hacia donde iban (no zigzaguean), son más largos, de vez en
+		cuando van a VISITAR un sitio de su zona (la fuente, el corral, el
+		templo...) y, si nada vale, prueban más cerca.
+	]]
+	local sitiosDe = {}
+	for nombre, l in pairs(Lobby.LANDMARKS) do
+		sitiosDe[l[1]] = sitiosDe[l[1]] or {}
+		table.insert(sitiosDe[l[1]], { at = Lobby.landmark(nombre), r = l[4] or 0 })
+	end
 	local function pickTarget(a)
-		for _ = 1, 8 do
+		for intento = 1, 16 do
 			local p
+			local corto = intento > 10
 			if a.home then
 				local ang, r = rng:NextNumber(0, math.pi * 2), rng:NextNumber(0, a.range)
 				p = a.home + Vector3.new(math.cos(ang) * r, 0, math.sin(ang) * r)
+			elseif not corto and rng:NextNumber() < 0.18 and sitiosDe[a.biome] then
+				-- de visita a un sitio de su zona (a su orilla)
+				local s = sitiosDe[a.biome][rng:NextInteger(1, #sitiosDe[a.biome])]
+				local ang = rng:NextNumber(0, math.pi * 2)
+				p = s.at + Vector3.new(math.cos(ang), 0, math.sin(ang)) * (s.r + rng:NextNumber(3, 7))
 			else
-				local ang, dist = rng:NextNumber(0, math.pi * 2), rng:NextNumber(8, 28)
+				-- hacia delante (± 80°), a veces media vuelta
+				local giro = rng:NextNumber() < 0.15 and math.pi or 0
+				local ang = -a.yaw - math.pi / 2 + giro + rng:NextNumber(-1.4, 1.4)
+				local dist = corto and rng:NextNumber(4, 10) or rng:NextNumber(10, 34)
 				p = a.pos + Vector3.new(math.cos(ang) * dist, 0, math.sin(ang) * dist)
 			end
 			p = Vector3.new(p.X, groundY, p.Z)
@@ -1668,6 +1736,17 @@ function LobbyFauna.create(folder)
 				ok = true
 			else
 				ok = okSpot(a, p) and clearWay(a, a.pos, p)
+			end
+			-- (21/11/2026) en las zonas, lejos del borde (8 studs): los
+			-- rebaños no se pegan a él y el perro pastor no se sale al rodearlos
+			if ok and a.biome ~= "parque" and not corto then
+				for _, d in { Vector3.new(8, 0, 0), Vector3.new(-8, 0, 0), Vector3.new(0, 0, 8), Vector3.new(0, 0, -8) } do
+					local b = Lobby.biomeAt(p + d)
+					if not b or b.id ~= a.biome then
+						ok = false
+						break
+					end
+				end
 			end
 			if ok then
 				return p
@@ -2470,9 +2549,7 @@ function LobbyFauna.create(folder)
 					a.extra = CFrame.new(0, 0.95 * a.slide, 0) * CFrame.Angles(math.rad(-80) * a.slide, 0, 0)
 				end
 			end
-			if flat(a.pos - iceCenter).Magnitude < 20 then
-				a.extra = CFrame.new(0, 0.18, 0) * (a.extra or CFrame.new())
-			end
+
 		end
 		-- El boton de "Acariciar", fuera mientras va contigo, te sigue o esta
 		-- en un evento (estorbaba encima de la cabeza y se amontonaba).

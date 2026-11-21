@@ -536,7 +536,8 @@ Lobby.LANDMARKS = {
 	camp = { "otono", -13, 420, 10 }, lakeOtono = { "otono", 9, 404, 21 }, stream = { "otono", -9, 390, 4 },
 	cabin = { "otono", -15, 338, 9 },
 	-- Bambu
-	torii = { "bambu", 0, 312, 5 }, zen = { "bambu", -11, 364, 15 }, koi = { "bambu", 9, 398, 16 }, pagoda = { "bambu", -4, 436, 12 },
+	-- (21/11/2026) el estanque de los koi pasa a ser un LAGO grande (radio 22)
+	torii = { "bambu", 0, 312, 5 }, zen = { "bambu", -11, 364, 15 }, koi = { "bambu", 8, 402, 26 }, pagoda = { "bambu", -4, 436, 12 },
 	-- Selva
 	temple = { "selva", 6, 410, 22 }, falls = { "selva", -13, 430, 15 },
 	-- Oeste
@@ -569,7 +570,7 @@ Lobby.LAGOONS = {
 	{ "granja", 17, 452, 6, "agua" },
 	{ "otono", 9, 404, 17, "agua" },
 	{ "otono", -19, 446, 7, "agua" },
-	{ "bambu", 9, 398, 12, "agua" },
+	{ "bambu", 8, 402, 22, "agua" },
 	{ "bambu", -17, 404, 7, "agua" },
 	{ "selva", -13, 430, 12, "agua" },
 	{ "selva", 17, 380, 8, "agua" },
@@ -6005,8 +6006,20 @@ local function borderRow(group, b, rng)
 	local deg = b.angle + 22.5
 	local r = Lobby.FENCE_R + 14
 	local rockC = b.id == "invierno" and rgb(150, 156, 166) or (b.id == "oeste" or b.id == "desierto" or b.id == "sabana") and rgb(170, 138, 108) or rgb(140, 138, 132)
+	-- (21/11/2026) ahí va ahora el MURO entre zonas: las rocas y matas se
+	-- apartan a un lado y a otro, al pie del muro, y lejos de su puerta
+	-- (mismas tiradas de rng, para no mover nada más de las zonas)
+	local a = math.rad(deg)
+	local tang = Vector3.new(-math.sin(a), 0, math.cos(a))
+	local radial = Vector3.new(math.cos(a), 0, math.sin(a))
+	local lado = 1
 	while r < Lobby.BIOME_RING.outer - 4 do
-		local p = Lobby.polar(deg + rng:NextNumber(-0.6, 0.6), r, BY)
+		local _ = Lobby.polar(deg + rng:NextNumber(-0.6, 0.6), r, BY)
+		local p = Lobby.polar(deg, r, BY) + tang * lado * 6
+		lado = -lado
+		if math.abs(r - Lobby.ZONE_WALL.door) < Lobby.ZONE_WALL.half + 10 then
+			p += radial * (r < Lobby.ZONE_WALL.door and -14 or 14)
+		end
 		if rng:NextNumber() < 0.55 then
 			-- Una roca de bloques (dos piezas giradas: pesa poco).
 			local s = rng:NextNumber(2.5, 4.5)
@@ -6413,14 +6426,80 @@ function SCENE.bambu(group, b, rng, taken)
 			bdecor("farol_japones", group, k.at(x, 0, 9), { scale = 1.3, yaw = 0 })
 		end
 	end
-	-- Cerezos alrededor del estanque y bambuzales a los lados.
+	-- Cerezos alrededor del lago y bambuzales a los lados.
+	-- (21/11/2026, el dueño: "un lago más grande para los peces, algo bien
+	-- grande y lindo") el lago de los koi (radio 22): cerezos en la orilla,
+	-- piedras con musgo, faroles japoneses de piedra y nenúfares con flor
 	local koi = Lobby.landmark("koi")
-	for i = 0, 5 do
-		local a = i / 6 * math.pi * 2 + 0.4
-		local p = koi + Vector3.new(math.cos(a), 0, math.sin(a)) * 21
-		if free(taken, p, 4) then
-			bdecor("cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.7), palette = "sakura" })
+	-- (lo apartado por todo menos por el propio lago: su sitio, de radio 26,
+	-- y los círculos de su agua tapaban la orilla y no salía nada)
+	local cerca = {}
+	for _, q in ipairs(taken) do
+		if flatV(q[1] - koi).Magnitude > 20 then
+			table.insert(cerca, q)
+		end
+	end
+	local function libre(p, gap)
+		return free(cerca, p, gap)
+	end
+	for i = 0, 8 do
+		local a = i / 9 * math.pi * 2 + 0.4
+		local p = koi + Vector3.new(math.cos(a), 0, math.sin(a)) * 29
+		if libre(p, 4) then
+			table.insert(cerca, { p, 3 })
+			bdecor("cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.4, 1.8), palette = "sakura" })
 			table.insert(taken, { p, 3 })
+		end
+	end
+	for i = 0, 13 do
+		local a = i / 14 * math.pi * 2 + rng:NextNumber(-0.12, 0.12)
+		local p = koi + Vector3.new(math.cos(a), 0, math.sin(a)) * rng:NextNumber(23, 25)
+		if libre(p, 1.5) then
+			table.insert(cerca, { p, 1.5 })
+			bdecor("roca_musgo", group, CFrame.new(p + Vector3.new(0, -0.4, 0)), { scale = rng:NextNumber(0.7, 1.2), palette = "sakura", detail = 1 })
+			table.insert(taken, { p, 1.5 })
+		end
+	end
+	for i = 0, 3 do
+		local a = i / 4 * math.pi * 2 + 1.1
+		local p = koi + Vector3.new(math.cos(a), 0, math.sin(a)) * 26.5
+		if libre(p, 2) then
+			table.insert(cerca, { p, 2 })
+			local mira = CFrame.lookAt(p, Vector3.new(koi.X, p.Y, koi.Z))
+			bdecor("farol_japones", group, mira, { scale = 1.25, yaw = 0 })
+			table.insert(taken, { p, 2 })
+		end
+	end
+	do
+		local hoja, flor = rgb(78, 122, 70), rgb(236, 170, 186)
+		local nenufares = Instance.new("Model")
+		nenufares.Name = "Nenufares"
+		nenufares.Parent = group
+		for _ = 1, 16 do
+			local a, r = rng:NextNumber(0, math.pi * 2), rng:NextNumber(5, 18)
+			local p = koi + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+			local d = rng:NextNumber(1.6, 2.6)
+			local h = Instance.new("Part")
+			h.Name = "Nenufar"
+			h.Shape = Enum.PartType.Cylinder
+			h.Size = Vector3.new(0.12, d, d)
+			h.CFrame = CFrame.new(p.X, Lobby.WATER_Y + 0.06, p.Z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), math.rad(90))
+			h.Color = hoja
+			h.Material = Enum.Material.Grass
+			h.Anchored, h.CanCollide, h.CanQuery, h.CastShadow = true, false, false, false
+			h:SetAttribute("Atravesable", true)
+			h.Parent = nenufares
+			if rng:NextNumber() < 0.5 then
+				local f = Instance.new("Part")
+				f.Name = "NenufarFlor"
+				f.Size = Vector3.new(0.6, 0.35, 0.6)
+				f.CFrame = CFrame.new(p.X + 0.2, Lobby.WATER_Y + 0.3, p.Z) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0)
+				f.Color = flor
+				f.Material = Enum.Material.SmoothPlastic
+				f.Anchored, f.CanCollide, f.CanQuery, f.CastShadow = true, false, false, false
+				f:SetAttribute("Atravesable", true)
+				f.Parent = nenufares
+			end
 		end
 	end
 	for _, g in ipairs({ { -19, 330, 12, 8 }, { 19, 340, 12, 8 }, { -20, 410, 12, 7 }, { 19, 440, 10, 6 } }) do
@@ -6869,6 +6948,33 @@ Lobby.GATE_HALF = 7 -- media anchura del hueco de la puerta
 Lobby.DOOR_W = 7
 
 --[[
+	LOS MUROS ENTRE ZONAS (21/11/2026, el dueño: "entre cada zona, coloca un
+	muro bonito y tematizado que las separe, porque son zonas que se irán
+	desbloqueando mientras pasas canciones. Cada muro con su puerta
+	estilizada. Solo dame permiso a mí que se me abran"). Ocho muros rectos,
+	del seto del parque a los peñascos, en el borde entre una zona y la
+	siguiente. Cada cara viste el estilo de su zona (tablones de granero,
+	piedra de otoño, encalado con tejas en el bambú, adobe, hielo...). En
+	medio, una puerta de dos hojas entre dos torres, con el nombre de la
+	zona a la que se entra. Las hojas están cerradas para todos; el cliente
+	del dueño (LobbyGates) las abre al acercarse.
+	`door`: a qué distancia del centro del parque está la puerta;
+	`half`: media anchura del hueco; `from`/`to`: dónde empieza y acaba.
+]]
+Lobby.ZONE_WALL = { door = 383, half = 6, from = Lobby.FENCE_R + 1.5, to = Lobby.GROUND_RADIUS - 5 }
+-- El marco de la puerta del muro i (entre BIOMES[i] y el siguiente): x a lo
+-- largo del muro (hacia fuera), z hacia la zona siguiente; en el suelo.
+function Lobby.zoneWallFrame(i)
+	local b = Lobby.BIOMES[i]
+	local deg = b.angle + 22.5
+	local a = math.rad(deg)
+	local p = Lobby.polar(deg, Lobby.ZONE_WALL.door, Lobby.BIOME_Y)
+	local out = Vector3.new(math.cos(a), 0, math.sin(a))
+	local z = Vector3.new(-math.sin(a), 0, math.cos(a))
+	return CFrame.fromMatrix(p, out, Vector3.yAxis, z)
+end
+
+--[[
 	EL SETO alrededor del parque (09/10/2026, lo pidio el dueño: "que la
 	zona del lobby este cerrada por una valla, con puertas grandes que se
 	abren"): seto alto y recortado (11 de alto: no se salta ni desde la
@@ -6983,6 +7089,326 @@ local function parkFence(model)
 				local side = Vector3.new(-math.sin(math.rad(b.angle)), 0, math.cos(math.rad(b.angle)))
 				streetLamp(group, Lobby.polar(b.angle, d, GRASS_TOP) + side * s * 5)
 			end
+		end
+	end
+end
+
+-- Cómo viste cada zona su cara del muro: material y color del paño, y el
+-- remate (albardilla, pilastras, zócalo).
+local WALL_THEMES = {
+	granja = { mat = Enum.Material.WoodPlanks, c = rgb(146, 74, 58), trim = rgb(222, 212, 192), trimMat = Enum.Material.WoodPlanks },
+	otono = { mat = Enum.Material.Cobblestone, c = rgb(140, 118, 96), trim = rgb(150, 92, 52), trimMat = Enum.Material.Wood },
+	bambu = { mat = Enum.Material.Plaster, c = rgb(222, 214, 196), trim = rgb(76, 58, 48), trimMat = Enum.Material.Wood,
+		cap = rgb(66, 68, 74), capMat = Enum.Material.ClayRoofTiles },
+	selva = { mat = Enum.Material.Cobblestone, c = rgb(106, 116, 90), trim = rgb(84, 96, 70), trimMat = Enum.Material.Slate },
+	oeste = { mat = Enum.Material.WoodPlanks, c = rgb(136, 96, 64), trim = rgb(94, 66, 46), trimMat = Enum.Material.Wood },
+	desierto = { mat = Enum.Material.Sandstone, c = rgb(198, 168, 120), trim = rgb(168, 136, 92), trimMat = Enum.Material.Sandstone },
+	sabana = { mat = Enum.Material.Sandstone, c = rgb(174, 132, 92), trim = rgb(116, 86, 58), trimMat = Enum.Material.Wood },
+	invierno = { mat = Enum.Material.Slate, c = rgb(138, 152, 166), trim = rgb(236, 240, 246), trimMat = Enum.Material.Snow },
+}
+
+--[[
+	LOS ADORNOS DE CADA CARA (21/11/2026, el dueño: "cada muro con
+	decoración de su debida zona, así que se note medio"): cada zona viste
+	SU mitad del muro con lo suyo, para que se note de qué lado estás.
+	  granja    cruces blancas de granero, pacas de heno y jardineras
+	  otono     calabazas, montones de hojas y una guirnalda de hojas arriba
+	  bambu     matas de bambú y farolillos de papel
+	  selva     lianas que cuelgan, helechos y musgo en la piedra
+	  oeste     barriles y ruedas de carreta
+	  desierto  almenas y vasijas de barro
+	  sabana    franjas y rombos pintados, matas de hierba seca y vasijas
+	  invierno  carámbanos bajo el remate y ventisqueros al pie
+	Cada función: (k, s, a, c, rng) = el kit del muro, el lado (z = s), y
+	el tramo de x = a a x = c. Piezas de adorno: sin chocar, sin sombra.
+]]
+local WALL_DECO = {}
+-- de la cara del muro hacia fuera, `d` studs (la cara está a 1.4)
+local function wz(s, d)
+	return s * (1.4 + d)
+end
+-- reparte por el tramo, dejando sitio en las puntas
+local function wallEvery(a, c, step, f)
+	local n = math.floor((c - a - 6) / step)
+	if n < 1 then
+		return
+	end
+	local gap = (c - a) / (n + 1)
+	for j = 1, n do
+		f(a + gap * j, j)
+	end
+end
+local function deco(k, name, size, x, y, z, color, material, cf)
+	local p = k.box(name, size, x, y, z, color, material)
+	p.CastShadow = false
+	p.CanQuery = false
+	p.CanTouch = false
+	if cf then
+		p.CFrame = cf
+	end
+	return p
+end
+
+WALL_DECO.granja = function(k, s, a, c, rng)
+	local white = rgb(222, 212, 192)
+	wallEvery(a, c, 7.4, function(x)
+		for _, r in ipairs({ 0.7, -0.7 }) do
+			deco(k, "MuroCruz", Vector3.new(0.35, 8.4, 0.15), x, 4.9, s * 1.47, white, Enum.Material.WoodPlanks, k.at(x, 4.9, s * 1.47) * CFrame.Angles(0, 0, r))
+		end
+	end)
+	wallEvery(a, c, 12, function(x, j)
+		if j % 2 == 1 then
+			hayBale(k, x + rng:NextNumber(-1.2, 1.2), 1.1, wz(s, 1.3), rng:NextNumber(-0.15, 0.15))
+		else
+			deco(k, "MuroJardinera", Vector3.new(3.4, 0.9, 1), x, 0.45, wz(s, 0.5), rgb(120, 80, 52), Enum.Material.WoodPlanks)
+			local flores = { rgb(186, 84, 72), rgb(214, 184, 92), rgb(216, 210, 198) }
+			for f = -1, 1 do
+				deco(k, "MuroFlor", Vector3.new(0.6, 0.6, 0.6), x + f * 1.05, 1.2, wz(s, 0.5), flores[f + 2], Enum.Material.SmoothPlastic)
+			end
+		end
+	end)
+end
+
+WALL_DECO.otono = function(k, s, a, c, rng)
+	local hojas = { rgb(190, 104, 50), rgb(168, 72, 48), rgb(204, 150, 64), rgb(140, 84, 50) }
+	wallEvery(a, c, 9, function(x, j)
+		if j % 2 == 1 then
+			for q = 0, rng:NextInteger(1, 2) do
+				local sz = rng:NextNumber(1.2, 1.8)
+				local px = x + q * 1.9 - 0.9
+				deco(k, "MuroCalabaza", Vector3.new(sz, sz * 0.78, sz), px, sz * 0.39, wz(s, 1.1), rgb(196, 112, 52), Enum.Material.SmoothPlastic)
+				deco(k, "MuroCalabazaTallo", Vector3.new(0.22, 0.45, 0.22), px, sz * 0.78 + 0.2, wz(s, 1.1), rgb(86, 92, 52), Enum.Material.Wood)
+			end
+		else
+			for q = 1, 3 do
+				local w = rng:NextNumber(1.6, 2.6)
+				deco(k, "MuroHojas", Vector3.new(w, 0.35 + q * 0.12, w * 0.7), x + rng:NextNumber(-1, 1), 0.15 * q, wz(s, 1 + rng:NextNumber(0, 0.6)), hojas[rng:NextInteger(1, #hojas)], Enum.Material.Grass,
+					k.at(x + rng:NextNumber(-1, 1), 0.15 * q, wz(s, 1 + rng:NextNumber(0, 0.6))) * CFrame.Angles(0, rng:NextNumber(-0.6, 0.6), 0))
+			end
+		end
+	end)
+	-- la guirnalda de hojas sobre el remate
+	wallEvery(a, c, 3.6, function(x)
+		deco(k, "MuroGuirnalda", Vector3.new(0.8, 0.45, 0.8), x, 10.95, s * 1.5, hojas[rng:NextInteger(1, #hojas)], Enum.Material.Grass,
+			k.at(x, 10.95, s * 1.5) * CFrame.Angles(0, rng:NextNumber(0, 1.5), 0))
+	end)
+end
+
+WALL_DECO.bambu = function(k, s, a, c, rng)
+	local verde, nudo = rgb(122, 148, 86), rgb(92, 114, 64)
+	wallEvery(a, c, 11, function(x, j)
+		if j % 2 == 1 then
+			for q = -1, 1 do
+				local h = rng:NextNumber(7, 11.5)
+				local px, pz = x + q * 0.9, wz(s, 0.7 + (q % 2) * 0.6)
+				deco(k, "MuroBambu", Vector3.new(0.5, h, 0.5), px, h / 2, pz, verde, Enum.Material.Wood)
+				for y = 2.4, h - 1, 3.4 do
+					deco(k, "MuroBambuNudo", Vector3.new(0.6, 0.16, 0.6), px, y, pz, nudo, Enum.Material.Wood)
+				end
+				deco(k, "MuroBambuHoja", Vector3.new(1.8, 0.12, 0.6), px + 0.6, h - 0.4, pz, rgb(108, 140, 76), Enum.Material.Grass,
+					k.at(px + 0.6, h - 0.4, pz) * CFrame.Angles(0, rng:NextNumber(-1, 1), -0.4))
+			end
+		else
+			-- el farolillo de papel, colgado de la pared
+			deco(k, "MuroFarolilloBrazo", Vector3.new(0.2, 0.2, 0.9), x, 8.4, wz(s, 0.4), rgb(58, 46, 40), Enum.Material.Wood)
+			deco(k, "MuroFarolillo", Vector3.new(1, 1.3, 1), x, 7.3, wz(s, 0.8), rgb(236, 206, 164), Enum.Material.Neon)
+			for _, y in ipairs({ 6.6, 8 }) do
+				deco(k, "MuroFarolilloAro", Vector3.new(1.1, 0.15, 1.1), x, y, wz(s, 0.8), rgb(58, 46, 40), Enum.Material.Wood)
+			end
+		end
+	end)
+end
+
+WALL_DECO.selva = function(k, s, a, c, rng)
+	local liana, hoja = rgb(70, 92, 52), rgb(88, 118, 62)
+	wallEvery(a, c, 3, function(x, j)
+		if rng:NextNumber() < 0.7 then
+			local l = rng:NextNumber(2, 6.5)
+			deco(k, "MuroLiana", Vector3.new(0.22, l, 0.22), x, 10 - l / 2, s * 1.62, liana, Enum.Material.Grass)
+			if j % 2 == 0 then
+				deco(k, "MuroLianaHoja", Vector3.new(0.7, 0.45, 0.18), x + 0.2, 10 - l + 0.3, s * 1.66, hoja, Enum.Material.Grass)
+			end
+		end
+	end)
+	wallEvery(a, c, 8, function(x, j)
+		if j % 2 == 1 then
+			for q = 0, 4 do
+				local ang = q / 5 * math.pi * 2
+				deco(k, "MuroHelecho", Vector3.new(2.4, 0.18, 0.7), x, 0.7, wz(s, 1.3), hoja, Enum.Material.Grass,
+					k.at(x, 0.7, wz(s, 1.3)) * CFrame.Angles(0, ang, 0.35) * CFrame.new(1, 0, 0))
+			end
+		else
+			deco(k, "MuroMusgo", Vector3.new(rng:NextNumber(2, 3.4), rng:NextNumber(1, 1.8), 0.14), x, rng:NextNumber(1.5, 7), s * 1.45, rgb(76, 104, 58), Enum.Material.Grass)
+		end
+	end)
+end
+
+WALL_DECO.oeste = function(k, s, a, c, rng)
+	local madera, hierro = rgb(124, 84, 52), rgb(58, 54, 58)
+	wallEvery(a, c, 10, function(x, j)
+		if j % 2 == 1 then
+			for q = 0, rng:NextInteger(0, 1) do
+				local px = x + q * 1.9
+				local b = k.cyl("MuroBarril", 2.2, 1.7, px, 1.1, wz(s, 1.1), madera, Enum.Material.WoodPlanks)
+				b.CastShadow = false
+				for _, y in ipairs({ 0.45, 1.75 }) do
+					k.cyl("MuroBarrilAro", 0.16, 1.78, px, y, wz(s, 1.1), hierro, Enum.Material.Metal).CastShadow = false
+				end
+			end
+		else
+			-- la rueda de carreta, apoyada en la pared
+			local cf = k.at(x, 1.7, wz(s, 0.3)) * CFrame.Angles(s * 0.12, math.rad(90), 0)
+			local r = deco(k, "MuroRueda", Vector3.new(0.3, 3.3, 3.3), x, 1.7, wz(s, 0.3), madera, Enum.Material.Wood, cf)
+			r.Shape = Enum.PartType.Cylinder
+			local cfR = k.at(x, 1.7, wz(s, 0.3)) * CFrame.Angles(s * 0.12, 0, 0)
+			for _, ang in ipairs({ 0, math.pi / 3, -math.pi / 3 }) do
+				deco(k, "MuroRuedaRadio", Vector3.new(0.22, 3, 0.36), x, 1.7, wz(s, 0.3), rgb(92, 62, 40), Enum.Material.Wood, cfR * CFrame.Angles(0, 0, ang))
+			end
+			deco(k, "MuroRuedaCubo", Vector3.new(0.7, 0.7, 0.5), x, 1.7, wz(s, 0.3), hierro, Enum.Material.Metal, cfR)
+		end
+	end)
+end
+
+WALL_DECO.desierto = function(k, s, a, c, rng)
+	local arena = rgb(198, 168, 120)
+	-- las almenas, en su mitad del remate
+	wallEvery(a, c, 3, function(x)
+		deco(k, "MuroAlmena", Vector3.new(1.4, 1.3, 0.9), x, 11.45, s * 1.25, arena, Enum.Material.Sandstone)
+	end)
+	wallEvery(a, c, 9, function(x)
+		for q = 0, rng:NextInteger(0, 2) do
+			local h = rng:NextNumber(1.1, 1.8)
+			local px = x + q * 1.4 - 0.7
+			deco(k, "MuroVasija", Vector3.new(1.1, h, 1.1), px, h / 2, wz(s, 0.9), rgb(172, 98, 64), Enum.Material.Sandstone)
+			deco(k, "MuroVasijaCuello", Vector3.new(0.6, 0.45, 0.6), px, h + 0.22, wz(s, 0.9), rgb(150, 84, 56), Enum.Material.Sandstone)
+		end
+	end)
+end
+
+WALL_DECO.sabana = function(k, s, a, c, rng)
+	local tinta, ocre = rgb(84, 54, 38), rgb(206, 160, 92)
+	local len, mid = c - a, (a + c) / 2
+	deco(k, "MuroFranja", Vector3.new(len - 0.4, 0.3, 0.1), mid, 5.1, s * 1.45, tinta, Enum.Material.SmoothPlastic)
+	deco(k, "MuroFranja", Vector3.new(len - 0.4, 0.3, 0.1), mid, 7.3, s * 1.45, tinta, Enum.Material.SmoothPlastic)
+	wallEvery(a, c, 4.4, function(x, j)
+		deco(k, "MuroRombo", Vector3.new(0.9, 0.9, 0.1), x, 6.2, s * 1.46, j % 2 == 0 and tinta or ocre, Enum.Material.SmoothPlastic,
+			k.at(x, 6.2, s * 1.46) * CFrame.Angles(0, 0, math.rad(45)))
+	end)
+	wallEvery(a, c, 6.5, function(x, j)
+		if j % 3 == 0 then
+			deco(k, "MuroVasija", Vector3.new(1.3, 1.5, 1.3), x, 0.75, wz(s, 0.9), rgb(150, 92, 60), Enum.Material.Sandstone)
+			deco(k, "MuroVasijaCuello", Vector3.new(0.7, 0.4, 0.7), x, 1.7, wz(s, 0.9), rgb(126, 78, 52), Enum.Material.Sandstone)
+		else
+			for q = 1, 4 do
+				local h = rng:NextNumber(1.4, 3)
+				deco(k, "MuroHierba", Vector3.new(0.18, h, 0.18), x + rng:NextNumber(-0.8, 0.8), h / 2, wz(s, 0.8 + rng:NextNumber(0, 0.8)), rgb(196, 170, 98), Enum.Material.Grass,
+					k.at(x + rng:NextNumber(-0.8, 0.8), h / 2, wz(s, 0.8 + rng:NextNumber(0, 0.8))) * CFrame.Angles(rng:NextNumber(-0.25, 0.25), 0, rng:NextNumber(-0.25, 0.25)))
+			end
+		end
+	end)
+end
+
+WALL_DECO.invierno = function(k, s, a, c, rng)
+	local hielo = rgb(196, 220, 234)
+	wallEvery(a, c, 2.3, function(x)
+		local l = rng:NextNumber(0.7, 2.4)
+		deco(k, "MuroCarambano", Vector3.new(0.28, l, 0.28), x, 10 - l / 2, s * 1.62, hielo, Enum.Material.Ice).Transparency = 0.15
+	end)
+	wallEvery(a, c, 8, function(x)
+		local w = rng:NextNumber(4, 7)
+		deco(k, "MuroVentisquero", Vector3.new(w, rng:NextNumber(0.8, 1.5), 1.8), x, 0.3, wz(s, 0.8), rgb(232, 236, 242), Enum.Material.Snow)
+	end)
+end
+
+local function zoneWalls(model)
+	local group = Instance.new("Model")
+	group.Name = "ZoneWalls"
+	group.Parent = model
+	local W = Lobby.ZONE_WALL
+	local H = W.half
+	local TW = 4.6 -- el ancho de las torres
+	local stone, roof = rgb(128, 122, 114), rgb(88, 70, 60)
+	for i, b in ipairs(Lobby.BIOMES) do
+		local n = Lobby.BIOMES[i % #Lobby.BIOMES + 1]
+		local wm = Instance.new("Model")
+		wm.Name = "ZoneWall_" .. b.id .. "_" .. n.id
+		wm.Parent = group
+		local f = Lobby.zoneWallFrame(i)
+		local k = kit(wm, f.Position, f.ZVector)
+		-- de cada lado (z < 0: la zona b; z > 0: la siguiente), su estilo
+		local lados = { { s = -1, t = WALL_THEMES[b.id], id = b.id }, { s = 1, t = WALL_THEMES[n.id], id = n.id } }
+		local x0, x1 = W.from - W.door, W.to - W.door
+		for _, run in ipairs({ { x0, -(H + TW) }, { H + TW, x1 } }) do
+			local a, c = run[1], run[2]
+			local len, mid = c - a, (a + c) / 2
+			-- el alma de piedra (la que choca), hundida en el terreno
+			k.box("MuroAlma", Vector3.new(len, 19, 2.2), mid, 0.5, 0, stone, Enum.Material.Slate, true)
+			for _, l in ipairs(lados) do
+				local s, t = l.s, l.t
+				k.box("MuroPano", Vector3.new(len, 10.6, 0.3), mid, 4.7, s * 1.25, t.c, t.mat).CastShadow = false
+				k.box("MuroZocalo", Vector3.new(len, 1.3, 0.5), mid, 0.3, s * 1.4, t.trim:Lerp(rgb(0, 0, 0), 0.25), t.trimMat).CastShadow = false
+				k.box("MuroRemate", Vector3.new(len, 0.8, 1.75), mid, 10.4, s * 0.85, t.cap or t.trim, t.capMat or t.trimMat)
+				-- las pilastras, cada ~22 studs
+				local np = math.max(1, math.floor(len / 22))
+				for j = 1, np - 1 do
+					local x = a + len * j / np
+					k.box("MuroPilastra", Vector3.new(1.4, 10.2, 0.6), x, 4.9, s * 1.55, t.trim, t.trimMat).CastShadow = false
+				end
+				-- y lo de su zona
+				local adorno = WALL_DECO[l.id]
+				if adorno then
+					adorno(k, s, a, c, Random.new(i * 100 + (s + 1) * 7 + math.floor(a)))
+				end
+			end
+		end
+		-- por encima, una barrera que no se ve (nadie salta el muro desde
+		-- un árbol o una roca)
+		local veto = k.box("MuroVeto", Vector3.new(x1 - x0, 60, 1), (x0 + x1) / 2, 41, 0, stone, Enum.Material.SmoothPlastic, true)
+		veto.Transparency = 1
+		veto.CanQuery = false
+		veto.CanTouch = false
+		veto.CastShadow = false
+		-- LA PUERTA: dos torres, el arco con el nombre y las dos hojas
+		local gm = Instance.new("Model")
+		gm.Name = "ZoneGate"
+		gm:SetAttribute("Muro", i)
+		pcall(function()
+			gm.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+		end)
+		gm.Parent = wm
+		local g = kit(gm, f.Position, f.ZVector)
+		for _, sx in ipairs({ -1, 1 }) do
+			local x = sx * (H + TW / 2)
+			g.box("PuertaTorre", Vector3.new(TW, 22, TW), x, 5, 0, stone:Lerp(rgb(255, 255, 255), 0.08), Enum.Material.Slate, true)
+			for _, l in ipairs(lados) do
+				local t = l.t
+				g.box("PuertaTorreBanda", Vector3.new(TW + 0.3, 1, (TW + 0.3) / 2), x, 13.6, l.s * (TW + 0.3) / 4, t.trim, t.trimMat)
+				g.box("PuertaTorreVentana", Vector3.new(1.1, 1.9, 0.2), x, 9.6, l.s * (TW / 2 + 0.05), rgb(255, 220, 150), Enum.Material.Neon).CastShadow = false
+			end
+			prism(gm, roof, g.at(x, 16, 0), TW + 1.2, 3.6, TW + 1.2)
+		end
+		local arch = g.box("PuertaArco", Vector3.new(2 * H + 1, 3.2, 2.8), 0, 13.4, 0, stone, Enum.Material.Slate, true)
+		-- (Front = la cara hacia la zona b: el nombre de la siguiente, a la
+		-- que se entra; Back, al revés)
+		headerSign(arch, n.short or n.label, GATE_COLORS[n.id]:Lerp(rgb(40, 30, 30), 0.3), Enum.NormalId.Front)
+		headerSign(arch, b.short or b.label, GATE_COLORS[b.id]:Lerp(rgb(40, 30, 30), 0.3), Enum.NormalId.Back)
+		g.box("PuertaUmbral", Vector3.new(2 * H + 2 * TW, 0.4, 7), 0, 0.1, 0, rgb(176, 170, 158), Enum.Material.Cobblestone, true)
+		for _, sx in ipairs({ -1, 1 }) do
+			local door = Instance.new("Model")
+			door.Name = "ZoneDoor"
+			door:SetAttribute("Side", sx)
+			door.Parent = gm
+			local dk = kit(door, f.Position, f.ZVector)
+			local x = sx * H / 2
+			local leaf = dk.box("PuertaHoja", Vector3.new(H - 0.1, 11.2, 0.6), x, 5.7, 0, rgb(118, 82, 54), Enum.Material.WoodPlanks, true)
+			leaf:SetAttribute("Leaf", true)
+			for _, y in ipairs({ 1.9, 6, 10.1 }) do
+				dk.box("PuertaHerraje", Vector3.new(H - 0.1, 0.45, 0.8), x, y, 0, rgb(64, 60, 68), Enum.Material.Metal)
+			end
+			dk.box("PuertaTranca", Vector3.new(0.45, 8.6, 0.75), x, 5.9, 0, rgb(96, 64, 42), Enum.Material.WoodPlanks).CFrame = dk.at(x, 5.9, 0) * CFrame.Angles(0, 0, sx * 0.62)
+			-- el cerrojo: una chapa de hierro en el centro, en las dos caras
+			dk.box("PuertaCerrojo", Vector3.new(1.1, 1.5, 1), sx * 0.7, 5.2, 0, rgb(54, 52, 58), Enum.Material.Metal)
+			door.WorldPivot = f * CFrame.new(sx * H, 0, 0)
 		end
 	end
 end
@@ -7433,6 +7859,7 @@ function Lobby.build(parent)
 	boardClub(model)
 	biomes(model)
 	parkFence(model)
+	zoneWalls(model)
 	-- Las bancas de los amigos, en sus paradas.
 	for name in pairs(Lobby.NPC_BENCH_SIDE) do
 		local cf = Lobby.benchFor(name)

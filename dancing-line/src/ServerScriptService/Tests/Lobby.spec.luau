@@ -619,6 +619,8 @@ return function(t)
 		-- (19/11/2026) la Galería más grande, con pilares, cuadros y sillas
 		-- trabajadas (~+500 piezas): el tope sube a 27600.
 		-- (19/11/2026) + el Tambor del Compás (687 piezas): tope 28 400.
-		t.ok(parts < 28400, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (21/11/2026) los muros entre zonas, con su puerta y los adornos de
+		-- cada zona en su cara (~1700 piezas; lo pidió el dueño): tope 30 000.
+		t.ok(parts < 30000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

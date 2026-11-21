@@ -124,7 +124,9 @@ return function(t)
 		local seen = { out = false, task = false, ride = false, back = false }
 		local outside = 0
 		-- Pasos de 0.4 s (la fauna es lenta en Lune): 100 s de parque.
-		for k = 1, 250 do
+		-- (21/11/2026: 160 s; con los paseos más largos de los animales, a
+		-- veces en 100 s ningún noob llegaba a montar: la prueba fallaba al azar)
+		for k = 1, 400 do
 			fauna.step(t0 + k * 0.4, 0.4, Lobby.ORIGIN, true, true)
 			for _, n in ipairs(noobs) do
 				local s = n.noob
