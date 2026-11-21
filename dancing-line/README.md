@@ -6636,3 +6636,5 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   `ProgressService`, que comprueba que es el dueño). Probado: suma y quita bien.
 - La prueba de los noobs que montan fallaba a veces (100 s no siempre bastaban
   con los paseos más largos): ahora simula 160 s.
+- **PUBLICADO** a petición del dueño (21/11): guardado como versión 900 y
+  publicado con Alt+P (registro de Studio: "Publish succeeded", 21/11 23:42 UTC).

@@ -27,7 +27,7 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   se abren para el dueño, en `LobbyGates`), puertas del seto arregladas (se
   abren hacia el parque: antes atravesaban el arco de la cúpula), lago grande
   de los koi, fauna sobre el hielo y con rutas nuevas, y dinero de pruebas en
-  el panel del dueño (`OwnerWallet`). Falta decidir con el dueño si se cierran
+  el panel del dueño (`OwnerWallet`). Publicado (versión 900, 23:42 UTC). Falta decidir con el dueño si se cierran
   también las puertas del seto (PENDIENTES, sección 000000000000).
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
