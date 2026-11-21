@@ -1,5 +1,17 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 00000000000. Revisión y calidad gráfica (21/11) — LEER PRIMERO
+HECHO (commit; README "Revisión de fallos y CALIDAD GRÁFICA"): CLAUDE.md corto
+(historia en docs/), búsqueda de fallos sin errores de código, `CalidadGrafica`
+(AUTO/BAJA/MEDIA/ALTA; de ~14 a 30-61 FPS en la plaza) y la rueda de Ajustes
+arriba a la derecha de la plaza.
+FALTA:
+- Que el dueño lo pruebe en un MÓVIL de verdad (AUTO debería poner BAJA).
+- La prueba de la fauna que falla a veces en Studio (animal fuera de su zona).
+- Más ideas para móvil si hace falta: menos animales por zona en BAJA, quitar
+  la hierba animada del terreno, bajar el radio de streaming del servidor.
+- El martes: minijuegos 3-5 de Grok (Duelo, Orquesta, Campanería).
+
 ## 0000000000. LA COMBA DE LOS GOLEMS (19/11, minijuego 2 de 5) — LEER PRIMERO
 HECHO (commit; README "LA COMBA DE LOS GOLEMS" y "El Tambor: GUÍA DEL RITMO y
 COLISIONES"): la Comba montada entera (zona, 2 golems + Pita + Tito, cola de

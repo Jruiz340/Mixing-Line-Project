@@ -6569,3 +6569,29 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   una vida, tres fallos echan. 434/434.
 - **PUBLICADO** a petición del dueño (19/11): versión 886, publicada con Alt+P
   (registro de Studio: "Publish succeeded", 20/11 04:12 UTC).
+
+### Revisión de fallos y CALIDAD GRÁFICA para móvil (21/11/2026; el dueño: "céntrate en encontrar bugs, organizar tu información y optimizar el lobby para celular o configuración gráfica ajustable"; visto con Play)
+- **Organización**: `CLAUDE.md` pasa de ~650 a 95 líneas (lo que hace falta para
+  trabajar); la historia completa, intacta, en `docs/HISTORIAL_CLAUDE.md`. Los
+  scripts de publicar (`tools/studio/publicar.ps1`, Alt+P) y de servir imágenes
+  (`tools/studio/servir_imagenes.ps1`) ya viven en el proyecto.
+- **Búsqueda de fallos**: `luau-lsp analyze` sobre todo `src` (sin nombres mal
+  escritos; los avisos de argumentos de más son inofensivos), paseo por las 8
+  zonas, club, pesca, Tambor y Comba, y los botones de la plaza, con la consola
+  del servidor y del cliente: sin errores de código. Los avisos "animation
+  1113752682" y "203785492" vienen del avatar con el que se prueba, no del juego.
+  Queda por mirar: la prueba de la fauna que en Studio falla a veces (un animal
+  se sale de su zona en la simulación de 2 minutos; cada vez uno distinto).
+- **Medido**: el jugador tenía ~45.000 piezas a la vista, ~18.500 con sombra (la
+  mayoría pequeñas), 328 luces, ~40 efectos y ~200 seres animados: ~14 FPS en
+  Studio con el lobby detrás.
+- **`CalidadGrafica`** (cliente; Ajustes → Gráficos → **Calidad**: AUTO / BAJA /
+  MEDIA / ALTA, guardado en `_settings.calidad`): AUTO = teléfono BAJA, tableta
+  MEDIA, PC ALTA. ALTA quita solo la sombra de piezas de menos de 1,5 studs;
+  MEDIA, de las de menos de 4, y apaga luces / efectos / esconde animales y golems
+  a más de 180 / 160 / 220 studs; BAJA sin sombras (GlobalShadows), a 70 / 70 /
+  130 studs, sin rayos de sol ni desenfoque. Todo reversible (lo que se apaga lleva
+  el atributo "CG"; las sombras quitadas se apuntan para devolverlas). Medido en
+  la plaza: **ALTA ~30 FPS, MEDIA ~55 (con sombras), BAJA ~61** (antes ~14).
+- **Rueda de Ajustes en la plaza**, arriba a la derecha (el dueño: "no entrar
+  hasta el perfil"): el disco `p_disco_ajustes` de los Ajustes v5; abre Gráficos.

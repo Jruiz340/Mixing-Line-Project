@@ -18,6 +18,10 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   están el 1 (Tambor del Compás, con modo Dúo) y el 2 (Comba de los Golems),
   publicados. Mientras: buscar fallos, optimizar el lobby para móvil y la
   calidad gráfica ajustable (ver PENDIENTES, sección más nueva).
+- HECHO el 21/11 (sin publicar): búsqueda de fallos (sin errores de código),
+  `CalidadGrafica` (Ajustes → Gráficos → Calidad: AUTO/BAJA/MEDIA/ALTA; plaza
+  de ~14 a 30-61 FPS) y la rueda de Ajustes arriba a la derecha de la plaza.
+  Falta probarlo en un móvil de verdad (PENDIENTES, sección 00000000000).
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).

@@ -1093,6 +1093,8 @@ setSettings.OnServerEvent:Connect(function(player, incoming)
 		shadows = shadows,
 		bloom = incoming.bloom ~= false,
 		fps = incoming.fps == true,
+		-- (21/11/2026) la calidad gráfica del lobby
+		calidad = (incoming.calidad == "baja" or incoming.calidad == "media" or incoming.calidad == "alta") and incoming.calidad or "auto",
 	}
 	player:SetAttribute("DarkMode", incoming.dark == true)
 	queueSave(player)

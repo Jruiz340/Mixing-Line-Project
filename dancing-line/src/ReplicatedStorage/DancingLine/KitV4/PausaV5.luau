@@ -356,10 +356,15 @@ local graf = { shadows = "soft", bloom = true }
 local vigilando = false
 -- los temas (Theme.apply) vuelven a encender las sombras al cambiar de
 -- escena: lo que eligió el jugador se vuelve a poner encima
+-- (21/11/2026) la CALIDAD gráfica (CalidadGrafica): en "baja", sin sombras
+local CG = nil
+local function sinSombras()
+	return graf.shadows == "off" or (CG ~= nil and CG.sinSombras())
+end
 local function reafirmar()
-	if graf.shadows == "off" and Lighting.GlobalShadows then
+	if sinSombras() and Lighting.GlobalShadows then
 		Lighting.GlobalShadows = false
-	elseif graf.shadows ~= "off" and not Lighting.GlobalShadows then
+	elseif not sinSombras() and not Lighting.GlobalShadows then
 		Lighting.GlobalShadows = true
 	end
 	if graf.shadows == "sharp" and math.abs(Lighting.ShadowSoftness - 0.05) > 0.001 then
@@ -378,6 +383,10 @@ function P5.aplicarGraficos(s)
 	if graf.shadows == "soft" then
 		Lighting.ShadowSoftness = 0.35
 	end
+	pcall(function()
+		CG = CG or require(script.Parent.Parent:WaitForChild("CalidadGrafica"))
+		CG.aplicar(s.calidad)
+	end)
 	pcall(reafirmar)
 	if not vigilando then
 		vigilando = true
@@ -668,11 +677,14 @@ function P5.ajustes(gui, deps)
 	end
 	function PAGINAS.graficos()
 		rot(contenido, "GRÁFICOS", 640, 292, 44, "crema", "izq")
-		local y = fila(1, "calidad", "Sombras", "Las nítidas pesan más en móviles")
+		-- (21/11/2026) la calidad del lobby: AUTO elige según el aparato
+		local y = fila(1, "calidad", "Calidad", "Baja va mejor en móviles")
+		selector(y, "calidad", { { "auto", "AUTO" }, { "baja", "BAJA" }, { "media", "MEDIA" }, { "alta", "ALTA" } })
+		y = fila(2, "calidad", "Sombras", "Las nítidas pesan más en móviles")
 		selector(y, "shadows", { { "off", "NO" }, { "soft", "SUAVES" }, { "sharp", "NÍTIDAS" } })
-		y = fila(2, "estrella", "Resplandor", "Brillo suave de la línea y las luces")
+		y = fila(3, "estrella", "Resplandor", "Brillo suave de la línea y las luces")
 		interruptor(y, "bloom")
-		y = fila(3, "fps", "Mostrar FPS", "Contador pequeño en una esquina")
+		y = fila(4, "fps", "Mostrar FPS", "Contador pequeño en una esquina")
 		interruptor(y, "fps")
 	end
 	function PAGINAS.idioma()

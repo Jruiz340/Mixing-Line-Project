@@ -403,7 +403,7 @@ end
 -- guide: flechas en cada giro de la ruta. Viene encendida: la guia es
 -- para aprender, y apagarla es la decision de quien ya no la necesita.
 -- (18/11/2026) + gráficos de los Ajustes v5: sombras off/soft/sharp, resplandor, FPS
-local settings = { guide = true, music = 0.8, dark = false, offset = 0, shadows = "soft", bloom = true, fps = false }
+local settings = { guide = true, music = 0.8, dark = false, offset = 0, shadows = "soft", bloom = true, fps = false, calidad = "auto" }
 
 -- Todos los niveles jugables, en el orden del carrusel: primero los del
 -- juego, despues los de la comunidad. authors solo tiene los de la comunidad.
@@ -3784,6 +3784,52 @@ require(script.Parent:WaitForChild("MenuArt")).dressLobby(lobbyUI, UI)
 pcall(function()
 	require(script.Parent:WaitForChild("HudV3")).start(lobbyUI, { UI = UI })
 end)
+--[[
+	(21/11/2026) El dueño: "ese botón de ajustes debe ir arriba, en una
+	esquina bien ubicado, no entrar hasta el perfil". La rueda de los Ajustes
+	v5 (madera y latón, como los discos de cerrar y atrás), arriba a la
+	derecha de la plaza; abre los Ajustes en Gráficos (la calidad).
+]]
+pcall(function()
+	local I = require(Modules:WaitForChild("KitV4"):WaitForChild("IdsV5"))
+	local b = Instance.new("ImageButton")
+	b.Name = "Boton_Ajustes"
+	b.BackgroundTransparency = 1
+	b.AutoButtonColor = false
+	b.Image = I.p_disco_ajustes_normal
+	b.ScaleType = Enum.ScaleType.Fit
+	b.AnchorPoint = Vector2.new(1, 0)
+	b.Position = UDim2.new(1, -14, 0, 14)
+	b.Size = UDim2.fromOffset(54, 54)
+	b.ZIndex = 20
+	local s = Instance.new("UIScale")
+	s.Parent = b
+	local function ajustar()
+		local cam = workspace.CurrentCamera
+		local v = cam and cam.ViewportSize or Vector2.new(1280, 720)
+		s.Scale = math.clamp(math.min(v.X / 1280, v.Y / 720), 0.8, 1.3)
+	end
+	ajustar()
+	if workspace.CurrentCamera then
+		workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(ajustar)
+	end
+	b.Parent = lobbyUI.frame
+	b.MouseButton1Down:Connect(function()
+		b.Image = I.p_disco_ajustes_presionado
+	end)
+	b.MouseButton1Up:Connect(function()
+		b.Image = I.p_disco_ajustes_normal
+	end)
+	b.MouseLeave:Connect(function()
+		b.Image = I.p_disco_ajustes_normal
+	end)
+	b.Activated:Connect(function()
+		pcall(UI.click)
+		if pauseUI.ajustes then
+			pauseUI.ajustes("graficos")
+		end
+	end)
+end)
 
 lobbyUI.back.MouseButton1Click:Connect(function()
 	if state == "menu" then
@@ -4614,6 +4660,11 @@ do
 	]]
 	local P5 = require(Modules:WaitForChild("KitV4"):WaitForChild("PausaV5"))
 	pauseUI.p5 = P5
+	-- (21/11/2026) la calidad gráfica, ya desde el principio (AUTO hasta que
+	-- lleguen los ajustes guardados; un jugador nuevo no trae ninguno)
+	task.defer(function()
+		pcall(P5.aplicarGraficos, settings)
+	end)
 	local ajustesGui = Instance.new("ScreenGui")
 	ajustesGui.Name = "AjustesV5"
 	ajustesGui.IgnoreGuiInset = true
@@ -4671,7 +4722,7 @@ do
 				elseif k == "offset" then
 					settings.offset = math.clamp(v, 0, 0.3)
 					home.refreshCalibrate()
-				elseif k == "shadows" or k == "bloom" or k == "fps" then
+				elseif k == "shadows" or k == "bloom" or k == "fps" or k == "calidad" then
 					settings[k] = v
 					P5.aplicarGraficos(settings)
 				else
@@ -5366,6 +5417,9 @@ task.spawn(function()
 			end
 			if typeof(s0.fps) == "boolean" then
 				settings.fps = s0.fps
+			end
+			if s0.calidad == "auto" or s0.calidad == "baja" or s0.calidad == "media" or s0.calidad == "alta" then
+				settings.calidad = s0.calidad
 			end
 			if pauseUI.p5 then
 				pauseUI.p5.aplicarGraficos(settings)
