@@ -6595,3 +6595,5 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   la plaza: **ALTA ~30 FPS, MEDIA ~55 (con sombras), BAJA ~61** (antes ~14).
 - **Rueda de Ajustes en la plaza**, arriba a la derecha (el dueño: "no entrar
   hasta el perfil"): el disco `p_disco_ajustes` de los Ajustes v5; abre Gráficos.
+- **PUBLICADO** a petición del dueño (21/11): versión 891, con Alt+P
+  (registro de Studio: "Publish succeeded", 21/11 22:50 UTC).
