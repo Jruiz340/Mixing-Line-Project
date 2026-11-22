@@ -38,6 +38,11 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   sección 0000000000000. Y la tercera vuelta y las siguientes (pingüinos repartidos, sabana dorada, prados, noobs con 5 trajes por zona y 5 por portal, portales tematizados; PUBLICADO 22/11 01:53 UTC, v922). Después, PUBLICADO 22/11 03:28 UTC (v927): noobs con ropa R6 de verdad y sombreros 3D (`Animales/RopaNoob`, `tools/noobs/`): color, sonido,
   bandadas y peces por zona (`AmbienteZonas`), lomas, dunas, ladera del fondo y
   peñascos verdes (README "Las zonas, más LINDAS").
+- HECHO el 22/11 (SIN publicar, guardado v934): NOOBS con ropa R6 de verdad y sombreros 3D
+  (`Animales/RopaNoob`, 20 trajes por zona en `RopaNoobTrajes`, herramientas en
+  `tools/noobs/`), PACK DE ANIMACIONES `AnimNoob` (movimientos, objetos en la mano,
+  montar sobre el asiento del animal) y 4 NOOBS DE OFICIO por zona. README, "Noobs: PACK
+  DE ANIMACIONES...".
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).
