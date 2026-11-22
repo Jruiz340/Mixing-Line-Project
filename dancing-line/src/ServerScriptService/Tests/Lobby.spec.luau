@@ -626,6 +626,7 @@ return function(t)
 		-- invisible del seto; lo pidió el dueño ("que cada bioma se sienta vivo
 		-- y completo"). Con StreamingEnabled solo llega lo cercano; en móvil,
 		-- CalidadGrafica: tope 38 000.
-		t.ok(parts < 38000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (21/11/2026) + establo, vallas y los prados de hierba (~+1.200): tope 39 000.
+		t.ok(parts < 39000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

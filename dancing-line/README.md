@@ -6748,3 +6748,12 @@ nada moviéndose en el cielo. Lo hecho:
   focas (lago, hielo pequeño y rocas), con sus sitios nuevos en `Lobby.LANDMARKS`
   (`pinguinosEste`, `pinguinosEntrada`, `pinguinosFondo`, `focasHielo`,
   `focasRoca`; no apartan nada). Visto con Play.
+- LA SABANA Y LOS PRADOS (21/11/2026, cuarta vuelta: "sigue con la sabana y
+  todo lo demás"; visto con Play): la tierra de la sabana pasa a un dorado
+  cálido (el color del material Mud, solo lo usa ella y el barro), tres acacias
+  más en el centro pelado (`Lobby.ACACIAS`), y PRADOS (`BiomasVida`, PRADOS):
+  corros de matas de hierba fina de cubitos por los claros. Sabana: 22 corros
+  de pasto dorado alto; granja: 9 prados de flores silvestres altas (blancas,
+  amarillas, lilas, rojas; asoman sobre el césped del terreno); oeste: 6 de
+  hierba seca. Los animales pasan por en medio. Tope de piezas de la prueba:
+  39.000.

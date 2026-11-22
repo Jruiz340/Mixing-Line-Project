@@ -616,7 +616,8 @@ end
 
 -- Las acacias de la sabana (las jirafas comen de ellas): repartidas a
 -- proposito, no al azar.
-Lobby.ACACIAS = { { -18, 340 }, { -6, 336 }, { 12, 342 }, { 19, 372 }, { -19, 400 }, { 13, 420 }, { 4, 452 }, { -4, 440 }, { 20, 446 } }
+-- (21/11/2026: tres más en el centro, que estaba pelado)
+Lobby.ACACIAS = { { -18, 340 }, { -6, 336 }, { 12, 342 }, { 19, 372 }, { -19, 400 }, { 13, 420 }, { 4, 452 }, { -4, 440 }, { 20, 446 }, { -10, 362 }, { 10, 382 }, { -14, 388 } }
 function Lobby.acaciaSpots()
 	local list = {}
 	for i, a in ipairs(Lobby.ACACIAS) do
@@ -5442,7 +5443,7 @@ local TERRAIN_COLORS = {
 	{ Enum.Material.Grass, rgb(104, 132, 72) }, { Enum.Material.LeafyGrass, rgb(166, 116, 70) },
 	{ Enum.Material.Ground, rgb(150, 112, 76) }, { Enum.Material.Pavement, rgb(166, 158, 146) },
 	{ Enum.Material.Sandstone, rgb(166, 108, 80) }, { Enum.Material.Sand, rgb(204, 182, 142) },
-	{ Enum.Material.Mud, rgb(166, 148, 102) }, { Enum.Material.Snow, rgb(222, 226, 232) },
+	{ Enum.Material.Mud, rgb(192, 164, 106) }, { Enum.Material.Snow, rgb(222, 226, 232) },
 	{ Enum.Material.Glacier, rgb(158, 184, 198) }, { Enum.Material.Rock, rgb(140, 138, 132) },
 }
 

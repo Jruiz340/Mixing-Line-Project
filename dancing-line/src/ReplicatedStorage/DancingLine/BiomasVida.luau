@@ -1434,6 +1434,74 @@ local function ladera(C, Lobby)
 	end
 end
 
+--[[
+	LOS PRADOS (21/11/2026, cuarta vuelta: "sigue con la sabana y lo demás").
+	Matas de hierbas finas de cubitos (tres tallos inclinados por mata), en
+	corros de 10 a 14 matas por los claros: en la SABANA, pasto dorado alto
+	(la llanura era tierra pelada); en la GRANJA, prado de flores silvestres
+	(blancas, amarillas, lilas). Los animales pasan por en medio
+	("Atravesable": no cuentan en el mapa de obstáculos).
+]]
+local PRADOS = {
+	sabana = { corros = 22, tallo = { rgb(214, 180, 104), rgb(196, 160, 88), rgb(226, 196, 124) }, alto = { 1.8, 3 } },
+	granja = { corros = 9, tallo = { rgb(96, 138, 70), rgb(110, 150, 76) }, alto = { 2.1, 2.9 },
+		flor = { rgb(240, 236, 226), rgb(236, 200, 80), rgb(186, 150, 210), rgb(226, 110, 96) } },
+	oeste = { corros = 6, tallo = { rgb(176, 150, 96), rgb(160, 130, 82) }, alto = { 1, 1.6 } },
+}
+local function prados(C, Lobby)
+	local d = PRADOS[C.b.id]
+	if not d then
+		return 0
+	end
+	local ring = Lobby.BIOME_RING
+	local m = C.modelo("Prados")
+	local function tallo(pos, h, ang, inc, color)
+		local p = Instance.new("Part")
+		p.Name = "Hierba"
+		p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+		p.Material = Enum.Material.SmoothPlastic
+		p.Color = color
+		p.Size = V(0.2, h, 0.2)
+		p.CFrame = CFrame.new(pos) * CFrame.Angles(0, ang, 0) * CFrame.Angles(inc, 0, 0) * CFrame.new(0, h / 2 - 0.2, 0)
+		p:SetAttribute("Atravesable", true)
+		p.Parent = m
+		return p
+	end
+	local n = 0
+	for _ = 1, 200 do
+		if n >= d.corros then
+			break
+		end
+		local p = C.H.bp(C.b, C.rng:NextNumber(-19, 19), C.rng:NextNumber(ring.inner + 12, ring.outer - 24))
+		if Lobby.biomeAt(p) == C.b and C.H.free(C.taken, p, 6) then
+			n += 1
+			table.insert(C.taken, { p, 5 })
+			for _ = 1, C.rng:NextInteger(10, 14) do
+				local a, r = C.rng:NextNumber(0, math.pi * 2), math.sqrt(C.rng:NextNumber()) * 5
+				local q = V(p.X + math.cos(a) * r, Lobby.BIOME_Y, p.Z + math.sin(a) * r)
+				local h = C.rng:NextNumber(d.alto[1], d.alto[2])
+				local giro = C.rng:NextNumber(0, math.pi * 2)
+				local col = d.tallo[C.rng:NextInteger(1, #d.tallo)]
+				for k = 0, 2 do
+					tallo(q, h * (k == 1 and 1 or 0.8), giro + k * 2.1, math.rad(C.rng:NextNumber(8, 22)), col)
+				end
+				if d.flor and C.rng:NextNumber() < 0.7 then
+					local f = Instance.new("Part")
+					f.Name = "Flor"
+					f.Anchored, f.CanCollide, f.CanQuery, f.CanTouch, f.CastShadow = true, false, false, false, false
+					f.Material = Enum.Material.SmoothPlastic
+					f.Color = d.flor[C.rng:NextInteger(1, #d.flor)]
+					f.Size = V(0.8, 0.35, 0.8)
+					f.CFrame = CFrame.new(q + V(0, h + 0.05, 0)) * CFrame.Angles(0, giro, 0)
+					f:SetAttribute("Atravesable", true)
+					f.Parent = m
+				end
+			end
+		end
+	end
+	return n
+end
+
 -- Arma lo nuevo de la zona b (después de lo de siempre, antes de la hilera
 -- de rocas del borde). Su propio azar: no mueve nada de lo que ya había.
 function BV.construir(group, b, index, taken, H, Lobby)
@@ -1448,6 +1516,7 @@ function BV.construir(group, b, index, taken, H, Lobby)
 	local C = contexto(m, b, rng, taken, H, Lobby)
 	esc(C, Lobby)
 	rellenar(C, Lobby)
+	prados(C, Lobby)
 	lomas(C, Lobby)
 	ladera(C, Lobby)
 end
