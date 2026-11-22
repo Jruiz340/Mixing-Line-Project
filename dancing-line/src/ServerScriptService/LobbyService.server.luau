@@ -39,6 +39,19 @@ task.spawn(function()
 	if not ok then
 		warn("LobbyMapaFauna: " .. tostring(err))
 	end
+	-- (22/11/2026) los sitios de las escenas de cada zona, para las
+	-- actividades de los noobs (atributos "zona_Escena" = posición)
+	pcall(function()
+		local BV = require(Modules:WaitForChild("BiomasVida"))
+		local f = Instance.new("Folder")
+		f.Name = "LobbySitiosVida"
+		for zona, l in pairs(BV.SITIOS) do
+			for nombre, p in pairs(l) do
+				f:SetAttribute(zona .. "_" .. nombre, p)
+			end
+		end
+		f.Parent = ReplicatedStorage
+	end)
 end)
 
 --[[

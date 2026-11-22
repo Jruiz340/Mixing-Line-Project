@@ -32,6 +32,11 @@ local AnimNoob = nil
 pcall(function()
 	AnimNoob = require(script.Parent:WaitForChild("AnimNoob", 5))
 end)
+-- (22/11/2026) las actividades de cada zona (la vida de los pueblitos)
+local Actividades = nil
+pcall(function()
+	Actividades = require(script.Parent:WaitForChild("ActividadesNoob", 5))
+end)
 
 --[[
 	(16/11/2026) LOS ANIMALES VOXEL de Grok (DancingLine/Animales, lotes 1 y
@@ -1250,11 +1255,11 @@ LobbyFauna.POPULATION = {
 	{ "noob", 5, "granja", noob = true }, { "noob", 5, "otono", noob = true }, { "noob", 5, "bambu", noob = true },
 	{ "noob", 5, "selva", noob = true }, { "noob", 5, "oeste", noob = true }, { "noob", 5, "desierto", noob = true },
 	{ "noob", 5, "sabana", noob = true }, { "noob", 5, "invierno", noob = true },
-	-- (22/11/2026) LOS NOOBS DE OFICIO: cuatro por zona, con ropa de trabajo,
-	-- trabajando en su sitio (rastrillar, regar, cortar leña, picar hielo...)
-	{ "noob", 4, "granja", oficio = true }, { "noob", 4, "otono", oficio = true }, { "noob", 4, "bambu", oficio = true },
-	{ "noob", 4, "selva", oficio = true }, { "noob", 4, "oeste", oficio = true }, { "noob", 4, "desierto", oficio = true },
-	{ "noob", 4, "sabana", oficio = true }, { "noob", 4, "invierno", oficio = true },
+	-- (22/11/2026) LOS NOOBS DE OFICIO: ocho por zona (con el pueblito), con
+	-- ropa de trabajo, haciendo las actividades de su zona (ActividadesNoob)
+	{ "noob", 8, "granja", oficio = true }, { "noob", 8, "otono", oficio = true }, { "noob", 8, "bambu", oficio = true },
+	{ "noob", 8, "selva", oficio = true }, { "noob", 8, "oeste", oficio = true }, { "noob", 8, "desierto", oficio = true },
+	{ "noob", 8, "sabana", oficio = true }, { "noob", 8, "invierno", oficio = true },
 }
 
 -- Lo que no se pisa (el granero, la piramide...): landmark -> radio.
@@ -1795,6 +1800,7 @@ function LobbyFauna.create(folder)
 			bajo = a.clipBajo,
 			comida = a.clipComida,
 			montura_mueve = a.montura and a.montura.speedNow > 0.3 or false,
+			carga = a.clipCarga,
 		}
 		if a.clip == "ride" and a.montura and not a.hidden then
 			local m = a.montura.body.model
@@ -2600,65 +2606,239 @@ function LobbyFauna.create(folder)
 	end
 
 	--[[
-		(22/11/2026) LOS NOOBS DE OFICIO: cada oficio tiene su sitio en su zona
-		(OFICIO_SITIO: el sitio de LANDMARKS cerca del que trabaja). Van a un
-		punto junto a él, trabajan un rato (el movimiento de AnimNoob con su
-		herramienta), descansan, y se mueven a otro punto cerca.
+		(22/11/2026) LAS ACTIVIDADES DE LOS NOOBS DE OFICIO (ActividadesNoob):
+		eligen una (no las últimas que hicieron; si se puede, ninguna que esté
+		haciendo otro), van a su sitio y la hacen. "fijo": en un punto junto al
+		sitio, de cara a él (o de espaldas, el tiro al blanco); "ruta": van y
+		vienen cargando (parando en cada punta); "pareja": se busca compañero
+		y se ponen frente a frente; "circuito": vueltas alrededor (patinar).
 	]]
-	local OFICIO_SITIO = {
-		granja = { rake = "fields", hoe = "fields", water = "fields", pick = "farmhouse" },
-		otono = { chop = "cabin", rake = "camp", sweep = "cabin", pick = "lakeOtono" },
-		bambu = { sweep = "pagoda", rake = "zen", water = "koi", pick = "torii" },
-		selva = { machete = "temple", pick = "falls", binoculars = "temple", shovel = "temple" },
-		oeste = { lasso = "ranch", shovel = "tower", pan = "trough", sweep = "saloon" },
-		desierto = { shovel = "pyramid", pan = "oasis", sweep = "tents", binoculars = "pyramid" },
-		sabana = { binoculars = "bigRock", shovel = "waterhole", water = "waterhole", machete = "bigRock" },
-		invierno = { icepick = "frozenLake", chop = "igloo", shovel = "igloo2", sweep = "igloo" },
-	}
-	local function puntoDeOficio(a)
-		local nombre = OFICIO_SITIO[a.biome] and OFICIO_SITIO[a.biome][a.oficio]
-		local home = nombre and Lobby.LANDMARKS[nombre] and Lobby.landmark(nombre) or a.pos
-		local keep = nombre and Lobby.LANDMARKS[nombre] and Lobby.landmarkKeep(nombre) or 0
-		for _ = 1, 20 do
-			local ang = rng:NextNumber(0, math.pi * 2)
-			local d = keep > 0 and (keep + rng:NextNumber(2, 6)) or rng:NextNumber(3, 11)
-			local p = home + Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d)
+	local function puntoCerca(a, centro, r, hacia)
+		-- (si a esa distancia todo está ocupado, un poco más lejos: nunca
+		-- todos amontonados en el centro del sitio)
+		for intento = 1, 36 do
+			local ang
+			local r = r + math.floor((intento - 1) / 6) * 3
+			if hacia and intento < 8 then
+				local d = flat(hacia - centro)
+				ang = math.atan2(d.Z, d.X) + rng:NextNumber(-0.5, 0.5)
+			else
+				ang = rng:NextNumber(0, math.pi * 2)
+			end
+			local p = centro + Vector3.new(math.cos(ang) * r, 0, math.sin(ang) * r)
 			p = Vector3.new(p.X, groundY, p.Z)
 			local b = Lobby.biomeAt(p)
 			if b and b.id == a.biome and not bloqueado(a, p) then
-				return p, home
+				return p
 			end
 		end
-		return a.pos, home
+		return Vector3.new(centro.X, groundY, centro.Z)
+	end
+	local function trabajadores(zona)
+		local l = {}
+		for _, o in ipairs(byKind.noob or {}) do
+			if o.mode == "oficio" and o.biome == zona then
+				table.insert(l, o)
+			end
+		end
+		return l
+	end
+	local function empezar(a, act, now, compa)
+		local t = { act = act, fase = "ir", desde = now }
+		a.trabajo = t
+		a.clipCarga = act.carga
+		local zona = a.biome
+		if act.tipo == "ruta" then
+			-- dos puntas con el camino libre entre ellas (sin cruzar vallas
+			-- ni casas); si no se encuentra, las últimas que salieron
+			local de, ad = Actividades.donde(zona, act.de), Actividades.donde(zona, act.a)
+			for _ = 1, 8 do
+				t.A = puntoCerca(a, de, act.rDe or 7, ad)
+				t.B = puntoCerca(a, ad, act.rA or 7, de)
+				local libre = true
+				local d = flat(t.B - t.A)
+				local n = math.floor(d.Magnitude / 2)
+				for k = 1, n - 1 do
+					if bloqueado(a, t.A + d * (k / n)) then
+						libre = false
+						break
+					end
+				end
+				if libre then
+					break
+				end
+			end
+			t.viajes = (act.viajes or 2) * 2
+			t.goal = t.A
+		elseif act.tipo == "circuito" then
+			t.centro = Actividades.donde(zona, act.sitio)
+			t.ang = rng:NextNumber(0, math.pi * 2)
+			t.goal = t.centro + Vector3.new(math.cos(t.ang) * act.r, 0, math.sin(t.ang) * act.r)
+			t.goal = Vector3.new(t.goal.X, groundY, t.goal.Z)
+			t.hasta = now + rng:NextNumber(26, 40)
+		elseif act.tipo == "pareja" then
+			-- (un poco apartados del sitio, con sitio para los dos)
+			local centro = compa and compa.trabajo.centro or puntoCerca(a, Actividades.donde(zona, act.sitio), (act.r or 8) + 5)
+			t.centro = centro
+			local sep = (act.sep or 4.5) / 2
+			local lado
+			if compa then
+				lado = -compa.trabajo.lado
+			else
+				local ang = rng:NextNumber(0, math.pi * 2)
+				lado = Vector3.new(math.cos(ang), 0, math.sin(ang))
+			end
+			t.lado = lado
+			t.goal = Vector3.new(centro.X + lado.X * sep, groundY, centro.Z + lado.Z * sep)
+			t.compa = compa
+			t.hasta = compa and compa.trabajo.hasta or (now + rng:NextNumber(24, 36))
+		else
+			local centro = Actividades.donde(zona, act.sitio)
+			t.centro = centro
+			t.goal = puntoCerca(a, centro, act.r or 6)
+			t.hasta = nil
+		end
+	end
+	local function terminar(a, now)
+		local t = a.trabajo
+		if t and t.act then
+			a.recientes = a.recientes or {}
+			table.insert(a.recientes, 1, t.act.id)
+			a.recientes[4] = nil
+		end
+		a.trabajo = { fase = "pausa", hasta = now + rng:NextNumber(1.5, 4) }
+		a.clipCarga = nil
 	end
 	function oficioThink(a, now, dt)
-		local s = a.trabajo
-		if not s then
-			s = { state = "go", untilT = 0 }
-			s.goal, s.home = puntoDeOficio(a)
-			a.pos = s.goal
-			s.state, s.untilT = "work", now + rng:NextNumber(4, 18)
-			a.trabajo = s
+		local t = a.trabajo
+		if not Actividades then
+			clip(a, "idle", now)
+			return
 		end
-		if s.state == "go" then
+		if not t then
+			-- al empezar: ya en su primera actividad (repartidos)
+			terminar(a, now)
+			t = a.trabajo
+			t.hasta = now + rng:NextNumber(0, 1)
+			t.primera = true
+		end
+		if t.fase == "pausa" then
+			a.speedNow = 0
+			clip(a, "idle", now)
+			if now > t.hasta then
+				local ocupadas = {}
+				for _, o in ipairs(trabajadores(a.biome)) do
+					if o ~= a and o.trabajo and o.trabajo.act then
+						ocupadas[o.trabajo.act.id] = true
+					end
+				end
+				local act = Actividades.elegir(a.biome, a.recientes or {}, ocupadas, rng)
+				if not act then
+					t.hasta = now + 5
+					return
+				end
+				if act.tipo == "pareja" then
+					-- un compañero: el que esté descansando o haciendo algo suelto
+					local compa = nil
+					for _, o in ipairs(trabajadores(a.biome)) do
+						if o ~= a and o.trabajo and (o.trabajo.fase == "pausa" or (o.trabajo.act and o.trabajo.act.tipo == "fijo" and now - (o.trabajo.desde or now) > 15)) then
+							compa = o
+							break
+						end
+					end
+					if not compa then
+						a.recientes = a.recientes or {}
+						table.insert(a.recientes, 1, act.id)
+						t.hasta = now + 1
+						return
+					end
+					empezar(a, act, now)
+					empezar(compa, act, now, a)
+					a.trabajo.compa = compa
+				else
+					empezar(a, act, now)
+					if t.primera then
+						-- la primera vez ya está allí (al llegar, la zona ya trabaja)
+						a.pos = a.trabajo.goal
+					end
+				end
+			end
+			return
+		end
+		local act = t.act
+		if t.fase == "ir" then
 			clip(a, a.speedNow > 0.3 and "walk" or "idle", now)
-			if stepToward(a, s.goal, a.def.speed * 0.8, dt) then
-				s.state, s.untilT = "work", now + rng:NextNumber(14, 26)
-				-- de cara a lo que trabaja (o hacia su sitio)
-				a.yaw = yawTo(flat(s.home - a.pos)) + rng:NextNumber(-0.6, 0.6)
+			if stepToward(a, t.goal, a.def.speed, dt) then
+				if act.tipo == "ruta" then
+					t.fase, t.hacia = "cargar", t.B
+				elseif act.tipo == "circuito" then
+					t.fase = "dar"
+				else
+					t.fase = "hacer"
+					t.hasta = math.max(t.hasta or 0, now + rng:NextNumber(22, 38))
+					if act.tipo == "pareja" then
+						local otro = t.compa
+						if otro then
+							a.yaw = yawTo(flat(otro.pos - a.pos))
+						end
+					elseif act.mira == "fuera" then
+						a.yaw = yawTo(flat(a.pos - t.centro))
+					else
+						a.yaw = yawTo(flat(t.centro - a.pos))
+					end
+				end
 			end
-		elseif s.state == "work" then
+		elseif t.fase == "hacer" then
 			a.speedNow = 0
-			clip(a, a.oficio, now)
-			if now > s.untilT then
-				s.state, s.untilT = "rest", now + rng:NextNumber(2.5, 5)
+			local esperando = act.tipo == "pareja" and t.compa and t.compa.trabajo and t.compa.trabajo.fase == "ir"
+			clip(a, esperando and "idle" or act.clip, now)
+			if act.tipo == "pareja" and t.compa then
+				local otro = t.compa
+				a.yaw = yawTo(flat(otro.pos - a.pos))
+				if esperando then
+					-- espera a que llegue el compañero (no empieza solo)
+					t.hasta += dt
+				end
+				-- si el compañero se fue a otra cosa, se acaba
+				if not (otro.trabajo and otro.trabajo.act == act) then
+					t.hasta = math.min(t.hasta or now, now + 2)
+				end
 			end
-		elseif s.state == "rest" then
+			if now > (t.hasta or now) then
+				terminar(a, now)
+			end
+		elseif t.fase == "cargar" then
+			-- la ruta: va hacia t.hacia cargando; en cada punta, una parada
+			clip(a, act.clip, now)
+			if t.parada then
+				a.speedNow = 0
+				if now > t.parada then
+					t.parada = nil
+					t.hacia = (t.hacia == t.A) and t.B or t.A
+				end
+			elseif stepToward(a, t.hacia, a.def.speed * 0.75, dt) then
+				t.viajes -= 1
+				if t.viajes <= 0 then
+					terminar(a, now)
+				else
+					t.parada = now + rng:NextNumber(2, 3.5)
+				end
+			end
+		elseif t.fase == "dar" then
+			-- el circuito (patinar): vueltas alrededor del centro
+			clip(a, act.clip, now)
+			local r = act.r or 10
+			t.ang += (5 / r) * dt
+			local p = t.centro + Vector3.new(math.cos(t.ang) * r, 0, math.sin(t.ang) * r)
+			local antes = a.pos
+			a.pos = Vector3.new(p.X, groundY, p.Z)
+			local d = flat(a.pos - antes)
+			if d.Magnitude > 0.001 then
+				a.yaw = yawTo(d)
+			end
 			a.speedNow = 0
-			clip(a, rng:NextNumber() < 0.004 and "wave" or "idle", now)
-			if now > s.untilT then
-				s.goal = puntoDeOficio(a)
-				s.state = "go"
+			if now > t.hasta then
+				terminar(a, now)
 			end
 		end
 	end
@@ -3044,6 +3224,29 @@ function LobbyFauna.start()
 	folder.Name = "LobbyFauna"
 	folder.Parent = workspace
 	local self = LobbyFauna.create(folder)
+	if game:GetService("RunService"):IsStudio() then
+		-- (solo en Studio) para mirar en las pruebas qué hace cada noob de oficio
+		local bf = Instance.new("BindableFunction")
+		bf.Name = "PruebaNoobs"
+		bf.OnInvoke = function(zona)
+			local l = {}
+			for _, a in ipairs(self.byKind.noob or {}) do
+				if a.mode == "oficio" and (not zona or a.biome == zona) then
+					local t = a.trabajo
+					table.insert(l, {
+						zona = a.biome,
+						fase = t and t.fase,
+						act = t and t.act and t.act.id,
+						clip = a.clip,
+						pos = a.pos,
+						yaw = a.yaw,
+					})
+				end
+			end
+			return l
+		end
+		bf.Parent = folder
+	end
 	local camera = workspace.CurrentCamera
 	local player = Players.LocalPlayer
 	local remotes = Modules:WaitForChild("Remotes")

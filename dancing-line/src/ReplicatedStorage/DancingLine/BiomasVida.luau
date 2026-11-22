@@ -41,6 +41,8 @@
 	H: las herramientas del constructor del lobby (kit, bdecor, free...).
 ]]
 local BV = {}
+-- (22/11/2026) zona -> nombre de escena -> dónde (lo llena construir)
+BV.SITIOS = {}
 
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
@@ -1394,11 +1396,13 @@ local function ladera(C, Lobby)
 		return
 	end
 	local b = C.b
-	local FIN, ALTO = 471, 14
+	-- (22/11/2026) al nuevo borde de la zona (antes 471 y 453, a mano)
+	local FIN, ALTO = Lobby.BIOME_RING.outer + 5, 14
+	local INICIO = FIN - 18
 	local paso = 1.5
 	local deg = -22.5 + paso / 2
 	while deg < 22.5 do
-		local inicio = 453
+		local inicio = INICIO
 		local p = C.H.bp(b, deg, inicio)
 		-- lagunas y sitios de la zona: la ladera empieza detrás de ellos
 		for _, l in ipairs(Lobby.LAGOONS or {}) do
@@ -1423,7 +1427,7 @@ local function ladera(C, Lobby)
 		local portal = math.abs(deg - 12) < 3.5
 		local fondo = FIN - inicio
 		if not portal and fondo >= 6 then
-			local alto = ALTO * fondo / (FIN - 453)
+			local alto = ALTO * fondo / (FIN - INICIO)
 			local mid = (inicio + FIN) / 2
 			local c = C.H.bp(b, deg, mid, Lobby.BIOME_Y + alto / 2)
 			local hacia = C.H.bp(b, deg, mid - 10, Lobby.BIOME_Y + alto / 2)
@@ -1543,6 +1547,20 @@ function BV.construir(group, b, index, taken, H, Lobby)
 	m.Parent = group
 	local C = contexto(m, b, rng, taken, H, Lobby)
 	esc(C, Lobby)
+	-- (22/11/2026) dónde quedó cada escena (lo usan los noobs para sus
+	-- actividades: la mina, el bazar, la casa de té...): por su nombre, el
+	-- primero de cada uno, a ras del suelo
+	BV.SITIOS[b.id] = BV.SITIOS[b.id] or {}
+	for _, hijo in ipairs(m:GetChildren()) do
+		if not BV.SITIOS[b.id][hijo.Name] and hijo.Name:match("^[%w_]+$") and (hijo:IsA("Model") or (hijo:IsA("BasePart") and hijo.Name:sub(1, 4) == "Casa")) then
+			local ok, cf = pcall(function()
+				return hijo:IsA("Model") and hijo:GetBoundingBox() or hijo.CFrame
+			end)
+			if ok and cf then
+				BV.SITIOS[b.id][hijo.Name] = Vector3.new(cf.Position.X, Lobby.BIOME_Y, cf.Position.Z)
+			end
+		end
+	end
 	rellenar(C, Lobby)
 	prados(C, Lobby)
 	lomas(C, Lobby)

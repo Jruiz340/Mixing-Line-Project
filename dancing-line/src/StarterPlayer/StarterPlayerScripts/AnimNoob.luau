@@ -386,6 +386,258 @@ function C.pick(t)
 	return { tp = -0.1 * arriba + 0.1, hp = -0.5 * arriba + 0.2, rap = 0.6 + 2.3 * arriba, raa = 0.05, lap = 0.55, laa = -0.15 }, (ciclo > 1.2 and ciclo < 2.2) and { "manzana", 1 } or nil, { "cesta_izq" }
 end
 
+
+----------------------------------------------------------------------
+-- (22/11/2026, segunda tanda: "que cada zona se sienta como su mini
+-- pueblito con vida") MÁS OBJETOS Y MÁS MOVIMIENTOS: carretillas, cargar
+-- sacos, tablones, leña, cubos y jarras; tiro al blanco, guitarra, charlar,
+-- sentarse, leer, pescar, cocinar, pintar la valla, martillar, echar grano,
+-- bolas de nieve, patinar, taichí, meditar, té, fotos, dibujar, mapa,
+-- excavar, tambor, bailar, señalar y malvaviscos.
+----------------------------------------------------------------------
+local O, SU = AnimNoob.OBJETOS, AnimNoob.SUELO
+local METAL = rgb(60, 58, 62)
+-- (en la mano: el puño; -Y sigue el brazo)
+O.revolver = { pz(V(0.25, 0.45, 0.22), V(0, -0.2, 0.05), rgb(90, 64, 44)), pz(V(0.32, 0.32, 0.32), V(0, -0.45, -0.12), METAL, M.Metal), pz(V(0.16, 0.8, 0.16), V(0, -0.85, -0.12), METAL, M.Metal) }
+O.fogonazo = { pz(V(0.45, 0.45, 0.45), V(0, -1.4, -0.12), rgb(255, 214, 120), M.Neon) }
+O.cana = { pz(V(0.12, 0.12, 5), V(0, -0.1, -2.4), rgb(120, 92, 60)), pz(V(0.25, 0.25, 0.25), V(0, -0.15, 0.1), rgb(70, 70, 76), M.Metal),
+	pz(V(0.04, 0.04, 4), V(0, -0.1, -4.9) + V(0, -0.54, -0.84) * 2, rgb(236, 236, 236), M.SmoothPlastic, CFrame.lookAt(Vector3.zero, V(0, -0.54, -0.84)) - Vector3.zero) }
+O.brocha = { pz(V(0.15, 0.6, 0.15), V(0, -0.35, 0), MADERA), pz(V(0.4, 0.3, 0.2), V(0, -0.75, 0), rgb(236, 232, 222)) }
+O.martillo = { pz(V(0.15, 1.2, 0.15), V(0, -0.45, 0), MADERA), pz(V(0.6, 0.3, 0.3), V(0, -1.0, 0), METAL, M.Metal) }
+O.bola_nieve = { pz(V(0.5, 0.5, 0.5), V(0, -0.35, -0.15), rgb(240, 244, 250), M.Snow) }
+O.malvavisco = { pz(V(0.1, 2.6, 0.1), V(0, -1.3, 0), MADERA2), pz(V(0.35, 0.4, 0.35), V(0, -2.65, 0), rgb(246, 236, 220)) }
+O.taza = { pz(V(0.35, 0.4, 0.35), V(0, -0.3, -0.15), rgb(236, 232, 222)), pz(V(0.28, 0.05, 0.28), V(0, -0.1, -0.15), rgb(150, 110, 60)) }
+O.lapiz = { pz(V(0.08, 0.6, 0.08), V(0, -0.35, -0.05), rgb(214, 170, 60)) }
+O.libreta = { pz(V(0.8, 0.12, 1), V(0, -0.25, -0.35), rgb(150, 110, 74)), pz(V(0.72, 0.13, 0.9), V(0, -0.25, -0.35), rgb(240, 232, 210)) }
+O.cubo_mano = { pz(V(0.75, 0.75, 0.75), V(0, -0.85, 0), rgb(150, 150, 156), M.Metal), pz(V(0.6, 0.05, 0.6), V(0, -0.5, 0), rgb(110, 150, 180)), pz(V(0.08, 0.5, 0.08), V(0, -0.3, 0), METAL, M.Metal) }
+O.bolsa_grano = { pz(V(0.6, 0.7, 0.5), V(0, -0.55, -0.1), rgb(196, 170, 120), M.Fabric), pz(V(0.4, 0.15, 0.35), V(0, -0.15, -0.1), rgb(214, 190, 110)) }
+-- (en el torso: su centro; -Z delante)
+O.guitarra = { pz(V(1.2, 1.4, 0.35), V(0.4, -0.5, -0.75), rgb(176, 112, 60), M.Wood, A(0, 0, 0.6)), pz(V(0.35, 0.35, 0.37), V(0.4, -0.5, -0.76), rgb(40, 30, 26), M.SmoothPlastic, A(0, 0, 0.6)), pz(V(1.9, 0.22, 0.16), V(-0.55, 0.2, -0.75), rgb(110, 74, 44), M.Wood, A(0, 0, 0.6)) }
+O.libro = { pz(V(1.1, 0.12, 0.8), V(0, -0.1, -1.1), rgb(120, 50, 46), M.SmoothPlastic, A(-0.7, 0, 0)), pz(V(1.0, 0.13, 0.72), V(0, -0.08, -1.12), rgb(240, 232, 210), M.SmoothPlastic, A(-0.7, 0, 0)) }
+O.mapa = { pz(V(1.7, 0.05, 1.2), V(0, 0.05, -1.15), rgb(226, 206, 160), M.SmoothPlastic, A(-0.9, 0, 0)), pz(V(0.5, 0.06, 0.06), V(-0.3, 0.1, -1.15), rgb(176, 70, 56), M.SmoothPlastic, A(-0.9, 0.4, 0)), pz(V(0.06, 0.06, 0.5), V(0.4, 0.05, -1.15), rgb(70, 110, 160), M.SmoothPlastic, A(-0.9, 0, 0)) }
+O.saco_hombro = { pz(V(1.0, 0.8, 1.6), V(0.95, 1.25, 0.1), rgb(196, 170, 120), M.Fabric), pz(V(0.6, 0.3, 0.4), V(0.95, 1.4, 0.95), rgb(176, 150, 100), M.Fabric) }
+O.tablones = { pz(V(0.45, 0.22, 4.2), V(0.95, 1.2, 0), MADERA, M.WoodPlanks), pz(V(0.45, 0.22, 4), V(0.95, 1.44, 0.1), MADERA2, M.WoodPlanks) }
+O.lena = { pz(V(1.6, 0.4, 0.4), V(0, -0.35, -1.0), rgb(120, 86, 58), M.Wood), pz(V(1.5, 0.4, 0.4), V(0.05, 0.05, -1.05), rgb(130, 94, 62), M.Wood), pz(V(1.4, 0.4, 0.4), V(-0.05, -0.35, -1.45), rgb(110, 80, 54), M.Wood) }
+-- (en la cabeza: su centro)
+O.jarra = { pz(V(0.95, 0.9, 0.95), V(0, 1.15, 0), rgb(186, 110, 70)), pz(V(0.55, 0.35, 0.55), V(0, 1.75, 0), rgb(170, 100, 64)) }
+O.camara = { pz(V(0.85, 0.55, 0.4), V(0, -0.05, -0.8), METAL, M.Metal), pz(V(0.4, 0.4, 0.35), V(0, -0.05, -1.1), rgb(30, 30, 34), M.Metal) }
+O.flash = { pz(V(0.6, 0.6, 0.2), V(0, -0.05, -1.35), rgb(255, 252, 236), M.Neon) }
+-- (en el suelo, respecto a los pies)
+SU.dianas = {
+	pz(V(4.5, 0.3, 0.3), V(0, 2.2, -10), MADERA, M.WoodPlanks), pz(V(0.3, 2.4, 0.3), V(-2, 1.2, -10), MADERA2), pz(V(0.3, 2.4, 0.3), V(2, 1.2, -10), MADERA2),
+	pz(V(0.4, 0.6, 0.4), V(-1.3, 2.65, -10), rgb(176, 180, 186), M.Metal), pz(V(0.4, 0.6, 0.4), V(0, 2.65, -10), rgb(196, 70, 56), M.Metal), pz(V(0.4, 0.6, 0.4), V(1.3, 2.65, -10), rgb(176, 180, 186), M.Metal),
+	pz(V(2.2, 2.2, 0.2), V(3.6, 2.1, -11), rgb(236, 230, 214)), pz(V(1.4, 1.4, 0.22), V(3.6, 2.1, -11), rgb(196, 70, 56)), pz(V(0.6, 0.6, 0.24), V(3.6, 2.1, -11), rgb(236, 230, 214)),
+	pz(V(0.25, 2.2, 0.25), V(3.6, 1.0, -11.2), MADERA2),
+}
+SU.barril_asiento = { pz(V(1.2, 1.05, 1.2), V(0, 0.52, 0.35), rgb(130, 92, 62), M.WoodPlanks), pz(V(1.25, 0.12, 1.25), V(0, 0.3, 0.35), METAL, M.Metal), pz(V(1.25, 0.12, 1.25), V(0, 0.8, 0.35), METAL, M.Metal) }
+SU.tambor = { pz(V(1.1, 1.0, 1.1), V(0, 0.95, -1.0), rgb(150, 90, 56), M.Wood), pz(V(1.12, 0.08, 1.12), V(0, 1.47, -1.0), rgb(226, 210, 176), M.Fabric) }
+SU.olla = { pz(V(1.2, 0.85, 1.2), V(0, 0.95, -2.3), rgb(54, 52, 56), M.Metal), pz(V(1.0, 0.06, 1.0), V(0, 1.36, -2.3), rgb(196, 140, 70)), pz(V(0.7, 0.35, 0.7), V(0, 0.2, -2.3), rgb(255, 150, 60), M.Neon), pz(V(1.8, 0.3, 0.3), V(0, 0.15, -1.55), rgb(130, 126, 120), M.Slate), pz(V(1.8, 0.3, 0.3), V(0, 0.15, -3.05), rgb(130, 126, 120), M.Slate) }
+SU.valla_pintar = { pz(V(3.6, 0.28, 0.2), V(0, 1.2, -1.9), rgb(236, 232, 222)), pz(V(3.6, 0.28, 0.2), V(0.9, 2.2, -1.9), rgb(150, 110, 74)), pz(V(1.8, 0.28, 0.2), V(-0.9, 2.2, -1.9), rgb(236, 232, 222)), pz(V(0.3, 2.6, 0.3), V(-1.8, 1.3, -1.9), MADERA2), pz(V(0.3, 2.6, 0.3), V(1.8, 1.3, -1.9), MADERA2), pz(V(0.5, 0.5, 0.5), V(1.1, 0.25, -1.2), rgb(150, 150, 156), M.Metal), pz(V(0.42, 0.05, 0.42), V(1.1, 0.5, -1.2), rgb(244, 242, 236)) }
+SU.tablas = { pz(V(2.6, 0.22, 0.8), V(0, 0.11, -1.8), MADERA, M.WoodPlanks), pz(V(2.4, 0.22, 0.8), V(0.2, 0.33, -1.9), MADERA2, M.WoodPlanks), pz(V(0.3, 0.3, 0.3), V(-1.0, 0.15, -1.2), METAL, M.Metal) }
+SU.huesos_excavar = { pz(V(2.2, 0.15, 1.4), V(0, 0.08, -1.9), rgb(214, 190, 140), M.Sand), pz(V(1.4, 0.25, 0.3), V(0.1, 0.2, -1.9), rgb(236, 230, 212)), pz(V(0.45, 0.35, 0.45), V(-0.75, 0.22, -1.8), rgb(236, 230, 212)), pz(V(0.15, 0.6, 0.15), V(0.9, 0.3, -1.4), MADERA2) }
+local function carretilla(carga)
+	local l = {
+		pz(V(1.6, 0.7, 2.0), V(0, 1.15, -2.7), rgb(150, 150, 156), M.Metal),
+		pz(V(1.4, 0.1, 1.8), V(0, 1.45, -2.7), rgb(90, 90, 96), M.Metal),
+		pz(V(0.3, 1.0, 1.0), V(0, 0.5, -3.75), rgb(54, 52, 56), M.Metal),
+		pz(V(0.14, 0.14, 2.0), V(0.6, 1.2, -1.35), MADERA, M.Wood),
+		pz(V(0.14, 0.14, 2.0), V(-0.6, 1.2, -1.35), MADERA, M.Wood),
+		pz(V(0.14, 0.75, 0.14), V(0.55, 0.4, -2.1), MADERA2),
+		pz(V(0.14, 0.75, 0.14), V(-0.55, 0.4, -2.1), MADERA2),
+	}
+	for _, c in ipairs(carga or {}) do
+		table.insert(l, c)
+	end
+	return l
+end
+SU.carretilla = carretilla()
+SU.carretilla_heno = carretilla({ pz(V(1.4, 0.7, 1.7), V(0, 1.75, -2.7), rgb(214, 186, 108), M.Grass) })
+SU.carretilla_lena = carretilla({ pz(V(1.3, 0.4, 0.4), V(0, 1.7, -2.4), rgb(120, 86, 58), M.Wood), pz(V(1.3, 0.4, 0.4), V(0, 1.7, -2.9), rgb(130, 94, 62), M.Wood), pz(V(1.3, 0.4, 0.4), V(0, 2.05, -2.65), rgb(110, 80, 54), M.Wood) })
+SU.carretilla_tierra = carretilla({ pz(V(1.4, 0.5, 1.7), V(0, 1.65, -2.7), rgb(110, 80, 56), M.Ground) })
+SU.carretilla_piedra = carretilla({ pz(V(0.7, 0.5, 0.6), V(0.3, 1.7, -2.5), rgb(150, 146, 136), M.Slate), pz(V(0.6, 0.5, 0.6), V(-0.3, 1.75, -2.95), rgb(130, 126, 120), M.Slate) })
+SU.carretilla_nieve = carretilla({ pz(V(1.4, 0.6, 1.7), V(0, 1.7, -2.7), rgb(236, 240, 246), M.Snow) })
+SU.carretilla_fruta = carretilla({ pz(V(1.4, 0.5, 1.7), V(0, 1.6, -2.7), rgb(176, 130, 80), M.WoodPlanks), pz(V(0.4, 0.4, 0.4), V(0.3, 1.95, -2.5), rgb(196, 52, 48)), pz(V(0.4, 0.4, 0.4), V(-0.3, 1.95, -2.9), rgb(236, 200, 70)) })
+
+local function sentado(t, a)
+	local ph = a.phase or 0
+	return { ry = -0.95, tp = 0.08, hp = 0.05, hy = sin(t * 0.3 + ph) * 0.4, rap = 0.6, lap = 0.6, raa = -0.05, laa = -0.05, rlp = 1.45, llp = 1.45, rla = 0.12, lla = 0.12 }
+end
+-- empujar la carretilla (la carga: c.carga = "heno", "lena", "tierra"...)
+function C.push(t, a, c)
+	local w = C.walk(t, a, c)
+	w.tp = 0.22
+	w.rap, w.lap = 0.85, 0.85
+	w.raa, w.laa = -0.2, -0.2
+	w.ty, w.hy = 0, 0
+	return w, nil, { c.carga and ("carretilla_" .. c.carga) or "carretilla" }
+end
+function C.carry_saco(t, a, c)
+	local w = C.walk(t, a, c)
+	w.rap, w.raa = 2.75, -0.15
+	w.tr = -0.06
+	return w, nil, { "torso:saco_hombro" }
+end
+function C.carry_tablones(t, a, c)
+	local w = C.walk(t, a, c)
+	w.rap, w.raa = 2.75, -0.15
+	return w, nil, { "torso:tablones" }
+end
+function C.carry_lena(t, a, c)
+	local w = C.walk(t, a, c)
+	w.rap, w.lap, w.raa, w.laa = 1.25, 1.25, -0.3, -0.3
+	w.tp = -0.05
+	return w, nil, { "torso:lena" }
+end
+function C.carry_cubos(t, a, c)
+	local w = C.walk(t, a, c)
+	w.rap, w.lap = 0.05 + w.rap * 0.2, 0.05 + w.lap * 0.2
+	w.raa, w.laa = 0.28, 0.28
+	return w, nil, { "der:cubo_mano", "izq:cubo_mano" }
+end
+function C.carry_jarra(t, a, c)
+	local w = C.walk(t, a, c)
+	w.rap, w.raa = 2.95, 0.42
+	w.hp = 0
+	return w, nil, { "cabeza:jarra" }
+end
+-- tiro al blanco: revólver al frente, la otra mano sujeta; cada 2,2 s, ¡pum!
+function C.shoot(t, a, c)
+	local ciclo = (t + (a.phase or 0)) % 2.2
+	local retro = ciclo > 1.2 and math.exp(-(ciclo - 1.2) * 9) or 0
+	local p = { tp = 0.02 - 0.08 * retro, hy = 0.05, hp = 0.05, rap = 1.55 + 0.4 * retro, ray = -0.05, raa = -0.05, lap = 1.4 + 0.3 * retro, laa = -0.32, rla = 0.16, lla = 0.16, rlp = -0.1, llp = 0.15 }
+	local extra = { "dianas" }
+	if ciclo > 1.2 and ciclo < 1.3 then
+		table.insert(extra, "der:fogonazo")
+	end
+	return p, { "revolver", 1 }, extra
+end
+function C.guitar(t, a)
+	local p = sentado(t, a)
+	p.hp, p.hy = 0.12 + abs(sin(t * 4.5)) * 0.06, 0.1
+	p.lap, p.lay, p.laa = 1.15, 0.45, 0.35
+	p.rap, p.raa = 0.75 + sin(t * 9) * 0.12, -0.45
+	return p, nil, { "barril_asiento", "torso:guitarra" }
+end
+-- charlar: gestos con las manos, asentir, alguna risa
+function C.talk(t, a)
+	local ph = a.phase or 0
+	local p = C.idle(t, a)
+	local g1, g2 = math.max(0, sin(t * 1.6 + ph)), math.max(0, sin(t * 1.3 + ph + 2))
+	p.rap = 0.2 + g1 * 0.9
+	p.ray = -0.3 * g1
+	p.raa = 0.1 + 0.1 * sin(t * 5 + ph)
+	p.lap = 0.15 + g2 * 0.7
+	p.lay = 0.3 * g2
+	p.hp = sin(t * 2.4 + ph) * 0.12
+	p.hy = sin(t * 0.7 + ph) * 0.25
+	local risa = math.max(0, sin(t * 0.35 + ph) - 0.85) * 6
+	p.tp = 0.05 + risa * 0.08 * abs(sin(t * 16))
+	return p
+end
+function C.sit(t, a)
+	return sentado(t, a), nil, { "barril_asiento" }
+end
+function C.read(t, a)
+	local p = sentado(t, a)
+	p.hp, p.hy = 0.4, 0
+	p.rap, p.lap, p.raa, p.laa = 1.0, 1.0, -0.3, -0.3
+	return p, nil, { "barril_asiento", "torso:libro" }
+end
+function C.fish(t, a)
+	local ciclo = (t + (a.phase or 0)) % 7
+	local tiron = ciclo > 6 and sin((ciclo - 6) * pi) or 0
+	return { tp = -0.05 * tiron, hp = 0.15, rap = 1.0 + 0.5 * tiron, lap = 0.85 + 0.45 * tiron, raa = -0.25, laa = -0.3, rla = 0.1, lla = 0.1 }, { "cana", 1 }
+end
+function C.stir(t, a)
+	return { ry = -0.55, tp = 0.35, hp = 0.35, rap = 1.0 + cos(t * 2.5) * 0.18, ray = sin(t * 2.5) * 0.25, raa = -0.15, lap = 0.35, laa = 0.1, rlp = 0.9, llp = 0.5 }, { "palo", 1 }, { "olla" }
+end
+function C.paint(t, a)
+	return { tp = 0.08, hp = 0.1, hy = 0.1, rap = 1.05 + sin(t * 2.4) * 0.45, raa = -0.1, ray = sin(t * 0.9) * 0.2, lap = 0.15, laa = 0.1, llp = 0.12 }, { "brocha", 1 }, { "valla_pintar" }
+end
+function C.hammer(t, a)
+	local golpe = abs(sin(t * 4))
+	return { ry = -0.9, tp = 0.4, hp = 0.35, rap = 0.65 + 0.9 * golpe, raa = -0.1, lap = 0.7, laa = -0.15, rlp = 1.35, llp = 0.2 }, { "martillo", 1 }, { "tablas" }
+end
+function C.seed(t, a)
+	local ciclo = (t + (a.phase or 0)) % 1.8
+	local tira = ease(ciclo, 0.6, 0.85) * (1 - ease(ciclo, 1.0, 1.6))
+	return { tp = 0.08, hp = 0.25, hy = 0.3 * tira, rap = 0.35 + 1.0 * tira, raa = 0.2 + 0.6 * tira, ray = 0.3 * tira, lap = 0.65, laa = -0.1, llp = 0.1 }, nil, { "izq:bolsa_grano" }
+end
+function C.snowball(t, a, c)
+	local p, mano = C.fetch(t, a, c)
+	if mano then
+		mano = { "bola_nieve", 1 }
+	end
+	p.ry = -0.05
+	return p, mano
+end
+function C.skate(t, a)
+	local s = sin(t * 2.2)
+	return { ry = -0.12, tp = 0.28, tr = s * 0.08, hp = -0.08, rap = 0.35, lap = 0.35, raa = 1.0 + s * 0.15, laa = 1.0 - s * 0.15, rlp = -0.45 * math.max(0, s), llp = -0.45 * math.max(0, -s), rla = 0.1, lla = 0.1 }
+end
+function C.taichi(t, a)
+	local u = t * 0.55 + (a.phase or 0)
+	return { ry = -0.35 + sin(u) * 0.1, ty = sin(u * 0.5) * 0.45, hy = sin(u * 0.5) * 0.4, rap = 0.9 + sin(u) * 0.6, lap = 0.9 + sin(u + 1.2) * 0.6, ray = sin(u * 0.5) * 0.5, lay = sin(u * 0.5) * 0.5, raa = 0.2 + sin(u + 2) * 0.3, laa = 0.2 + sin(u + 3) * 0.3, rla = 0.22, lla = 0.22, rlp = 0.25, llp = 0.25 }
+end
+function C.meditate(t, a)
+	local b = sin(t * 1.2) * 0.03
+	return { ry = -1.55 + b, tp = 0.02, hp = 0.1, rap = 0.55, lap = 0.55, raa = 0.35, laa = 0.35, rlp = 1.5, llp = 1.5, rla = 0.6, lla = 0.6 }
+end
+function C.drink(t, a)
+	local p = sentado(t, a)
+	local ciclo = (t + (a.phase or 0)) % 5
+	local bebe = ease(ciclo, 2.6, 3.2) * (1 - ease(ciclo, 4.0, 4.6))
+	p.rap, p.raa, p.ray = 0.7 + 1.35 * bebe, -0.1 - 0.35 * bebe, 0
+	p.hp = 0.05 - 0.2 * bebe
+	return p, { "taza", 1 }, { "barril_asiento" }
+end
+function C.photo(t, a)
+	local ciclo = (t + (a.phase or 0)) % 3.5
+	local extra = { "cabeza:camara" }
+	if ciclo > 2.4 and ciclo < 2.5 then
+		table.insert(extra, "cabeza:flash")
+	end
+	return { ry = -0.5, tp = 0.15, hy = sin(t * 0.4) * 0.3, rap = 2.0, raa = -0.62, lap = 2.0, laa = -0.62, rlp = 0.9, llp = 0.2 }, nil, extra
+end
+function C.sketch(t, a)
+	local mira = math.max(0, sin(t * 0.8 + (a.phase or 0)) - 0.4) * 2
+	return { tp = 0.06, hp = 0.4 - 0.55 * mira, hy = 0.2 * mira, lap = 1.1, laa = -0.2, rap = 1.2 + sin(t * 9) * 0.05, raa = -0.38, ray = sin(t * 3) * 0.08 }, { "lapiz", 1 }, { "izq:libreta" }
+end
+function C.map(t, a)
+	local gira = sin(t * 0.4 + (a.phase or 0))
+	return { tp = 0.05, ty = gira * 0.25, hp = 0.35, hy = gira * 0.15, rap = 1.3, lap = 1.3, raa = -0.22, laa = -0.22 }, nil, { "torso:mapa" }
+end
+function C.excavar(t, a)
+	return { ry = -0.9, tp = 0.6, hp = 0.45, rap = 0.9 + sin(t * 5) * 0.2, ray = sin(t * 2.5) * 0.2, raa = -0.1, lap = 0.55, laa = 0.1, rlp = 1.35, llp = 0.25 }, { "cepillo", 1 }, { "huesos_excavar" }
+end
+function C.drum(t, a)
+	local p = sentado(t, a)
+	p.rap, p.lap = 1.0 + abs(sin(t * 8)) * 0.4, 1.0 + abs(sin(t * 8 + 1.6)) * 0.4
+	p.raa, p.laa = -0.2, -0.2
+	p.rla, p.lla = 0.35, 0.35
+	p.hp = 0.15 + abs(sin(t * 4)) * 0.05
+	return p, nil, { "barril_asiento", "tambor" }
+end
+function C.dance(t, a)
+	local u = t * 6 + (a.phase or 0)
+	return { ry = abs(sin(u)) * 0.3, ty = sin(u * 0.5) * 0.35, hy = sin(u * 0.5) * 0.2, rap = 2.4 + sin(u) * 0.5, lap = 2.4 - sin(u) * 0.5, raa = 0.4, laa = 0.4, rlp = math.max(0, sin(u)) * 0.6, llp = math.max(0, -sin(u)) * 0.6 }
+end
+function C.point(t, a)
+	local p = C.idle(t, a)
+	local u = sin(t * 0.4 + (a.phase or 0))
+	p.rap, p.ray, p.raa = 1.6, 0.5 * u, -0.05
+	p.hy = 0.55 * u
+	p.hp = -0.05
+	return p
+end
+function C.marshmallow(t, a)
+	local p = sentado(t, a)
+	p.rap, p.raa = 1.05, -0.05
+	p.ray = sin(t * 0.8) * 0.08
+	p.hp = 0.25
+	return p, { "malvavisco", 1 }, { "barril_asiento" }
+end
+
 AnimNoob.CLIPS = C
 AnimNoob.OFICIOS = { "rake", "hoe", "water", "chop", "icepick", "sweep", "shovel", "pan", "lasso", "binoculars", "machete", "pick" }
 
@@ -442,12 +694,11 @@ function AnimNoob.huesos(base, p)
 end
 
 -- un objeto (se arma la primera vez; luego se enseña o se esconde)
-local function objeto(st, nombre, lista, modelo)
+local function objeto(st, nombre, def)
 	local o = st.props[nombre]
 	if o then
 		return o
 	end
-	local def = lista[nombre]
 	if not def then
 		return nil
 	end
@@ -465,7 +716,6 @@ local function objeto(st, nombre, lista, modelo)
 		table.insert(o.piezas, { p, d.cf, d.size })
 	end
 	st.props[nombre] = o
-	local _ = modelo
 	return o
 end
 
@@ -512,27 +762,37 @@ function AnimNoob.poner(st, a, now, base, c, outP, outC)
 			o.modelo.Parent = nil
 		end
 	end
+	--[=[
+		(22/11/2026) dónde va cada objeto, por su prefijo: "izq:" / "der:" en una
+		mano, "torso:" pegado al torso (la guitarra), "cabeza:" en la cabeza (la
+		jarra), y sin prefijo en el SUELO (respecto a los pies). Lo que da el clip
+		como "mano" va en la derecha.
+	]=]
 	for nombreO, q in pairs(quiere) do
-		local lista = q[1] == "mano" and AnimNoob.OBJETOS or AnimNoob.SUELO
-		local real = nombreO
-		local enIzq = false
-		if nombreO == "cesta_izq" then
-			lista, real, enIzq = AnimNoob.OBJETOS, "cesta", true
+		local donde, real = nombreO:match("^(%a+):(.+)$")
+		if not donde then
+			donde, real = (q[1] == "mano" and "der" or "suelo"), nombreO
 		end
-		local o = objeto(st, nombreO, lista)
-		local _ = real
+		if nombreO == "cesta_izq" then
+			donde, real = "izq", "cesta"
+		end
+		local def = donde == "suelo" and AnimNoob.SUELO[real] or AnimNoob.OBJETOS[real]
+		local o = objeto(st, nombreO, def)
 		if o then
 			if not o.visible then
 				o.visible = true
 				o.modelo.Parent = st.body.model
 			end
 			local ref
-			if q[1] == "mano" or enIzq then
-				local arm = enIzq and H.la or H.ra
-				ref = arm * CFrame.new(0, -0.85, 0)
+			if donde == "der" or donde == "izq" then
+				ref = (donde == "izq" and H.la or H.ra) * CFrame.new(0, -0.85, 0)
 				if q[3] then
 					ref *= CFrame.Angles(0, q[3], 0)
 				end
+			elseif donde == "torso" then
+				ref = H.torso
+			elseif donde == "cabeza" then
+				ref = H.head
 			else
 				-- en el suelo: los pies del noob, sin su agacharse
 				ref = base

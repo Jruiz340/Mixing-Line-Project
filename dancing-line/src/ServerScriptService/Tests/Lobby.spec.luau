@@ -628,6 +628,13 @@ return function(t)
 		-- CalidadGrafica: tope 38 000.
 		-- (21/11/2026) + establo, vallas y los prados de hierba (~+1.200): tope 39 000.
 		-- (21/11/2026) + los prados de las otras cinco zonas (~+1.300): tope 40 500.
-		t.ok(parts < 40500, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (22/11/2026) LAS ZONAS MÁS LARGAS (de 466 a 596: más peñascos, muros,
+		-- bosque del fondo y relleno; ~+3.300) y UN PUEBLITO por zona
+		-- (PueblosZonas: plaza, seis casas, mercado, mina con sala bajo tierra;
+		-- ~+3.400). Lo pidió el dueño ("si te hace falta espacio, haces más
+		-- espacio... no hay excusa de cosas mediocres"). Con StreamingEnabled
+		-- solo llega lo cercano; en móvil, CalidadGrafica: tope 55 000 (con las
+		-- calles laterales, los vecinos y los campos de las afueras).
+		t.ok(parts < 55000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

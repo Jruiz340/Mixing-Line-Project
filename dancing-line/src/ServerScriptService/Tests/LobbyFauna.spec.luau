@@ -125,7 +125,7 @@ return function(t)
 			table.insert(n.mode == "oficio" and oficios or noobs, n)
 		end
 		t.eq(#noobs, 40, "cinco del portal por zona")
-		t.eq(#oficios, 32, "cuatro de oficio por zona")
+		t.eq(#oficios, 64, "ocho de oficio por zona")
 		for _, n in ipairs(oficios) do
 			t.ok(type(n.oficio) == "string", "cada uno con su oficio")
 		end
@@ -135,7 +135,8 @@ return function(t)
 		-- Pasos de 0.4 s (la fauna es lenta en Lune): 100 s de parque.
 		-- (21/11/2026: 160 s; con los paseos más largos de los animales, a
 		-- veces en 100 s ningún noob llegaba a montar: la prueba fallaba al azar)
-		for k = 1, 400 do
+		-- (22/11/2026: 280 s; las zonas son más largas y el portal está más lejos)
+		for k = 1, 700 do
 			fauna.step(t0 + k * 0.4, 0.4, Lobby.ORIGIN, true, true)
 			for _, n in ipairs(noobs) do
 				local s = n.noob

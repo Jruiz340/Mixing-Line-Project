@@ -37,6 +37,7 @@ local PathBuilder = require(script.Parent.PathBuilder)
 local Decor = require(script.Parent.Decor)
 -- (21/11/2026) lo nuevo de las 8 zonas (escenas, túneles, árboles de selva)
 local BiomasVida = require(script.Parent.BiomasVida)
+local PueblosZonas = require(script.Parent.PueblosZonas)
 local Chart = require(script.Parent.Chart)
 
 local Lobby = {}
@@ -465,7 +466,11 @@ end
 	  - una hilera de rocas y matas entre zona y zona.
 	`angle`: el centro de la porcion, en grados (0 = +X, 90 = +Z).
 ]]
-Lobby.BIOME_RING = { inner = 300, outer = 466 }
+-- (22/11/2026, el dueño: "haz las zonas más largas, no que compriman las
+-- otras zonas, sino de largo, que tengan más espacio") de 466 a 596: cada
+-- zona tiene detrás un BARRIO nuevo (PueblosZonas) y los peñascos, el
+-- bosque del fondo, la ladera y el portal de los noobs se van al nuevo borde.
+Lobby.BIOME_RING = { inner = 300, outer = 596 }
 -- (Medido en Studio: el agua del terreno solo queda en multiplos de 4, asi
 -- que las lagunas estan a 4 y la meseta un poco por encima, a 4.75.)
 Lobby.BIOME_Y = -0.25 + 5 -- la meseta de las zonas
@@ -719,7 +724,7 @@ end
 
 -- El parque: hasta donde llega la avenida de arboles y el cesped.
 Lobby.AVENUE_RADIUS = 175
-Lobby.GROUND_RADIUS = 480
+Lobby.GROUND_RADIUS = 610 -- (22/11/2026: antes 480; ver BIOME_RING)
 
 -- 03/11/2026, el gran rediseño: de menta y durazno (infantil) a una tarde
 -- cálida de campo: bruma tostada, calles de piedra clara, bordes de nogal,
@@ -739,7 +744,7 @@ Lobby.theme = {
 	-- Se ve lejos (las montanas estan a 400-650): la niebla empieza tarde
 	-- y la atmosfera es mas fina que en los niveles (ver Theme.apply).
 	fogStart = 200,
-	fogEnd = 900,
+	fogEnd = 1150, -- (22/11/2026: las zonas son más largas; antes 900)
 	atmosphere = 0.36,
 	--[[
 		EL CREPÚSCULO DEL CAMPAMENTO (04/11/2026; antes, el 03/11, una tarde
@@ -6990,6 +6995,18 @@ local function biomes(model)
 			light.Brightness = 0.8
 			light.Parent = swirl
 		end
+		-- (22/11/2026) EL PUEBLITO de la zona, en la franja nueva del fondo
+		-- (PueblosZonas), antes que las escenas y los árboles: lo demás se
+		-- aparta de él
+		do
+			local okP, errP = pcall(PueblosZonas.construir, bg, b, i, taken, segs, circles, {
+				bp = bp, flatV = flatV, kit = kit, facade = facade, tfill = TERRAIN and tfill or nil,
+				pathLamp = pathLamp, LAMP_STYLE = LAMP_STYLE, free = free,
+			}, Lobby, BiomasVida.SITIOS)
+			if not okP then
+				warn("PueblosZonas " .. b.id .. ": " .. tostring(errP))
+			end
+		end
 		CUR_GROUP = bg
 		SCENE[b.id](bg, b, rng, taken)
 		-- Puentes donde un camino cruza agua (el estanque de las carpas, el
@@ -7122,7 +7139,7 @@ end
 	camino que pase por una casilla marcada. Las copas de los árboles, los
 	caminos y lo plano no cuentan; lo que lleva "Atravesable", tampoco.
 ]]
-Lobby.MAPA = { celda = 2, lado = 480 }
+Lobby.MAPA = { celda = 2, lado = 620 }
 local MAPA_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
 function Lobby.mapaObstaculos(model)
 	local M = Lobby.MAPA
@@ -8259,7 +8276,7 @@ function Lobby.build(parent)
 		local edge = Instance.new("Model")
 		edge.Name = "EdgeCliffs"
 		edge.Parent = park
-		local count = 140
+		local count = 178 -- (22/11/2026: el borde es más grande; antes 140)
 		for i = 1, count do
 			local deg = (i / count) * 360
 			local zone = Lobby.biomeAt(Lobby.polar(deg, 400))
@@ -8304,7 +8321,7 @@ function Lobby.build(parent)
 	]]
 	do
 		local wallRadius = Lobby.GROUND_RADIUS - 6
-		local segments = 72
+		local segments = 92
 		local seg = 2 * math.pi * wallRadius / segments + 2
 		for i = 1, segments do
 			local a = (i / segments) * math.pi * 2
@@ -9064,7 +9081,7 @@ function Lobby.buildLife(parent, lobbyModel)
 	for i = 1, 22 do
 		local kind = i % 3 == 0 and "banco" or "cumulo"
 		local a = (i / 22) * math.pi * 2 + crng:NextNumber(-0.12, 0.12)
-		local r = kind == "cumulo" and crng:NextNumber(470, 680) or crng:NextNumber(620, 760)
+		local r = kind == "cumulo" and crng:NextNumber(580, 820) or crng:NextNumber(760, 920)
 		local size = kind == "cumulo" and crng:NextNumber(55, 95) or crng:NextNumber(140, 220)
 		local y = kind == "cumulo" and crng:NextNumber(105, 160) or crng:NextNumber(60, 90)
 		local origin = top + Vector3.new(math.cos(a) * r, y, math.sin(a) * r)
@@ -9092,12 +9109,12 @@ function Lobby.buildLife(parent, lobbyModel)
 		local zone = Lobby.biomeAt(Lobby.polar(deg, 400))
 		local id = zone and zone.id
 		local dry = id == "oeste" or id == "desierto" or id == "sabana"
-		local r = mrng:NextNumber(650, 730)
+		local r = mrng:NextNumber(800, 880)
 		local at = top + Vector3.new(math.cos(math.rad(deg)) * r, GRASS_TOP - 8, math.sin(math.rad(deg)) * r)
 		decor("montana", model, CFrame.new(at), {
 			green = not dry and id ~= "invierno", snow = not dry,
 			palette = dry and "desierto" or (id == "invierno" and "nieve" or "bosque"),
-			detail = 1, scale = mrng:NextNumber(5, 7),
+			detail = 1, scale = mrng:NextNumber(6, 8.5),
 		})
 	end
 

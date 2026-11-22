@@ -43,6 +43,16 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   `tools/noobs/`), PACK DE ANIMACIONES `AnimNoob` (movimientos, objetos en la mano,
   montar sobre el asiento del animal) y 4 NOOBS DE OFICIO por zona. README, "Noobs: PACK
   DE ANIMACIONES...".
+- HECHO el 22/11 (tarde, SIN publicar, SIN guardar el place): ZONAS MÁS LARGAS
+  (`Lobby.BIOME_RING.outer` 466 -> 596, `GROUND_RADIUS` 610; peñascos, montañas,
+  nubes, ladera, mapa de obstáculos movidos) y un PUEBLITO por zona
+  (`PueblosZonas.luau`: plaza con centro, 4 casas + 2 calles con vecinos, mercado,
+  4 huertos, MINA/CUEVA con escalera a una sala bajo tierra, camino con faroles).
+  Noobs de oficio: 8 por zona con ACTIVIDADES (`ActividadesNoob` + `oficioThink`
+  en LobbyFauna; tipos fijo/ruta/pareja/circuito) y las del pueblo. Tope de
+  piezas 55 000. FALTA: probar con Play que se baja por la escalera de la mina
+  (se quitó la cáscara del pasillo que la bloqueaba, sin volver a probar), ver
+  los noobs en el pueblo, revisar otoño/desierto/invierno, README, guardar.
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).
