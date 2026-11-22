@@ -6701,3 +6701,16 @@ los de los remates de los muros, las bandas de las puertas, el umbral, los
 tablones de los puentes, y lo nuevo. Y en `Decor` (solo en el lobby, voxel) cada
 pieza sale unas centésimas de otro tamaño: las calabazas, cerezos y cactus
 tenían cubos iguales cara con cara.
+
+### Granja, segunda vuelta y animales que ya no huyen (21/11/2026; el dueño: "los cultivos con una estructura elevada para que no traspase el césped", "el molino lo veo al revés y no veo grandes cambios", "que los animales que corren del jugador no se alerten ni corran de ti"; visto con Play)
+- Los CAMPOS de la granja son BANCALES de madera (1,4 de alto, tablas que no
+  coinciden cara con cara): el pasto del terreno ya no asoma entre las hileras.
+- El MOLINO nuevo mira al camino (las aspas de Decor van a -z) y es más grande.
+- Más cambios que se ven a la primera: VALLAS de postes y travesaños a los dos
+  lados del camino de entrada (saltando faroles y bancas) y un ESTABLO rojo con
+  cercado blanco, pacas, abrevadero y veleta.
+- Las pasaderas del bambú, más altas (el pasto las tapaba).
+- LOS ANIMALES YA NO HUYEN DE TI: los asustadizos (conejos, ciervos...) no se
+  alertan ni corren al acercarte (`LobbyFauna.HUYEN_DEL_JUGADOR = false`). Siguen
+  huyendo de los cazadores de su zona y en los eventos que lo piden. La prueba
+  dice ahora "el conejo ya no huye si llegas corriendo".

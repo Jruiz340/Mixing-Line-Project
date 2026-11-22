@@ -2218,14 +2218,21 @@ function LobbyFauna.create(folder)
 		end
 	end
 
-	-- Con el jugador cerca: los asustadizos huyen; los curiosos se acercan.
+	--[[
+		Con el jugador cerca, los curiosos se acercan. (21/11/2026, el dueño:
+		"que los animales que corren del jugador no se alerten ni corran de
+		ti") Los asustadizos (conejos, ciervos...) ya NO se asustan ni huyen
+		de ti: siguen a lo suyo. Lo que sí sigue igual: huir de un cazador de
+		su zona (el zorro, la leona...) y los eventos que lo piden.
+	]]
+	LobbyFauna.HUYEN_DEL_JUGADOR = false
 	local function aware(a, now)
 		local p = self.player
 		if not p or a.override or a.fleeing or a.mode == "circle" or a.mode == "roll" then
 			return
 		end
 		local d = flat(p - a.pos).Magnitude
-		if a.def.shy and (d < 6 or (d < 13 and self.playerSpeed > 12)) then
+		if LobbyFauna.HUYEN_DEL_JUGADOR and a.def.shy and (d < 6 or (d < 13 and self.playerSpeed > 12)) then
 			a.fleeing = { player = true, untilT = now + 2.5 }
 			a.action = nil
 			self.say(a, "❗", 1)

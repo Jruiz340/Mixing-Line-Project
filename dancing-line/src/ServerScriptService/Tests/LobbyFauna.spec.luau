@@ -112,7 +112,8 @@ return function(t)
 		for _, kind in ipairs({ "zorro", "coyote", "leona", "zorroartico" }) do
 			t.ok(chased[kind], kind .. " persiguio a alguien")
 		end
-		t.ok(fled, "el conejo huye si llegas corriendo")
+		-- (21/11/2026, el dueño: que no se alerten ni corran de ti)
+		t.ok(not fled, "el conejo ya no huye si llegas corriendo")
 		t.eq(fauna.weather(), "invierno", "nieve en el invierno")
 	end)
 

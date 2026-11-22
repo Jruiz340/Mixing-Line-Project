@@ -33,7 +33,9 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   `Lobby.ZONE_UNLOCK` espera qué nivel abre cada zona), VIDA EN LAS 8 ZONAS
   (`BiomasVida`: escenas, túneles, relleno de claros), partículas por zona
   (`AmbienteZonas`), animales que no atraviesan cosas (`Lobby.mapaObstaculos`) y
-  parpadeos arreglados. Ver PENDIENTES, sección 0000000000000.
+  parpadeos arreglados. Luego: bancales en los cultivos, molino girado, vallas y
+  establo en la granja, y los animales ya no huyen del jugador. Ver PENDIENTES,
+  sección 0000000000000.
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).

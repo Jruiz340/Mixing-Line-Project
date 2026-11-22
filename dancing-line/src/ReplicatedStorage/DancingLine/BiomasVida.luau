@@ -344,7 +344,8 @@ function E.granja(C, Lobby)
 	do
 		local p = C.sitio(-3, 420, 8)
 		if p then
-			C.d("molino", C.kit(p).at(0, 0, 0), { scale = 2.2, yaw = 0 })
+			-- (21/11/2026: las aspas, que en Decor van a -z, miran al camino; antes al revés)
+			C.d("molino", C.kit(p).facing(0, 0, 0), { scale = 2.6, yaw = 0 })
 		end
 	end
 	-- EL POZO, junto a la casa
@@ -374,6 +375,79 @@ function E.granja(C, Lobby)
 			k.box("CarroLanza", V(3.5, 0.3, 0.3), 5.2, 1.5, 0, wood, M.Wood)
 			k.box("CarroHeno", V(6.4, 1.6, 3.2), 0, 2.65, 0, rgb(214, 184, 112), M.Grass)
 			k.box("CarroHenoArriba", V(4.8, 0.9, 2.4), 0.3, 3.85, 0, rgb(222, 194, 122), M.Grass)
+		end
+	end
+	-- (21/11/2026, el dueño: "no veo grandes cambios") LAS VALLAS DEL CAMINO
+	-- DE ENTRADA: postes y dos travesaños a cada lado, de la puerta al cruce
+	-- (sin pisar faroles ni bancas: un poste que no cabe se salta y su tramo
+	-- no se pone)
+	do
+		local m = C.modelo("VallaCamino")
+		local wood, wood2 = rgb(128, 94, 64), rgb(108, 78, 54)
+		local b = C.b
+		local function postes(off)
+			local prev = nil
+			for r = 306, 338, 3.2 do
+				local base = H.bp(b, 0, r)
+				local tang = C.tangente(base)
+				local p = base + tang * off
+				if H.free(C.taken, p, 0.4) then
+					local k = H.kit(m, p, H.flatV(Lobby.ORIGIN - p).Unit)
+					k.box("VallaPoste", V(0.45, 2.3, 0.45), 0, 1.15, 0, wood2, M.Wood, true)
+					k.box("VallaCapuchon", V(0.6, 0.2, 0.6), 0, 2.38, 0, wood2:Lerp(rgb(0, 0, 0), 0.15), M.Wood)
+					if prev then
+						local mid = (prev + p) / 2
+						local len = (p - prev).Magnitude
+						for _, y in ipairs({ 0.9, 1.75 }) do
+							local t = Instance.new("Part")
+							t.Name = "VallaTravesano"
+							t.Anchored, t.CanCollide = true, true
+							t.Material, t.Color = M.WoodPlanks, wood
+							t.Size = V(0.2, 0.28, len + 0.05)
+							t.CFrame = CFrame.lookAt(mid + V(0, y, 0), p + V(0, y, 0)) * CFrame.new(off > 0 and 0.12 or -0.12, 0, 0)
+							t.Parent = m
+						end
+					end
+					prev = p
+				else
+					prev = nil
+				end
+			end
+		end
+		postes(6.5)
+		postes(-6.5)
+	end
+	-- EL ESTABLO: una cuadra roja con su cercado delante, pacas y abrevadero
+	do
+		local p = C.sitio(14, 368, 13)
+		if p then
+			local k = C.kit(p)
+			H.farmCabin(C.g, k.at(0, 0, -4), rgb(150, 62, 50), rgb(70, 62, 60), 16, 10)
+			local m = C.modelo("Establo")
+			local ek = kitEn(H, m, k)
+			local wood = rgb(214, 204, 186)
+			-- el cercado (blanco, como en las granjas), con entrada hacia el camino
+			for _, lado in ipairs({ { -8.5, 7, 0.3, 10 }, { 8.5, 7, 0.3, 10 } }) do
+				for _, y in ipairs({ 0.9, 1.8 }) do
+					ek.box("CercadoTravesano", V(lado[3], 0.3, lado[4]), lado[1], y, lado[2], wood, M.WoodPlanks, true)
+				end
+			end
+			for _, x in ipairs({ -5.5, 5.5 }) do
+				for _, y in ipairs({ 0.9, 1.8 }) do
+					ek.box("CercadoTravesano", V(6, 0.3, 0.3), x * 1.0, y, 12, wood, M.WoodPlanks, true)
+				end
+			end
+			for _, q in ipairs({ { -8.5, 2 }, { -8.5, 7 }, { -8.5, 12 }, { 8.5, 2 }, { 8.5, 7 }, { 8.5, 12 }, { -2.5, 12 }, { 2.5, 12 } }) do
+				ek.box("CercadoPoste", V(0.5, 2.4, 0.5), q[1], 1.2, q[2], wood:Lerp(rgb(0, 0, 0), 0.08), M.Wood, true)
+			end
+			H.hayBale(ek, -6, 1.1, 4.5, 0)
+			H.hayBale(ek, -6, 3.3, 4.5, 0.15)
+			ek.box("EstabloAbrevadero", V(4, 1.2, 1.6), 5, 0.6, 5, rgb(120, 88, 60), M.WoodPlanks, true)
+			local agua = ek.box("EstabloAgua", V(3.4, 0.2, 1), 5, 1.05, 5, rgb(96, 140, 160), M.Glass)
+			agua.Transparency = 0.3
+			-- una veleta en el tejado
+			ek.box("VeletaPalo", V(0.15, 3, 0.15), 0, 9.5, -4, rgb(60, 58, 62), M.Metal)
+			ek.box("VeletaGallo", V(0.15, 1, 1.6), 0, 10.6, -4, rgb(60, 58, 62), M.Metal)
 		end
 	end
 end
@@ -620,8 +694,8 @@ function E.bambu(C, Lobby)
 			local m = C.modelo("Pasaderas")
 			local k = kitEn(H, m, C.kit(p))
 			for i = -3, 3 do
-				local s = k.cyl("Pasadera", 0.35, rng:NextNumber(1.6, 2.2), i * 1.9 + rng:NextNumber(-0.3, 0.3), 0.18, math.sin(i) * 1.3, rgb(140, 136, 128), M.Slate)
-				s.CFrame = k.at(i * 1.9, 0.18, math.sin(i) * 1.3) * CFrame.Angles(0, 0, math.rad(90))
+				local s = k.cyl("Pasadera", 0.6, rng:NextNumber(1.6, 2.2), i * 1.9 + rng:NextNumber(-0.3, 0.3), 0.18, math.sin(i) * 1.3, rgb(140, 136, 128), M.Slate)
+				s.CFrame = k.at(i * 1.9, 0.3, math.sin(i) * 1.3) * CFrame.Angles(0, 0, math.rad(90))
 			end
 		end
 	end

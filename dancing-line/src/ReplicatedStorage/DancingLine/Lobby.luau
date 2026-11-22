@@ -6290,19 +6290,31 @@ function SCENE.granja(group, b, rng, taken)
 	end
 	-- Los campos: cuatro parcelas en orden (lechuga, maiz, trigo, calabazas)
 	-- separadas por senderos, y una hilera de girasoles detras.
+	-- (21/11/2026, el dueño: "los cultivos con una estructura elevada para
+	-- que no traspase el césped") cada parcela es un BANCAL de madera de un
+	-- stud de alto, con la tierra arriba: el pasto del terreno ya no asoma
+	-- entre las hileras.
 	do
 		local k = lmKit(group, "fields")
 		local crops = { { rgb(96, 138, 70), 1.1 }, { rgb(108, 132, 66), 2.8 }, { rgb(186, 162, 96), 1.9 }, { rgb(86, 122, 66), 0.9 } }
+		local BANCAL = 1.4 -- la altura de la tierra
+		local tabla, tablaOsc = rgb(126, 90, 60), rgb(104, 72, 48)
 		for i, c in ipairs(crops) do
 			local cx = (i % 2 == 0) and 9 or -9
 			local cz = (i <= 2) and -8 or 8
-			k.box("Field", Vector3.new(15, 0.3, 13), cx, 0.15, cz, rgb(112, 80, 56), Enum.Material.Ground)
+			k.box("Field", Vector3.new(15, BANCAL, 13), cx, BANCAL / 2, cz, rgb(96, 70, 50), Enum.Material.Ground, true)
+			-- las tablas del borde (los lados entre las de delante y detrás:
+			-- ninguna cara coincide con otra)
+			for _, s in ipairs({ -1, 1 }) do
+				k.box("FieldBoard", Vector3.new(0.4, BANCAL + 0.25, 13), cx + s * 7.7, (BANCAL + 0.25) / 2, cz, tabla, Enum.Material.WoodPlanks, true)
+				k.box("FieldBoard", Vector3.new(15.8, BANCAL + 0.3, 0.4), cx, (BANCAL + 0.3) / 2, cz + s * 6.7, tablaOsc, Enum.Material.WoodPlanks, true)
+			end
 			for row = -2, 2 do
-				k.box("Crop", Vector3.new(14, c[2], 1), cx, 0.3 + c[2] / 2, cz + row * 2.5, c[1], Enum.Material.Grass)
+				k.box("Crop", Vector3.new(14, c[2], 1), cx, BANCAL + c[2] / 2, cz + row * 2.5, c[1], Enum.Material.Grass)
 			end
 			if i == 4 then
 				for j = 0, 4 do
-					bdecor("calabaza", group, k.at(cx - 5 + j * 2.5, 0.3, cz + 1.2), { scale = 0.9 })
+					bdecor("calabaza", group, k.at(cx - 5 + j * 2.5, BANCAL, cz + 1.2), { scale = 0.9 })
 				end
 			end
 		end
