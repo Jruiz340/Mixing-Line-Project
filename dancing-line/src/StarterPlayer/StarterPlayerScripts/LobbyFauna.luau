@@ -1270,15 +1270,62 @@ function LobbyFauna.create(folder)
 		return Lobby.ORIGIN + Vector3.new(60, groundY, 0)
 	end
 
+	--[[
+		(21/11/2026, el dueño: "que los animales no estén escondidos o
+		atraviesen cosas") EL MAPA DE LO QUE NO SE PISA (Lobby.mapaObstaculos,
+		lo hace el servidor): troncos, rocas, faroles, casas, muros... Se lee
+		cuando llega. Y en las zonas no se meten en el bosque del fondo, junto
+		a los peñascos (ahí no se les veía).
+	]]
+	local ocupado = nil
+	local mapaMirado = 0
+	local function bloqueado(a, p)
+		if not ocupado then
+			if os.clock() - mapaMirado < 2 then
+				return false
+			end
+			mapaMirado = os.clock()
+			local v = game:GetService("ReplicatedStorage"):FindFirstChild("LobbyMapaFauna")
+			if not (v and v:IsA("StringValue") and #v.Value > 0) then
+				return false
+			end
+			ocupado = Lobby.mapaLector(v.Value)
+		end
+		if ocupado(p) then
+			return true
+		end
+		-- los grandes, también un poco alrededor
+		local talla = VOXEL_TALLA[a.kind] or 2
+		local r = talla >= 5 and 2.4 or (talla >= 3 and 1.4 or 0)
+		if r > 0 then
+			for _, d in { Vector3.new(r, 0, 0), Vector3.new(-r, 0, 0), Vector3.new(0, 0, r), Vector3.new(0, 0, -r) } do
+				if ocupado(p + d) then
+					return true
+				end
+			end
+		end
+		return false
+	end
+	self.bloqueado = bloqueado
+	local FONDO = Lobby.BIOME_RING.outer - 20
+
 	-- Si un animal puede estar en p (en su zona, sin pisar nada).
 	local function okSpot(a, p)
 		if a.biome == "parque" then
 			local r = flat(p - Lobby.ORIGIN).Magnitude
-			return r > 30 and r < PARK_MAX and Lobby.biomeAt(p) == nil and Lobby.freeSpot(p)
+			return r > 30 and r < PARK_MAX and Lobby.biomeAt(p) == nil and Lobby.freeSpot(p) and not bloqueado(a, p)
 		end
 		local b = Lobby.biomeAt(p)
 		if not b or b.id ~= a.biome then
 			return false
+		end
+		if not (a.home and a.line and a.line.inside) then
+			if flat(p - Lobby.ORIGIN).Magnitude > FONDO and a.kind ~= "noob" then
+				return false
+			end
+			if bloqueado(a, p) then
+				return false
+			end
 		end
 		for _, o in ipairs(obstacles) do
 			if not (o.name == a.homeName and a.line and a.line.inside) then
@@ -1289,9 +1336,12 @@ function LobbyFauna.create(folder)
 		end
 		return true
 	end
+	-- (21/11/2026) el camino, mirado cada ~1,5 studs (antes en 5 puntos:
+	-- se saltaba un tronco entre dos)
 	local function clearWay(a, from, to)
-		for k = 1, 5 do
-			if not okSpot(a, from:Lerp(to, k / 5)) then
+		local n = math.clamp(math.ceil(flat(to - from).Magnitude / 1.5), 5, 40)
+		for k = 1, n do
+			if not okSpot(a, from:Lerp(to, k / n)) then
 				return false
 			end
 		end

@@ -621,6 +621,11 @@ return function(t)
 		-- (19/11/2026) + el Tambor del Compás (687 piezas): tope 28 400.
 		-- (21/11/2026) los muros entre zonas, con su puerta y los adornos de
 		-- cada zona en su cara (~1700 piezas; lo pidió el dueño): tope 30 000.
-		t.ok(parts < 30000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (21/11/2026) LA VIDA DE LAS ZONAS (BiomasVida: escenas, túneles,
+		-- árboles de selva, relleno de los claros; ~+7.300 piezas) y el techo
+		-- invisible del seto; lo pidió el dueño ("que cada bioma se sienta vivo
+		-- y completo"). Con StreamingEnabled solo llega lo cercano; en móvil,
+		-- CalidadGrafica: tope 38 000.
+		t.ok(parts < 38000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

@@ -1,11 +1,26 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 0000000000000. ZONAS CERRADAS y LA VIDA DE LAS ZONAS (21/11, noche) — LEER PRIMERO
+HECHO (commit; README "ZONAS CERRADAS y LA VIDA DE LAS 8 ZONAS"): zonas cerradas
+para todos menos el dueño (puertas del seto incluidas, techo invisible, vigilante
+en el servidor `ZonasService`), escenas nuevas en las 8 zonas (`BiomasVida`),
+partículas de cada zona (`AmbienteZonas`), animales que no atraviesan cosas
+(`Lobby.mapaObstaculos`) y parpadeos arreglados. Guardado en el place (v911).
+SIN publicar.
+FALTA:
+- Que el dueño diga QUÉ NIVEL abre cada zona (`Lobby.ZONE_UNLOCK`) y luego
+  conectarlo al progreso en `ZonasService.texto`.
+- Que el dueño recorra las zonas y diga qué cambiar (las escenas se mueven
+  cambiando el (grados, radio) de su `C.sitio` en `BiomasVida`).
+- Mirar en un móvil: ~+7.300 piezas en las zonas.
+
 ## 000000000000. Muros entre zonas, fauna y dinero de pruebas (21/11) — LEER PRIMERO
 - Hecho (ver README, misma fecha): muros con puerta entre las 8 zonas (solo el
   dueño las abre), adornos de cada zona en su cara, puertas del seto arregladas,
   lago grande de los koi, fauna sobre el hielo y con rutas nuevas, dinero de
   pruebas en el panel del dueño.
-- FALTA DECIDIR (preguntado al dueño): las puertas del SETO del parque siguen
+- HECHO el 21/11 (noche, sección 0000000000000): el dueño pidió cerrarlas. Antes:
+  las puertas del SETO del parque seguían
   abiertas para todos, así que desde el parque se entra a cualquier zona. Si las
   zonas se desbloquean con canciones, habrá que cerrarlas también y decir qué
   canción abre cada zona (y entonces abrir las puertas a quien la tenga).

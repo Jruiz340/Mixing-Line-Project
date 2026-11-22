@@ -448,6 +448,12 @@ function LobbyLife.start(lobbyModel)
 		warn("LobbyFauna: " .. tostring(fauna))
 	end
 
+	-- (21/11/2026) El ambiente de cada zona (hojas, pétalos, nieve, polvo,
+	-- luciérnagas, mariposas): AmbienteZonas, solo alrededor de ti.
+	pcall(function()
+		self.ambiente = require(script.Parent:WaitForChild("AmbienteZonas")).start()
+	end)
+
 	-- (18/11/2026) Los 25 golems de bioma (LobbyGolems), a la entrada de su zona.
 	local okGolems, golems = pcall(function()
 		return require(script.Parent:WaitForChild("LobbyGolems")).start(folder)
@@ -474,6 +480,9 @@ function LobbyLife.start(lobbyModel)
 		folder.Parent = on and workspace or nil
 		if self.fauna then
 			self.fauna.setActive(on)
+		end
+		if self.ambiente then
+			self.ambiente.setActive(on)
 		end
 		if self.runners then
 			self.runners.setActive(on)

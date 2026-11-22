@@ -35,6 +35,8 @@ local Config = require(script.Parent.Config)
 local Scenery = require(script.Parent.Scenery)
 local PathBuilder = require(script.Parent.PathBuilder)
 local Decor = require(script.Parent.Decor)
+-- (21/11/2026) lo nuevo de las 8 zonas (escenas, túneles, árboles de selva)
+local BiomasVida = require(script.Parent.BiomasVida)
 local Chart = require(script.Parent.Chart)
 
 local Lobby = {}
@@ -5682,7 +5684,7 @@ local function bridge(group, center, along, length, width, style)
 		local t = i / n
 		local z = -length / 2 + t * length
 		local slope = math.cos(t * math.pi) * rise * math.pi / length
-		local p = Scenery.block(m, center, Vector3.new(width, 0.3, 1), (i % 2 == 0) and plank or plank:Lerp(rgb(0, 0, 0), 0.08), 0, Enum.Material.WoodPlanks)
+		local p = Scenery.block(m, center, Vector3.new(width - (i % 2) * 0.08, 0.3 + (i % 2) * 0.05, 1), (i % 2 == 0) and plank or plank:Lerp(rgb(0, 0, 0), 0.08), 0, Enum.Material.WoodPlanks)
 		p.Name = "BridgePlank"
 		p.CanCollide = true
 		p.CFrame = frame * CFrame.new(0, yAt(t), -z) * CFrame.Angles(math.atan(slope), 0, 0)
@@ -5966,7 +5968,7 @@ local TREES_OF = {
 		bdecor(rng:NextNumber() < 0.6 and "bambu" or "cerezo", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "sakura", detail = 1 })
 	end,
 	selva = function(group, p, rng)
-		blockPalm(group, p, rng:NextNumber(11, 17), rng)
+		BiomasVida.arbolSelva({ kit = kit }, group, p, rng:NextNumber(12, 18), rng)
 	end,
 	oeste = function(group, p, rng)
 		bdecor(rng:NextNumber() < 0.6 and "saguaro" or "nopal", group, CFrame.new(p), { scale = rng:NextNumber(1.3, 1.8), palette = "desierto" })
@@ -6553,12 +6555,18 @@ function SCENE.selva(group, b, rng, taken)
 		end
 	end
 	for _, g in ipairs({ { -18, 350, 16, 9 }, { 17, 350, 16, 9 }, { 18, 425, 14, 7 }, { -4, 452, 12, 5 }, { -8, 330, 10, 5 }, { 10, 330, 10, 5 } }) do
+		-- (21/11/2026, el dueño quería la selva viva: las palmeras sueltas
+		-- parecían árboles secos) sobre todo ÁRBOLES DE SELVA, alguna palmera
 		grove(b, rng, taken, g[1], g[2], g[3], g[4], 7, function(p)
-			blockPalm(group, p, rng:NextNumber(12, 18), rng)
+			if rng:NextNumber() < 0.7 then
+				BiomasVida.arbolSelva({ kit = kit }, group, p, rng:NextNumber(13, 19), rng)
+			else
+				blockPalm(group, p, rng:NextNumber(12, 18), rng)
+			end
 		end)
 	end
 	backForest(b, rng, taken, 10, function(p)
-		blockPalm(group, p, rng:NextNumber(14, 19), rng)
+		BiomasVida.arbolSelva({ kit = kit }, group, p, rng:NextNumber(16, 22), rng)
 	end)
 end
 
@@ -6928,6 +6936,18 @@ local function biomes(model)
 				end
 			end
 		end
+		-- (21/11/2026) LO NUEVO de cada zona, en los huecos del centro
+		-- (BiomasVida: escenas, túneles, ruinas...), sin pisar nada de lo de antes
+		do
+			local okV, errV = pcall(BiomasVida.construir, bg, b, i, taken, {
+				bp = bp, flatV = flatV, free = free, kit = kit, bdecor = bdecor, grove = grove,
+				trees = TREES_OF, facade = facade, canvasTent = canvasTent, farmCabin = farmCabin, prism = prism,
+				hayBale = hayBale, blockFir = blockFir,
+			}, Lobby)
+			if not okV then
+				warn("BiomasVida " .. b.id .. ": " .. tostring(errV))
+			end
+		end
 		CUR_GROUP = nil
 		borderRow(bg, b, rng)
 	end
@@ -6962,6 +6982,140 @@ Lobby.DOOR_W = 7
 	`half`: media anchura del hueco; `from`/`to`: dónde empieza y acaba.
 ]]
 Lobby.ZONE_WALL = { door = 383, half = 6, from = Lobby.FENCE_R + 1.5, to = Lobby.GROUND_RADIUS - 5 }
+
+--[[
+	QUIÉN ENTRA A LAS ZONAS (21/11/2026, el dueño: "que las paredes no
+	permitan a los jugadores entrar a las zonas de cada bioma sin la
+	autorización, que será a futuro al completar niveles, solo por las
+	puertas; que no puedan saltar la pared ni nada"). Las zonas están
+	CERRADAS para todos menos para el dueño (Config.editors). El servidor
+	(ZonasService) pone a cada jugador el atributo "ZonasAbiertas": "*" =
+	todas, o los ids separados por comas ("granja,otono"). Con eso:
+	  - las puertas del seto y las de los muros solo se le abren a quien
+	    tenga abierta la zona (LobbyGates);
+	  - si alguien aparece dentro de una zona cerrada (un truco, un fallo),
+	    el servidor lo devuelve al último sitio permitido (ZonasService).
+	`ZONE_UNLOCK`: qué abre cada zona. A FUTURO, el nivel que hay que
+	completar (lo decidirá el dueño: "zona = id del nivel"); vacío = cerrada.
+]]
+Lobby.ZONE_UNLOCK = {}
+-- Las zonas abiertas de un jugador, como conjunto ({ granja = true } o
+-- { ["*"] = true }), leídas de su atributo.
+function Lobby.zonasAbiertas(player)
+	local s = player and player:GetAttribute("ZonasAbiertas")
+	local set = {}
+	if type(s) == "string" then
+		for id in string.gmatch(s, "[^,]+") do
+			set[id] = true
+		end
+	end
+	return set
+end
+function Lobby.puedeEntrarZona(set, id)
+	return set["*"] == true or set[id] == true
+end
+--[[
+	EL MAPA DE LO QUE NO SE PISA (21/11/2026, el dueño: "que los animales
+	no atraviesen cosas"). Los animales solo esquivaban los sitios grandes y
+	las lagunas: cruzaban troncos, rocas, faroles, bancas y casas. Ahora el
+	servidor, al acabar de armar el lobby, mira cada pieza que está a la
+	altura de un animal (de 0,7 a 3,5 por encima del suelo) y marca las
+	casillas de 2x2 studs que tapa (con un margen). Lo guarda como texto en
+	ReplicatedStorage.LobbyMapaFauna y LobbyFauna no elige un destino ni un
+	camino que pase por una casilla marcada. Las copas de los árboles, los
+	caminos y lo plano no cuentan; lo que lleva "Atravesable", tampoco.
+]]
+Lobby.MAPA = { celda = 2, lado = 480 }
+local MAPA_ABC = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+function Lobby.mapaObstaculos(model)
+	local M = Lobby.MAPA
+	local n = math.floor(2 * M.lado / M.celda)
+	local bits = buffer.create(n * n)
+	local O = Lobby.ORIGIN
+	local margen = 0.8
+	for _, p in ipairs(model:GetDescendants()) do
+		if p:IsA("BasePart") and (p.Transparency < 0.95 or p.CanCollide) and not p:GetAttribute("Atravesable") then
+			local cf, s = p.CFrame, p.Size
+			local g = Lobby.groundY(cf.Position)
+			-- lo alto que llega la pieza (por sus 8 esquinas, girada o no)
+			local rv, uv, lv = cf.RightVector * s.X / 2, cf.UpVector * s.Y / 2, cf.LookVector * s.Z / 2
+			local ext = Vector3.new(math.abs(rv.X) + math.abs(uv.X) + math.abs(lv.X), math.abs(rv.Y) + math.abs(uv.Y) + math.abs(lv.Y), math.abs(rv.Z) + math.abs(uv.Z) + math.abs(lv.Z))
+			local lo, hi = cf.Position.Y - ext.Y, cf.Position.Y + ext.Y
+			if lo <= g + 3.5 and hi >= g + 0.7 and ext.X < 60 and ext.Z < 60 then
+				local x0 = math.max(0, math.floor((cf.Position.X - ext.X - margen - O.X + M.lado) / M.celda))
+				local x1 = math.min(n - 1, math.floor((cf.Position.X + ext.X + margen - O.X + M.lado) / M.celda))
+				local z0 = math.max(0, math.floor((cf.Position.Z - ext.Z - margen - O.Z + M.lado) / M.celda))
+				local z1 = math.min(n - 1, math.floor((cf.Position.Z + ext.Z + margen - O.Z + M.lado) / M.celda))
+				local y = math.clamp(g + 1.5, lo, hi)
+				for ix = x0, x1 do
+					for iz = z0, z1 do
+						local c = Vector3.new(O.X - M.lado + (ix + 0.5) * M.celda, y, O.Z - M.lado + (iz + 0.5) * M.celda)
+						local l = cf:PointToObjectSpace(c)
+						if math.abs(l.X) <= s.X / 2 + margen and math.abs(l.Z) <= s.Z / 2 + margen and math.abs(l.Y) <= s.Y / 2 + margen then
+							buffer.writeu8(bits, iz * n + ix, 1)
+						end
+					end
+				end
+			end
+		end
+	end
+	-- 6 casillas por letra
+	local out = table.create(math.ceil(n * n / 6))
+	local i = 0
+	while i < n * n do
+		local v = 0
+		for k = 0, 5 do
+			if i + k < n * n and buffer.readu8(bits, i + k) == 1 then
+				v += 2 ^ k
+			end
+		end
+		table.insert(out, string.sub(MAPA_ABC, v + 1, v + 1))
+		i += 6
+	end
+	return table.concat(out)
+end
+-- Lee el texto del mapa: devuelve una función p -> true si está ocupado.
+function Lobby.mapaLector(texto)
+	local M = Lobby.MAPA
+	local n = math.floor(2 * M.lado / M.celda)
+	local val = {}
+	for k = 1, 64 do
+		val[string.byte(MAPA_ABC, k)] = k - 1
+	end
+	local bits = buffer.create(n * n)
+	for j = 1, #texto do
+		local v = val[string.byte(texto, j)] or 0
+		if v > 0 then
+			local base = (j - 1) * 6
+			for k = 0, 5 do
+				if bit32.btest(v, 2 ^ k) and base + k < n * n then
+					buffer.writeu8(bits, base + k, 1)
+				end
+			end
+		end
+	end
+	local O = Lobby.ORIGIN
+	return function(p)
+		local ix = math.floor((p.X - O.X + M.lado) / M.celda)
+		local iz = math.floor((p.Z - O.Z + M.lado) / M.celda)
+		if ix < 0 or iz < 0 or ix >= n or iz >= n then
+			return false
+		end
+		return buffer.readu8(bits, iz * n + ix) == 1
+	end
+end
+
+-- La zona de un punto contando también la franja entre el seto y el
+-- anillo de las zonas (o nil si está en el parque o fuera del mapa).
+function Lobby.zonaDelPunto(p)
+	local d = (p - Lobby.ORIGIN) * Vector3.new(1, 0, 1)
+	local r = d.Magnitude
+	if r < Lobby.FENCE_R + 2.5 or r > Lobby.GROUND_RADIUS + 40 then
+		return nil
+	end
+	local deg = math.deg(math.atan2(d.Z, d.X)) % 360
+	return Lobby.BIOMES[math.floor(deg / 45) % 8 + 1]
+end
 -- El marco de la puerta del muro i (entre BIOMES[i] y el siguiente): x a lo
 -- largo del muro (hacia fuera), z hacia la zona siguiente; en el suelo.
 function Lobby.zoneWallFrame(i)
@@ -7037,6 +7191,31 @@ local function parkFence(model)
 			end
 		end
 	end
+	--[[
+		(21/11/2026) EL TECHO INVISIBLE DEL SETO: una pared que no se ve,
+		encima de todo el seto y de las puertas (de 13,5 a 260 de alto), para
+		que nadie la salte desde algo, encima de otro jugador o con un salto
+		raro. No la tocan la cámara ni los rayos (CanQuery = false).
+	]]
+	do
+		local segs = 96
+		local seg = 2 * math.pi * R / segs + 1.5
+		for i = 1, segs do
+			local deg = (i - 0.5) / segs * 360
+			local at = Lobby.polar(deg, R, GRASS_TOP + 13.5 + 123)
+			local veto = Instance.new("Part")
+			veto.Name = "SetoVeto"
+			veto.Anchored = true
+			veto.CanCollide = true
+			veto.CanQuery = false
+			veto.CanTouch = false
+			veto.CastShadow = false
+			veto.Transparency = 1
+			veto.Size = Vector3.new(seg, 246, 1.5)
+			veto.CFrame = CFrame.lookAt(at, Vector3.new(Lobby.ORIGIN.X, at.Y, Lobby.ORIGIN.Z))
+			veto.Parent = group
+		end
+	end
 	-- Las puertas.
 	for _, b in ipairs(Lobby.BIOMES) do
 		local gm = Instance.new("Model")
@@ -7072,7 +7251,7 @@ local function parkFence(model)
 			local leaf = dk.box("DoorLeaf", Vector3.new(Lobby.DOOR_W, 11, 0.7), x, 5.6, 0, wood, Enum.Material.WoodPlanks, true)
 			leaf:SetAttribute("Leaf", true)
 			for _, y in ipairs({ 2.2, 9 }) do
-				dk.box("DoorBand", Vector3.new(Lobby.DOOR_W, 0.5, 0.85), x, y, 0, rgb(60, 56, 64), Enum.Material.Metal)
+				dk.box("DoorBand", Vector3.new(Lobby.DOOR_W - 0.12, 0.5, 0.85), x, y, 0, rgb(60, 56, 64), Enum.Material.Metal)
 			end
 			dk.box("DoorBrace", Vector3.new(0.5, 8.6, 0.8), x, 5.6, 0, rgb(110, 72, 44), Enum.Material.WoodPlanks).CFrame = dk.at(x, 5.6, 0) * CFrame.Angles(0, 0, s * 0.68)
 			dk.box("DoorRing", Vector3.new(0.7, 0.7, 0.3), s * 0.9, 5.6, 0.5, rgb(176, 136, 70), Enum.Material.Metal)
@@ -7347,7 +7526,7 @@ local function zoneWalls(model)
 				local s, t = l.s, l.t
 				k.box("MuroPano", Vector3.new(len, 10.6, 0.3), mid, 4.7, s * 1.25, t.c, t.mat).CastShadow = false
 				k.box("MuroZocalo", Vector3.new(len, 1.3, 0.5), mid, 0.3, s * 1.4, t.trim:Lerp(rgb(0, 0, 0), 0.25), t.trimMat).CastShadow = false
-				k.box("MuroRemate", Vector3.new(len, 0.8, 1.75), mid, 10.4, s * 0.85, t.cap or t.trim, t.capMat or t.trimMat)
+				k.box("MuroRemate", Vector3.new(len, 0.8 + (s + 1) * 0.02, 1.7), mid, 10.4, s * 0.85, t.cap or t.trim, t.capMat or t.trimMat)
 				-- las pilastras, cada ~22 studs
 				local np = math.max(1, math.floor(len / 22))
 				for j = 1, np - 1 do
@@ -7363,7 +7542,8 @@ local function zoneWalls(model)
 		end
 		-- por encima, una barrera que no se ve (nadie salta el muro desde
 		-- un árbol o una roca)
-		local veto = k.box("MuroVeto", Vector3.new(x1 - x0, 60, 1), (x0 + x1) / 2, 41, 0, stone, Enum.Material.SmoothPlastic, true)
+		-- (21/11/2026: hasta 260 de alto, como el del seto)
+		local veto = k.box("MuroVeto", Vector3.new(x1 - x0, 250, 1), (x0 + x1) / 2, 10.5 + 125, 0, stone, Enum.Material.SmoothPlastic, true)
 		veto.Transparency = 1
 		veto.CanQuery = false
 		veto.CanTouch = false
@@ -7392,7 +7572,7 @@ local function zoneWalls(model)
 		-- que se entra; Back, al revés)
 		headerSign(arch, n.short or n.label, GATE_COLORS[n.id]:Lerp(rgb(40, 30, 30), 0.3), Enum.NormalId.Front)
 		headerSign(arch, b.short or b.label, GATE_COLORS[b.id]:Lerp(rgb(40, 30, 30), 0.3), Enum.NormalId.Back)
-		g.box("PuertaUmbral", Vector3.new(2 * H + 2 * TW, 0.4, 7), 0, 0.1, 0, rgb(176, 170, 158), Enum.Material.Cobblestone, true)
+		g.box("PuertaUmbral", Vector3.new(2 * H + 2 * TW - 0.2, 0.4, 7), 0, 0.1, 0, rgb(176, 170, 158), Enum.Material.Cobblestone, true)
 		for _, sx in ipairs({ -1, 1 }) do
 			local door = Instance.new("Model")
 			door.Name = "ZoneDoor"
@@ -7403,7 +7583,7 @@ local function zoneWalls(model)
 			local leaf = dk.box("PuertaHoja", Vector3.new(H - 0.1, 11.2, 0.6), x, 5.7, 0, rgb(118, 82, 54), Enum.Material.WoodPlanks, true)
 			leaf:SetAttribute("Leaf", true)
 			for _, y in ipairs({ 1.9, 6, 10.1 }) do
-				dk.box("PuertaHerraje", Vector3.new(H - 0.1, 0.45, 0.8), x, y, 0, rgb(64, 60, 68), Enum.Material.Metal)
+				dk.box("PuertaHerraje", Vector3.new(H - 0.25, 0.45, 0.8), x, y, 0, rgb(64, 60, 68), Enum.Material.Metal)
 			end
 			dk.box("PuertaTranca", Vector3.new(0.45, 8.6, 0.75), x, 5.9, 0, rgb(96, 64, 42), Enum.Material.WoodPlanks).CFrame = dk.at(x, 5.9, 0) * CFrame.Angles(0, 0, sx * 0.62)
 			-- el cerrojo: una chapa de hierro en el centro, en las dos caras

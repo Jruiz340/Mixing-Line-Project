@@ -6638,3 +6638,66 @@ en lugar del laberinto. Las reglas de los 15 juegos nuevos ya estaban
   con los paseos más largos): ahora simula 160 s.
 - **PUBLICADO** a petición del dueño (21/11): guardado como versión 900 y
   publicado con Alt+P (registro de Studio: "Publish succeeded", 21/11 23:42 UTC).
+
+### ZONAS CERRADAS y LA VIDA DE LAS 8 ZONAS (21/11/2026; el dueño: "verificar que las paredes invisibles no permitan entrar a las zonas sin autorización, solo por las puertas; que no puedan saltar la pared" y "estudiar y mejorar todas las zonas de los biomas, darle más vida, mejor distribución, que los animales no estén escondidos o atraviesen cosas, con partículas y efectos de su bioma, sin texturas que parpadean"; visto con Play)
+
+**Cerrar las zonas.** Lo que pasaba: las puertas del SETO se abrían para todos
+(solo las de los muros entre zonas eran del dueño), así que cualquiera entraba.
+- `Lobby.ZONE_UNLOCK` (vacío = cerradas; a futuro, el nivel que abre cada zona),
+  `Lobby.zonasAbiertas(player)` / `Lobby.puedeEntrarZona(set, id)` /
+  `Lobby.zonaDelPunto(p)`.
+- `ZonasService.server.luau` (nuevo): pone a cada jugador el atributo
+  `ZonasAbiertas` ("*" al dueño, `Config.editors`; los demás, las de
+  `ZONE_UNLOCK` que tengan) y es EL VIGILANTE: dos veces por segundo, quien esté
+  dentro de una zona que no tiene abierta vuelve al último sitio permitido (o
+  delante de la puerta, del lado del parque).
+- `LobbyGates`: cada puerta del seto se abre solo a quien tiene su zona; la de un
+  muro, a quien tiene las dos. Manda solo el atributo del servidor.
+- Techo invisible sobre todo el seto y las puertas (`SetoVeto`, de 13,5 a 260 de
+  alto) y el de los muros entre zonas subido a 260 (`MuroVeto`).
+- Probado con Play quitándole el permiso al dueño: la puerta no se abre y es
+  sólida; andando y saltando contra ella se queda en el seto (r = 291); puesto
+  ENCIMA del seto y andando hacia fuera, no pasa; metido a la fuerza dentro de la
+  granja, el vigilante lo devuelve a la plaza.
+
+**La vida de las zonas** (`BiomasVida.luau`, nuevo; se arma desde `biomes()`).
+Visto desde arriba con Play: en las 8 zonas el centro estaba casi vacío.
+- Escenas nuevas en los huecos, cada una buscando sitio libre (en espiral, sin
+  pisar caminos, agua ni lo de antes): granja (huerto de frutales con valla,
+  colmenas con abejas, girasoles con espantapájaros, molino, pozo, carro de heno);
+  otoño (TRONCO HUECO que se cruza por dentro, corro de setas mágicas, ruinas con
+  hiedra, árbol con columpio); bambú (TÚNEL DE BAMBÚ con faroles, puerta de luna,
+  casa de té, bonsáis, pasaderas); selva (ARCO DE RAÍCES, cabezas de piedra,
+  columnas caídas, helechos y hojas gigantes); oeste (BANCO, HOTEL y SHERIFF en
+  la calle con barriles y amarres, MINA con raíles y vagoneta, arcos y pilares de
+  roca); desierto (ruinas de columnas con obelisco, BAZAR de toldos, cañón con
+  arco de roca, esqueleto, dunas); sabana (termiteros, roquedal, MIRADOR de
+  safari, pasto alto); invierno (CUEVA DE HIELO con montículos de nieve y
+  carámbanos, cabaña con chimenea que humea, leña y trineo, cascada helada,
+  cristales de hielo propios, muñecos de nieve).
+- La selva: árboles de selva (`BiomasVida.arbolSelva`: raíces, copa en tres
+  pisos, lianas) en vez de solo palmeras, que parecían árboles secos.
+- EL RELLENO DE LOS CLAROS: se recorre la zona en rejilla barajada y en cada claro
+  de más de 10 studs se pone un grupito de la zona (hasta 10 por zona).
+- ~+7.300 piezas: el tope de la prueba sube a 38.000 (StreamingEnabled y
+  CalidadGrafica para el móvil).
+
+**El ambiente** (`AmbienteZonas.luau`, cliente, nuevo; lo arranca LobbyLife):
+solo alrededor del jugador y solo en su zona. Hojas que caen (otoño), pétalos y
+luciérnagas (bambú), luciérnagas, mariposas y bruma (selva), mariposas y polen
+(granja), polvo con viento (oeste, sabana), arena a ras de suelo y remolinos
+(desierto), nieve (invierno). Texturas de cubitos propias, blancas y teñidas
+(`assets/ambiente`, subidas). Menos partículas en calidad media y baja.
+
+**Los animales.** Solo esquivaban los sitios grandes y las lagunas. Ahora el
+servidor hace `Lobby.mapaObstaculos` (casillas de 2x2 con lo que está a la altura
+de un animal: troncos, rocas, faroles, casas, muros) y lo deja en
+`ReplicatedStorage.LobbyMapaFauna`; `LobbyFauna` no va ni pasa por ahí (el camino
+se mira cada 1,5 studs) y no se mete en el bosque del fondo. Con Play: 8 de 221
+"dentro de algo", casi todos peces koi bajo el puente.
+
+**Parpadeos** (un detector de caras en el mismo plano, pasado en Studio): arreglados
+los de los remates de los muros, las bandas de las puertas, el umbral, los
+tablones de los puentes, y lo nuevo. Y en `Decor` (solo en el lobby, voxel) cada
+pieza sale unas centésimas de otro tamaño: las calabazas, cerezos y cactus
+tenían cubos iguales cara con cara.

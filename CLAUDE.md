@@ -27,8 +27,13 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   se abren para el dueño, en `LobbyGates`), puertas del seto arregladas (se
   abren hacia el parque: antes atravesaban el arco de la cúpula), lago grande
   de los koi, fauna sobre el hielo y con rutas nuevas, y dinero de pruebas en
-  el panel del dueño (`OwnerWallet`). Publicado (versión 900, 23:42 UTC). Falta decidir con el dueño si se cierran
-  también las puertas del seto (PENDIENTES, sección 000000000000).
+  el panel del dueño (`OwnerWallet`). Publicado (versión 900, 23:42 UTC).
+- HECHO el 21/11 (última tanda, SIN publicar, guardado v911): ZONAS CERRADAS para
+  todos menos el dueño (seto incluido, techo invisible, vigilante `ZonasService`;
+  `Lobby.ZONE_UNLOCK` espera qué nivel abre cada zona), VIDA EN LAS 8 ZONAS
+  (`BiomasVida`: escenas, túneles, relleno de claros), partículas por zona
+  (`AmbienteZonas`), animales que no atraviesan cosas (`Lobby.mapaObstaculos`) y
+  parpadeos arreglados. Ver PENDIENTES, sección 0000000000000.
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).

@@ -564,6 +564,16 @@ function Ctx:part(class, cf, size, color, material, shape)
 	local s = self.s
 	p.Size = Vector3.new(math.max(size.X * s, MIN_SIZE), math.max(size.Y * s, MIN_SIZE), math.max(size.Z * s, MIN_SIZE))
 	p.CFrame = self.base * scaled(cf, s)
+	-- (21/11/2026) en el lobby (voxel), cada pieza un pelín de otro tamaño
+	-- (unas centésimas de stud, no se nota): los cubos iguales de las
+	-- calabazas, los cerezos o los cactus tenían caras en el mismo plano y
+	-- PARPADEABAN (con milésimas no bastaba: la tarjeta no las distingue)
+	if self.opts.voxel then
+		self.jit = (self.jit or 0) % 9 + 1
+		local m = math.min(p.Size.X, p.Size.Y, p.Size.Z)
+		local extra = m >= 1 and 0.03 or (m >= 0.4 and 0.012 or 0)
+		p.Size += Vector3.one * (self.jit * extra)
+	end
 	if self.noShadow then
 		p.CastShadow = false
 	end

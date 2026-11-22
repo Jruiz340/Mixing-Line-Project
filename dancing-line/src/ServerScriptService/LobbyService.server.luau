@@ -29,6 +29,16 @@ task.spawn(function()
 		ReplicatedStorage:GetAttributeChangedSignal("OfficialsLoaded"):Wait()
 	end
 	Lobby.build(workspace)
+	-- (21/11/2026) el mapa de lo que no pisan los animales (Lobby.mapaObstaculos)
+	local ok, err = pcall(function()
+		local mapa = Instance.new("StringValue")
+		mapa.Name = "LobbyMapaFauna"
+		mapa.Value = Lobby.mapaObstaculos(workspace:WaitForChild("Lobby"))
+		mapa.Parent = ReplicatedStorage
+	end)
+	if not ok then
+		warn("LobbyMapaFauna: " .. tostring(err))
+	end
 end)
 
 --[[

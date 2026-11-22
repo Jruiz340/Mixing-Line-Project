@@ -18,6 +18,11 @@
 	(21/11/2026) LAS PUERTAS DE LOS MUROS ENTRE ZONAS (Lobby.ZONE_WALL): se
 	abren igual, pero SOLO para el dueño (Config.editors); para los demás
 	siguen cerradas (las zonas se irán abriendo con las canciones).
+
+	(21/11/2026, tarde) Y LAS DEL SETO TAMBIÉN: cada puerta se abre solo a
+	quien tenga abierta su zona (atributo "ZonasAbiertas" que pone el
+	servidor, ver Lobby.zonasAbiertas); la de un muro, a quien tenga las dos
+	zonas que separa. Hoy, solo el dueño.
 ]]
 
 local RunService = game:GetService("RunService")
@@ -44,7 +49,8 @@ function LobbyGates.ease(t)
 	return 1 + (c + 1) * u ^ 3 + c * u ^ 2
 end
 
--- ¿Puede este jugador abrir las puertas de los muros entre zonas?
+-- ¿Puede este jugador abrir las puertas de los muros entre zonas? (el
+-- dueño siempre; los demás, según sus zonas abiertas)
 function LobbyGates.canOpenWalls(userId)
 	return Config.editors[userId] == true
 end
@@ -52,14 +58,29 @@ end
 function LobbyGates.start()
 	local self = { gates = {}, walls = {} }
 	local player = Players.LocalPlayer
-	local owner = LobbyGates.canOpenWalls(player.UserId)
+	-- las zonas abiertas de este jugador (las pone el servidor)
+	local zonas = {}
+	local function leerZonas()
+		-- (el dueño ya recibe "*" del servidor: aquí manda solo el atributo)
+		zonas = Lobby.zonasAbiertas(player)
+		for id, g in pairs(self.gates) do
+			g.all = Lobby.puedeEntrarZona(zonas, id)
+		end
+		for i, g in pairs(self.walls) do
+			local b, n = Lobby.BIOMES[i], Lobby.BIOMES[i % #Lobby.BIOMES + 1]
+			g.all = Lobby.puedeEntrarZona(zonas, b.id) and Lobby.puedeEntrarZona(zonas, n.id)
+		end
+	end
+	local owner = false -- (lo de cada puerta va en g.all)
 	for _, b in ipairs(Lobby.BIOMES) do
 		-- (dir -1: hacia +z, el parque; fixed: no cambia según de dónde vengas)
-		self.gates[b.id] = { frame = Lobby.gateFrame(b.id), open = 0, half = Lobby.GATE_HALF, dir = -1, fixed = true, all = true }
+		self.gates[b.id] = { frame = Lobby.gateFrame(b.id), open = 0, half = Lobby.GATE_HALF, dir = -1, fixed = true, all = false }
 	end
 	for i in ipairs(Lobby.BIOMES) do
 		self.walls[i] = { frame = Lobby.zoneWallFrame(i), open = 0, half = Lobby.ZONE_WALL.half, dir = 1, all = false }
 	end
+	leerZonas()
+	player:GetAttributeChangedSignal("ZonasAbiertas"):Connect(leerZonas)
 	-- las hojas de una puerta, con su bisagra (de los datos, no de las
 	-- piezas: con streaming podrian llegar tarde)
 	local function doorsOf(g, name)
