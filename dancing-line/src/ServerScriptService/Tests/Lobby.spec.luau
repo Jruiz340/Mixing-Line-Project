@@ -627,6 +627,7 @@ return function(t)
 		-- y completo"). Con StreamingEnabled solo llega lo cercano; en móvil,
 		-- CalidadGrafica: tope 38 000.
 		-- (21/11/2026) + establo, vallas y los prados de hierba (~+1.200): tope 39 000.
-		t.ok(parts < 39000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (21/11/2026) + los prados de las otras cinco zonas (~+1.300): tope 40 500.
+		t.ok(parts < 40500, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

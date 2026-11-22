@@ -6757,3 +6757,9 @@ nada moviéndose en el cielo. Lo hecho:
   amarillas, lilas, rojas; asoman sobre el césped del terreno); oeste: 6 de
   hierba seca. Los animales pasan por en medio. Tope de piezas de la prueba:
   39.000.
+- PRADOS EN LAS DEMÁS ZONAS (21/11/2026, quinta vuelta: "sigue con las demás
+  zonas"; visto con Play): otoño, 12 alfombras de hojas caídas (planas, en cuatro
+  tonos); bambú, 8 prados de hierba fina con flores rosas y blancas; selva, 8
+  de flores tropicales sobre tallos altos (rojas, naranjas, moradas, amarillas);
+  desierto, 5 de matas secas; invierno, 7 de hierba helada. Tope de piezas de
+  la prueba: 40.500.

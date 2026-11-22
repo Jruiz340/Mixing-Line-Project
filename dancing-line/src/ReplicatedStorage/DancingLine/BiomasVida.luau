@@ -1447,6 +1447,19 @@ local PRADOS = {
 	granja = { corros = 9, tallo = { rgb(96, 138, 70), rgb(110, 150, 76) }, alto = { 2.1, 2.9 },
 		flor = { rgb(240, 236, 226), rgb(236, 200, 80), rgb(186, 150, 210), rgb(226, 110, 96) } },
 	oeste = { corros = 6, tallo = { rgb(176, 150, 96), rgb(160, 130, 82) }, alto = { 1, 1.6 } },
+	-- (21/11/2026, quinta vuelta: "sigue con las demás zonas")
+	-- el otoño: alfombras de hojas caídas en el suelo (planas, sin tallo)
+	otono = { corros = 12, hojas = { rgb(198, 104, 52), rgb(214, 160, 70), rgb(156, 64, 44), rgb(176, 120, 60) } },
+	-- el bambú: hierba fina con flores rosas y blancas, bajas y delicadas
+	bambu = { corros = 8, tallo = { rgb(104, 140, 80), rgb(120, 152, 88) }, alto = { 2, 2.6 },
+		flor = { rgb(240, 196, 206), rgb(246, 236, 236), rgb(222, 160, 182) } },
+	-- la selva: flores tropicales sobre tallos altos
+	selva = { corros = 8, tallo = { rgb(62, 104, 56), rgb(74, 118, 62) }, alto = { 2.4, 3.2 },
+		flor = { rgb(214, 74, 62), rgb(236, 150, 50), rgb(170, 86, 170), rgb(240, 210, 70) } },
+	-- el desierto: matas secas, pocas
+	desierto = { corros = 5, tallo = { rgb(190, 166, 110), rgb(170, 146, 96) }, alto = { 0.9, 1.5 } },
+	-- el invierno: hierba helada, blanquecina
+	invierno = { corros = 7, tallo = { rgb(196, 214, 220), rgb(214, 226, 232), rgb(170, 190, 196) }, alto = { 1, 1.7 } },
 }
 local function prados(C, Lobby)
 	local d = PRADOS[C.b.id]
@@ -1476,7 +1489,22 @@ local function prados(C, Lobby)
 		if Lobby.biomeAt(p) == C.b and C.H.free(C.taken, p, 6) then
 			n += 1
 			table.insert(C.taken, { p, 5 })
-			for _ = 1, C.rng:NextInteger(10, 14) do
+			if d.hojas then
+				for _ = 1, C.rng:NextInteger(24, 30) do
+					local a, r = C.rng:NextNumber(0, math.pi * 2), math.sqrt(C.rng:NextNumber()) * 5
+					local q = V(p.X + math.cos(a) * r, Lobby.BIOME_Y + C.rng:NextNumber(0.04, 0.16), p.Z + math.sin(a) * r)
+					local h = Instance.new("Part")
+					h.Name = "HojaSuelo"
+					h.Anchored, h.CanCollide, h.CanQuery, h.CanTouch, h.CastShadow = true, false, false, false, false
+					h.Material = Enum.Material.SmoothPlastic
+					h.Color = d.hojas[C.rng:NextInteger(1, #d.hojas)]
+					h.Size = V(C.rng:NextNumber(0.9, 1.3), 0.08, C.rng:NextNumber(0.55, 0.8))
+					h.CFrame = CFrame.new(q) * CFrame.Angles(0, C.rng:NextNumber(0, 6.28), 0) * CFrame.Angles(C.rng:NextNumber(-0.15, 0.15), 0, C.rng:NextNumber(-0.15, 0.15))
+					h:SetAttribute("Atravesable", true)
+					h.Parent = m
+				end
+			end
+			for _ = 1, (d.hojas and 0 or C.rng:NextInteger(10, 14)) do
 				local a, r = C.rng:NextNumber(0, math.pi * 2), math.sqrt(C.rng:NextNumber()) * 5
 				local q = V(p.X + math.cos(a) * r, Lobby.BIOME_Y, p.Z + math.sin(a) * r)
 				local h = C.rng:NextNumber(d.alto[1], d.alto[2])
