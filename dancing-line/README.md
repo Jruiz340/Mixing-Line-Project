@@ -6737,3 +6737,7 @@ nada moviéndose en el cielo. Lo hecho:
   peñascos (sin pisar lagunas, sitios ni el portal de los noobs).
 - LOS PEÑASCOS de granja, otoño, bambú y selva ya no son de piedra gris: son
   colinas de hierba y hojarasca (mismos bloques, otro color y textura).
+- (Revisadas a ras de suelo con Play las 8: bambú, oeste, sabana e invierno
+  también.) En el invierno quedaban cristales rosas del decorado antiguo: ahora
+  son de hielo (`BiomasVida.cristalesHielo`, también en `SCENE.invierno`). Copos
+  de nieve algo más pequeños (de cerca se veían enormes).

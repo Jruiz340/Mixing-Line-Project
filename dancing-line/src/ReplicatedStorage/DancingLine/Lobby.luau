@@ -6783,7 +6783,8 @@ function SCENE.invierno(group, b, rng, taken)
 		end
 		bdecor("muneco_nieve", group, k.facing(-4, 0, 24), { scale = 1.7, palette = "nieve", yaw = 0 })
 		for _, p in ipairs({ { 22, -4 }, { -22, 6 } }) do
-			bdecor("cristales", group, k.at(p[1], 0, p[2]), { scale = 1.4, palette = "nieve", glow = false })
+			-- (21/11/2026: los de Decor salían rosas; ahora de hielo)
+			BiomasVida.cristalesHielo({ kit = kit }, group, k.at(p[1], 0, p[2]).Position, Random.new(math.floor(p[1] * 7 + p[2] * 13)), 1.2)
 		end
 	end
 	for _, g in ipairs({ { -18, 340, 14, 7 }, { 17, 345, 14, 7 }, { -5, 440, 14, 6 }, { 19, 430, 10, 4 } }) do

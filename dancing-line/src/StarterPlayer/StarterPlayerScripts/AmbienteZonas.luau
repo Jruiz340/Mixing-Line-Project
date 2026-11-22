@@ -93,7 +93,7 @@ AmbienteZonas.ZONAS = {
 		{ caja = "baja", tex = "mariposa", color = { rgb(216, 150, 80) }, size = NR(0.5, 0.7), rate = 1, life = NR(7, 10), speed = NR(1, 2), spread = 180, rot = NR(-40, 40), drag = 0.6, alpha = 0.05, flip = true },
 	},
 	invierno = {
-		{ caja = "alta", tex = "copo", color = { rgb(244, 246, 250) }, size = NR(0.3, 0.55), rate = 42, life = NR(9, 12), speed = NR(2.5, 4), spread = 15, rot = NR(-60, 60), acc = VIENTO * 0.6, drag = 0.2, alpha = 0.05 },
+		{ caja = "alta", tex = "copo", color = { rgb(244, 246, 250) }, size = NR(0.25, 0.42), rate = 42, life = NR(9, 12), speed = NR(2.5, 4), spread = 15, rot = NR(-60, 60), acc = VIENTO * 0.6, drag = 0.2, alpha = 0.05 },
 		{ caja = "suelo", tex = "mota", color = { rgb(240, 244, 250) }, size = NR(0.12, 0.2), rate = 18, life = NR(2, 3), speed = NR(6, 10), spread = 8, dirName = "Right", alpha = 0.2 },
 	},
 }

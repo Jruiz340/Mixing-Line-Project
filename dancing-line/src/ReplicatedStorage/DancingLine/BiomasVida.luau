@@ -248,6 +248,7 @@ local function cristalesHielo(H, group, p, rng, escala)
 	end
 	return m
 end
+BV.cristalesHielo = cristalesHielo
 
 ----------------------------------------------------------------------
 -- LAS ESCENAS DE CADA ZONA
