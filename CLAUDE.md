@@ -28,7 +28,7 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   abren hacia el parque: antes atravesaban el arco de la cúpula), lago grande
   de los koi, fauna sobre el hielo y con rutas nuevas, y dinero de pruebas en
   el panel del dueño (`OwnerWallet`). Publicado (versión 900, 23:42 UTC).
-- HECHO el 21/11 (última tanda, SIN publicar, guardado v911): ZONAS CERRADAS para
+- HECHO el 21/11 (última tanda, PUBLICADO 22/11 00:54 UTC, guardado v913): ZONAS CERRADAS para
   todos menos el dueño (seto incluido, techo invisible, vigilante `ZonasService`;
   `Lobby.ZONE_UNLOCK` espera qué nivel abre cada zona), VIDA EN LAS 8 ZONAS
   (`BiomasVida`: escenas, túneles, relleno de claros), partículas por zona

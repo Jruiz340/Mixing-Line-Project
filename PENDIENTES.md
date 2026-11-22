@@ -6,7 +6,7 @@ para todos menos el dueño (puertas del seto incluidas, techo invisible, vigilan
 en el servidor `ZonasService`), escenas nuevas en las 8 zonas (`BiomasVida`),
 partículas de cada zona (`AmbienteZonas`), animales que no atraviesan cosas
 (`Lobby.mapaObstaculos`) y parpadeos arreglados. Guardado en el place (v911).
-SIN publicar. Segunda vuelta (misma noche): bancales en los cultivos, molino
+PUBLICADO (22/11, 00:54 UTC). Segunda vuelta (misma noche): bancales en los cultivos, molino
 girado, vallas del camino y establo en la granja, animales que no huyen de ti.
 FALTA:
 - Que el dueño diga QUÉ NIVEL abre cada zona (`Lobby.ZONE_UNLOCK`) y luego
