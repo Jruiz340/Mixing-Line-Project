@@ -6803,6 +6803,77 @@ function SCENE.invierno(group, b, rng, taken)
 	end)
 end
 
+--[[
+	LOS PORTALES DE LOS NOOBS, TEMATIZADOS (21/11/2026, el dueño: "y su portal
+	tematizado con la zona"): madera y heno en la granja, troncos con hojas en
+	el otoño, laca roja con dintel largo (como un torii) en el bambú, piedra
+	con musgo y lianas en la selva, tablones con herradura en el oeste,
+	arenisca con remate dorado en el desierto, madera con colmillos de marfil
+	en la sabana, hielo con nieve en el invierno. Cada uno con su velo de color.
+]]
+local PORTAL_ESTILO = {
+	granja = { c = rgb(126, 90, 60), mat = Enum.Material.WoodPlanks, remate = rgb(214, 184, 112), remateMat = Enum.Material.Grass, velo = rgb(150, 196, 120) },
+	otono = { c = rgb(104, 76, 54), mat = Enum.Material.Wood, remate = rgb(196, 104, 52), remateMat = Enum.Material.Grass, velo = rgb(226, 150, 70) },
+	bambu = { c = rgb(156, 54, 46), mat = Enum.Material.Wood, remate = rgb(40, 38, 42), remateMat = Enum.Material.Wood, velo = rgb(236, 176, 196), dintel = 10 },
+	selva = { c = rgb(112, 122, 98), mat = Enum.Material.Cobblestone, remate = rgb(84, 120, 64), remateMat = Enum.Material.Grass, velo = rgb(96, 196, 156) },
+	oeste = { c = rgb(132, 94, 64), mat = Enum.Material.WoodPlanks, remate = rgb(150, 150, 156), remateMat = Enum.Material.Metal, velo = rgb(236, 156, 84) },
+	desierto = { c = rgb(204, 174, 124), mat = Enum.Material.Sandstone, remate = rgb(210, 170, 80), remateMat = Enum.Material.Metal, velo = rgb(246, 206, 112) },
+	sabana = { c = rgb(140, 102, 66), mat = Enum.Material.Wood, remate = rgb(236, 228, 210), remateMat = Enum.Material.SmoothPlastic, velo = rgb(236, 184, 92) },
+	invierno = { c = rgb(184, 214, 232), mat = Enum.Material.Ice, remate = rgb(236, 240, 246), remateMat = Enum.Material.Snow, velo = rgb(160, 212, 255), transp = 0.1 },
+}
+-- Los adornos de cada portal (en su marco f: x a lo ancho, z hacia el parque).
+local function portalAdornos(pm, f, id, est)
+	local function pieza(size, cf, color, mat)
+		local p = Scenery.block(pm, f.Position, size, color, 0, mat)
+		p.CFrame = f * cf
+		return p
+	end
+	if id == "granja" then
+		for _, s in ipairs({ -1, 1 }) do
+			pieza(Vector3.new(2.6, 1.8, 1.6), CFrame.new(s * 5.4, 0.9, 0.6), rgb(214, 184, 112), Enum.Material.Fabric)
+		end
+		pieza(Vector3.new(3.4, 0.9, 0.2), CFrame.new(0, 9.6, -0.81), rgb(150, 112, 74), Enum.Material.WoodPlanks)
+	elseif id == "otono" then
+		for x = -3.5, 3.5, 1.75 do
+			pieza(Vector3.new(1.6, 0.6, 1.8), CFrame.new(x, 9.25, 0) * CFrame.Angles(0, x * 0.3, 0.1), (x > 0 and rgb(196, 104, 52) or rgb(214, 160, 70)), Enum.Material.Grass)
+		end
+		pieza(Vector3.new(1, 1, 1), CFrame.new(-4.2, 0.5, 1.2), rgb(214, 126, 50), Enum.Material.SmoothPlastic)
+	elseif id == "bambu" then
+		pieza(Vector3.new(11, 0.6, 2), CFrame.new(0, 9.3, 0), rgb(40, 38, 42), Enum.Material.Wood)
+		pieza(Vector3.new(7, 0.6, 1.3), CFrame.new(0, 6.6, 0), rgb(156, 54, 46), Enum.Material.Wood)
+	elseif id == "selva" then
+		for _, x in ipairs({ -3.4, -2.6, -0.6, 1.4, 2.8 }) do
+			local l = 2 + math.abs(x) * 0.5
+			pieza(Vector3.new(0.25, l, 0.25), CFrame.new(x, 7.8 - l / 2, -0.85), rgb(76, 110, 60), Enum.Material.Grass)
+		end
+		pieza(Vector3.new(8.4, 0.5, 1.9), CFrame.new(0, 9.15, 0), rgb(84, 120, 64), Enum.Material.Grass)
+	elseif id == "oeste" then
+		local h = pieza(Vector3.new(1.4, 1.6, 0.25), CFrame.new(0, 9.7, -0.82), rgb(150, 150, 156), Enum.Material.Metal)
+		h.Name = "Herradura"
+		for _, s in ipairs({ -1, 1 }) do
+			pieza(Vector3.new(0.3, 3.5, 0.3), CFrame.new(s * 4.3, 2.6, 0) * CFrame.Angles(0, 0, s * 0.5), rgb(118, 84, 56), Enum.Material.Wood)
+		end
+	elseif id == "desierto" then
+		pieza(Vector3.new(3.2, 1, 0.2), CFrame.new(0, 7.2, -0.81), rgb(160, 120, 70), Enum.Material.Sandstone)
+		for _, s in ipairs({ -1, 1 }) do
+			pieza(Vector3.new(1.8, 0.6, 1.8), CFrame.new(s * 3, 8.3, 0), rgb(196, 166, 116), Enum.Material.Sandstone)
+		end
+	elseif id == "sabana" then
+		for _, s in ipairs({ -1, 1 }) do
+			local t = pieza(Vector3.new(0.5, 3.2, 0.5), CFrame.new(s * 3, 9.5, 0) * CFrame.Angles(0, 0, -s * 0.5), rgb(236, 228, 210), Enum.Material.SmoothPlastic)
+			t.Name = "Colmillo"
+		end
+		pieza(Vector3.new(8.4, 0.6, 2.2), CFrame.new(0, 9.25, 0), rgb(196, 168, 104), Enum.Material.Grass)
+	elseif id == "invierno" then
+		pieza(Vector3.new(8.6, 0.6, 2), CFrame.new(0, 9.25, 0), rgb(236, 240, 246), Enum.Material.Snow)
+		for _, x in ipairs({ -3, -1.4, 0.6, 2.4 }) do
+			local l = 0.8 + (x + 3) % 1.3
+			local c = pieza(Vector3.new(0.3, l, 0.3), CFrame.new(x, 7.8 - l / 2, -0.82), rgb(214, 234, 246), Enum.Material.Ice)
+			c.Transparency = 0.15
+		end
+	end
+end
+
 local function biomes(model)
 	local group = Instance.new("Model")
 	group.Name = "Biomes"
@@ -6876,22 +6947,29 @@ local function biomes(model)
 			local pm = Instance.new("Model")
 			pm.Name = "NoobPortal"
 			pm.Parent = bg
-			local stone, stoneD, bronze = rgb(140, 134, 126), rgb(116, 110, 104), rgb(150, 116, 66)
+			-- (21/11/2026, el dueño: "y su portal tematizado con la zona") cada
+			-- zona, su portal: material y color de los pilares, el remate, el
+			-- velo y unos adornos (ver PORTAL_ESTILO y portalAdornos)
+			local est = PORTAL_ESTILO[b.id]
+			local stone, stoneD, bronze = est.c, est.c:Lerp(rgb(0, 0, 0), 0.18), est.remate
 			for _, s in ipairs({ -1, 1 }) do
-				local base = Scenery.block(pm, f.Position, Vector3.new(2, 1, 2), stoneD, 0, Enum.Material.Slate)
+				local base = Scenery.block(pm, f.Position, Vector3.new(2, 1, 2), stoneD, 0, est.mat)
 				base.CFrame = f * CFrame.new(s * 3, 0.5, 0)
-				local pillar = Scenery.block(pm, f.Position, Vector3.new(1.4, 8, 1.4), stone, 0, Enum.Material.Slate)
+				local pillar = Scenery.block(pm, f.Position, Vector3.new(1.4, 8, 1.4), stone, 0, est.mat)
 				pillar.CanCollide = true
+				pillar.Transparency = est.transp or 0
 				pillar.CFrame = f * CFrame.new(s * 3, 4, 0)
-				local cap = Scenery.block(pm, f.Position, Vector3.new(0.8, 0.8, 0.8), bronze, 0, Enum.Material.Metal)
+				local cap = Scenery.block(pm, f.Position, Vector3.new(0.8, 0.8, 0.8), bronze, 0, est.remateMat or Enum.Material.Metal)
 				cap.CFrame = f * CFrame.new(s * 3, 9.4, 0)
 			end
-			local top = Scenery.block(pm, f.Position, Vector3.new(8, 1.2, 1.6), stone, 0, Enum.Material.Slate)
+			local top = Scenery.block(pm, f.Position, Vector3.new(est.dintel or 8, 1.2, 1.6), stone, 0, est.mat)
 			top.CanCollide = true
+			top.Transparency = est.transp or 0
 			top.CFrame = f * CFrame.new(0, 8.4, 0)
-			local key = Scenery.block(pm, f.Position, Vector3.new(1.2, 1.4, 1.8), stoneD, 0, Enum.Material.Slate)
+			local key = Scenery.block(pm, f.Position, Vector3.new(1.2, 1.4, 1.8), stoneD, 0, est.mat)
 			key.CFrame = f * CFrame.new(0, 8.5, 0)
-			local swirl = Scenery.block(pm, f.Position, Vector3.new(0.3, 7.2, 4.8), rgb(122, 104, 150), 0, Enum.Material.Neon)
+			portalAdornos(pm, f, b.id, est)
+			local swirl = Scenery.block(pm, f.Position, Vector3.new(0.3, 7.2, 4.8), est.velo, 0, Enum.Material.Neon)
 			swirl.Shape = Enum.PartType.Cylinder
 			swirl.Name = "PortalSwirl"
 			swirl.Transparency = 0.45
@@ -6899,7 +6977,7 @@ local function biomes(model)
 			swirl.CFrame = f * CFrame.new(0, 4, 0) * CFrame.Angles(0, math.rad(90), 0)
 			local sparkles = Instance.new("ParticleEmitter")
 			sparkles.Texture = "rbxasset://textures/particles/sparkles_main.dds"
-			sparkles.Color = ColorSequence.new(rgb(232, 222, 240), rgb(150, 130, 180))
+			sparkles.Color = ColorSequence.new(rgb(240, 236, 230), est.velo)
 			sparkles.Size = NumberSequence.new(0.4, 0)
 			sparkles.Lifetime = NumberRange.new(1, 1.6)
 			sparkles.Rate = 8
@@ -6907,7 +6985,7 @@ local function biomes(model)
 			sparkles.LightEmission = 0.6
 			sparkles.Parent = swirl
 			local light = Instance.new("PointLight")
-			light.Color = rgb(176, 156, 206)
+			light.Color = est.velo
 			light.Range = 12
 			light.Brightness = 0.8
 			light.Parent = swirl

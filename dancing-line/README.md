@@ -6763,3 +6763,17 @@ nada moviéndose en el cielo. Lo hecho:
   de flores tropicales sobre tallos altos (rojas, naranjas, moradas, amarillas);
   desierto, 5 de matas secas; invierno, 7 de hierba helada. Tope de piezas de
   la prueba: 40.500.
+
+### Los noobs vestidos según su zona y sus portales tematizados (21/11/2026; el dueño: "los noobs que salen del portal tendrán variaciones de ropa según el bioma en el que estén, y su portal tematizado con la zona"; visto con Play)
+- `LobbyFauna.ROPA_NOOB` (el `build` de las especies recibe ahora la zona):
+  granja, camisa roja con peto vaquero y sombrero de paja; otoño, leñador de
+  cuadros con gorro de lana; bambú, kimono índigo con faja y sombrero cónico;
+  selva, explorador caqui con mochila y sombrero de safari; oeste, vaquero con
+  chaleco, pañuelo rojo y sombrero; desierto, túnica, faja y turbante; sabana,
+  guarda de safari con casco y prismáticos; invierno, abrigo naranja, bufanda,
+  gorro con pompón y manoplas. Con mangas, las manos van aparte; todos con botas.
+- `PORTAL_ESTILO` y `portalAdornos` (Lobby): cada portal con su material, su
+  remate, su velo de color y sus adornos: madera y heno (granja), troncos con
+  hojas (otoño), torii rojo con dintel negro (bambú), piedra con musgo y lianas
+  (selva), tablones con tirantes y herradura (oeste), arenisca y oro (desierto),
+  madera con colmillos y paja (sabana), hielo con nieve y carámbanos (invierno).

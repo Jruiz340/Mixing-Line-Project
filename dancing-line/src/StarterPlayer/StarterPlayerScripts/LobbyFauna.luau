@@ -997,8 +997,95 @@ local NOOB_YELLOW, NOOB_BLUE, NOOB_GREEN = Color3.new(0.960784, 0.803922, 0.1882
 -- biped: brazos y piernas que giran hacia DELANTE (03/11/2026: el dueño vio
 -- que los brazos se le iban atrás y al sentarse/montar doblaba las piernas
 -- hacia atrás: el signo de los ángulos estaba al revés para una persona).
-S.noob = { speed = 6, noPet = true, biped = true, build = function(b)
-	b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), NOOB_BLUE)
+--[[
+	(21/11/2026, el dueño: "los noobs que salen del portal tendrán variaciones
+	de ropa según el bioma en el que estén") LA ROPA DE CADA ZONA: el color de
+	la camisa (torso), de las mangas (si las hay: entonces las manos van
+	aparte, amarillas) y del pantalón, y lo que se pone encima (sombrero,
+	chaleco, bufanda...). Cada pieza extra: { tamaño, posición, color,
+	material, "head" si va con la cabeza }. La cara mira a -Z.
+]]
+local function V3(x, y, z)
+	return Vector3.new(x, y, z)
+end
+local function C3(r, g, b)
+	return Color3.fromRGB(r, g, b)
+end
+local FAB, WOOD_M, GRASS_M = Enum.Material.Fabric, Enum.Material.Wood, Enum.Material.Grass
+LobbyFauna.ROPA_NOOB = {
+	-- la granja: camisa roja, peto vaquero con tirantes, sombrero de paja
+	granja = { torso = C3(176, 72, 60), manga = nil, piernas = C3(62, 92, 140), extras = {
+		{ V3(1.7, 1.3, 1.06), V3(0, 2.65, 0), C3(66, 98, 146), FAB },
+		{ V3(0.3, 0.75, 1.06), V3(-0.6, 3.6, 0), C3(66, 98, 146), FAB },
+		{ V3(0.3, 0.75, 1.06), V3(0.6, 3.6, 0), C3(66, 98, 146), FAB },
+		{ V3(2.7, 0.14, 2.5), V3(0, 5.15, 0), C3(214, 184, 116), GRASS_M, "head" },
+		{ V3(1.45, 0.55, 1.35), V3(0, 5.5, 0), C3(204, 172, 104), GRASS_M, "head" },
+		{ V3(1.5, 0.14, 1.4), V3(0, 5.3, 0), C3(160, 64, 54), FAB, "head" },
+	} },
+	-- el otoño: leñador, camisa de cuadros roja, gorro de lana verde
+	otono = { torso = C3(168, 58, 48), manga = C3(160, 54, 46), piernas = C3(96, 78, 60), extras = {
+		{ V3(2.04, 0.2, 1.04), V3(0, 3.2, 0), C3(60, 30, 30), FAB },
+		{ V3(2.04, 0.2, 1.04), V3(0, 2.6, 0), C3(60, 30, 30), FAB },
+		{ V3(0.2, 2.02, 1.04), V3(-0.5, 3, 0), C3(60, 30, 30), FAB },
+		{ V3(0.2, 2.02, 1.04), V3(0.5, 3, 0), C3(60, 30, 30), FAB },
+		{ V3(1.45, 0.6, 1.32), V3(0, 5.3, 0), C3(62, 96, 70), FAB, "head" },
+		{ V3(0.45, 0.4, 0.45), V3(0, 5.75, 0), C3(226, 220, 204), FAB, "head" },
+	} },
+	-- el bambú: kimono índigo con faja blanca y sombrero cónico de paja
+	bambu = { torso = C3(58, 66, 108), manga = C3(56, 64, 104), piernas = C3(48, 48, 58), extras = {
+		{ V3(2.06, 0.4, 1.06), V3(0, 2.35, 0), C3(232, 226, 210), FAB },
+		{ V3(0.5, 1.9, 1.06), V3(0.35, 3.05, 0), C3(232, 226, 210), FAB },
+		{ V3(2.8, 0.14, 2.8), V3(0, 5.15, 0), C3(204, 176, 112), GRASS_M, "head" },
+		{ V3(1.9, 0.2, 1.9), V3(0, 5.32, 0), C3(196, 166, 104), GRASS_M, "head" },
+		{ V3(1.05, 0.25, 1.05), V3(0, 5.52, 0), C3(186, 156, 96), GRASS_M, "head" },
+	} },
+	-- la selva: explorador con camisa caqui, mochila y sombrero de safari
+	selva = { torso = C3(176, 156, 104), manga = nil, piernas = C3(110, 112, 74), extras = {
+		{ V3(1.4, 1.5, 0.6), V3(0, 3.05, 0.78), C3(110, 86, 58), FAB },
+		{ V3(0.45, 0.45, 1.06), V3(-0.5, 3.4, 0), C3(156, 136, 90), FAB },
+		{ V3(0.45, 0.45, 1.06), V3(0.5, 3.4, 0), C3(156, 136, 90), FAB },
+		{ V3(2.4, 0.12, 2.3), V3(0, 5.15, 0), C3(186, 166, 116), FAB, "head" },
+		{ V3(1.45, 0.55, 1.35), V3(0, 5.45, 0), C3(176, 156, 108), FAB, "head" },
+		{ V3(1.5, 0.15, 1.4), V3(0, 5.27, 0), C3(84, 66, 48), FAB, "head" },
+	} },
+	-- el oeste: vaquero, camisa clara, chaleco, pañuelo rojo y sombrero
+	oeste = { torso = C3(222, 214, 196), manga = C3(214, 206, 188), piernas = C3(62, 84, 126), extras = {
+		{ V3(0.75, 1.95, 1.07), V3(-0.62, 3, 0), C3(112, 76, 50), Enum.Material.Leather },
+		{ V3(0.75, 1.95, 1.07), V3(0.62, 3, 0), C3(112, 76, 50), Enum.Material.Leather },
+		{ V3(2.1, 0.32, 1.14), V3(0, 3.86, 0), C3(176, 52, 46), FAB },
+		{ V3(2.1, 0.24, 1.11), V3(0, 2.15, 0), C3(70, 50, 36), Enum.Material.Leather },
+		{ V3(3, 0.15, 2.4), V3(0, 5.15, 0), C3(118, 82, 52), Enum.Material.Leather, "head" },
+		{ V3(1.45, 0.75, 1.25), V3(0, 5.55, 0), C3(110, 76, 48), Enum.Material.Leather, "head" },
+	} },
+	-- el desierto: túnica clara, faja y turbante
+	desierto = { torso = C3(222, 206, 172), manga = C3(216, 200, 166), piernas = C3(210, 194, 160), extras = {
+		{ V3(2.06, 0.35, 1.06), V3(0, 2.3, 0), C3(150, 70, 50), FAB },
+		{ V3(1.55, 0.65, 1.42), V3(0, 5.3, 0), C3(236, 230, 214), FAB, "head" },
+		{ V3(1.2, 0.4, 1.1), V3(0, 5.7, 0), C3(230, 222, 204), FAB, "head" },
+		{ V3(0.3, 0.3, 0.12), V3(0, 5.35, -0.72), C3(176, 80, 60), FAB, "head" },
+	} },
+	-- la sabana: guarda de safari con casco y prismáticos
+	sabana = { torso = C3(150, 146, 98), manga = nil, piernas = C3(126, 100, 70), extras = {
+		{ V3(0.35, 0.35, 0.5), V3(-0.25, 3.1, -0.7), C3(40, 40, 44), Enum.Material.Metal },
+		{ V3(0.35, 0.35, 0.5), V3(0.25, 3.1, -0.7), C3(40, 40, 44), Enum.Material.Metal },
+		{ V3(2.06, 0.25, 1.06), V3(0, 2.15, 0), C3(90, 66, 44), Enum.Material.Leather },
+		{ V3(2.3, 0.12, 2.1), V3(0, 5.15, 0), C3(232, 222, 196), FAB, "head" },
+		{ V3(1.6, 0.7, 1.5), V3(0, 5.5, 0), C3(226, 216, 190), FAB, "head" },
+	} },
+	-- el invierno: abrigo naranja, bufanda, gorro con pompón y manoplas
+	invierno = { torso = C3(200, 96, 62), manga = C3(194, 92, 60), mano = C3(70, 90, 120), piernas = C3(70, 74, 84), extras = {
+		{ V3(2.1, 0.38, 1.12), V3(0, 3.85, 0), C3(232, 196, 80), FAB },
+		{ V3(0.5, 1, 0.2), V3(0.55, 3.3, -0.58), C3(232, 196, 80), FAB },
+		{ V3(2.06, 0.3, 1.08), V3(0, 2.1, 0), C3(236, 232, 224), FAB },
+		{ V3(1.5, 0.6, 1.36), V3(0, 5.3, 0), C3(60, 92, 130), FAB, "head" },
+		{ V3(1.55, 0.2, 1.4), V3(0, 5.05, 0), C3(236, 232, 224), FAB, "head" },
+		{ V3(0.5, 0.45, 0.5), V3(0, 5.8, 0), C3(236, 232, 224), FAB, "head" },
+	} },
+}
+
+S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
+	local ropa = LobbyFauna.ROPA_NOOB[zona]
+	b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), ropa and ropa.torso or NOOB_BLUE)
 	local head = b.add(Vector3.new(2, 1, 1), CFrame.new(0, 4.5, 0), NOOB_YELLOW, "head")
 	local mesh = Instance.new("SpecialMesh")
 	mesh.MeshType = Enum.MeshType.Head
@@ -1010,10 +1097,29 @@ S.noob = { speed = 6, noPet = true, biped = true, build = function(b)
 	face.Face = Enum.NormalId.Front
 	face.Parent = head
 	for _, s in ipairs({ -1, 1 }) do
-		local legPart = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 0.5, 1, 0), NOOB_GREEN, "leg", nil, nil, s)
+		local legPart = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 0.5, 1, 0), ropa and ropa.piernas or NOOB_GREEN, "leg", nil, nil, s)
 		b.pivotOf[legPart], b.index[legPart] = CFrame.new(s * 0.5, 2, 0), s == -1 and 1 or 2
-		local arm = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 1.5, 3, 0), NOOB_YELLOW, "arm", nil, nil, s)
+		local arm = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 1.5, 3, 0), ropa and ropa.manga or NOOB_YELLOW, "arm", nil, nil, s)
 		b.pivotOf[arm] = CFrame.new(s * 1.5, 3.8, 0)
+		if ropa then
+			-- con mangas, la mano aparte (amarilla, o la manopla); sin mangas, una
+			-- manga corta del color de la camisa
+			if ropa.manga then
+				local mano = b.add(Vector3.new(1.04, 0.5, 1.04), CFrame.new(s * 1.5, 2.25, 0), ropa.mano or NOOB_YELLOW, "arm", nil, nil, s)
+				b.pivotOf[mano] = b.pivotOf[arm]
+			else
+				local corta = b.add(Vector3.new(1.06, 0.7, 1.06), CFrame.new(s * 1.5, 3.66, 0), ropa.torso, "arm", nil, nil, s)
+				b.pivotOf[corta] = b.pivotOf[arm]
+			end
+			-- las botas
+			local bota = b.add(Vector3.new(1.04, 0.45, 1.08), CFrame.new(s * 0.5, 0.24, -0.02), Color3.fromRGB(58, 44, 36), "leg", nil, Enum.Material.Leather, s)
+			b.pivotOf[bota], b.index[bota] = b.pivotOf[legPart], b.index[legPart]
+		end
+	end
+	if ropa then
+		for _, e in ipairs(ropa.extras) do
+			b.add(e[1], CFrame.new(e[2]), e[3], e[5], nil, e[4])
+		end
 	end
 	b.pivot = CFrame.new(0, 4, 0)
 	b.legH = 2
@@ -1363,7 +1469,8 @@ function LobbyFauna.create(folder)
 	local function spawn(kind, biome, line)
 		local def = S[kind]
 		local b = newBody(kind)
-		def.build(b)
+		-- (21/11/2026) la zona, para los que se visten según ella (los noobs)
+		def.build(b, biome)
 		b.model.WorldPivot = CFrame.new()
 		-- Lo alto que es (para las burbujas).
 		local top = 0
