@@ -13,7 +13,7 @@ FALTA:
   conectarlo al progreso en `ZonasService.texto`.
 - Que el dueño recorra las zonas y diga qué cambiar (las escenas se mueven
   cambiando el (grados, radio) de su `C.sitio` en `BiomasVida`).
-- TERCERA VUELTA (21/11, SIN publicar; README "Las zonas, más LINDAS"): color y
+- TERCERA VUELTA (PUBLICADA 22/11 01:18 UTC; README "Las zonas, más LINDAS"): color y
   sonido de cada zona, bandadas, peces que saltan, lomas y dunas de terreno,
   ladera del fondo y peñascos verdes. Que el dueño lo recorra y diga.
 - Mirar en un móvil: ~+7.300 piezas en las zonas.
