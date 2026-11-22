@@ -1,0 +1,1111 @@
+{
+  "piel": [
+    245,
+    205,
+    48
+  ],
+  "trajes": [
+    {
+      "a": [
+        112,
+        40,
+        36
+      ],
+      "c": [
+        176,
+        72,
+        60
+      ],
+      "nombre": "granja_1",
+      "over": [
+        "peto"
+      ],
+      "p": [
+        62,
+        92,
+        140
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        120,
+        88,
+        60
+      ],
+      "c": [
+        220,
+        190,
+        92
+      ],
+      "nombre": "granja_2",
+      "over": [
+        "botones",
+        "cuello"
+      ],
+      "p": [
+        110,
+        84,
+        60
+      ],
+      "pat": "liso",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        62,
+        92,
+        140
+      ],
+      "c": [
+        96,
+        132,
+        82
+      ],
+      "nombre": "granja_3",
+      "over": [
+        "tirantes"
+      ],
+      "p": [
+        62,
+        92,
+        140
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "botas",
+        "rodilleras"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        104,
+        110,
+        70
+      ],
+      "c": [
+        226,
+        220,
+        206
+      ],
+      "nombre": "granja_4",
+      "over": [
+        "peto"
+      ],
+      "p": [
+        104,
+        110,
+        70
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        40,
+        56,
+        90
+      ],
+      "c": [
+        74,
+        104,
+        150
+      ],
+      "nombre": "granja_5",
+      "over": [
+        "bolsillos"
+      ],
+      "p": [
+        110,
+        84,
+        60
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        110,
+        86,
+        58
+      ],
+      "c": [
+        176,
+        156,
+        104
+      ],
+      "nombre": "selva_1",
+      "over": [
+        "bolsillos",
+        "botones"
+      ],
+      "p": [
+        110,
+        112,
+        74
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas",
+        "bolsillos"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        84,
+        66,
+        48
+      ],
+      "c": [
+        110,
+        120,
+        76
+      ],
+      "nombre": "selva_2",
+      "over": [
+        "bolsillos",
+        "cuello"
+      ],
+      "p": [
+        150,
+        132,
+        92
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        96,
+        74,
+        52
+      ],
+      "c": [
+        226,
+        222,
+        206
+      ],
+      "nombre": "selva_3",
+      "over": [
+        "botones",
+        "tirantes"
+      ],
+      "p": [
+        110,
+        112,
+        74
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas",
+        "bolsillos"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        150,
+        70,
+        50
+      ],
+      "c": [
+        196,
+        170,
+        120
+      ],
+      "nombre": "selva_4",
+      "over": [
+        "bolsillos"
+      ],
+      "p": [
+        84,
+        90,
+        62
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        110,
+        86,
+        58
+      ],
+      "c": [
+        84,
+        118,
+        84
+      ],
+      "nombre": "selva_5",
+      "over": [
+        "bolsillos",
+        "botones"
+      ],
+      "p": [
+        150,
+        132,
+        92
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas",
+        "rodilleras"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        232,
+        196,
+        80
+      ],
+      "c": [
+        200,
+        96,
+        62
+      ],
+      "mano": [
+        70,
+        90,
+        120
+      ],
+      "nombre": "invierno_1",
+      "over": [
+        "parka",
+        "bufanda"
+      ],
+      "p": [
+        70,
+        74,
+        84
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        236,
+        232,
+        224
+      ],
+      "c": [
+        176,
+        52,
+        50
+      ],
+      "mano": [
+        40,
+        40,
+        44
+      ],
+      "nombre": "invierno_2",
+      "over": [
+        "parka"
+      ],
+      "p": [
+        60,
+        62,
+        70
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        200,
+        96,
+        62
+      ],
+      "c": [
+        66,
+        104,
+        160
+      ],
+      "mano": [
+        200,
+        96,
+        62
+      ],
+      "nombre": "invierno_3",
+      "over": [
+        "parka",
+        "bufanda"
+      ],
+      "p": [
+        70,
+        74,
+        84
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        232,
+        196,
+        80
+      ],
+      "c": [
+        76,
+        120,
+        90
+      ],
+      "mano": [
+        176,
+        52,
+        50
+      ],
+      "nombre": "invierno_4",
+      "over": [
+        "parka"
+      ],
+      "p": [
+        60,
+        62,
+        70
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        120,
+        200,
+        200
+      ],
+      "c": [
+        120,
+        90,
+        150
+      ],
+      "mano": [
+        236,
+        232,
+        224
+      ],
+      "nombre": "invierno_5",
+      "over": [
+        "parka",
+        "bufanda"
+      ],
+      "p": [
+        70,
+        74,
+        84
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        112,
+        76,
+        50
+      ],
+      "c": [
+        222,
+        214,
+        196
+      ],
+      "nombre": "oeste_1",
+      "over": [
+        "chaleco",
+        "bufanda"
+      ],
+      "p": [
+        62,
+        84,
+        126
+      ],
+      "pat": "liso",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        40,
+        36,
+        36
+      ],
+      "c": [
+        110,
+        140,
+        176
+      ],
+      "nombre": "oeste_2",
+      "over": [
+        "chaleco",
+        "botones"
+      ],
+      "p": [
+        70,
+        60,
+        54
+      ],
+      "pat": "liso",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        226,
+        214,
+        190
+      ],
+      "c": [
+        176,
+        64,
+        54
+      ],
+      "nombre": "oeste_3",
+      "over": [
+        "poncho"
+      ],
+      "p": [
+        62,
+        84,
+        126
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        96,
+        120,
+        90
+      ],
+      "c": [
+        214,
+        200,
+        160
+      ],
+      "nombre": "oeste_4",
+      "over": [
+        "botones",
+        "bufanda"
+      ],
+      "p": [
+        110,
+        84,
+        60
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        160,
+        70,
+        50
+      ],
+      "c": [
+        226,
+        220,
+        206
+      ],
+      "nombre": "oeste_5",
+      "over": [
+        "chaleco"
+      ],
+      "p": [
+        70,
+        60,
+        54
+      ],
+      "pat": "rayas",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        60,
+        30,
+        30
+      ],
+      "c": [
+        168,
+        58,
+        48
+      ],
+      "nombre": "otono_1",
+      "over": [
+        "botones"
+      ],
+      "p": [
+        96,
+        78,
+        60
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "botas",
+        "cinturon"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        34,
+        50,
+        36
+      ],
+      "c": [
+        74,
+        112,
+        74
+      ],
+      "nombre": "otono_2",
+      "over": [
+        "chaleco"
+      ],
+      "p": [
+        84,
+        70,
+        56
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        36,
+        44,
+        70
+      ],
+      "c": [
+        70,
+        92,
+        140
+      ],
+      "nombre": "otono_3",
+      "over": [
+        "bolsillos"
+      ],
+      "p": [
+        96,
+        78,
+        60
+      ],
+      "pat": "cuadros",
+      "pover": [
+        "botas",
+        "rodilleras"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        176,
+        120,
+        60
+      ],
+      "c": [
+        130,
+        92,
+        62
+      ],
+      "nombre": "otono_4",
+      "over": [
+        "chaleco",
+        "cuello"
+      ],
+      "p": [
+        70,
+        64,
+        58
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        110,
+        60,
+        36
+      ],
+      "c": [
+        214,
+        126,
+        54
+      ],
+      "nombre": "otono_5",
+      "over": [
+        "bufanda"
+      ],
+      "p": [
+        84,
+        70,
+        56
+      ],
+      "pat": "rayas",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        150,
+        70,
+        50
+      ],
+      "c": [
+        222,
+        206,
+        172
+      ],
+      "nombre": "desierto_1",
+      "over": [
+        "faja",
+        "cuello"
+      ],
+      "p": [
+        210,
+        194,
+        160
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        70,
+        96,
+        140
+      ],
+      "c": [
+        240,
+        236,
+        226
+      ],
+      "nombre": "desierto_2",
+      "over": [
+        "faja"
+      ],
+      "p": [
+        226,
+        222,
+        210
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        214,
+        190,
+        120
+      ],
+      "c": [
+        54,
+        70,
+        110
+      ],
+      "nombre": "desierto_3",
+      "over": [
+        "faja",
+        "cuello"
+      ],
+      "p": [
+        46,
+        56,
+        84
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        222,
+        206,
+        172
+      ],
+      "c": [
+        176,
+        104,
+        70
+      ],
+      "nombre": "desierto_4",
+      "over": [
+        "faja"
+      ],
+      "p": [
+        196,
+        176,
+        140
+      ],
+      "pat": "rayas",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        110,
+        76,
+        50
+      ],
+      "c": [
+        150,
+        140,
+        96
+      ],
+      "nombre": "desierto_5",
+      "over": [
+        "faja",
+        "botones"
+      ],
+      "p": [
+        196,
+        176,
+        140
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        232,
+        226,
+        210
+      ],
+      "c": [
+        58,
+        66,
+        108
+      ],
+      "nombre": "bambu_1",
+      "over": [
+        "kimono",
+        "faja"
+      ],
+      "p": [
+        48,
+        48,
+        58
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        40,
+        38,
+        42
+      ],
+      "c": [
+        150,
+        56,
+        50
+      ],
+      "nombre": "bambu_2",
+      "over": [
+        "kimono",
+        "faja"
+      ],
+      "p": [
+        48,
+        48,
+        58
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        226,
+        214,
+        180
+      ],
+      "c": [
+        88,
+        116,
+        90
+      ],
+      "nombre": "bambu_3",
+      "over": [
+        "kimono",
+        "faja"
+      ],
+      "p": [
+        56,
+        60,
+        56
+      ],
+      "pat": "rayas",
+      "pover": {},
+      "s": "largo"
+    },
+    {
+      "a": [
+        150,
+        56,
+        50
+      ],
+      "c": [
+        120,
+        116,
+        112
+      ],
+      "nombre": "bambu_4",
+      "over": [
+        "kimono",
+        "faja"
+      ],
+      "p": [
+        48,
+        48,
+        58
+      ],
+      "pat": "liso",
+      "pover": [
+        "tunica"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        58,
+        66,
+        108
+      ],
+      "c": [
+        206,
+        170,
+        96
+      ],
+      "nombre": "bambu_5",
+      "over": [
+        "kimono",
+        "faja"
+      ],
+      "p": [
+        70,
+        56,
+        46
+      ],
+      "pat": "liso",
+      "pover": {},
+      "s": "largo"
+    },
+    {
+      "a": [
+        90,
+        66,
+        44
+      ],
+      "c": [
+        150,
+        146,
+        98
+      ],
+      "nombre": "sabana_1",
+      "over": [
+        "bolsillos",
+        "botones"
+      ],
+      "p": [
+        126,
+        100,
+        70
+      ],
+      "pat": "liso",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        70,
+        54,
+        40
+      ],
+      "c": [
+        110,
+        116,
+        76
+      ],
+      "nombre": "sabana_2",
+      "over": [
+        "bolsillos",
+        "cuello"
+      ],
+      "p": [
+        176,
+        156,
+        110
+      ],
+      "pat": "liso",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        140,
+        70,
+        50
+      ],
+      "c": [
+        196,
+        176,
+        130
+      ],
+      "nombre": "sabana_3",
+      "over": [
+        "chaleco",
+        "bolsillos"
+      ],
+      "p": [
+        110,
+        84,
+        60
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas"
+      ],
+      "s": "largo"
+    },
+    {
+      "a": [
+        90,
+        66,
+        44
+      ],
+      "c": [
+        226,
+        222,
+        206
+      ],
+      "nombre": "sabana_4",
+      "over": [
+        "bolsillos",
+        "tirantes"
+      ],
+      "p": [
+        126,
+        100,
+        70
+      ],
+      "pat": "liso",
+      "pover": [
+        "cinturon",
+        "botas"
+      ],
+      "s": "corto"
+    },
+    {
+      "a": [
+        70,
+        54,
+        40
+      ],
+      "c": [
+        176,
+        120,
+        70
+      ],
+      "nombre": "sabana_5",
+      "over": [
+        "bolsillos",
+        "botones"
+      ],
+      "p": [
+        110,
+        116,
+        76
+      ],
+      "pat": "liso",
+      "pover": [
+        "botas",
+        "rodilleras"
+      ],
+      "s": "corto"
+    }
+  ]
+}

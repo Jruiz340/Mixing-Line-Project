@@ -6787,3 +6787,25 @@ nada moviéndose en el cielo. Lo hecho:
   traje n junta la paleta n con una prenda y un sombrero distintos
   (`LobbyFauna.ROPA_NOOB[zona]` = lista de 5; se reparten por turnos). Y salen
   CINCO noobs por portal (antes dos): uno por traje.
+
+### Los noobs con ROPA DE VERDAD y sombreros 3D (21/11/2026; el dueño: "la ropa de los noobs es muy sencilla y los sombreros no se ven bien, no se ve nada orgánico y bien trabajado"; visto con Play, fila de muestra)
+- El noob es ahora un cuerpo R6 con sus nombres (Torso, Head, Left Arm...) y un
+  Humanoid (sin nombre ni vida a la vista): lleva CAMISA y PANTALÓN de Roblox de
+  verdad. Se quitaron las cajas de color que hacían de ropa.
+- Los 40 trajes (8 zonas x 5) están en `Animales/RopaNoob.luau` (datos puros).
+  `tools/noobs/ropa_json.luau` los pasa a `assets/noobs/ropa.json` y
+  `tools/noobs/ropa.ps1` dibuja cada camisa y pantalón en la plantilla R6 (585 x
+  559): tela con grano, sombras en los lados, costuras, cuadros o rayas, peto
+  vaquero, tirantes, chaleco, botones, bolsillos, cuello en V, faja, kimono
+  cruzado, abrigo acolchado con cuello de pelo, poncho, bufanda, cinturón con
+  hebilla, rodilleras, botas, túnica. 80 plantillas subidas (`RopaNoob.IDS`;
+  la lista en `assets/noobs/ids_ropa.txt`).
+- Los SOMBREROS son mallas 3D generadas en Studio (generate_mesh), con su
+  textura: paja con lazo, safari, vaquero, plano negro, gorro de lana con
+  pompón, cónico de paja, gorro de orejeras, fez, gorra, pañuelo, salacot,
+  turbante y orejeras redondas (`RopaNoob.SOMBREROS`: malla, textura, tamaño
+  original, tamaño y altura). Van como SpecialMesh en el código (no dependen
+  del place); algunos trajes los tiñen (`tint`). El velo y la capucha se
+  probaron y se quitaron (el velo tapaba la cara; la capucha quedaba como un
+  bulto).
+- Mochila y prismáticos siguen como piezas 3D aparte.
