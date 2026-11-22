@@ -922,13 +922,7 @@ function E.desierto(C, Lobby)
 			k.box("CraneoOjo", V(0.5, 0.4, 1.65), 6.6, 0.9, 0, rgb(80, 70, 60))
 		end
 	end
-	-- dunas por el fondo
-	for _ = 1, 4 do
-		local p = C.sitio(rng:NextNumber(-18, 18), rng:NextNumber(396, 446), 6, 4)
-		if p then
-			C.d("duna", CFrame.new(p), { scale = rng:NextNumber(1.3, 1.9), palette = "desierto" })
-		end
-	end
+	-- (las dunas de piezas, puntiagudas, se quitaron: ahora son de terreno, ver LOMAS)
 end
 
 function E.sabana(C, Lobby)
@@ -1241,8 +1235,9 @@ R.desierto = {
 		C.d("roca", CFrame.new(p + V(3, 0, 1)), { scale = 1.6, palette = "desierto", detail = 1 })
 		C.d("cactus_bola", CFrame.new(p + V(-2, 0, 2.5)), { scale = 1, palette = "desierto" })
 	end,
-	function(C, p) -- una duna pequeña
-		C.d("duna", CFrame.new(p), { scale = 1.2, palette = "desierto" })
+	function(C, p) -- un árbol seco con piedras
+		C.d("arbol_seco", CFrame.new(p), { scale = 1.5, palette = "desierto" })
+		C.d("piedras", CFrame.new(p + V(2.5, 0, 2)), { scale = 1.2, palette = "desierto", detail = 1 })
 	end,
 	function(C, p) -- una columna rota caída
 		local m = C.modelo("ColumnaRota")
@@ -1324,6 +1319,120 @@ local function rellenar(C, Lobby)
 	return n
 end
 
+--[[
+	LAS LOMAS (21/11/2026, segunda vuelta: el suelo de cada zona era una mesa
+	plana). Bultos suaves de TERRENO, del material de la zona, en los claros
+	que quedan libres al final (lejos de todo lo construido: nada queda
+	enterrado ni flotando). En el desierto son dunas largas y más altas; en
+	el invierno, ventisqueros. Los animales las suben (miran la altura del
+	terreno) y el pasto del terreno crece encima.
+]]
+local LOMAS = {
+	granja = { mat = Enum.Material.Grass, n = 9, alto = { 2.2, 3.4 } },
+	otono = { mat = Enum.Material.LeafyGrass, n = 9, alto = { 2, 3.2 } },
+	bambu = { mat = Enum.Material.Grass, n = 8, alto = { 1.8, 3 } },
+	selva = { mat = Enum.Material.Grass, n = 8, alto = { 2.4, 3.6 } },
+	oeste = { mat = Enum.Material.Sandstone, n = 7, alto = { 1.8, 3 } },
+	desierto = { mat = Enum.Material.Sand, n = 12, alto = { 3, 4 }, largo = true },
+	sabana = { mat = Enum.Material.Mud, n = 8, alto = { 1.6, 2.6 } },
+	invierno = { mat = Enum.Material.Snow, n = 10, alto = { 2.2, 3.4 }, largo = true },
+}
+local function lomas(C, Lobby)
+	local d = LOMAS[C.b.id]
+	if not (d and C.H.tfill) then
+		return 0
+	end
+	local ring = Lobby.BIOME_RING
+	local n = 0
+	for _ = 1, 160 do
+		if n >= d.n then
+			break
+		end
+		local deg = C.rng:NextNumber(-19, 19)
+		local r = C.rng:NextNumber(ring.inner + 16, ring.outer - 22)
+		local p = C.H.bp(C.b, deg, r)
+		local R = C.rng:NextNumber(11, 16)
+		local h = C.rng:NextNumber(d.alto[1], d.alto[2])
+		-- lo que ocupa a ras de suelo
+		local pie = math.sqrt(2 * R * h - h * h)
+		local largo = d.largo and C.rng:NextNumber(1.4, 1.9) or 1
+		if Lobby.biomeAt(p) == C.b and C.H.free(C.taken, p, pie * largo + 3) then
+			n += 1
+			table.insert(C.taken, { p, pie * largo })
+			if d.largo then
+				-- una duna: tres bolas en fila, la del medio más alta
+				local t = C.tangente(p)
+				for k = -1, 1 do
+					local hk = h * (k == 0 and 1 or 0.7)
+					local q = p + t * (k * pie * 0.7)
+					C.H.tfill("FillBall", Vector3.new(q.X, Lobby.BIOME_Y + hk - R, q.Z), R, d.mat)
+				end
+			else
+				C.H.tfill("FillBall", Vector3.new(p.X, Lobby.BIOME_Y + h - R, p.Z), R, d.mat)
+			end
+		end
+	end
+	return n
+end
+
+--[[
+	LA LADERA DEL FONDO (21/11/2026, segunda vuelta: cada zona acababa en un
+	muro gris de peñascos). Una pendiente de TERRENO, del material de la
+	zona, que sube desde detrás del bosque del fondo hasta media altura de
+	los peñascos: la zona termina en una colina con árboles, no en una pared.
+	Se aparta de las lagunas, de los sitios y del portal de los noobs (ahí
+	empieza más atrás o no se pone).
+]]
+local LADERA_MAT = {
+	granja = Enum.Material.Grass, otono = Enum.Material.LeafyGrass, bambu = Enum.Material.Grass,
+	selva = Enum.Material.Grass, oeste = Enum.Material.Sandstone, desierto = Enum.Material.Sand,
+	sabana = Enum.Material.Mud, invierno = Enum.Material.Snow,
+}
+local function ladera(C, Lobby)
+	if not C.H.tfill then
+		return
+	end
+	local b = C.b
+	local FIN, ALTO = 471, 14
+	local paso = 1.5
+	local deg = -22.5 + paso / 2
+	while deg < 22.5 do
+		local inicio = 453
+		local p = C.H.bp(b, deg, inicio)
+		-- lagunas y sitios de la zona: la ladera empieza detrás de ellos
+		for _, l in ipairs(Lobby.LAGOONS or {}) do
+			if l[1] == b.id then
+				local c = C.H.bp(b, l[2], l[3])
+				local dAng = math.abs(math.rad(deg - l[2])) * l[3]
+				if dAng < l[4] + 6 then
+					inicio = math.max(inicio, l[3] + l[4] + 4)
+				end
+				local _ = c
+			end
+		end
+		for _, lm in pairs(Lobby.LANDMARKS) do
+			if lm[1] == b.id and (lm[4] or 0) > 0 then
+				local dAng = math.abs(math.rad(deg - lm[2])) * lm[3]
+				if dAng < lm[4] + 4 then
+					inicio = math.max(inicio, lm[3] + lm[4] + 3)
+				end
+			end
+		end
+		-- el portal de los noobs (b.angle + 12, pegado al borde): sin ladera
+		local portal = math.abs(deg - 12) < 3.5
+		local fondo = FIN - inicio
+		if not portal and fondo >= 6 then
+			local alto = ALTO * fondo / (FIN - 453)
+			local mid = (inicio + FIN) / 2
+			local c = C.H.bp(b, deg, mid, Lobby.BIOME_Y + alto / 2)
+			local hacia = C.H.bp(b, deg, mid - 10, Lobby.BIOME_Y + alto / 2)
+			local ancho = 2 * math.pi * FIN * paso / 360 + 1.5
+			C.H.tfill("FillWedge", CFrame.lookAt(c, hacia), Vector3.new(ancho, alto, fondo), LADERA_MAT[b.id])
+		end
+		deg += paso
+	end
+end
+
 -- Arma lo nuevo de la zona b (después de lo de siempre, antes de la hilera
 -- de rocas del borde). Su propio azar: no mueve nada de lo que ya había.
 function BV.construir(group, b, index, taken, H, Lobby)
@@ -1338,6 +1447,8 @@ function BV.construir(group, b, index, taken, H, Lobby)
 	local C = contexto(m, b, rng, taken, H, Lobby)
 	esc(C, Lobby)
 	rellenar(C, Lobby)
+	lomas(C, Lobby)
+	ladera(C, Lobby)
 end
 
 return BV

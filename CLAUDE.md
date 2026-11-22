@@ -35,7 +35,9 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   (`AmbienteZonas`), animales que no atraviesan cosas (`Lobby.mapaObstaculos`) y
   parpadeos arreglados. Luego: bancales en los cultivos, molino girado, vallas y
   establo en la granja, y los animales ya no huyen del jugador. Ver PENDIENTES,
-  sección 0000000000000.
+  sección 0000000000000. Y la tercera vuelta (21/11, SIN publicar): color, sonido,
+  bandadas y peces por zona (`AmbienteZonas`), lomas, dunas, ladera del fondo y
+  peñascos verdes (README "Las zonas, más LINDAS").
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).

@@ -105,6 +105,61 @@ local CAJAS = {
 	suelo = { size = Vector3.new(80, 2, 80), y = 1.2 },
 }
 
+--[[
+	(21/11/2026, segunda vuelta; el dueño: "las zonas tienen sus cosas pero
+	no son lindas... busco que entres y realmente se sienta lindo y vivo
+	todo el lugar")
+
+	EL COLOR DE CADA ZONA: un filtro de color propio ("ZonaColor", aparte del
+	del lobby, que se suma a él; la Atmosphere no se toca: la usa la cúpula)
+	que cambia suave al entrar: la granja dorada, el otoño cálido, el bambú
+	rosado y suave, la selva verde y húmeda, el oeste anaranjado, el desierto
+	claro y caliente, la sabana dorada, el invierno frío y azulado.
+
+	EL SONIDO DE CADA ZONA: un fondo en bucle que entra y sale con fundido
+	(Pro Sound Effects, libres en la tienda de Roblox): campo con pájaros e
+	insectos, bosque tranquilo, pájaros de montaña, selva de día, viento del
+	oeste, viento del desierto, cigarras de la sabana, viento suave en la nieve.
+
+	LAS BANDADAS: unos pájaros de cubitos dando vueltas en lo alto de la zona
+	donde estás (golondrinas, cuervos, grullas blancas, loros, buitres...).
+
+	LOS PECES QUE SALTAN: de vez en cuando uno salta en una laguna de agua de
+	la zona, con su salpicadura.
+]]
+AmbienteZonas.COLOR = {
+	granja = { tint = rgb(255, 246, 226), sat = 0.1, con = 0.05, bri = 0.02 },
+	otono = { tint = rgb(255, 238, 216), sat = 0.12, con = 0.06, bri = 0 },
+	bambu = { tint = rgb(252, 240, 244), sat = 0.04, con = 0.03, bri = 0.03 },
+	selva = { tint = rgb(234, 250, 232), sat = 0.16, con = 0.08, bri = -0.01 },
+	oeste = { tint = rgb(255, 234, 212), sat = 0.08, con = 0.1, bri = 0.01 },
+	desierto = { tint = rgb(255, 242, 220), sat = 0.04, con = 0.06, bri = 0.05 },
+	sabana = { tint = rgb(255, 240, 210), sat = 0.07, con = 0.06, bri = 0.02 },
+	invierno = { tint = rgb(228, 240, 255), sat = -0.08, con = 0.04, bri = 0.04 },
+}
+AmbienteZonas.SONIDO = {
+	granja = { id = "rbxassetid://9112779493", vol = 0.45 },
+	otono = { id = "rbxassetid://9113444532", vol = 0.5 },
+	bambu = { id = "rbxassetid://9112832297", vol = 0.45 },
+	selva = { id = "rbxassetid://9112801967", vol = 0.4 },
+	oeste = { id = "rbxassetid://9113286969", vol = 0.3 },
+	desierto = { id = "rbxassetid://9114057128", vol = 0.3 },
+	sabana = { id = "rbxassetid://9112807589", vol = 0.4 },
+	invierno = { id = "rbxassetid://9114057104", vol = 0.25 },
+}
+-- n pájaros, color del cuerpo y de las alas, tamaño, altura, radio del
+-- círculo y vueltas por segundo (radianes)
+AmbienteZonas.AVES = {
+	granja = { n = 7, cuerpo = rgb(58, 64, 92), ala = rgb(40, 44, 66), tam = 0.8, alto = 30, radio = 34, vel = 0.32 },
+	otono = { n = 5, cuerpo = rgb(44, 40, 44), ala = rgb(30, 28, 32), tam = 1, alto = 38, radio = 44, vel = 0.22 },
+	bambu = { n = 4, cuerpo = rgb(236, 236, 232), ala = rgb(226, 226, 222), tam = 1.6, alto = 36, radio = 46, vel = 0.14 },
+	selva = { n = 6, cuerpo = rgb(196, 70, 56), ala = rgb(66, 120, 176), tam = 1, alto = 32, radio = 36, vel = 0.3 },
+	oeste = { n = 3, cuerpo = rgb(40, 34, 34), ala = rgb(30, 26, 26), tam = 1.8, alto = 54, radio = 52, vel = 0.12 },
+	desierto = { n = 3, cuerpo = rgb(54, 44, 40), ala = rgb(36, 30, 28), tam = 1.8, alto = 58, radio = 56, vel = 0.11 },
+	sabana = { n = 9, cuerpo = rgb(120, 92, 66), ala = rgb(96, 72, 52), tam = 0.8, alto = 34, radio = 40, vel = 0.26 },
+	invierno = { n = 5, cuerpo = rgb(238, 240, 244), ala = rgb(200, 206, 214), tam = 0.7, alto = 28, radio = 30, vel = 0.3 },
+}
+
 function AmbienteZonas.start()
 	local self = {}
 	local player = Players.LocalPlayer
@@ -177,6 +232,190 @@ function AmbienteZonas.start()
 		end
 	end
 	local actual = nil
+
+	-- EL COLOR (filtro propio, neutro fuera de las zonas)
+	local Lighting = game:GetService("Lighting")
+	local TweenService = game:GetService("TweenService")
+	local cc = Lighting:FindFirstChild("ZonaColor") or Instance.new("ColorCorrectionEffect")
+	cc.Name = "ZonaColor"
+	cc.Parent = Lighting
+	local function colorDe(zona)
+		local c = zona and AmbienteZonas.COLOR[zona]
+		local t = TweenInfo.new(2.5, Enum.EasingStyle.Sine)
+		TweenService:Create(cc, t, {
+			TintColor = c and c.tint or Color3.new(1, 1, 1),
+			Saturation = c and c.sat or 0,
+			Contrast = c and c.con or 0,
+			Brightness = c and c.bri or 0,
+		}):Play()
+	end
+
+	-- EL SONIDO (uno por zona, con fundido)
+	local SoundService = game:GetService("SoundService")
+	local grupo = SoundService:FindFirstChild("AmbienteZonas") or Instance.new("SoundGroup")
+	grupo.Name = "AmbienteZonas"
+	grupo.Volume = 0.8
+	grupo.Parent = SoundService
+	local sonidos = {}
+	local function sonidoDe(zona)
+		for id, snd in pairs(sonidos) do
+			if id ~= zona then
+				TweenService:Create(snd, TweenInfo.new(2), { Volume = 0 }):Play()
+			end
+		end
+		local d = zona and AmbienteZonas.SONIDO[zona]
+		if d then
+			local snd = sonidos[zona]
+			if not snd then
+				snd = Instance.new("Sound")
+				snd.Name = "Ambiente_" .. zona
+				snd.SoundId = d.id
+				snd.Looped = true
+				snd.Volume = 0
+				snd.SoundGroup = grupo
+				snd.Parent = SoundService
+				sonidos[zona] = snd
+			end
+			if not snd.IsPlaying then
+				snd:Play()
+			end
+			TweenService:Create(snd, TweenInfo.new(2.5), { Volume = d.vol }):Play()
+		end
+	end
+
+	-- LAS BANDADAS (solo las de la zona donde estás)
+	local bandada = nil
+	local function avesDe(zona)
+		if bandada then
+			bandada.modelo:Destroy()
+			bandada = nil
+		end
+		local d = zona and AmbienteZonas.AVES[zona]
+		local b = zona and Lobby.BIOME_BY_ID[zona]
+		if not (d and b) then
+			return
+		end
+		local m = Instance.new("Model")
+		m.Name = "Bandada_" .. zona
+		m.Parent = carpeta
+		local aves = {}
+		local rng = Random.new()
+		for i = 1, d.n do
+			local function pieza(nombre, size, color)
+				local p = Instance.new("Part")
+				p.Name = nombre
+				p.Anchored, p.CanCollide, p.CanQuery, p.CanTouch, p.CastShadow = true, false, false, false, false
+				p.Size = size
+				p.Color = color
+				p.Material = Enum.Material.SmoothPlastic
+				p.Parent = m
+				return p
+			end
+			local t = d.tam
+			table.insert(aves, {
+				cuerpo = pieza("Ave", Vector3.new(t * 0.5, t * 0.45, t * 1.5), d.cuerpo),
+				izq = pieza("Ala", Vector3.new(t * 1.4, t * 0.1, t * 0.7), d.ala),
+				der = pieza("Ala", Vector3.new(t * 1.4, t * 0.1, t * 0.7), d.ala),
+				fase = (i / d.n) * math.pi * 2 + rng:NextNumber(-0.3, 0.3),
+				radio = d.radio * rng:NextNumber(0.75, 1.15),
+				alto = d.alto + rng:NextNumber(-4, 4),
+				aleteo = rng:NextNumber(7, 10),
+			})
+		end
+		bandada = { modelo = m, aves = aves, d = d, centro = Lobby.polar(b.angle, 385, Lobby.BIOME_Y) }
+	end
+	local function moverAves(now)
+		if not bandada then
+			return
+		end
+		local d = bandada.d
+		local partes, cfs = {}, {}
+		for _, a in ipairs(bandada.aves) do
+			local ang = now * d.vel + a.fase
+			local p = bandada.centro + Vector3.new(math.cos(ang) * a.radio, a.alto + math.sin(now * 0.7 + a.fase) * 2, math.sin(ang) * a.radio)
+			local delante = Vector3.new(-math.sin(ang), 0, math.cos(ang))
+			local cf = CFrame.lookAt(p, p + delante) * CFrame.Angles(0, 0, -0.25)
+			-- los grandes planean más (aleteo más corto y lento)
+			local amp = d.tam >= 1.5 and 0.25 or 0.7
+			local flap = math.sin(now * a.aleteo * (d.tam >= 1.5 and 0.4 or 1)) * amp
+			local w = d.tam * 0.7
+			table.insert(partes, a.cuerpo)
+			table.insert(cfs, cf)
+			table.insert(partes, a.izq)
+			table.insert(cfs, cf * CFrame.new(-0.25 * d.tam, 0, 0) * CFrame.Angles(0, 0, flap) * CFrame.new(-w, 0, 0))
+			table.insert(partes, a.der)
+			table.insert(cfs, cf * CFrame.new(0.25 * d.tam, 0, 0) * CFrame.Angles(0, 0, -flap) * CFrame.new(w, 0, 0))
+		end
+		workspace:BulkMoveTo(partes, cfs, Enum.BulkMoveMode.FireCFrameChanged)
+	end
+
+	-- LOS PECES QUE SALTAN (en las lagunas de agua de la zona)
+	local lagunas = {}
+	local proximoPez = 0
+	local pez = nil
+	local splash = Instance.new("Part")
+	splash.Name = "Salpicadura"
+	splash.Anchored, splash.CanCollide, splash.CanQuery, splash.CanTouch = true, false, false, false
+	splash.Transparency = 1
+	splash.Size = Vector3.new(1, 0.2, 1)
+	splash.Parent = carpeta
+	local gotas = Instance.new("ParticleEmitter")
+	gotas.Texture = AmbienteZonas.TEX.mota
+	gotas.Color = ColorSequence.new(rgb(230, 244, 250))
+	gotas.Size = NumberSequence.new(0.25, 0.05)
+	gotas.Lifetime = NumberRange.new(0.5, 0.9)
+	gotas.Speed = NumberRange.new(4, 7)
+	gotas.SpreadAngle = Vector2.new(40, 40)
+	gotas.Acceleration = Vector3.new(0, -20, 0)
+	gotas.EmissionDirection = Enum.NormalId.Top
+	gotas.Rate = 0
+	gotas.Parent = splash
+	local function lagunasDe(zona)
+		lagunas = {}
+		local b = zona and Lobby.BIOME_BY_ID[zona]
+		if not b then
+			return
+		end
+		for _, l in ipairs(Lobby.LAGOONS or {}) do
+			if l[1] == zona and l[5] == "agua" then
+				table.insert(lagunas, { centro = Lobby.polar(b.angle + l[2], l[3], Lobby.WATER_Y), radio = l[4] })
+			end
+		end
+	end
+	local function peces(now)
+		if pez then
+			local t = (now - pez.t0) / pez.dur
+			if t >= 1 then
+				splash.Position = pez.p1
+				gotas:Emit(6)
+				pez.part:Destroy()
+				pez = nil
+			else
+				local p = pez.p0:Lerp(pez.p1, t) + Vector3.new(0, math.sin(t * math.pi) * pez.alto, 0)
+				local dir = (pez.p1 - pez.p0).Unit
+				pez.part.CFrame = CFrame.lookAt(p, p + dir) * CFrame.Angles(math.cos(t * math.pi) * 0.9, 0, 0)
+			end
+			return
+		end
+		if #lagunas == 0 or now < proximoPez then
+			return
+		end
+		proximoPez = now + math.random(30, 80) / 10
+		local l = lagunas[math.random(1, #lagunas)]
+		local a, r = math.random() * math.pi * 2, math.sqrt(math.random()) * l.radio * 0.6
+		local p0 = l.centro + Vector3.new(math.cos(a) * r, 0, math.sin(a) * r)
+		local b2 = math.random() * math.pi * 2
+		local p1 = p0 + Vector3.new(math.cos(b2), 0, math.sin(b2)) * (2 + math.random() * 2)
+		local part = Instance.new("Part")
+		part.Name = "PezSalta"
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch, part.CastShadow = true, false, false, false, false
+		part.Size = Vector3.new(0.35, 0.6, 1.3)
+		part.Color = math.random() < 0.5 and rgb(226, 122, 60) or rgb(196, 204, 210)
+		part.Parent = carpeta
+		pez = { part = part, p0 = p0, p1 = p1, t0 = now, dur = 0.8, alto = 2 + math.random() * 1.5 }
+		splash.Position = p0
+		gotas:Emit(5)
+	end
 	local function encender(zona)
 		if zona == actual then
 			return
@@ -187,6 +426,10 @@ function AmbienteZonas.start()
 			end
 		end
 		actual = zona
+		colorDe(zona)
+		sonidoDe(zona)
+		avesDe(zona)
+		lagunasDe(zona)
 		if zona and emisores[zona] then
 			local f = factor()
 			for _, e in ipairs(emisores[zona]) do
@@ -198,6 +441,11 @@ function AmbienteZonas.start()
 	self.encender = encender
 	local acum = 0
 	self.conn = RunService.Heartbeat:Connect(function(dt)
+		if actual and not self.paused then
+			local now = os.clock()
+			moverAves(now)
+			peces(now)
+		end
 		acum += dt
 		if acum < 0.1 then
 			return
@@ -231,6 +479,10 @@ function AmbienteZonas.start()
 	function self.stop()
 		self.conn:Disconnect()
 		carpeta:Destroy()
+		cc:Destroy()
+		for _, snd in pairs(sonidos) do
+			snd:Destroy()
+		end
 	end
 	return self
 end

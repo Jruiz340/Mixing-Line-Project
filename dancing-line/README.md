@@ -6714,3 +6714,26 @@ tenían cubos iguales cara con cara.
   alertan ni corren al acercarte (`LobbyFauna.HUYEN_DEL_JUGADOR = false`). Siguen
   huyendo de los cazadores de su zona y en los eventos que lo piden. La prueba
   dice ahora "el conejo ya no huye si llegas corriendo".
+
+### Las zonas, más LINDAS: luz, sonido, relieve y fondo (21/11/2026; el dueño: "ha mejorado, pero las zonas tienen sus cosas y no son lindas... que entres y realmente se sienta lindo y vivo todo el lugar, el nivel debe subir"; visto con Play)
+Estudio: lo que afeaba no era la falta de cosas, sino la IMAGEN: suelo de mesa
+plana, cada zona acabando en un muro gris, la misma luz en todas, silencio y
+nada moviéndose en el cielo. Lo hecho:
+- COLOR DE CADA ZONA (`AmbienteZonas.COLOR`): un filtro propio, "ZonaColor"
+  (la Atmosphere no se toca: la usa la cúpula), que entra suave: granja dorada,
+  otoño cálido, bambú rosado, selva verde y húmeda, oeste anaranjado, desierto
+  claro, sabana dorada, invierno frío.
+- SONIDO DE CADA ZONA (`AmbienteZonas.SONIDO`, Pro Sound Effects, libres; los 8
+  comprobados cargando en Studio): campo con pájaros e insectos, bosque
+  tranquilo, pájaros de montaña, selva, viento del oeste y del desierto,
+  cigarras, viento suave en la nieve. Entran y salen con fundido.
+- BANDADAS (`AmbienteZonas.AVES`): pájaros de cubitos que dan vueltas en lo alto
+  de tu zona (golondrinas, cuervos, grullas, loros, buitres...), aleteando.
+- PECES que saltan de vez en cuando en las lagunas de agua, con salpicadura.
+- LOMAS de terreno (`BiomasVida`, LOMAS) en los claros libres, del material de
+  la zona; en el desierto, DUNAS de arena de verdad (las de piezas puntiagudas
+  se quitaron) y en el invierno ventisqueros.
+- LADERA DEL FONDO: una pendiente de terreno hasta media altura de los
+  peñascos (sin pisar lagunas, sitios ni el portal de los noobs).
+- LOS PEÑASCOS de granja, otoño, bambú y selva ya no son de piedra gris: son
+  colinas de hierba y hojarasca (mismos bloques, otro color y textura).

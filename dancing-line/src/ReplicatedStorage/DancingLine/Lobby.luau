@@ -6954,7 +6954,7 @@ local function biomes(model)
 			local okV, errV = pcall(BiomasVida.construir, bg, b, i, taken, {
 				bp = bp, flatV = flatV, free = free, kit = kit, bdecor = bdecor, grove = grove,
 				trees = TREES_OF, facade = facade, canvasTent = canvasTent, farmCabin = farmCabin, prism = prism,
-				hayBale = hayBale, blockFir = blockFir,
+				hayBale = hayBale, blockFir = blockFir, tfill = TERRAIN and tfill or nil,
 			}, Lobby)
 			if not okV then
 				warn("BiomasVida " .. b.id .. ": " .. tostring(errV))
@@ -8158,10 +8158,13 @@ function Lobby.build(parent)
 	do
 		-- (Fase 8, 04/11/2026: tonos apagados, como el campamento)
 		local STYLE = {
-			granja = { rgb(138, 136, 128), rgb(88, 112, 66), Enum.Material.Grass },
-			otono = { rgb(140, 128, 116), rgb(150, 106, 68), Enum.Material.Grass },
-			bambu = { rgb(132, 134, 128), rgb(86, 112, 72), Enum.Material.Grass },
-			selva = { rgb(116, 122, 112), rgb(74, 106, 62), Enum.Material.Grass },
+			-- (21/11/2026, el dueño: "no son lindas") en las zonas verdes los
+			-- peñascos eran un muro gris: ahora son colinas de hierba y
+			-- hojarasca (4.º: el material de la roca)
+			granja = { rgb(100, 126, 74), rgb(86, 114, 62), Enum.Material.Grass, Enum.Material.Grass },
+			otono = { rgb(150, 108, 70), rgb(178, 112, 62), Enum.Material.LeafyGrass, Enum.Material.Ground },
+			bambu = { rgb(98, 124, 80), rgb(84, 110, 70), Enum.Material.Grass, Enum.Material.Grass },
+			selva = { rgb(72, 106, 62), rgb(60, 94, 54), Enum.Material.LeafyGrass, Enum.Material.Grass },
 			oeste = { rgb(160, 102, 76), rgb(170, 116, 84), Enum.Material.Sandstone },
 			desierto = { rgb(190, 164, 122), rgb(204, 182, 142), Enum.Material.Sand },
 			sabana = { rgb(170, 144, 110), rgb(166, 150, 102), Enum.Material.Grass },
@@ -8183,7 +8186,7 @@ function Lobby.build(parent)
 			local at = Lobby.polar(deg, r, Lobby.BIOME_Y + h / 2 - 2)
 			local face = CFrame.lookAt(at, Vector3.new(Lobby.ORIGIN.X, at.Y, Lobby.ORIGIN.Z))
 			local rockColor = style[1]:Lerp(rgb(255, 255, 255), erng:NextNumber(-0.05, 0.12))
-			local rock = Scenery.block(edge, at, Vector3.new(w, h, d), rockColor, 0, style[3] == Enum.Material.Sandstone and Enum.Material.Sandstone or Enum.Material.Slate)
+			local rock = Scenery.block(edge, at, Vector3.new(w, h, d), rockColor, 0, style[4] or (style[3] == Enum.Material.Sandstone and Enum.Material.Sandstone or Enum.Material.Slate))
 			rock.Name = "EdgeRock"
 			rock.CanCollide = true
 			rock.CastShadow = false
@@ -8197,7 +8200,7 @@ function Lobby.build(parent)
 			-- Y de vez en cuando un pico mas alto detras.
 			if i % 3 == 0 then
 				local ph = h + erng:NextNumber(8, 16)
-				local peak = Scenery.block(edge, at, Vector3.new(w * 0.6, ph, d * 0.7), rockColor:Lerp(rgb(0, 0, 0), 0.06), 0, Enum.Material.Slate)
+				local peak = Scenery.block(edge, at, Vector3.new(w * 0.6, ph, d * 0.7), rockColor:Lerp(rgb(0, 0, 0), 0.06), 0, style[4] or Enum.Material.Slate)
 				peak.Name = "EdgePeak"
 				peak.CanCollide = true
 				peak.CastShadow = false
