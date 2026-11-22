@@ -120,7 +120,7 @@ return function(t)
 	t.test("los noobs salen de su portal y hacen cosas con los animales", function()
 		local fauna = LobbyFauna.create(Instance.new("Folder"))
 		local noobs = fauna.byKind.noob or {}
-		t.eq(#noobs, 16, "dos por zona")
+		t.eq(#noobs, 40, "cinco por zona (uno por traje)")
 		local t0 = os.clock()
 		local seen = { out = false, task = false, ride = false, back = false }
 		local outside = 0

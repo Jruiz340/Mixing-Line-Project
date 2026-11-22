@@ -1012,79 +1012,284 @@ local function C3(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
 local FAB, WOOD_M, GRASS_M = Enum.Material.Fabric, Enum.Material.Wood, Enum.Material.Grass
-LobbyFauna.ROPA_NOOB = {
-	-- la granja: camisa roja, peto vaquero con tirantes, sombrero de paja
-	granja = { torso = C3(176, 72, 60), manga = nil, piernas = C3(62, 92, 140), extras = {
-		{ V3(1.7, 1.3, 1.06), V3(0, 2.65, 0), C3(66, 98, 146), FAB },
-		{ V3(0.3, 0.75, 1.06), V3(-0.6, 3.6, 0), C3(66, 98, 146), FAB },
-		{ V3(0.3, 0.75, 1.06), V3(0.6, 3.6, 0), C3(66, 98, 146), FAB },
-		{ V3(2.7, 0.14, 2.5), V3(0, 5.15, 0), C3(214, 184, 116), GRASS_M, "head" },
-		{ V3(1.45, 0.55, 1.35), V3(0, 5.5, 0), C3(204, 172, 104), GRASS_M, "head" },
-		{ V3(1.5, 0.14, 1.4), V3(0, 5.3, 0), C3(160, 64, 54), FAB, "head" },
-	} },
-	-- el otoño: leñador, camisa de cuadros roja, gorro de lana verde
-	otono = { torso = C3(168, 58, 48), manga = C3(160, 54, 46), piernas = C3(96, 78, 60), extras = {
-		{ V3(2.04, 0.2, 1.04), V3(0, 3.2, 0), C3(60, 30, 30), FAB },
-		{ V3(2.04, 0.2, 1.04), V3(0, 2.6, 0), C3(60, 30, 30), FAB },
-		{ V3(0.2, 2.02, 1.04), V3(-0.5, 3, 0), C3(60, 30, 30), FAB },
-		{ V3(0.2, 2.02, 1.04), V3(0.5, 3, 0), C3(60, 30, 30), FAB },
-		{ V3(1.45, 0.6, 1.32), V3(0, 5.3, 0), C3(62, 96, 70), FAB, "head" },
-		{ V3(0.45, 0.4, 0.45), V3(0, 5.75, 0), C3(226, 220, 204), FAB, "head" },
-	} },
-	-- el bambú: kimono índigo con faja blanca y sombrero cónico de paja
-	bambu = { torso = C3(58, 66, 108), manga = C3(56, 64, 104), piernas = C3(48, 48, 58), extras = {
-		{ V3(2.06, 0.4, 1.06), V3(0, 2.35, 0), C3(232, 226, 210), FAB },
-		{ V3(0.5, 1.9, 1.06), V3(0.35, 3.05, 0), C3(232, 226, 210), FAB },
-		{ V3(2.8, 0.14, 2.8), V3(0, 5.15, 0), C3(204, 176, 112), GRASS_M, "head" },
-		{ V3(1.9, 0.2, 1.9), V3(0, 5.32, 0), C3(196, 166, 104), GRASS_M, "head" },
-		{ V3(1.05, 0.25, 1.05), V3(0, 5.52, 0), C3(186, 156, 96), GRASS_M, "head" },
-	} },
-	-- la selva: explorador con camisa caqui, mochila y sombrero de safari
-	selva = { torso = C3(176, 156, 104), manga = nil, piernas = C3(110, 112, 74), extras = {
-		{ V3(1.4, 1.5, 0.6), V3(0, 3.05, 0.78), C3(110, 86, 58), FAB },
-		{ V3(0.45, 0.45, 1.06), V3(-0.5, 3.4, 0), C3(156, 136, 90), FAB },
-		{ V3(0.45, 0.45, 1.06), V3(0.5, 3.4, 0), C3(156, 136, 90), FAB },
-		{ V3(2.4, 0.12, 2.3), V3(0, 5.15, 0), C3(186, 166, 116), FAB, "head" },
-		{ V3(1.45, 0.55, 1.35), V3(0, 5.45, 0), C3(176, 156, 108), FAB, "head" },
-		{ V3(1.5, 0.15, 1.4), V3(0, 5.27, 0), C3(84, 66, 48), FAB, "head" },
-	} },
-	-- el oeste: vaquero, camisa clara, chaleco, pañuelo rojo y sombrero
-	oeste = { torso = C3(222, 214, 196), manga = C3(214, 206, 188), piernas = C3(62, 84, 126), extras = {
-		{ V3(0.75, 1.95, 1.07), V3(-0.62, 3, 0), C3(112, 76, 50), Enum.Material.Leather },
-		{ V3(0.75, 1.95, 1.07), V3(0.62, 3, 0), C3(112, 76, 50), Enum.Material.Leather },
-		{ V3(2.1, 0.32, 1.14), V3(0, 3.86, 0), C3(176, 52, 46), FAB },
-		{ V3(2.1, 0.24, 1.11), V3(0, 2.15, 0), C3(70, 50, 36), Enum.Material.Leather },
-		{ V3(3, 0.15, 2.4), V3(0, 5.15, 0), C3(118, 82, 52), Enum.Material.Leather, "head" },
-		{ V3(1.45, 0.75, 1.25), V3(0, 5.55, 0), C3(110, 76, 48), Enum.Material.Leather, "head" },
-	} },
-	-- el desierto: túnica clara, faja y turbante
-	desierto = { torso = C3(222, 206, 172), manga = C3(216, 200, 166), piernas = C3(210, 194, 160), extras = {
-		{ V3(2.06, 0.35, 1.06), V3(0, 2.3, 0), C3(150, 70, 50), FAB },
-		{ V3(1.55, 0.65, 1.42), V3(0, 5.3, 0), C3(236, 230, 214), FAB, "head" },
-		{ V3(1.2, 0.4, 1.1), V3(0, 5.7, 0), C3(230, 222, 204), FAB, "head" },
-		{ V3(0.3, 0.3, 0.12), V3(0, 5.35, -0.72), C3(176, 80, 60), FAB, "head" },
-	} },
-	-- la sabana: guarda de safari con casco y prismáticos
-	sabana = { torso = C3(150, 146, 98), manga = nil, piernas = C3(126, 100, 70), extras = {
-		{ V3(0.35, 0.35, 0.5), V3(-0.25, 3.1, -0.7), C3(40, 40, 44), Enum.Material.Metal },
-		{ V3(0.35, 0.35, 0.5), V3(0.25, 3.1, -0.7), C3(40, 40, 44), Enum.Material.Metal },
-		{ V3(2.06, 0.25, 1.06), V3(0, 2.15, 0), C3(90, 66, 44), Enum.Material.Leather },
-		{ V3(2.3, 0.12, 2.1), V3(0, 5.15, 0), C3(232, 222, 196), FAB, "head" },
-		{ V3(1.6, 0.7, 1.5), V3(0, 5.5, 0), C3(226, 216, 190), FAB, "head" },
-	} },
-	-- el invierno: abrigo naranja, bufanda, gorro con pompón y manoplas
-	invierno = { torso = C3(200, 96, 62), manga = C3(194, 92, 60), mano = C3(70, 90, 120), piernas = C3(70, 74, 84), extras = {
-		{ V3(2.1, 0.38, 1.12), V3(0, 3.85, 0), C3(232, 196, 80), FAB },
-		{ V3(0.5, 1, 0.2), V3(0.55, 3.3, -0.58), C3(232, 196, 80), FAB },
-		{ V3(2.06, 0.3, 1.08), V3(0, 2.1, 0), C3(236, 232, 224), FAB },
-		{ V3(1.5, 0.6, 1.36), V3(0, 5.3, 0), C3(60, 92, 130), FAB, "head" },
-		{ V3(1.55, 0.2, 1.4), V3(0, 5.05, 0), C3(236, 232, 224), FAB, "head" },
-		{ V3(0.5, 0.45, 0.5), V3(0, 5.8, 0), C3(236, 232, 224), FAB, "head" },
-	} },
+--[[
+	(21/11/2026, el dueño: "haces variaciones, unos 5 trajes por zona, para que
+	todos los noobs no parezcan una simple copia") CINCO TRAJES POR ZONA: cada
+	zona tiene 5 paletas (camisa, mangas, pantalón, acento y sombrero) y varias
+	prendas y sombreros propios; el traje n junta la paleta n con una prenda y
+	un sombrero distintos, así no hay dos iguales. Las piezas: { tamaño,
+	posición, color (o "acento"/"sombrero"/"torso"), material, "head" si va con
+	la cabeza, giro en Z }.
+]]
+local P = {} -- prendas (cuerpo) y sombreros (cabeza)
+P.peto = {
+	{ V3(1.7, 1.3, 1.06), V3(0, 2.65, 0), "acento", FAB },
+	{ V3(0.3, 0.75, 1.06), V3(-0.6, 3.6, 0), "acento", FAB },
+	{ V3(0.3, 0.75, 1.06), V3(0.6, 3.6, 0), "acento", FAB },
+}
+P.cinturonPanuelo = {
+	{ V3(2.1, 0.24, 1.1), V3(0, 2.15, 0), C3(70, 50, 36), Enum.Material.Leather },
+	{ V3(2.1, 0.3, 1.14), V3(0, 3.86, 0), "acento", FAB },
+}
+P.cuadros = {
+	{ V3(2.04, 0.2, 1.04), V3(0, 3.2, 0), "acento", FAB },
+	{ V3(2.04, 0.2, 1.04), V3(0, 2.6, 0), "acento", FAB },
+	{ V3(0.2, 2.02, 1.04), V3(-0.5, 3, 0), "acento", FAB },
+	{ V3(0.2, 2.02, 1.04), V3(0.5, 3, 0), "acento", FAB },
+}
+P.chaleco = {
+	{ V3(0.75, 1.95, 1.07), V3(-0.62, 3, 0), "acento", Enum.Material.Leather },
+	{ V3(0.75, 1.95, 1.07), V3(0.62, 3, 0), "acento", Enum.Material.Leather },
+}
+P.chalecoPanuelo = {
+	{ V3(0.75, 1.95, 1.07), V3(-0.62, 3, 0), "acento", Enum.Material.Leather },
+	{ V3(0.75, 1.95, 1.07), V3(0.62, 3, 0), "acento", Enum.Material.Leather },
+	{ V3(2.1, 0.32, 1.14), V3(0, 3.86, 0), C3(176, 52, 46), FAB },
+	{ V3(2.1, 0.24, 1.11), V3(0, 2.15, 0), C3(70, 50, 36), Enum.Material.Leather },
+}
+P.poncho = {
+	{ V3(2.3, 1.3, 1.3), V3(0, 3.35, 0), "acento", FAB },
+	{ V3(2.32, 0.18, 1.32), V3(0, 3.0, 0), C3(226, 214, 190), FAB },
+}
+P.faja = {
+	{ V3(2.06, 0.4, 1.06), V3(0, 2.35, 0), "acento", FAB },
+	{ V3(0.5, 1.9, 1.06), V3(0.35, 3.05, 0), "acento", FAB },
+}
+P.haori = {
+	{ V3(0.8, 2.05, 1.12), V3(-0.62, 2.98, 0), "acento", FAB },
+	{ V3(0.8, 2.05, 1.12), V3(0.62, 2.98, 0), "acento", FAB },
+	{ V3(2.06, 0.3, 1.06), V3(0, 2.3, 0), C3(232, 226, 210), FAB },
+}
+P.mochila = {
+	{ V3(1.4, 1.5, 0.6), V3(0, 3.05, 0.78), "acento", FAB },
+	{ V3(0.45, 0.45, 1.06), V3(-0.5, 3.4, 0), "acento", FAB },
+	{ V3(0.45, 0.45, 1.06), V3(0.5, 3.4, 0), "acento", FAB },
+}
+P.bandolera = {
+	{ V3(0.3, 2.6, 1.08), V3(0, 3, 0), "acento", Enum.Material.Leather, nil, 0.7 },
+	{ V3(0.6, 0.5, 0.5), V3(0.85, 2.2, -0.55), "acento", Enum.Material.Leather },
+}
+P.capa = {
+	{ V3(2.1, 0.35, 1.06), V3(0, 2.3, 0), "acento", FAB },
+	{ V3(2.1, 2.6, 0.2), V3(0, 2.75, 0.62), "acento", FAB },
+}
+P.prismaticos = {
+	{ V3(0.35, 0.35, 0.5), V3(-0.25, 3.1, -0.7), C3(40, 40, 44), Enum.Material.Metal },
+	{ V3(0.35, 0.35, 0.5), V3(0.25, 3.1, -0.7), C3(40, 40, 44), Enum.Material.Metal },
+	{ V3(2.06, 0.25, 1.06), V3(0, 2.15, 0), "acento", Enum.Material.Leather },
+}
+P.bolsillos = {
+	{ V3(0.6, 0.6, 1.08), V3(-0.55, 3.2, 0), "acento", FAB },
+	{ V3(0.6, 0.6, 1.08), V3(0.55, 3.2, 0), "acento", FAB },
+	{ V3(0.6, 0.6, 1.08), V3(-0.55, 2.45, 0), "acento", FAB },
+	{ V3(0.6, 0.6, 1.08), V3(0.55, 2.45, 0), "acento", FAB },
+}
+P.bufanda = {
+	{ V3(2.1, 0.38, 1.12), V3(0, 3.85, 0), "acento", FAB },
+	{ V3(0.5, 1, 0.2), V3(0.55, 3.3, -0.58), "acento", FAB },
+	{ V3(2.06, 0.3, 1.08), V3(0, 2.1, 0), C3(236, 232, 224), FAB },
+}
+P.plumas = {
+	{ V3(2.08, 0.25, 1.08), V3(0, 3.4, 0), "acento", FAB },
+	{ V3(2.08, 0.25, 1.08), V3(0, 2.8, 0), "acento", FAB },
+	{ V3(2.08, 0.25, 1.08), V3(0, 2.2, 0), "acento", FAB },
+}
+-- los sombreros
+P.paja = {
+	{ V3(2.7, 0.14, 2.5), V3(0, 5.15, 0), "sombrero", GRASS_M, "head" },
+	{ V3(1.45, 0.55, 1.35), V3(0, 5.5, 0), "sombrero", GRASS_M, "head" },
+	{ V3(1.5, 0.14, 1.4), V3(0, 5.3, 0), "acento", FAB, "head" },
+}
+P.gorra = {
+	{ V3(1.45, 0.45, 1.35), V3(0, 5.3, 0), "sombrero", FAB, "head" },
+	{ V3(1.2, 0.12, 0.8), V3(0, 5.12, -0.95), "sombrero", FAB, "head" },
+}
+P.panueloCabeza = {
+	{ V3(1.45, 0.38, 1.35), V3(0, 5.18, 0), "sombrero", FAB, "head" },
+	{ V3(0.45, 0.4, 0.3), V3(0, 5.0, 0.74), "sombrero", FAB, "head" },
+}
+P.lana = {
+	{ V3(1.45, 0.6, 1.32), V3(0, 5.3, 0), "sombrero", FAB, "head" },
+	{ V3(0.45, 0.4, 0.45), V3(0, 5.75, 0), C3(226, 220, 204), FAB, "head" },
+}
+P.orejeras = {
+	{ V3(1.5, 0.5, 1.35), V3(0, 5.32, 0), "sombrero", FAB, "head" },
+	{ V3(0.3, 0.75, 0.7), V3(-0.78, 4.75, 0), "sombrero", FAB, "head" },
+	{ V3(0.3, 0.75, 0.7), V3(0.78, 4.75, 0), "sombrero", FAB, "head" },
+}
+P.conico = {
+	{ V3(2.8, 0.14, 2.8), V3(0, 5.15, 0), "sombrero", GRASS_M, "head" },
+	{ V3(1.9, 0.2, 1.9), V3(0, 5.32, 0), "sombrero", GRASS_M, "head" },
+	{ V3(1.05, 0.25, 1.05), V3(0, 5.52, 0), "sombrero", GRASS_M, "head" },
+}
+P.cinta = {
+	{ V3(1.42, 0.24, 1.34), V3(0, 4.85, 0), "sombrero", FAB, "head" },
+	{ V3(0.3, 0.5, 0.15), V3(0.3, 4.6, 0.72), "sombrero", FAB, "head" },
+}
+P.safari = {
+	{ V3(2.4, 0.12, 2.3), V3(0, 5.15, 0), "sombrero", FAB, "head" },
+	{ V3(1.45, 0.55, 1.35), V3(0, 5.45, 0), "sombrero", FAB, "head" },
+	{ V3(1.5, 0.15, 1.4), V3(0, 5.27, 0), C3(84, 66, 48), FAB, "head" },
+}
+P.vaquero = {
+	{ V3(3, 0.15, 2.4), V3(0, 5.15, 0), "sombrero", Enum.Material.Leather, "head" },
+	{ V3(1.45, 0.75, 1.25), V3(0, 5.55, 0), "sombrero", Enum.Material.Leather, "head" },
+}
+P.planoNegro = {
+	{ V3(2.6, 0.15, 2.6), V3(0, 5.15, 0), "sombrero", FAB, "head" },
+	{ V3(1.4, 0.45, 1.3), V3(0, 5.42, 0), "sombrero", FAB, "head" },
+	{ V3(1.45, 0.12, 1.35), V3(0, 5.27, 0), "acento", FAB, "head" },
+}
+P.turbante = {
+	{ V3(1.55, 0.65, 1.42), V3(0, 5.3, 0), "sombrero", FAB, "head" },
+	{ V3(1.2, 0.4, 1.1), V3(0, 5.7, 0), "sombrero", FAB, "head" },
+	{ V3(0.3, 0.3, 0.12), V3(0, 5.35, -0.72), "acento", FAB, "head" },
+}
+P.velo = {
+	{ V3(1.5, 0.45, 1.4), V3(0, 5.2, 0), "sombrero", FAB, "head" },
+	{ V3(0.2, 1.2, 1.35), V3(-0.76, 4.55, 0.05), "sombrero", FAB, "head" },
+	{ V3(0.2, 1.2, 1.35), V3(0.76, 4.55, 0.05), "sombrero", FAB, "head" },
+	{ V3(1.5, 1.2, 0.2), V3(0, 4.55, 0.72), "sombrero", FAB, "head" },
+	{ V3(1.5, 0.15, 1.42), V3(0, 5.05, 0), "acento", FAB, "head" },
+}
+P.fez = {
+	{ V3(0.9, 0.7, 0.9), V3(0, 5.4, 0), "sombrero", FAB, "head" },
+	{ V3(0.12, 0.5, 0.12), V3(0.3, 5.5, 0.42), C3(40, 34, 34), FAB, "head" },
+}
+P.casco = {
+	{ V3(2.3, 0.12, 2.1), V3(0, 5.15, 0), "sombrero", FAB, "head" },
+	{ V3(1.6, 0.7, 1.5), V3(0, 5.5, 0), "sombrero", FAB, "head" },
+}
+P.capucha = {
+	{ V3(1.8, 1.5, 0.5), V3(0, 4.6, 0.7), "torso", FAB, "head" },
+	{ V3(1.7, 0.35, 1.5), V3(0, 5.22, 0.05), C3(236, 232, 224), FAB, "head" },
+	{ V3(0.3, 1.2, 1.4), V3(-0.8, 4.6, 0.05), C3(236, 232, 224), FAB, "head" },
+	{ V3(0.3, 1.2, 1.4), V3(0.8, 4.6, 0.05), C3(236, 232, 224), FAB, "head" },
 }
 
+-- Por zona: 5 paletas { torso, manga (nil = manga corta), piernas, acento,
+-- sombrero, mano }, las prendas y los sombreros que le van.
+local ZONAS_ROPA = {
+	granja = {
+		paletas = {
+			{ C3(176, 72, 60), nil, C3(62, 92, 140), C3(66, 98, 146), C3(214, 184, 116) },
+			{ C3(220, 190, 92), nil, C3(110, 84, 60), C3(120, 88, 60), C3(196, 166, 100) },
+			{ C3(96, 132, 82), C3(92, 126, 78), C3(62, 92, 140), C3(176, 60, 50), C3(176, 60, 50) },
+			{ C3(226, 220, 206), nil, C3(104, 110, 70), C3(104, 110, 70), C3(222, 196, 128) },
+			{ C3(74, 104, 150), C3(70, 100, 144), C3(110, 84, 60), C3(200, 170, 90), C3(150, 60, 50) },
+		},
+		cuerpos = { P.peto, P.cinturonPanuelo, P.peto, P.bolsillos },
+		cabezas = { P.paja, P.gorra, P.panueloCabeza },
+	},
+	otono = {
+		paletas = {
+			{ C3(168, 58, 48), C3(160, 54, 46), C3(96, 78, 60), C3(60, 30, 30), C3(62, 96, 70) },
+			{ C3(74, 112, 74), C3(70, 106, 70), C3(84, 70, 56), C3(34, 50, 36), C3(176, 72, 50) },
+			{ C3(70, 92, 140), C3(66, 88, 134), C3(96, 78, 60), C3(36, 44, 70), C3(214, 150, 60) },
+			{ C3(130, 92, 62), C3(124, 88, 60), C3(70, 64, 58), C3(176, 120, 60), C3(150, 54, 44) },
+			{ C3(214, 126, 54), C3(206, 120, 52), C3(84, 70, 56), C3(110, 60, 36), C3(70, 64, 58) },
+		},
+		cuerpos = { P.cuadros, P.chaleco, P.cuadros, P.bufanda },
+		cabezas = { P.lana, P.orejeras, P.gorra },
+	},
+	bambu = {
+		paletas = {
+			{ C3(58, 66, 108), C3(56, 64, 104), C3(48, 48, 58), C3(232, 226, 210), C3(204, 176, 112) },
+			{ C3(150, 56, 50), C3(144, 54, 48), C3(48, 48, 58), C3(40, 38, 42), C3(196, 166, 104) },
+			{ C3(88, 116, 90), C3(84, 110, 86), C3(56, 60, 56), C3(226, 214, 180), C3(232, 226, 210) },
+			{ C3(120, 116, 112), C3(114, 110, 106), C3(48, 48, 58), C3(150, 56, 50), C3(150, 56, 50) },
+			{ C3(206, 170, 96), C3(198, 162, 92), C3(70, 56, 46), C3(58, 66, 108), C3(58, 66, 108) },
+		},
+		cuerpos = { P.faja, P.haori, P.faja },
+		cabezas = { P.conico, P.cinta, P.conico, P.cinta },
+	},
+	selva = {
+		paletas = {
+			{ C3(176, 156, 104), nil, C3(110, 112, 74), C3(110, 86, 58), C3(186, 166, 116) },
+			{ C3(110, 120, 76), nil, C3(150, 132, 92), C3(84, 66, 48), C3(150, 132, 92) },
+			{ C3(226, 222, 206), C3(220, 216, 200), C3(110, 112, 74), C3(96, 74, 52), C3(196, 180, 130) },
+			{ C3(196, 170, 120), nil, C3(84, 90, 62), C3(150, 70, 50), C3(150, 70, 50) },
+			{ C3(84, 118, 84), nil, C3(150, 132, 92), C3(110, 86, 58), C3(84, 118, 84) },
+		},
+		cuerpos = { P.mochila, P.bandolera, P.bolsillos, P.mochila },
+		cabezas = { P.safari, P.panueloCabeza, P.gorra },
+	},
+	oeste = {
+		paletas = {
+			{ C3(222, 214, 196), C3(214, 206, 188), C3(62, 84, 126), C3(112, 76, 50), C3(118, 82, 52) },
+			{ C3(110, 140, 176), C3(104, 134, 170), C3(70, 60, 54), C3(40, 36, 36), C3(40, 36, 36) },
+			{ C3(176, 64, 54), C3(168, 60, 50), C3(62, 84, 126), C3(150, 120, 80), C3(200, 176, 130) },
+			{ C3(214, 200, 160), nil, C3(110, 84, 60), C3(96, 120, 90), C3(150, 112, 70) },
+			{ C3(226, 220, 206), C3(220, 214, 200), C3(70, 60, 54), C3(160, 70, 50), C3(84, 64, 50) },
+		},
+		cuerpos = { P.chalecoPanuelo, P.chaleco, P.poncho, P.cinturonPanuelo },
+		cabezas = { P.vaquero, P.planoNegro, P.vaquero },
+	},
+	desierto = {
+		paletas = {
+			{ C3(222, 206, 172), C3(216, 200, 166), C3(210, 194, 160), C3(150, 70, 50), C3(236, 230, 214) },
+			{ C3(240, 236, 226), C3(234, 230, 220), C3(226, 222, 210), C3(70, 96, 140), C3(240, 236, 226) },
+			{ C3(54, 70, 110), C3(52, 66, 104), C3(46, 56, 84), C3(214, 190, 120), C3(54, 70, 110) },
+			{ C3(176, 104, 70), C3(170, 100, 68), C3(196, 176, 140), C3(222, 206, 172), C3(176, 50, 44) },
+			{ C3(150, 140, 96), C3(144, 134, 92), C3(196, 176, 140), C3(110, 76, 50), C3(222, 206, 172) },
+		},
+		cuerpos = { P.faja, P.capa, P.faja, P.capa },
+		cabezas = { P.turbante, P.velo, P.velo, P.fez },
+	},
+	sabana = {
+		paletas = {
+			{ C3(150, 146, 98), nil, C3(126, 100, 70), C3(90, 66, 44), C3(232, 222, 196) },
+			{ C3(110, 116, 76), nil, C3(176, 156, 110), C3(70, 54, 40), C3(110, 116, 76) },
+			{ C3(196, 176, 130), C3(190, 170, 126), C3(110, 84, 60), C3(140, 70, 50), C3(176, 156, 110) },
+			{ C3(226, 222, 206), nil, C3(126, 100, 70), C3(90, 66, 44), C3(150, 120, 80) },
+			{ C3(176, 120, 70), nil, C3(110, 116, 76), C3(70, 54, 40), C3(232, 222, 196) },
+		},
+		cuerpos = { P.prismaticos, P.bolsillos, P.bandolera, P.prismaticos },
+		cabezas = { P.casco, P.safari, P.gorra },
+	},
+	invierno = {
+		paletas = {
+			{ C3(200, 96, 62), C3(194, 92, 60), C3(70, 74, 84), C3(232, 196, 80), C3(60, 92, 130), C3(70, 90, 120) },
+			{ C3(176, 52, 50), C3(170, 50, 48), C3(60, 62, 70), C3(236, 232, 224), C3(236, 232, 224), C3(40, 40, 44) },
+			{ C3(66, 104, 160), C3(62, 100, 154), C3(70, 74, 84), C3(200, 96, 62), C3(200, 96, 62), C3(200, 96, 62) },
+			{ C3(76, 120, 90), C3(72, 116, 86), C3(60, 62, 70), C3(232, 196, 80), C3(176, 52, 50), C3(176, 52, 50) },
+			{ C3(120, 90, 150), C3(116, 86, 144), C3(70, 74, 84), C3(120, 200, 200), C3(120, 200, 200), C3(236, 232, 224) },
+		},
+		cuerpos = { P.bufanda, P.plumas, P.bufanda },
+		cabezas = { P.lana, P.orejeras, P.capucha, P.lana },
+	},
+}
+-- Los 5 trajes de cada zona, ya montados.
+LobbyFauna.ROPA_NOOB = {}
+for zona, z in pairs(ZONAS_ROPA) do
+	local lista = {}
+	for i, pal in ipairs(z.paletas) do
+		local colores = { torso = pal[1], acento = pal[4], sombrero = pal[5] }
+		local extras = {}
+		for _, grupo in ipairs({ z.cuerpos[(i - 1) % #z.cuerpos + 1], z.cabezas[(i + 1) % #z.cabezas + 1] }) do
+			for _, e in ipairs(grupo) do
+				local c = e[3]
+				if type(c) == "string" then
+					c = colores[c]
+				end
+				table.insert(extras, { e[1], e[2], c, e[4], e[5], e[6] })
+			end
+		end
+		table.insert(lista, { torso = pal[1], manga = pal[2], piernas = pal[3], mano = pal[6], extras = extras })
+	end
+	LobbyFauna.ROPA_NOOB[zona] = lista
+end
+-- cuál le toca al siguiente noob de cada zona (por turnos: 1, 2, 3...)
+local turnoRopa = {}
+
 S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
-	local ropa = LobbyFauna.ROPA_NOOB[zona]
+	-- (21/11/2026) uno de los 5 trajes de su zona, por turnos
+	local lista = LobbyFauna.ROPA_NOOB[zona]
+	local ropa = nil
+	if lista then
+		turnoRopa[zona] = (turnoRopa[zona] or 0) % #lista + 1
+		ropa = lista[turnoRopa[zona]]
+	end
 	b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), ropa and ropa.torso or NOOB_BLUE)
 	local head = b.add(Vector3.new(2, 1, 1), CFrame.new(0, 4.5, 0), NOOB_YELLOW, "head")
 	local mesh = Instance.new("SpecialMesh")
@@ -1118,7 +1323,7 @@ S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
 	end
 	if ropa then
 		for _, e in ipairs(ropa.extras) do
-			b.add(e[1], CFrame.new(e[2]), e[3], e[5], nil, e[4])
+			b.add(e[1], CFrame.new(e[2]) * CFrame.Angles(0, 0, e[6] or 0), e[3], e[5], nil, e[4])
 		end
 	end
 	b.pivot = CFrame.new(0, 4, 0)
@@ -1227,10 +1432,11 @@ LobbyFauna.POPULATION = {
 	{ "reno", 4, "invierno", herd = true },
 	{ "liebre", 2, "invierno" },
 	{ "zorroartico", 1, "invierno", chase = "liebre" },
-	-- Los noobs (salen de los portales del borde: ver noobThink).
-	{ "noob", 2, "granja", noob = true }, { "noob", 2, "otono", noob = true }, { "noob", 2, "bambu", noob = true },
-	{ "noob", 2, "selva", noob = true }, { "noob", 2, "oeste", noob = true }, { "noob", 2, "desierto", noob = true },
-	{ "noob", 2, "sabana", noob = true }, { "noob", 2, "invierno", noob = true },
+	-- Los noobs (salen de los portales del borde: ver noobThink). (21/11/2026,
+	-- el dueño: "que salgan más noobs del portal") cinco por zona, uno por traje.
+	{ "noob", 5, "granja", noob = true }, { "noob", 5, "otono", noob = true }, { "noob", 5, "bambu", noob = true },
+	{ "noob", 5, "selva", noob = true }, { "noob", 5, "oeste", noob = true }, { "noob", 5, "desierto", noob = true },
+	{ "noob", 5, "sabana", noob = true }, { "noob", 5, "invierno", noob = true },
 }
 
 -- Lo que no se pisa (el granero, la piramide...): landmark -> radio.

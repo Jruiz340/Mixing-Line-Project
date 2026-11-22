@@ -6777,3 +6777,13 @@ nada moviéndose en el cielo. Lo hecho:
   hojas (otoño), torii rojo con dintel negro (bambú), piedra con musgo y lianas
   (selva), tablones con tirantes y herradura (oeste), arenisca y oro (desierto),
   madera con colmillos y paja (sabana), hielo con nieve y carámbanos (invierno).
+- CINCO TRAJES POR ZONA Y MÁS NOOBS (21/11/2026; el dueño: "unos 5 trajes por
+  zona para que todos los noobs no parezcan una simple copia, y que salgan más
+  noobs del portal"; visto con Play en la granja): cada zona tiene 5 paletas
+  (camisa, mangas, pantalón, acento, sombrero) y varias prendas (peto, cuadros,
+  chaleco, poncho, haori, mochila, bandolera, capa, bolsillos, bufanda,
+  plumas...) y sombreros (paja, gorra, pañuelo, lana, orejeras, cónico, cinta,
+  safari, vaquero, sombrero plano, turbante, velo, fez, casco, capucha); el
+  traje n junta la paleta n con una prenda y un sombrero distintos
+  (`LobbyFauna.ROPA_NOOB[zona]` = lista de 5; se reparten por turnos). Y salen
+  CINCO noobs por portal (antes dos): uno por traje.
