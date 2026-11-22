@@ -1107,9 +1107,17 @@ LobbyFauna.POPULATION = {
 	{ "rinoceronte", 1, "sabana", drink = "waterhole" },
 	-- Invierno
 	-- (21/11/2026) más sitio en el hielo (antes no se movían casi)
-	{ "pinguino", 7, "invierno", caravan = true, home = "frozenLake", range = 32 },
+	-- (21/11/2026, el dueño: "saturados en el mismo sitio; que sean varias
+	-- líneas de pingüinos por la zona y varias focas así") cuatro filas de
+	-- pingüinos y tres grupos de focas, cada uno en su sitio de la zona
+	{ "pinguino", 5, "invierno", caravan = true, home = "frozenLake", range = 26 },
+	{ "pinguino", 4, "invierno", caravan = true, home = "pinguinosEste", range = 14 },
+	{ "pinguino", 4, "invierno", caravan = true, home = "pinguinosEntrada", range = 14 },
+	{ "pinguino", 4, "invierno", caravan = true, home = "pinguinosFondo", range = 14 },
 	{ "osopolar", 1, "invierno", family = { "oseznopolar", 2 } },
-	{ "foca", 3, "invierno", home = "frozenLake", range = 24 },
+	{ "foca", 2, "invierno", home = "frozenLake", range = 18 },
+	{ "foca", 2, "invierno", home = "focasHielo", range = 9 },
+	{ "foca", 2, "invierno", home = "focasRoca", range = 10 },
 	{ "reno", 4, "invierno", herd = true },
 	{ "liebre", 2, "invierno" },
 	{ "zorroartico", 1, "invierno", chase = "liebre" },

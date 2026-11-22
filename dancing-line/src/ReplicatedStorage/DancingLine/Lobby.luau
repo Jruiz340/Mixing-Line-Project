@@ -551,6 +551,11 @@ Lobby.LANDMARKS = {
 	waterhole = { "sabana", 0, 392, 17 }, bigRock = { "sabana", -13, 440, 15 },
 	-- Invierno
 	frozenLake = { "invierno", 7, 400, 0 }, igloo = { "invierno", -11, 360, 9 }, igloo2 = { "invierno", -17, 386, 8 },
+	-- (21/11/2026, el dueño: "pingüinos y focas saturados en el mismo sitio")
+	-- dónde vive cada fila de pingüinos y cada grupo de focas (no apartan nada)
+	pinguinosEste = { "invierno", 17, 368, 0 }, pinguinosEntrada = { "invierno", -5, 334, 0 },
+	pinguinosFondo = { "invierno", -2, 424, 0 }, focasHielo = { "invierno", -6, 436, 0 },
+	focasRoca = { "invierno", 18, 412, 0 },
 }
 function Lobby.landmark(name)
 	local l = Lobby.LANDMARKS[name]

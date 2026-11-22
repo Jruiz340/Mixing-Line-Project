@@ -6741,3 +6741,10 @@ nada moviéndose en el cielo. Lo hecho:
   también.) En el invierno quedaban cristales rosas del decorado antiguo: ahora
   son de hielo (`BiomasVida.cristalesHielo`, también en `SCENE.invierno`). Copos
   de nieve algo más pequeños (de cerca se veían enormes).
+- PINGÜINOS Y FOCAS repartidos (21/11/2026; el dueño: "saturados en el mismo
+  sitio, que sean varias líneas de pingüinos por la zona y varias focas así"):
+  antes, una fila de 7 pingüinos y 3 focas, todos en el lago helado. Ahora cuatro
+  filas de pingüinos (lago, este, entrada y fondo; 17 en total) y tres parejas de
+  focas (lago, hielo pequeño y rocas), con sus sitios nuevos en `Lobby.LANDMARKS`
+  (`pinguinosEste`, `pinguinosEntrada`, `pinguinosFondo`, `focasHielo`,
+  `focasRoca`; no apartan nada). Visto con Play.
