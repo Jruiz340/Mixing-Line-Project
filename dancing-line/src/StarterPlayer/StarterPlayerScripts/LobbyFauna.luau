@@ -26,6 +26,12 @@ local Modules = game:GetService("ReplicatedStorage"):WaitForChild("DancingLine")
 local Lobby = require(Modules:WaitForChild("Lobby"))
 local AnimalEvents = require(Modules:WaitForChild("AnimalEvents"))
 local Icons = require(Modules:WaitForChild("Icons"))
+-- (22/11/2026) el pack de animaciones de los noobs (esqueleto R6, movimientos,
+-- objetos en la mano); si falta, se mueven como antes
+local AnimNoob = nil
+pcall(function()
+	AnimNoob = require(script.Parent:WaitForChild("AnimNoob", 5))
+end)
 
 --[[
 	(16/11/2026) LOS ANIMALES VOXEL de Grok (DancingLine/Animales, lotes 1 y
@@ -1009,24 +1015,73 @@ local NOOB_YELLOW, NOOB_BLUE, NOOB_GREEN = Color3.new(0.960784, 0.803922, 0.1882
 	safari, casco, turbante, fez, orejeras...). Cada zona, 5
 	trajes, por turnos.
 ]]
-local RopaNoob = nil
+local RopaNoob, Trajes = nil, nil
 pcall(function()
 	RopaNoob = require(Modules:WaitForChild("Animales"):WaitForChild("RopaNoob"))
+	Trajes = require(Modules.Animales:WaitForChild("RopaNoobTrajes"))
 end)
 local turnoRopa = {}
 local function rgbT(t)
 	return Color3.fromRGB(t[1], t[2], t[3])
 end
 
-S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
-	local traje, ids = nil, nil
-	local lista = RopaNoob and RopaNoob.ZONAS[zona]
-	if lista then
-		turnoRopa[zona] = (turnoRopa[zona] or 0) % #lista + 1
-		traje = lista[turnoRopa[zona]]
-		ids = RopaNoob.IDS[zona] and RopaNoob.IDS[zona][turnoRopa[zona]]
+--[[
+	(22/11/2026) VESTIR A UN NOOB con el traje n de su zona (de los 20 de
+	Animales/RopaNoobTrajes): el color de debajo, la camisa y el pantalón de
+	Roblox, el sombrero (malla 3D, su sitio en la cabeza y su tinte) y la
+	mochila (se ve o no). Los del portal cambian de traje cada vez que salen
+	(del 1 al 15); los de oficio llevan ropa de trabajo (16 a 20).
+]]
+function LobbyFauna.vestirNoob(b, zona, n)
+	local r = b.ropa
+	local lista = Trajes and Trajes.ZONAS[zona]
+	if not (r and lista) then
+		return nil
 	end
-	local torso = b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), traje and rgbT(traje.c) or NOOB_BLUE)
+	n = math.clamp(n, 1, #lista)
+	local t = lista[n]
+	local ids = Trajes.IDS[zona] and Trajes.IDS[zona][n]
+	r.torso.Color = rgbT(t.c)
+	for _, leg in ipairs(r.piernas) do
+		leg.Color = rgbT(t.p)
+	end
+	if ids then
+		r.shirt.ShirtTemplate = ids.shirt
+		r.pants.PantsTemplate = ids.pants
+	end
+	local hat = RopaNoob and RopaNoob.SOMBREROS[t.hat]
+	if hat then
+		local sz = Vector3.new(hat.size[1], hat.size[2], hat.size[3])
+		r.hat.Size = sz
+		b.rest[r.hat] = CFrame.new(0, hat.y, hat.z or 0) * CFrame.Angles(0, math.rad(hat.rot or 0), 0)
+		r.hatMesh.MeshId = hat.mesh
+		r.hatMesh.TextureId = hat.tex
+		r.hatMesh.Scale = Vector3.new(sz.X / hat.ms[1], sz.Y / hat.ms[2], sz.Z / hat.ms[3])
+		if t.tint then
+			local c = rgbT(t.tint)
+			r.hatMesh.VertexColor = Vector3.new(0.45 + c.R * 0.7, 0.45 + c.G * 0.7, 0.45 + c.B * 0.7)
+		else
+			r.hatMesh.VertexColor = Vector3.one
+		end
+		r.hat.Transparency = 0
+	else
+		r.hat.Transparency = 1
+	end
+	local mochila = false
+	for _, e in ipairs(t.e3d or {}) do
+		if e == "mochila" then
+			mochila = true
+		end
+	end
+	for _, p in ipairs(r.mochila) do
+		p.Transparency = mochila and 0 or 1
+	end
+	b.traje = n
+	return t
+end
+
+S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
+	local torso = b.add(Vector3.new(2, 2, 1), CFrame.new(0, 3, 0), NOOB_BLUE)
 	torso.Name = "Torso"
 	local head = b.add(Vector3.new(2, 1, 1), CFrame.new(0, 4.5, 0), NOOB_YELLOW, "head")
 	head.Name = "Head"
@@ -1039,16 +1094,18 @@ S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
 	face.Texture = "rbxassetid://144080495"
 	face.Face = Enum.NormalId.Front
 	face.Parent = head
+	local piernas = {}
 	for _, s in ipairs({ -1, 1 }) do
 		local lado = s == 1 and "Right" or "Left"
-		local legPart = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 0.5, 1, 0), traje and rgbT(traje.p) or NOOB_GREEN, "leg", nil, nil, s)
+		local legPart = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 0.5, 1, 0), NOOB_GREEN, "leg", nil, nil, s)
 		legPart.Name = lado .. " Leg"
 		b.pivotOf[legPart], b.index[legPart] = CFrame.new(s * 0.5, 2, 0), s == -1 and 1 or 2
+		table.insert(piernas, legPart)
 		local arm = b.add(Vector3.new(1, 2, 1), CFrame.new(s * 1.5, 3, 0), NOOB_YELLOW, "arm", nil, nil, s)
 		arm.Name = lado .. " Arm"
 		b.pivotOf[arm] = CFrame.new(s * 1.5, 3.8, 0)
 	end
-	if traje and ids then
+	if Trajes and Trajes.ZONAS[zona] then
 		-- la ropa de Roblox de verdad (necesita un Humanoid en el modelo)
 		local hum = Instance.new("Humanoid")
 		hum.RigType = Enum.HumanoidRigType.R6
@@ -1060,41 +1117,27 @@ S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
 		end)
 		hum.Parent = b.model
 		local shirt = Instance.new("Shirt")
-		shirt.ShirtTemplate = ids.shirt
 		shirt.Parent = b.model
 		local pants = Instance.new("Pants")
-		pants.PantsTemplate = ids.pants
 		pants.Parent = b.model
-	end
-	-- el sombrero (malla 3D)
-	local hat = traje and RopaNoob.SOMBREROS[traje.hat]
-	if hat then
-		local sz = Vector3.new(hat.size[1], hat.size[2], hat.size[3])
-		local p = b.add(sz, CFrame.new(0, hat.y, hat.z or 0) * CFrame.Angles(0, math.rad(hat.rot or 0), 0), Color3.new(1, 1, 1), "head")
-		p.Name = "Sombrero"
-		local m = Instance.new("SpecialMesh")
-		m.MeshType = Enum.MeshType.FileMesh
-		m.MeshId = hat.mesh
-		m.TextureId = hat.tex
-		m.Scale = Vector3.new(sz.X / hat.ms[1], sz.Y / hat.ms[2], sz.Z / hat.ms[3])
-		if traje.tint then
-			local t = rgbT(traje.tint)
-			m.VertexColor = Vector3.new(0.45 + t.R * 0.7, 0.45 + t.G * 0.7, 0.45 + t.B * 0.7)
+		-- el sombrero (malla 3D) y la mochila (se ven o no según el traje)
+		local hat = b.add(Vector3.new(1, 1, 1), CFrame.new(0, 5.3, 0), Color3.new(1, 1, 1), "head")
+		hat.Name = "Sombrero"
+		local hm = Instance.new("SpecialMesh")
+		hm.MeshType = Enum.MeshType.FileMesh
+		hm.Parent = hat
+		local mochila = {
+			b.add(Vector3.new(1.4, 1.5, 0.6), CFrame.new(0, 3.05, 0.8), Color3.fromRGB(110, 86, 58), nil, nil, Enum.Material.Fabric),
+			b.add(Vector3.new(1.2, 0.5, 0.35), CFrame.new(0, 2.55, 1.18), Color3.fromRGB(96, 74, 50), nil, nil, Enum.Material.Fabric),
+			b.add(Vector3.new(1.45, 0.4, 0.66), CFrame.new(0, 3.85, 0.8), Color3.fromRGB(96, 74, 50), nil, nil, Enum.Material.Fabric),
+		}
+		for _, p in ipairs(mochila) do
+			p.Name = "Mochila"
 		end
-		m.Parent = p
-	end
-	-- lo que va aparte en 3D (mochila, prismáticos)
-	for _, e in ipairs(traje and traje.e3d or {}) do
-		if e == "mochila" then
-			local mo = b.add(Vector3.new(1.4, 1.5, 0.6), CFrame.new(0, 3.05, 0.8), Color3.fromRGB(110, 86, 58), nil, nil, Enum.Material.Fabric)
-			mo.Name = "Mochila"
-			b.add(Vector3.new(1.2, 0.5, 0.35), CFrame.new(0, 2.55, 1.18), Color3.fromRGB(96, 74, 50), nil, nil, Enum.Material.Fabric).Name = "MochilaBolsillo"
-			b.add(Vector3.new(1.45, 0.4, 0.66), CFrame.new(0, 3.85, 0.8), Color3.fromRGB(96, 74, 50), nil, nil, Enum.Material.Fabric).Name = "MochilaTapa"
-		elseif e == "prismaticos" then
-			for _, x in ipairs({ -0.25, 0.25 }) do
-				b.add(Vector3.new(0.35, 0.35, 0.5), CFrame.new(x, 3.1, -0.75), Color3.fromRGB(40, 40, 44), nil, nil, Enum.Material.Metal).Name = "Prismatico"
-			end
-		end
+		b.ropa = { torso = torso, piernas = piernas, shirt = shirt, pants = pants, hat = hat, hatMesh = hm, mochila = mochila }
+		-- el primer traje: por turnos (1 a 15)
+		turnoRopa[zona] = (turnoRopa[zona] or 0) % 15 + 1
+		LobbyFauna.vestirNoob(b, zona, turnoRopa[zona])
 	end
 	b.pivot = CFrame.new(0, 4, 0)
 	b.legH = 2
@@ -1207,6 +1250,11 @@ LobbyFauna.POPULATION = {
 	{ "noob", 5, "granja", noob = true }, { "noob", 5, "otono", noob = true }, { "noob", 5, "bambu", noob = true },
 	{ "noob", 5, "selva", noob = true }, { "noob", 5, "oeste", noob = true }, { "noob", 5, "desierto", noob = true },
 	{ "noob", 5, "sabana", noob = true }, { "noob", 5, "invierno", noob = true },
+	-- (22/11/2026) LOS NOOBS DE OFICIO: cuatro por zona, con ropa de trabajo,
+	-- trabajando en su sitio (rastrillar, regar, cortar leña, picar hielo...)
+	{ "noob", 4, "granja", oficio = true }, { "noob", 4, "otono", oficio = true }, { "noob", 4, "bambu", oficio = true },
+	{ "noob", 4, "selva", oficio = true }, { "noob", 4, "oeste", oficio = true }, { "noob", 4, "desierto", oficio = true },
+	{ "noob", 4, "sabana", oficio = true }, { "noob", 4, "invierno", oficio = true },
 }
 
 -- Lo que no se pisa (el granero, la piramide...): landmark -> radio.
@@ -1517,6 +1565,10 @@ function LobbyFauna.create(folder)
 			end
 		end
 		a.pos = a.pos or spotIn(biome, 12)
+		if kind == "noob" and AnimNoob then
+			a.noobAnim = AnimNoob.nuevo(b)
+			a.clip, a.clipT0 = "idle", 0
+		end
 		table.insert(animals, a)
 		byKind[kind] = byKind[kind] or {}
 		table.insert(byKind[kind], a)
@@ -1570,6 +1622,13 @@ function LobbyFauna.create(folder)
 			if line.noob then
 				a.mode = "noob"
 				a.hidden = true
+			end
+			if line.oficio then
+				-- ropa de trabajo (16 a 20) y su oficio
+				a.mode = "oficio"
+				local n = 15 + ((i - 1) % 5) + 1
+				local t = LobbyFauna.vestirNoob(a.body, biome, n)
+				a.oficio = t and t.oficio or "sweep"
 			end
 			if line.drink then
 				a.drink = Lobby.landmark(line.drink)
@@ -1716,7 +1775,43 @@ function LobbyFauna.create(folder)
 		an.dormido = (k == "sleep") and true or (an.dormido and k == "sleep") or false
 	end
 
+	--[[
+		(22/11/2026) LOS NOOBS se ponen con AnimNoob: el movimiento que toque
+		(a.clip, desde a.clipT0), su contexto (lo bajo que es el animal, la
+		comida, si la montura anda) y, al montar, sentados ENCIMA del cuerpo de
+		verdad del animal (el "asiento" de su silla, la "giba" del camello o el
+		"cuerpo"), que
+		sube y baja con su paso.
+	]]
+	local function poseNoob(a, t)
+		local pos = a.pos
+		pos = Vector3.new(pos.X, alturaSuelo(pos) + 0.12, pos.Z)
+		if a.hidden then
+			pos = Vector3.new(pos.X, -400, pos.Z)
+		end
+		local base = CFrame.new(pos) * CFrame.Angles(0, a.yaw, 0)
+		local c = {
+			paso = math.clamp(a.speedNow / math.max(a.def.speed, 1), 0.6, 2.4),
+			bajo = a.clipBajo,
+			comida = a.clipComida,
+			montura_mueve = a.montura and a.montura.speedNow > 0.3 or false,
+		}
+		if a.clip == "ride" and a.montura and not a.hidden then
+			local m = a.montura.body.model
+			local silla = m and (m:FindFirstChild("asiento", true) or m:FindFirstChild("giba_top", true) or m:FindFirstChild("cuerpo", true))
+			if silla then
+				local arriba = silla.CFrame * CFrame.new(0, silla.Size.Y / 2, 0)
+				base = CFrame.new(arriba.Position) * CFrame.Angles(0, a.montura.yaw, 0) * CFrame.new(0, -2 + 0.05, silla.Name == "asiento" and 0 or (a.monturaZ or 0))
+			end
+		end
+		AnimNoob.poner(a.noobAnim, a, t, base, c, moveParts, moveCFrames)
+	end
+
 	local function pose(a, t)
+		if a.noobAnim then
+			poseNoob(a, t)
+			return
+		end
 		if a.anim then
 			voxelPose(a)
 			return
@@ -2353,6 +2448,13 @@ function LobbyFauna.create(folder)
 		local f = Lobby.noobPortal(a.biome)
 		return f.Position + f.LookVector * 3
 	end
+	local oficioThink -- (más abajo)
+	-- (22/11/2026) el movimiento de AnimNoob que toca (si cambia, desde ahora)
+	local function clip(a, nombre, now)
+		if a.clip ~= nombre then
+			a.clip, a.clipT0 = nombre, now
+		end
+	end
 	local function noobThink(a, now, dt)
 		local s = a.noob
 		if not s then
@@ -2360,6 +2462,16 @@ function LobbyFauna.create(folder)
 			a.noob = s
 		end
 		a.armUp, a.wave = false, false
+		-- el movimiento: andar si anda; si no, el de su estado (abajo)
+		if s.state == "stroll" or s.state == "walk" or s.state == "leave" then
+			clip(a, a.speedNow > 0.3 and "walk" or "idle", now)
+		elseif s.state == "idle" or s.state == "hidden" then
+			clip(a, (s.saludo and now < s.saludo) and "wave" or "idle", now)
+		elseif s.state == "task" then
+			clip(a, s.task, now)
+		elseif s.state == "ride" then
+			clip(a, "ride", now)
+		end
 		if s.state == "hidden" then
 			a.hidden = true
 			a.speedNow = 0
@@ -2368,8 +2480,11 @@ function LobbyFauna.create(folder)
 				a.pos = Vector3.new(p.X, groundY, p.Z)
 				a.yaw = yawTo(flat(Lobby.ORIGIN - p))
 				a.hidden = false
+				-- (22/11/2026) cada vez que sale, otro de los 15 trajes de su zona
+				LobbyFauna.vestirNoob(a.body, a.biome, rng:NextInteger(1, 15))
 				self.say(a, "👋", 2)
-				s.state, s.untilT, s.left = "idle", now + 1.5, rng:NextInteger(2, 4)
+				s.state, s.untilT, s.left = "idle", now + 1.8, rng:NextInteger(2, 4)
+				s.saludo = now + 1.6
 			end
 		elseif s.state == "idle" then
 			a.speedNow = 0
@@ -2425,8 +2540,10 @@ function LobbyFauna.create(folder)
 					an.override = { kind = "noobRide" }
 					self.say(a, "🤠", 2)
 				else
-					s.state, s.untilT = "task", now + 4
-					an.override = { kind = "stay", untilT = now + 4.5 }
+					s.state, s.untilT = "task", now + (s.task == "feed" and 4.4 or 6)
+					an.override = { kind = "stay", untilT = now + (s.task == "feed" and 4.9 or 6.5) }
+					a.clipBajo = (an.top or 3) < 2.8
+					a.clipComida = AnimNoob and AnimNoob.COMIDA[an.kind] or nil
 					if s.task == "feed" then
 						self.say(a, NOOB_FOOD[an.kind] or "🍎", 1.8)
 						an.action = { kind = "sniff", t0 = now, untilT = now + 3.5 }
@@ -2457,8 +2574,12 @@ function LobbyFauna.create(folder)
 			a.liftY = back - 2 + 0.3
 			a.sitting = true
 			a.speedNow = 0
+			a.montura = an
+			-- (el camello: sobre la giba; los demás, un poco detrás del centro)
+			a.monturaZ = an.kind == "camello" and 0 or 0.35
 			if now > s.untilT or not (an.override and an.override.kind == "noobRide") then
 				a.liftY, a.sitting = nil, false
+				a.montura = nil
 				if an.override and an.override.kind == "noobRide" then
 					an.override = { kind = "stay", untilT = now + 2 }
 				end
@@ -2474,6 +2595,70 @@ function LobbyFauna.create(folder)
 				self.say(a, "👋", 1.2)
 				s.state, s.untilT = "hidden", now + rng:NextNumber(10, 25)
 				a.hidden = true
+			end
+		end
+	end
+
+	--[[
+		(22/11/2026) LOS NOOBS DE OFICIO: cada oficio tiene su sitio en su zona
+		(OFICIO_SITIO: el sitio de LANDMARKS cerca del que trabaja). Van a un
+		punto junto a él, trabajan un rato (el movimiento de AnimNoob con su
+		herramienta), descansan, y se mueven a otro punto cerca.
+	]]
+	local OFICIO_SITIO = {
+		granja = { rake = "fields", hoe = "fields", water = "fields", pick = "farmhouse" },
+		otono = { chop = "cabin", rake = "camp", sweep = "cabin", pick = "lakeOtono" },
+		bambu = { sweep = "pagoda", rake = "zen", water = "koi", pick = "torii" },
+		selva = { machete = "temple", pick = "falls", binoculars = "temple", shovel = "temple" },
+		oeste = { lasso = "ranch", shovel = "tower", pan = "trough", sweep = "saloon" },
+		desierto = { shovel = "pyramid", pan = "oasis", sweep = "tents", binoculars = "pyramid" },
+		sabana = { binoculars = "bigRock", shovel = "waterhole", water = "waterhole", machete = "bigRock" },
+		invierno = { icepick = "frozenLake", chop = "igloo", shovel = "igloo2", sweep = "igloo" },
+	}
+	local function puntoDeOficio(a)
+		local nombre = OFICIO_SITIO[a.biome] and OFICIO_SITIO[a.biome][a.oficio]
+		local home = nombre and Lobby.LANDMARKS[nombre] and Lobby.landmark(nombre) or a.pos
+		local keep = nombre and Lobby.LANDMARKS[nombre] and Lobby.landmarkKeep(nombre) or 0
+		for _ = 1, 20 do
+			local ang = rng:NextNumber(0, math.pi * 2)
+			local d = keep > 0 and (keep + rng:NextNumber(2, 6)) or rng:NextNumber(3, 11)
+			local p = home + Vector3.new(math.cos(ang) * d, 0, math.sin(ang) * d)
+			p = Vector3.new(p.X, groundY, p.Z)
+			local b = Lobby.biomeAt(p)
+			if b and b.id == a.biome and not bloqueado(a, p) then
+				return p, home
+			end
+		end
+		return a.pos, home
+	end
+	function oficioThink(a, now, dt)
+		local s = a.trabajo
+		if not s then
+			s = { state = "go", untilT = 0 }
+			s.goal, s.home = puntoDeOficio(a)
+			a.pos = s.goal
+			s.state, s.untilT = "work", now + rng:NextNumber(4, 18)
+			a.trabajo = s
+		end
+		if s.state == "go" then
+			clip(a, a.speedNow > 0.3 and "walk" or "idle", now)
+			if stepToward(a, s.goal, a.def.speed * 0.8, dt) then
+				s.state, s.untilT = "work", now + rng:NextNumber(14, 26)
+				-- de cara a lo que trabaja (o hacia su sitio)
+				a.yaw = yawTo(flat(s.home - a.pos)) + rng:NextNumber(-0.6, 0.6)
+			end
+		elseif s.state == "work" then
+			a.speedNow = 0
+			clip(a, a.oficio, now)
+			if now > s.untilT then
+				s.state, s.untilT = "rest", now + rng:NextNumber(2.5, 5)
+			end
+		elseif s.state == "rest" then
+			a.speedNow = 0
+			clip(a, rng:NextNumber() < 0.004 and "wave" or "idle", now)
+			if now > s.untilT then
+				s.goal = puntoDeOficio(a)
+				s.state = "go"
 			end
 		end
 	end
@@ -2601,6 +2786,8 @@ function LobbyFauna.create(folder)
 			end
 		elseif mode == "noob" then
 			noobThink(a, now, dt)
+		elseif mode == "oficio" then
+			oficioThink(a, now, dt)
 		elseif mode == "hunter" then
 			hunt(a, now, dt)
 		elseif mode == "shepherd" then

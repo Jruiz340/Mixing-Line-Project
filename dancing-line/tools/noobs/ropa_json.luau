@@ -6,8 +6,9 @@
 local fs = require("@lune/fs")
 local serde = require("@lune/serde")
 local R = require("../../src/ReplicatedStorage/DancingLine/Animales/RopaNoob")
+local T = require("../../src/ReplicatedStorage/DancingLine/Animales/RopaNoobTrajes")
 local out = { piel = R.PIEL, trajes = {} }
-for zona, lista in R.ZONAS do
+for zona, lista in T.ZONAS do
 	for i, t in ipairs(lista) do
 		table.insert(out.trajes, {
 			nombre = zona .. "_" .. i, c = t.c, a = t.a, p = t.p, s = t.s, pat = t.pat,

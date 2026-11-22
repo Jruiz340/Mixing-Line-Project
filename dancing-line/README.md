@@ -6809,3 +6809,36 @@ nada moviéndose en el cielo. Lo hecho:
   probaron y se quitaron (el velo tapaba la cara; la capucha quedaba como un
   bulto).
 - Mochila y prismáticos siguen como piezas 3D aparte.
+
+### Noobs: PACK DE ANIMACIONES, objetos en la mano, montar bien sentados, 20 trajes por zona y NOOBS DE OFICIO (22/11/2026; el dueño: "ajusta los sombreros, varios mal ubicados; crea un pack de animaciones bien detalladito; que queden bien sentados en los caballos, camellos...; si van a alimentar saquen la manzana o la fruta; al menos 20 variantes de ropa por bioma; noobs con rastrillos, picando hielo, haciendo tareas"; visto con Play)
+- `AnimNoob.luau` (cliente, nuevo): esqueleto R6 propio (cadera, torso, cuello,
+  hombros, piernas) y una biblioteca de MOVIMIENTOS que se mezclan al cambiar
+  (0,3 s): idle (respira, cambia el peso, mira alrededor), walk, wave, pet, feed
+  (mete la mano al bolsillo, saca la comida, la ofrece, se la comen y vuelve),
+  brush, milk (sentado en su taburete con el cubo), eggs (con la cesta), shear,
+  fetch (lanza el palo), ride (a horcajadas, riendas, se mece con el paso) y los
+  OFICIOS: rake, hoe, water, chop, icepick, sweep, shovel, pan, lasso,
+  binoculars, machete, pick.
+- OBJETOS de cubitos que aparecen en la mano cuando toca (manzana, zanahoria,
+  heno, hueso, pescado, maíz, plátano, bambú, hojas, sandía, huevo, cepillo,
+  tijeras, palo, cesta, prismáticos, rastrillo, azada, regadera, hacha, pico,
+  escoba, pala, batea, lazo con su aro, machete) o en el suelo (taburete, cubo,
+  leña, bloque de hielo, saco). `AnimNoob.COMIDA`: qué come cada animal.
+- MONTAR: el noob se sienta cada momento encima del ASIENTO de la silla del
+  animal (o la giba del camello), que sube y baja con su paso (antes, una
+  altura calculada con el cuerpo viejo: quedaba mal).
+- SOMBREROS: revisados de frente y de perfil; la gorra llevaba la visera atrás
+  (girada) y el pañuelo era pequeño (más grande).
+- 20 TRAJES POR ZONA (`Animales/RopaNoobTrajes.luau`, generado por
+  `tools/noobs/generar.luau`): 1-5 los de siempre, 6-15 combinados de la paleta
+  de cada zona, 16-20 ROPA DE TRABAJO con su oficio. Las plantillas iguales
+  comparten imagen (huella md5): 93 nuevas subidas (`tools/noobs/ids_ropa.luau`,
+  `assets/noobs/todos_ids.txt`). `LobbyFauna.vestirNoob`: los del portal cambian
+  de traje cada vez que salen.
+- NOOBS DE OFICIO (`oficioThink`): 4 por zona trabajando en su sitio
+  (`OFICIO_SITIO`): rastrillar, cavar y regar los bancales de la granja; cortar
+  leña y rastrillar hojas en el otoño; barrer junto a la pagoda y rastrillar el
+  jardín zen; machete y recoger fruta en la selva; lazo, pala y batea en el oeste;
+  arqueólogos con pala y prismáticos en el desierto; prismáticos en la sabana;
+  picar hielo en el lago helado y cortar leña en el invierno. Trabajan un rato,
+  descansan y cambian de punto.

@@ -104,71 +104,14 @@ R.SOMBREROS = {
 	conico = { mesh = "rbxassetid://80997573323747", tex = "rbxassetid://73590213615606", ms = { 1.83, 1.00, 1.83 }, size = { 2.8, 1.05, 2.8 }, y = 5.45 },
 	orejeras = { mesh = "rbxassetid://125895759017690", tex = "rbxassetid://74369803655706", ms = { 1.45, 1.60, 1.33 }, size = { 1.6, 1.7, 1.5 }, y = 5.0 },
 	fez = { mesh = "rbxassetid://108767421365464", tex = "rbxassetid://109507031417543", ms = { 1.20, 0.79, 1.20 }, size = { 1.0, 0.66, 1.0 }, y = 5.35 },
-	gorra = { mesh = "rbxassetid://109571874103927", tex = "rbxassetid://120495190032415", ms = { 0.89, 0.90, 1.24 }, size = { 1.45, 0.85, 2.0 }, y = 5.2, z = -0.25 },
-	panuelo = { mesh = "rbxassetid://77920874643774", tex = "rbxassetid://115762003610362", ms = { 0.65, 1.00, 0.74 }, size = { 1.45, 0.95, 1.55 }, y = 5.05 },
+	gorra = { mesh = "rbxassetid://109571874103927", tex = "rbxassetid://120495190032415", ms = { 0.89, 0.90, 1.24 }, size = { 1.45, 0.85, 2.0 }, y = 5.2, z = -0.2, rot = 180 },
+	panuelo = { mesh = "rbxassetid://77920874643774", tex = "rbxassetid://115762003610362", ms = { 0.65, 1.00, 0.74 }, size = { 1.6, 1.05, 1.7 }, y = 5.0 },
 	casco = { mesh = "rbxassetid://96082178810451", tex = "rbxassetid://100385451190170", ms = { 1.30, 1.20, 1.29 }, size = { 1.95, 1.4, 1.95 }, y = 5.3 },
 	turbante = { mesh = "rbxassetid://135816540064152", tex = "rbxassetid://114507395445306", ms = { 1.57, 1.20, 1.55 }, size = { 1.6, 1.15, 1.6 }, y = 5.25 },
 	orejerasRedondas = { mesh = "rbxassetid://103569201844889", tex = "rbxassetid://77430884796350", ms = { 1.82, 1.60, 0.93 }, size = { 1.75, 1.5, 0.9 }, y = 4.85 },
 }
 
--- Las plantillas subidas (camisa y pantalón de cada traje): zona -> { { shirt, pants }, ... }
-R.IDS = {
-	granja = {
-		{ shirt = "rbxassetid://79378301192639", pants = "rbxassetid://129876951987622" },
-		{ shirt = "rbxassetid://74432651436763", pants = "rbxassetid://87888320434710" },
-		{ shirt = "rbxassetid://113810140037806", pants = "rbxassetid://89198598544659" },
-		{ shirt = "rbxassetid://101646479572422", pants = "rbxassetid://137524882740865" },
-		{ shirt = "rbxassetid://73429043673543", pants = "rbxassetid://113376808632525" },
-	},
-	otono = {
-		{ shirt = "rbxassetid://81928484841739", pants = "rbxassetid://83414295502091" },
-		{ shirt = "rbxassetid://104838232880944", pants = "rbxassetid://88075757829881" },
-		{ shirt = "rbxassetid://105415886590050", pants = "rbxassetid://86669777900540" },
-		{ shirt = "rbxassetid://109846139958339", pants = "rbxassetid://72492026501590" },
-		{ shirt = "rbxassetid://94312670863050", pants = "rbxassetid://127799764522924" },
-	},
-	bambu = {
-		{ shirt = "rbxassetid://115461476895742", pants = "rbxassetid://90366883955796" },
-		{ shirt = "rbxassetid://90274657599623", pants = "rbxassetid://105505586572288" },
-		{ shirt = "rbxassetid://99244195069606", pants = "rbxassetid://73030566751776" },
-		{ shirt = "rbxassetid://74319420630961", pants = "rbxassetid://113171337688545" },
-		{ shirt = "rbxassetid://95061127065729", pants = "rbxassetid://118723017098673" },
-	},
-	selva = {
-		{ shirt = "rbxassetid://75407677048635", pants = "rbxassetid://72907925661730" },
-		{ shirt = "rbxassetid://135498118324353", pants = "rbxassetid://102815404233530" },
-		{ shirt = "rbxassetid://81689248604406", pants = "rbxassetid://83920484365026" },
-		{ shirt = "rbxassetid://94840785095517", pants = "rbxassetid://105491214683310" },
-		{ shirt = "rbxassetid://106244629595020", pants = "rbxassetid://93733303380005" },
-	},
-	oeste = {
-		{ shirt = "rbxassetid://109266172763502", pants = "rbxassetid://73302492990945" },
-		{ shirt = "rbxassetid://134209680574209", pants = "rbxassetid://99763994950575" },
-		{ shirt = "rbxassetid://99890535920462", pants = "rbxassetid://124867448811298" },
-		{ shirt = "rbxassetid://78504298182495", pants = "rbxassetid://74851281838621" },
-		{ shirt = "rbxassetid://77473366303468", pants = "rbxassetid://75931772533749" },
-	},
-	desierto = {
-		{ shirt = "rbxassetid://94796710092734", pants = "rbxassetid://88713991681797" },
-		{ shirt = "rbxassetid://79483050245979", pants = "rbxassetid://89738155016081" },
-		{ shirt = "rbxassetid://113250871787330", pants = "rbxassetid://118844324575734" },
-		{ shirt = "rbxassetid://88192646531428", pants = "rbxassetid://94545980634652" },
-		{ shirt = "rbxassetid://105977466534669", pants = "rbxassetid://136623564695255" },
-	},
-	sabana = {
-		{ shirt = "rbxassetid://72510230938402", pants = "rbxassetid://120514402263145" },
-		{ shirt = "rbxassetid://79879710568307", pants = "rbxassetid://99971054337264" },
-		{ shirt = "rbxassetid://112266521378658", pants = "rbxassetid://113376808632525" },
-		{ shirt = "rbxassetid://96179722108260", pants = "rbxassetid://120736130835760" },
-		{ shirt = "rbxassetid://96181569357220", pants = "rbxassetid://132685299101620" },
-	},
-	invierno = {
-		{ shirt = "rbxassetid://88330612068153", pants = "rbxassetid://84400161111467" },
-		{ shirt = "rbxassetid://92233223734310", pants = "rbxassetid://80405528941706" },
-		{ shirt = "rbxassetid://89008699555667", pants = "rbxassetid://116043646825358" },
-		{ shirt = "rbxassetid://83277752781909", pants = "rbxassetid://127577905893637" },
-		{ shirt = "rbxassetid://80357298129601", pants = "rbxassetid://74698048993875" },
-	},
-}
+-- (22/11/2026) las plantillas de los 20 trajes de cada zona están en
+-- RopaNoobTrajes (las genera tools/noobs/; los 5 de arriba son los 5 primeros)
 
 return R

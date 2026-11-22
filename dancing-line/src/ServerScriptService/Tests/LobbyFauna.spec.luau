@@ -119,8 +119,16 @@ return function(t)
 
 	t.test("los noobs salen de su portal y hacen cosas con los animales", function()
 		local fauna = LobbyFauna.create(Instance.new("Folder"))
-		local noobs = fauna.byKind.noob or {}
-		t.eq(#noobs, 40, "cinco por zona (uno por traje)")
+		-- (22/11/2026) cinco del portal y cuatro de oficio por zona
+		local noobs, oficios = {}, {}
+		for _, n in ipairs(fauna.byKind.noob or {}) do
+			table.insert(n.mode == "oficio" and oficios or noobs, n)
+		end
+		t.eq(#noobs, 40, "cinco del portal por zona")
+		t.eq(#oficios, 32, "cuatro de oficio por zona")
+		for _, n in ipairs(oficios) do
+			t.ok(type(n.oficio) == "string", "cada uno con su oficio")
+		end
 		local t0 = os.clock()
 		local seen = { out = false, task = false, ride = false, back = false }
 		local outside = 0
