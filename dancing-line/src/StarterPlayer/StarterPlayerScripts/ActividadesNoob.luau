@@ -136,14 +136,57 @@ A.ZONAS = {
 	todas las zonas, con la carga y la música de cada una; las que no tengan
 	su sitio en una zona no salen (A.elegir mira que exista).
 ]]
-local CARGA_MINA = { oeste = "piedra", invierno = "nieve", desierto = "piedra", sabana = "piedra" }
+
 local CARGA_CAMPO = { granja = "fruta", otono = "fruta", selva = "fruta", desierto = "fruta", bambu = "tierra", oeste = "heno", sabana = "heno", invierno = "lena" }
 local MUSICA = { granja = "guitar", otono = "guitar", bambu = "taichi", selva = "drum", oeste = "guitar", desierto = "drum", sabana = "drum", invierno = "guitar" }
-for zona, lista in pairs(A.ZONAS) do
-	for _, act in ipairs({
-		{ id = "vagoneta", tipo = "ruta", clip = "push", carga = CARGA_MINA[zona] or "piedra", de = "Mina", a = "Monton", viajes = 2, rDe = 3, rA = 4, peso = 3 },
+-- lo del fondo de cada pueblo (PueblosZonas: la mina solo en el oeste)
+local REMATE_ACT = {
+	oeste = {
+		{ id = "vagoneta", tipo = "ruta", clip = "push", carga = "piedra", de = "Mina", a = "Monton", viajes = 2, rDe = 3, rA = 4, peso = 3 },
 		{ id = "picar_veta", tipo = "fijo", clip = "icepick", sitio = "Vetas", r = 3.5, peso = 2 },
 		{ id = "palear_monton", tipo = "fijo", clip = "shovel", sitio = "Monton", r = 4 },
+	},
+	granja = {
+		{ id = "sacos_silo", tipo = "ruta", clip = "carry_saco", de = "Sacos", a = "Mercado", viajes = 2, rDe = 3, rA = 3, peso = 3 },
+		{ id = "silo_palear", tipo = "fijo", clip = "shovel", sitio = "Silos", r = 4, peso = 2 },
+		{ id = "heno_silo", tipo = "ruta", clip = "push", carga = "heno", de = "Campo", a = "Silos", viajes = 2, rDe = 15, rA = 4 },
+	},
+	otono = {
+		{ id = "troncos", tipo = "fijo", clip = "chop", sitio = "Troncos", r = 3.5, peso = 3 },
+		{ id = "tablones_mercado", tipo = "ruta", clip = "carry_tablones", de = "Tablones", a = "Mercado", viajes = 2, rDe = 3, rA = 3, peso = 2 },
+		{ id = "aserradero", tipo = "fijo", clip = "hammer", sitio = "Aserradero", r = 4 },
+	},
+	bambu = {
+		{ id = "santuario_meditar", tipo = "fijo", clip = "meditate", sitio = "Santuario", r = 5, peso = 2 },
+		{ id = "santuario_barrer", tipo = "fijo", clip = "sweep", sitio = "Santuario", r = 8, peso = 2 },
+		{ id = "gong", tipo = "fijo", clip = "drum", sitio = "Gong", r = 2.5 },
+	},
+	selva = {
+		{ id = "arbol_prismaticos", tipo = "fijo", clip = "binoculars", sitio = "ArbolGigante", r = 9, peso = 2 },
+		{ id = "arbol_fruta", tipo = "fijo", clip = "pick", sitio = "ArbolGigante", r = 7, peso = 2 },
+		{ id = "arbol_sacos", tipo = "ruta", clip = "carry_saco", de = "Escalera", a = "Mercado", viajes = 2, rDe = 3, rA = 3 },
+	},
+	desierto = {
+		{ id = "noria_jarras", tipo = "ruta", clip = "carry_jarra", de = "Alberca", a = "Mercado", viajes = 2, rDe = 3, rA = 3, peso = 3 },
+		{ id = "noria", tipo = "fijo", clip = "water", sitio = "Noria", r = 3 },
+		{ id = "caravana", tipo = "pareja", clip = "talk", sitio = "Caravana", r = 2, sep = 3.6, peso = 2 },
+	},
+	sabana = {
+		{ id = "lapa_tambores", tipo = "fijo", clip = "drum", sitio = "Tambores", r = 4, peso = 2 },
+		{ id = "lapa_baile", tipo = "fijo", clip = "dance", sitio = "Lapa", r = 7, peso = 2 },
+		{ id = "lapa_charla", tipo = "pareja", clip = "talk", sitio = "Lapa", r = 3, sep = 4 },
+	},
+	invierno = {
+		{ id = "termas", tipo = "fijo", clip = "drink", sitio = "Termas", r = 8, peso = 2 },
+		{ id = "termas_charla", tipo = "pareja", clip = "talk", sitio = "Termas", r = 10, sep = 3.8, peso = 2 },
+		{ id = "sauna_lena", tipo = "fijo", clip = "chop", sitio = "Sauna", r = 3 },
+	},
+}
+for zona, lista in pairs(A.ZONAS) do
+	for _, act in ipairs(REMATE_ACT[zona] or {}) do
+		table.insert(lista, act)
+	end
+	for _, act in ipairs({
 		{ id = "mercado", tipo = "pareja", clip = "talk", sitio = "Mercado", r = 2, sep = 3.6, peso = 2 },
 		{ id = "mercado2", tipo = "pareja", clip = "talk", sitio = "Mercado2", r = 2, sep = 3.6 },
 		{ id = "plaza_charla", tipo = "pareja", clip = "talk", sitio = "Plaza", r = 8, peso = 2 },

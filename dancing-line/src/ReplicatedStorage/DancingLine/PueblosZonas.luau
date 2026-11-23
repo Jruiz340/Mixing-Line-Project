@@ -1008,7 +1008,7 @@ local function mina(parent, cfBoca, est, rng, H, taken)
 	-- la sala: 24 de ancho, 20 de fondo, 9 de alto, con el suelo a 16 bajo
 	-- tierra (a 13 la capa de tierra de encima era tan fina que el terreno no
 	-- la dibujaba y la sala se veía abierta al cielo)
-	local HONDO, ALTO, ANCHO, FONDO, Z0 = 16, 9, 24, 20, 18
+	local HONDO, ALTO, ANCHO, FONDO, Z0 = 16, 10, 24, 20, 18
 	local cfSala = cfBoca * CFrame.new(0, -HONDO, Z0 + FONDO / 2)
 	if H.tfill then
 		-- primero una cáscara de roca (las paredes de la cueva) y luego el aire
@@ -1021,7 +1021,14 @@ local function mina(parent, cfBoca, est, rng, H, taken)
 		local mid = cfBoca * CFrame.new(0, -caida / 2 + 3.5, largo / 2 - 1)
 		-- (sin cáscara: la del pasillo dejaba un labio de roca a la entrada
 		-- que no dejaba bajar; las paredes son la tierra de la zona)
-		H.tfill("FillBlock", mid * CFrame.Angles(-ang, 0, 0), V(7, 10, math.sqrt(largo * largo + caida * caida) + 4), M.Air)
+		-- (en rodajas rectas, una por tramo: el terreno no vacía bien un bloque
+		-- inclinado y dejaba un escalón de tierra a media escalera)
+		local _ = mid
+		local _2 = ang
+		for z = -1, Z0 + 2, 2 do
+			local yEsc = -math.clamp((z - 1) * HONDO / (Z0 - 1), 0, HONDO)
+			H.tfill("FillBlock", cfBoca * CFrame.new(0, yEsc + 5.5, z), V(7, 13, 2.6), M.Air)
+		end
 		-- delante de la boca, nada de roca por encima del suelo (la cáscara
 		-- del pasillo asomaba) y el suelo, a ras
 		H.tfill("FillBlock", cfBoca * CFrame.new(0, 5, -3), V(7, 9.4, 8), M.Air)
@@ -1036,10 +1043,10 @@ local function mina(parent, cfBoca, est, rng, H, taken)
 		if i % 3 == 1 then
 			-- marcos de entibado a lo largo del pasillo
 			for _, sx in ipairs({ -1, 1 }) do
-				K.b("Entibo", V(0.6, 7.6, 0.6), sx * 3, y + 3.8, z, est.madera, M.Wood)
+				K.b("Entibo", V(0.6, 9.4, 0.6), sx * 3, y + 4.7, z, est.madera, M.Wood)
 			end
-			K.b("EntiboTecho", V(6.8, 0.6, 0.7), 0, y + 7.6, z, est.madera, M.Wood)
-			farolMina(K, 2.2, y + 6.4, z)
+			K.b("EntiboTecho", V(6.8, 0.6, 0.7), 0, y + 9.4, z, est.madera, M.Wood)
+			farolMina(K, 2.4, y + 8.2, z)
 		end
 	end
 	-- el suelo de la sala y su entibado
@@ -1051,7 +1058,7 @@ local function mina(parent, cfBoca, est, rng, H, taken)
 		local largo = Z0 - 3
 		local ang = math.atan(HONDO / Z0)
 		local zc = 3 + largo / 2
-		local yc = -zc * HONDO / Z0 + 8.6
+		local yc = -zc * HONDO / Z0 + 10.6
 		K.b("TechoPasillo", V(8, 1.2, largo / math.cos(ang) + 1), 0, yc, zc, est.rocaParte:Lerp(rgb(0, 0, 0), 0.3), est.rocaMat, true, CFrame.Angles(ang, 0, 0))
 	end
 	for _, x in ipairs({ -ANCHO / 2 + 2, ANCHO / 2 - 2 }) do
@@ -1312,6 +1319,369 @@ local function campo(parent, cf, est, b, H, rng, j)
 end
 
 ----------------------------------------------------------------------
+-- (22/11/2026) EL REMATE DEL PUEBLO: lo que hay al fondo de la calle
+-- mayor, distinto en cada zona (el dueño: "la cueva era un ejemplo para
+-- variar: en el oeste, que son vaqueros y mineros, tiene sentido una mina;
+-- los demás, sus cosas características"). Solo el OESTE tiene la mina con
+-- sala bajo tierra; las demás zonas, lo suyo. `cf` en el suelo, -z hacia
+-- la plaza. Cada uno apunta sus sitios (para las actividades de los noobs).
+----------------------------------------------------------------------
+local REMATE = {}
+local function anillo(K, nombre, y, diam, alto, color, mat)
+	return K.cil(nombre, alto, diam, 0, y, 0, color, mat)
+end
+-- LA GRANJA: dos silos de chapa con tejado de cono, la nave del grano y
+-- los sacos listos para el mercado
+function REMATE.granja(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "Silos"
+	m.Parent = g
+	for _, sx in ipairs({ -1, 1 }) do
+		local K = marco(m, cf * CFrame.new(sx * 6, 0, 8))
+		local chapa = sx == 1 and rgb(176, 178, 180) or rgb(160, 92, 76)
+		K.cil("Silo", 18, 7, 0, 9, 0, chapa, M.CorrodedMetal, true)
+		for k = 1, 4 do
+			K.cil("Aro", 0.3, 7.15, 0, k * 3.8, 0, rgb(90, 88, 88), M.Metal)
+		end
+		for k = 0, 3 do
+			K.cil("Cono", 1, 7.6 - k * 2, 0, 18.5 + k * 0.95, 0, rgb(120, 116, 112), M.Metal)
+		end
+		K.b("Remate", V(0.4, 1.2, 0.4), 0, 22.6, 0, rgb(170, 140, 80), M.Metal)
+		-- la escalera de mano por fuera
+		for _, x in ipairs({ -0.5, 0.5 }) do
+			K.b("Larguero", V(0.15, 17, 0.15), x, 8.5, -3.6, rgb(80, 78, 78), M.Metal)
+		end
+		for k = 0, 10 do
+			K.b("Peldano", V(1.1, 0.12, 0.12), 0, 1 + k * 1.55, -3.6, rgb(80, 78, 78), M.Metal)
+		end
+	end
+	-- la nave del grano entre los silos, con su tolva
+	local K = marco(m, cf)
+	K.b("Nave", V(6, 6, 8), 0, 3, 10, rgb(150, 70, 58), M.WoodPlanks, true)
+	for _, z in ipairs({ -1, 1 }) do
+		K.b("NaveTejado", V(7, 0.4, 5), 0, 7.2, 10 + z * 2.1, rgb(88, 84, 86), M.Slate, false, CFrame.Angles(z * 0.45, 0, 0))
+	end
+	K.b("Portalon", V(3.4, 4.4, 0.2), 0, 2.2, 5.9, rgb(84, 58, 40), M.WoodPlanks)
+	K.cuna("Tolva", V(3, 2.4, 2.4), 0, 9, 6, rgb(130, 126, 120), M.Metal, CFrame.Angles(math.rad(180), 0, 0))
+	K.b("Tubo", V(0.8, 0.8, 6), 0, 11, 8.5, rgb(130, 126, 120), M.Metal, false, CFrame.Angles(-0.5, 0, 0))
+	-- los sacos apilados y un carro esperando
+	for i = 0, 5 do
+		K.b("Saco", V(1.5, 1, 1.1), -6 + (i % 3) * 1.6, 0.5 + math.floor(i / 3) * 1, -2, rgb(200, 182, 140):Lerp(rgb(0, 0, 0), (i % 2) * 0.06), M.Fabric, i < 3, CFrame.Angles(0, (i % 2) * 0.2, 0))
+	end
+	ADORNO.carro(K, 7, -3, rgb(200, 182, 140))
+	sitio("Silos", (cf * CFrame.new(0, 0, 3)).Position)
+	sitio("Sacos", (cf * CFrame.new(-4.5, 0, -4)).Position)
+	table.insert(taken, { (cf * CFrame.new(0, 0, 9)).Position, 16 })
+end
+-- EL OTOÑO: el aserradero, con su rueda de agua en un canal, la sierra y
+-- los troncos esperando
+function REMATE.otono(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "Aserradero"
+	m.Parent = g
+	local K = marco(m, cf)
+	local madera, oscura = rgb(134, 96, 66), rgb(84, 58, 40)
+	-- el cobertizo abierto: postes, tejado a dos aguas
+	for _, x in ipairs({ -7, 0, 7 }) do
+		for _, z in ipairs({ 4, 14 }) do
+			K.b("Poste", V(0.8, 7, 0.8), x, 3.5, z, oscura, M.Wood, true)
+		end
+	end
+	for _, z in ipairs({ -1, 1 }) do
+		K.b("Tejado", V(16, 0.5, 7.4), 0, 8.4, 9 + z * 3.2, rgb(120, 70, 50), M.Slate, true, CFrame.Angles(z * 0.42, 0, 0))
+	end
+	K.b("Cumbrera", V(16.4, 0.5, 0.6), 0, 9.9, 9, oscura, M.Wood)
+	K.b("Suelo", V(15, 0.4, 11), 0, 0.2, 9, madera, M.WoodPlanks, true)
+	-- la mesa de la sierra con la sierra redonda
+	K.b("MesaSierra", V(3, 2.4, 8), 0, 1.4, 9, madera, M.WoodPlanks, true)
+	local sierra = K.rueda("Sierra", 0.15, 2.6, 0, 2.7, 9, rgb(190, 190, 196), M.Metal, CFrame.Angles(0, math.rad(90), 0))
+	local _ = sierra
+	K.rueda("TroncoSierra", 6, 1.4, 0, 3.3, 7, rgb(120, 84, 56), M.Wood, CFrame.Angles(0, math.rad(90), 0))
+	-- la rueda de agua, a un lado, en su canal
+	local KR = marco(m, cf * CFrame.new(9.5, 0, 9))
+	if H.tfill then
+		local c = cf * CFrame.new(11.5, 0, 9)
+		H.tfill("FillBlock", c * CFrame.new(0, -1, 0), V(4, 6, 22), M.Air)
+		H.tfill("FillBlock", c * CFrame.new(0, -2.6, 0), V(4, 2.4, 22), M.Water)
+	end
+	KR.rueda("Eje", 3, 0.8, 0, 4.5, 0, rgb(70, 66, 66), M.Metal)
+	KR.rueda("Rueda", 0.5, 9, 2, 4.5, 0, oscura, M.WoodPlanks)
+	for k = 0, 7 do
+		KR.b("Pala", V(1.4, 0.3, 2.2), 2, 4.5, 0, madera, M.WoodPlanks, false, CFrame.Angles(k * math.pi / 4, 0, 0) * CFrame.new(0, 4.2, 0))
+	end
+	-- los troncos apilados y los tablones ya cortados
+	for fila = 0, 2 do
+		for i = 0, 3 - fila do
+			K.rueda("Tronco", 7, 1.5, -11, 0.75 + fila * 1.3, 4 + i * 1.6 + fila * 0.8, rgb(120, 84, 56):Lerp(rgb(0, 0, 0), (i % 2) * 0.08), M.Wood, CFrame.Angles(0, 0, 0))
+		end
+	end
+	for i = 0, 4 do
+		K.b("Tablon", V(1.2, 0.3, 6), -5 + (i % 2) * 0.2, 0.55 + i * 0.32, -1.5, rgb(186, 140, 96), M.WoodPlanks)
+	end
+	sitio("Aserradero", (cf * CFrame.new(0, 0, 3)).Position)
+	sitio("Troncos", (cf * CFrame.new(-11, 0, 1)).Position)
+	sitio("Tablones", (cf * CFrame.new(-5, 0, -4)).Position)
+	table.insert(taken, { (cf * CFrame.new(0, 0, 9)).Position, 17 })
+end
+-- EL BAMBÚ: el santuario, una pagoda de tres pisos en su terraza de piedra,
+-- con faroles y el gong
+function REMATE.bambu(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "Santuario"
+	m.Parent = g
+	local K = marco(m, cf * CFrame.new(0, 0, 10))
+	local rojo, blanco, teja = rgb(150, 60, 48), rgb(232, 224, 206), rgb(70, 74, 84)
+	K.b("Terraza", V(18, 1.2, 18), 0, 0.6, 0, rgb(150, 146, 136), M.Cobblestone, true)
+	for i = 0, 2 do
+		K.b("Escalon", V(6, 0.4, 1.2), 0, 0.2 + i * 0.4, -9.6 - (2 - i) * 1.1 + 1.1, rgb(140, 136, 128), M.Cobblestone, true)
+	end
+	local y = 1.2
+	for piso = 0, 2 do
+		local s = 9 - piso * 2
+		local h = 4.2 - piso * 0.5
+		K.b("Cuerpo", V(s, h, s), 0, y + h / 2, 0, blanco, M.Plaster, true)
+		for _, x in ipairs({ -1, 1 }) do
+			for _, z in ipairs({ -1, 1 }) do
+				K.b("Pilar", V(0.6, h, 0.6), x * s / 2, y + h / 2, z * s / 2, rojo, M.Wood)
+			end
+		end
+		K.b("Barandal", V(s + 0.2, 0.4, s + 0.2), 0, y + 0.9, 0, rojo, M.Wood)
+		y += h
+		local e = s + 4
+		K.b("Alero", V(e, 0.5, e), 0, y + 0.25, 0, teja, M.Slate, true)
+		K.b("Alero2", V(e - 1.6, 0.5, e - 1.6), 0, y + 0.75, 0, teja:Lerp(rgb(0, 0, 0), 0.1), M.Slate)
+		for _, x in ipairs({ -1, 1 }) do
+			for _, z in ipairs({ -1, 1 }) do
+				K.b("Punta", V(1, 0.5, 1), x * (e / 2 - 0.2), y + 0.7, z * (e / 2 - 0.2), teja, M.Slate, false, CFrame.Angles(z * 0.4, 0, -x * 0.4))
+				local f = K.b("Farolillo", V(0.5, 0.7, 0.5), x * (e / 2 - 0.4), y - 0.5, z * (e / 2 - 0.4), rgb(240, 150, 90), M.Neon)
+				f.CastShadow = false
+				if piso == 0 and x == 1 and z == 1 then
+					luz(f, rgb(255, 170, 110), 18, 1)
+				end
+			end
+		end
+		y += 1
+	end
+	K.cil("Aguja", 4, 0.5, 0, y + 2, 0, rgb(176, 140, 80), M.Metal)
+	for k = 0, 2 do
+		K.cil("Anillo", 0.3, 1.3 - k * 0.3, 0, y + 0.8 + k * 0.9, 0, rgb(176, 140, 80), M.Metal)
+	end
+	K.b("Puerta", V(2.4, 3.2, 0.2), 0, 2.8, -4.55, rgb(110, 40, 34), M.Wood)
+	-- dos faroles de piedra y el gong
+	for _, sx in ipairs({ -1, 1 }) do
+		local KF = marco(m, cf * CFrame.new(sx * 6, 0, -1.5))
+		KF.b("FarolBase", V(1.2, 0.6, 1.2), 0, 0.3, 0, rgb(150, 146, 136), M.Slate)
+		KF.b("FarolPie", V(0.6, 2.4, 0.6), 0, 1.8, 0, rgb(150, 146, 136), M.Slate)
+		local luzF = KF.b("FarolLuz", V(1.1, 1, 1.1), 0, 3.5, 0, rgb(255, 210, 150), M.Neon)
+		luz(luzF, rgb(255, 200, 140), 12, 0.8)
+		KF.b("FarolTecho", V(1.8, 0.4, 1.8), 0, 4.2, 0, rgb(130, 126, 118), M.Slate)
+	end
+	local KG = marco(m, cf * CFrame.new(-10, 0, -2))
+	for _, sx in ipairs({ -1, 1 }) do
+		KG.b("GongPoste", V(0.4, 5, 0.4), sx * 2, 2.5, 0, rojo, M.Wood)
+	end
+	KG.b("GongViga", V(4.8, 0.4, 0.4), 0, 5, 0, rojo, M.Wood)
+	KG.rueda("Gong", 0.2, 3, 0, 2.9, 0, rgb(190, 150, 70), M.Metal, CFrame.Angles(0, math.rad(90), 0))
+	sitio("Santuario", (cf * CFrame.new(0, 0, -3)).Position)
+	sitio("Gong", (cf * CFrame.new(-10, 0, -4)).Position)
+	table.insert(taken, { (cf * CFrame.new(0, 0, 9)).Position, 16 })
+end
+-- LA SELVA: la casa del árbol gigante, con dos plataformas, escaleras de
+-- mano, la choza arriba y un puente colgante a un árbol pequeño
+function REMATE.selva(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "ArbolGigante"
+	m.Parent = g
+	local K = marco(m, cf * CFrame.new(0, 0, 10))
+	local tronco, hoja, tabla = rgb(110, 84, 60), rgb(62, 104, 56), rgb(150, 116, 76)
+	K.cil("Tronco", 26, 5, 0, 13, 0, tronco, M.Wood, true)
+	for k = 0, 3 do
+		local a = k * math.pi / 2 + 0.4
+		K.cuna("Raiz", V(1.6, 4, 4), math.cos(a) * 3.2, 2, math.sin(a) * 3.2, tronco:Lerp(rgb(0, 0, 0), 0.1), M.Wood, CFrame.Angles(0, -a - math.pi / 2, 0))
+	end
+	for k, c in ipairs({ { 16, 26 }, { 12, 29.5 }, { 8, 32.5 } }) do
+		K.b("Copa", V(c[1], 3.2, c[1]), 0, c[2], 0, hoja:Lerp(rgb(0, 0, 0), (k % 2) * 0.08), M.LeafyGrass, false, CFrame.Angles(0, k * 0.4, 0))
+	end
+	for _, pl in ipairs({ { 8, 12 }, { 16, 9 } }) do
+		local y, s = pl[1], pl[2]
+		K.b("Plataforma", V(s, 0.5, s), 0, y, 0, tabla, M.WoodPlanks, true)
+		for _, sx in ipairs({ -1, 1 }) do
+			K.b("Baranda", V(s, 0.25, 0.25), 0, y + 1.3, sx * s / 2, tabla:Lerp(rgb(0, 0, 0), 0.2), M.Wood)
+			K.b("Baranda", V(0.25, 0.25, s), sx * s / 2, y + 1.3, 0, tabla:Lerp(rgb(0, 0, 0), 0.2), M.Wood)
+		end
+		for _, x in ipairs({ -1, 1 }) do
+			for _, z in ipairs({ -1, 1 }) do
+				K.b("Puntal", V(0.3, 1.4, 0.3), x * s / 2, y + 0.7, z * s / 2, tabla:Lerp(rgb(0, 0, 0), 0.2), M.Wood)
+			end
+		end
+	end
+	-- la choza de arriba
+	K.b("Choza", V(5, 3.2, 4), 2, 17.85, 2, tabla, M.Wood, true)
+	for _, z in ipairs({ -1, 1 }) do
+		K.b("ChozaTecho", V(6, 0.4, 3.2), 2, 20.3, 2 + z * 1.2, rgb(170, 150, 90), M.Grass, false, CFrame.Angles(z * 0.6, 0, 0))
+	end
+	local v = K.b("ChozaVentana", V(1.2, 1, 0.15), 2, 18.2, -0.05, rgb(240, 190, 120), M.Neon)
+	luz(v, nil, 14, 0.8)
+	-- escaleras de mano: del suelo a la primera y de la primera a la segunda
+	for _, esc in ipairs({ { 0, 8, -6.2 }, { 8, 16, -4.6 } }) do
+		local y0, y1, z = esc[1], esc[2], esc[3]
+		for _, x in ipairs({ -0.6, 0.6 }) do
+			K.b("Larguero", V(0.2, y1 - y0, 0.2), x + 3, (y0 + y1) / 2, z, tronco, M.Wood)
+		end
+		for k = 1, math.floor((y1 - y0) / 0.9) do
+			K.b("Peldano", V(1.3, 0.15, 0.2), 3, y0 + k * 0.9, z, tronco, M.Wood)
+		end
+	end
+	-- el puente colgante a un árbol pequeño
+	local KP = marco(m, cf * CFrame.new(-14, 0, 6))
+	KP.cil("TroncoPeque", 12, 2.4, 0, 6, 0, tronco, M.Wood, true)
+	KP.b("CopaPeque", V(8, 2.4, 8), 0, 12.4, 0, hoja, M.LeafyGrass)
+	KP.b("Rellano", V(4, 0.4, 4), 0, 8, 0, tabla, M.WoodPlanks, true)
+	local a, c = (cf * CFrame.new(-12, 8, 6)).Position, (cf * CFrame.new(-6, 8, 9)).Position
+	local n = 7
+	for k = 0, n - 1 do
+		local p = a:Lerp(c, (k + 0.5) / n) - V(0, math.sin((k + 0.5) / n * math.pi) * 0.8, 0)
+		pieza(m, "Tabla", V(2.2, 0.2, 0.7), CFrame.lookAt(p, p + (c - a)) * CFrame.Angles(0, math.rad(90), 0), tabla, M.WoodPlanks, true)
+	end
+	for _, s in ipairs({ -1, 1 }) do
+		local off = (CFrame.lookAt(a, c).RightVector) * s * 1.1
+		pieza(m, "Cuerda", V(0.12, 0.12, (c - a).Magnitude), CFrame.lookAt((a + c) / 2 + off + V(0, 0.6, 0), c + off + V(0, 0.6, 0)), rgb(170, 150, 110), M.Fabric)
+	end
+	sitio("ArbolGigante", (cf * CFrame.new(0, 0, 1)).Position)
+	sitio("Escalera", (cf * CFrame.new(3, 0, 2.5)).Position)
+	table.insert(taken, { (cf * CFrame.new(-3, 0, 9)).Position, 17 })
+end
+-- EL DESIERTO: la noria del pozo con sus cangilones, la alberca y el
+-- descanso de la caravana (toldos, fardos y alfombras)
+function REMATE.desierto(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "Noria"
+	m.Parent = g
+	local K = marco(m, cf * CFrame.new(0, 0, 8))
+	local piedra, madera = rgb(196, 168, 122), rgb(110, 80, 52)
+	-- el brocal del pozo
+	for i = 0, 9 do
+		local a = i / 10 * math.pi * 2
+		K.b("Brocal", V(2, 2, 1), math.cos(a) * 3, 1, math.sin(a) * 3, piedra, M.Sandstone, true, CFrame.Angles(0, -a + math.pi / 2, 0))
+	end
+	K.cil("AguaPozo", 0.2, 5, 0, 1.6, 0, rgb(80, 130, 140), M.Glass)
+	-- la rueda grande vertical con cangilones
+	for _, sx in ipairs({ -1, 1 }) do
+		K.b("Pilar", V(1.2, 10, 1.2), sx * 1.5, 5, 0, piedra, M.Sandstone, true)
+	end
+	K.rueda("Eje", 4, 0.6, 0, 9, 0, madera, M.Wood)
+	K.rueda("Rueda", 0.6, 11, 0, 9, 0, madera, M.WoodPlanks, CFrame.Angles(0, 0, 0))
+	K.rueda("RuedaHueco", 0.7, 9.6, 0, 9, 0, rgb(206, 186, 150), M.Sand)
+	for k = 0, 9 do
+		local ang = k / 10 * math.pi * 2
+		K.b("Cangilon", V(0.8, 0.8, 0.8), 0.6, 9 + math.cos(ang) * 5.2, math.sin(ang) * 5.2, rgb(170, 100, 70), M.Slate, false, CFrame.Angles(ang, 0, 0))
+	end
+	-- la alberca donde cae el agua
+	local KA = marco(m, cf * CFrame.new(7, 0, 8))
+	KA.b("Alberca", V(5, 1.4, 8), 0, 0.7, 0, piedra, M.Sandstone, true)
+	KA.b("AguaAlberca", V(4.2, 0.2, 7.2), 0, 1.35, 0, rgb(90, 150, 170), M.Glass)
+	KA.b("Canal", V(1, 0.4, 3), -2.5, 3.2, 0, madera, M.Wood, false, CFrame.Angles(0, math.rad(90), -0.3))
+	-- el descanso de la caravana: toldo sobre postes, alfombras y fardos
+	local KC = marco(m, cf * CFrame.new(-9, 0, 4))
+	for _, x in ipairs({ -3, 3 }) do
+		for _, z in ipairs({ -3, 3 }) do
+			KC.b("PosteToldo", V(0.3, 4.4, 0.3), x, 2.2, z, madera, M.Wood)
+		end
+	end
+	for i = 0, 3 do
+		KC.b("Toldo", V(1.6, 0.15, 6.6), -2.4 + i * 1.6, 4.5, 0, i % 2 == 0 and rgb(170, 60, 50) or CREMA, M.Fabric)
+	end
+	KC.b("Alfombra", V(5, 0.1, 4), 0, 0.05, 0, rgb(150, 50, 50), M.Fabric)
+	KC.b("AlfombraBorde", V(4, 0.12, 3), 0, 0.07, 0, rgb(200, 150, 70), M.Fabric)
+	for i = 0, 3 do
+		KC.b("Fardo", V(1.6, 1.2, 1.2), 4.6, 0.6 + (i % 2) * 1.2, -2 + math.floor(i / 2) * 1.5, rgb(170, 140, 100), M.Fabric)
+	end
+	ADORNO.tinajas(KC, -3, -5, rgb(170, 110, 76))
+	sitio("Noria", (cf * CFrame.new(0, 0, 2.5)).Position)
+	sitio("Alberca", (cf * CFrame.new(7, 0, 2.5)).Position)
+	sitio("Caravana", (cf * CFrame.new(-9, 0, 4)).Position)
+	table.insert(taken, { (cf * CFrame.new(-1, 0, 7)).Position, 16 })
+end
+-- LA SABANA: la gran choza de reuniones abierta (la lapa), con su techo de
+-- paja altísimo, bancos de tronco y los tambores
+function REMATE.sabana(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "Lapa"
+	m.Parent = g
+	local K = marco(m, cf * CFrame.new(0, 0, 10))
+	local madera, paja = rgb(110, 80, 52), rgb(196, 168, 100)
+	K.cil("Suelo", 0.6, 20, 0, 0.3, 0, rgb(176, 140, 100), M.Ground, true)
+	for k = 0, 9 do
+		local a = k / 10 * math.pi * 2
+		K.b("Poste", V(0.8, 7, 0.8), math.cos(a) * 9, 3.5, math.sin(a) * 9, madera, M.Wood, true)
+	end
+	K.b("PosteCentral", V(1.2, 14, 1.2), 0, 7, 0, madera, M.Wood, true)
+	for k = 0, 6 do
+		K.cil("Paja", 1.3, 23 - k * 3.2, 0, 7.4 + k * 1.25, 0, paja:Lerp(rgb(0, 0, 0), k * 0.025), M.Grass, k == 0)
+	end
+	K.b("Punta", V(0.6, 2, 0.6), 0, 16.5, 0, madera, M.Wood)
+	for k = 0, 4 do
+		local a = k / 5 * math.pi * 2 + 0.3
+		K.rueda("Banco", 4.2, 1, math.cos(a) * 6, 0.9, math.sin(a) * 6, rgb(130, 96, 66), M.Wood, CFrame.Angles(0, -a + math.pi / 2, 0))
+	end
+	for k = 0, 2 do
+		local a = k / 3 * math.pi * 2
+		K.cil("Tambor", 1.8, 1.5, math.cos(a) * 2.6, 1.5, math.sin(a) * 2.6, rgb(140, 90, 60), M.Wood)
+		K.cil("Parche", 0.1, 1.55, math.cos(a) * 2.6, 2.42, math.sin(a) * 2.6, rgb(220, 200, 160), M.Fabric)
+	end
+	local brasa = K.b("Brasas", V(1.2, 0.3, 1.2), 0, 0.75, -5.5, rgb(255, 130, 50), M.Neon)
+	fuego(brasa, 2.5)
+	luz(brasa, rgb(255, 160, 80), 20, 1.2)
+	sitio("Lapa", (cf * CFrame.new(0, 0, 4)).Position)
+	sitio("Tambores", (cf * CFrame.new(0, 0, 8)).Position)
+	table.insert(taken, { (cf * CFrame.new(0, 0, 10)).Position, 13 })
+end
+-- EL INVIERNO: las aguas termales humeantes entre rocas, la sauna de
+-- troncos y el tendedero de toallas
+function REMATE.invierno(g, cf, est, rng, H, taken, sitio)
+	local m = Instance.new("Model")
+	m.Name = "Termas"
+	m.Parent = g
+	local K = marco(m, cf * CFrame.new(-3, 0, 9))
+	local roca = rgb(130, 136, 146)
+	for i = 0, 13 do
+		local a = i / 14 * math.pi * 2
+		local s = rng:NextNumber(1.6, 2.4)
+		K.b("RocaTermas", V(s * 1.3, s, s), math.cos(a) * 7.2, s * 0.35, math.sin(a) * 5.6, roca:Lerp(rgb(255, 255, 255), rng:NextNumber(0, 0.15)), M.Slate, true, CFrame.Angles(rng:NextNumber(-0.2, 0.2), a, 0))
+	end
+	local agua = K.cil("AguaTermal", 0.4, 12, 0, 0.35, 0, rgb(100, 170, 180), M.Glass)
+	agua.Size = V(0.4, 13.5, 10.5)
+	agua.Transparency = 0.15
+	local vapor = Instance.new("ParticleEmitter")
+	vapor.Texture = "rbxasset://textures/particles/smoke_main.dds"
+	vapor.Color = ColorSequence.new(rgb(240, 244, 248))
+	vapor.Size = NumberSequence.new({ NumberSequenceKeypoint.new(0, 2), NumberSequenceKeypoint.new(1, 6) })
+	vapor.Transparency = NumberSequence.new({ NumberSequenceKeypoint.new(0, 0.7), NumberSequenceKeypoint.new(1, 1) })
+	vapor.Lifetime = NumberRange.new(3, 5)
+	vapor.Rate = 6
+	vapor.Speed = NumberRange.new(1, 2)
+	vapor.SpreadAngle = Vector2.new(40, 40)
+	vapor.Parent = agua
+	local brillo = K.b("BrilloTermas", V(0.5, 0.2, 0.5), 0, 0.2, 0, rgb(200, 240, 240), M.Neon)
+	luz(brillo, rgb(170, 230, 235), 18, 0.8)
+	-- la sauna de troncos con nieve en el tejado
+	local cfS = cf * CFrame.new(9, 0, 9) * CFrame.Angles(0, math.rad(-90), 0)
+	casa(m, "Sauna", cfS, { tipo = "aguas", w = 8, d = 7, h = 5, pared = rgb(120, 86, 60), paredMat = M.Wood, techo = rgb(80, 76, 80), chimenea = true, nieve = true, sencilla = true, letrero = "SAUNA" })
+	-- el tendedero de toallas y dos cubos de madera
+	local KT = marco(m, cf * CFrame.new(-11, 0, 3))
+	for _, sx in ipairs({ -1, 1 }) do
+		KT.b("PosteTendedero", V(0.3, 3.2, 0.3), sx * 2.2, 1.6, 0, rgb(96, 70, 50), M.Wood)
+	end
+	KT.b("Cuerda", V(4.4, 0.1, 0.1), 0, 3, 0, rgb(170, 150, 110), M.Fabric)
+	for i = 0, 3 do
+		KT.b("Toalla", V(0.8, 1.4, 0.08), -1.5 + i, 2.25, 0, i % 2 == 0 and rgb(230, 226, 220) or rgb(160, 70, 60), M.Fabric)
+	end
+	sitio("Termas", (cf * CFrame.new(-3, 0, 1.5)).Position)
+	sitio("Sauna", (cf * CFrame.new(5, 0, 9)).Position)
+	table.insert(taken, { (cf * CFrame.new(0, 0, 9)).Position, 16 })
+end
+
+----------------------------------------------------------------------
 -- CONSTRUIR el barrio de una zona
 ----------------------------------------------------------------------
 function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
@@ -1477,9 +1847,15 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 			sitio(j == 1 and "Campo" or ("Campo" .. j), p)
 		end
 	end
-	-- LA MINA (o cueva), al fondo: la boca mira a la plaza
+	-- AL FONDO DE LA CALLE MAYOR: en el oeste, la MINA de oro (con su sala
+	-- bajo tierra, las vetas de fuera y el montón); en las demás zonas, lo
+	-- suyo (REMATE: silos, aserradero, santuario, árbol gigante, noria,
+	-- choza de reuniones, termas)
 	local boca = enPlaza(0, 40)
 	local cfBoca = CFrame.lookAt(boca, boca + hacia)
+	if b.id ~= "oeste" then
+		REMATE[b.id](g, cfBoca, est, rng, H, taken, sitio)
+	else
 	local mm = mina(g, cfBoca, est.mina, rng, H, taken)
 	sitio(est.mina.nombre, (cfBoca * CFrame.new(0, 0, -9)).Position)
 	sitio("Mina", (cfBoca * CFrame.new(0, 0, -9)).Position)
@@ -1509,6 +1885,7 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 		end
 		sitio("Monton", pmon)
 		table.insert(taken, { pmon, 4 })
+	end
 	end
 	-- LAS CALLES: la de la mina (de la plaza a la boca) y la que va al parque
 	if H.tfill then

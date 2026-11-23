@@ -32,6 +32,11 @@ local AnimNoob = nil
 pcall(function()
 	AnimNoob = require(script.Parent:WaitForChild("AnimNoob", 5))
 end)
+-- (22/11/2026) los caminos de los noobs (A* por la rejilla de obstáculos)
+local RutasNoob = nil
+pcall(function()
+	RutasNoob = require(script.Parent:WaitForChild("RutasNoob", 5))
+end)
 -- (22/11/2026) las actividades de cada zona (la vida de los pueblitos)
 local Actividades = nil
 pcall(function()
@@ -1037,7 +1042,8 @@ end
 	mochila (se ve o no). Los del portal cambian de traje cada vez que salen
 	(del 1 al 15); los de oficio llevan ropa de trabajo (16 a 20).
 ]]
-function LobbyFauna.vestirNoob(b, zona, n)
+local lookRng = Random.new(2211)
+function LobbyFauna.vestirNoob(b, zona, n, look)
 	local r = b.ropa
 	local lista = Trajes and Trajes.ZONAS[zona]
 	if not (r and lista) then
@@ -1045,6 +1051,16 @@ function LobbyFauna.vestirNoob(b, zona, n)
 	end
 	n = math.clamp(n, 1, #lista)
 	local t = lista[n]
+	-- (22/11/2026) EL LOOK: sombrero, tinte y accesorios (aparte del traje)
+	local looks = RopaNoob and RopaNoob.LOOKS and RopaNoob.LOOKS[zona]
+	local L = nil
+	if looks then
+		look = look or lookRng:NextInteger(1, #looks)
+		L = looks[math.clamp(look, 1, #looks)]
+		t = table.clone(t)
+		t.hat, t.tint = L.hat, L.tint
+		b.look = look
+	end
 	local ids = Trajes.IDS[zona] and Trajes.IDS[zona][n]
 	r.torso.Color = rgbT(t.c)
 	for _, leg in ipairs(r.piernas) do
@@ -1080,6 +1096,58 @@ function LobbyFauna.vestirNoob(b, zona, n)
 	end
 	for _, p in ipairs(r.mochila) do
 		p.Transparency = mochila and 0 or 1
+	end
+	-- los accesorios del look
+	if r.acc and RopaNoob and RopaNoob.ACCESORIOS then
+		local usadas = { torso = 0, head = 0 }
+		local function ponerPieza(pz)
+			local rol = pz[1] == "head" and "head" or (pz[1] == "hat" and "head" or "torso")
+			if pz[1] == "torso" and mochila and math.abs(pz[3].Position.Z) < 0.01 and pz[2].Z > 1 and pz[2].Y > 2 then
+				-- (una bandolera no va con la mochila: se cruzarían)
+				return
+			end
+			usadas[rol] += 1
+			local p = r.acc[rol][usadas[rol]]
+			if not p then
+				return
+			end
+			local cf = pz[3]
+			if type(cf) == "table" then
+				-- relativo al sombrero (pluma, flor)
+				local h = hat
+				if not h then
+					p.Transparency = 1
+					return
+				end
+				local w, hh = h.size[1], h.size[2]
+				cf = CFrame.new(0, h.y, h.z or 0) * CFrame.Angles(0, math.rad(h.rot or 0), 0) * CFrame.new(cf.x * w, cf.y * hh, cf.z * w) * CFrame.Angles(0, 0, cf.rot or 0)
+			end
+			local col, mat = nil, pz[5]
+			if pz[4] == "acc" then
+				col = rgbT(L.c1)
+			elseif pz[4] == "acc2" then
+				col = rgbT(L.c2)
+			else
+				local fx = RopaNoob.FIJOS[pz[4]]
+				col, mat = fx[1], mat or fx[2]
+			end
+			p.Shape = pz[6] == "bola" and Enum.PartType.Ball or (pz[6] == "cil" and Enum.PartType.Cylinder or Enum.PartType.Block)
+			p.Size = pz[2]
+			p.Color = col
+			p.Material = mat or Enum.Material.SmoothPlastic
+			p.Transparency = pz[4] == "vidrio" and 0.35 or (pz[4] == "oscuro" and 0.1 or 0)
+			b.rest[p] = cf
+		end
+		for _, nombre in ipairs(L and L.acc or {}) do
+			for _, pz in ipairs(RopaNoob.ACCESORIOS[nombre] or {}) do
+				ponerPieza(pz)
+			end
+		end
+		for rol, lista2 in pairs(r.acc) do
+			for k = usadas[rol] + 1, #lista2 do
+				lista2[k].Transparency = 1
+			end
+		end
 	end
 	b.traje = n
 	return t
@@ -1139,8 +1207,24 @@ S.noob = { speed = 6, noPet = true, biped = true, build = function(b, zona)
 		for _, p in ipairs(mochila) do
 			p.Name = "Mochila"
 		end
-		b.ropa = { torso = torso, piernas = piernas, shirt = shirt, pants = pants, hat = hat, hatMesh = hm, mochila = mochila }
-		-- el primer traje: por turnos (1 a 15)
+		-- (22/11/2026) las piezas de los ACCESORIOS (cinturón, bufanda, gafas,
+		-- pluma...): se visten según el look (RopaNoob.LOOKS); las que no se
+		-- usan, invisibles
+		local acc = { torso = {}, head = {} }
+		for k = 1, 10 do
+			local p = b.add(Vector3.new(0.2, 0.2, 0.2), CFrame.new(0, 3, 0), Color3.new(1, 1, 1), nil)
+			p.Name = "Accesorio"
+			p.Transparency = 1
+			acc.torso[k] = p
+		end
+		for k = 1, 5 do
+			local p = b.add(Vector3.new(0.2, 0.2, 0.2), CFrame.new(0, 4.5, 0), Color3.new(1, 1, 1), "head")
+			p.Name = "Accesorio"
+			p.Transparency = 1
+			acc.head[k] = p
+		end
+		b.ropa = { torso = torso, piernas = piernas, shirt = shirt, pants = pants, hat = hat, hatMesh = hm, mochila = mochila, acc = acc, face = face }
+		-- el primer traje: por turnos (1 a 15), y un look al azar
 		turnoRopa[zona] = (turnoRopa[zona] or 0) % 15 + 1
 		LobbyFauna.vestirNoob(b, zona, turnoRopa[zona])
 	end
@@ -2017,6 +2101,111 @@ function LobbyFauna.create(folder)
 	end
 	self.stepToward = stepToward
 
+	--[[
+		(22/11/2026) LAS RUTAS DE LOS NOOBS (el dueño: "se quedan trabados
+		caminando sobre las vallas, no llegan a su punto... que nunca se
+		traben y que sea natural"). irA busca el camino con RutasNoob (sin
+		pisar vallas, casas, puestos ni lagunas, dentro de su zona), lo sigue
+		tramo a tramo y, si en 3 s no avanza, lo vuelve a buscar. Sin camino
+		posible devuelve "sinruta" (el que llama elige otra cosa) y, mientras,
+		va en recta.
+	]]
+	local lagunasNoob = {}
+	for _, o in ipairs(obstacles) do
+		if o.name:sub(1, 6) == "laguna" then
+			table.insert(lagunasNoob, o)
+		end
+	end
+	-- (lo que se puede pisar no cambia: se guarda por casilla de 2 studs y
+	-- zona, una vez que el mapa de obstáculos ya llegó)
+	local libreGuardado, libreSinMapa = {}, {}
+	local function libreNoobCalc(a, p)
+		local b = Lobby.biomeAt(p)
+		if not b or b.id ~= a.biome then
+			return false
+		end
+		if bloqueado(a, p) then
+			return false
+		end
+		for _, o in ipairs(lagunasNoob) do
+			if flat(p - o.at).Magnitude < o.r then
+				return false
+			end
+		end
+		return true
+	end
+	local function libreNoob(a, p)
+		-- (mientras no llega el mapa, en otra tabla: luego se tira)
+		local tabla = ocupado and libreGuardado or libreSinMapa
+		local g = tabla[a.biome]
+		if not g then
+			g = {}
+			tabla[a.biome] = g
+		end
+		local k = math.floor(p.X / 2) * 100000 + math.floor(p.Z / 2)
+		local v = g[k]
+		if v == nil then
+			v = libreNoobCalc(a, Vector3.new(math.floor(p.X / 2) * 2 + 1, p.Y, math.floor(p.Z / 2) * 2 + 1))
+			g[k] = v
+		end
+		return v
+	end
+	local rutasFrame, rutasEnFrame = -1, 0
+	local function irA(a, goal, speed, dt, now)
+		goal = Vector3.new(goal.X, groundY, goal.Z)
+		local r = a.ruta
+		local movido = r and flat(r.goal - goal).Magnitude or 0
+		-- (si el destino se mueve, p. ej. un animal: se recalcula si se fue
+		-- lejos o, poco a poco, cada segundo y medio)
+		if not r or movido > 8 or (movido > 2.5 and now - r.t0 > 1.5) then
+			if rutasFrame ~= now then
+				rutasFrame, rutasEnFrame = now, 0
+			end
+			if rutasEnFrame < 3 then
+				-- (como mucho tres búsquedas por fotograma)
+				rutasEnFrame += 1
+				local pts = RutasNoob and RutasNoob.buscar(Vector3.new(a.pos.X, groundY, a.pos.Z), goal, function(p)
+					return libreNoob(a, p)
+				end, 3000)
+				r = { goal = goal, pts = pts, i = 2, ultimaPos = a.pos, ultimoAvance = now, t0 = now }
+				a.ruta = r
+			elseif not (r and r.pts) then
+				-- le toca esperar un fotograma (si ya tenía ruta, sigue con ella)
+				a.speedNow = 0
+				return false
+			end
+		end
+		if not r.pts then
+			-- sin camino: no se va a ciegas (en recta podría salirse de su
+			-- zona o pisar algo); se da por terminado y el que llama elige otra
+			-- cosa
+			a.speedNow = 0
+			a.ruta = nil
+			return true, "sinruta"
+		end
+		local p = r.pts[r.i]
+		if not p then
+			a.ruta = nil
+			return true
+		end
+		local ultimo = r.i >= #r.pts
+		if stepToward(a, p, speed, dt) then
+			r.i += 1
+			if ultimo then
+				a.ruta = nil
+				return true
+			end
+		end
+		-- ¿trabado? (en 3 s sin avanzar un stud): se busca otra vez
+		if flat(a.pos - r.ultimaPos).Magnitude > 1 then
+			r.ultimaPos, r.ultimoAvance = a.pos, now
+		elseif now - r.ultimoAvance > 3 then
+			a.ruta = nil
+		end
+		return false
+	end
+	self.irA = irA
+
 	-- Mantener a alguien dentro de su zona (la presa que huye, la manada...).
 	local function clampToBiome(a, p)
 		if okSpot(a, p) then
@@ -2459,6 +2648,12 @@ function LobbyFauna.create(folder)
 	local function clip(a, nombre, now)
 		if a.clip ~= nombre then
 			a.clip, a.clipT0 = nombre, now
+			-- (22/11/2026) la cara según lo que hace (siempre sonriendo)
+			local face = a.body and a.body.ropa and a.body.ropa.face
+			if face and RopaNoob and RopaNoob.CARAS then
+				local cara = RopaNoob.CARA_CLIP[nombre]
+				face.Texture = cara and RopaNoob.CARAS[cara] or RopaNoob.CARA_NORMAL
+			end
 		end
 	end
 	local function noobThink(a, now, dt)
@@ -2527,7 +2722,7 @@ function LobbyFauna.create(folder)
 				end
 			end
 		elseif s.state == "stroll" then
-			if stepToward(a, s.goal, a.def.speed, dt) then
+			if irA(a, s.goal, a.def.speed, dt, now) then
 				s.state, s.untilT = "idle", now + rng:NextNumber(2, 5)
 			end
 		elseif s.state == "walk" then
@@ -2539,7 +2734,7 @@ function LobbyFauna.create(folder)
 			local away = flat(a.pos - an.pos)
 			away = away.Magnitude > 0.1 and away.Unit or Vector3.new(1, 0, 0)
 			local goal = an.pos + away * (2.2 + (an.body.len or 1) * 0.45)
-			if stepToward(a, Vector3.new(goal.X, groundY, goal.Z), a.def.speed, dt) then
+			if irA(a, goal, a.def.speed, dt, now) then
 				a.yaw = yawTo(flat(an.pos - a.pos))
 				if s.task == "ride" then
 					s.state, s.untilT = "ride", now + rng:NextNumber(14, 24)
@@ -2596,7 +2791,7 @@ function LobbyFauna.create(folder)
 				s.state, s.untilT = "idle", now + rng:NextNumber(2, 4)
 			end
 		elseif s.state == "leave" then
-			if stepToward(a, noobPortalPos(a), a.def.speed, dt) then
+			if irA(a, noobPortalPos(a), a.def.speed, dt, now) then
 				a.wave = true
 				self.say(a, "👋", 1.2)
 				s.state, s.untilT = "hidden", now + rng:NextNumber(10, 25)
@@ -2727,14 +2922,26 @@ function LobbyFauna.create(folder)
 			clip(a, "idle", now)
 			if now > t.hasta then
 				local ocupadas = {}
+				local hayPareja = false
 				for _, o in ipairs(trabajadores(a.biome)) do
 					if o ~= a and o.trabajo and o.trabajo.act then
 						ocupadas[o.trabajo.act.id] = true
+						if o.trabajo.act.tipo == "pareja" then
+							hayPareja = true
+						end
 					end
 				end
 				local act = Actividades.elegir(a.biome, a.recientes or {}, ocupadas, rng)
 				if not act then
 					t.hasta = now + 5
+					return
+				end
+				if act.tipo == "pareja" and hayPareja then
+					-- (una sola pareja charlando por zona: que no estén todos de cháchara)
+					a.recientes = a.recientes or {}
+					table.insert(a.recientes, 1, act.id)
+					a.recientes[4] = nil
+					t.hasta = now + 0.5
 					return
 				end
 				if act.tipo == "pareja" then
@@ -2768,7 +2975,13 @@ function LobbyFauna.create(folder)
 		local act = t.act
 		if t.fase == "ir" then
 			clip(a, a.speedNow > 0.3 and "walk" or "idle", now)
-			if stepToward(a, t.goal, a.def.speed, dt) then
+			local llego, estado = irA(a, t.goal, a.def.speed, dt, now)
+			if estado == "sinruta" then
+				-- no hay forma de llegar: otra actividad
+				terminar(a, now)
+				return
+			end
+			if llego then
 				if act.tipo == "ruta" then
 					t.fase, t.hacia = "cargar", t.B
 				elseif act.tipo == "circuito" then
@@ -2816,7 +3029,13 @@ function LobbyFauna.create(folder)
 					t.parada = nil
 					t.hacia = (t.hacia == t.A) and t.B or t.A
 				end
-			elseif stepToward(a, t.hacia, a.def.speed * 0.75, dt) then
+			elseif (function()
+				local llego, estado = irA(a, t.hacia, a.def.speed * 0.75, dt, now)
+				if estado == "sinruta" then
+					t.viajes = 0
+				end
+				return llego
+			end)() then
 				t.viajes -= 1
 				if t.viajes <= 0 then
 					terminar(a, now)

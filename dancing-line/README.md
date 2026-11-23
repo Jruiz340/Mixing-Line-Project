@@ -6842,3 +6842,35 @@ nada moviéndose en el cielo. Lo hecho:
   arqueólogos con pala y prismáticos en el desierto; prismáticos en la sabana;
   picar hielo en el lago helado y cortar leña en el invierno. Trabajan un rato,
   descansan y cambian de punto.
+
+### PUEBLITOS: zonas más largas, un pueblo en cada una y la vida de los noobs (22/11/2026; el dueño: "que se sienta vivo... noobs llevando carretillas, cultivando, pruebas de tiro en el oeste... que no se repitan, cada zona como su mini pueblito", "si te hace falta espacio haces más espacio, cuevas de minería o cosas subterráneas, no hay excusa de cosas mediocres"; visto con Play)
+- **Zonas más largas** hacia fuera, sin quitar sitio a las demás: `Lobby.BIOME_RING.outer` de 466 a **596** y `GROUND_RADIUS` de 480 a **610**. Con ellas se movieron los peñascos (178), la pared invisible, el bosque del fondo, la ladera (`BiomasVida`, ya sin números a mano), el portal de los noobs, el mapa de obstáculos (`MAPA.lado` 620), las montañas (800-880), las nubes y la niebla (fin 1150).
+- **Un pueblito por zona** (`PueblosZonas.luau`, se arma en `Lobby.biomes` antes que las escenas, así lo demás se aparta), en la franja nueva:
+  - una **plaza** con su centro: pozo, fogata, campana, tótem, molino de agua, fuente, baobab o escultura de hielo;
+  - **4 casas** alrededor y **2 calles** con vecinos, del estilo de su zona: dos aguas con nieve, pagodas, casas sobre pilotes, fachadas falsas del oeste, azoteas y cúpulas, chozas redondas;
+  - cada casa con su **oficio** en la puerta: yunque y fragua, horno, leñera, telar, tinajas, secadero, carro, mesa;
+  - **mercado** con puestos, **4 huertos** con valla y su cultivo, y un **camino con faroles** buscado sin pisar lagunas ni sitios;
+  - al fondo, **lo característico de la zona** (el dueño: "la cueva era un ejemplo, no en todas"):
+    - solo el **oeste** tiene la **MINA DE ORO** con escalera a una sala bajo tierra (terreno vaciado, techo de roca), vetas y montón;
+    - los demás: **silos** (granja), **aserradero** con rueda de agua (otoño), **santuario** pagoda de tres pisos con gong (bambú), **árbol gigante** con casa y puente colgante (selva), **noria** con alberca y descanso de caravana (desierto), **lapa**, la gran choza de reuniones con tambores (sabana), y **termas** humeantes con sauna (invierno).
+- **ACTIVIDADES de los noobs de oficio** (`ActividadesNoob.luau` + `oficioThink` en `LobbyFauna`): **8 por zona**.
+  - Eligen una actividad que no hayan hecho hace poco y que no esté haciendo otro; como mucho, una pareja charlando por zona.
+  - Hay cuatro tipos:
+    - **fijo**: tiro al blanco, guitarra, yunque, horno, pescar, picar hielo, meditar...
+    - **ruta**: carretillas con su carga, sacos, tablones, leña, cubos, jarras, la vagoneta de la mina...
+    - **pareja**: charlar, regatear, guerra de bolas de nieve...
+    - **circuito**: patinar en el lago helado.
+  - Los sitios de las escenas se publican en `ReplicatedStorage.LobbySitiosVida`.
+- **RUTAS** (`RutasNoob.luau`; el dueño: "se quedan trabados caminando sobre las vallas, no llegan a su punto"):
+  - Los noobs buscan el camino con **A\*** en la rejilla de 2 studs del mapa de obstáculos, sin cortar esquinas, sin lagunas y sin salirse de su zona.
+  - Alisan el camino (tramos rectos, giros en las esquinas).
+  - Si en 3 s no avanzan, vuelven a buscar. Si no hay camino, no van a ciegas: eligen otra cosa.
+  - Lo pisable se guarda por casilla, y como mucho hacen 3 búsquedas por fotograma.
+- **SOMBREROS Y ACCESORIOS** (`RopaNoob`; el dueño: "algunos sombreros se ven muy arriba; 20-25 variables bien ejecutadas de sombreros y accesorios por sección; expresiones distintas conservando la sonrisa"):
+  - **32 sombreros**: 19 nuevos generados en Studio (bombín, boina, gorra plana, pescador, minero, cocinero, chistera, kufiya, kufi, jardinero, cazador, borla, gaucho, canotier, cinta, trampero, sheriff, palma, gele). Todos ajustados en una fila de prueba; los que flotaban, bajados.
+  - **Accesorios de piezas**: cinturón, cinturón de herramientas, faja, bandolera con bolso, cartuchera, bufanda, collar, collar de cuentas, delantal, pañuelo al cuello, placa, cadena de reloj, cantimplora, gafas, gafas de sol, pluma y flor en el sombrero.
+  - **24 LOOKS por zona** (`RopaNoob.LOOKS`): sombrero + tinte + 1-2 accesorios con los colores de la zona. Se eligen aparte del traje: 20 trajes × 24 looks.
+  - **CARAS** según lo que hacen, siempre sonriendo: gusto, concentrado, risa, guiño, sonrojado, esfuerzo, soñador y carcajada (`tools/noobs/caras.ps1` las dibuja).
+- **Pruebas**:
+  - El tope de piezas del parque es 55 000.
+  - En `LobbyFauna.spec`: 64 noobs de oficio, 280 s simulados, y se cede el turno para que Studio no corte la prueba.

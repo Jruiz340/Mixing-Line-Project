@@ -106,7 +106,7 @@ return function(t)
 			t.ok(a.pos == a.pos, a.kind .. " sin NaN")
 			if a.mode ~= "circle" and a.mode ~= "follow" and not a.def.fly and a.biome ~= "parque" then
 				local b = Lobby.biomeAt(a.pos)
-				t.ok(b ~= nil and b.id == a.biome, a.kind .. " en su zona")
+				t.ok(b ~= nil and b.id == a.biome, a.kind .. " en su zona (" .. tostring(a.mode) .. " " .. tostring(a.biome) .. " r=" .. math.floor(r) .. " estado=" .. tostring(a.noob and a.noob.state or (a.trabajo and a.trabajo.fase)) .. " act=" .. tostring(a.trabajo and a.trabajo.act and a.trabajo.act.id) .. " oculto=" .. tostring(a.hidden) .. ")")
 			end
 		end
 		for _, kind in ipairs({ "zorro", "coyote", "leona", "zorroartico" }) do
@@ -137,6 +137,11 @@ return function(t)
 		-- veces en 100 s ningún noob llegaba a montar: la prueba fallaba al azar)
 		-- (22/11/2026: 280 s; las zonas son más largas y el portal está más lejos)
 		for k = 1, 700 do
+			-- (22/11/2026: con las rutas de los noobs la prueba es larga: se
+			-- cede el turno de vez en cuando para que Studio no la corte)
+			if k % 20 == 0 and task then
+				task.wait()
+			end
 			fauna.step(t0 + k * 0.4, 0.4, Lobby.ORIGIN, true, true)
 			for _, n in ipairs(noobs) do
 				local s = n.noob
