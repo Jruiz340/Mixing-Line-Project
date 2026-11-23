@@ -51,7 +51,11 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   noria, lapa, termas). Noobs con RUTAS A* (`RutasNoob.luau`, no pisan vallas ni
   se traban), 32 sombreros (19 nuevos) bien colocados, accesorios de piezas,
   24 LOOKS por zona y CARAS según lo que hacen (`RopaNoob`). README "PUEBLITOS".
-  FALTA: confirmar que se baja por la escalera de la mina del oeste.
+  Escalera de la mina del oeste comprobada (se baja hasta la sala).
+- HECHO el 22/11 (noche 2, SIN publicar, guardado): NOOBS VIVOS: charlas por
+  turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
+  se abren; `Puerta_/Dentro_/Alto_` en PueblosZonas), botón "Saludar", martillo
+  con anticipación y partículas al golpear (`AnimNoob.golpe`). README "Noobs VIVOS".
 - El dueño prueba casi todo él mismo; habrá una sesión de pruebas con varios
   jugadores (Dúo, Comba, juegos de mesa). Los NIVELES se dejan para el final A
   PROPÓSITO (memoria `estrategia-niveles-al-final`).
