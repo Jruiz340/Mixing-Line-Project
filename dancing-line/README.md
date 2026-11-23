@@ -6917,3 +6917,12 @@ nada moviéndose en el cielo. Lo hecho:
   - la campana de la plaza del bambú y su mazo.
 - **Fuegos que titilan** (etiqueta `Parpadea`): la luz de fraguas, hogueras, antorchas de la plaza y antorchas de los caminos sube y baja como una llama.
 - (23/11/2026, el dueño: "el botón para hablar con los noobs tapa todo en celular, mejor no hablar con ellos") **sin botón "Saludar"** en los noobs (`BOTON_SALUDAR = false` en `LobbyFauna.start`; los animales siguen con su "Acariciar").
+
+### Pulido: nada se atraviesa en los pueblos (23/11/2026; el dueño: "sigue puliendo detalles"; revisado con Play)
+- **Revisión automática de solapes** en los 8 pueblos: cosas cuyo centro cae dentro de una casa, un puesto, un huerto, el montón o las vetas. Salieron 98, ahora 0:
+  - las casas de la plaza se metían en las primeras de las calles laterales: ahora van a ±40°/±140° (antes ±48°/±132°) y las calles empiezan 5 studs más fuera (casas en 37, 59 y 81; banderines en 48 y 70);
+  - los puestos del mercado se metían en las casas de la plaza: ahora van a los lados de la plaza (±65°, a 21 del centro);
+  - el montón de la mina del oeste estaba dentro de los establos: ahora va junto a la calle de la mina.
+- **Nombres repetidos** que confundían a los noobs (iban al sitio equivocado y la puerta no se abría):
+  - el aserradero grande del otoño ahora se llama "Serreria" (la casa del pueblo sigue siendo "Aserradero");
+  - la casa "Mercado" del otoño es ahora el "ALMACÉN" (así no choca con los puestos).

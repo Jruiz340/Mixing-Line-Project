@@ -59,6 +59,7 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   todo en AmbienteZonas. README "Más vida".
 - 23/11: quitado el botón "Saludar" de los noobs (tapaba la pantalla en móvil;
   BOTON_SALUDAR = false). PUBLICADO (v978).
+- 23/11: pulido sin solapes en los pueblos (README "nada se atraviesa"). SIN publicar.
   (etiqueta `RuedaGira`, AmbienteZonas), silos distintos. README "Pulido".
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que

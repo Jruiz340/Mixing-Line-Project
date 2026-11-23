@@ -154,7 +154,7 @@ local REMATE_ACT = {
 	otono = {
 		{ id = "troncos", tipo = "fijo", clip = "chop", sitio = "Troncos", r = 3.5, peso = 3 },
 		{ id = "tablones_mercado", tipo = "ruta", clip = "carry_tablones", de = "Tablones", a = "Mercado", viajes = 2, rDe = 3, rA = 3, peso = 2 },
-		{ id = "aserradero", tipo = "fijo", clip = "hammer", sitio = "Aserradero", r = 4 },
+		{ id = "aserradero", tipo = "fijo", clip = "hammer", sitio = "Serreria", r = 4 },
 	},
 	bambu = {
 		{ id = "santuario_meditar", tipo = "fijo", clip = "meditate", sitio = "Santuario", r = 5, peso = 2 },

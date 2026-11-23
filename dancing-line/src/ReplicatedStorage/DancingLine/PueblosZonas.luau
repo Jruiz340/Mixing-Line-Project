@@ -554,7 +554,7 @@ B.otono = {
 		{ "Aserradero", "ASERRADERO", "lena", w = 14 },
 		{ "Herreria", "HERRERÍA", "yunque", w = 11, pared = rgb(120, 112, 104), paredMat = M.Cobblestone },
 		{ "Posada", "POSADA", "mesa", w = 13 },
-		{ "Mercado", "MERCADO", "cajas", w = 11 },
+		{ "Almacen", "ALMACÉN", "cajas", w = 11 }, -- (no "Mercado": así se llaman los puestos)
 		{ "Mieleria", "MIEL", "tinajas", w = 10, pared = rgb(170, 120, 70) },
 		{ "CasaLenador", nil, "lena", w = 10 },
 	},
@@ -1429,7 +1429,7 @@ end
 -- los troncos esperando
 function REMATE.otono(g, cf, est, rng, H, taken, sitio)
 	local m = Instance.new("Model")
-	m.Name = "Aserradero"
+	m.Name = "Serreria" -- (no "Aserradero": así se llama una casa del pueblo)
 	m.Parent = g
 	local K = marco(m, cf)
 	local madera, oscura = rgb(134, 96, 66), rgb(84, 58, 40)
@@ -1472,7 +1472,7 @@ function REMATE.otono(g, cf, est, rng, H, taken, sitio)
 	for i = 0, 4 do
 		K.b("Tablon", V(1.2, 0.3, 6), -5 + (i % 2) * 0.2, 0.55 + i * 0.32, -1.5, rgb(186, 140, 96), M.WoodPlanks)
 	end
-	sitio("Aserradero", (cf * CFrame.new(0, 0, 3)).Position)
+	sitio("Serreria", (cf * CFrame.new(0, 0, 3)).Position)
 	sitio("Troncos", (cf * CFrame.new(-11, 0, 1)).Position)
 	sitio("Tablones", (cf * CFrame.new(-5, 0, -4)).Position)
 	table.insert(taken, { (cf * CFrame.new(0, 0, 9)).Position, 17 })
@@ -1898,7 +1898,9 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 	end
 	local n = 0
 	-- alrededor de la plaza
-	for _, ang in ipairs({ -48, 48, -132, 132 }) do
+	-- (23/11/2026: de ±48/±132 a ±40/±140 y las calles 5 studs más fuera: se
+	-- metían en las primeras casas de las calles laterales)
+	for _, ang in ipairs({ -40, 40, -140, 140 }) do
 		n += 1
 		local a = math.rad(ang)
 		local p = enPlaza(math.sin(a) * 32, -math.cos(a) * 32)
@@ -1906,7 +1908,7 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 	end
 	-- las dos calles laterales
 	for _, lado in ipairs({ -1, 1 }) do
-		local x0, x1 = lado * (PZ.PLAZA_RADIO - 1), lado * 96
+		local x0, x1 = lado * (PZ.PLAZA_RADIO - 1), lado * 100
 		if H.tfill then
 			local a, c = enPlaza(x0, 0), enPlaza(x1, 0)
 			local mid = (a + c) / 2
@@ -1915,7 +1917,7 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 		for k = 0, 12 do
 			table.insert(taken, { enPlaza(x0 + (x1 - x0) * k / 12, 0), 5 })
 		end
-		for j, x in ipairs({ 32, 54, 76 }) do
+		for j, x in ipairs({ 37, 59, 81 }) do
 			for _, acera in ipairs({ -1, 1 }) do
 				local p = enPlaza(lado * x + acera * lado * (j == 2 and 1.5 or 0), acera * 14.5)
 				local mira = enPlaza(lado * x, 0)
@@ -1934,8 +1936,8 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 	end
 	-- LOS PUESTOS del mercado: en la plaza, a los lados de la calle que va al parque
 	for j, pu in ipairs(est.puestos) do
-		local a = math.rad(j == 1 and -24 or 24)
-		local p = enPlaza(math.sin(a) * 23, -math.cos(a) * 23)
+		local a = math.rad(j == 1 and -65 or 65) -- (23/11/2026: antes ±24, dentro de las casas de la plaza)
+		local p = enPlaza(math.sin(a) * 21, -math.cos(a) * 21)
 		local pm2 = Instance.new("Model")
 		pm2.Name = j == 1 and "Mercado" or "Mercado2"
 		pm2.Parent = g
@@ -1965,7 +1967,7 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 		end
 		table.insert(colores, CREMA)
 		for _, lado in ipairs({ -1, 1 }) do
-			for _, x in ipairs({ 43, 65 }) do
+			for _, x in ipairs({ 48, 70 }) do
 				local a, c = enPlaza(lado * x, -10.5), enPlaza(lado * x, 10.5)
 				local y = BY + 10.5
 				local A, Cc = V(a.X, y, a.Z), V(c.X, y, c.Z)
@@ -2043,7 +2045,7 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 		sitio("Vetas", (CFrame.lookAt(pv, Pc) * CFrame.new(0, 0, -3)).Position)
 		table.insert(taken, { pv, 5 })
 		-- y el montón de lo sacado, junto a la plaza (a donde llevan la vagoneta)
-		local pmon = enPlaza(16, 30)
+		local pmon = enPlaza(9, 31) -- (23/11/2026: antes en 16, 30, dentro de los establos)
 		local mon = Instance.new("Model")
 		mon.Name = "Monton"
 		mon.Parent = g
