@@ -439,12 +439,40 @@ function AmbienteZonas.start()
 		end
 	end
 	self.encender = encender
+	--[[
+		(23/11/2026) LAS RUEDAS QUE GIRAN (PueblosZonas: la noria del desierto,
+		la rueda de agua del aserradero...): modelos con la etiqueta "RuedaGira"
+		y su centro, eje y velocidad. Giran solo cerca de la cámara.
+	]]
+	local CS = game:GetService("CollectionService")
+	local ruedas, ruedasMirado = {}, -99
+	local function girarRuedas(now)
+		if now - ruedasMirado > 5 then
+			ruedasMirado = now
+			for _, m in ipairs(CS:GetTagged("RuedaGira")) do
+				if m:IsA("Model") and not ruedas[m] and #m:GetChildren() > 0 then
+					ruedas[m] = { base = m:GetPivot(), centro = m:GetAttribute("Centro"), eje = m:GetAttribute("Eje"), vel = m:GetAttribute("Vel") or 0.4 }
+				end
+			end
+		end
+		local cam = workspace.CurrentCamera
+		local ojo = cam and cam.CFrame.Position or Vector3.zero
+		for m, r in pairs(ruedas) do
+			if not m.Parent then
+				ruedas[m] = nil
+			elseif r.centro and r.eje and (r.centro - ojo).Magnitude < 160 then
+				local giro = CFrame.new(r.centro) * CFrame.fromAxisAngle(r.eje, now * r.vel) * CFrame.new(-r.centro)
+				m:PivotTo(giro * r.base)
+			end
+		end
+	end
 	local acum = 0
 	self.conn = RunService.Heartbeat:Connect(function(dt)
 		if actual and not self.paused then
 			local now = os.clock()
 			moverAves(now)
 			peces(now)
+			girarRuedas(now)
 		end
 		acum += dt
 		if acum < 0.1 then

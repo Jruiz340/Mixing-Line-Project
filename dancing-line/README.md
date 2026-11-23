@@ -6891,3 +6891,16 @@ nada moviéndose en el cielo. Lo hecho:
   - El martillo sube despacio, baja de golpe y rebota.
   - En el momento del impacto cada herramienta suelta lo suyo, solo en el cliente: chispas en el yunque, astillas en la leña, tierra con la azada y la pala, esquirlas de hielo, hojas con el machete.
 - **Caras**: "concentrado" y "esfuerzo" redibujadas (antes, con las cejas hacia el centro, parecían enfadados).
+
+### Pulido de los pueblitos (23/11/2026; el dueño: "publica y sigue puliendo"; visto con Play)
+- Comprobado con Play:
+  - las puertas giran 100° al entrar y salir;
+  - en la selva los noobs suben la escalera de su casa sobre pilotes (hasta 3,5 de alto);
+  - los golpes de herramienta sueltan sus partículas.
+- **Árbol gigante** (selva):
+  - la copa va en racimos alrededor, con lianas colgando (antes eran tres losas planas);
+  - lleva faroles de papel con luz en las plataformas;
+  - el árbol pequeño del puente tiene copa de verdad (antes parecía una mesa).
+- **Noria** (desierto): una llanta de tablas con radios y cangilones (antes un disco con otro de arena encima: parecía un espejo).
+- **Las ruedas giran**: la noria y la rueda del aserradero son modelos con la etiqueta `RuedaGira` (centro, eje y velocidad). `AmbienteZonas` las hace girar despacio, solo cerca de la cámara y en el cliente.
+- **Silos**: uno de chapa limpia y otro oxidado (antes los dos parecían iguales).

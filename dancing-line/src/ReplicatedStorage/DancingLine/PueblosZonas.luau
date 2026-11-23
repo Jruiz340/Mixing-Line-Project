@@ -99,6 +99,20 @@ local function marco(parent, cf)
 	return K
 end
 
+-- (23/11/2026) una RUEDA QUE GIRA: un modelo con la etiqueta "RuedaGira"
+-- (el cliente, AmbienteZonas, lo hace girar despacio cuando estás cerca)
+local function ruedaQueGira(parent, nombre, centro, eje, vel)
+	local rg = Instance.new("Model")
+	rg.Name = nombre
+	rg:SetAttribute("Centro", centro)
+	rg:SetAttribute("Eje", eje)
+	rg:SetAttribute("Vel", vel)
+	pcall(function()
+		game:GetService("CollectionService"):AddTag(rg, "RuedaGira")
+	end)
+	rg.Parent = parent
+	return rg
+end
 local function luz(part, color, rango, brillo)
 	local l = Instance.new("PointLight")
 	l.Color = color or rgb(255, 206, 140)
@@ -1339,7 +1353,7 @@ function REMATE.granja(g, cf, est, rng, H, taken, sitio)
 	for _, sx in ipairs({ -1, 1 }) do
 		local K = marco(m, cf * CFrame.new(sx * 6, 0, 8))
 		local chapa = sx == 1 and rgb(176, 178, 180) or rgb(160, 92, 76)
-		K.cil("Silo", 18, 7, 0, 9, 0, chapa, M.CorrodedMetal, true)
+		K.cil("Silo", 18, 7, 0, 9, 0, chapa, sx == 1 and M.DiamondPlate or M.CorrodedMetal, true)
 		for k = 1, 4 do
 			K.cil("Aro", 0.3, 7.15, 0, k * 3.8, 0, rgb(90, 88, 88), M.Metal)
 		end
@@ -1405,9 +1419,11 @@ function REMATE.otono(g, cf, est, rng, H, taken, sitio)
 		H.tfill("FillBlock", c * CFrame.new(0, -2.6, 0), V(4, 2.4, 22), M.Water)
 	end
 	KR.rueda("Eje", 3, 0.8, 0, 4.5, 0, rgb(70, 66, 66), M.Metal)
-	KR.rueda("Rueda", 0.5, 9, 2, 4.5, 0, oscura, M.WoodPlanks)
+	local cfR = cf * CFrame.new(9.5, 0, 9)
+	local KG = marco(ruedaQueGira(m, "RuedaAgua", (cfR * CFrame.new(2, 4.5, 0)).Position, cfR.RightVector, 0.6), cfR)
+	KG.rueda("Rueda", 0.5, 9, 2, 4.5, 0, oscura, M.WoodPlanks)
 	for k = 0, 7 do
-		KR.b("Pala", V(1.4, 0.3, 2.2), 2, 4.5, 0, madera, M.WoodPlanks, false, CFrame.Angles(k * math.pi / 4, 0, 0) * CFrame.new(0, 4.2, 0))
+		KG.b("Pala", V(1.4, 0.3, 2.2), 2, 4.5, 0, madera, M.WoodPlanks, false, CFrame.Angles(k * math.pi / 4, 0, 0) * CFrame.new(0, 4.2, 0))
 	end
 	-- los troncos apilados y los tablones ya cortados
 	for fila = 0, 2 do
@@ -1502,6 +1518,28 @@ function REMATE.selva(g, cf, est, rng, H, taken, sitio)
 	for k, c in ipairs({ { 16, 26 }, { 12, 29.5 }, { 8, 32.5 } }) do
 		K.b("Copa", V(c[1], 3.2, c[1]), 0, c[2], 0, hoja:Lerp(rgb(0, 0, 0), (k % 2) * 0.08), M.LeafyGrass, false, CFrame.Angles(0, k * 0.4, 0))
 	end
+	-- (23/11/2026) la copa en racimos alrededor (antes tres losas planas) y
+	-- lianas que cuelgan
+	for k = 0, 9 do
+		local ang = k / 10 * math.pi * 2 + 0.3
+		local r = 7 + (k % 3) * 1.6
+		local s = 4.2 + (k % 4) * 0.9
+		K.b("Racimo", V(s, s * 0.75, s), math.cos(ang) * r, 25.5 + (k % 3) * 1.4, math.sin(ang) * r, hoja:Lerp(rgb(255, 255, 255), (k % 3) * 0.05):Lerp(rgb(0, 0, 0), (k % 2) * 0.07), M.LeafyGrass, false, CFrame.Angles(0, ang, (k % 2) * 0.1))
+	end
+	for k = 0, 7 do
+		local ang = k / 8 * math.pi * 2 + 0.7
+		local r = 6.5 + (k % 2) * 2
+		local largo = 5 + (k % 3) * 2.5
+		K.b("Liana", V(0.25, largo, 0.25), math.cos(ang) * r, 24.5 - largo / 2, math.sin(ang) * r, rgb(70, 104, 56), M.Grass)
+		K.b("HojaLiana", V(0.7, 0.4, 0.15), math.cos(ang) * r, 24.5 - largo + 0.3, math.sin(ang) * r, rgb(84, 124, 64), M.Grass, false, CFrame.Angles(0, ang, 0))
+	end
+	-- faroles de papel en las plataformas (de noche se ve vivo)
+	for _, f in ipairs({ { 5.6, 9.6, 5.6 }, { -5.6, 9.6, -5.6 }, { 4.2, 17.6, -4.2 }, { -5.6, 9.6, 5.6 } }) do
+		K.b("FarolCuerda", V(0.08, 0.8, 0.08), f[1], f[2] + 0.5, f[3], rgb(80, 60, 40), M.Fabric)
+		local farol = K.b("FarolPapel", V(0.6, 0.75, 0.6), f[1], f[2], f[3], rgb(255, 190, 110), M.Neon)
+		farol.CastShadow = false
+		luz(farol, rgb(255, 180, 110), 14, 0.9)
+	end
 	for _, pl in ipairs({ { 8, 12 }, { 16, 9 } }) do
 		local y, s = pl[1], pl[2]
 		K.b("Plataforma", V(s, 0.5, s), 0, y, 0, tabla, M.WoodPlanks, true)
@@ -1535,7 +1573,12 @@ function REMATE.selva(g, cf, est, rng, H, taken, sitio)
 	-- el puente colgante a un árbol pequeño
 	local KP = marco(m, cf * CFrame.new(-14, 0, 6))
 	KP.cil("TroncoPeque", 12, 2.4, 0, 6, 0, tronco, M.Wood, true)
-	KP.b("CopaPeque", V(8, 2.4, 8), 0, 12.4, 0, hoja, M.LeafyGrass)
+	KP.b("CopaPeque", V(7, 2.4, 7), 0, 12.4, 0, hoja, M.LeafyGrass)
+	for k = 0, 4 do
+		local ang = k / 5 * math.pi * 2
+		KP.b("RacimoPeque", V(3.4, 2.6, 3.4), math.cos(ang) * 3.4, 12 + (k % 2) * 1.2, math.sin(ang) * 3.4, hoja:Lerp(rgb(0, 0, 0), (k % 2) * 0.08), M.LeafyGrass, false, CFrame.Angles(0, ang, 0))
+	end
+	KP.b("CopaPequeTop", V(4, 2, 4), 0, 14.2, 0, hoja:Lerp(rgb(255, 255, 255), 0.05), M.LeafyGrass)
 	KP.b("Rellano", V(4, 0.4, 4), 0, 8, 0, tabla, M.WoodPlanks, true)
 	local a, c = (cf * CFrame.new(-12, 8, 6)).Position, (cf * CFrame.new(-6, 8, 9)).Position
 	local n = 7
@@ -1570,11 +1613,21 @@ function REMATE.desierto(g, cf, est, rng, H, taken, sitio)
 		K.b("Pilar", V(1.2, 10, 1.2), sx * 1.5, 5, 0, piedra, M.Sandstone, true)
 	end
 	K.rueda("Eje", 4, 0.6, 0, 9, 0, madera, M.Wood)
-	K.rueda("Rueda", 0.6, 11, 0, 9, 0, madera, M.WoodPlanks, CFrame.Angles(0, 0, 0))
-	K.rueda("RuedaHueco", 0.7, 9.6, 0, 9, 0, rgb(206, 186, 150), M.Sand)
+	-- (23/11/2026) la rueda: una llanta de tablas y sus radios (antes un disco
+	-- macizo con otro de arena encima: parecía un espejo); gira despacio
+	local cfN = cf * CFrame.new(0, 0, 8)
+	local KN = marco(ruedaQueGira(m, "RuedaNoria", (cfN * CFrame.new(0, 9, 0)).Position, cfN.RightVector, 0.35), cfN)
+	for k = 0, 15 do
+		local ang = k / 16 * math.pi * 2
+		KN.b("Llanta", V(0.6, 0.55, 2.3), 0, 9 + math.cos(ang) * 5.2, math.sin(ang) * 5.2, madera, M.WoodPlanks, false, CFrame.Angles(ang, 0, 0))
+	end
+	for k = 0, 7 do
+		KN.b("Radio", V(0.35, 9.4, 0.4), 0, 9, 0, madera, M.Wood, false, CFrame.Angles(k * math.pi / 8, 0, 0))
+	end
+	KN.rueda("Cubo", 0.9, 1.6, 0, 9, 0, madera:Lerp(rgb(0, 0, 0), 0.2), M.Wood)
 	for k = 0, 9 do
 		local ang = k / 10 * math.pi * 2
-		K.b("Cangilon", V(0.8, 0.8, 0.8), 0.6, 9 + math.cos(ang) * 5.2, math.sin(ang) * 5.2, rgb(170, 100, 70), M.Slate, false, CFrame.Angles(ang, 0, 0))
+		KN.b("Cangilon", V(0.8, 0.8, 0.8), 0.6, 9 + math.cos(ang) * 5.2, math.sin(ang) * 5.2, rgb(170, 100, 70), M.Slate, false, CFrame.Angles(ang, 0, 0))
 	end
 	-- la alberca donde cae el agua
 	local KA = marco(m, cf * CFrame.new(7, 0, 8))
