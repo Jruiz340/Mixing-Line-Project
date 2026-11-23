@@ -6904,3 +6904,15 @@ nada moviéndose en el cielo. Lo hecho:
 - **Noria** (desierto): una llanta de tablas con radios y cangilones (antes un disco con otro de arena encima: parecía un espejo).
 - **Las ruedas giran**: la noria y la rueda del aserradero son modelos con la etiqueta `RuedaGira` (centro, eje y velocidad). `AmbienteZonas` las hace girar despacio, solo cerca de la cámara y en el cliente.
 - **Silos**: uno de chapa limpia y otro oxidado (antes los dos parecían iguales).
+
+### Más vida y cosas que se mueven; noobs sin globos de texto (23/11/2026; el dueño: "sigue añadiendo más vida y cosas dinámicas a los biomas" y "que los noobs no tengan globos de texto"; visto con Play)
+- **Sin globos de texto**: los bocadillos quedan apagados (`BOCADILLOS = false` en `LobbyFauna`). Las charlas siguen por turnos con sus gestos (hablar, escuchar, reír) y sus caras; el saludo, con la mano y la cara.
+- **Lo que gira** (etiqueta `RuedaGira`; `AmbienteZonas` lo gira en el cliente, solo cerca de la cámara y ahora también en el parque):
+  - las aspas de los dos molinos (`Lobby.aspasQueGiran`: el de la granja y el del jardín del parque);
+  - las aspas de la bomba de agua de la plaza del oeste;
+  - la noria y la rueda del aserradero.
+- **Lo que se mece con el viento** (etiqueta `Balancea`: pivote, eje, amplitud, frecuencia; un vaivén con racha):
+  - banderines de colores cruzando las calles laterales de cada pueblo (32 cuerdas);
+  - ropa tendida detrás de las casas (24 tendederos);
+  - la campana de la plaza del bambú y su mazo.
+- **Fuegos que titilan** (etiqueta `Parpadea`): la luz de fraguas, hogueras, antorchas de la plaza y antorchas de los caminos sube y baja como una llama.

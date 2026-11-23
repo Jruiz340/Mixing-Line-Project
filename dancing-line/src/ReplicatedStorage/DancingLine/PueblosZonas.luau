@@ -145,7 +145,29 @@ local function fuego(part, size)
 	f.Color = rgb(255, 150, 60)
 	f.SecondaryColor = rgb(255, 210, 120)
 	f.Parent = part
+	-- (23/11/2026) su luz titila (AmbienteZonas, etiqueta "Parpadea")
+	pcall(function()
+		game:GetService("CollectionService"):AddTag(part, "Parpadea")
+	end)
 	return f
+end
+-- (23/11/2026) algo que SE BALANCEA con el viento (banderines, ropa tendida,
+-- la campana): un modelo con la etiqueta "Balancea", el punto de giro, el
+-- eje, cuánto (radianes) y cada cuánto (vueltas por segundo); lo mueve el
+-- cliente (AmbienteZonas)
+local function balancea(parent, nombre, pivote, eje, amp, freq)
+	local m = Instance.new("Model")
+	m.Name = nombre
+	m:SetAttribute("Pivote", pivote)
+	m:SetAttribute("Eje", eje)
+	m:SetAttribute("Amp", amp)
+	m:SetAttribute("Freq", freq)
+	m:SetAttribute("Fase", (pivote.X * 0.37 + pivote.Z * 0.21) % 6.28)
+	pcall(function()
+		game:GetService("CollectionService"):AddTag(m, "Balancea")
+	end)
+	m.Parent = parent
+	return m
 end
 -- un letrero de madera con letras crema
 local function letrero(K, texto, x, y, z, ancho, madera)
@@ -679,9 +701,14 @@ function CENTRO.campana(K)
 	end
 	K.b("TejadoCampana", V(6.4, 0.5, 6.4), 0, 7, 0, rgb(70, 74, 84), M.Slate)
 	K.b("TejadoCampana2", V(4.4, 0.5, 4.4), 0, 7.5, 0, rgb(60, 64, 74), M.Slate)
-	local cam = K.bola("Campana", 2.2, 0, 5, 0, rgb(150, 120, 70), M.Metal)
+	-- la campana se mece despacio colgada de la viga (23/11/2026)
+	local KC = marco(balancea(K.m, "CampanaMece", (K.cf * CFrame.new(0, 6.6, 0)).Position, K.cf.RightVector, 0.09, 0.22), K.cf)
+	KC.b("CampanaCuerda", V(0.15, 0.9, 0.15), 0, 6.4, 0, rgb(120, 90, 60), M.Fabric)
+	local cam = KC.bola("Campana", 2.2, 0, 5, 0, rgb(150, 120, 70), M.Metal)
 	cam.Size = V(2.2, 2.6, 2.2)
-	K.b("Mazo", V(0.4, 0.4, 3), 2.6, 5, 0, rgb(120, 90, 60), M.Wood)
+	local KM = marco(balancea(K.m, "MazoMece", (K.cf * CFrame.new(2.6, 6.6, 0)).Position, K.cf.LookVector, 0.12, 0.3), K.cf)
+	KM.b("MazoCuerda", V(0.1, 1.4, 0.1), 2.6, 5.9, 0, rgb(120, 90, 60), M.Fabric)
+	KM.b("Mazo", V(0.4, 0.4, 3), 2.6, 5, 0, rgb(120, 90, 60), M.Wood)
 end
 function CENTRO.totem(K)
 	local caras = { rgb(150, 90, 60), rgb(120, 140, 80), rgb(170, 120, 60), rgb(110, 80, 60) }
@@ -710,8 +737,19 @@ function CENTRO.abrevadero(K)
 	K.b("AguaAbrevadero", V(5.6, 0.2, 1.6), 0, 1.3, 0, rgb(80, 110, 120), M.Glass)
 	-- la bomba de agua con su molino
 	K.b("TorreMolino", V(0.5, 12, 0.5), 3.8, 6, 0, madera, M.Wood)
+	-- las aspas de la bomba giran con el viento (23/11/2026)
+	local rg = Instance.new("Model")
+	rg.Name = "AspasBomba"
+	rg:SetAttribute("Centro", (K.cf * CFrame.new(3.8, 12, -0.4)).Position)
+	rg:SetAttribute("Eje", K.cf.LookVector)
+	rg:SetAttribute("Vel", 1.1)
+	pcall(function()
+		game:GetService("CollectionService"):AddTag(rg, "RuedaGira")
+	end)
+	rg.Parent = K.m
+	local KA = marco(rg, K.cf)
 	for i = 0, 7 do
-		K.b("Aspa", V(0.2, 2.6, 0.9), 3.8, 12, -0.4, rgb(180, 170, 160), M.Metal, false, CFrame.Angles(0, 0, i * math.pi / 4) * CFrame.new(0, 1.4, 0))
+		KA.b("Aspa", V(0.2, 2.6, 0.9), 3.8, 12, -0.4, rgb(180, 170, 160), M.Metal, false, CFrame.Angles(0, 0, i * math.pi / 4) * CFrame.new(0, 1.4, 0))
 	end
 	K.b("Cola", V(0.2, 1.4, 2.6), 3.8, 12, 1.4, rgb(150, 60, 50), M.Metal)
 	for _, s in ipairs({ -1, 1 }) do
@@ -1912,6 +1950,69 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 			campo(g, CFrame.lookAt(p, V(Pc.X, BY, Pc.Z)), est, b, H, rng, j)
 			table.insert(taken, { p, 16 })
 			sitio(j == 1 and "Campo" or ("Campo" .. j), p)
+		end
+	end
+	-- (23/11/2026) BANDERINES sobre las calles laterales: cuerdas con
+	-- banderitas de los colores de la zona, de un lado a otro, que el viento
+	-- mece (Balancea)
+	do
+		local colores = {}
+		for _, pu in ipairs(est.puestos) do
+			table.insert(colores, pu[1])
+			for _, c in ipairs(pu[2]) do
+				table.insert(colores, c)
+			end
+		end
+		table.insert(colores, CREMA)
+		for _, lado in ipairs({ -1, 1 }) do
+			for _, x in ipairs({ 43, 65 }) do
+				local a, c = enPlaza(lado * x, -10.5), enPlaza(lado * x, 10.5)
+				local y = BY + 10.5
+				local A, Cc = V(a.X, y, a.Z), V(c.X, y, c.Z)
+				local eje = (Cc - A).Unit
+				local mb = balancea(g, "Banderines", (A + Cc) / 2, eje, 0.22, 0.35)
+				pieza(mb, "Cuerda", V(0.08, 0.08, (Cc - A).Magnitude), CFrame.lookAt((A + Cc) / 2, Cc), rgb(120, 100, 80), M.Fabric)
+				local n = 9
+				for k = 1, n do
+					-- la cuerda cuelga un poco por el medio
+					local u = k / (n + 1)
+					local p = A:Lerp(Cc, u) - V(0, math.sin(u * math.pi) * 0.9, 0)
+					local col = colores[((k + x) % #colores) + 1]
+					cuna(mb, "Banderin", V(0.08, 1.1, 0.9), CFrame.lookAt(p, p + eje) * CFrame.new(0, -0.55, 0) * CFrame.Angles(math.rad(180), math.rad(90), 0), col, M.Fabric)
+				end
+				-- los postes en cada acera
+				for _, q in ipairs({ A, Cc }) do
+					pieza(g, "PosteBanderines", V(0.35, 10.6, 0.35), CFrame.new(q.X, BY + 5.3, q.Z), rgb(100, 72, 50), M.Wood, true)
+				end
+				table.insert(taken, { a, 1.5 })
+				table.insert(taken, { c, 1.5 })
+			end
+		end
+	end
+	-- (23/11/2026) ROPA TENDIDA entre dos postes, detrás de las casas: la que
+	-- cada zona se pone (los colores de su mercado); se mece con el viento
+	do
+		for j, pos in ipairs({ { -44, -27 }, { 44, -27 }, { -40, 30 } }) do
+			local p = enPlaza(pos[1], pos[2])
+			if H.free and H.free(taken, p, 5) then
+				local cf = CFrame.lookAt(p, V(Pc.X, BY, Pc.Z)) * CFrame.Angles(0, math.rad(90), 0)
+				local A, Cc = (cf * CFrame.new(0, 3.6, -3.2)).Position, (cf * CFrame.new(0, 3.6, 3.2)).Position
+				for _, q in ipairs({ A, Cc }) do
+					pieza(g, "PosteTendedero", V(0.3, 3.8, 0.3), CFrame.new(q.X, BY + 1.9, q.Z), rgb(110, 80, 56), M.Wood, true)
+				end
+				local mt = balancea(g, "RopaTendida", (A + Cc) / 2, (Cc - A).Unit, 0.18, 0.45)
+				pieza(mt, "Cuerda", V(0.06, 0.06, 6.4), CFrame.lookAt((A + Cc) / 2, Cc), rgb(200, 190, 170), M.Fabric)
+				local tonos = est.puestos[1][2]
+				for k = 0, 4 do
+					local u = (k + 0.7) / 5.6
+					local q = A:Lerp(Cc, u) - V(0, math.sin(u * math.pi) * 0.25, 0)
+					local col = (k % 2 == 0) and tonos[(k % #tonos) + 1] or CREMA
+					local alto = (k % 3 == 0) and 1.6 or 1.1
+					pieza(mt, "Prenda", V(0.08, alto, 0.9), CFrame.lookAt(q, q + (Cc - A)) * CFrame.new(0, -alto / 2, 0), col, M.Fabric)
+				end
+				table.insert(taken, { p, 4 })
+			end
+			local _ = j
 		end
 	end
 	-- AL FONDO DE LA CALLE MAYOR: en el oeste, la MINA de oro (con su sala

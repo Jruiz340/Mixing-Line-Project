@@ -3730,7 +3730,11 @@ local function windmillGarden(model, g)
 	local group, k = gardenKit(model, g.id, g.at[1], g.at[2])
 	-- el patio de tierra
 	k.cyl("MillYard", 0.2, 24, -8, 0.02, -2, rgb(112, 90, 66), Enum.Material.Ground, true).CastShadow = false
-	decor("molino", group, k.facing(-6, 0, -10), { scale = 2.2, yaw = 0, tint = rgb(118, 90, 64), tintAmount = 0.62 })
+	do
+		local cfM = k.facing(-6, 0, -10)
+		local mol = decor("molino", group, cfM, { scale = 2.2, yaw = 0, tint = rgb(118, 90, 64), tintAmount = 0.62 })
+		Lobby.aspasQueGiran(mol, cfM, 2.2)
+	end
 	for row = 0, 1 do
 		for col = 0, 5 do
 			decor("girasol", group, k.facing(1 + col * 2.8 + (row % 2) * 1.4, 0, 2.5 + row * 3.4), { yaw = 0, scale = 1.25, tint = rgb(150, 120, 80), tintAmount = 0.3 })
@@ -5375,6 +5379,37 @@ local BY = Lobby.BIOME_Y
 -- (Fase 8, 04/11/2026) En las zonas, lo de Decor lleva un tinte calido mas
 -- fuerte que en el parque: los colores de cada tema quedan apagados y casan
 -- con el atardecer del campamento.
+-- (23/11/2026, el dueño: "más vida y cosas dinámicas") las aspas del molino
+-- de Decor, aparte en un modelo con la etiqueta "RuedaGira" (centro en el
+-- buje, eje hacia delante): el cliente (AmbienteZonas) las hace girar.
+-- `cf` y `s`: el marco y la escala con que se puso el molino.
+function Lobby.aspasQueGiran(model, cf, s)
+	if not model then
+		return
+	end
+	pcall(function()
+		local hub = cf * CFrame.new(0, 7.4 * s, -1.7 * s)
+		local aspas = Instance.new("Model")
+		aspas.Name = "AspasMolino"
+		local n = 0
+		for _, p in ipairs(model:GetDescendants()) do
+			if p:IsA("BasePart") then
+				local l = cf:PointToObjectSpace(p.Position)
+				if l.Z < -1.62 * s and l.Y > 4.6 * s then
+					p.Parent = aspas
+					n += 1
+				end
+			end
+		end
+		if n > 0 then
+			aspas:SetAttribute("Centro", hub.Position)
+			aspas:SetAttribute("Eje", cf.LookVector)
+			aspas:SetAttribute("Vel", 0.55)
+			game:GetService("CollectionService"):AddTag(aspas, "RuedaGira")
+			aspas.Parent = model
+		end
+	end)
+end
 local function bdecor(id, parent, cf, opts)
 	opts = table.clone(opts or {})
 	opts.tintAmount = opts.tintAmount or 0.42
@@ -5772,6 +5807,10 @@ local function pathLamp(group, at, face, style)
 		fire.Heat = 4
 		fire.Parent = flame
 		light = flame
+		-- (23/11/2026) su luz titila como una llama (AmbienteZonas)
+		pcall(function()
+			game:GetService("CollectionService"):AddTag(flame, "Parpadea")
+		end)
 	else
 		local metal = rgb(56, 52, 60)
 		local post = Scenery.block(m, at, Vector3.new(0.3, 5.2, 0.3), metal, 0, Enum.Material.Metal)

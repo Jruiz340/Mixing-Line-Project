@@ -348,7 +348,10 @@ function E.granja(C, Lobby)
 		local p = C.sitio(-3, 420, 8)
 		if p then
 			-- (21/11/2026: las aspas, que en Decor van a -z, miran al camino; antes al revés)
-			C.d("molino", C.kit(p).facing(0, 0, 0), { scale = 2.6, yaw = 0 })
+			local cfM = C.kit(p).facing(0, 0, 0)
+			local mol = C.d("molino", cfM, { scale = 2.6, yaw = 0 })
+			-- (23/11/2026) y sus aspas giran (AmbienteZonas)
+			Lobby.aspasQueGiran(mol, cfM, 2.6)
 		end
 	end
 	-- EL POZO, junto a la casa

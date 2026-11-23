@@ -466,13 +466,75 @@ function AmbienteZonas.start()
 			end
 		end
 	end
+	--[[
+		(23/11/2026, el dueño: "más vida y cosas dinámicas") LO QUE SE MECE
+		(etiqueta "Balancea": banderines, ropa tendida, la campana; pivote,
+		eje, amplitud y frecuencia) y LOS FUEGOS QUE TITILAN (etiqueta
+		"Parpadea": su luz sube y baja como una llama). Solo cerca de la cámara.
+	]]
+	local meces, mecesMirado = {}, -99
+	local fuegos, fuegosMirado = {}, -99
+	local function mecer(now)
+		if now - mecesMirado > 5 then
+			mecesMirado = now
+			for _, m in ipairs(CS:GetTagged("Balancea")) do
+				if m:IsA("Model") and not meces[m] and #m:GetChildren() > 0 then
+					meces[m] = {
+						base = m:GetPivot(), pivote = m:GetAttribute("Pivote"), eje = m:GetAttribute("Eje"),
+						amp = m:GetAttribute("Amp") or 0.15, freq = m:GetAttribute("Freq") or 0.4, fase = m:GetAttribute("Fase") or 0,
+					}
+				end
+			end
+		end
+		local cam = workspace.CurrentCamera
+		local ojo = cam and cam.CFrame.Position or Vector3.zero
+		for m, r in pairs(meces) do
+			if not m.Parent then
+				meces[m] = nil
+			elseif r.pivote and r.eje and (r.pivote - ojo).Magnitude < 140 then
+				-- un vaivén con un poco de racha (dos ondas)
+				local ang = r.amp * (math.sin(now * r.freq * 6.283 + r.fase) * 0.8 + math.sin(now * r.freq * 2.7 + r.fase * 1.7) * 0.2)
+				m:PivotTo(CFrame.new(r.pivote) * CFrame.fromAxisAngle(r.eje, ang) * CFrame.new(-r.pivote) * r.base)
+			end
+		end
+	end
+	local function titilar(now)
+		if now - fuegosMirado > 5 then
+			fuegosMirado = now
+			for _, p in ipairs(CS:GetTagged("Parpadea")) do
+				if p:IsA("BasePart") and not fuegos[p] then
+					local l = p:FindFirstChildWhichIsA("PointLight")
+					if l then
+						fuegos[p] = { luz = l, base = l.Brightness, fase = (p.Position.X + p.Position.Z) % 10 }
+					end
+				end
+			end
+		end
+		local cam = workspace.CurrentCamera
+		local ojo = cam and cam.CFrame.Position or Vector3.zero
+		for p, f in pairs(fuegos) do
+			if not p.Parent then
+				fuegos[p] = nil
+			elseif (p.Position - ojo).Magnitude < 120 then
+				local t = now * 7 + f.fase
+				f.luz.Brightness = f.base * (0.82 + 0.12 * math.sin(t) + 0.08 * math.sin(t * 2.3 + 1) + 0.05 * math.sin(t * 5.1))
+			end
+		end
+	end
 	local acum = 0
 	self.conn = RunService.Heartbeat:Connect(function(dt)
+		if not self.paused then
+			-- (las ruedas, lo que se mece y los fuegos: también en el parque,
+			-- como el molino del jardín)
+			local now = os.clock()
+			girarRuedas(now)
+			mecer(now)
+			titilar(now)
+		end
 		if actual and not self.paused then
 			local now = os.clock()
 			moverAves(now)
 			peces(now)
-			girarRuedas(now)
 		end
 		acum += dt
 		if acum < 0.1 then

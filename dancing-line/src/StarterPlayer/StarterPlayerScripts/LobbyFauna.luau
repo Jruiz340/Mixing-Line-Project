@@ -2824,8 +2824,12 @@ function LobbyFauna.create(folder)
 		se ve de cerca). PUERTAS: al entrar o salir de casa, la puerta se abre
 		y se cierra (en el cliente).
 	]]
+	-- (23/11/2026, el dueño: "que los noobs no tengan globos de texto") los
+	-- bocadillos quedan apagados: las charlas siguen por turnos (gestos,
+	-- escuchar, reír y las caras), pero sin texto
+	local BOCADILLOS = false
 	local function burbuja(a, texto, dur)
-		if not (texto and a.body and a.body.model) then
+		if not BOCADILLOS or not (texto and a.body and a.body.model) then
 			return
 		end
 		local head = a.body.model:FindFirstChild("Head")
