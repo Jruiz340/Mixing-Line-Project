@@ -52,8 +52,7 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   se traban), 32 sombreros (19 nuevos) bien colocados, accesorios de piezas,
   24 LOOKS por zona y CARAS según lo que hacen (`RopaNoob`). README "PUEBLITOS".
   Escalera de la mina del oeste comprobada (se baja hasta la sala).
-- HECHO el 23/11 (PUBLICADO lo de los noobs vivos; el pulido de después SIN
-  publicar, guardado): árbol gigante, noria con radios y ruedas que giran
+- HECHO el 23/11 (PUBLICADO todo, v975): árbol gigante, noria con radios y ruedas que giran
   (etiqueta `RuedaGira`, AmbienteZonas), silos distintos. README "Pulido".
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
