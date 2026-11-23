@@ -6916,3 +6916,4 @@ nada moviéndose en el cielo. Lo hecho:
   - ropa tendida detrás de las casas (24 tendederos);
   - la campana de la plaza del bambú y su mazo.
 - **Fuegos que titilan** (etiqueta `Parpadea`): la luz de fraguas, hogueras, antorchas de la plaza y antorchas de los caminos sube y baja como una llama.
+- (23/11/2026, el dueño: "el botón para hablar con los noobs tapa todo en celular, mejor no hablar con ellos") **sin botón "Saludar"** en los noobs (`BOTON_SALUDAR = false` en `LobbyFauna.start`; los animales siguen con su "Acariciar").

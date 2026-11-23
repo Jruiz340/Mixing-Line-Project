@@ -3781,7 +3781,10 @@ function LobbyFauna.start()
 	end
 	-- (22/11/2026, el dueño: "que todo sea bien interactivo") un "Saludar" en
 	-- cada noob: se para, se gira hacia ti, te saluda y te dice algo
-	for _, a in ipairs(self.animals) do
+	-- (23/11/2026, el dueño: "el botón para hablar con los noobs tapa todo en
+	-- celular, mejor no hablar con ellos") apagado; self.saludar sigue ahí
+	local BOTON_SALUDAR = false
+	for _, a in ipairs(BOTON_SALUDAR and self.animals or {}) do
 		local head = a.kind == "noob" and a.body.model and a.body.model:FindFirstChild("Head")
 		if head then
 			local prompt = Instance.new("ProximityPrompt")
