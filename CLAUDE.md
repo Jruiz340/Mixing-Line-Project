@@ -58,7 +58,7 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   (Balancea: banderines, ropa tendida, campana) y fuegos que titilan (Parpadea),
   todo en AmbienteZonas. README "Más vida".
 - 23/11: quitado el botón "Saludar" de los noobs (tapaba la pantalla en móvil;
-  BOTON_SALUDAR = false). SIN publicar.
+  BOTON_SALUDAR = false). PUBLICADO (v978).
   (etiqueta `RuedaGira`, AmbienteZonas), silos distintos. README "Pulido".
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
