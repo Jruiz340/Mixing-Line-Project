@@ -638,6 +638,150 @@ function C.marshmallow(t, a)
 	return p, { "malvavisco", 1 }, { "barril_asiento" }
 end
 
+--[[
+	(22/11/2026, el dueño: "que los noobs tengan buenas animaciones con sus
+	herramientas y que cuando hablan se sientan vivos")
+	  - ESCUCHAR y REÍR: el que no habla en una charla asiente, ladea la
+	    cabeza, se cruza de brazos o pone las manos en la cintura; la risa
+	    sacude los hombros y echa la cabeza atrás.
+	  - EL MARTILLO con anticipación: sube despacio, baja de golpe, rebota y
+	    descansa un instante (antes subía y bajaba como una máquina).
+	  - LOS GOLPES se notan: cada herramienta, en su momento de impacto,
+	    suelta lo suyo (golpe = { tipo, periodo, momento del ciclo, distancia
+	    delante, altura }): chispas en el yunque, astillas en la leña, tierra
+	    con la azada y la pala, esquirlas de hielo y hojas con el machete.
+]]
+function C.listen(t, a)
+	local ph = a.phase or 0
+	local p = C.idle(t, a)
+	local modo = math.floor((ph * 10) % 3)
+	-- asentir de vez en cuando
+	local asiente = math.max(0, sin(t * 0.9 + ph) - 0.6) * 2.5
+	p.hp = 0.05 + asiente * 0.18 * sin(t * 9)
+	p.hr = sin(t * 0.5 + ph) * 0.12
+	if modo == 0 then
+		-- brazos cruzados
+		p.rap, p.ray, p.raa = 1.2, -0.95, 0.15
+		p.lap, p.lay, p.laa = 1.1, 0.95, 0.15
+	elseif modo == 1 then
+		-- manos en la cintura
+		p.raa, p.laa = 0.75, 0.75
+		p.rap, p.lap = -0.25, -0.25
+	else
+		-- una mano en la barbilla, pensando
+		p.rap, p.ray, p.raa = 2.0, -0.5, -0.35
+		p.lap, p.lay, p.laa = 1.0, 0.8, 0.1
+	end
+	return p
+end
+function C.laugh(t, a)
+	local p = C.idle(t, a)
+	local sacude = abs(sin(t * 14))
+	p.tp = -0.12 + sacude * 0.05
+	p.hp = -0.35 + sacude * 0.06
+	p.ty = sin(t * 3) * 0.1
+	p.rap, p.raa = 0.55 + sacude * 0.1, -0.2
+	p.lap, p.laa = 0.55 + sacude * 0.1, -0.2
+	return p
+end
+-- charlar (el que habla): manos que acompañan, un paso de peso a otro y la
+-- cabeza que busca al otro
+function C.talk(t, a)
+	local ph = a.phase or 0
+	local p = C.idle(t, a)
+	local g1, g2 = math.max(0, sin(t * 2.1 + ph)), math.max(0, sin(t * 1.6 + ph + 2))
+	local enfasis = math.max(0, sin(t * 0.8 + ph) - 0.5) * 2
+	p.rap = 0.25 + g1 * (0.9 + enfasis * 0.6)
+	p.ray = -0.35 * g1
+	p.raa = 0.12 + 0.12 * sin(t * 6 + ph)
+	p.lap = 0.15 + g2 * 0.75
+	p.lay = 0.35 * g2
+	p.laa = 0.1 + 0.25 * enfasis
+	p.hp = sin(t * 2.6 + ph) * 0.1 - 0.04 * enfasis
+	p.hy = sin(t * 0.7 + ph) * 0.18
+	p.ty = sin(t * 0.45 + ph) * 0.12
+	p.tr = sin(t * 0.45 + ph) * 0.05
+	return p
+end
+function C.hammer(t, a)
+	local ciclo = (t + (a.phase or 0) * 0.3) % 1.15
+	local sube = ease(ciclo, 0, 0.62)
+	local baja = ease(ciclo, 0.62, 0.72)
+	local rebote = ciclo > 0.72 and math.max(0, sin((ciclo - 0.72) * 14)) * 0.15 * (1 - ease(ciclo, 0.72, 1.0)) or 0
+	local brazo = 0.6 + 1.25 * sube * (1 - baja) + rebote
+	return { ry = -0.9, tp = 0.4 + 0.12 * baja * (1 - ease(ciclo, 0.8, 1.1)), hp = 0.35 + 0.08 * baja, rap = brazo, raa = -0.1, lap = 0.7, laa = -0.15, rlp = 1.35, llp = 0.2 }, { "martillo", 1 }, { "tablas" }
+end
+local function conGolpe(nombre, golpe)
+	local f = C[nombre]
+	if not f then
+		return
+	end
+	C[nombre] = function(t, a, c)
+		local p, mano, suelo = f(t, a, c)
+		return p, mano, suelo, golpe
+	end
+end
+conGolpe("chop", { "astillas", 1.7, 0.52, 2.5, 1.35 })
+conGolpe("icepick", { "hielo", 1.5, 0.52, 2.8, 0.7 })
+conGolpe("hoe", { "tierra", 1.8, 0.47, 2.4, 0.2 })
+conGolpe("shovel", { "tierra", 2.4, 0.21, 1.8, 0.2 })
+conGolpe("machete", { "hojas", 1.4, 0.54, 2.0, 2.4 })
+conGolpe("hammer", { "golpe", 1.15, 0.63, 1.85, 0.5 })
+
+-- LAS PARTÍCULAS DE LOS GOLPES: un emisor por tipo, que se mueve al sitio
+-- del golpe y suelta unas cuantas (en el cliente; nada por la red)
+local EMISORES = {}
+local TIPOS_GOLPE = {
+	chispas = { color = { rgb(255, 210, 120), rgb(255, 120, 40) }, n = 9, vel = { 6, 11 }, vida = { 0.25, 0.5 }, tam = 0.16, grav = -40, luz = 1, textura = "rbxasset://textures/particles/sparkles_main.dds" },
+	astillas = { color = { rgb(176, 130, 86), rgb(130, 92, 60) }, n = 6, vel = { 5, 9 }, vida = { 0.5, 0.8 }, tam = 0.22, grav = -45 },
+	tierra = { color = { rgb(120, 92, 66), rgb(96, 74, 54) }, n = 7, vel = { 3, 6 }, vida = { 0.5, 0.9 }, tam = 0.35, grav = -30 },
+	hielo = { color = { rgb(220, 240, 255), rgb(170, 214, 240) }, n = 8, vel = { 5, 9 }, vida = { 0.4, 0.7 }, tam = 0.2, grav = -45 },
+	hojas = { color = { rgb(96, 140, 70), rgb(70, 110, 56) }, n = 6, vel = { 3, 6 }, vida = { 0.8, 1.3 }, tam = 0.3, grav = -12 },
+	golpe = { color = { rgb(200, 180, 150), rgb(160, 140, 110) }, n = 4, vel = { 2, 4 }, vida = { 0.3, 0.5 }, tam = 0.25, grav = -20 },
+}
+local function emisor(tipo)
+	local e = EMISORES[tipo]
+	if e then
+		return e
+	end
+	local d = TIPOS_GOLPE[tipo]
+	if not d then
+		return nil
+	end
+	local at = Instance.new("Attachment")
+	at.Name = "GolpeNoob_" .. tipo
+	at.Parent = workspace.Terrain
+	local pe = Instance.new("ParticleEmitter")
+	pe.Enabled = false
+	pe.Texture = d.textura or "rbxasset://textures/particles/sparkles_main.dds"
+	pe.Color = ColorSequence.new(d.color[1], d.color[2])
+	pe.Size = NumberSequence.new(d.tam, d.tam * 0.4)
+	pe.Lifetime = NumberRange.new(d.vida[1], d.vida[2])
+	pe.Speed = NumberRange.new(d.vel[1], d.vel[2])
+	pe.SpreadAngle = Vector2.new(55, 55)
+	pe.Acceleration = Vector3.new(0, d.grav, 0)
+	pe.EmissionDirection = Enum.NormalId.Top
+	pe.LightEmission = d.luz or 0
+	pe.Rotation = NumberRange.new(0, 360)
+	pe.RotSpeed = NumberRange.new(-200, 200)
+	if tipo == "tierra" or tipo == "golpe" then
+		-- la tierra y el polvo, en nubecillas
+		pe.Texture = "rbxasset://textures/particles/smoke_main.dds"
+		pe.Transparency = NumberSequence.new(0.35, 1)
+	end
+	pe.Parent = at
+	e = { at = at, pe = pe, n = d.n }
+	EMISORES[tipo] = e
+	return e
+end
+function AnimNoob.golpe(tipo, pos)
+	local e = emisor(tipo)
+	if e then
+		e.at.WorldPosition = pos
+		e.pe:Emit(e.n)
+	end
+end
+
 AnimNoob.CLIPS = C
 AnimNoob.OFICIOS = { "rake", "hoe", "water", "chop", "icepick", "sweep", "shovel", "pan", "lasso", "binoculars", "machete", "pick" }
 
@@ -732,7 +876,22 @@ function AnimNoob.poner(st, a, now, base, c, outP, outC)
 		st.mezcla0 = now
 	end
 	local f = C[nombre] or C.idle
-	local p, mano, suelo = f(now - st.desde, a, c)
+	local p, mano, suelo, golpe = f(now - st.desde, a, c)
+	-- el momento del golpe de la herramienta: sus partículas
+	if golpe then
+		local fase = ((now - st.desde) % golpe[2]) / golpe[2]
+		local antes = st.faseGolpe
+		if antes and fase >= golpe[3] and (antes < golpe[3] or antes > fase) then
+			local tipo = golpe[1]
+			if tipo == "golpe" and a.golpeTipo then
+				tipo = a.golpeTipo -- (el martillo en el yunque echa chispas)
+			end
+			AnimNoob.golpe(tipo, (base * CFrame.new(0, golpe[5], -golpe[4])).Position)
+		end
+		st.faseGolpe = fase
+	else
+		st.faseGolpe = nil
+	end
 	-- mezcla con la pose anterior (0,3 s)
 	local m = st.desdePose and clamp((now - (st.mezcla0 or now)) / 0.3, 0, 1) or 1
 	if m < 1 then

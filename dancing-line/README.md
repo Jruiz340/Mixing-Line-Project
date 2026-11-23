@@ -6874,3 +6874,20 @@ nada moviéndose en el cielo. Lo hecho:
 - **Pruebas**:
   - El tope de piezas del parque es 55 000.
   - En `LobbyFauna.spec`: 64 noobs de oficio, 280 s simulados, y se cede el turno para que Studio no corte la prueba.
+
+### Noobs VIVOS: charlas por turnos, bocadillos, casas, saludo y golpes que se notan (22/11/2026; el dueño: "que todo sea bien interactivo, que los noobs tengan buenas animaciones con sus herramientas, que cuando hablan se sientan vivos, que entren a sus casitas, que tengan sus tareas bien programadas"; visto con Play)
+- **Charlas por turnos**:
+  - El que empieza la charla lleva la conversación (frases de `FrasesNoob.luau`: comunes y de cada zona, sin reglas de juego).
+  - El que habla gesticula (`talk`, cara de risa); el otro escucha (`listen`: asiente, se cruza de brazos, manos en la cintura o en la barbilla).
+  - Al acabar, a veces se ríen los dos (`laugh`, cara de carcajada).
+  - **Bocadillos** sobre la cabeza (madera oscura, letra crema, solo de cerca).
+  - Trabajando, de vez en cuando dicen algo ("Ya casi termino").
+- **Entran en sus casas**: actividad `casa` (a la suya, que les toca la primera vez) y `visita` (a otra).
+  - Van a la puerta (`Puerta_<casa>`), la puerta se abre hacia dentro sobre su bisagra, cruzan, se quedan dentro 10-26 s, salen y la puerta se cierra.
+  - En las casas sobre pilotes de la selva suben y bajan la escalera.
+  - A veces se despiden ("¡Ahora vuelvo!").
+- **Saludar**: cada noob tiene un botón "Saludar" (E). Al pulsarlo deja lo que hace, se gira hacia el jugador, saluda con la mano y le dice algo de su zona; luego sigue con lo suyo.
+- **Herramientas con peso**:
+  - El martillo sube despacio, baja de golpe y rebota.
+  - En el momento del impacto cada herramienta suelta lo suyo, solo en el cliente: chispas en el yunque, astillas en la leña, tierra con la azada y la pala, esquirlas de hielo, hojas con el machete.
+- **Caras**: "concentrado" y "esfuerzo" redibujadas (antes, con las cejas hacia el centro, parecían enfadados).

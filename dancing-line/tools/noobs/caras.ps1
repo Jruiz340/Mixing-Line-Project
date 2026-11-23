@@ -20,7 +20,8 @@ function OjosNormales($g) { $g.FillEllipse($relleno, 92, 88, 16, 30); $g.FillEll
 function OjosCerrados($g) { $p = Lapiz 7; $g.DrawArc($p, 86, 92, 28, 22, 200, 140); $g.DrawArc($p, 142, 92, 28, 22, 200, 140) }
 function OjosConcentrados($g) {
 	$g.FillEllipse($relleno, 92, 96, 16, 20); $g.FillEllipse($relleno, 148, 96, 16, 20)
-	$p = Lapiz 6; $g.DrawLine($p, 86, 88, 112, 94); $g.DrawLine($p, 170, 88, 144, 94)
+	# cejas un poco alzadas por fuera y rectas (concentrado pero contento; antes, hacia el centro, parecía enfadado)
+	$p = Lapiz 5; $g.DrawArc($p, 86, 80, 28, 14, 200, 140); $g.DrawArc($p, 142, 80, 28, 14, 200, 140)
 }
 function OjosSonadores($g) {
 	$g.FillPie($relleno, 90, 92, 20, 26, 0, 180); $g.FillPie($relleno, 146, 92, 20, 26, 0, 180)
@@ -50,7 +51,7 @@ $caras = [ordered]@{
 	risa       = { param($g) OjosNormales $g; Risa $g }
 	guino      = { param($g) Guino $g; SonrisaGrande $g }
 	sonrojado  = { param($g) OjosNormales $g; Sonrisa $g; Mejillas $g }
-	esfuerzo   = { param($g) OjosConcentrados $g; Dientes $g }
+	esfuerzo   = { param($g) OjosCerrados $g; Dientes $g; Mejillas $g }
 	sonador    = { param($g) OjosSonadores $g; Sonrisa $g }
 	carcajada  = { param($g) OjosCerrados $g; Risa $g; Mejillas $g }
 }

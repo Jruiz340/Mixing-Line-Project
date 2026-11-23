@@ -186,6 +186,10 @@ for zona, lista in pairs(A.ZONAS) do
 	for _, act in ipairs(REMATE_ACT[zona] or {}) do
 		table.insert(lista, act)
 	end
+	-- (22/11/2026) entrar en casa: a la suya (descansar, comer) o de visita a
+	-- otra (la panadería, la herrería, un vecino)
+	table.insert(lista, { id = "casa", tipo = "casa", peso = 3 })
+	table.insert(lista, { id = "visita", tipo = "casa", visita = true, peso = 2 })
 	for _, act in ipairs({
 		{ id = "mercado", tipo = "pareja", clip = "talk", sitio = "Mercado", r = 2, sep = 3.6, peso = 2 },
 		{ id = "mercado2", tipo = "pareja", clip = "talk", sitio = "Mercado2", r = 2, sep = 3.6 },
@@ -205,6 +209,31 @@ for zona, lista in pairs(A.ZONAS) do
 	}) do
 		table.insert(lista, act)
 	end
+end
+
+-- (22/11/2026) Las casas de un pueblo con puerta (los nombres, sin prefijo).
+local casasGuardadas = {}
+function A.casas(zona)
+	local c = casasGuardadas[zona]
+	if c then
+		return c
+	end
+	local f = ReplicatedStorage:FindFirstChild("LobbySitiosVida")
+	if not f then
+		return {}
+	end
+	c = {}
+	local pre = zona .. "_Puerta_"
+	for k in pairs(f:GetAttributes()) do
+		if k:sub(1, #pre) == pre then
+			table.insert(c, k:sub(#pre + 1))
+		end
+	end
+	table.sort(c)
+	if #c > 0 then
+		casasGuardadas[zona] = c
+	end
+	return c
 end
 
 -- Dónde está un sitio (escena de BiomasVida o sitio de LANDMARKS), o nil.
@@ -239,7 +268,13 @@ function A.elegir(zona, recientes, ocupadas, rng)
 			local ok = not reciente and (not estricto or not ocupadas[act.id])
 			-- (que exista su sitio)
 			local sitio = act.sitio or act.de
-			if ok and A.donde(zona, sitio) and (not act.a or A.donde(zona, act.a)) then
+			if ok and act.tipo == "casa" then
+				ok = #A.casas(zona) > 0
+				if ok then
+					table.insert(c, act)
+					total += act.peso or 1
+				end
+			elseif ok and A.donde(zona, sitio) and (not act.a or A.donde(zona, act.a)) then
 				table.insert(c, act)
 				total += act.peso or 1
 			end

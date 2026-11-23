@@ -1667,6 +1667,8 @@ function REMATE.invierno(g, cf, est, rng, H, taken, sitio)
 	-- la sauna de troncos con nieve en el tejado
 	local cfS = cf * CFrame.new(9, 0, 9) * CFrame.Angles(0, math.rad(-90), 0)
 	casa(m, "Sauna", cfS, { tipo = "aguas", w = 8, d = 7, h = 5, pared = rgb(120, 86, 60), paredMat = M.Wood, techo = rgb(80, 76, 80), chimenea = true, nieve = true, sencilla = true, letrero = "SAUNA" })
+	sitio("Puerta_Sauna", (cfS * CFrame.new(0, 0, -3.5 - 1.7)).Position)
+	sitio("Dentro_Sauna", (cfS * CFrame.new(0, 0, -3.5 + 1.4)).Position)
 	-- el tendedero de toallas y dos cubos de madera
 	local KT = marco(m, cf * CFrame.new(-11, 0, 3))
 	for _, sx in ipairs({ -1, 1 }) do
@@ -1750,6 +1752,18 @@ function PZ.construir(parent, b, idx, taken, segs, circulos, H, Lobby, sitios)
 		end
 		local m = casa(g, nombre, cf, o)
 		table.insert(taken, { p, math.max(o.w or 11, o.d) / 2 + 3 })
+		-- (22/11/2026) LA PUERTA: delante de ella esperan los noobs para
+		-- entrar en casa (ActividadesNoob, tipo "casa"); "Dentro_", detrás de
+		-- la puerta; "Alto_", la puerta de las casas sobre pilotes
+		do
+			local d2 = o.tipo == "choza" and (o.w or 11) / 2 or o.d / 2
+			local frenteP = o.tipo == "zancos" and -(d2 + 4.6) or -(d2 + 1.7)
+			sitio("Puerta_" .. nombre, (cf * CFrame.new(0, 0, frenteP)).Position)
+			sitio("Dentro_" .. nombre, (cf * CFrame.new(0, 0, -d2 + 1.4)).Position)
+			if o.tipo == "zancos" then
+				sitio("Alto_" .. nombre, (cf * CFrame.new(0, 0, -d2 - 0.6)).Position)
+			end
+		end
 		-- su oficio (o lo del vecino), delante y a un lado de la puerta
 		local frente = -(o.d / 2 + 3.6)
 		if o.tipo == "zancos" then

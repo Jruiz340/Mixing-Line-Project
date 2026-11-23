@@ -326,9 +326,9 @@ end
 -- LAS CARAS (expresiones, todas con sonrisa) y cuál va con cada movimiento
 R.CARA_NORMAL = "rbxassetid://144080495"
 R.CARAS = {
-	gusto = "rbxassetid://103356826477583", concentrado = "rbxassetid://77472556262519",
+	gusto = "rbxassetid://103356826477583", concentrado = "rbxassetid://134471063448913",
 	risa = "rbxassetid://110611363803368", guino = "rbxassetid://137227168600998",
-	sonrojado = "rbxassetid://118066769014642", esfuerzo = "rbxassetid://115738763693534",
+	sonrojado = "rbxassetid://118066769014642", esfuerzo = "rbxassetid://84287698319166",
 	sonador = "rbxassetid://138421987827593", carcajada = "rbxassetid://96607986397306",
 }
 R.CARA_CLIP = {}
@@ -340,7 +340,7 @@ for cara, clips in pairs({
 	sonrojado = { "pet", "feed", "eggs", "fetch" },
 	esfuerzo = { "push", "carry_saco", "carry_tablones", "carry_lena", "carry_cubos", "carry_jarra" },
 	sonador = { "read", "fish", "sit", "binoculars" },
-	carcajada = { "ride", "skate" },
+	carcajada = { "ride", "skate", "laugh" },
 }) do
 	for _, c in ipairs(clips) do
 		R.CARA_CLIP[c] = cara

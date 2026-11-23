@@ -37,6 +37,11 @@ local RutasNoob = nil
 pcall(function()
 	RutasNoob = require(script.Parent:WaitForChild("RutasNoob", 5))
 end)
+-- (22/11/2026) lo que dicen los noobs (charlas, saludos)
+local Frases = nil
+pcall(function()
+	Frases = require(script.Parent:WaitForChild("FrasesNoob", 5))
+end)
 -- (22/11/2026) las actividades de cada zona (la vida de los pueblitos)
 local Actividades = nil
 pcall(function()
@@ -1874,9 +1879,13 @@ function LobbyFauna.create(folder)
 	]]
 	local function poseNoob(a, t)
 		local pos = a.pos
-		pos = Vector3.new(pos.X, alturaSuelo(pos) + 0.12, pos.Z)
+		pos = Vector3.new(pos.X, alturaSuelo(pos) + 0.12 + (a.liftY or 0), pos.Z)
 		if a.hidden then
 			pos = Vector3.new(pos.X, -400, pos.Z)
+		end
+		-- el bocadillo, fuera cuando acaba (o si se esconde)
+		if a.burbuja and a.burbuja.Enabled and (a.hidden or os.clock() > (a.burbujaHasta or 0)) then
+			a.burbuja.Enabled = false
 		end
 		local base = CFrame.new(pos) * CFrame.Angles(0, a.yaw, 0)
 		local c = {
@@ -2808,6 +2817,107 @@ function LobbyFauna.create(folder)
 		vienen cargando (parando en cada punta); "pareja": se busca compañero
 		y se ponen frente a frente; "circuito": vueltas alrededor (patinar).
 	]]
+	--[[
+		(22/11/2026, el dueño: "que cuando hablan se sientan vivos, que entren
+		a sus casitas, que tengan sus tareas bien programadas")
+		BOCADILLOS: lo que dice un noob, sobre su cabeza, unos segundos (solo
+		se ve de cerca). PUERTAS: al entrar o salir de casa, la puerta se abre
+		y se cierra (en el cliente).
+	]]
+	local function burbuja(a, texto, dur)
+		if not (texto and a.body and a.body.model) then
+			return
+		end
+		local head = a.body.model:FindFirstChild("Head")
+		if not head then
+			return
+		end
+		local g = a.burbuja
+		if not g then
+			g = Instance.new("BillboardGui")
+			g.Name = "Bocadillo"
+			g.StudsOffset = Vector3.new(0, 2.4, 0)
+			g.MaxDistance = 48
+			g.LightInfluence = 0
+			g.Adornee = head
+			local fondo = Instance.new("TextLabel")
+			fondo.Name = "Texto"
+			fondo.Size = UDim2.fromScale(1, 1)
+			fondo.BackgroundColor3 = Color3.fromRGB(52, 38, 28)
+			fondo.BackgroundTransparency = 0.06
+			fondo.TextColor3 = Color3.fromRGB(240, 228, 206)
+			fondo.Font = Enum.Font.GothamBold
+			fondo.TextScaled = true
+			fondo.TextWrapped = true
+			fondo.Parent = g
+			local esq = Instance.new("UICorner")
+			esq.CornerRadius = UDim.new(0.3, 0)
+			esq.Parent = fondo
+			local borde = Instance.new("UIStroke")
+			borde.Color = Color3.fromRGB(122, 92, 62)
+			borde.Thickness = 1.5
+			borde.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+			borde.Parent = fondo
+			local pad = Instance.new("UIPadding")
+			pad.PaddingLeft = UDim.new(0.06, 0)
+			pad.PaddingRight = UDim.new(0.06, 0)
+			pad.PaddingTop = UDim.new(0.14, 0)
+			pad.PaddingBottom = UDim.new(0.14, 0)
+			pad.Parent = fondo
+			local lim = Instance.new("UITextSizeConstraint")
+			lim.MaxTextSize = 26
+			lim.Parent = fondo
+			g.Parent = head
+			a.burbuja = g
+		end
+		-- el ancho según lo que dice (en studs), en una o dos líneas
+		local ancho = math.clamp(#texto * 0.17 + 1.6, 3.2, 7.5)
+		local alto = #texto > 34 and 1.9 or 1.15
+		g.Size = UDim2.fromScale(ancho, alto)
+		g.Texto.Text = texto
+		g.Enabled = true
+		a.burbujaHasta = os.clock() + (dur or 2.5)
+	end
+	self.burbuja = burbuja
+	local TweenService = nil
+	pcall(function()
+		TweenService = game:GetService("TweenService")
+	end)
+	local pueblos, puertaCF, pueblosMirado = {}, {}, {}
+	local function abrirPuerta(zona, casa)
+		local pueblo = pueblos[zona]
+		if not (pueblo and pueblo.Parent) then
+			if os.clock() - (pueblosMirado[zona] or -99) < 8 then
+				return
+			end
+			pueblosMirado[zona] = os.clock()
+			pueblo = workspace:FindFirstChild("Pueblo_" .. zona, true)
+			pueblos[zona] = pueblo
+			if not pueblo then
+				return
+			end
+		end
+		local m = pueblo:FindFirstChild(casa, true)
+		local puerta = m and m:FindFirstChild("Puerta")
+		if not (puerta and puerta:IsA("BasePart") and TweenService) then
+			return
+		end
+		local cerrada = puertaCF[puerta]
+		if not cerrada then
+			cerrada = puerta.CFrame
+			puertaCF[puerta] = cerrada
+		end
+		-- gira hacia dentro sobre su bisagra (un lado de la puerta)
+		local bisagra = cerrada * CFrame.new(-puerta.Size.X / 2, 0, 0)
+		local abierta = bisagra * CFrame.Angles(0, math.rad(-100), 0) * CFrame.new(puerta.Size.X / 2, 0, 0)
+		TweenService:Create(puerta, TweenInfo.new(0.45, Enum.EasingStyle.Quad), { CFrame = abierta }):Play()
+		task.delay(1.9, function()
+			if puerta.Parent then
+				TweenService:Create(puerta, TweenInfo.new(0.5, Enum.EasingStyle.Quad), { CFrame = cerrada }):Play()
+			end
+		end)
+	end
+
 	local function puntoCerca(a, centro, r, hacia)
 		-- (si a esa distancia todo está ocupado, un poco más lejos: nunca
 		-- todos amontonados en el centro del sitio)
@@ -2843,7 +2953,26 @@ function LobbyFauna.create(folder)
 		a.trabajo = t
 		a.clipCarga = act.carga
 		local zona = a.biome
-		if act.tipo == "ruta" then
+		a.golpeTipo = act.id == "yunque" and "chispas" or nil
+		if act.tipo == "casa" then
+			-- a su casa (la que le tocó la primera vez) o de visita a otra
+			local casas = Actividades.casas(zona)
+			if not a.casa then
+				a.casa = casas[rng:NextInteger(1, #casas)]
+			end
+			local nombre = a.casa
+			if act.visita then
+				nombre = casas[rng:NextInteger(1, #casas)]
+			end
+			t.casa = nombre
+			t.goal = Actividades.donde(zona, "Puerta_" .. nombre)
+			t.dentro = Actividades.donde(zona, "Dentro_" .. nombre)
+			t.alto = Actividades.donde(zona, "Alto_" .. nombre)
+			if not (t.goal and t.dentro) then
+				t.goal = a.pos
+				t.fallo = true
+			end
+		elseif act.tipo == "ruta" then
 			-- dos puntas con el camino libre entre ellas (sin cruzar vallas
 			-- ni casas); si no se encuentra, las últimas que salieron
 			local de, ad = Actividades.donde(zona, act.de), Actividades.donde(zona, act.a)
@@ -2886,6 +3015,8 @@ function LobbyFauna.create(folder)
 			t.lado = lado
 			t.goal = Vector3.new(centro.X + lado.X * sep, groundY, centro.Z + lado.Z * sep)
 			t.compa = compa
+			-- el que empieza la charla lleva los turnos
+			t.lider = compa == nil
 			t.hasta = compa and compa.trabajo.hasta or (now + rng:NextNumber(24, 36))
 		else
 			local centro = Actividades.donde(zona, act.sitio)
@@ -2903,6 +3034,8 @@ function LobbyFauna.create(folder)
 		end
 		a.trabajo = { fase = "pausa", hasta = now + rng:NextNumber(1.5, 4) }
 		a.clipCarga = nil
+		a.hidden = false
+		a.liftY = nil
 	end
 	function oficioThink(a, now, dt)
 		local t = a.trabajo
@@ -2982,7 +3115,22 @@ function LobbyFauna.create(folder)
 				return
 			end
 			if llego then
-				if act.tipo == "ruta" then
+				if act.tipo == "casa" then
+					if t.fallo then
+						terminar(a, now)
+						return
+					end
+					-- en la puerta: se abre y entra (o sube la escalera)
+					t.fase, t.t0 = "entrar", now
+					t.desdeP = a.pos
+					a.yaw = yawTo(flat(t.dentro - a.pos))
+					if not t.alto then
+						abrirPuerta(a.biome, t.casa)
+					end
+					if Frases and rng:NextNumber() < 0.35 then
+						burbuja(a, Frases.una(Frases.CASA), 2)
+					end
+				elseif act.tipo == "ruta" then
 					t.fase, t.hacia = "cargar", t.B
 				elseif act.tipo == "circuito" then
 					t.fase = "dar"
@@ -3001,10 +3149,93 @@ function LobbyFauna.create(folder)
 					end
 				end
 			end
+		elseif t.fase == "entrar" or t.fase == "salir" then
+			-- (casa) cruzar la puerta: de la puerta a dentro o al revés; en las
+			-- casas sobre pilotes, subiendo o bajando la escalera
+			local dur = t.alto and 1.8 or 1.1
+			local u = math.clamp((now - t.t0) / dur, 0, 1)
+			local desde, hasta = t.desdeP, t.alto or t.dentro
+			if t.fase == "salir" then
+				desde, hasta = t.alto or t.dentro, t.goal
+			end
+			a.pos = desde:Lerp(hasta, u)
+			a.speedNow = a.def.speed * 0.5
+			clip(a, "walk", now)
+			if t.alto then
+				local sube = t.fase == "entrar" and u or (1 - u)
+				a.liftY = 3.5 * sube
+				if t.fase == "entrar" and u >= 1 and not t.abierta then
+					t.abierta = true
+					abrirPuerta(a.biome, t.casa)
+				end
+			end
+			if u >= 1 then
+				if t.fase == "entrar" then
+					-- dentro: descansa, come, hace sus cosas
+					t.fase, t.hasta = "dentro", now + rng:NextNumber(10, 26)
+					a.hidden = true
+					a.speedNow = 0
+				else
+					a.liftY = nil
+					a.yaw = yawTo(flat(t.goal - (t.alto or t.dentro)))
+					terminar(a, now)
+				end
+			end
+		elseif t.fase == "dentro" then
+			a.speedNow = 0
+			if now > t.hasta then
+				t.fase, t.t0 = "salir", now
+				a.hidden = false
+				a.pos = t.alto or t.dentro
+				a.yaw = yawTo(flat(t.goal - a.pos))
+				if t.alto then
+					a.liftY = 3.5
+				end
+				abrirPuerta(a.biome, t.casa)
+			end
 		elseif t.fase == "hacer" then
 			a.speedNow = 0
 			local esperando = act.tipo == "pareja" and t.compa and t.compa.trabajo and t.compa.trabajo.fase == "ir"
-			clip(a, esperando and "idle" or act.clip, now)
+			local clipAhora = act.clip
+			if act.clip == "talk" and t.compa and not esperando then
+				-- LA CHARLA POR TURNOS: el que la empezó lleva la conversación
+				-- (frases de FrasesNoob); el que habla gesticula, el otro escucha
+				-- (asiente, brazos cruzados...) y al final, a veces, se ríen
+				local lider = t.lider and a or t.compa
+				local lt = lider.trabajo
+				if lider == a and lt then
+					local conv = lt.conv
+					if not conv or now > conv.hasta then
+						if not conv or conv.i >= #conv.lineas then
+							conv = { lineas = Frases and Frases.charla(a.biome) or { "..." }, i = 0, hasta = now }
+							lt.conv = conv
+						end
+						conv.i += 1
+						conv.habla = (conv.i % 2 == 1) and a or t.compa
+						local texto = conv.lineas[conv.i]
+						local dura = 1.8 + #texto * 0.055
+						conv.hasta = now + dura + 0.5
+						burbuja(conv.habla, texto, dura)
+						if conv.i >= #conv.lineas and rng:NextNumber() < 0.5 then
+							conv.risa = now + dura - 0.2
+							conv.risaHasta = conv.risa + 1.8
+						end
+					end
+				end
+				local conv = lt and lt.conv
+				if conv and conv.risa and now > conv.risa and now < conv.risaHasta then
+					clipAhora = "laugh"
+				elseif conv and conv.habla == a then
+					clipAhora = "talk"
+				else
+					clipAhora = "listen"
+				end
+			elseif not esperando and act.tipo == "fijo" and Frases and now - (t.desde or now) > 8 and not t.murmuro and rng:NextNumber() < dt * 0.02 then
+				-- trabajando, de vez en cuando dice algo
+				t.murmuro = true
+				burbuja(a, Frases.una(Frases.TRABAJO), 2)
+			end
+			clip(a, esperando and "idle" or clipAhora, now)
 			if act.tipo == "pareja" and t.compa then
 				local otro = t.compa
 				a.yaw = yawTo(flat(otro.pos - a.pos))
@@ -3269,7 +3500,34 @@ function LobbyFauna.create(folder)
 		deslizarse dura un rato despues de moverse y se entra y sale poco a
 		poco), y sobre el hielo todos pisan por encima.
 	]]
+	-- (22/11/2026) SALUDAR a un noob: deja lo que hace unos segundos, se gira
+	-- hacia el jugador, saluda con la mano y le dice algo de su zona
+	function self.saludar(a)
+		if a.hidden or a.clip == "ride" then
+			return
+		end
+		local now = os.clock()
+		a.saludo = { t0 = now, hasta = now + 3.6 }
+		burbuja(a, Frases and Frases.saludo(a.biome) or "¡Hola!", 3)
+	end
 	local function brain(a, now, dt)
+		local sal = a.saludo
+		if sal then
+			if now < sal.hasta and not a.hidden then
+				a.speedNow = 0
+				if self.player then
+					local d = flat(self.player - a.pos)
+					if d.Magnitude > 0.5 then
+						a.yaw += angleDiff(a.yaw, yawTo(d)) * math.min(1, dt * 8)
+					end
+				end
+				clip(a, now - sal.t0 < 1.7 and "wave" or "talk", now)
+				return
+			end
+			a.saludo = nil
+			-- (lo que estaba haciendo sigue; si cargaba, retoma el camino)
+			a.ruta = nil
+		end
 		think(a, now, dt)
 		if a.biome == "invierno" and not a.def.fly then
 			local onIce = flat(a.pos - iceCenter).Magnitude < 18
@@ -3511,6 +3769,26 @@ function LobbyFauna.start()
 					return
 				end
 				self.pet(a)
+			end)
+		end
+	end
+	-- (22/11/2026, el dueño: "que todo sea bien interactivo") un "Saludar" en
+	-- cada noob: se para, se gira hacia ti, te saluda y te dice algo
+	for _, a in ipairs(self.animals) do
+		local head = a.kind == "noob" and a.body.model and a.body.model:FindFirstChild("Head")
+		if head then
+			local prompt = Instance.new("ProximityPrompt")
+			prompt.Name = "NoobPrompt"
+			prompt.ObjectText = "Vecino"
+			prompt.ActionText = "Saludar"
+			prompt.KeyboardKeyCode = Enum.KeyCode.E
+			prompt.GamepadKeyCode = Enum.KeyCode.ButtonX
+			prompt.RequiresLineOfSight = false
+			prompt.MaxActivationDistance = 10
+			prompt.HoldDuration = 0
+			prompt.Parent = head
+			prompt.Triggered:Connect(function()
+				self.saludar(a)
 			end)
 		end
 	end
