@@ -1,0 +1,31 @@
+FASE 9 · CÁMARAS B (C10–C20 + FB) · LISTO  (mismo sistema de la Fase 8, ampliado; escenas-a queda igual)
+
+ENTREGA (entrega/)
+  escenas-b.zip              roblox/ (EscenasData con C00–C20 + FB, EscenasMundo, EscenaRunner, EscenaCamara), modelo/ (índice, resumen), modelo_poses/, _gen/ (generadores y pruebas), test_refs/, IMPLEMENTACION.md, LISTO.txt, test_escenas.luau
+  escenas-b-storyboards.zip  previews/ (JPG verticales para móvil, 2.35:1, 1 hoja por cada 4 planos) de C10–C20 y FB
+
+CONTENIDO (por escena)
+  C10   6 planos · 50 golpes · 150 bpm · 20 s · 6 ataduras (máx 0.5 golpe)
+  C11   5 planos · 45 golpes · 90 bpm · 30 s · 4 ataduras (máx 0.5 golpe)
+  C12   6 planos · 38 golpes · 90 bpm · 25 s · 6 ataduras (máx 0.5 golpe)
+  C13   8 planos · 67 golpes · 100 bpm · 40 s · 8 ataduras (máx 0.667 golpe)
+  C14   9 planos · 60 golpes · 120 bpm · 30 s · 9 ataduras (máx 0.2 golpe)
+  C15   8 planos · 84 golpes · 100 bpm · 50 s · 8 ataduras (máx 0.5 golpe)
+  C16   9 planos · 59 golpes · 100 bpm · 35 s · 8 ataduras (máx 0.667 golpe)
+  C17   5 planos · 80 golpes · 120 bpm · 40 s · 5 ataduras (máx 0 golpe)
+  C18   8 planos · 60 golpes · 80 bpm · 45 s · 8 ataduras (máx 0.333 golpe)
+  C19  11 planos · 72 golpes · 72 bpm · 60 s · 10 ataduras (máx 0.4 golpe)
+  C20   8 planos · 110 golpes · 110 bpm · 60 s · 8 ataduras (máx 0.5 golpe)
+  FB   7 planos · 48 golpes · 72 bpm · 40 s · 6 ataduras (máx 0.4 golpe)
+  Total 90 planos nuevos (138 en EscenasData con los de la Fase 8) · anclas Esc_* nuevas 46 (PROPUESTA)
+
+PRUEBAS
+  luau test_escenas.luau -> 2687 comprobaciones, 0 fallas (todas las escenas C00–C20 + FB y las 25 variantes de C04: reglas 12.4, ataduras al índice real, anclas contra los Data reales de las 7 zonas, solver Lua cruzado con Python en 714 muestras, reproductor, pruebas propias de la Fase 9)
+  luau-analyze roblox/*.lua -> solo avisos de globales de Roblox
+  NO probado en Roblox Studio.
+
+NOTAS
+  C18/C19: interior del Calderón = Escenario en estado 0 + cielo cosmos (propuesta). FB: inserto del Eco en el silencio (propuesta editorial). C11 en sepia (post-proceso por hacer).
+  Maquetas (Tictac, luz de C18, línea, silueta) y VFX sin dibujar: ver IMPLEMENTACION.md. Tolerancia de atadura ≤ 1 golpe (máx 0.667). Sin excepciones de fov.
+
+REGENERAR: python3 _gen/lua_datos.py; python3 _gen/armar_test.py; luau test_escenas.luau; python3 _gen/frames.py poses C10 … FB; python3 _gen/frames.py escenas C10 … FB; bash _gen/render_frames.sh <nombres>; python3 _gen/hojas.py; python3 _gen/docs.py; python3 _gen/zips.py

@@ -1,0 +1,122 @@
+{
+ "C10": {
+  "titulo": "La corchea del mar",
+  "bpm": 150,
+  "golpes": 50,
+  "dur": 20,
+  "planos": 6,
+  "ataduras": 6,
+  "err_max": 0.5,
+  "problemas": []
+ },
+ "C11": {
+  "titulo": "El telón (recuerdo)",
+  "bpm": 90,
+  "golpes": 45,
+  "dur": 30,
+  "planos": 5,
+  "ataduras": 4,
+  "err_max": 0.5,
+  "problemas": []
+ },
+ "C12": {
+  "titulo": "La Capitana y el manglar",
+  "bpm": 90,
+  "golpes": 38,
+  "dur": 25,
+  "planos": 6,
+  "ataduras": 6,
+  "err_max": 0.5,
+  "problemas": []
+ },
+ "C13": {
+  "titulo": "Sordina apaga a Pinta y a Lucero",
+  "bpm": 100,
+  "golpes": 67,
+  "dur": 40,
+  "planos": 8,
+  "ataduras": 8,
+  "err_max": 0.667,
+  "problemas": []
+ },
+ "C14": {
+  "titulo": "Cantera abre el Foso",
+  "bpm": 120,
+  "golpes": 60,
+  "dur": 30,
+  "planos": 9,
+  "ataduras": 9,
+  "err_max": 0.2,
+  "problemas": []
+ },
+ "C15": {
+  "titulo": "El Eco y los seis murales",
+  "bpm": 100,
+  "golpes": 84,
+  "dur": 50,
+  "planos": 8,
+  "ataduras": 8,
+  "err_max": 0.5,
+  "problemas": []
+ },
+ "C16": {
+  "titulo": "Lucero recupera la voz",
+  "bpm": 100,
+  "golpes": 59,
+  "dur": 35,
+  "planos": 9,
+  "ataduras": 8,
+  "err_max": 0.667,
+  "problemas": []
+ },
+ "C17": {
+  "titulo": "Las 25 teclas",
+  "bpm": 120,
+  "golpes": 80,
+  "dur": 40,
+  "planos": 5,
+  "ataduras": 5,
+  "err_max": 0.0,
+  "problemas": []
+ },
+ "C18": {
+  "titulo": "Sordina no puede apagar",
+  "bpm": 80,
+  "golpes": 60,
+  "dur": 45,
+  "planos": 8,
+  "ataduras": 8,
+  "err_max": 0.333,
+  "problemas": []
+ },
+ "C19": {
+  "titulo": "La última nota",
+  "bpm": 72,
+  "golpes": 72,
+  "dur": 60,
+  "planos": 11,
+  "ataduras": 10,
+  "err_max": 0.4,
+  "problemas": []
+ },
+ "C20": {
+  "titulo": "El pase de la batuta",
+  "bpm": 110,
+  "golpes": 110,
+  "dur": 60,
+  "planos": 8,
+  "ataduras": 8,
+  "err_max": 0.5,
+  "problemas": []
+ },
+ "FB": {
+  "titulo": "Final B · el silencio dirigido",
+  "bpm": 72,
+  "golpes": 48,
+  "dur": 40,
+  "planos": 7,
+  "ataduras": 6,
+  "err_max": 0.4,
+  "problemas": []
+ }
+}

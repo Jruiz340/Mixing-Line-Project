@@ -1,0 +1,30 @@
+FASE 8 · CÁMARAS A (C00–C09) · LISTO  (cámaras de cine con keyframes por golpe, atadas al índice de clips y a las anclas del lobby)
+
+ENTREGA (entrega/)
+  escenas-a.zip              roblox/ (EscenasData, EscenasMundo, EscenaRunner, EscenaCamara), modelo/ (índice, resumen), _gen/ (generadores y pruebas), test_refs/, IMPLEMENTACION.md, LISTO.txt, test_escenas.luau
+  escenas-a-storyboards.zip  previews/ (JPG verticales para móvil, 2.35:1, 1 hoja por 4 planos + 2 hojas con los 25 despertares de C04)
+
+CONTENIDO (por escena)
+  C00   8 planos · 60 golpes · 120 bpm · 30 s · 7 ataduras (máx 0.4 golpe)
+  C01   5 planos · 50 golpes · 120 bpm · 25 s · 5 ataduras (máx 0.4 golpe)
+  C02   6 planos · 50 golpes · 150 bpm · 20 s · 6 ataduras (máx 1 golpe)
+  C03   6 planos · 50 golpes · 120 bpm · 25 s · 6 ataduras (máx 0 golpe)
+  C04   4 planos · 35 golpes · 150 bpm · 14 s · 4 ataduras (máx 0 golpe) (+25 variantes por datos, 100 ataduras, máx 0)
+  C05   5 planos · 50 golpes · 120 bpm · 25 s · 4 ataduras (máx 0.2 golpe)
+  C06   4 planos · 60 golpes · 120 bpm · 30 s · 4 ataduras (máx 0 golpe)
+  C07   4 planos · 38 golpes · 150 bpm · 15 s · 3 ataduras (máx 0.25 golpe)
+  C08   6 planos · 40 golpes · 120 bpm · 20 s · 6 ataduras (máx 0 golpe)
+  C09   4 planos · 50 golpes · 120 bpm · 25 s · 4 ataduras (máx 0 golpe)
+  Total 52 planos · anclas propias Esc_* 31 (PROPUESTA) · 25 variantes de C04 por datos
+
+PRUEBAS
+  luau test_escenas.luau -> 1459 comprobaciones, 0 fallas (datos, reglas 12.4, anclas contra los Data reales de las zonas, ataduras al índice real, solver Lua cruzado con Python en 444 muestras, 25 variantes de C04, resincronización, binding con mocks)
+  luau-analyze roblox/*.lua -> solo avisos de globales/tipos de Roblox
+  NO probado en Roblox Studio. Los mocks de CFrame/Vector3 solo modelan lo que usa el binding.
+
+NOTAS
+  Anclas Esc_* = propuesta (el lobby real ya tiene fuente, cerezo, cañón…). Las Camara_* del Calderón están bajo tierra: no se usan. Camara_PG_Teclado cae dentro del Escenario: C03 usa Esc_PG_Teclado.
+  Tolerancia de atadura ≤ 1 golpe (C02 plano 3 = 1.0). Excepción de fov: Camara_PP_Libreto (32) se fuerza a 36.
+  C04 usa las anclas Golem_<clave> del Teclado como lugar provisional. Maquetas y VFX: ver IMPLEMENTACION.md.
+
+REGENERAR: python3 _gen/lua_datos.py; python3 _gen/armar_test.py; luau test_escenas.luau; python3 _gen/frames.py escenas; python3 _gen/frames.py variantes; bash _gen/render_frames.sh <nombres>; python3 _gen/hojas.py; python3 _gen/docs.py; python3 _gen/zips.py

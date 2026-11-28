@@ -1,0 +1,107 @@
+{
+ "C00": {
+  "titulo": "Apertura: «La nota última»",
+  "bpm": 120,
+  "golpes": 60,
+  "dur": 30,
+  "planos": 8,
+  "ataduras": 7,
+  "err_max": 0.4,
+  "problemas": []
+ },
+ "C01": {
+  "titulo": "La plaza gris",
+  "bpm": 120,
+  "golpes": 50,
+  "dur": 25,
+  "planos": 5,
+  "ataduras": 5,
+  "err_max": 0.4,
+  "problemas": []
+ },
+ "C02": {
+  "titulo": "«Chisss.»",
+  "bpm": 150,
+  "golpes": 50,
+  "dur": 20,
+  "planos": 6,
+  "ataduras": 6,
+  "err_max": 1.0,
+  "problemas": []
+ },
+ "C03": {
+  "titulo": "Primera tecla",
+  "bpm": 120,
+  "golpes": 50,
+  "dur": 25,
+  "planos": 6,
+  "ataduras": 6,
+  "err_max": 0.0,
+  "problemas": []
+ },
+ "C05": {
+  "titulo": "El primer Dúo",
+  "bpm": 120,
+  "golpes": 50,
+  "dur": 25,
+  "planos": 5,
+  "ataduras": 4,
+  "err_max": 0.2,
+  "problemas": []
+ },
+ "C06": {
+  "titulo": "Primer Pulso",
+  "bpm": 120,
+  "golpes": 60,
+  "dur": 30,
+  "planos": 4,
+  "ataduras": 4,
+  "err_max": 0.0,
+  "problemas": []
+ },
+ "C07": {
+  "titulo": "Una silueta",
+  "bpm": 150,
+  "golpes": 38,
+  "dur": 15,
+  "planos": 4,
+  "ataduras": 3,
+  "err_max": 0.25,
+  "problemas": []
+ },
+ "C08": {
+  "titulo": "La cabina",
+  "bpm": 120,
+  "golpes": 40,
+  "dur": 20,
+  "planos": 6,
+  "ataduras": 6,
+  "err_max": 0.0,
+  "problemas": []
+ },
+ "C09": {
+  "titulo": "Cabina llena",
+  "bpm": 120,
+  "golpes": 50,
+  "dur": 25,
+  "planos": 4,
+  "ataduras": 4,
+  "err_max": 0.0,
+  "problemas": []
+ },
+ "C04": {
+  "titulo": "Despertar de un golem (plantilla; 25 variantes por datos)",
+  "bpm": 150,
+  "golpes": 35,
+  "dur": 14,
+  "planos": 4,
+  "ataduras": 4,
+  "err_max": 0.0,
+  "problemas": [],
+  "variantes": 25,
+  "ataduras_variantes": 100,
+  "err_max_variantes": 0.0,
+  "problemas_variantes": [],
+  "planos_variante": 4
+ }
+}

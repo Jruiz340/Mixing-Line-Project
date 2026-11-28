@@ -17,6 +17,8 @@ proyecto y aquí se marca como hecho.
 | 28/11/2026 | Historia · Fase 4 v2: animaciones de la sombra corregidas (1 zip) | `historia/fase4-animaciones-sombra-v2/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 6: Lobby 1, el Gran Teclado, el Escenario y el Calderón (2 zips) | `historia/fase6-lobby-teclado-escenario/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 7: Lobby 2, el Muelle, el Mirador, el Foso y la Cámara del Eco (2 zips) | `historia/fase7-lobby2/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 8: cámaras de las escenas C00-C09 (2 zips) | `historia/fase8-escenas-a/` | Recibido, sin trabajar · **su código lo sustituye la Fase 9** |
+| 28/11/2026 | Historia · Fase 9: cámaras de las escenas C10-C20 y el Final B (2 zips) | `historia/fase9-escenas-b/` | Recibido, sin trabajar |
 
 El detalle de los minijuegos (qué trae cada uno, a qué sustituye y avisos)
 está en `dancing-line/assets/minijuegos/RECIBIDO.md`.
@@ -199,3 +201,35 @@ Avisos para cuando se trabajen las fases 6 y 7:
   `concertino_mediodia`); la Fase 7 usa los datos.
 - Las fases 6 y 7 piden un dato nuevo en el progreso del jugador:
   `progreso._story.faroles`.
+
+## Historia · Fases 8 y 9: las cámaras de las escenas
+
+Son cámaras de cine con puntos clave marcados en cada golpe de la música,
+atadas a los clips de los personajes y a las anclas del lobby.
+
+| Fase | Escenas | Qué trae |
+|---|---|---|
+| 8 (`fase8-escenas-a/`) | C00 a C09 y los 25 despertares de C04 | 52 planos; storyboards en `storyboards_zip/escenas-a/previews/` |
+| 9 (`fase9-escenas-b/`) | C10 a C20 y el Final B | 90 planos más; storyboards en `storyboards_zip/escenas-b/previews/` |
+
+- **El código que vale es el de la Fase 9.** Su
+  `codigo/escenas-b/roblox/EscenasData.lua` ya lleva todas las escenas, de la
+  C00 a la C20 y el Final B (138 planos).
+- Los otros módulos de esa misma carpeta: `EscenasMundo`, `EscenaRunner` (el
+  reproductor) y `EscenaCamara`.
+- La Fase 8 se guarda por sus storyboards y su `IMPLEMENTACION.md`.
+- Pruebas: `test_escenas.luau`, con 2687 comprobaciones bien. Nada está
+  probado en Studio.
+
+Avisos:
+- Hay 31 + 46 anclas `Esc_*` de cámara que son **una propuesta**. Hay que
+  colocarlas en el lobby real, que ya tiene fuente, cerezo, cañón, las zonas
+  largas y los pueblitos.
+- Faltan cosas por hacer:
+  - las maquetas (Tictac, la luz de C18, la línea, la silueta);
+  - los VFX;
+  - el filtro sepia de C11.
+
+  Están en los `IMPLEMENTACION.md`.
+- C18 y C19 (dentro del Calderón) usan el Escenario en estado 0 con un cielo
+  de cosmos: también es una propuesta.
