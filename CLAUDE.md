@@ -83,7 +83,8 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   entre el Tambor y el camino de la Granja (grid 58, 30), `MinijuegoCampanas` +
   `CampanasUI`, `CampanasService`, 142 sonidos y 106 imágenes subidos, pago
   `"campanas"`, `Campanas.spec` (Studio 439/439). Visto con Play: Repique, +45
-  notas. YA ESTÁN LOS 5 MINIJUEGOS. SIGUIENTE: la historia (`historia/`).
+  notas. YA ESTÁN LOS 5 MINIJUEGOS. PUBLICADA (22:36 UTC, guardado v1012).
+  SIGUIENTE: la historia (`historia/`).
   OJO: si las capturas de Studio salen negras, Studio está minimizado (el dueño
   dio permiso para traerlo al frente).
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por

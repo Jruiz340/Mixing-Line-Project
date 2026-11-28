@@ -7057,3 +7057,6 @@ nada moviéndose en el cielo. Lo hecho:
   paquete en `Tests/Campanas.spec` (~9.900 comprobaciones; Studio 439/439).
 - FALTA: que el dueño toque una canción de verdad y probarlo con varios
   campaneros.
+- **PUBLICADO** a petición del dueño (28/11, "sigue y publica"): la Orquesta a las
+  21:54 UTC y la Campanería a las 22:36 UTC (guardado v1012; registro de Studio:
+  "Publish succeeded").
