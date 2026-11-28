@@ -6985,3 +6985,38 @@ nada moviéndose en el cielo. Lo hecho:
   autómata, cuenta atrás, ronda con las líneas, resultados con +4 notas cobradas y
   "Salir" (todo vuelve a la normalidad). FALTA: probarlo con varios jugadores y que
   el dueño juegue una partida entera girando de verdad. SIN publicar.
+
+### LA ORQUESTA DEL GRANERO, minijuego 4 de 5 (28/11/2026; paquete del dueño en `assets/minijuegos/4-orquesta`, guía `IMPLEMENTACION.md`; el dueño: "Sí, la Orquesta"; visto con Play)
+- **Dónde**: el paquete la ponía en el prado de la Lluvia (ya es del Duelo). Va en
+  el prado entre la Galería de juegos y la Academia del Editor
+  (`Lobby.MINIGAMES.orquesta`, grid -5, 36.5), con caminos a los dos lados;
+  comprobado con Play colocando la zona real (641 piezas): no toca nada.
+- **Cómo se juega**: el que pulsa "Dirigir" en el atril es el DIRECTOR: elige qué
+  animal toca en cada una de las 4 secciones (ranas, gallinas, vacas, patos; con
+  Bravos se desbloquean cerdo, oveja, loro, cabra, perro, gato, elefante y
+  pingüino), y en la pieza da la entrada a cada sección al compás (WASD / flechas,
+  deslizar en el móvil o tocar la rosa). Los demás que están cerca son el
+  PÚBLICO: dan palmas y llenan la Ovación (+10 % para todos). Una pieza por día
+  (Polca del Pajar 104, Nana de la Vaca 88, Galop de las Gallinas 120 bpm).
+  Maese Fuelle (golem), Remigio Pajares y Lula Clavijas, con sus voces.
+- **Piezas del proyecto**: `MinijuegoOrquesta` (une zona, juego, pantalla,
+  sonidos y premio; solo se entera quien está a menos de 45 studs), `OrquestaUI`
+  (la pantalla, con retratos 3D de los animales), `OrquestaService` +
+  `Minijuegos/OrquestaServidor` (el atril, el juicio de verdad y el pago), pago
+  `"orquesta"` (tope 40, cada 30 s; el servidor lo recorta con lo que juzgó él).
+- **Subido**: 142 sonidos en 4 hojas (`SonidosHojasOrquesta`) y 101 imágenes
+  (`IdsOrquesta`, con `tools/minijuegos/ids_orquesta.luau`; el panel del atril
+  medía 1060 de ancho y se subió a 1024, con su corte a escala).
+- **Arreglado del paquete**: el premio no se cobraba nunca (por la red, la lista
+  de premios llega con las claves en texto); los Bravos no se guardaban (vivían
+  solo en un atributo: ahora en el registro del jugador, `_orquestaBravos`); el
+  "en uso" / "N Bravos" de los músicos quedaba tapado por los botones; los
+  bocadillos no tapan al director mientras dirige; el público lejano no ve el
+  HUD ni oye la música.
+- **Visto con Play** (con un autómata que daba las entradas a tiempo): atril,
+  menú con los retratos, pieza entera con la orquesta, "¡BRAVO, MAESTRO!" al 100 %,
+  músico nuevo desbloqueado, +63 notas cobradas, y al volver a entrar los Bravos
+  seguían ahí. Pruebas: la del paquete en `Tests/Orquesta.spec` (Studio 438/438).
+- FALTA: que el dueño dirija una pieza de verdad y probarlo con público (varios
+  jugadores). Tres texturas de efectos recién subidas (haz, confeti, paja) aún las
+  revisaba Roblox. SIN publicar.

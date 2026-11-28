@@ -732,6 +732,17 @@ Players.PlayerAdded:Connect(function(player)
 	player:SetAttribute("Tester", Skins.isTester(player.UserId))
 	syncWallet(player)
 	syncPremium(player)
+	-- (28/11/2026) los Bravos de la Orquesta del Granero (desbloquean músicos):
+	-- el servidor de la Orquesta los suma en el atributo OrquestaBravos; aquí
+	-- se cargan del registro al entrar y se guardan cuando cambian
+	player:SetAttribute("OrquestaBravos", math.clamp(math.floor(tonumber(data and data._orquestaBravos) or 0), 0, 1000))
+	player:GetAttributeChangedSignal("OrquestaBravos"):Connect(function()
+		local d = cache[player.UserId]
+		if d then
+			d._orquestaBravos = math.clamp(math.floor(tonumber(player:GetAttribute("OrquestaBravos")) or 0), 0, 1000)
+			queueSave(player)
+		end
+	end)
 	task.spawn(checkPasses, player)
 	-- (18/11/2026) las insignias de los logros que ya tenía, y los logros
 	-- nuevos que ya cumplía (se revisan también al entrar)
@@ -1766,6 +1777,14 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 		end)
 		duelo = ok and DS or nil
 		score = math.min(tonumber(score) or 0, duelo and duelo.scoreMaximo(player) or 0)
+	end
+	-- (28/11/2026) la Orquesta del Granero: lo que ganó en la última pieza
+	-- según el servidor (OrquestaServidor.scoreMaximo: una vez por pieza)
+	if id == "orquesta" then
+		local ok, OS = pcall(function()
+			return require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("OrquestaServidor"))
+		end)
+		score = math.min(tonumber(score) or 0, ok and OS.scoreMaximo(player) or 0)
 	end
 	local _, data = walletOf(player)
 	local after, notasOrWhy, wait = Minigames.claimGame(data._games, id, score, os.time(), Daily.day())

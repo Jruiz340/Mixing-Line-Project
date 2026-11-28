@@ -142,6 +142,10 @@ Minigames.GAMES = {
 	-- (min(25, 2 + puntos // 6 + 7 si gana), DueloLogica); el servidor lo
 	-- recorta con lo que simuló él (DueloServidor.scoreMaximo, en ProgressService)
 	duelo = { rate = 1, cap = 25, cooldown = 60 },
+	-- LA ORQUESTA DEL GRANERO: director hasta 40 (precisión y Armonía, +10 %
+	-- con la Ovación llena), público hasta 8 por palmas; el servidor lo recorta
+	-- con lo que juzgó él (OrquestaServidor.scoreMaximo, en ProgressService)
+	orquesta = { rate = 1, cap = 40, cooldown = 30 },
 	-- Los juegos de mesa del club (los cobra el servidor, BoardService:
 	-- ganar a una persona 15, empatar 5, ganar a la maquina 5).
 	mesa = { rate = 1, cap = 15, cooldown = 120 },

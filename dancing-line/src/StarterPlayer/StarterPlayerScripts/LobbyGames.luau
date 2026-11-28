@@ -911,8 +911,20 @@ function LobbyGames.start(ctx)
 		})
 	end)
 
+	-- (28/11/2026) el cuarto: LA ORQUESTA DEL GRANERO
+	pcall(function()
+		self.orquesta = require(script.Parent:WaitForChild("MinijuegoOrquesta")).start({
+			gui = ctx.gui,
+			toast = ctx.toast,
+			offset = ctx.offset,
+		})
+	end)
+
 	function self.step(root)
 		fishing.step(root)
+		if self.orquesta then
+			self.orquesta.step(root)
+		end
 		if self.tambor then
 			self.tambor.step(root)
 		end

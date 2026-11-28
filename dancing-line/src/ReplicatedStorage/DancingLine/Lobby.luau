@@ -329,6 +329,12 @@ Lobby.MINIGAMES = {
 	-- va girada 45°: sus torres de las esquinas llegan a ~60 studs del centro).
 	-- Comprobado con Play: ninguna pieza se toca con nada del parque.
 	duelo = { at = { 35.5, 6.5 }, pathFrom = { 26, 14 }, radius = 11, reach = 46 },
+	-- (28/11/2026) LA ORQUESTA DEL GRANERO (minijuego 4 de 5): el paquete la
+	-- ponía en el prado de la Lluvia (ahora del Duelo). Va en el prado entre la
+	-- Galería de juegos y la Academia del Editor, con caminos a los dos lados.
+	-- Comprobado con Play colocando la zona real (641 piezas): no toca nada.
+	-- Zona de 51 x 58: Minijuegos/Orquesta/ConstruirZonaOrquesta
+	orquesta = { at = { -5, 36.5 }, pathFrom = { 1.5, 32 }, radius = 5.5, reach = 40 },
 }
 Lobby.SITIOS_LIBRES = {
 	-- (28/11/2026) el prado de Lluvia de notas ya es del Duelo de Líneas
@@ -5234,6 +5240,14 @@ local function minigames(model)
 		group.Parent = model
 		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Duelo"):WaitForChild("ConstruirZonaDuelo"))
 		CZ.construir(gameFrame("duelo"), group)
+	end
+	-- (28/11/2026) LA ORQUESTA DEL GRANERO
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_orquesta"
+		group.Parent = model
+		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Orquesta"):WaitForChild("ConstruirZonaOrquesta"))
+		CZ.construir(gameFrame("orquesta"), group)
 	end
 	-- la Galería (donde estaba el laberinto)
 	galeria(model)

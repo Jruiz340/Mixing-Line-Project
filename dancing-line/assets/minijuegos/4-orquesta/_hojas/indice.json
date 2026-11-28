@@ -1,0 +1,592 @@
+{
+  "hojas": {
+    "orquesta_fuelle": {
+      "archivos": {
+        "fuelle/sfx/batuta_aire": {
+          "dur": 0.8071655328798186,
+          "ini": 0
+        },
+        "fuelle/sfx/carpeta_cierra": {
+          "dur": 0.4,
+          "ini": 0.8272108843537415
+        },
+        "fuelle/sfx/despertar_estatua": {
+          "dur": 2.186077097505669,
+          "ini": 1.2596825396825397
+        },
+        "fuelle/sfx/diapason": {
+          "dur": 2.2,
+          "ini": 3.4713832199546486
+        },
+        "fuelle/sfx/emerger": {
+          "dur": 2.465532879818594,
+          "ini": 5.706303854875284
+        },
+        "fuelle/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 8.187936507936508
+        },
+        "fuelle/sfx/fuelle_acorde": {
+          "dur": 1.6,
+          "ini": 9.8162358276644
+        },
+        "fuelle/sfx/fuelle_inspira": {
+          "dur": 1.5963718820861679,
+          "ini": 11.450340136054422
+        },
+        "fuelle/sfx/paso_1": {
+          "dur": 0.2709977324263039,
+          "ini": 13.069931972789115
+        },
+        "fuelle/sfx/paso_2": {
+          "dur": 0.25414965986394555,
+          "ini": 13.374693877551021
+        },
+        "fuelle/sfx/paso_3": {
+          "dur": 0.28705215419501134,
+          "ini": 13.647528344671201
+        },
+        "fuelle/sfx/sentarse": {
+          "dur": 0.5389569160997733,
+          "ini": 13.949387755102041
+        },
+        "fuelle/sfx/tecla_1": {
+          "dur": 0.34997732426303857,
+          "ini": 14.521179138321996
+        },
+        "fuelle/sfx/tecla_2": {
+          "dur": 0.34997732426303857,
+          "ini": 14.904308390022676
+        },
+        "fuelle/sfx/tecla_3": {
+          "dur": 0.34997732426303857,
+          "ini": 15.287437641723356
+        },
+        "fuelle/voz/emote_afirmar": {
+          "dur": 0.4333786848072562,
+          "ini": 15.664761904761905
+        },
+        "fuelle/voz/emote_bostezo": {
+          "dur": 1.2419047619047618,
+          "ini": 16.13206349206349
+        },
+        "fuelle/voz/emote_bravisimo": {
+          "dur": 0.7720181405895692,
+          "ini": 17.3946485260771
+        },
+        "fuelle/voz/emote_enojo": {
+          "dur": 0.5222675736961451,
+          "ini": 18.198639455782313
+        },
+        "fuelle/voz/emote_fuellazo": {
+          "dur": 1.0876643990929704,
+          "ini": 18.738503401360543
+        },
+        "fuelle/voz/emote_laaa": {
+          "dur": 1.3,
+          "ini": 19.841451247165534
+        },
+        "fuelle/voz/emote_negar": {
+          "dur": 0.4289342403628118,
+          "ini": 21.156281179138322
+        },
+        "fuelle/voz/emote_oh_no": {
+          "dur": 0.5,
+          "ini": 21.606167800453516
+        },
+        "fuelle/voz/emote_pregunta": {
+          "dur": 0.5151927437641723,
+          "ini": 22.125714285714285
+        },
+        "fuelle/voz/emote_risa": {
+          "dur": 0.8319047619047619,
+          "ini": 22.674285714285713
+        },
+        "fuelle/voz/emote_risa_acorde": {
+          "dur": 0.6560090702947846,
+          "ini": 23.542131519274378
+        },
+        "fuelle/voz/emote_saludo": {
+          "dur": 0.42029478458049885,
+          "ini": 24.227120181405894
+        },
+        "fuelle/voz/emote_sorpresa": {
+          "dur": 0.3353968253968254,
+          "ini": 24.66249433106576
+        },
+        "fuelle/voz/emote_triste": {
+          "dur": 0.6998185941043084,
+          "ini": 25.022403628117914
+        },
+        "fuelle/voz/hablar_1": {
+          "dur": 1.1925396825396826,
+          "ini": 25.75092970521542
+        },
+        "fuelle/voz/hablar_2": {
+          "dur": 1.5215646258503401,
+          "ini": 26.967074829931974
+        },
+        "fuelle/voz/hablar_3": {
+          "dur": 1.7814965986394558,
+          "ini": 28.50829931972789
+        },
+        "fuelle/voz/silaba_01": {
+          "dur": 0.11746031746031746,
+          "ini": 30.307845804988663
+        },
+        "fuelle/voz/silaba_02": {
+          "dur": 0.12487528344671202,
+          "ini": 30.45877551020408
+        },
+        "fuelle/voz/silaba_03": {
+          "dur": 0.09428571428571429,
+          "ini": 30.606802721088435
+        },
+        "fuelle/voz/silaba_04": {
+          "dur": 0.09244897959183673,
+          "ini": 30.731609977324265
+        },
+        "fuelle/voz/silaba_05": {
+          "dur": 0.10498866213151928,
+          "ini": 30.85641723356009
+        },
+        "fuelle/voz/silaba_06": {
+          "dur": 0.14399092970521543,
+          "ini": 30.981224489795917
+        },
+        "fuelle/voz/silaba_07": {
+          "dur": 0.154421768707483,
+          "ini": 31.149569160997732
+        },
+        "fuelle/voz/silaba_08": {
+          "dur": 0.11825396825396825,
+          "ini": 31.326621315192742
+        },
+        "fuelle/voz/silaba_09": {
+          "dur": 0.12210884353741497,
+          "ini": 31.471746031746033
+        },
+        "fuelle/voz/silaba_10": {
+          "dur": 0.12140589569160998,
+          "ini": 31.62557823129252
+        }
+      },
+      "duracion": 31.760544217687073
+    },
+    "orquesta_juego": {
+      "archivos": {
+        "orquesta/juego/ambiente_bucle": {
+          "dur": 10,
+          "ini": 0
+        },
+        "orquesta/juego/aplauso_publico": {
+          "dur": 2.4787528344671204,
+          "ini": 10.0281179138322
+        },
+        "orquesta/juego/armonia_1": {
+          "dur": 0.6099773242630385,
+          "ini": 12.535873015873015
+        },
+        "orquesta/juego/armonia_2": {
+          "dur": 0.6599773242630386,
+          "ini": 13.16281179138322
+        },
+        "orquesta/juego/armonia_3": {
+          "dur": 0.7099773242630385,
+          "ini": 13.841995464852607
+        },
+        "orquesta/juego/armonia_4": {
+          "dur": 0.7599773242630385,
+          "ini": 14.570521541950113
+        },
+        "orquesta/juego/armonia_rota": {
+          "dur": 0.9,
+          "ini": 15.348390022675737
+        },
+        "orquesta/juego/aviso_gallina": {
+          "dur": 0.15997732426303854,
+          "ini": 16.282993197278913
+        },
+        "orquesta/juego/aviso_pato": {
+          "dur": 0.26997732426303855,
+          "ini": 16.460045351473923
+        },
+        "orquesta/juego/aviso_rana": {
+          "dur": 0.34997732426303857,
+          "ini": 16.747392290249433
+        },
+        "orquesta/juego/aviso_vaca": {
+          "dur": 0.6,
+          "ini": 17.121814058956915
+        },
+        "orquesta/juego/batuta_swish": {
+          "dur": 0.21573696145124716,
+          "ini": 17.745850340136055
+        },
+        "orquesta/juego/cuenta_1": {
+          "dur": 0.4,
+          "ini": 17.98385487528345
+        },
+        "orquesta/juego/cuenta_2": {
+          "dur": 0.4,
+          "ini": 18.41922902494331
+        },
+        "orquesta/juego/cuenta_3": {
+          "dur": 0.4,
+          "ini": 18.85170068027211
+        },
+        "orquesta/juego/cuenta_4": {
+          "dur": 0.4,
+          "ini": 19.266757369614513
+        },
+        "orquesta/juego/entrada_bien": {
+          "dur": 0.34997732426303857,
+          "ini": 19.69922902494331
+        },
+        "orquesta/juego/entrada_fallo": {
+          "dur": 0.6,
+          "ini": 20.08235827664399
+        },
+        "orquesta/juego/entrada_perfecta_1": {
+          "dur": 0.5,
+          "ini": 20.697687074829933
+        },
+        "orquesta/juego/entrada_perfecta_2": {
+          "dur": 0.5,
+          "ini": 21.214331065759637
+        },
+        "orquesta/juego/entrada_perfecta_3": {
+          "dur": 0.5,
+          "ini": 21.73387755102041
+        },
+        "orquesta/juego/gesto_vacio": {
+          "dur": 0.05,
+          "ini": 22.253424036281178
+        },
+        "orquesta/juego/musica_galop_gallinas_bucle": {
+          "dur": 8,
+          "ini": 22.32888888888889
+        },
+        "orquesta/juego/musica_nana_vaca_bucle": {
+          "dur": 10.90907029478458,
+          "ini": 30.333968253968255
+        },
+        "orquesta/juego/musica_polca_pajar_bucle": {
+          "dur": 9.230748299319728,
+          "ini": 41.27056689342404
+        },
+        "orquesta/juego/nota_gallina": {
+          "dur": 0.6,
+          "ini": 50.532426303854876
+        },
+        "orquesta/juego/nota_pato": {
+          "dur": 0.6,
+          "ini": 51.16517006802721
+        },
+        "orquesta/juego/nota_rana": {
+          "dur": 0.6,
+          "ini": 51.800816326530615
+        },
+        "orquesta/juego/nota_vaca": {
+          "dur": 0.6,
+          "ini": 52.43065759637188
+        },
+        "orquesta/juego/ovacion_llena": {
+          "dur": 3.4829024943310656,
+          "ini": 53.06340136054422
+        },
+        "orquesta/juego/palmada_1": {
+          "dur": 0.05,
+          "ini": 56.57541950113379
+        },
+        "orquesta/juego/palmada_2": {
+          "dur": 0.05,
+          "ini": 56.64798185941043
+        },
+        "orquesta/juego/palmada_3": {
+          "dur": 0.05,
+          "ini": 56.72054421768708
+        },
+        "orquesta/juego/pieza_empieza": {
+          "dur": 1.3999773242630384,
+          "ini": 56.79020408163265
+        },
+        "orquesta/juego/rango_aplausos": {
+          "dur": 2.7783673469387753,
+          "ini": 58.218231292517004
+        },
+        "orquesta/juego/rango_bravo": {
+          "dur": 3.8800907029478457,
+          "ini": 61.01043083900227
+        },
+        "orquesta/juego/rango_silencio": {
+          "dur": 2.1499773242630384,
+          "ini": 64.91718820861678
+        },
+        "orquesta/juego/sello_rango": {
+          "dur": 0.24011337868480725,
+          "ini": 67.0853514739229
+        },
+        "orquesta/juego/subir_atril": {
+          "dur": 0.4,
+          "ini": 67.34947845804989
+        },
+        "orquesta/juego/ui_click": {
+          "dur": 0.06,
+          "ini": 67.77614512471655
+        },
+        "orquesta/juego/ui_hover": {
+          "dur": 0.04,
+          "ini": 67.85160997732426
+        },
+        "orquesta/juego/unirse": {
+          "dur": 0.5,
+          "ini": 67.92707482993197
+        }
+      },
+      "duracion": 68.43356009070295
+    },
+    "orquesta_lula": {
+      "archivos": {
+        "lula_clavijas/sfx/paso_1": {
+          "dur": 0.07589569160997732,
+          "ini": 0
+        },
+        "lula_clavijas/sfx/paso_2": {
+          "dur": 0.07666666666666666,
+          "ini": 0.09868480725623582
+        },
+        "lula_clavijas/sfx/paso_3": {
+          "dur": 0.07480725623582767,
+          "ini": 0.19736961451247165
+        },
+        "lula_clavijas/voz/emote_afirmar": {
+          "dur": 0.3515192743764172,
+          "ini": 0.2960544217687075
+        },
+        "lula_clavijas/voz/emote_bostezo": {
+          "dur": 0.9553968253968254,
+          "ini": 0.6646712018140589
+        },
+        "lula_clavijas/voz/emote_enojo": {
+          "dur": 0.39675736961451247,
+          "ini": 1.6515192743764173
+        },
+        "lula_clavijas/voz/emote_la440": {
+          "dur": 1.1,
+          "ini": 2.072380952380952
+        },
+        "lula_clavijas/voz/emote_negar": {
+          "dur": 0.3388888888888889,
+          "ini": 3.1956462585034013
+        },
+        "lula_clavijas/voz/emote_pregunta": {
+          "dur": 0.3770294784580499,
+          "ini": 3.549750566893424
+        },
+        "lula_clavijas/voz/emote_risa": {
+          "dur": 0.6886167800453514,
+          "ini": 3.961904761904762
+        },
+        "lula_clavijas/voz/emote_risita": {
+          "dur": 0.5600226757369614,
+          "ini": 4.670113378684808
+        },
+        "lula_clavijas/voz/emote_saludo": {
+          "dur": 0.3247845804988662,
+          "ini": 5.250612244897959
+        },
+        "lula_clavijas/voz/emote_sorpresa": {
+          "dur": 0.2535374149659864,
+          "ini": 5.5902040816326535
+        },
+        "lula_clavijas/voz/emote_tarari": {
+          "dur": 0.4519954648526077,
+          "ini": 5.863038548752835
+        },
+        "lula_clavijas/voz/emote_triste": {
+          "dur": 0.5360770975056689,
+          "ini": 6.350657596371882
+        },
+        "lula_clavijas/voz/emote_uy_desafina": {
+          "dur": 0.3719954648526077,
+          "ini": 6.922448979591837
+        },
+        "lula_clavijas/voz/hablar_1": {
+          "dur": 0.66,
+          "ini": 7.320090702947846
+        },
+        "lula_clavijas/voz/hablar_2": {
+          "dur": 0.8147392290249433,
+          "ini": 8.002176870748299
+        },
+        "lula_clavijas/voz/hablar_3": {
+          "dur": 0.9845804988662131,
+          "ini": 8.840997732426304
+        },
+        "lula_clavijas/voz/silaba_01": {
+          "dur": 0.1327437641723356,
+          "ini": 9.848163265306123
+        },
+        "lula_clavijas/voz/silaba_02": {
+          "dur": 0.07541950113378684,
+          "ini": 10.013605442176871
+        },
+        "lula_clavijas/voz/silaba_03": {
+          "dur": 0.09401360544217686,
+          "ini": 10.120997732426304
+        },
+        "lula_clavijas/voz/silaba_04": {
+          "dur": 0.08546485260770975,
+          "ini": 10.228390022675738
+        },
+        "lula_clavijas/voz/silaba_05": {
+          "dur": 0.1328344671201814,
+          "ini": 10.329977324263039
+        },
+        "lula_clavijas/voz/silaba_06": {
+          "dur": 0.08848072562358276,
+          "ini": 10.495419501133787
+        },
+        "lula_clavijas/voz/silaba_07": {
+          "dur": 0.0791609977324263,
+          "ini": 10.608616780045352
+        },
+        "lula_clavijas/voz/silaba_08": {
+          "dur": 0.07394557823129251,
+          "ini": 10.721814058956916
+        },
+        "lula_clavijas/voz/silaba_09": {
+          "dur": 0.0663718820861678,
+          "ini": 10.829206349206348
+        },
+        "lula_clavijas/voz/silaba_10": {
+          "dur": 0.10789115646258503,
+          "ini": 10.930793650793651
+        }
+      },
+      "duracion": 11.054149659863945
+    },
+    "orquesta_remigio": {
+      "archivos": {
+        "remigio_pajares/sfx/paso_1": {
+          "dur": 0.14997732426303856,
+          "ini": 0
+        },
+        "remigio_pajares/sfx/paso_2": {
+          "dur": 0.14997732426303856,
+          "ini": 0.16834467120181407
+        },
+        "remigio_pajares/sfx/paso_3": {
+          "dur": 0.14997732426303856,
+          "ini": 0.33668934240362813
+        },
+        "remigio_pajares/voz/emote_afirmar": {
+          "dur": 0.4233560090702948,
+          "ini": 0.5050340136054422
+        },
+        "remigio_pajares/voz/emote_bostezo": {
+          "dur": 1.2068480725623583,
+          "ini": 0.9520181405895691
+        },
+        "remigio_pajares/voz/emote_carraspeo": {
+          "dur": 0.6180045351473923,
+          "ini": 2.173968253968254
+        },
+        "remigio_pajares/voz/emote_emocion": {
+          "dur": 0.82,
+          "ini": 2.82702947845805
+        },
+        "remigio_pajares/voz/emote_enojo": {
+          "dur": 0.5069160997732426,
+          "ini": 3.6629478458049887
+        },
+        "remigio_pajares/voz/emote_maestro": {
+          "dur": 0.7350113378684807,
+          "ini": 4.194104308390022
+        },
+        "remigio_pajares/voz/emote_negar": {
+          "dur": 0.4179138321995465,
+          "ini": 4.954557823129251
+        },
+        "remigio_pajares/voz/emote_pregunta": {
+          "dur": 0.4848299319727891,
+          "ini": 5.38702947845805
+        },
+        "remigio_pajares/voz/emote_risa": {
+          "dur": 0.8143537414965987,
+          "ini": 5.903673469387755
+        },
+        "remigio_pajares/voz/emote_risa_vieja": {
+          "dur": 0.6660090702947846,
+          "ini": 6.754104308390023
+        },
+        "remigio_pajares/voz/emote_saludo": {
+          "dur": 0.40861678004535146,
+          "ini": 7.444897959183673
+        },
+        "remigio_pajares/voz/emote_sorpresa": {
+          "dur": 0.32537414965986394,
+          "ini": 7.877369614512472
+        },
+        "remigio_pajares/voz/emote_triste": {
+          "dur": 0.6797732426303855,
+          "ini": 8.231473922902495
+        },
+        "remigio_pajares/voz/hablar_1": {
+          "dur": 1.1570748299319729,
+          "ini": 8.942585034013605
+        },
+        "remigio_pajares/voz/hablar_2": {
+          "dur": 1.2921768707482992,
+          "ini": 10.135510204081633
+        },
+        "remigio_pajares/voz/hablar_3": {
+          "dur": 1.707437641723356,
+          "ini": 11.447437641723356
+        },
+        "remigio_pajares/voz/silaba_01": {
+          "dur": 0.09562358276643991,
+          "ini": 13.168616780045351
+        },
+        "remigio_pajares/voz/silaba_02": {
+          "dur": 0.1443764172335601,
+          "ini": 13.281814058956916
+        },
+        "remigio_pajares/voz/silaba_03": {
+          "dur": 0.10192743764172335,
+          "ini": 13.447256235827664
+        },
+        "remigio_pajares/voz/silaba_04": {
+          "dur": 0.09346938775510204,
+          "ini": 13.583673469387755
+        },
+        "remigio_pajares/voz/silaba_05": {
+          "dur": 0.10326530612244898,
+          "ini": 13.693968253968254
+        },
+        "remigio_pajares/voz/silaba_06": {
+          "dur": 0.12210884353741497,
+          "ini": 13.821678004535148
+        },
+        "remigio_pajares/voz/silaba_07": {
+          "dur": 0.11467120181405896,
+          "ini": 13.975510204081633
+        },
+        "remigio_pajares/voz/silaba_08": {
+          "dur": 0.1462358276643991,
+          "ini": 14.114829931972789
+        },
+        "remigio_pajares/voz/silaba_09": {
+          "dur": 0.13167800453514739,
+          "ini": 14.280272108843537
+        },
+        "remigio_pajares/voz/silaba_10": {
+          "dur": 0.11709750566893425,
+          "ini": 14.445714285714285
+        }
+      },
+      "duracion": 14.566167800453515
+    }
+  }
+}

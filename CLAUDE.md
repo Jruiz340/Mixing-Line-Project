@@ -74,6 +74,13 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   libre de verdad, la zona puede ir girada; el dueño: "cuidado con el espacio del
   mapa, puedes hacer cosas bajo tierra o elevadas"), luego Campanería y la historia.
   Si Studio se reinicia, comprobar que Rojo reconectó (los cambios no llegan).
+- 28/11 (tarde): HECHA la ORQUESTA DEL GRANERO (minijuego 4; README "LA ORQUESTA
+  DEL GRANERO"): prado entre Galería y Academia (grid -5, 36.5), `MinijuegoOrquesta`
+  + `OrquestaUI`, `OrquestaService`, 142 sonidos y 101 imágenes subidos, pago
+  `"orquesta"`, Bravos guardados (`_orquestaBravos`), `Orquesta.spec` (Studio
+  438/438). Visto con Play con autómata: Bravo y +63 notas. SIN publicar.
+  SIGUIENTE: CAMPANERÍA (5), luego la historia. OJO: si las capturas de Studio
+  salen negras, Studio está minimizado (el dueño dio permiso para traerlo al frente).
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
   se abren; `Puerta_/Dentro_/Alto_` en PueblosZonas), botón "Saludar", martillo

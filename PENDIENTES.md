@@ -1,5 +1,15 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 00000000000000. LA ORQUESTA DEL GRANERO (28/11, minijuego 4 de 5) — LEER PRIMERO
+HECHO (commit; README "LA ORQUESTA DEL GRANERO"): zona en el prado entre la
+Galería y la Academia, atril con director y público, pantalla, sonidos e
+imágenes subidos, premio "orquesta" y Bravos guardados. Visto con Play con un
+autómata (Bravo, +63 notas). SIN publicar.
+FALTA:
+- Que el dueño dirija una pieza de verdad y la pruebe con público (varios).
+- SIGUIENTE minijuego: la CAMPANERÍA (5 de 5), luego la historia. Buscar sitio
+  libre de verdad (memoria `espacio-del-mapa`).
+
 ## 0000000000000. ZONAS CERRADAS y LA VIDA DE LAS ZONAS (21/11, noche) — LEER PRIMERO
 HECHO (commit; README "ZONAS CERRADAS y LA VIDA DE LAS 8 ZONAS"): zonas cerradas
 para todos menos el dueño (puertas del seto incluidas, techo invisible, vigilante
