@@ -12,6 +12,7 @@ proyecto y aquí se marca como hecho.
 | 28/11/2026 | **Historia «La Última Nota» · Fase 1: la biblia** (2 zips) | `historia/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 2: personajes de la sombra (3 zips) | `historia/fase2-sombra/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 3: mentores, Pinta y Lucero (3 zips) | `historia/fase3-mentores/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 4: animaciones de la sombra (2 zips) | `historia/fase4-animaciones-sombra/` | Recibido, sin trabajar |
 
 El detalle de los minijuegos (qué trae cada uno, a qué sustituye y avisos)
 está en `dancing-line/assets/minijuegos/RECIBIDO.md`.
@@ -91,3 +92,25 @@ Avisos para cuando se trabajen las fases 2 y 3:
   llegado**: la que hay en `historia/` es la v1 del 27/11.
 - Lucero es la «novia v4» que ya está en el juego; en la historia tiene además
   una versión sin voz para el Acto IV.
+
+## Historia · Fase 4: animaciones de la sombra
+
+Trae 68 clips nuevos para Sordina, los Mudos y Batuta (334 en total, contando
+los alias) y el índice de las escenas. Llegó en `animaciones-sombra` y
+`qa-poses-sombra`.
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/roblox/Clips/sombra_*.lua` | **Sustituyen a los de la Fase 2**: tienen los mismos nombres, más clips y poses corregidas (el saludo de Batuta, «shhh» y «apagar» de Sordina) |
+| `codigo/roblox/Sombra.lua` | **El más nuevo**: sustituye al de la Fase 2 y al de `fase2_actualizado`. Trae las alturas corregidas y además `Sombra.escena`, `Sombra.pelusa` y `Sombra.soltarApagavelas` |
+| `codigo/roblox/EscenasClips.lua` | El índice de 9 escenas y 88 pistas: quién hace qué clip y en qué segundo |
+| `codigo/INDICE_ESCENAS.md` | El mismo índice, legible (C00 Apertura, C07 Una silueta…) |
+| `codigo/roblox/PersonajesHistoriaData.lua` | Idéntico al de la Fase 2 |
+| `codigo/roblox/ConstruirAnimal.lua` | Otra copia antigua: no usar; ver el aviso de la Fase 3 |
+| `codigo/test_historia.luau`, `test_sombra.luau` | Las pruebas |
+| `codigo/modelo/`, `_gen/`, `_tmp/NOTAS.md`, `LISTO.txt` | Los modelos, los generadores y las notas (solo de referencia) |
+| `qa_poses/previews/` | 18 poses de control (4 clips × 4 poses por personaje) |
+
+**Qué versión usar** de los personajes de la sombra cuando se trabajen:
+- los datos, de la Fase 2 (o de la 4: son iguales);
+- los clips y `Sombra.lua`, de la Fase 4.
