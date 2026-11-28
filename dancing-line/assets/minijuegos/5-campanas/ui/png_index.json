@@ -1,0 +1,964 @@
+{
+ "panel_espera": {
+  "archivo": "png/panel_espera.png",
+  "w": 1060,
+  "h": 660,
+  "uso": "Tablón de espera: canción del día + las 6 campanas (quién toca cada una) + cuenta atrás. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   90,
+   90,
+   970,
+   570
+  ],
+  "pad": 50
+ },
+ "tarjeta_reglas": {
+  "archivo": "png/tarjeta_reglas.png",
+  "w": 960,
+  "h": 700,
+  "uso": "Tarjeta '¿cómo se tañe?' (pergamino en nogal). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   60,
+   60,
+   900,
+   640
+  ],
+  "pad": 30
+ },
+ "resultado_tarjeta": {
+  "archivo": "png/resultado_tarjeta.png",
+  "w": 1000,
+  "h": 940,
+  "uso": "Tarjeta de resultados: pergamino enmarcado en nogal con filete de bronce. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   90,
+   90,
+   910,
+   850
+  ],
+  "pad": 50
+ },
+ "placa_cancion": {
+  "archivo": "png/placa_cancion.png",
+  "w": 592,
+  "h": 162,
+  "uso": "Placa de la canción arriba al centro ('Repique de Boda · 100 bpm'). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   58,
+   58,
+   534,
+   104
+  ],
+  "pad": 26
+ },
+ "placa_valor": {
+  "archivo": "png/placa_valor.png",
+  "w": 340,
+  "h": 136,
+  "uso": "Placa pequeña de valor (precisión, armonía, notas). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   44,
+   44,
+   296,
+   92
+  ],
+  "pad": 20
+ },
+ "consejo_movil": {
+  "archivo": "png/consejo_movil.png",
+  "w": 640,
+  "h": 120,
+  "uso": "Tira de consejo ('toca TAÑE cuando la luz llegue a tu campana'). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   48,
+   48,
+   592,
+   72
+  ],
+  "pad": 20
+ },
+ "cabecera_campaneria": {
+  "archivo": "png/cabecera_campaneria.png",
+  "w": 860,
+  "h": 200,
+  "uso": "Cabecera = viga de nogal con filete de bronce y dos campanitas colgando. Título encima (rótulo crema). 9-slice horizontal.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   220,
+   60,
+   640,
+   130
+  ],
+  "pad": 22
+ },
+ "cinta_soga": {
+  "archivo": "png/cinta_soga.png",
+  "w": 200,
+  "h": 40,
+  "uso": "Soga de cáñamo horizontal (separador). ScaleType Tile, TileSize = (100, 20) a 1x.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_oro_normal": {
+  "archivo": "png/botones/boton_oro_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_hover": {
+  "archivo": "png/botones/boton_oro_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_presionado": {
+  "archivo": "png/botones/boton_oro_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_desactivado": {
+  "archivo": "png/botones/boton_oro_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_normal": {
+  "archivo": "png/botones/boton_madera_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_hover": {
+  "archivo": "png/botones/boton_madera_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_presionado": {
+  "archivo": "png/botones/boton_madera_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_desactivado": {
+  "archivo": "png/botones/boton_madera_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_normal": {
+  "archivo": "png/botones/boton_pergamino_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_hover": {
+  "archivo": "png/botones/boton_pergamino_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_presionado": {
+  "archivo": "png/botones/boton_pergamino_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_desactivado": {
+  "archivo": "png/botones/boton_pergamino_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_normal": {
+  "archivo": "png/botones/boton_cera_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_hover": {
+  "archivo": "png/botones/boton_cera_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_presionado": {
+  "archivo": "png/botones/boton_cera_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_desactivado": {
+  "archivo": "png/botones/boton_cera_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "campana_1_reposo": {
+  "archivo": "png/campana_1_reposo.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 1 (circulo) en el campanario del HUD — reposo. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_1_toca": {
+  "archivo": "png/campana_1_toca.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 1 (circulo) en el campanario del HUD — toca. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_1_mia": {
+  "archivo": "png/campana_1_mia.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 1 (circulo) en el campanario del HUD — mia. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_2_reposo": {
+  "archivo": "png/campana_2_reposo.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 2 (triangulo) en el campanario del HUD — reposo. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_2_toca": {
+  "archivo": "png/campana_2_toca.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 2 (triangulo) en el campanario del HUD — toca. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_2_mia": {
+  "archivo": "png/campana_2_mia.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 2 (triangulo) en el campanario del HUD — mia. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_3_reposo": {
+  "archivo": "png/campana_3_reposo.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 3 (cuadrado) en el campanario del HUD — reposo. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_3_toca": {
+  "archivo": "png/campana_3_toca.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 3 (cuadrado) en el campanario del HUD — toca. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_3_mia": {
+  "archivo": "png/campana_3_mia.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 3 (cuadrado) en el campanario del HUD — mia. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_4_reposo": {
+  "archivo": "png/campana_4_reposo.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 4 (rombo) en el campanario del HUD — reposo. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_4_toca": {
+  "archivo": "png/campana_4_toca.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 4 (rombo) en el campanario del HUD — toca. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_4_mia": {
+  "archivo": "png/campana_4_mia.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 4 (rombo) en el campanario del HUD — mia. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_5_reposo": {
+  "archivo": "png/campana_5_reposo.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 5 (hexagono) en el campanario del HUD — reposo. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_5_toca": {
+  "archivo": "png/campana_5_toca.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 5 (hexagono) en el campanario del HUD — toca. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_5_mia": {
+  "archivo": "png/campana_5_mia.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 5 (hexagono) en el campanario del HUD — mia. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_6_reposo": {
+  "archivo": "png/campana_6_reposo.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 6 (estrella) en el campanario del HUD — reposo. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_6_toca": {
+  "archivo": "png/campana_6_toca.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 6 (estrella) en el campanario del HUD — toca. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campana_6_mia": {
+  "archivo": "png/campana_6_mia.png",
+  "w": 180,
+  "h": 180,
+  "uso": "Campana 6 (estrella) en el campanario del HUD — mia. 'toca' = suena ahora; 'mia' = la mía (aro de bronce). Nota debajo (rótulo crema).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "campanario_base": {
+  "archivo": "png/campanario_base.png",
+  "w": 1200,
+  "h": 210,
+  "uso": "Viga del campanario del HUD con 6 cuencos (arriba al centro): una campana_i_* en cada cuenco, de Do a Do agudo.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "proxima_anillo": {
+  "archivo": "png/proxima_anillo.png",
+  "w": 200,
+  "h": 200,
+  "uso": "Anillo BLANCO que se cierra sobre el botón TAÑE / mi campana hacia el tiempo de mi próxima nota (ImageColor3 = color de mi campana; Size 2 -> 1 en LEAD tiempos).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "tanido_destello": {
+  "archivo": "png/tanido_destello.png",
+  "w": 200,
+  "h": 200,
+  "uso": "Destello del tañido / del juicio (aditivo).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_tane_reposo": {
+  "archivo": "png/boton_tane_reposo.png",
+  "w": 320,
+  "h": 320,
+  "uso": "Botón grande TAÑE (campana de bronce en nogal) — reposo. Abajo al centro, FUERA de las esquinas libres. Rótulo 'TAÑE' debajo o encima. 'aviso' = halo en el tiempo de mi nota.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_tane_pulsado": {
+  "archivo": "png/boton_tane_pulsado.png",
+  "w": 320,
+  "h": 320,
+  "uso": "Botón grande TAÑE (campana de bronce en nogal) — pulsado. Abajo al centro, FUERA de las esquinas libres. Rótulo 'TAÑE' debajo o encima. 'aviso' = halo en el tiempo de mi nota.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_tane_aviso": {
+  "archivo": "png/boton_tane_aviso.png",
+  "w": 320,
+  "h": 320,
+  "uso": "Botón grande TAÑE (campana de bronce en nogal) — aviso. Abajo al centro, FUERA de las esquinas libres. Rótulo 'TAÑE' debajo o encima. 'aviso' = halo en el tiempo de mi nota.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "pulso_campanita": {
+  "archivo": "png/pulso_campanita.png",
+  "w": 160,
+  "h": 160,
+  "uso": "Medallón con campanita (late en cada tiempo; acento en el 1). Junto a la placa de canción.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "pulso_aro": {
+  "archivo": "png/pulso_aro.png",
+  "w": 160,
+  "h": 160,
+  "uso": "Anillo que se cierra hacia el tiempo (Size 1.8 -> 1.0).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sostener_marco": {
+  "archivo": "png/sostener_marco.png",
+  "w": 620,
+  "h": 90,
+  "uso": "Barra de NOTA LARGA (aparece sobre el botón TAÑE mientras se mantiene). Relleno = sostener_relleno.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sostener_relleno": {
+  "archivo": "png/sostener_relleno.png",
+  "w": 560,
+  "h": 32,
+  "uso": "Relleno de la nota larga: soga de cáñamo (ancho = fracción mantenida). Tile horizontal o Stretch.",
+  "ScaleType": "Stretch",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "armonia_marco": {
+  "archivo": "png/armonia_marco.png",
+  "w": 900,
+  "h": 130,
+  "uso": "Medidor de ARMONÍA (frases perfectas / total): tubo de bronce en nogal + medallón para el icono 'campana_mayor'. Relleno = armonia_relleno; encima, una campanita por frase.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "armonia_relleno": {
+  "archivo": "png/armonia_relleno.png",
+  "w": 720,
+  "h": 44,
+  "uso": "Relleno del medidor de armonía (bronce -> oro). Frame con ClipsDescendants, ancho = armonía 0..1.",
+  "ScaleType": "Stretch",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "frase_pendiente": {
+  "archivo": "png/frase_pendiente.png",
+  "w": 64,
+  "h": 64,
+  "uso": "Campanita de frase (pendiente). Una por frase en fila sobre el medidor de armonía; 'rota' lleva grieta (no sólo color).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "frase_perfecta": {
+  "archivo": "png/frase_perfecta.png",
+  "w": 64,
+  "h": 64,
+  "uso": "Campanita de frase (perfecta). Una por frase en fila sobre el medidor de armonía; 'rota' lleva grieta (no sólo color).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "frase_rota": {
+  "archivo": "png/frase_rota.png",
+  "w": 64,
+  "h": 64,
+  "uso": "Campanita de frase (rota). Una por frase en fila sobre el medidor de armonía; 'rota' lleva grieta (no sólo color).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "progreso_soga": {
+  "archivo": "png/progreso_soga.png",
+  "w": 900,
+  "h": 50,
+  "uso": "Barra de progreso de la canción: soga de cáñamo. El 'progreso_badajo' avanza encima (X = progreso).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "progreso_badajo": {
+  "archivo": "png/progreso_badajo.png",
+  "w": 60,
+  "h": 60,
+  "uso": "Badajo de bronce que marca el progreso.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cuenta_campana": {
+  "archivo": "png/cuenta_campana.png",
+  "w": 480,
+  "h": 480,
+  "uso": "Disco de cuenta con forma de campana ('din, don, din, ¡YA!': número encima, rótulo tinta, ~45% del alto).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cuenta_destello": {
+  "archivo": "png/cuenta_destello.png",
+  "w": 400,
+  "h": 400,
+  "uso": "Rayos de bronce detrás de la campana de la cuenta (aditivo; gira despacio).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "retrato_libre": {
+  "archivo": "png/retrato_libre.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Retrato de campanero (libre). humano/yo: avatar del jugador (ViewportFrame/Thumbnail) dentro; automata: engranaje; libre: círculo vacío ('pisa el círculo').",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "retrato_humano": {
+  "archivo": "png/retrato_humano.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Retrato de campanero (humano). humano/yo: avatar del jugador (ViewportFrame/Thumbnail) dentro; automata: engranaje; libre: círculo vacío ('pisa el círculo').",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "retrato_yo": {
+  "archivo": "png/retrato_yo.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Retrato de campanero (yo). humano/yo: avatar del jugador (ViewportFrame/Thumbnail) dentro; automata: engranaje; libre: círculo vacío ('pisa el círculo').",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "retrato_automata": {
+  "archivo": "png/retrato_automata.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Retrato de campanero (automata). humano/yo: avatar del jugador (ViewportFrame/Thumbnail) dentro; automata: engranaje; libre: círculo vacío ('pisa el círculo').",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "tecla": {
+  "archivo": "png/tecla.png",
+  "w": 84,
+  "h": 84,
+  "uso": "Tecla cuadrada (rótulo tinta encima). Sólo escritorio.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "tecla_espacio": {
+  "archivo": "png/tecla_espacio.png",
+  "w": 300,
+  "h": 84,
+  "uso": "Tecla ESPACIO larga (rótulo 'ESPACIO' encima). Sólo escritorio.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "aviso_fallo": {
+  "archivo": "png/aviso_fallo.png",
+  "w": 680,
+  "h": 160,
+  "uso": "Cinta de lacre '¡A DESTIEMPO!' / '¡FRASE ROTA!'. Texto encima (rótulo crema). Anim: sacudida.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "aviso_perfecto": {
+  "archivo": "png/aviso_perfecto.png",
+  "w": 680,
+  "h": 160,
+  "uso": "Cinta de bronce '¡PERFECTO!' / '¡FRASE PERFECTA!'. Texto encima (rótulo tinta). Anim: caer + rebote.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fallo_borde": {
+  "archivo": "png/fallo_borde.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Viñeta roja suave al fallar (ImageTransparency 0.5 -> 1 en 0,4 s). SliceScale 1.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   160,
+   160,
+   352,
+   352
+  ],
+  "pad": 0
+ },
+ "sello_oro": {
+  "archivo": "png/sello_oro.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (oro). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_rojo": {
+  "archivo": "png/sello_rojo.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (rojo). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_cobre": {
+  "archivo": "png/sello_cobre.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (cobre). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_gris": {
+  "archivo": "png/sello_gris.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (gris). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "resultado_cinta": {
+  "archivo": "png/resultado_cinta.png",
+  "w": 900,
+  "h": 220,
+  "uso": "Cinta granate del título de resultados. 9-slice horizontal.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   280,
+   60,
+   620,
+   150
+  ],
+  "pad": 24
+ },
+ "fila_separador": {
+  "archivo": "png/fila_separador.png",
+  "w": 800,
+  "h": 40,
+  "uso": "Separador de filas de datos (latón con rombo de lacre).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "placa_record": {
+  "archivo": "png/placa_record.png",
+  "w": 400,
+  "h": 180,
+  "uso": "Etiqueta colgante de récord (texto encima, tinta). Fit.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_solo": {
+  "archivo": "png/iconos/icono_solo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono solo (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_corona": {
+  "archivo": "png/iconos/icono_corona.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono corona (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_cerrar": {
+  "archivo": "png/iconos/icono_cerrar.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono cerrar (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_salir": {
+  "archivo": "png/iconos/icono_salir.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono salir (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_reglas": {
+  "archivo": "png/iconos/icono_reglas.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono reglas (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_reloj": {
+  "archivo": "png/iconos/icono_reloj.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono reloj (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_estrella": {
+  "archivo": "png/iconos/icono_estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono estrella (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_metronomo": {
+  "archivo": "png/iconos/icono_metronomo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono metronomo (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_nota": {
+  "archivo": "png/iconos/icono_nota.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono nota (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_campana": {
+  "archivo": "png/iconos/icono_campana.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono campana (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_campana_mayor": {
+  "archivo": "png/iconos/icono_campana_mayor.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono campana_mayor (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_automata": {
+  "archivo": "png/iconos/icono_automata.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono automata (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_soga": {
+  "archivo": "png/iconos/icono_soga.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono soga (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_carta": {
+  "archivo": "png/iconos/icono_carta.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono carta (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_horno": {
+  "archivo": "png/iconos/icono_horno.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono horno (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_grupo": {
+  "archivo": "png/iconos/icono_grupo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono grupo (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ }
+}

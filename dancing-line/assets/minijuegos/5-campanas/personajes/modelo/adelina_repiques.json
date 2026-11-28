@@ -1,0 +1,2001 @@
+{
+ "nombre": "adelina_repiques",
+ "nombre_es": "Adelina Repiques",
+ "rig": 2,
+ "rideable": false,
+ "backHeight": 0,
+ "totalSize": [
+  1.785,
+  3.25,
+  0.98
+ ],
+ "blocks": 92,
+ "pivots": {
+  "body": [
+   0,
+   0.56,
+   0
+  ],
+  "legL": [
+   -0.2,
+   0.56,
+   0
+  ],
+  "legR": [
+   0.2,
+   0.56,
+   0
+  ],
+  "armL": [
+   -0.56,
+   1.78,
+   0
+  ],
+  "armR": [
+   0.56,
+   1.78,
+   0
+  ],
+  "head": [
+   0,
+   1.94,
+   0
+  ],
+  "hair": [
+   0,
+   2.6799999999999997,
+   0.05
+  ]
+ },
+ "parents": {
+  "body": "Raiz",
+  "legL": "body",
+  "legR": "body",
+  "armL": "body",
+  "armR": "body",
+  "head": "body",
+  "hair": "head"
+ },
+ "parts": [
+  {
+   "name": "media_L",
+   "size": [
+    0.26,
+    0.3,
+    0.28
+   ],
+   "center": [
+    -0.2,
+    0.42,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#5A4A44",
+   "material": "Fabric",
+   "group": "legL"
+  },
+  {
+   "name": "zueco_L",
+   "size": [
+    0.32,
+    0.26,
+    0.54
+   ],
+   "center": [
+    -0.2,
+    0.13,
+    -0.08
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#9A6A3E",
+   "material": "Wood",
+   "group": "legL"
+  },
+  {
+   "name": "zueco_punta_L",
+   "size": [
+    0.26,
+    0.14,
+    0.14
+   ],
+   "center": [
+    -0.2,
+    0.24,
+    -0.34
+   ],
+   "rot": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A5230",
+   "material": "Wood",
+   "group": "legL"
+  },
+  {
+   "name": "media_R",
+   "size": [
+    0.26,
+    0.3,
+    0.28
+   ],
+   "center": [
+    0.2,
+    0.42,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#5A4A44",
+   "material": "Fabric",
+   "group": "legR"
+  },
+  {
+   "name": "zueco_R",
+   "size": [
+    0.32,
+    0.26,
+    0.54
+   ],
+   "center": [
+    0.2,
+    0.13,
+    -0.08
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#9A6A3E",
+   "material": "Wood",
+   "group": "legR"
+  },
+  {
+   "name": "zueco_punta_R",
+   "size": [
+    0.26,
+    0.14,
+    0.14
+   ],
+   "center": [
+    0.2,
+    0.24,
+    -0.34
+   ],
+   "rot": [
+    20.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A5230",
+   "material": "Wood",
+   "group": "legR"
+  },
+  {
+   "name": "falda_bajo",
+   "size": [
+    1.06,
+    0.3,
+    0.86
+   ],
+   "center": [
+    0.0,
+    0.66,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4A3A5E",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "falda",
+   "size": [
+    0.96,
+    0.4,
+    0.78
+   ],
+   "center": [
+    0.0,
+    0.98,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4A3A5E",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "falda_ribete",
+   "size": [
+    1.08,
+    0.06,
+    0.88
+   ],
+   "center": [
+    0.0,
+    0.52,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cintura",
+   "size": [
+    0.92,
+    0.3,
+    0.72
+   ],
+   "center": [
+    0.0,
+    1.3,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F3A5A",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "pecho",
+   "size": [
+    0.86,
+    0.42,
+    0.66
+   ],
+   "center": [
+    0.0,
+    1.62,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F3A5A",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "mandil",
+   "size": [
+    0.6,
+    0.7,
+    0.05
+   ],
+   "center": [
+    0.0,
+    1.0,
+    -0.42
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#EDE4D2",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "mandil_bolsillo",
+   "size": [
+    0.3,
+    0.18,
+    0.04
+   ],
+   "center": [
+    0.1,
+    0.9,
+    -0.45
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D8CDB6",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "mandil_campanilla",
+   "size": [
+    0.08,
+    0.1,
+    0.08
+   ],
+   "center": [
+    0.1,
+    1.02,
+    -0.47
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "body"
+  },
+  {
+   "name": "toquilla",
+   "size": [
+    0.98,
+    0.34,
+    0.74
+   ],
+   "center": [
+    0.0,
+    1.74,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B8443A",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "toquilla_pico",
+   "size": [
+    0.42,
+    0.42,
+    0.05
+   ],
+   "center": [
+    0.0,
+    1.5,
+    0.39
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#B8443A",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cuadro_0",
+   "size": [
+    0.04,
+    0.35,
+    0.76
+   ],
+   "center": [
+    -0.4,
+    1.74,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#93332B",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cuadro_1",
+   "size": [
+    0.04,
+    0.35,
+    0.76
+   ],
+   "center": [
+    -0.2,
+    1.74,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cuadro_2",
+   "size": [
+    0.04,
+    0.35,
+    0.76
+   ],
+   "center": [
+    0.0,
+    1.74,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#93332B",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cuadro_3",
+   "size": [
+    0.04,
+    0.35,
+    0.76
+   ],
+   "center": [
+    0.2,
+    1.74,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cuadro_4",
+   "size": [
+    0.04,
+    0.35,
+    0.76
+   ],
+   "center": [
+    0.4,
+    1.74,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#93332B",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "toquilla_cruce_L",
+   "size": [
+    0.14,
+    0.5,
+    0.05
+   ],
+   "center": [
+    -0.14,
+    1.46,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -24.0
+   ],
+   "color": "#93332B",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "fleco_L0",
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "center": [
+    -0.3,
+    1.2,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "fleco_L1",
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "center": [
+    -0.35,
+    1.2,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "fleco_L2",
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "center": [
+    -0.4,
+    1.2,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "toquilla_cruce_R",
+   "size": [
+    0.14,
+    0.5,
+    0.05
+   ],
+   "center": [
+    0.14,
+    1.46,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    24.0
+   ],
+   "color": "#93332B",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "fleco_R0",
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "center": [
+    0.3,
+    1.2,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "fleco_R1",
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "center": [
+    0.35,
+    1.2,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "fleco_R2",
+   "size": [
+    0.03,
+    0.12,
+    0.03
+   ],
+   "center": [
+    0.4,
+    1.2,
+    -0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E8C860",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "broche",
+   "size": [
+    0.1,
+    0.1,
+    0.04
+   ],
+   "center": [
+    0.0,
+    1.36,
+    -0.39
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "body"
+  },
+  {
+   "name": "cuello",
+   "size": [
+    0.24,
+    0.08,
+    0.24
+   ],
+   "center": [
+    0.0,
+    1.94,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CC9C80",
+   "material": "Plastic",
+   "group": "body"
+  },
+  {
+   "name": "hombro_L",
+   "size": [
+    0.28,
+    0.24,
+    0.32
+   ],
+   "center": [
+    -0.56,
+    1.74,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B8443A",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "manga_L",
+   "size": [
+    0.26,
+    0.3,
+    0.28
+   ],
+   "center": [
+    -0.56,
+    1.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F3A5A",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "puno_L",
+   "size": [
+    0.28,
+    0.06,
+    0.3
+   ],
+   "center": [
+    -0.56,
+    1.33,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26304A",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "guante_L",
+   "size": [
+    0.24,
+    0.24,
+    0.26
+   ],
+   "center": [
+    -0.56,
+    1.18,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#C8A86A",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "guante_vuelta_L",
+   "size": [
+    0.27,
+    0.07,
+    0.29
+   ],
+   "center": [
+    -0.56,
+    1.3,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "guante_trenza_L0",
+   "size": [
+    0.25,
+    0.025,
+    0.27
+   ],
+   "center": [
+    -0.56,
+    1.12,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "guante_trenza_L1",
+   "size": [
+    0.25,
+    0.025,
+    0.27
+   ],
+   "center": [
+    -0.56,
+    1.2,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "hombro_R",
+   "size": [
+    0.28,
+    0.24,
+    0.32
+   ],
+   "center": [
+    0.56,
+    1.74,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B8443A",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "manga_R",
+   "size": [
+    0.26,
+    0.3,
+    0.28
+   ],
+   "center": [
+    0.56,
+    1.5,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F3A5A",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "puno_R",
+   "size": [
+    0.28,
+    0.06,
+    0.3
+   ],
+   "center": [
+    0.56,
+    1.33,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26304A",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "guante_R",
+   "size": [
+    0.24,
+    0.24,
+    0.26
+   ],
+   "center": [
+    0.56,
+    1.18,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#C8A86A",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "guante_vuelta_R",
+   "size": [
+    0.27,
+    0.07,
+    0.29
+   ],
+   "center": [
+    0.56,
+    1.3,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "guante_trenza_R0",
+   "size": [
+    0.25,
+    0.025,
+    0.27
+   ],
+   "center": [
+    0.56,
+    1.12,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "guante_trenza_R1",
+   "size": [
+    0.25,
+    0.025,
+    0.27
+   ],
+   "center": [
+    0.56,
+    1.2,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "soga_vuelta_0",
+   "size": [
+    0.1,
+    0.36,
+    0.36
+   ],
+   "center": [
+    -0.68,
+    1.1,
+    -0.18
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "soga_vuelta_1",
+   "size": [
+    0.1,
+    0.36,
+    0.36
+   ],
+   "center": [
+    -0.62,
+    1.1,
+    -0.18
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#C8A86A",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "soga_vuelta_2",
+   "size": [
+    0.1,
+    0.36,
+    0.36
+   ],
+   "center": [
+    -0.56,
+    1.1,
+    -0.18
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A88A50",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "soga_cabo",
+   "size": [
+    0.06,
+    0.34,
+    0.06
+   ],
+   "center": [
+    -0.56,
+    0.82,
+    -0.24
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#C8A86A",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "campanilla_mango",
+   "size": [
+    0.07,
+    0.24,
+    0.07
+   ],
+   "center": [
+    0.56,
+    1.2,
+    -0.16
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A5230",
+   "material": "Wood",
+   "group": "armR"
+  },
+  {
+   "name": "campanilla",
+   "size": [
+    0.2,
+    0.18,
+    0.2
+   ],
+   "center": [
+    0.56,
+    1.0,
+    -0.16
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "armR"
+  },
+  {
+   "name": "campanilla_labio",
+   "size": [
+    0.26,
+    0.05,
+    0.26
+   ],
+   "center": [
+    0.56,
+    0.9,
+    -0.16
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B07A3A",
+   "material": "Metal",
+   "group": "armR"
+  },
+  {
+   "name": "cabeza",
+   "size": [
+    0.7,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.0,
+    2.28,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E2B496",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "mofletes",
+   "size": [
+    0.76,
+    0.26,
+    0.6
+   ],
+   "center": [
+    0.0,
+    2.12,
+    -0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E2B496",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "nariz",
+   "size": [
+    0.14,
+    0.14,
+    0.12
+   ],
+   "center": [
+    0.0,
+    2.24,
+    -0.37
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#ECC4A8",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "ojo_L",
+   "size": [
+    0.12,
+    0.04,
+    0.03
+   ],
+   "center": [
+    -0.16,
+    2.35,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A1D16",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pata_gallo_L",
+   "size": [
+    0.06,
+    0.02,
+    0.02
+   ],
+   "center": [
+    -0.27,
+    2.33,
+    -0.333
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "color": "#CC9C80",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "ceja_L",
+   "size": [
+    0.16,
+    0.05,
+    0.04
+   ],
+   "center": [
+    -0.16,
+    2.45,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -10.0
+   ],
+   "color": "#F2EFEA",
+   "material": "Fabric",
+   "group": "head"
+  },
+  {
+   "name": "moflete_L",
+   "size": [
+    0.14,
+    0.1,
+    0.02
+   ],
+   "center": [
+    -0.24,
+    2.16,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E07C6A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "oreja_L",
+   "size": [
+    0.06,
+    0.2,
+    0.12
+   ],
+   "center": [
+    -0.36,
+    2.28,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CC9C80",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pendiente_L",
+   "size": [
+    0.06,
+    0.07,
+    0.06
+   ],
+   "center": [
+    -0.37,
+    2.13,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "ojo_R",
+   "size": [
+    0.12,
+    0.04,
+    0.03
+   ],
+   "center": [
+    0.16,
+    2.35,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A1D16",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pata_gallo_R",
+   "size": [
+    0.06,
+    0.02,
+    0.02
+   ],
+   "center": [
+    0.27,
+    2.33,
+    -0.333
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    20.0
+   ],
+   "color": "#CC9C80",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "ceja_R",
+   "size": [
+    0.16,
+    0.05,
+    0.04
+   ],
+   "center": [
+    0.16,
+    2.45,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    10.0
+   ],
+   "color": "#F2EFEA",
+   "material": "Fabric",
+   "group": "head"
+  },
+  {
+   "name": "moflete_R",
+   "size": [
+    0.14,
+    0.1,
+    0.02
+   ],
+   "center": [
+    0.24,
+    2.16,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#E07C6A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "oreja_R",
+   "size": [
+    0.06,
+    0.2,
+    0.12
+   ],
+   "center": [
+    0.36,
+    2.28,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CC9C80",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pendiente_R",
+   "size": [
+    0.06,
+    0.07,
+    0.06
+   ],
+   "center": [
+    0.37,
+    2.13,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "trompetilla_tubo",
+   "size": [
+    0.3,
+    0.08,
+    0.08
+   ],
+   "center": [
+    0.52,
+    2.26,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B07A3A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "trompetilla_codo",
+   "size": [
+    0.12,
+    0.2,
+    0.12
+   ],
+   "center": [
+    0.7,
+    2.2,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B07A3A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "trompetilla_cono",
+   "size": [
+    0.18,
+    0.26,
+    0.26
+   ],
+   "center": [
+    0.82,
+    2.16,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "trompetilla_campana",
+   "size": [
+    0.12,
+    0.46,
+    0.46
+   ],
+   "center": [
+    0.95,
+    2.14,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "trompetilla_filo",
+   "size": [
+    0.04,
+    0.52,
+    0.52
+   ],
+   "center": [
+    1.02,
+    2.14,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B07A3A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "trompetilla_boca",
+   "size": [
+    0.02,
+    0.36,
+    0.36
+   ],
+   "center": [
+    1.045,
+    2.14,
+    0.02
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3A2A1A",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "gafas_aro_L",
+   "size": [
+    0.18,
+    0.15,
+    0.03
+   ],
+   "center": [
+    -0.16,
+    2.35,
+    -0.35
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#5A4A3A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "gafas_aro_R",
+   "size": [
+    0.18,
+    0.15,
+    0.03
+   ],
+   "center": [
+    0.16,
+    2.35,
+    -0.35
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#5A4A3A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "gafas_cristal_L",
+   "size": [
+    0.13,
+    0.1,
+    0.02
+   ],
+   "center": [
+    -0.16,
+    2.35,
+    -0.365
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CFE0E0",
+   "material": "Glass",
+   "group": "head",
+   "transparency": 0.55
+  },
+  {
+   "name": "gafas_cristal_R",
+   "size": [
+    0.13,
+    0.1,
+    0.02
+   ],
+   "center": [
+    0.16,
+    2.35,
+    -0.365
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CFE0E0",
+   "material": "Glass",
+   "group": "head",
+   "transparency": 0.55
+  },
+  {
+   "name": "boca",
+   "size": [
+    0.2,
+    0.1,
+    0.03
+   ],
+   "center": [
+    0.0,
+    2.06,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#6A2A26",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "labio",
+   "size": [
+    0.22,
+    0.03,
+    0.03
+   ],
+   "center": [
+    0.0,
+    2.12,
+    -0.34
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B0706A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "arruga_frente",
+   "size": [
+    0.26,
+    0.02,
+    0.02
+   ],
+   "center": [
+    0.0,
+    2.52,
+    -0.335
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CC9C80",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pelo_base",
+   "size": [
+    0.74,
+    0.22,
+    0.7
+   ],
+   "center": [
+    0.0,
+    2.6,
+    0.03
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F2EFEA",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "pelo_nuca",
+   "size": [
+    0.72,
+    0.36,
+    0.24
+   ],
+   "center": [
+    0.0,
+    2.34,
+    0.26
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#DCD7CF",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "sien_L",
+   "size": [
+    0.08,
+    0.26,
+    0.4
+   ],
+   "center": [
+    -0.36,
+    2.4,
+    0.06
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F2EFEA",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "sien_R",
+   "size": [
+    0.08,
+    0.26,
+    0.4
+   ],
+   "center": [
+    0.36,
+    2.4,
+    0.06
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F2EFEA",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "mono",
+   "size": [
+    0.56,
+    0.46,
+    0.5
+   ],
+   "center": [
+    0.0,
+    2.9,
+    0.12
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F2EFEA",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "mono_vuelta",
+   "size": [
+    0.42,
+    0.18,
+    0.4
+   ],
+   "center": [
+    0.0,
+    3.16,
+    0.12
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#DCD7CF",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "horquilla_0",
+   "size": [
+    0.03,
+    0.03,
+    0.22
+   ],
+   "center": [
+    -0.24,
+    3.0,
+    -0.04
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    20.0
+   ],
+   "color": "#4A4040",
+   "material": "Metal",
+   "group": "hair"
+  },
+  {
+   "name": "horquilla_campana_0",
+   "size": [
+    0.11,
+    0.12,
+    0.11
+   ],
+   "center": [
+    -0.276,
+    3.1,
+    -0.14
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "hair"
+  },
+  {
+   "name": "horquilla_1",
+   "size": [
+    0.03,
+    0.03,
+    0.22
+   ],
+   "center": [
+    0.26,
+    3.0,
+    0.0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "color": "#4A4040",
+   "material": "Metal",
+   "group": "hair"
+  },
+  {
+   "name": "horquilla_campana_1",
+   "size": [
+    0.11,
+    0.12,
+    0.11
+   ],
+   "center": [
+    0.299,
+    3.1,
+    -0.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "hair"
+  },
+  {
+   "name": "horquilla_2",
+   "size": [
+    0.03,
+    0.03,
+    0.22
+   ],
+   "center": [
+    0.02,
+    3.0,
+    0.36
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -20.0
+   ],
+   "color": "#4A4040",
+   "material": "Metal",
+   "group": "hair"
+  },
+  {
+   "name": "horquilla_campana_2",
+   "size": [
+    0.11,
+    0.12,
+    0.11
+   ],
+   "center": [
+    0.023,
+    3.1,
+    0.26
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#D2A050",
+   "material": "Metal",
+   "group": "hair"
+  }
+ ],
+ "zona": "lobby",
+ "tipo": "personaje",
+ "arquetipo": "humanoide",
+ "oficio": "campanera veterana del pueblo; toca la campana mayor y lleva la cuenta del repique",
+ "personalidad": "abuelita diminuta, medio sorda de tantos años de campanas: lo grita todo, apunta la trompetilla hacia quien no habla, cuenta el compás en «din-don» con un ritmo perfecto y por cada canción tiene la historia de una boda que repicó; adora a los novatos y les regaña con cariño",
+ "silueta": "ancianita bajita y redonda como una campana: moño blanco enorme con horquillas de campanita, gafitas redondas, mofletes rojos, toquilla de cuadros rojo y mostaza con flecos, vestido azul noche con falda acampanada y mandil, zuecos de madera, guantes de cuerda, trompetilla gigante de latón pegada a la oreja, campanilla de mano y la soga enrollada en la otra"
+}

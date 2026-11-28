@@ -1,0 +1,119 @@
+{
+ "chispa": {
+  "archivo": "png/chispa.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Chispa de bronce de 4 puntas (tañido).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "brillo": {
+  "archivo": "png/brillo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Resplandor suave (campana, horno).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "onda": {
+  "archivo": "png/onda.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Onda de sonido que sale de la campana al tañer (FacingCamera; se tiñe con su color).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "estrella": {
+  "archivo": "png/estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Estrella de 5 puntas (Repique, Aplausos).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "humo": {
+  "archivo": "png/humo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Humo (fallo, resoplido de Tío Crisol).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "nota_corchea": {
+  "archivo": "png/nota_corchea.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Corchea (brotan de la campana en el tañido PERFECTO; se tiñe con su color).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "campanita": {
+  "archivo": "png/campanita.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Campanita (lluvia de la FRASE PERFECTA y del Repique; se tiñe bronce).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "rayos": {
+  "archivo": "png/rayos.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Rayos de la CAMPANA MAYOR (12 haces; gira con RotSpeed).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "engranaje": {
+  "archivo": "png/engranaje.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Engranaje del AUTÓMATA de latón (saltan al darle cuerda / al tañer).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "brasa": {
+  "archivo": "png/brasa.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Brasa (suben del horno de Tío Crisol; se tiñe naranja).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "partitura": {
+  "archivo": "png/partitura.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Partitura medio enrollada (Gaspar reparte la canción; vuela hacia las 6 campanas). Color propio crema.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "clanc": {
+  "archivo": "png/clanc.png",
+  "w": 256,
+  "h": 256,
+  "uso": "«Clanc»: golpe sordo de campana a destiempo (estallido quebrado + rayo). Se tiñe gris.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "confeti": {
+  "archivo": "png/confeti.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Confeti con los colores de las 6 campanas, bronce y crema, con campanitas: flipbook 4x4 (Grid4x4, Random). Color propio.",
+  "flipbook": "Grid4x4",
+  "blanco": false,
+  "modo": null
+ }
+}

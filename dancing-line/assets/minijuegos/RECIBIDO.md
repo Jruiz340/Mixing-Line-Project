@@ -64,3 +64,41 @@ Avisos:
 - **`personajes/roblox/RegistroRitmo.lua` es DISTINTO en el Duelo y en la
   Orquesta**: cada paquete añade sus golems. Al implementarlos hay que juntar
   los dos en uno solo, sin pisar el que ya usan el Tambor y la Comba.
+
+## 5 · La Campanería — recibido el 28/11/2026 (PENDIENTE, esperar el aviso)
+
+Llegó en 8 zips (`campanas_1_zona` … `campanas_6_vfx_codigo`). Ya están
+descomprimidos y ordenados en `5-campanas/`: 333 archivos, unos 66 MB.
+
+**La guía para empezar es `5-campanas/IMPLEMENTACION.md`.** Resumen:
+- Es un minijuego de ritmo COOPERATIVO para hasta 6 jugadores, y cada jugador
+  es una campana (Do, Re, Mi, Sol, La, Do agudo).
+- Se entra pisando su círculo. Se tañe cuando la luz llega abajo y, en las
+  notas largas, hay que mantener pulsado.
+- Un autómata toca las campanas libres. Si todo el coro acierta una frase
+  entera, repica la campana mayor.
+- **Clave de cobro NUEVA `"campanas"`, en un CLARO NUEVO** del parque: no
+  sustituye a ningún minijuego.
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/` | `CampanasLogica`, `CampanasServidor`, `CampanasJuego`, `RitmoCore` (idéntico al del Tambor) y `pruebas/` |
+| `zona/` | `roblox/ConstruirZonaCampanas.lua` + `ZonaCampanasData.lua`; `render/` |
+| `personajes/` | Tío Crisol (golem fundidor, nº 106), Adelina Repiques (campanera medio sorda) y Gaspar Cigüeño (cigüeña cartera): datos, clips, diálogos y `RegistroRitmo` en `roblox/`; `modelo/` y `render/` |
+| `sonidos/` | `juego/`, voces y efectos de los 3 personajes, `registro.json` y `roblox/` con la config |
+| `ui/` | `CampanasUIConfig.lua`, `png/`, `png_index.json`, `DISENO_ui.md`, `mockups/` |
+| `vfx/` | `roblox/`, `png/`, hoja y demo |
+| `_gen/` | Los generadores (Python): solo de referencia |
+
+Avisos:
+- `RitmoCore.lua` y `_scripts/comun_entrega.py` venían repetidos e idénticos:
+  no se tocó nada.
+- El `RegistroRitmo.lua` de la Campanería es **igual al de la Orquesta** (y
+  distinto del del Duelo). Al juntarlos, partir del de la Orquesta/Campanería
+  y añadir lo del Duelo.
+
+## Orden de trabajo previsto (cuando el dueño avise)
+1. Duelo de Líneas (sustituye al Laberinto).
+2. La Orquesta del Granero (sustituye a Lluvia de Notas).
+3. La Campanería (claro nuevo).
+4. Después, "el montonazo de cosas más" que mande el dueño, siguiendo su plan.
