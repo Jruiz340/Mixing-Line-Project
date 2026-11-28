@@ -1,0 +1,6 @@
+MIXING LINE · La Última Nota · FASE 1 COMPLETA (27/11/2026)
+- HISTORIA_MIXING_LINE.md / .pdf : biblia completa (mundo, personajes, 33 niveles, golems, desbloqueos, guiones, finales, implementación, plan de 14 fases)
+- StoryData.lua + test_story.luau : datos puros (probado con luau: TODO BIEN)
+- previews/ : 01 mapa del mundo, 02 desbloqueos, 03 los 25 guardianes, 04 siluetas de personajes nuevos, 05 curva del día, 06 lenguaje de cámara, 07 lineup de golems existentes
+- entrega/ : historia-biblia-v1.zip, historia-imagenes-v1.zip
+Pendiente: fases 2-14 (ver sección 13 de la biblia). No probado en Studio. Puntos marcados [CONFIRMAR CON CLAUDE].

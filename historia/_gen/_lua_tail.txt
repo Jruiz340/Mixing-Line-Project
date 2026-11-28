@@ -1,0 +1,244 @@
+----------------------------------------------------------------------
+-- Cuentas de progreso (puras)
+----------------------------------------------------------------------
+
+local function rec(progreso, id)
+	local r = progreso and progreso[id]
+	if type(r) == "table" then
+		return r
+	end
+	return nil
+end
+
+function StoryData.completado(progreso, id)
+	local r = rec(progreso, id)
+	return r ~= nil and r.done == true
+end
+
+local function cumple(req, progreso)
+	if req.completa then
+		for _, id in ipairs(req.completa) do
+			if not StoryData.completado(progreso, id) then
+				return false
+			end
+		end
+	end
+	if req.algunos then
+		local n = 0
+		for _, id in ipairs(req.algunos.de) do
+			if StoryData.completado(progreso, id) then
+				n += 1
+			end
+		end
+		if n < req.algunos.n then
+			return false
+		end
+	end
+	return true
+end
+
+-- ¿Se puede jugar este nivel de la historia?
+function StoryData.abierto(id, progreso)
+	local nivel = StoryData.NIVELES[id]
+	return nivel ~= nil and cumple(nivel.requiere, progreso)
+end
+
+-- bloqueado | abierto | completado | afinado | coronado | maestro
+function StoryData.estado(id, progreso)
+	if not StoryData.abierto(id, progreso) then
+		return "bloqueado"
+	end
+	local r = rec(progreso, id)
+	if not (r and r.done == true) then
+		return "abierto"
+	end
+	local total = type(r.of) == "number" and r.of or 10
+	local afinado = (r.diamonds or 0) >= total
+	local coronado = (r.crowns or 0) >= 3
+	if afinado and coronado then
+		return "maestro"
+	elseif afinado then
+		return "afinado"
+	elseif coronado then
+		return "coronado"
+	end
+	return "completado"
+end
+
+-- Teclas encendidas del Gran Teclado = capítulos (golems) completados (0..25).
+function StoryData.teclas(progreso)
+	local n = 0
+	for _, id in ipairs(StoryData.ORDEN) do
+		local nivel = StoryData.NIVELES[id]
+		if nivel.tipo == "capitulo" and StoryData.completado(progreso, id) then
+			n += 1
+		end
+	end
+	return n
+end
+
+-- Cuántos actos están completos (su Concertino hecho, en orden). 0..5
+function StoryData.actosCompletos(progreso)
+	local n = 0
+	for a = 1, 5 do
+		if StoryData.completado(progreso, StoryData.ACTOS[a].concertino) then
+			n = a
+		else
+			break
+		end
+	end
+	return n
+end
+
+function StoryData.paginas(progreso)
+	local n = 0
+	local p = progreso and progreso._story and progreso._story.pages
+	if type(p) == "table" then
+		for _, pg in ipairs(StoryData.PAGINAS) do
+			if p[pg.id] then
+				n += 1
+			end
+		end
+	end
+	return n
+end
+
+function StoryData.finalB(progreso)
+	return StoryData.completado(progreso, "la_ultima_nota") and StoryData.paginas(progreso) >= #StoryData.PAGINAS
+end
+
+local function cuandoCumple(c, progreso, seen)
+	if c.siempre then
+		return true
+	elseif c.completa then
+		return StoryData.completado(progreso, c.completa)
+	elseif c.abierto then
+		return StoryData.abierto(c.abierto, progreso)
+	elseif c.pagina then
+		local p = progreso and progreso._story and progreso._story.pages
+		return type(p) == "table" and p[c.pagina] == true
+	elseif c.final_b then
+		return StoryData.finalB(progreso)
+	elseif c.escena then
+		return seen ~= nil and seen[c.escena] == true
+	end
+	return false
+end
+
+-- Todo lo que está desbloqueado ahora: { [id] = true } (zonas, cielos, modos).
+function StoryData.desbloqueados(progreso)
+	local out = {}
+	for _, d in ipairs(StoryData.DESBLOQUEOS) do
+		if cuandoCumple(d.cuando, progreso, nil) then
+			out[d.id] = true
+		end
+	end
+	return out
+end
+
+-- Lo que se abrió entre dos fotos del progreso (para mostrar «¡Nuevo!»).
+function StoryData.nuevos(antes, despues)
+	local a = StoryData.desbloqueados(antes)
+	local out = {}
+	for _, d in ipairs(StoryData.DESBLOQUEOS) do
+		if cuandoCumple(d.cuando, despues, nil) and not a[d.id] then
+			table.insert(out, d.id)
+		end
+	end
+	return out
+end
+
+-- Escenas por ver, en orden: las que cumplen su condición y no están en `seen`.
+-- (inicia / evento / despertar los dispara el juego en ese momento, no se listan aquí.)
+function StoryData.escenasPendientes(progreso, seen)
+	seen = seen or {}
+	local out = {}
+	for _, e in ipairs(StoryData.ESCENAS) do
+		if not seen[e.id] then
+			local c = e.cuando
+			local ok = false
+			if c.inicio then
+				ok = true
+			elseif c.completa or c.abierto or c.escena or c.final_b then
+				ok = cuandoCumple(c, progreso, seen)
+			end
+			if ok then
+				table.insert(out, e.id)
+			end
+		end
+	end
+	return out
+end
+
+-- El siguiente nivel recomendado: el primero de la historia abierto y sin completar.
+function StoryData.siguiente(progreso)
+	for _, id in ipairs(StoryData.ORDEN) do
+		if StoryData.abierto(id, progreso) and not StoryData.completado(progreso, id) then
+			return id
+		end
+	end
+	return nil
+end
+
+-- Estadísticas para los logros de historia (mismo formato que Achievements.stats).
+function StoryData.stats(progreso)
+	local st = { storyKeys = StoryData.teclas(progreso), storyConcertinos = 0, storyPages = StoryData.paginas(progreso), storyFinal = 0, storyGold = 0, storyDuo = 0, storyMirror = 0 }
+	for _, id in ipairs(StoryData.ORDEN) do
+		local nivel = StoryData.NIVELES[id]
+		if nivel.tipo == "concertino" and StoryData.completado(progreso, id) then
+			st.storyConcertinos += 1
+		end
+		if nivel.tipo == "capitulo" and StoryData.estado(id, progreso) == "maestro" then
+			st.storyGold += 1
+		end
+	end
+	if StoryData.completado(progreso, "la_ultima_nota") then
+		st.storyFinal = 1
+	end
+	local c = progreso and progreso._story and progreso._story.counters
+	if type(c) == "table" then
+		st.storyDuo = c.duo or 0
+		st.storyMirror = c.mirror or 0
+	end
+	return st
+end
+
+-- Revisa que los datos se refieran a cosas que existen. Devuelve una lista de errores (vacía = bien).
+function StoryData.validar()
+	local errs = {}
+	local function must(id, ctx)
+		if not StoryData.NIVELES[id] then
+			table.insert(errs, ctx .. ": no existe el nivel " .. tostring(id))
+		end
+	end
+	for _, id in ipairs(StoryData.ORDEN) do
+		local nivel = StoryData.NIVELES[id]
+		if not nivel then
+			table.insert(errs, "ORDEN: falta " .. id)
+		else
+			for _, r in ipairs(nivel.requiere.completa or {}) do
+				must(r, id)
+			end
+			if nivel.requiere.algunos then
+				for _, r in ipairs(nivel.requiere.algunos.de) do
+					must(r, id)
+				end
+			end
+			for _, m in ipairs(nivel.mezcla or {}) do
+				must(m, id .. ".mezcla")
+			end
+		end
+	end
+	for _, d in ipairs(StoryData.DESBLOQUEOS) do
+		local c = d.cuando
+		if c.completa then
+			must(c.completa, d.id)
+		end
+		if c.abierto then
+			must(c.abierto, d.id)
+		end
+	end
+	return errs
+end
+
+return StoryData
