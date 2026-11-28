@@ -1,0 +1,155 @@
+{
+ "chispa": {
+  "archivo": "png/chispa.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Destello de 4 puntas (chispas de la batuta).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "brillo": {
+  "archivo": "png/brillo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Resplandor suave (sección, ovación).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "onda": {
+  "archivo": "png/onda.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Onda expansiva sobre el escenario (sube la Armonía).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "estrella": {
+  "archivo": "png/estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Estrella de 5 puntas (Bravo, Aplausos).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "haz": {
+  "archivo": "png/haz.png",
+  "w": 128,
+  "h": 512,
+  "uso": "Haz de luz sobre el atril al empezar la pieza.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Beam"
+ },
+ "humo": {
+  "archivo": "png/humo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Humo de colofonia (fallo / desafinado).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "nota_corchea": {
+  "archivo": "png/nota_corchea.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Corchea (notas que brotan de la sección en la entrada PERFECTA).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "nota_doble": {
+  "archivo": "png/nota_doble.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Doble corchea (armonía / bravo).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "nota_negra": {
+  "archivo": "png/nota_negra.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Negra (entrada BIEN / JUSTO; se tiñe con el color de la sección).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "nota_agria": {
+  "archivo": "png/nota_agria.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Nota AGRIA (desafinado): plica torcida y rayas. Se tiñe lila grisáceo.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "clave_sol": {
+  "archivo": "png/clave_sol.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Clave de sol (sube un nivel de Armonía, sobre el escenario).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "chevron": {
+  "archivo": "png/chevron.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Doble chevrón del AVISO (sube desde la sección; se tiñe con su color).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "anillo_aviso": {
+  "archivo": "png/anillo_aviso.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Anillo doble del aviso que se cierra sobre la sección (FacingCamera).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "estela_batuta": {
+  "archivo": "png/estela_batuta.png",
+  "w": 256,
+  "h": 64,
+  "uso": "Estela del gesto de batuta (partículas alargadas desde la punta hacia la sección).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Trail"
+ },
+ "mano_palmada": {
+  "archivo": "png/mano_palmada.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Mano abierta (palmas del público que suben del graderío).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "paja": {
+  "archivo": "png/paja.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Brizna de paja (cae en el BRAVO). Se tiñe paja.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "confeti": {
+  "archivo": "png/confeti.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Confeti con los colores de las 4 secciones, latón y corcheas: flipbook 4x4 (Grid4x4, Random). Color propio.",
+  "flipbook": "Grid4x4",
+  "blanco": false,
+  "modo": null
+ }
+}

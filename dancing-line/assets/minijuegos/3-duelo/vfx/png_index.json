@@ -1,0 +1,155 @@
+{
+ "chispa": {
+  "archivo": "png/chispa.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Destello de 4 puntas (giro dorado, choque).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "brillo": {
+  "archivo": "png/brillo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Resplandor suave (nota cogida, golem).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "onda": {
+  "archivo": "png/onda.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Onda expansiva fina sobre la pista (sube el tempo).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "estrella": {
+  "archivo": "png/estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Estrella de 5 puntas (nota dorada, podio).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "haz": {
+  "archivo": "png/haz.png",
+  "w": 128,
+  "h": 512,
+  "uso": "Haz de luz de las puertas de salida (Beam, TextureMode Stretch).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Beam"
+ },
+ "humo": {
+  "archivo": "png/humo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Humo / polvo del choque.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "tramo": {
+  "archivo": "png/tramo.png",
+  "w": 256,
+  "h": 64,
+  "uso": "Textura de los tramos de línea (Texture/SurfaceAppearance o Decal arriba; blanca: se tiñe con el color del hueco o la skin).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "tramo_dorado": {
+  "archivo": "png/tramo_dorado.png",
+  "w": 256,
+  "h": 64,
+  "uso": "Tramo DORADO (giro a tiempo): latón brillante con vetas. Color propio (Material Neon detrás).",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "estela_linea": {
+  "archivo": "png/estela_linea.png",
+  "w": 256,
+  "h": 64,
+  "uso": "Estela corta de la cabeza (Trail, Lifetime 0.35). Se tiñe con el color del hueco.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": "Trail"
+ },
+ "cabeza_rombo": {
+  "archivo": "png/cabeza_rombo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Emblema 'rombo' en la cara superior de la cabeza de la línea (Decal Top). Accesibilidad: forma + color.",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "cabeza_triangulo": {
+  "archivo": "png/cabeza_triangulo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Emblema 'triangulo' en la cara superior de la cabeza de la línea (Decal Top). Accesibilidad: forma + color.",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "cabeza_cuadrado": {
+  "archivo": "png/cabeza_cuadrado.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Emblema 'cuadrado' en la cara superior de la cabeza de la línea (Decal Top). Accesibilidad: forma + color.",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "cabeza_circulo": {
+  "archivo": "png/cabeza_circulo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Emblema 'circulo' en la cara superior de la cabeza de la línea (Decal Top). Accesibilidad: forma + color.",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "nota_dorada": {
+  "archivo": "png/nota_dorada.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Nota dorada de la pista (BillboardGui sobre el disco de Neon). Color propio.",
+  "flipbook": null,
+  "blanco": false,
+  "modo": null
+ },
+ "anillo_giro": {
+  "archivo": "png/anillo_giro.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Aro con 4 flechas que gira en el giro DORADO (plano de la pista, VelocityPerpendicular).",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "astilla": {
+  "archivo": "png/astilla.png",
+  "w": 128,
+  "h": 128,
+  "uso": "Astilla de madera (choque). Se tiñe nogal.",
+  "flipbook": null,
+  "blanco": true,
+  "modo": null
+ },
+ "confeti": {
+  "archivo": "png/confeti.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Confeti con los colores de los 4 huecos, latón y rombos: flipbook 4x4 (Grid4x4, Random). Color propio.",
+  "flipbook": "Grid4x4",
+  "blanco": false,
+  "modo": null
+ }
+}

@@ -1,0 +1,887 @@
+{
+ "panel_atril": {
+  "archivo": "png/panel_atril.png",
+  "w": 1060,
+  "h": 920,
+  "uso": "Panel de nogal con filete de latón (menú del atril: pieza del día + 4 secciones + músicos). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   90,
+   90,
+   970,
+   830
+  ],
+  "pad": 50
+ },
+ "tarjeta_reglas": {
+  "archivo": "png/tarjeta_reglas.png",
+  "w": 960,
+  "h": 700,
+  "uso": "Tarjeta de 'cómo se dirige' (pergamino, nogal). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   60,
+   60,
+   900,
+   640
+  ],
+  "pad": 30
+ },
+ "resultado_tarjeta": {
+  "archivo": "png/resultado_tarjeta.png",
+  "w": 1000,
+  "h": 940,
+  "uso": "Tarjeta de resultados: pergamino enmarcado en nogal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   90,
+   90,
+   910,
+   850
+  ],
+  "pad": 50
+ },
+ "placa_pieza": {
+  "archivo": "png/placa_pieza.png",
+  "w": 572,
+  "h": 162,
+  "uso": "Placa de la pieza arriba al centro ('Polca del Pajar · 104 bpm'). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   58,
+   58,
+   514,
+   104
+  ],
+  "pad": 26
+ },
+ "placa_valor": {
+  "archivo": "png/placa_valor.png",
+  "w": 340,
+  "h": 136,
+  "uso": "Placa pequeña de valor (puntos, cadena, director). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   44,
+   44,
+   296,
+   92
+  ],
+  "pad": 20
+ },
+ "placa_seccion": {
+  "archivo": "png/placa_seccion.png",
+  "w": 464,
+  "h": 194,
+  "uso": "Fila de sección en el menú (flecha + animal + nombre). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   48,
+   48,
+   416,
+   146
+  ],
+  "pad": 22
+ },
+ "consejo_movil": {
+  "archivo": "png/consejo_movil.png",
+  "w": 640,
+  "h": 120,
+  "uso": "Tira de consejo abajo al centro ('desliza hacia la sección que avisa'). 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   48,
+   48,
+   592,
+   72
+  ],
+  "pad": 20
+ },
+ "cabecera_orquesta": {
+  "archivo": "png/cabecera_orquesta.png",
+  "w": 860,
+  "h": 180,
+  "uso": "Cabecera = viga de nogal con filete de latón y dos farolillos. Título encima (rótulo crema). 9-slice horizontal.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   220,
+   60,
+   640,
+   120
+  ],
+  "pad": 22
+ },
+ "cinta_pentagrama": {
+  "archivo": "png/cinta_pentagrama.png",
+  "w": 200,
+  "h": 44,
+  "uso": "Pentagrama de latón horizontal (separador). ScaleType Tile, TileSize = (100, 22) a 1x.",
+  "ScaleType": "Tile",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_oro_normal": {
+  "archivo": "png/botones/boton_oro_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_hover": {
+  "archivo": "png/botones/boton_oro_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_presionado": {
+  "archivo": "png/botones/boton_oro_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_oro_desactivado": {
+  "archivo": "png/botones/boton_oro_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón PRINCIPAL dorado (solo 'Jugar contra la máquina') · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_normal": {
+  "archivo": "png/botones/boton_madera_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_hover": {
+  "archivo": "png/botones/boton_madera_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_presionado": {
+  "archivo": "png/botones/boton_madera_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_madera_desactivado": {
+  "archivo": "png/botones/boton_madera_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de madera (Rendirse) · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_normal": {
+  "archivo": "png/botones/boton_pergamino_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_hover": {
+  "archivo": "png/botones/boton_pergamino_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_presionado": {
+  "archivo": "png/botones/boton_pergamino_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_pergamino_desactivado": {
+  "archivo": "png/botones/boton_pergamino_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "(kit tablero-v5) Botón de pergamino (Jugar de nuevo, Pasar, Tirar el dado) · desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_normal": {
+  "archivo": "png/botones/boton_cera_normal.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — normal. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_hover": {
+  "archivo": "png/botones/boton_cera_hover.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — hover. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_presionado": {
+  "archivo": "png/botones/boton_cera_presionado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — presionado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "boton_cera_desactivado": {
+  "archivo": "png/botones/boton_cera_desactivado.png",
+  "w": 552,
+  "h": 216,
+  "uso": "Botón de cera granate (llamada principal) — desactivado. 9-slice.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   88,
+   88,
+   464,
+   108
+  ],
+  "pad": 36
+ },
+ "rosa_base": {
+  "archivo": "png/rosa_base.png",
+  "w": 420,
+  "h": 420,
+  "uso": "Rosa de las 4 secciones (abajo al centro, ENTRE las esquinas libres). 4 cuencos: izq/arr/der/aba. Botón central = pulso (batuta).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_izq_reposo": {
+  "archivo": "png/flecha_izq_reposo.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección izq (reposo). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_izq_aviso": {
+  "archivo": "png/flecha_izq_aviso.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección izq (aviso). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_arr_reposo": {
+  "archivo": "png/flecha_arr_reposo.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección arr (reposo). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_arr_aviso": {
+  "archivo": "png/flecha_arr_aviso.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección arr (aviso). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_der_reposo": {
+  "archivo": "png/flecha_der_reposo.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección der (reposo). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_der_aviso": {
+  "archivo": "png/flecha_der_aviso.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección der (aviso). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_aba_reposo": {
+  "archivo": "png/flecha_aba_reposo.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección aba (reposo). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "flecha_aba_aviso": {
+  "archivo": "png/flecha_aba_aviso.png",
+  "w": 120,
+  "h": 120,
+  "uso": "Flecha de la sección aba (aviso). Encaja en su cuenco de rosa_base; es también botón táctil. 'aviso' = se enciende UN tiempo antes de la entrada.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "aviso_anillo": {
+  "archivo": "png/aviso_anillo.png",
+  "w": 160,
+  "h": 160,
+  "uso": "Anillo BLANCO que se cierra sobre la flecha que avisa (ImageColor3 = color de la sección; Size 1.8 -> 1.0 en un tiempo).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "pulso_destello": {
+  "archivo": "png/pulso_destello.png",
+  "w": 160,
+  "h": 160,
+  "uso": "Destello del tiempo / del juicio sobre la flecha (aditivo).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "desliz_brillo": {
+  "archivo": "png/desliz_brillo.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Halo suave donde empieza el dedo al deslizar (móvil). Se desvanece en 0,3 s.",
+  "ScaleType": "Stretch",
+  "pad": 0
+ },
+ "batuta_pulso": {
+  "archivo": "png/batuta_pulso.png",
+  "w": 160,
+  "h": 160,
+  "uso": "Medallón con batuta (late en cada tiempo; acento en el 1). Arriba al centro bajo la placa de pieza.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "pulso_aro": {
+  "archivo": "png/pulso_aro.png",
+  "w": 160,
+  "h": 160,
+  "uso": "Anillo que se cierra hacia el tiempo (Size 1.8 -> 1.0).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "armonia_medallon": {
+  "archivo": "png/armonia_medallon.png",
+  "w": 260,
+  "h": 260,
+  "uso": "Medallón de ARMONÍA (cadena de entradas: número encima, rótulo crema). Debajo, 4 notas = niveles x1,25..x2.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "armonia_nota_off": {
+  "archivo": "png/armonia_nota_off.png",
+  "w": 64,
+  "h": 64,
+  "uso": "Nota de nivel de armonía (pendiente). 4 en fila bajo el medallón.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "armonia_nota_on": {
+  "archivo": "png/armonia_nota_on.png",
+  "w": 64,
+  "h": 64,
+  "uso": "Nota de nivel de armonía (alcanzado). 4 en fila bajo el medallón.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "ovacion_marco": {
+  "archivo": "png/ovacion_marco.png",
+  "w": 900,
+  "h": 140,
+  "uso": "OVACIÓMETRO: tubo de latón en caja de nogal + medallón de lacre para icono 'palmas'. 5 marcas = 5 luces del dial de la concha. Relleno = ovacion_relleno.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "ovacion_relleno": {
+  "archivo": "png/ovacion_relleno.png",
+  "w": 716,
+  "h": 48,
+  "uso": "Relleno del ovaciómetro (ámbar -> oro). Frame con ClipsDescendants, ancho = valor 0..1.",
+  "ScaleType": "Stretch",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "ovacion_brillo": {
+  "archivo": "png/ovacion_brillo.png",
+  "w": 900,
+  "h": 140,
+  "uso": "Halo de OVACIÓN LLENA (+10 % de notas). Anim: latido al compás.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "progreso_pentagrama": {
+  "archivo": "png/progreso_pentagrama.png",
+  "w": 900,
+  "h": 60,
+  "uso": "Barra de progreso de la pieza: pentagrama de latón. La cabeza 'progreso_nota' avanza encima (X = progreso).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "progreso_nota": {
+  "archivo": "png/progreso_nota.png",
+  "w": 60,
+  "h": 60,
+  "uso": "Cabeza de nota de lacre que marca el progreso.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_palmas_reposo": {
+  "archivo": "png/boton_palmas_reposo.png",
+  "w": 260,
+  "h": 260,
+  "uso": "Botón grande PALMAS del público (reposo). Abajo al centro (fuera de las esquinas libres). Icono 'palmas' encima.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "boton_palmas_pulsado": {
+  "archivo": "png/boton_palmas_pulsado.png",
+  "w": 260,
+  "h": 260,
+  "uso": "Botón grande PALMAS del público (pulsado). Abajo al centro (fuera de las esquinas libres). Icono 'palmas' encima.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "cuenta_disco": {
+  "archivo": "png/cuenta_disco.png",
+  "w": 480,
+  "h": 480,
+  "uso": "Disco de la cuenta 'y 1, y 2, y 3, y 4' (número encima, rótulo tinta, ~55% del alto). Pentagrama abajo.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "ranura_musico_libre": {
+  "archivo": "png/ranura_musico_libre.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Ranura de músico (libre). Retrato del animal (ViewportFrame) dentro; 'bloqueado' lleva candado y debajo 'x Bravos'.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "ranura_musico_elegido": {
+  "archivo": "png/ranura_musico_elegido.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Ranura de músico (elegido). Retrato del animal (ViewportFrame) dentro; 'bloqueado' lleva candado y debajo 'x Bravos'.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "ranura_musico_bloqueado": {
+  "archivo": "png/ranura_musico_bloqueado.png",
+  "w": 150,
+  "h": 150,
+  "uso": "Ranura de músico (bloqueado). Retrato del animal (ViewportFrame) dentro; 'bloqueado' lleva candado y debajo 'x Bravos'.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "tecla": {
+  "archivo": "png/tecla.png",
+  "w": 84,
+  "h": 84,
+  "uso": "Tecla cuadrada (W/A/S/D o C encima, rótulo tinta). Sólo escritorio.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "aviso_fallo": {
+  "archivo": "png/aviso_fallo.png",
+  "w": 680,
+  "h": 160,
+  "uso": "Cinta de lacre '¡DESAFINADO!' / '¡SE PERDIÓ!'. Texto encima (rótulo crema). Anim: sacudida.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "aviso_perfecto": {
+  "archivo": "png/aviso_perfecto.png",
+  "w": 680,
+  "h": 160,
+  "uso": "Cinta de latón '¡PERFECTO!' / '¡ARMONÍA x1,5!' / '¡OVACIÓN!'. Texto encima (rótulo tinta). Anim: caer + rebote.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "fallo_borde": {
+  "archivo": "png/fallo_borde.png",
+  "w": 512,
+  "h": 512,
+  "uso": "Viñeta roja suave al desafinar (ImageTransparency 0.5 -> 1 en 0,4 s). SliceScale 1.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   160,
+   160,
+   352,
+   352
+  ],
+  "pad": 0
+ },
+ "cuenta_destello": {
+  "archivo": "png/cuenta_destello.png",
+  "w": 768,
+  "h": 768,
+  "uso": "Rayos cálidos detrás de la cuenta / del sello de rango. Anim: giro lento.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_oro": {
+  "archivo": "png/sello_oro.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (oro). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_rojo": {
+  "archivo": "png/sello_rojo.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (rojo). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_cobre": {
+  "archivo": "png/sello_cobre.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (cobre). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "sello_gris": {
+  "archivo": "png/sello_gris.png",
+  "w": 360,
+  "h": 360,
+  "uso": "Sello de lacre del rango (gris). Letra del rango encima en rótulo (S/A/B/C).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "resultado_cinta": {
+  "archivo": "png/resultado_cinta.png",
+  "w": 900,
+  "h": 220,
+  "uso": "Cinta granate del título de resultados. 9-slice horizontal.",
+  "ScaleType": "Slice",
+  "SliceCenter": [
+   280,
+   60,
+   620,
+   150
+  ],
+  "pad": 24
+ },
+ "fila_separador": {
+  "archivo": "png/fila_separador.png",
+  "w": 800,
+  "h": 40,
+  "uso": "Separador de filas de datos (latón con rombo de lacre).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "placa_record": {
+  "archivo": "png/placa_record.png",
+  "w": 400,
+  "h": 180,
+  "uso": "Etiqueta colgante de récord (texto encima, tinta). Fit.",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_solo": {
+  "archivo": "png/iconos/icono_solo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono solo (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_corona": {
+  "archivo": "png/iconos/icono_corona.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono corona (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_cerrar": {
+  "archivo": "png/iconos/icono_cerrar.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono cerrar (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_salir": {
+  "archivo": "png/iconos/icono_salir.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono salir (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_reglas": {
+  "archivo": "png/iconos/icono_reglas.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono reglas (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_reloj": {
+  "archivo": "png/iconos/icono_reloj.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono reloj (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_estrella": {
+  "archivo": "png/iconos/icono_estrella.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono estrella (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_metronomo": {
+  "archivo": "png/iconos/icono_metronomo.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono metronomo (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_nota": {
+  "archivo": "png/iconos/icono_nota.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono nota (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_fuego": {
+  "archivo": "png/iconos/icono_fuego.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono fuego (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_palmas": {
+  "archivo": "png/iconos/icono_palmas.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono palmas (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_batuta": {
+  "archivo": "png/iconos/icono_batuta.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono batuta (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_partitura": {
+  "archivo": "png/iconos/icono_partitura.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono partitura (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_candado": {
+  "archivo": "png/iconos/icono_candado.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono candado (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_armonia": {
+  "archivo": "png/iconos/icono_armonia.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono armonia (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_diapason": {
+  "archivo": "png/iconos/icono_diapason.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono diapason (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_flecha": {
+  "archivo": "png/iconos/icono_flecha.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono flecha (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_publico": {
+  "archivo": "png/iconos/icono_publico.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono publico (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ },
+ "icono_campana": {
+  "archivo": "png/iconos/icono_campana.png",
+  "w": 256,
+  "h": 256,
+  "uso": "Icono campana (blanco; tíñelo con ImageColor3: tinta #3A281B o crema #EFE3C8).",
+  "ScaleType": "Fit",
+  "SliceCenter": null,
+  "pad": 0
+ }
+}
