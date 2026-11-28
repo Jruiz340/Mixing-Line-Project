@@ -78,9 +78,14 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   DEL GRANERO"): prado entre Galería y Academia (grid -5, 36.5), `MinijuegoOrquesta`
   + `OrquestaUI`, `OrquestaService`, 142 sonidos y 101 imágenes subidos, pago
   `"orquesta"`, Bravos guardados (`_orquestaBravos`), `Orquesta.spec` (Studio
-  438/438). Visto con Play con autómata: Bravo y +63 notas. SIN publicar.
-  SIGUIENTE: CAMPANERÍA (5), luego la historia. OJO: si las capturas de Studio
-  salen negras, Studio está minimizado (el dueño dio permiso para traerlo al frente).
+  438/438). Visto con Play con autómata: Bravo y +63 notas. PUBLICADA (21:54 UTC).
+- 28/11 (noche): HECHA la CAMPANERÍA (minijuego 5; README "LA CAMPANERÍA"): prado
+  entre el Tambor y el camino de la Granja (grid 58, 30), `MinijuegoCampanas` +
+  `CampanasUI`, `CampanasService`, 142 sonidos y 106 imágenes subidos, pago
+  `"campanas"`, `Campanas.spec` (Studio 439/439). Visto con Play: Repique, +45
+  notas. YA ESTÁN LOS 5 MINIJUEGOS. SIGUIENTE: la historia (`historia/`).
+  OJO: si las capturas de Studio salen negras, Studio está minimizado (el dueño
+  dio permiso para traerlo al frente).
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
   se abren; `Puerta_/Dentro_/Alto_` en PueblosZonas), botón "Saludar", martillo

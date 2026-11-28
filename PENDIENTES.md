@@ -1,5 +1,15 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 000000000000000. LA CAMPANERÍA (28/11, minijuego 5 de 5) — LEER PRIMERO
+HECHO (commit; README "LA CAMPANERÍA"): zona en el prado entre el Tambor y el
+camino de la Granja, 6 campanas con autómatas, pantalla, 142 sonidos y 106
+imágenes subidos, premio "campanas". Visto con Play con autómata (Repique, +45
+notas). Ya están los 5 minijuegos del dueño.
+FALTA:
+- Que el dueño toque una canción de verdad y pruebe con varios campaneros (junto
+  con el Dúo del Tambor, la Comba, el Duelo y la Orquesta: sesión multijugador).
+- SIGUIENTE (según el dueño): la historia «La Última Nota» (`historia/`).
+
 ## 00000000000000. LA ORQUESTA DEL GRANERO (28/11, minijuego 4 de 5) — LEER PRIMERO
 HECHO (commit; README "LA ORQUESTA DEL GRANERO"): zona en el prado entre la
 Galería y la Academia, atril con director y público, pantalla, sonidos e

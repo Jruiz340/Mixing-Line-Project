@@ -7020,3 +7020,40 @@ nada moviéndose en el cielo. Lo hecho:
 - FALTA: que el dueño dirija una pieza de verdad y probarlo con público (varios
   jugadores). Tres texturas de efectos recién subidas (haz, confeti, paja) aún las
   revisaba Roblox. SIN publicar.
+
+### LA CAMPANERÍA, minijuego 5 de 5 (28/11/2026; paquete del dueño en `assets/minijuegos/5-campanas`, guía `IMPLEMENTACION.md`; el dueño: "sigue y publica"; visto con Play)
+- **Dónde**: el paquete la ponía en {55, 5.5}, pero allí pisaba el camino de una
+  puerta de zona. Probé 8 sitios colocando la zona de verdad: va en el prado
+  entre el Tambor y el camino de la puerta de la Granja (`Lobby.MINIGAMES.campanas`,
+  grid 58, 30), mirando a la plaza; no toca nada. Su sendero sale de ese camino.
+- **Cómo se juega**: cooperativo, hasta 6. Pisar uno de los 6 círculos = esa
+  campana es tuya (Do, Re, Mi, Sol, La, Do agudo). Por el raíl de cada campana
+  bajan luces: se tañe al llegar abajo (Espacio, clic o el botón TAÑE; las notas
+  largas se mantienen). Las campanas libres las toca un autómata de latón. Si
+  todo el coro acierta una frase, repica la campana mayor. Todos cobran lo mismo.
+  Una canción por día (Repique de Boda 100, Campanas del Alba 84, Tarantela del
+  Campanario 126 bpm). Tío Crisol (golem horno), Adelina Repiques y Gaspar
+  Cigüeño, con sus voces.
+- **Piezas del proyecto**: `MinijuegoCampanas` (une zona, juego, pantalla,
+  sonidos y premio; solo oye quien está a menos de 45 studs), `CampanasUI`
+  (espera, reglas, cuenta, juego y resultados, con las caras de los campaneros),
+  `CampanasService` + `Minijuegos/CampanasServidor`, pago `"campanas"` (tope 30,
+  cada 30 s; el servidor lo recorta con lo que juzgó él).
+- **Subido**: 142 sonidos en 4 hojas (`SonidosHojasCampanas`, con
+  `tools/minijuegos/hojas_campanas.luau`) y 106 imágenes (`IdsCampanas`, con
+  `tools/minijuegos/ids_campanas.luau`; el tablón de espera y la viga del
+  campanario medían más de 1024 de ancho y se subieron a 1024).
+- **Arreglado del paquete**: al acabar la canción no salían los resultados (los
+  efectos usaban `GetDebugId`, que solo pueden usar los plugins); el premio y la
+  ventana amplia no se leían bien (por la red las claves llegan en texto); si
+  seguías en tu círculo, la siguiente espera tapaba los resultados (ahora se
+  quedan hasta que los cierras); "Dejar la campana" justo al empezar te dejaba
+  la pantalla de juego puesta; el público lejano oía la canción; los bocadillos
+  tapaban los raíles mientras tocas.
+- **Visto con Play** (con un autómata que tañía a tiempo): espera con las 6
+  campanas y tu cara, la canción con el campanario, los raíles y los autómatas,
+  "¡REPIQUE COMPLETO!" al 100 %, +45 notas cobradas, "Otra canción" (vuelve a la
+  espera) y la siguiente canción sola si sigues en el círculo. Pruebas: la del
+  paquete en `Tests/Campanas.spec` (~9.900 comprobaciones; Studio 439/439).
+- FALTA: que el dueño toque una canción de verdad y probarlo con varios
+  campaneros.

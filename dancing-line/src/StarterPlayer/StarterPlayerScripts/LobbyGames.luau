@@ -920,10 +920,22 @@ function LobbyGames.start(ctx)
 		})
 	end)
 
+	-- (28/11/2026) el quinto: LA CAMPANERÍA
+	pcall(function()
+		self.campanas = require(script.Parent:WaitForChild("MinijuegoCampanas")).start({
+			gui = ctx.gui,
+			toast = ctx.toast,
+			offset = ctx.offset,
+		})
+	end)
+
 	function self.step(root)
 		fishing.step(root)
 		if self.orquesta then
 			self.orquesta.step(root)
+		end
+		if self.campanas then
+			self.campanas.step(root)
 		end
 		if self.tambor then
 			self.tambor.step(root)

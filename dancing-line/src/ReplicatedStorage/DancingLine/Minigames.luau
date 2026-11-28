@@ -146,6 +146,10 @@ Minigames.GAMES = {
 	-- con la Ovación llena), público hasta 8 por palmas; el servidor lo recorta
 	-- con lo que juzgó él (OrquestaServidor.scoreMaximo, en ProgressService)
 	orquesta = { rate = 1, cap = 40, cooldown = 30 },
+	-- LA CAMPANERÍA: todo el coro cobra lo mismo (precisión de los humanos x 20
+	-- + armonía x 10, hasta 30; 5 si acertó menos del 25 %); el servidor lo
+	-- recorta con lo que juzgó él (CampanasServidor.scoreMaximo)
+	campanas = { rate = 1, cap = 30, cooldown = 30 },
 	-- Los juegos de mesa del club (los cobra el servidor, BoardService:
 	-- ganar a una persona 15, empatar 5, ganar a la maquina 5).
 	mesa = { rate = 1, cap = 15, cooldown = 120 },

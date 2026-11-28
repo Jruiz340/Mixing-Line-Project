@@ -1,0 +1,4 @@
+campanas_juego 231904de-4f5d-419f-b6a5-0ea6b6b6be78
+campanas_fundidor 655b9bff-3364-4173-80a4-0791e6ba8a88
+campanas_adelina 61fe51fc-11f9-4f86-a310-f611baed09f7
+campanas_gaspar 59ca20a2-64ad-4721-ab12-65df8a6fb656

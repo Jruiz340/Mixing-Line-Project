@@ -335,6 +335,13 @@ Lobby.MINIGAMES = {
 	-- Comprobado con Play colocando la zona real (641 piezas): no toca nada.
 	-- Zona de 51 x 58: Minijuegos/Orquesta/ConstruirZonaOrquesta
 	orquesta = { at = { -5, 36.5 }, pathFrom = { 1.5, 32 }, radius = 5.5, reach = 40 },
+	-- (28/11/2026) LA CAMPANERÍA (minijuego 5 de 5): el paquete la ponía en
+	-- {55, 5.5}, pero allí pisa el camino de la puerta de una zona. Va en el
+	-- prado entre el Tambor y el camino de la puerta de la Granja, mirando a la
+	-- plaza; su sendero sale de ese camino. Comprobado con Play colocando la
+	-- zona real (485 piezas): no toca nada. Zona de 37 x 36:
+	-- Minijuegos/Campanas/ConstruirZonaCampanas
+	campanas = { at = { 58, 30 }, pathFrom = { 50.8, 32.75 }, radius = 4.5, reach = 21 },
 }
 Lobby.SITIOS_LIBRES = {
 	-- (28/11/2026) el prado de Lluvia de notas ya es del Duelo de Líneas
@@ -5248,6 +5255,11 @@ local function minigames(model)
 		group.Parent = model
 		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Orquesta"):WaitForChild("ConstruirZonaOrquesta"))
 		CZ.construir(gameFrame("orquesta"), group)
+	end
+	-- (28/11/2026) LA CAMPANERÍA (el modelo ya se llama "Game_campanas")
+	do
+		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Campanas"):WaitForChild("ConstruirZonaCampanas"))
+		CZ.construir(gameFrame("campanas"), model)
 	end
 	-- la Galería (donde estaba el laberinto)
 	galeria(model)

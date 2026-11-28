@@ -1778,6 +1778,14 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 		duelo = ok and DS or nil
 		score = math.min(tonumber(score) or 0, duelo and duelo.scoreMaximo(player) or 0)
 	end
+	-- (28/11/2026) la Campanería: lo que ganó el coro en la última canción
+	-- según el servidor (CampanasServidor.scoreMaximo: una vez por partida)
+	if id == "campanas" then
+		local ok, CS = pcall(function()
+			return require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("CampanasServidor"))
+		end)
+		score = math.min(tonumber(score) or 0, ok and CS.scoreMaximo(player) or 0)
+	end
 	-- (28/11/2026) la Orquesta del Granero: lo que ganó en la última pieza
 	-- según el servidor (OrquestaServidor.scoreMaximo: una vez por pieza)
 	if id == "orquesta" then
