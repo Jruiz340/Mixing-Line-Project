@@ -1,0 +1,5311 @@
+{
+ "nombre": "lucero_muda",
+ "nombre_es": "Lucero (sin voz)",
+ "rig": 2,
+ "rideable": false,
+ "backHeight": 0.0,
+ "totalSize": [
+  5.358,
+  5.572,
+  3.509
+ ],
+ "blocks": 247,
+ "pivots": {
+  "body": [
+   0,
+   1.3,
+   0
+  ],
+  "legL": [
+   -0.3,
+   1.25,
+   0
+  ],
+  "legR": [
+   0.3,
+   1.25,
+   0
+  ],
+  "armL": [
+   -0.66,
+   2.38,
+   0
+  ],
+  "armR": [
+   0.66,
+   2.38,
+   0
+  ],
+  "head": [
+   0,
+   2.6,
+   0
+  ],
+  "hair": [
+   0,
+   3.4,
+   0.3
+  ],
+  "bugHair": [
+   0.62,
+   5.1195,
+   -0.5
+  ],
+  "bug1": [
+   0.0,
+   3.8,
+   0.38
+  ],
+  "bug2": [
+   0.0,
+   3.8,
+   0.38
+  ],
+  "bug3": [
+   0.0,
+   3.8,
+   0.38
+  ],
+  "bugSide": [
+   2.32,
+   2.45,
+   -0.05
+  ]
+ },
+ "parents": {
+  "body": "Raiz",
+  "legL": "body",
+  "legR": "body",
+  "armL": "body",
+  "armR": "body",
+  "head": "body",
+  "hair": "head",
+  "bugHair": "hair",
+  "bug1": "hair",
+  "bug2": "hair",
+  "bug3": "hair",
+  "bugSide": "Raiz"
+ },
+ "parts": [
+  {
+   "name": "jean_L",
+   "size": [
+    0.52,
+    0.95,
+    0.58
+   ],
+   "center": [
+    -0.3,
+    0.78,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F2E33",
+   "material": "Fabric",
+   "group": "legL"
+  },
+  {
+   "name": "jean_bajo_L",
+   "size": [
+    0.58,
+    0.3,
+    0.64
+   ],
+   "center": [
+    -0.3,
+    0.36,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26252A",
+   "material": "Fabric",
+   "group": "legL"
+  },
+  {
+   "name": "tenis_L",
+   "size": [
+    0.54,
+    0.2,
+    0.8
+   ],
+   "center": [
+    -0.3,
+    0.13,
+    -0.09
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#EEEBE5",
+   "material": "Plastic",
+   "group": "legL"
+  },
+  {
+   "name": "suela_L",
+   "size": [
+    0.56,
+    0.06,
+    0.82
+   ],
+   "center": [
+    -0.3,
+    0.03,
+    -0.09
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CFCAC2",
+   "material": "Plastic",
+   "group": "legL"
+  },
+  {
+   "name": "puntera_L",
+   "size": [
+    0.44,
+    0.08,
+    0.06
+   ],
+   "center": [
+    -0.3,
+    0.17,
+    -0.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CFCAC2",
+   "material": "Plastic",
+   "group": "legL"
+  },
+  {
+   "name": "jean_R",
+   "size": [
+    0.52,
+    0.95,
+    0.58
+   ],
+   "center": [
+    0.3,
+    0.78,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F2E33",
+   "material": "Fabric",
+   "group": "legR"
+  },
+  {
+   "name": "jean_bajo_R",
+   "size": [
+    0.58,
+    0.3,
+    0.64
+   ],
+   "center": [
+    0.3,
+    0.36,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#26252A",
+   "material": "Fabric",
+   "group": "legR"
+  },
+  {
+   "name": "tenis_R",
+   "size": [
+    0.54,
+    0.2,
+    0.8
+   ],
+   "center": [
+    0.3,
+    0.13,
+    -0.09
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#EEEBE5",
+   "material": "Plastic",
+   "group": "legR"
+  },
+  {
+   "name": "suela_R",
+   "size": [
+    0.56,
+    0.06,
+    0.82
+   ],
+   "center": [
+    0.3,
+    0.03,
+    -0.09
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CFCAC2",
+   "material": "Plastic",
+   "group": "legR"
+  },
+  {
+   "name": "puntera_R",
+   "size": [
+    0.44,
+    0.08,
+    0.06
+   ],
+   "center": [
+    0.3,
+    0.17,
+    -0.5
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#CFCAC2",
+   "material": "Plastic",
+   "group": "legR"
+  },
+  {
+   "name": "cadera",
+   "size": [
+    1.12,
+    0.34,
+    0.66
+   ],
+   "center": [
+    0,
+    1.36,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2F2E33",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "sueter",
+   "size": [
+    1.04,
+    0.92,
+    0.62
+   ],
+   "center": [
+    0,
+    1.96,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A5146",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "sueter_borde",
+   "size": [
+    1.08,
+    0.12,
+    0.66
+   ],
+   "center": [
+    0,
+    1.52,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#624036",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "cuello_sueter",
+   "size": [
+    0.46,
+    0.14,
+    0.42
+   ],
+   "center": [
+    0,
+    2.47,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#624036",
+   "material": "Fabric",
+   "group": "body"
+  },
+  {
+   "name": "boton1",
+   "size": [
+    0.07,
+    0.07,
+    0.03
+   ],
+   "center": [
+    0,
+    1.74,
+    -0.325
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4A2F28",
+   "material": "Plastic",
+   "group": "body"
+  },
+  {
+   "name": "boton2",
+   "size": [
+    0.07,
+    0.07,
+    0.03
+   ],
+   "center": [
+    0,
+    1.96,
+    -0.325
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4A2F28",
+   "material": "Plastic",
+   "group": "body"
+  },
+  {
+   "name": "boton3",
+   "size": [
+    0.07,
+    0.07,
+    0.03
+   ],
+   "center": [
+    0,
+    2.18,
+    -0.325
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4A2F28",
+   "material": "Plastic",
+   "group": "body"
+  },
+  {
+   "name": "correa_bolso",
+   "size": [
+    0.06,
+    1.2,
+    0.03
+   ],
+   "center": [
+    -0.12,
+    1.95,
+    -0.33
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -34.0
+   ],
+   "color": "#3E2620",
+   "material": "Plastic",
+   "group": "body"
+  },
+  {
+   "name": "bolso",
+   "size": [
+    0.3,
+    0.34,
+    0.14
+   ],
+   "center": [
+    -0.62,
+    1.42,
+    -0.06
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#4A2E25",
+   "material": "Leather",
+   "group": "body"
+  },
+  {
+   "name": "bolso_tapa",
+   "size": [
+    0.3,
+    0.1,
+    0.16
+   ],
+   "center": [
+    -0.62,
+    1.55,
+    -0.06
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3A231C",
+   "material": "Leather",
+   "group": "body"
+  },
+  {
+   "name": "cuello",
+   "size": [
+    0.28,
+    0.14,
+    0.28
+   ],
+   "center": [
+    0,
+    2.58,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#573626",
+   "material": "Plastic",
+   "group": "body"
+  },
+  {
+   "name": "manga_L",
+   "size": [
+    0.3,
+    0.86,
+    0.34
+   ],
+   "center": [
+    -0.66,
+    1.98,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A5146",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "puno_L",
+   "size": [
+    0.32,
+    0.1,
+    0.36
+   ],
+   "center": [
+    -0.66,
+    1.53,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#624036",
+   "material": "Fabric",
+   "group": "armL"
+  },
+  {
+   "name": "mano_L",
+   "size": [
+    0.24,
+    0.24,
+    0.26
+   ],
+   "center": [
+    -0.66,
+    1.36,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#6B4532",
+   "material": "Plastic",
+   "group": "armL"
+  },
+  {
+   "name": "manga_R",
+   "size": [
+    0.3,
+    0.86,
+    0.34
+   ],
+   "center": [
+    0.66,
+    1.98,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A5146",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "puno_R",
+   "size": [
+    0.32,
+    0.1,
+    0.36
+   ],
+   "center": [
+    0.66,
+    1.53,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#624036",
+   "material": "Fabric",
+   "group": "armR"
+  },
+  {
+   "name": "mano_R",
+   "size": [
+    0.24,
+    0.24,
+    0.26
+   ],
+   "center": [
+    0.66,
+    1.36,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#6B4532",
+   "material": "Plastic",
+   "group": "armR"
+  },
+  {
+   "name": "cabeza",
+   "size": [
+    1.2,
+    1.1,
+    1.06
+   ],
+   "center": [
+    0,
+    3.18,
+    0
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#6B4532",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "ojo_izq",
+   "size": [
+    0.15,
+    0.24,
+    0.04
+   ],
+   "center": [
+    -0.26,
+    3.14,
+    -0.545
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1311",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "brillo_izq",
+   "size": [
+    0.06,
+    0.06,
+    0.02
+   ],
+   "center": [
+    -0.23,
+    3.21,
+    -0.57
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pestana_izq",
+   "size": [
+    0.06,
+    0.05,
+    0.03
+   ],
+   "center": [
+    -0.36,
+    3.23,
+    -0.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "color": "#1A1311",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "rubor_izq",
+   "size": [
+    0.2,
+    0.09,
+    0.02
+   ],
+   "center": [
+    -0.42,
+    2.98,
+    -0.54
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A8605A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "arete_izq",
+   "size": [
+    0.06,
+    0.1,
+    0.06
+   ],
+   "center": [
+    -0.66,
+    2.62,
+    -0.32
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#C9A24A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "ojo_der",
+   "size": [
+    0.15,
+    0.24,
+    0.04
+   ],
+   "center": [
+    0.26,
+    3.14,
+    -0.545
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1311",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "brillo_der",
+   "size": [
+    0.06,
+    0.06,
+    0.02
+   ],
+   "center": [
+    0.29,
+    3.21,
+    -0.57
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "pestana_der",
+   "size": [
+    0.06,
+    0.05,
+    0.03
+   ],
+   "center": [
+    0.36,
+    3.23,
+    -0.55
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    18.0
+   ],
+   "color": "#1A1311",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "rubor_der",
+   "size": [
+    0.2,
+    0.09,
+    0.02
+   ],
+   "center": [
+    0.42,
+    2.98,
+    -0.54
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#A8605A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "arete_der",
+   "size": [
+    0.06,
+    0.1,
+    0.06
+   ],
+   "center": [
+    0.66,
+    2.62,
+    -0.32
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#C9A24A",
+   "material": "Metal",
+   "group": "head"
+  },
+  {
+   "name": "nariz",
+   "size": [
+    0.12,
+    0.1,
+    0.07
+   ],
+   "center": [
+    0,
+    3.0,
+    -0.56
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#573626",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "labios",
+   "size": [
+    0.16,
+    0.06,
+    0.03
+   ],
+   "center": [
+    0,
+    2.83,
+    -0.54
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7E3F3A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "sonrisa_L",
+   "size": [
+    0.06,
+    0.06,
+    0.03
+   ],
+   "center": [
+    -0.105,
+    2.86,
+    -0.54
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7E3F3A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "sonrisa_R",
+   "size": [
+    0.06,
+    0.06,
+    0.03
+   ],
+   "center": [
+    0.105,
+    2.86,
+    -0.54
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7E3F3A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "afro_capa0_L",
+   "size": [
+    0.31,
+    0.42,
+    1.513
+   ],
+   "center": [
+    -0.775,
+    2.78,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa0_R",
+   "size": [
+    0.31,
+    0.42,
+    1.513
+   ],
+   "center": [
+    0.775,
+    2.78,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa0_atras",
+   "size": [
+    1.26,
+    0.42,
+    1.136
+   ],
+   "center": [
+    0,
+    2.78,
+    0.568
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa1_L",
+   "size": [
+    0.711,
+    0.42,
+    2.165
+   ],
+   "center": [
+    -0.975,
+    3.2,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa1_R",
+   "size": [
+    0.711,
+    0.42,
+    2.165
+   ],
+   "center": [
+    0.975,
+    3.2,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa1_atras",
+   "size": [
+    1.26,
+    0.42,
+    1.462
+   ],
+   "center": [
+    0,
+    3.2,
+    0.731
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa2_L",
+   "size": [
+    0.866,
+    0.42,
+    2.416
+   ],
+   "center": [
+    -1.053,
+    3.62,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa2_R",
+   "size": [
+    0.866,
+    0.42,
+    2.416
+   ],
+   "center": [
+    1.053,
+    3.62,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa2_atras",
+   "size": [
+    1.26,
+    0.42,
+    1.588
+   ],
+   "center": [
+    0,
+    3.62,
+    0.794
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa3",
+   "size": [
+    2.948,
+    0.42,
+    2.398
+   ],
+   "center": [
+    0,
+    4.04,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa4",
+   "size": [
+    2.585,
+    0.42,
+    2.102
+   ],
+   "center": [
+    0,
+    4.46,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_capa5",
+   "size": [
+    1.67,
+    0.42,
+    1.358
+   ],
+   "center": [
+    0,
+    4.88,
+    0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo1",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.244,
+    5.056,
+    0.38
+   ],
+   "rot": [
+    -15.0,
+    -20.0,
+    -15.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo2",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.31,
+    5.021,
+    0.611
+   ],
+   "rot": [
+    -2.0,
+    3.0,
+    2.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo3",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.047,
+    4.986,
+    -0.056
+   ],
+   "rot": [
+    11.0,
+    -14.0,
+    -11.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo4",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.385,
+    4.95,
+    0.788
+   ],
+   "rot": [
+    -6.0,
+    9.0,
+    6.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo5",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.701,
+    4.915,
+    0.279
+   ],
+   "rot": [
+    7.0,
+    -8.0,
+    -7.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo6",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.659,
+    4.879,
+    0.039
+   ],
+   "rot": [
+    -10.0,
+    15.0,
+    10.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo7",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -0.219,
+    4.844,
+    1.042
+   ],
+   "rot": [
+    3.0,
+    -2.0,
+    -3.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo8",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.414,
+    4.809,
+    -0.268
+   ],
+   "rot": [
+    -14.0,
+    -19.0,
+    14.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo9",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.891,
+    4.773,
+    0.645
+   ],
+   "rot": [
+    -1.0,
+    4.0,
+    1.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo10",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -0.92,
+    4.738,
+    0.689
+   ],
+   "rot": [
+    12.0,
+    -13.0,
+    -12.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo11",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    0.44,
+    4.702,
+    -0.384
+   ],
+   "rot": [
+    -5.0,
+    10.0,
+    5.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo12",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.322,
+    4.667,
+    1.216
+   ],
+   "rot": [
+    8.0,
+    -7.0,
+    -8.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo13",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -0.963,
+    4.632,
+    -0.074
+   ],
+   "rot": [
+    -9.0,
+    16.0,
+    9.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo14",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    1.121,
+    4.596,
+    0.18
+   ],
+   "rot": [
+    4.0,
+    -1.0,
+    -4.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo15",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -0.678,
+    4.561,
+    1.164
+   ],
+   "rot": [
+    -13.0,
+    -18.0,
+    13.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo16",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -0.155,
+    4.525,
+    -0.595
+   ],
+   "rot": [
+    0.0,
+    5.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo17",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    0.945,
+    4.49,
+    1.028
+   ],
+   "rot": [
+    13.0,
+    -12.0,
+    -13.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo18",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -1.26,
+    4.455,
+    0.422
+   ],
+   "rot": [
+    -4.0,
+    11.0,
+    4.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo19",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.911,
+    4.419,
+    -0.357
+   ],
+   "rot": [
+    9.0,
+    -6.0,
+    -9.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo20",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.06,
+    4.384,
+    1.441
+   ],
+   "rot": [
+    -8.0,
+    17.0,
+    8.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo21",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -0.85,
+    4.349,
+    -0.449
+   ],
+   "rot": [
+    5.0,
+    0.0,
+    -5.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo22",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    1.333,
+    4.313,
+    0.526
+   ],
+   "rot": [
+    -12.0,
+    -17.0,
+    12.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo23",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -1.119,
+    4.278,
+    1.013
+   ],
+   "rot": [
+    1.0,
+    6.0,
+    -1.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo24",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.303,
+    4.242,
+    -0.714
+   ],
+   "rot": [
+    14.0,
+    -11.0,
+    -14.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo25",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.693,
+    4.207,
+    1.363
+   ],
+   "rot": [
+    -3.0,
+    12.0,
+    3.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo26",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -1.34,
+    4.172,
+    0.032
+   ],
+   "rot": [
+    10.0,
+    -5.0,
+    -10.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo27",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    1.287,
+    4.136,
+    -0.104
+   ],
+   "rot": [
+    -7.0,
+    18.0,
+    7.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo28",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -0.551,
+    4.101,
+    1.452
+   ],
+   "rot": [
+    6.0,
+    1.0,
+    -6.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo29",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.487,
+    4.065,
+    -0.72
+   ],
+   "rot": [
+    -11.0,
+    -16.0,
+    11.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo30",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    1.28,
+    4.03,
+    0.927
+   ],
+   "rot": [
+    2.0,
+    7.0,
+    -2.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo31",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -1.405,
+    3.995,
+    0.681
+   ],
+   "rot": [
+    -15.0,
+    -10.0,
+    -15.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo32",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    0.789,
+    3.959,
+    -0.618
+   ],
+   "rot": [
+    -2.0,
+    13.0,
+    2.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo33",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.248,
+    3.924,
+    1.553
+   ],
+   "rot": [
+    11.0,
+    -4.0,
+    -11.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo34",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -1.159,
+    3.888,
+    -0.35
+   ],
+   "rot": [
+    -6.0,
+    19.0,
+    6.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo35",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    1.464,
+    3.853,
+    0.281
+   ],
+   "rot": [
+    7.0,
+    2.0,
+    -7.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo36",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -0.998,
+    3.818,
+    1.258
+   ],
+   "rot": [
+    -10.0,
+    -15.0,
+    10.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo37",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    0.987,
+    3.747,
+    1.265
+   ],
+   "rot": [
+    -14.0,
+    -9.0,
+    14.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo38",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -1.46,
+    3.712,
+    0.27
+   ],
+   "rot": [
+    -1.0,
+    14.0,
+    1.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo39",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    1.165,
+    3.676,
+    -0.339
+   ],
+   "rot": [
+    12.0,
+    -3.0,
+    -12.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo40",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.261,
+    3.641,
+    1.547
+   ],
+   "rot": [
+    -5.0,
+    -20.0,
+    5.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo41",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    1.394,
+    3.57,
+    0.691
+   ],
+   "rot": [
+    -9.0,
+    -14.0,
+    9.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo42",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -1.279,
+    3.535,
+    0.914
+   ],
+   "rot": [
+    4.0,
+    9.0,
+    -4.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo43",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.535,
+    3.464,
+    1.448
+   ],
+   "rot": [
+    0.0,
+    15.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo44",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -1.271,
+    3.428,
+    -0.11
+   ],
+   "rot": [
+    13.0,
+    -2.0,
+    -13.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo45",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    1.331,
+    3.393,
+    0.046
+   ],
+   "rot": [
+    -4.0,
+    -19.0,
+    4.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo46",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -0.697,
+    3.358,
+    1.347
+   ],
+   "rot": [
+    9.0,
+    4.0,
+    -9.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo47",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    1.097,
+    3.287,
+    1.014
+   ],
+   "rot": [
+    5.0,
+    10.0,
+    -5.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo48",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    -1.317,
+    3.251,
+    0.513
+   ],
+   "rot": [
+    -12.0,
+    -7.0,
+    12.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo49",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    0.047,
+    3.181,
+    1.424
+   ],
+   "rot": [
+    14.0,
+    -1.0,
+    -14.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo50",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    1.234,
+    3.11,
+    0.431
+   ],
+   "rot": [
+    10.0,
+    5.0,
+    -10.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo51",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -0.932,
+    3.075,
+    1.006
+   ],
+   "rot": [
+    -7.0,
+    -12.0,
+    7.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo52",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    0.651,
+    3.004,
+    1.149
+   ],
+   "rot": [
+    -11.0,
+    -6.0,
+    11.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo53",
+   "size": [
+    0.66,
+    0.66,
+    0.66
+   ],
+   "center": [
+    -1.085,
+    2.968,
+    0.177
+   ],
+   "rot": [
+    2.0,
+    17.0,
+    -2.0
+   ],
+   "color": "#3A2D26",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo54",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.32,
+    2.898,
+    1.183
+   ],
+   "rot": [
+    -2.0,
+    -17.0,
+    2.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo55",
+   "size": [
+    0.5,
+    0.5,
+    0.5
+   ],
+   "center": [
+    0.873,
+    2.827,
+    0.681
+   ],
+   "rot": [
+    -6.0,
+    -11.0,
+    6.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_rizo56",
+   "size": [
+    0.58,
+    0.58,
+    0.58
+   ],
+   "center": [
+    -0.847,
+    2.791,
+    0.624
+   ],
+   "rot": [
+    7.0,
+    12.0,
+    -7.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_sien_L",
+   "size": [
+    0.36,
+    0.62,
+    0.42
+   ],
+   "center": [
+    -0.8,
+    3.45,
+    -0.48
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_sien_R",
+   "size": [
+    0.36,
+    0.62,
+    0.42
+   ],
+   "center": [
+    0.8,
+    3.45,
+    -0.48
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#31261F",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "afro_flequillo",
+   "size": [
+    1.3,
+    0.26,
+    0.3
+   ],
+   "center": [
+    0,
+    3.83,
+    -0.62
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A201D",
+   "material": "Fabric",
+   "group": "hair"
+  },
+  {
+   "name": "mq_pelo_elitro_L",
+   "size": [
+    0.195,
+    0.165,
+    0.42
+   ],
+   "center": [
+    0.531,
+    5.148,
+    -0.455
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_cupula_L",
+   "size": [
+    0.15,
+    0.075,
+    0.315
+   ],
+   "center": [
+    0.544,
+    5.248,
+    -0.506
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_punto_a_L",
+   "size": [
+    0.063,
+    0.018,
+    0.063
+   ],
+   "center": [
+    0.513,
+    5.243,
+    -0.6
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_punto_b_L",
+   "size": [
+    0.057,
+    0.018,
+    0.057
+   ],
+   "center": [
+    0.571,
+    5.325,
+    -0.449
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_punto_c_L",
+   "size": [
+    0.018,
+    0.068,
+    0.075
+   ],
+   "center": [
+    0.438,
+    5.182,
+    -0.43
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_brillo_ojo_L",
+   "size": [
+    0.039,
+    0.039,
+    0.018
+   ],
+   "center": [
+    0.443,
+    4.991,
+    -0.742
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_antena_L",
+   "size": [
+    0.018,
+    0.018,
+    0.128
+   ],
+   "center": [
+    0.436,
+    5.012,
+    -0.798
+   ],
+   "rot": [
+    10.72,
+    35.12,
+    -16.29
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_antena_punta_L",
+   "size": [
+    0.033,
+    0.033,
+    0.033
+   ],
+   "center": [
+    0.397,
+    5.022,
+    -0.853
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_pata1_L",
+   "size": [
+    0.021,
+    0.075,
+    0.021
+   ],
+   "center": [
+    0.432,
+    5.004,
+    -0.498
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -37.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_pata2_L",
+   "size": [
+    0.021,
+    0.075,
+    0.021
+   ],
+   "center": [
+    0.478,
+    5.057,
+    -0.4
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -37.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_pata3_L",
+   "size": [
+    0.021,
+    0.075,
+    0.021
+   ],
+   "center": [
+    0.523,
+    5.109,
+    -0.302
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -37.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_elitro_R",
+   "size": [
+    0.195,
+    0.165,
+    0.42
+   ],
+   "center": [
+    0.72,
+    5.105,
+    -0.52
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_cupula_R",
+   "size": [
+    0.15,
+    0.075,
+    0.315
+   ],
+   "center": [
+    0.721,
+    5.207,
+    -0.567
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_punto_a_R",
+   "size": [
+    0.063,
+    0.018,
+    0.063
+   ],
+   "center": [
+    0.685,
+    5.204,
+    -0.659
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_punto_b_R",
+   "size": [
+    0.057,
+    0.018,
+    0.057
+   ],
+   "center": [
+    0.765,
+    5.28,
+    -0.516
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_punto_c_R",
+   "size": [
+    0.018,
+    0.068,
+    0.075
+   ],
+   "center": [
+    0.815,
+    5.096,
+    -0.56
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_brillo_ojo_R",
+   "size": [
+    0.039,
+    0.039,
+    0.018
+   ],
+   "center": [
+    0.554,
+    4.966,
+    -0.781
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_antena_R",
+   "size": [
+    0.018,
+    0.018,
+    0.128
+   ],
+   "center": [
+    0.533,
+    4.99,
+    -0.832
+   ],
+   "rot": [
+    1.23,
+    0.23,
+    -13.26
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_antena_punta_R",
+   "size": [
+    0.033,
+    0.033,
+    0.033
+   ],
+   "center": [
+    0.533,
+    4.991,
+    -0.899
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_pata1_R",
+   "size": [
+    0.021,
+    0.075,
+    0.021
+   ],
+   "center": [
+    0.709,
+    4.941,
+    -0.593
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    32.94
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_pata2_R",
+   "size": [
+    0.021,
+    0.075,
+    0.021
+   ],
+   "center": [
+    0.755,
+    4.993,
+    -0.495
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    32.94
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_pata3_R",
+   "size": [
+    0.021,
+    0.075,
+    0.021
+   ],
+   "center": [
+    0.801,
+    5.046,
+    -0.397
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    32.94
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_costura",
+   "size": [
+    0.033,
+    0.3,
+    0.427
+   ],
+   "center": [
+    0.626,
+    5.129,
+    -0.489
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq_pelo_cabeza",
+   "size": [
+    0.225,
+    0.128,
+    0.128
+   ],
+   "center": [
+    0.522,
+    4.988,
+    -0.697
+   ],
+   "rot": [
+    -28.28,
+    22.33,
+    -2.06
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugHair"
+  },
+  {
+   "name": "mq1_elitro_L",
+   "size": [
+    0.123,
+    0.104,
+    0.266
+   ],
+   "center": [
+    -2.275,
+    4.1,
+    1.218
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_cupula_L",
+   "size": [
+    0.095,
+    0.048,
+    0.199
+   ],
+   "center": [
+    -2.27,
+    4.171,
+    1.221
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_punto_a_L",
+   "size": [
+    0.04,
+    0.011,
+    0.04
+   ],
+   "center": [
+    -2.288,
+    4.197,
+    1.167
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_punto_b_L",
+   "size": [
+    0.036,
+    0.011,
+    0.036
+   ],
+   "center": [
+    -2.256,
+    4.197,
+    1.277
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_punto_c_L",
+   "size": [
+    0.011,
+    0.043,
+    0.048
+   ],
+   "center": [
+    -2.336,
+    4.11,
+    1.24
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_brillo_ojo_L",
+   "size": [
+    0.025,
+    0.025,
+    0.011
+   ],
+   "center": [
+    -2.323,
+    4.1,
+    1.009
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_antena_L",
+   "size": [
+    0.011,
+    0.011,
+    0.081
+   ],
+   "center": [
+    -2.327,
+    4.128,
+    0.984
+   ],
+   "rot": [
+    37.69,
+    34.49,
+    -12.7
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_antena_punta_L",
+   "size": [
+    0.021,
+    0.021,
+    0.021
+   ],
+   "center": [
+    -2.351,
+    4.15,
+    0.956
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_pata1_L",
+   "size": [
+    0.013,
+    0.048,
+    0.013
+   ],
+   "center": [
+    -2.333,
+    4.032,
+    1.148
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_pata2_L",
+   "size": [
+    0.013,
+    0.048,
+    0.013
+   ],
+   "center": [
+    -2.307,
+    4.032,
+    1.22
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_pata3_L",
+   "size": [
+    0.013,
+    0.048,
+    0.013
+   ],
+   "center": [
+    -2.281,
+    4.032,
+    1.291
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_ala_L",
+   "size": [
+    0.19,
+    0.008,
+    0.237
+   ],
+   "center": [
+    -2.326,
+    4.166,
+    1.307
+   ],
+   "rot": [
+    -0.0,
+    32.0,
+    -24.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bug1",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq1_elitro_R",
+   "size": [
+    0.123,
+    0.104,
+    0.266
+   ],
+   "center": [
+    -2.154,
+    4.1,
+    1.174
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_cupula_R",
+   "size": [
+    0.095,
+    0.048,
+    0.199
+   ],
+   "center": [
+    -2.156,
+    4.171,
+    1.18
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_punto_a_R",
+   "size": [
+    0.04,
+    0.011,
+    0.04
+   ],
+   "center": [
+    -2.177,
+    4.197,
+    1.127
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_punto_b_R",
+   "size": [
+    0.036,
+    0.011,
+    0.036
+   ],
+   "center": [
+    -2.131,
+    4.197,
+    1.231
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_punto_c_R",
+   "size": [
+    0.011,
+    0.043,
+    0.048
+   ],
+   "center": [
+    -2.093,
+    4.11,
+    1.152
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_brillo_ojo_R",
+   "size": [
+    0.025,
+    0.025,
+    0.011
+   ],
+   "center": [
+    -2.251,
+    4.1,
+    0.983
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_antena_R",
+   "size": [
+    0.011,
+    0.011,
+    0.081
+   ],
+   "center": [
+    -2.264,
+    4.128,
+    0.962
+   ],
+   "rot": [
+    30.27,
+    -0.83,
+    -10.44
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_antena_punta_R",
+   "size": [
+    0.021,
+    0.021,
+    0.021
+   ],
+   "center": [
+    -2.264,
+    4.15,
+    0.925
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_pata1_R",
+   "size": [
+    0.013,
+    0.048,
+    0.013
+   ],
+   "center": [
+    -2.154,
+    4.032,
+    1.083
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_pata2_R",
+   "size": [
+    0.013,
+    0.048,
+    0.013
+   ],
+   "center": [
+    -2.128,
+    4.032,
+    1.155
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_pata3_R",
+   "size": [
+    0.013,
+    0.048,
+    0.013
+   ],
+   "center": [
+    -2.102,
+    4.032,
+    1.226
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_ala_R",
+   "size": [
+    0.19,
+    0.008,
+    0.237
+   ],
+   "center": [
+    -2.058,
+    4.166,
+    1.21
+   ],
+   "rot": [
+    -0.0,
+    8.0,
+    24.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bug1",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq1_costura",
+   "size": [
+    0.021,
+    0.19,
+    0.271
+   ],
+   "center": [
+    -2.214,
+    4.102,
+    1.196
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq1_cabeza",
+   "size": [
+    0.142,
+    0.081,
+    0.081
+   ],
+   "center": [
+    -2.273,
+    4.086,
+    1.035
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug1"
+  },
+  {
+   "name": "mq2_elitro_L",
+   "size": [
+    0.117,
+    0.099,
+    0.252
+   ],
+   "center": [
+    1.853,
+    4.78,
+    1.923
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_cupula_L",
+   "size": [
+    0.09,
+    0.045,
+    0.189
+   ],
+   "center": [
+    1.853,
+    4.847,
+    1.917
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_punto_a_L",
+   "size": [
+    0.038,
+    0.011,
+    0.038
+   ],
+   "center": [
+    1.817,
+    4.872,
+    1.957
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_punto_b_L",
+   "size": [
+    0.034,
+    0.011,
+    0.034
+   ],
+   "center": [
+    1.892,
+    4.872,
+    1.879
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_punto_c_L",
+   "size": [
+    0.011,
+    0.041,
+    0.045
+   ],
+   "center": [
+    1.9,
+    4.789,
+    1.962
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_brillo_ojo_L",
+   "size": [
+    0.023,
+    0.023,
+    0.011
+   ],
+   "center": [
+    1.704,
+    4.78,
+    2.061
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_antena_L",
+   "size": [
+    0.011,
+    0.011,
+    0.077
+   ],
+   "center": [
+    1.685,
+    4.807,
+    2.076
+   ],
+   "rot": [
+    148.31,
+    16.36,
+    -159.21
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_antena_punta_L",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "center": [
+    1.674,
+    4.827,
+    2.109
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_pata1_L",
+   "size": [
+    0.013,
+    0.045,
+    0.013
+   ],
+   "center": [
+    1.823,
+    4.715,
+    2.004
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_pata2_L",
+   "size": [
+    0.013,
+    0.045,
+    0.013
+   ],
+   "center": [
+    1.869,
+    4.715,
+    1.948
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_pata3_L",
+   "size": [
+    0.013,
+    0.045,
+    0.013
+   ],
+   "center": [
+    1.915,
+    4.715,
+    1.893
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_ala_L",
+   "size": [
+    0.18,
+    0.007,
+    0.225
+   ],
+   "center": [
+    1.95,
+    4.843,
+    1.922
+   ],
+   "rot": [
+    -180.0,
+    28.0,
+    156.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bug2",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq2_elitro_R",
+   "size": [
+    0.117,
+    0.099,
+    0.252
+   ],
+   "center": [
+    1.759,
+    4.78,
+    1.844
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_cupula_R",
+   "size": [
+    0.09,
+    0.045,
+    0.189
+   ],
+   "center": [
+    1.765,
+    4.847,
+    1.843
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_punto_a_R",
+   "size": [
+    0.038,
+    0.011,
+    0.038
+   ],
+   "center": [
+    1.731,
+    4.872,
+    1.886
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_punto_b_R",
+   "size": [
+    0.034,
+    0.011,
+    0.034
+   ],
+   "center": [
+    1.795,
+    4.872,
+    1.798
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_punto_c_R",
+   "size": [
+    0.011,
+    0.041,
+    0.045
+   ],
+   "center": [
+    1.712,
+    4.789,
+    1.805
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_brillo_ojo_R",
+   "size": [
+    0.023,
+    0.023,
+    0.011
+   ],
+   "center": [
+    1.649,
+    4.78,
+    2.015
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_antena_R",
+   "size": [
+    0.011,
+    0.011,
+    0.077
+   ],
+   "center": [
+    1.637,
+    4.807,
+    2.036
+   ],
+   "rot": [
+    129.75,
+    49.04,
+    -148.69
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_antena_punta_R",
+   "size": [
+    0.02,
+    0.02,
+    0.02
+   ],
+   "center": [
+    1.607,
+    4.827,
+    2.053
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_pata1_R",
+   "size": [
+    0.013,
+    0.045,
+    0.013
+   ],
+   "center": [
+    1.685,
+    4.715,
+    1.888
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_pata2_R",
+   "size": [
+    0.013,
+    0.045,
+    0.013
+   ],
+   "center": [
+    1.731,
+    4.715,
+    1.833
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_pata3_R",
+   "size": [
+    0.013,
+    0.045,
+    0.013
+   ],
+   "center": [
+    1.778,
+    4.715,
+    1.778
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_ala_R",
+   "size": [
+    0.18,
+    0.007,
+    0.225
+   ],
+   "center": [
+    1.743,
+    4.843,
+    1.749
+   ],
+   "rot": [
+    -180.0,
+    52.0,
+    -156.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bug2",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq2_costura",
+   "size": [
+    0.02,
+    0.18,
+    0.257
+   ],
+   "center": [
+    1.806,
+    4.782,
+    1.884
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq2_cabeza",
+   "size": [
+    0.135,
+    0.077,
+    0.077
+   ],
+   "center": [
+    1.702,
+    4.766,
+    2.008
+   ],
+   "rot": [
+    -180.0,
+    40.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug2"
+  },
+  {
+   "name": "mq3_elitro_L",
+   "size": [
+    0.111,
+    0.093,
+    0.238
+   ],
+   "center": [
+    0.271,
+    5.48,
+    -1.205
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_cupula_L",
+   "size": [
+    0.085,
+    0.043,
+    0.178
+   ],
+   "center": [
+    0.266,
+    5.544,
+    -1.202
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_punto_a_L",
+   "size": [
+    0.036,
+    0.01,
+    0.036
+   ],
+   "center": [
+    0.316,
+    5.567,
+    -1.192
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_punto_b_L",
+   "size": [
+    0.032,
+    0.01,
+    0.032
+   ],
+   "center": [
+    0.217,
+    5.567,
+    -1.216
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_punto_c_L",
+   "size": [
+    0.01,
+    0.038,
+    0.043
+   ],
+   "center": [
+    0.281,
+    5.488,
+    -1.262
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_brillo_ojo_L",
+   "size": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "center": [
+    0.454,
+    5.48,
+    -1.148
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_antena_L",
+   "size": [
+    0.01,
+    0.01,
+    0.072
+   ],
+   "center": [
+    0.475,
+    5.506,
+    -1.14
+   ],
+   "rot": [
+    71.95,
+    -57.99,
+    79.9
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_antena_punta_L",
+   "size": [
+    0.019,
+    0.019,
+    0.019
+   ],
+   "center": [
+    0.508,
+    5.525,
+    -1.147
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_pata1_L",
+   "size": [
+    0.012,
+    0.043,
+    0.012
+   ],
+   "center": [
+    0.351,
+    5.419,
+    -1.218
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_pata2_L",
+   "size": [
+    0.012,
+    0.043,
+    0.012
+   ],
+   "center": [
+    0.284,
+    5.419,
+    -1.23
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_pata3_L",
+   "size": [
+    0.012,
+    0.043,
+    0.012
+   ],
+   "center": [
+    0.217,
+    5.419,
+    -1.242
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_ala_L",
+   "size": [
+    0.17,
+    0.007,
+    0.212
+   ],
+   "center": [
+    0.224,
+    5.539,
+    -1.284
+   ],
+   "rot": [
+    -0.0,
+    -88.0,
+    -24.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bug3",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq3_elitro_R",
+   "size": [
+    0.111,
+    0.093,
+    0.238
+   ],
+   "center": [
+    0.251,
+    5.48,
+    -1.091
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#8A8680",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_cupula_R",
+   "size": [
+    0.085,
+    0.043,
+    0.178
+   ],
+   "center": [
+    0.247,
+    5.544,
+    -1.095
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#9C9892",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_punto_a_R",
+   "size": [
+    0.036,
+    0.01,
+    0.036
+   ],
+   "center": [
+    0.298,
+    5.567,
+    -1.088
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_punto_b_R",
+   "size": [
+    0.032,
+    0.01,
+    0.032
+   ],
+   "center": [
+    0.196,
+    5.567,
+    -1.099
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_punto_c_R",
+   "size": [
+    0.01,
+    0.038,
+    0.043
+   ],
+   "center": [
+    0.241,
+    5.488,
+    -1.034
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_brillo_ojo_R",
+   "size": [
+    0.022,
+    0.022,
+    0.01
+   ],
+   "center": [
+    0.442,
+    5.48,
+    -1.081
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_antena_R",
+   "size": [
+    0.01,
+    0.01,
+    0.072
+   ],
+   "center": [
+    0.465,
+    5.506,
+    -1.082
+   ],
+   "rot": [
+    131.4,
+    -47.78,
+    129.04
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_antena_punta_R",
+   "size": [
+    0.019,
+    0.019,
+    0.019
+   ],
+   "center": [
+    0.493,
+    5.525,
+    -1.065
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_pata1_R",
+   "size": [
+    0.012,
+    0.043,
+    0.012
+   ],
+   "center": [
+    0.321,
+    5.419,
+    -1.051
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_pata2_R",
+   "size": [
+    0.012,
+    0.043,
+    0.012
+   ],
+   "center": [
+    0.254,
+    5.419,
+    -1.063
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_pata3_R",
+   "size": [
+    0.012,
+    0.043,
+    0.012
+   ],
+   "center": [
+    0.187,
+    5.419,
+    -1.075
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -145.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_ala_R",
+   "size": [
+    0.17,
+    0.007,
+    0.212
+   ],
+   "center": [
+    0.18,
+    5.539,
+    -1.033
+   ],
+   "rot": [
+    -180.0,
+    -68.0,
+    -156.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bug3",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq3_costura",
+   "size": [
+    0.019,
+    0.17,
+    0.242
+   ],
+   "center": [
+    0.261,
+    5.482,
+    -1.148
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq3_cabeza",
+   "size": [
+    0.128,
+    0.072,
+    0.072
+   ],
+   "center": [
+    0.411,
+    5.467,
+    -1.121
+   ],
+   "rot": [
+    -180.0,
+    -80.0,
+    -180.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bug3"
+  },
+  {
+   "name": "mq_lado_elitro_L",
+   "size": [
+    0.299,
+    0.253,
+    0.644
+   ],
+   "center": [
+    2.181,
+    2.45,
+    0.025
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#C8372D",
+   "material": "SmoothPlastic",
+   "group": "bugSide",
+   "reflectance": 0.12
+  },
+  {
+   "name": "mq_lado_cupula_L",
+   "size": [
+    0.23,
+    0.115,
+    0.483
+   ],
+   "center": [
+    2.193,
+    2.622,
+    0.033
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#D9473B",
+   "material": "SmoothPlastic",
+   "group": "bugSide",
+   "reflectance": 0.12
+  },
+  {
+   "name": "mq_lado_punto_a_L",
+   "size": [
+    0.097,
+    0.028,
+    0.097
+   ],
+   "center": [
+    2.151,
+    2.685,
+    -0.098
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_punto_b_L",
+   "size": [
+    0.087,
+    0.028,
+    0.087
+   ],
+   "center": [
+    2.228,
+    2.685,
+    0.167
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_punto_c_L",
+   "size": [
+    0.028,
+    0.103,
+    0.115
+   ],
+   "center": [
+    2.034,
+    2.473,
+    0.079
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_brillo_ojo_L",
+   "size": [
+    0.06,
+    0.06,
+    0.028
+   ],
+   "center": [
+    2.065,
+    2.45,
+    -0.481
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_antena_L",
+   "size": [
+    0.028,
+    0.028,
+    0.196
+   ],
+   "center": [
+    2.056,
+    2.519,
+    -0.541
+   ],
+   "rot": [
+    37.69,
+    34.49,
+    -12.7
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_antena_punta_L",
+   "size": [
+    0.051,
+    0.051,
+    0.051
+   ],
+   "center": [
+    1.997,
+    2.571,
+    -0.609
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_pata1_L",
+   "size": [
+    0.032,
+    0.115,
+    0.032
+   ],
+   "center": [
+    2.041,
+    2.284,
+    -0.144
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_pata2_L",
+   "size": [
+    0.032,
+    0.115,
+    0.032
+   ],
+   "center": [
+    2.104,
+    2.284,
+    0.029
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_pata3_L",
+   "size": [
+    0.032,
+    0.115,
+    0.032
+   ],
+   "center": [
+    2.167,
+    2.284,
+    0.202
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_ala_L",
+   "size": [
+    0.46,
+    0.018,
+    0.575
+   ],
+   "center": [
+    2.059,
+    2.611,
+    0.241
+   ],
+   "rot": [
+    -0.0,
+    32.0,
+    -24.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bugSide",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq_lado_elitro_R",
+   "size": [
+    0.299,
+    0.253,
+    0.644
+   ],
+   "center": [
+    2.475,
+    2.45,
+    -0.082
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#C8372D",
+   "material": "SmoothPlastic",
+   "group": "bugSide",
+   "reflectance": 0.12
+  },
+  {
+   "name": "mq_lado_cupula_R",
+   "size": [
+    0.23,
+    0.115,
+    0.483
+   ],
+   "center": [
+    2.47,
+    2.622,
+    -0.068
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#D9473B",
+   "material": "SmoothPlastic",
+   "group": "bugSide",
+   "reflectance": 0.12
+  },
+  {
+   "name": "mq_lado_punto_a_R",
+   "size": [
+    0.097,
+    0.028,
+    0.097
+   ],
+   "center": [
+    2.419,
+    2.685,
+    -0.196
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_punto_b_R",
+   "size": [
+    0.087,
+    0.028,
+    0.087
+   ],
+   "center": [
+    2.53,
+    2.685,
+    0.057
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_punto_c_R",
+   "size": [
+    0.028,
+    0.103,
+    0.115
+   ],
+   "center": [
+    2.622,
+    2.473,
+    -0.135
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_brillo_ojo_R",
+   "size": [
+    0.06,
+    0.06,
+    0.028
+   ],
+   "center": [
+    2.238,
+    2.45,
+    -0.544
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_antena_R",
+   "size": [
+    0.028,
+    0.028,
+    0.196
+   ],
+   "center": [
+    2.207,
+    2.519,
+    -0.596
+   ],
+   "rot": [
+    30.27,
+    -0.83,
+    -10.44
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_antena_punta_R",
+   "size": [
+    0.051,
+    0.051,
+    0.051
+   ],
+   "center": [
+    2.208,
+    2.571,
+    -0.686
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_pata1_R",
+   "size": [
+    0.032,
+    0.115,
+    0.032
+   ],
+   "center": [
+    2.473,
+    2.284,
+    -0.302
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_pata2_R",
+   "size": [
+    0.032,
+    0.115,
+    0.032
+   ],
+   "center": [
+    2.536,
+    2.284,
+    -0.129
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_pata3_R",
+   "size": [
+    0.032,
+    0.115,
+    0.032
+   ],
+   "center": [
+    2.599,
+    2.284,
+    0.044
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    35.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_ala_R",
+   "size": [
+    0.46,
+    0.018,
+    0.575
+   ],
+   "center": [
+    2.707,
+    2.611,
+    0.005
+   ],
+   "rot": [
+    -0.0,
+    8.0,
+    24.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "bugSide",
+   "transparency": 0.55
+  },
+  {
+   "name": "mq_lado_costura",
+   "size": [
+    0.051,
+    0.46,
+    0.655
+   ],
+   "center": [
+    2.328,
+    2.455,
+    -0.028
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "mq_lado_cabeza",
+   "size": [
+    0.345,
+    0.196,
+    0.196
+   ],
+   "center": [
+    2.186,
+    2.416,
+    -0.417
+   ],
+   "rot": [
+    -0.0,
+    20.0,
+    -0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "bugSide"
+  },
+  {
+   "name": "fieltro_labios",
+   "size": [
+    0.4,
+    0.22,
+    0.05
+   ],
+   "center": [
+    0.0,
+    2.84,
+    -0.575
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#7A746E",
+   "material": "Fabric",
+   "group": "head"
+  },
+  {
+   "name": "fieltro_borde",
+   "size": [
+    0.46,
+    0.05,
+    0.05
+   ],
+   "center": [
+    0.0,
+    2.96,
+    -0.572
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#5E5953",
+   "material": "Fabric",
+   "group": "head"
+  },
+  {
+   "name": "fieltro_borde_b",
+   "size": [
+    0.46,
+    0.05,
+    0.05
+   ],
+   "center": [
+    0.0,
+    2.72,
+    -0.572
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#5E5953",
+   "material": "Fabric",
+   "group": "head"
+  },
+  {
+   "name": "puntada1",
+   "size": [
+    0.025,
+    0.2,
+    0.03
+   ],
+   "center": [
+    -0.12,
+    2.84,
+    -0.605
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3A2F2A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "puntada2",
+   "size": [
+    0.025,
+    0.2,
+    0.03
+   ],
+   "center": [
+    0.0,
+    2.84,
+    -0.605
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3A2F2A",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "puntada3",
+   "size": [
+    0.025,
+    0.2,
+    0.03
+   ],
+   "center": [
+    0.12,
+    2.84,
+    -0.605
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3A2F2A",
+   "material": "Plastic",
+   "group": "head"
+  }
+ ],
+ "zona": "lobby",
+ "tipo": "golem",
+ "numero": 14,
+ "bioma": "Acto IV · El Foso",
+ "silueta": "Lucero tras el dedo de fieltro de Sordina: parche de fieltro gris sobre los labios con dos puntadas, mariquitas del pelo desteñidas en gris; Pinta sigue roja",
+ "arquetipo": "novia",
+ "paleta": {
+  "origen": "novia",
+  "muda": true
+ },
+ "personalidad": "muda: gestos, tarareo y el zumbido de Pinta; escucha más que nunca",
+ "rasgo": "labios sellados con fieltro y mariquitas grises",
+ "animacion": {
+  "tempo": 1.0,
+  "energia": 0.4,
+  "marcha": "ligera",
+  "saludo": "timido",
+  "feliz": "contenida",
+  "idle": "tocar_afro"
+ },
+ "version": 1
+}

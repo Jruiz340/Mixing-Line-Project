@@ -1,0 +1,19 @@
+FASE 6 · LOBBY 1 · LISTO  (Gran Teclado + Escenario en 6 estados + Calderón en el cielo)
+
+ENTREGA (entrega/)
+  lobby-teclado-escenario.zip            roblox/ (3 Data + Lobby1Logica + ConstruirLobby1), modelo/ (JSON), _gen/ (generadores y renders), IMPLEMENTACION.md, test_lobby1.luau
+  lobby-teclado-escenario-previews.zip   previews/ (JPG para móvil)
+  (parche Fase 4) animaciones-sombra/entrega/animaciones-sombra-v2.zip
+
+CONTENIDO
+  Teclado    928 partes · 97 anclas · 25 teclas en arco (15 blancas + 10 negras), 3 estados por tecla (gris con sello / encendida / dorada), hunde 0.45
+  Escenario  1189 partes · 77 anclas · 6 estados (0 gris y polvo … 5 coro de 25 golems), trapos de los Mudos, lámparas M1..M31 y F1..F6
+  Calderón   210 partes · 6 anclas · escala 1 / .8 / .6 / .4 / .25 / 0, silueta de Batuta y gotas ocultas
+  Código     ConstruirLobby1.construir / aplicarProgreso / Teclado.* / Escenario.* / Calderon.*  (lógica pura en Lobby1Logica)
+
+PRUEBAS
+  luau test_lobby1.luau  -> 871 comprobaciones, 0 fallas (datos, anclas, StoryData real, lógica de estados, ConstruirLobby1 con mocks de Roblox)
+  luau-analyze roblox/*.lua -> solo avisos de globales de Roblox (game, Instance, CFrame…)
+  NO probado en Roblox Studio.
+
+REGENERAR: python3 _gen/teclado.py; python3 _gen/escenario.py; python3 _gen/calderon.py; python3 _gen/armar_test.py; luau test_lobby1.luau

@@ -1,0 +1,11 @@
+FASE 4 LISTA - animaciones de historia (Sordina, Mudos, Batuta)
+68 clips nuevos (+alias). Total 334 clips con alias en 6 modelos.
+roblox/EscenasClips.lua = indice de 9 escenas / 88 pistas (ver INDICE_ESCENAS.md)
+roblox/Sombra.lua: Sombra.escena / Sombra.pelusa / Sombra.soltarApagavelas
+Tests: luau test_historia.luau ; luau test_sombra.luau
+QA: previews/qa_<pj>_<n>.jpg (4 clips x 4 poses)
+
+== v2 (2026-11-28) ==
+Corregido el desfase menor de Clip.osc con ventana (desde/hasta): ahora vuelve a 0 fuera de la ventana (osc_v en _gen/clips_sombra.py).
+30 clips no-bucle mejorados (p. ej. reir, emerger, despertar_estatua, estremecerse, pedir_perdon, apagar_dudando, llorar_pausa). Los demás finales != 0 son poses sostenidas a propósito.
+Originales v1 en _tmp/clips_v1/. test_sombra.luau y test_historia.luau: TODO BIEN.

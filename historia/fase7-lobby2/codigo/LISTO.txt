@@ -1,0 +1,24 @@
+FASE 7 · LOBBY 2 · LISTO  (Muelle de la Capitana + Mirador del Calderón + el Foso + la Cámara del Eco)
+
+ENTREGA (entrega/)
+  lobby2.zip           roblox/ (4 Data + Lobby2Logica + ConstruirLobby2), modelo/ (JSON), _gen/ (generadores, renders, pruebas), IMPLEMENTACION.md, LISTO.txt, test_lobby2.luau
+  lobby2-previews.zip  previews/ (24 JPG para móvil)
+
+CONTENIDO (partes · anclas · luces)
+  Muelle           438 · 26 · 9    estados 2..5 (cerrado antes), 5 boyas (Acto III), Diapasón + anillos, La Corchea que zarpa 70 studs
+  Mirador          321 · 28 · 3    torre y cartel siempre; mirador desde 2; Barlovento desde 4; Faro en 5; 5 banderolas (Acto V)
+  Foso             618 · 32 · 16   estados 3..5 (techo de fieltro -> bóveda en 4), 15 faroles, puerta secreta con la Página «plano»
+  Cámara del Eco  1109 · 36 · 17   10 atriles (Páginas), 6 murales + el 7.º y campana dorada solo con Final B
+  Código  ConstruirLobby2.construir / aplicarProgreso / abrir / Muelle.* / Mirador.* / Foso.* / Eco.* (lógica pura en Lobby2Logica)
+
+PRUEBAS
+  luau test_lobby2.luau -> 6424 comprobaciones, 0 fallas (datos, anclas, StoryData real y sus umbrales, lógica de estados cruzada con el resolver de Python, ConstruirLobby2 con mocks de Roblox)
+  luau-analyze roblox/*.lua -> solo avisos de globales/tipos de Roblox
+  NO probado en Roblox Studio. Los mocks de CFrame solo modelan traslación y giro en Y.
+
+NUEVO CONTRATO DE PROGRESO: progreso._story.faroles = { [n] = true } (n = 1..15) o un número N.
+DISCREPANCIA: la biblia dice «Acto III» para el Muelle; StoryData.DESBLOQUEOS dice concertino_mediodia (se usa la tabla).
+COMPOSICION (Lobby2Logica.COMPOSICION): Foso colgado de la Trampilla_Foso, Eco al final del pasillo del Foso; posiciones de Muelle y Mirador = propuesta a validar.
+
+REGENERAR: python3 _gen/muelle.py; python3 _gen/mirador.py; python3 _gen/foso.py; python3 _gen/camara_eco.py; python3 _gen/armar_test.py; luau test_lobby2.luau; python3 _gen/docs.py
+RENDERS: bash _gen/render_todo.sh; bash _gen/render_todo_b.sh (Blender, ~1 h); python3 _gen/previews.py muelle mirador foso eco composicion; python3 _gen/zips.py

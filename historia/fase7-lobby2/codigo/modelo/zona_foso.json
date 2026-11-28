@@ -1,0 +1,18473 @@
+{
+"nombre": "zona_foso",
+"nombre_es": "Zona · El Foso",
+"partes": 618,
+"anclas": [
+{
+"name": "Farol_1",
+"pos": [
+-8.7,
+5.6,
+15.0
+],
+"mira": null,
+"desc": "farol 1 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_2",
+"pos": [
+-8.7,
+5.6,
+9.0
+],
+"mira": null,
+"desc": "farol 2 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_3",
+"pos": [
+-8.7,
+5.6,
+3.0
+],
+"mira": null,
+"desc": "farol 3 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_4",
+"pos": [
+-8.7,
+5.6,
+-3.0
+],
+"mira": null,
+"desc": "farol 4 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_5",
+"pos": [
+-8.7,
+5.6,
+-9.0
+],
+"mira": null,
+"desc": "farol 5 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_6",
+"pos": [
+-8.7,
+5.6,
+-15.0
+],
+"mira": null,
+"desc": "farol 6 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_7",
+"pos": [
+-8.7,
+5.6,
+-21.0
+],
+"mira": null,
+"desc": "farol 7 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_8",
+"pos": [
+-8.7,
+5.6,
+-27.0
+],
+"mira": null,
+"desc": "farol 8 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_9",
+"pos": [
+8.7,
+5.6,
+-24.0
+],
+"mira": null,
+"desc": "farol 9 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_10",
+"pos": [
+8.7,
+5.6,
+-18.0
+],
+"mira": null,
+"desc": "farol 10 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_11",
+"pos": [
+8.7,
+5.6,
+-12.0
+],
+"mira": null,
+"desc": "farol 11 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_12",
+"pos": [
+8.7,
+5.6,
+-6.0
+],
+"mira": null,
+"desc": "farol 12 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_13",
+"pos": [
+8.7,
+5.6,
+0.0
+],
+"mira": null,
+"desc": "farol 13 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_14",
+"pos": [
+8.7,
+5.6,
+6.0
+],
+"mira": null,
+"desc": "farol 14 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Farol_15",
+"pos": [
+8.7,
+5.6,
+12.0
+],
+"mira": null,
+"desc": "farol 15 de 15 (un juego ganado una vez)"
+},
+{
+"name": "Trampilla_Foso_Base",
+"pos": [
+0.0,
+16.9,
+45.4
+],
+"mira": [
+0.0,
+0.0,
+0.0
+],
+"desc": "punto de encaje bajo la Trampilla_Foso del Escenario (Lobby 1)"
+},
+{
+"name": "Escalera_Inicio",
+"pos": [
+0.0,
+14.0,
+44.3
+],
+"mira": [
+0.0,
+1.5,
+22.0
+],
+"desc": "parte alta de la escalera"
+},
+{
+"name": "Escalera_Fin",
+"pos": [
+0.0,
+1.0,
+21.0
+],
+"mira": [
+0.0,
+1.5,
+-32.0
+],
+"desc": "pie de la escalera, entrada a la Galería"
+},
+{
+"name": "PuntoNPC_Cantera",
+"pos": [
+7.2,
+0.0,
+11.0
+],
+"mira": [
+0.0,
+1.5,
+6.0
+],
+"desc": "Maruja Cantera recibe a la línea"
+},
+{
+"name": "PuntoNPC_Tictac",
+"pos": [
+-5.2,
+0.0,
+7.8
+],
+"mira": [
+-5.2,
+1.8,
+10.0
+],
+"desc": "Tictac, el autómata, junto a su mesa"
+},
+{
+"name": "Plano_Marco",
+"pos": [
+6.2,
+4.6,
+17.7
+],
+"mira": [
+6.2,
+4.6,
+24.0
+],
+"desc": "el plano que entrega Maruja (Página 4)"
+},
+{
+"name": "Puerta_Eco",
+"pos": [
+0.0,
+0.0,
+-31.3
+],
+"mira": [
+0.0,
+3.0,
+-40.5
+],
+"desc": "la puerta secreta de la Cámara del Eco"
+},
+{
+"name": "Pasillo_Eco_Fin",
+"pos": [
+0.0,
+0.0,
+-41.3
+],
+"mira": [
+0.0,
+2.0,
+-61.5
+],
+"desc": "fin del pasillo: aquí encaja la Cámara del Eco"
+},
+{
+"name": "Camara_PG_Galeria",
+"pos": [
+0.0,
+6.5,
+26.0
+],
+"mira": [
+0.0,
+3.5,
+-20.0
+],
+"fov": 62,
+"desc": "PG de la Galería desde la escalera"
+},
+{
+"name": "Camara_Escalera",
+"pos": [
+0.0,
+15.4,
+43.8
+],
+"mira": [
+0.0,
+3.0,
+18.0
+],
+"fov": 58,
+"desc": "descenso por la escalera (C14)"
+},
+{
+"name": "Camara_PM_Cantera",
+"pos": [
+2.4,
+2.8,
+16.0
+],
+"mira": [
+7.2,
+2.8,
+11.0
+],
+"fov": 42,
+"desc": "PM de Maruja Cantera"
+},
+{
+"name": "Camara_Puerta",
+"pos": [
+0.0,
+3.4,
+-20.5
+],
+"mira": [
+0.0,
+4.0,
+-32.5
+],
+"fov": 50,
+"desc": "la puerta secreta de frente"
+},
+{
+"name": "Camara_Picado_Galeria",
+"pos": [
+0.0,
+38.0,
+-5.0
+],
+"mira": [
+0.0,
+0.0,
+-5.1
+],
+"fov": 60,
+"desc": "picado cenital de toda la Galería"
+},
+{
+"name": "Camara_Techo",
+"pos": [
+0.0,
+1.8,
+16.0
+],
+"mira": [
+0.0,
+11.0,
+-20.0
+],
+"fov": 58,
+"desc": "plano al techo: el fieltro que se derrite (estado 4)"
+},
+{
+"name": "VFX_Polvo_Foso",
+"pos": [
+0.0,
+9.5,
+-5.0
+],
+"mira": null,
+"desc": "motas de polvo que flotan"
+},
+{
+"name": "VFX_Gotera",
+"pos": [
+0.0,
+10.0,
+1.0
+],
+"mira": null,
+"desc": "goteras del fieltro derretido (estado 4)"
+},
+{
+"name": "VFX_Puerta_Polvo",
+"pos": [
+0.0,
+0.2,
+-31.7
+],
+"mira": null,
+"desc": "polvo al abrirse la puerta"
+}
+],
+"parts": [
+{
+"name": "Suelo_Losa",
+"shape": "Block",
+"size": [
+24.0,
+0.8,
+56.0
+],
+"center": [
+0.0,
+-0.4,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6C6258"
+},
+{
+"c": "#7D7064"
+}
+]
+},
+{
+"name": "Suelo_Loseta",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-9.0,
+0.03,
+-29.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_2",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-9.0,
+0.03,
+-17.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_3",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-9.0,
+0.03,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_4",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-9.0,
+0.03,
+4.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_5",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-9.0,
+0.03,
+15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_6",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-7.2,
+0.03,
+-23.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_7",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-7.2,
+0.03,
+-12.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_8",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-7.2,
+0.03,
+-1.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_9",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-7.2,
+0.03,
+10.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_10",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-5.4,
+0.03,
+-29.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_11",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-5.4,
+0.03,
+-17.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_12",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-5.4,
+0.03,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_13",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-5.4,
+0.03,
+4.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_14",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-5.4,
+0.03,
+15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_15",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-3.6,
+0.03,
+-23.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_16",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-3.6,
+0.03,
+-12.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_17",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-3.6,
+0.03,
+-1.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_18",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-3.6,
+0.03,
+10.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_19",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-1.8,
+0.03,
+-29.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_20",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-1.8,
+0.03,
+-17.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_21",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-1.8,
+0.03,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_22",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-1.8,
+0.03,
+4.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_23",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+-1.8,
+0.03,
+15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_24",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+0.0,
+0.03,
+-23.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_25",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+0.0,
+0.03,
+-12.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_26",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+0.0,
+0.03,
+-1.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_27",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+0.0,
+0.03,
+10.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_28",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+1.8,
+0.03,
+-29.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_29",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+1.8,
+0.03,
+-17.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_30",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+1.8,
+0.03,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_31",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+1.8,
+0.03,
+4.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_32",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+1.8,
+0.03,
+15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_33",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+3.6,
+0.03,
+-23.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_34",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+3.6,
+0.03,
+-12.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_35",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+3.6,
+0.03,
+-1.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_36",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+3.6,
+0.03,
+10.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_37",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+5.4,
+0.03,
+-29.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_38",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+5.4,
+0.03,
+-17.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_39",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+5.4,
+0.03,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_40",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+5.4,
+0.03,
+4.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_41",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+5.4,
+0.03,
+15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_42",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+7.2,
+0.03,
+-23.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_43",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+7.2,
+0.03,
+-12.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_44",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+7.2,
+0.03,
+-1.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_45",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+7.2,
+0.03,
+10.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_46",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+9.0,
+0.03,
+-29.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_47",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+9.0,
+0.03,
+-17.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_48",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+9.0,
+0.03,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_49",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+9.0,
+0.03,
+4.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Suelo_Loseta_50",
+"shape": "Block",
+"size": [
+2.0,
+0.06,
+2.0
+],
+"center": [
+9.0,
+0.03,
+15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Suelo",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#8A7E70"
+},
+{
+"c": "#98897A"
+}
+]
+},
+{
+"name": "Hilo_Piso",
+"shape": "Block",
+"size": [
+0.5,
+0.05,
+50.0
+],
+"center": [
+0.0,
+0.09,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Suelo",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F6D58A"
+},
+{
+"c": "#FFE9A6"
+}
+]
+},
+{
+"name": "Pared_Lateral",
+"shape": "Block",
+"size": [
+1.0,
+11.0,
+54.0
+],
+"center": [
+-11.5,
+5.5,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Zocalo",
+"shape": "Block",
+"size": [
+0.5,
+1.2,
+54.0
+],
+"center": [
+-10.75,
+0.6,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#675C50"
+}
+]
+},
+{
+"name": "Cornisa",
+"shape": "Block",
+"size": [
+0.9,
+0.7,
+54.0
+],
+"center": [
+-10.55,
+10.65,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Casco",
+"desde": 4
+},
+{
+"name": "Pared_Lateral_2",
+"shape": "Block",
+"size": [
+1.0,
+11.0,
+54.0
+],
+"center": [
+11.5,
+5.5,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Zocalo_2",
+"shape": "Block",
+"size": [
+0.5,
+1.2,
+54.0
+],
+"center": [
+10.75,
+0.6,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#675C50"
+}
+]
+},
+{
+"name": "Cornisa_2",
+"shape": "Block",
+"size": [
+0.9,
+0.7,
+54.0
+],
+"center": [
+10.55,
+10.65,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Casco",
+"desde": 4
+},
+{
+"name": "Pared_Fondo",
+"shape": "Block",
+"size": [
+8.5,
+11.0,
+1.0
+],
+"center": [
+-7.25,
+5.5,
+-32.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Fondo_2",
+"shape": "Block",
+"size": [
+8.5,
+11.0,
+1.0
+],
+"center": [
+7.25,
+5.5,
+-32.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Fondo_Dintel",
+"shape": "Block",
+"size": [
+6.0,
+2.4,
+1.0
+],
+"center": [
+0.0,
+9.8,
+-32.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Fondo_Lat",
+"shape": "Block",
+"size": [
+2.4,
+11.0,
+1.0
+],
+"center": [
+-11.7,
+5.5,
+-32.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Fondo_Lat_2",
+"shape": "Block",
+"size": [
+2.4,
+11.0,
+1.0
+],
+"center": [
+11.7,
+5.5,
+-32.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Escalera",
+"shape": "Block",
+"size": [
+7.0,
+11.0,
+1.0
+],
+"center": [
+-7.5,
+5.5,
+22.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Escalera_2",
+"shape": "Block",
+"size": [
+7.0,
+11.0,
+1.0
+],
+"center": [
+7.5,
+5.5,
+22.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pared_Escalera_Dintel",
+"shape": "Block",
+"size": [
+8.0,
+3.0,
+1.0
+],
+"center": [
+0.0,
+9.5,
+22.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Techo_Losa",
+"shape": "Block",
+"size": [
+25.0,
+1.2,
+57.0
+],
+"center": [
+0.0,
+11.6,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Casco",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Techo_Fieltro",
+"shape": "Block",
+"size": [
+21.6,
+0.5,
+9.6
+],
+"center": [
+0.0,
+10.25,
+-26.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue",
+"shape": "Block",
+"size": [
+1.294,
+1.502,
+4.627
+],
+"center": [
+-2.572,
+8.978,
+-27.406
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_2",
+"shape": "Block",
+"size": [
+1.646,
+1.629,
+3.215
+],
+"center": [
+-6.018,
+9.156,
+-26.294
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_3",
+"shape": "Block",
+"size": [
+1.596,
+1.448,
+3.558
+],
+"center": [
+-9.327,
+8.731,
+-26.137
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_4",
+"shape": "Block",
+"size": [
+1.13,
+1.642,
+4.392
+],
+"center": [
+2.633,
+9.049,
+-26.356
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_5",
+"shape": "Block",
+"size": [
+1.285,
+2.832,
+3.452
+],
+"center": [
+6.182,
+8.917,
+-27.366
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_6",
+"shape": "Block",
+"size": [
+1.527,
+2.329,
+4.548
+],
+"center": [
+9.196,
+8.981,
+-24.937
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Techo_Fieltro_2",
+"shape": "Block",
+"size": [
+21.6,
+0.5,
+9.6
+],
+"center": [
+0.0,
+10.25,
+-15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_7",
+"shape": "Block",
+"size": [
+1.451,
+2.106,
+3.749
+],
+"center": [
+-3.294,
+8.881,
+-17.335
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_8",
+"shape": "Block",
+"size": [
+1.28,
+2.19,
+3.859
+],
+"center": [
+-6.049,
+8.935,
+-18.361
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_9",
+"shape": "Block",
+"size": [
+1.351,
+2.714,
+3.38
+],
+"center": [
+-9.189,
+9.276,
+-14.791
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_10",
+"shape": "Block",
+"size": [
+1.444,
+2.951,
+3.784
+],
+"center": [
+3.195,
+8.943,
+-15.321
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_11",
+"shape": "Block",
+"size": [
+1.141,
+1.387,
+3.675
+],
+"center": [
+6.297,
+9.261,
+-14.413
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_12",
+"shape": "Block",
+"size": [
+1.488,
+3.186,
+5.055
+],
+"center": [
+8.985,
+9.069,
+-14.788
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Techo_Fieltro_3",
+"shape": "Block",
+"size": [
+21.6,
+0.5,
+9.6
+],
+"center": [
+0.0,
+10.25,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_13",
+"shape": "Block",
+"size": [
+1.664,
+1.911,
+4.527
+],
+"center": [
+-2.994,
+9.169,
+-6.275
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_14",
+"shape": "Block",
+"size": [
+1.249,
+1.982,
+5.179
+],
+"center": [
+-5.681,
+9.03,
+-4.703
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_15",
+"shape": "Block",
+"size": [
+1.592,
+2.928,
+3.696
+],
+"center": [
+-9.115,
+9.085,
+-2.695
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_16",
+"shape": "Block",
+"size": [
+1.191,
+1.552,
+3.58
+],
+"center": [
+2.733,
+9.009,
+-4.465
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_17",
+"shape": "Block",
+"size": [
+1.269,
+1.491,
+4.336
+],
+"center": [
+6.21,
+9.109,
+-7.247
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_18",
+"shape": "Block",
+"size": [
+1.67,
+2.51,
+4.849
+],
+"center": [
+9.157,
+8.777,
+-2.289
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Techo_Fieltro_4",
+"shape": "Block",
+"size": [
+21.6,
+0.5,
+9.6
+],
+"center": [
+0.0,
+10.25,
+5.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_19",
+"shape": "Block",
+"size": [
+1.579,
+1.985,
+3.997
+],
+"center": [
+-2.604,
+8.919,
+3.173
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_20",
+"shape": "Block",
+"size": [
+1.691,
+2.081,
+3.275
+],
+"center": [
+-6.201,
+9.239,
+6.201
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_21",
+"shape": "Block",
+"size": [
+1.161,
+1.927,
+3.064
+],
+"center": [
+-9.574,
+8.932,
+3.691
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_22",
+"shape": "Block",
+"size": [
+1.673,
+2.405,
+4.185
+],
+"center": [
+2.615,
+9.007,
+8.667
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_23",
+"shape": "Block",
+"size": [
+1.39,
+1.372,
+3.255
+],
+"center": [
+5.943,
+9.141,
+7.773
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_24",
+"shape": "Block",
+"size": [
+1.41,
+1.61,
+5.38
+],
+"center": [
+9.062,
+8.886,
+8.285
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Techo_Fieltro_5",
+"shape": "Block",
+"size": [
+21.6,
+0.5,
+9.6
+],
+"center": [
+0.0,
+10.25,
+16.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_25",
+"shape": "Block",
+"size": [
+1.279,
+2.486,
+3.228
+],
+"center": [
+-3.345,
+8.989,
+19.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_26",
+"shape": "Block",
+"size": [
+1.563,
+2.265,
+4.948
+],
+"center": [
+-5.93,
+9.166,
+18.469
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_27",
+"shape": "Block",
+"size": [
+1.584,
+2.837,
+4.85
+],
+"center": [
+-8.927,
+8.989,
+15.733
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_28",
+"shape": "Block",
+"size": [
+1.694,
+2.78,
+4.181
+],
+"center": [
+2.694,
+8.937,
+15.666
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_29",
+"shape": "Block",
+"size": [
+1.693,
+3.11,
+3.912
+],
+"center": [
+5.82,
+9.164,
+14.78
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Pliegue_30",
+"shape": "Block",
+"size": [
+1.39,
+3.17,
+4.526
+],
+"center": [
+8.702,
+8.754,
+15.664
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8E8882",
+"material": "Fabric",
+"grupo": "TechoFieltro",
+"hasta": 3
+},
+{
+"name": "Boveda_Costilla",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+-28.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+-28.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Boveda_Costilla_2",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+-20.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro_2",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+-20.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Boveda_Costilla_3",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+-11.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro_3",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+-11.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Boveda_Costilla_4",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro_4",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Boveda_Costilla_5",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro_5",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Boveda_Costilla_6",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+14.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro_6",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+14.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Boveda_Costilla_7",
+"shape": "Block",
+"size": [
+21.6,
+0.9,
+1.3
+],
+"center": [
+0.0,
+10.5,
+22.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Boveda",
+"desde": 4
+},
+{
+"name": "Boveda_Costilla_Oro_7",
+"shape": "Block",
+"size": [
+21.6,
+0.14,
+0.4
+],
+"center": [
+0.0,
+10.0,
+22.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Estrella",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-8.304,
+10.95,
+3.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_2",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+8.196,
+10.95,
+9.68
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_3",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+5.003,
+10.95,
+-6.142
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_4",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-6.43,
+10.95,
+10.035
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_5",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-3.35,
+10.95,
+10.643
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_6",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+9.433,
+10.95,
+-10.416
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_7",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-1.972,
+10.95,
+18.233
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_8",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+4.496,
+10.95,
+-22.16
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_9",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-7.459,
+10.95,
+-23.14
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_10",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+8.097,
+10.95,
+10.938
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_11",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-7.077,
+10.95,
+11.979
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_12",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+9.606,
+10.95,
+3.178
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_13",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-2.992,
+10.95,
+-2.47
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_14",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-7.38,
+10.95,
+-30.259
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_15",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+9.418,
+10.95,
+2.783
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_16",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+0.532,
+10.95,
+17.548
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_17",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-1.324,
+10.95,
+14.331
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_18",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+6.523,
+10.95,
+-20.026
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_19",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-4.963,
+10.95,
+-15.766
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_20",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-5.189,
+10.95,
+-0.505
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_21",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-4.813,
+10.95,
+-9.211
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_22",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-7.379,
+10.95,
+16.321
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_23",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-2.924,
+10.95,
+-7.176
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_24",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+1.667,
+10.95,
+16.023
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_25",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-1.587,
+10.95,
+16.721
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_26",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+0.033,
+10.95,
+-3.345
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_27",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+0.47,
+10.95,
+-30.027
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_28",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-1.198,
+10.95,
+-21.478
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_29",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-9.921,
+10.95,
+10.557
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_30",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-6.553,
+10.95,
+-6.378
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_31",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+4.504,
+10.95,
+-2.063
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_32",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-3.48,
+10.95,
+-4.046
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_33",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+1.109,
+10.95,
+9.782
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_34",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-7.878,
+10.95,
+-1.865
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_35",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-5.03,
+10.95,
+-16.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_36",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+5.445,
+10.95,
+-4.599
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_37",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+1.235,
+10.95,
+8.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_38",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+8.25,
+10.95,
+-7.951
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_39",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+2.251,
+10.95,
+-4.711
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_40",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+0.243,
+10.95,
+5.022
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_41",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-0.953,
+10.95,
+-3.269
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_42",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-0.439,
+10.95,
+17.958
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_43",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+3.984,
+10.95,
+14.58
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_44",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+8.844,
+10.95,
+-17.501
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_45",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+1.19,
+10.95,
+18.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Estrella_46",
+"shape": "Ball",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+6.8,
+10.95,
+-23.869
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Boveda",
+"desde": 4,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F2D480"
+},
+{
+"c": "#FFF1B8"
+}
+]
+},
+{
+"name": "Nicho_Pilastra",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+12.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_2",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+17.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.19
+],
+"center": [
+-10.4,
+7.2,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Tablero_Mesa",
+"shape": "Block",
+"size": [
+2.8,
+0.25,
+2.8
+],
+"center": [
+-9.1,
+1.55,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-10.3,
+0.75,
+13.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_2",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-10.3,
+0.75,
+16.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_3",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-7.9,
+0.75,
+13.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_4",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-7.9,
+0.75,
+16.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Fondo",
+"shape": "Block",
+"size": [
+2.3,
+0.08,
+2.3
+],
+"center": [
+-9.1,
+1.7,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.96,
+1.76,
+14.715
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_2",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.96,
+1.76,
+15.865
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_3",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.385,
+1.76,
+14.14
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_4",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.385,
+1.76,
+15.29
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_5",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.81,
+1.76,
+14.715
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_6",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.81,
+1.76,
+15.865
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_7",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.235,
+1.76,
+14.14
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_8",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.235,
+1.76,
+15.29
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ficha",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.5,
+0.5
+],
+"center": [
+-9.4,
+2.2,
+15.3
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#E2D6B8",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ficha_2",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.5,
+0.5
+],
+"center": [
+-8.8,
+2.2,
+14.7
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 1,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+15.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_3",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+6.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_4",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+11.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_2",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_2",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_2",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_2",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.24
+],
+"center": [
+-10.4,
+7.2,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Ruleta_Pie",
+"shape": "Cylinder",
+"size": [
+1.5,
+1.0,
+1.0
+],
+"center": [
+-9.1,
+0.75,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Disco",
+"shape": "Cylinder",
+"size": [
+0.3,
+3.0,
+3.0
+],
+"center": [
+-9.1,
+1.65,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#7E2E25",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Aro",
+"shape": "Cylinder",
+"size": [
+0.2,
+3.3,
+3.3
+],
+"center": [
+-9.1,
+1.5,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_2",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+9.0
+],
+"rot": [
+0.0,
+30.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_3",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+9.0
+],
+"rot": [
+0.0,
+60.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_4",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+9.0
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_5",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+9.0
+],
+"rot": [
+0.0,
+120.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_6",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+9.0
+],
+"rot": [
+0.0,
+150.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Bola",
+"shape": "Ball",
+"size": [
+0.35,
+0.35,
+0.35
+],
+"center": [
+-8.2,
+1.95,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_2",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_2",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_2",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 2,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_2",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_5",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+0.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_6",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_3",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_3",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_3",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_3",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.29
+],
+"center": [
+-10.4,
+7.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Diana",
+"shape": "Cylinder",
+"size": [
+0.14,
+3.2,
+3.2
+],
+"center": [
+-10.38,
+3.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#5E1F1C",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_2",
+"shape": "Cylinder",
+"size": [
+0.19,
+2.5,
+2.5
+],
+"center": [
+-10.35,
+3.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_3",
+"shape": "Cylinder",
+"size": [
+0.24,
+1.8,
+1.8
+],
+"center": [
+-10.32,
+3.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_4",
+"shape": "Cylinder",
+"size": [
+0.29,
+1.1,
+1.1
+],
+"center": [
+-10.29,
+3.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_5",
+"shape": "Cylinder",
+"size": [
+0.34,
+0.5,
+0.5
+],
+"center": [
+-10.26,
+3.2,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Dardo",
+"shape": "Block",
+"size": [
+0.9,
+0.08,
+0.08
+],
+"center": [
+-9.9,
+3.1,
+2.3
+],
+"rot": [
+0.0,
+0.0,
+-8.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Dardo_2",
+"shape": "Block",
+"size": [
+0.9,
+0.08,
+0.08
+],
+"center": [
+-9.9,
+4.1,
+3.7
+],
+"rot": [
+0.0,
+0.0,
+8.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Linea",
+"shape": "Block",
+"size": [
+0.3,
+0.06,
+2.0
+],
+"center": [
+-9.1,
+0.03,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_3",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_3",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_3",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 3,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_3",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_7",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_8",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-0.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_4",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_4",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_4",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_4",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.14
+],
+"center": [
+-10.4,
+7.2,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Dados_Pie",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.8,
+1.8
+],
+"center": [
+-9.1,
+0.7,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dados_Tapete",
+"shape": "Block",
+"size": [
+2.2,
+0.1,
+2.2
+],
+"center": [
+-9.1,
+1.45,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#5E1F1C",
+"material": "Fabric",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+-9.5,
+1.9,
+-3.3
+],
+"rot": [
+0.0,
+25.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_2",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+-8.65,
+1.9,
+-2.6
+],
+"rot": [
+0.0,
+58.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_Punto",
+"shape": "Ball",
+"size": [
+0.12,
+0.12,
+0.12
+],
+"center": [
+-9.5,
+2.28,
+-3.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_Punto_2",
+"shape": "Ball",
+"size": [
+0.12,
+0.12,
+0.12
+],
+"center": [
+-8.65,
+2.28,
+-2.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_4",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_4",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_4",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 4,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_4",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_9",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-11.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_10",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-6.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_5",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_5",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_5",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_5",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.19
+],
+"center": [
+-10.4,
+7.2,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Abaco_Base",
+"shape": "Block",
+"size": [
+1.0,
+0.3,
+3.0
+],
+"center": [
+-9.1,
+0.15,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Poste",
+"shape": "Block",
+"size": [
+0.3,
+3.2,
+0.3
+],
+"center": [
+-9.1,
+1.9,
+-10.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Poste_2",
+"shape": "Block",
+"size": [
+0.3,
+3.2,
+0.3
+],
+"center": [
+-9.1,
+1.9,
+-7.65
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+-9.1,
+0.9,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+0.9,
+-9.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_2",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+0.9,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_3",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+0.9,
+-8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_2",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+-9.1,
+1.4,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_4",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+1.4,
+-9.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_5",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+1.4,
+-8.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_6",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+1.4,
+-8.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_3",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+-9.1,
+1.9,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_7",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+1.9,
+-9.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_8",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+1.9,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_9",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+1.9,
+-8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_4",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+-9.1,
+2.4,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_10",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+2.4,
+-9.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_11",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+2.4,
+-8.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_12",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+2.4,
+-8.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_5",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+-9.1,
+2.9,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_13",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+2.9,
+-9.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_14",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+2.9,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_15",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+-9.1,
+2.9,
+-8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_5",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_5",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_5",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 5,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_5",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_11",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-17.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_12",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-12.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_6",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_6",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_6",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_6",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.24
+],
+"center": [
+-10.4,
+7.2,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Tablero_Mesa_2",
+"shape": "Block",
+"size": [
+2.8,
+0.25,
+2.8
+],
+"center": [
+-9.1,
+1.55,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_5",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-10.3,
+0.75,
+-16.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_6",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-10.3,
+0.75,
+-13.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_7",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-7.9,
+0.75,
+-16.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_8",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+-7.9,
+0.75,
+-13.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Fondo_2",
+"shape": "Block",
+"size": [
+2.3,
+0.08,
+2.3
+],
+"center": [
+-9.1,
+1.7,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_9",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.96,
+1.76,
+-15.285
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_10",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.96,
+1.76,
+-14.135
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_11",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.385,
+1.76,
+-15.86
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_12",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-9.385,
+1.76,
+-14.71
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_13",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.81,
+1.76,
+-15.285
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_14",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.81,
+1.76,
+-14.135
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_15",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.235,
+1.76,
+-15.86
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_16",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+-8.235,
+1.76,
+-14.71
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ficha_3",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.5,
+0.5
+],
+"center": [
+-9.4,
+2.2,
+-14.7
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#E2D6B8",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ficha_4",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.5,
+0.5
+],
+"center": [
+-8.8,
+2.2,
+-15.3
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_6",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_6",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_6",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 6,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_6",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+-15.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_13",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-23.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_14",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-18.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_7",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_7",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_7",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_7",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.29
+],
+"center": [
+-10.4,
+7.2,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Ruleta_Pie_2",
+"shape": "Cylinder",
+"size": [
+1.5,
+1.0,
+1.0
+],
+"center": [
+-9.1,
+0.75,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Disco_2",
+"shape": "Cylinder",
+"size": [
+0.3,
+3.0,
+3.0
+],
+"center": [
+-9.1,
+1.65,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#7E2E25",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Aro_2",
+"shape": "Cylinder",
+"size": [
+0.2,
+3.3,
+3.3
+],
+"center": [
+-9.1,
+1.5,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_7",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_8",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+-21.0
+],
+"rot": [
+0.0,
+30.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_9",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+-21.0
+],
+"rot": [
+0.0,
+60.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_10",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+-21.0
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_11",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+-21.0
+],
+"rot": [
+0.0,
+120.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_12",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+-9.1,
+1.84,
+-21.0
+],
+"rot": [
+0.0,
+150.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Bola_2",
+"shape": "Ball",
+"size": [
+0.35,
+0.35,
+0.35
+],
+"center": [
+-8.2,
+1.95,
+-20.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_7",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_7",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_7",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 7,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_7",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+-21.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_15",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-29.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_16",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+-10.45,
+3.6,
+-24.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_8",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+-10.45,
+7.7,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_8",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+-10.6,
+3.5,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_8",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+-10.48,
+7.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_8",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.14
+],
+"center": [
+-10.4,
+7.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Diana_6",
+"shape": "Cylinder",
+"size": [
+0.14,
+3.2,
+3.2
+],
+"center": [
+-10.38,
+3.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#5E1F1C",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_7",
+"shape": "Cylinder",
+"size": [
+0.19,
+2.5,
+2.5
+],
+"center": [
+-10.35,
+3.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_8",
+"shape": "Cylinder",
+"size": [
+0.24,
+1.8,
+1.8
+],
+"center": [
+-10.32,
+3.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_9",
+"shape": "Cylinder",
+"size": [
+0.29,
+1.1,
+1.1
+],
+"center": [
+-10.29,
+3.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_10",
+"shape": "Cylinder",
+"size": [
+0.34,
+0.5,
+0.5
+],
+"center": [
+-10.26,
+3.2,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Dardo_3",
+"shape": "Block",
+"size": [
+0.9,
+0.08,
+0.08
+],
+"center": [
+-9.9,
+3.1,
+-27.7
+],
+"rot": [
+0.0,
+0.0,
+-8.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Dardo_4",
+"shape": "Block",
+"size": [
+0.9,
+0.08,
+0.08
+],
+"center": [
+-9.9,
+4.1,
+-26.3
+],
+"rot": [
+0.0,
+0.0,
+8.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Linea_2",
+"shape": "Block",
+"size": [
+0.3,
+0.06,
+2.0
+],
+"center": [
+-9.1,
+0.03,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_8",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+-8.7,
+7.4,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_8",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+6.62,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_8",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+-8.7,
+5.6,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 8,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_8",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+-8.7,
+4.82,
+-27.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_17",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-26.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_18",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-21.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_9",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_9",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_9",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_9",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.19
+],
+"center": [
+10.4,
+7.2,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Dados_Pie_2",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.8,
+1.8
+],
+"center": [
+9.1,
+0.7,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dados_Tapete_2",
+"shape": "Block",
+"size": [
+2.2,
+0.1,
+2.2
+],
+"center": [
+9.1,
+1.45,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#5E1F1C",
+"material": "Fabric",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_3",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+8.7,
+1.9,
+-24.3
+],
+"rot": [
+0.0,
+25.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_4",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+9.55,
+1.9,
+-23.6
+],
+"rot": [
+0.0,
+58.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_Punto_3",
+"shape": "Ball",
+"size": [
+0.12,
+0.12,
+0.12
+],
+"center": [
+8.7,
+2.28,
+-24.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_Punto_4",
+"shape": "Ball",
+"size": [
+0.12,
+0.12,
+0.12
+],
+"center": [
+9.55,
+2.28,
+-23.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_9",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_9",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_9",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 9,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_9",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+-24.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_19",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-20.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_20",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-15.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_10",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_10",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_10",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_10",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.24
+],
+"center": [
+10.4,
+7.2,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Abaco_Base_2",
+"shape": "Block",
+"size": [
+1.0,
+0.3,
+3.0
+],
+"center": [
+9.1,
+0.15,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Poste_3",
+"shape": "Block",
+"size": [
+0.3,
+3.2,
+0.3
+],
+"center": [
+9.1,
+1.9,
+-19.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Poste_4",
+"shape": "Block",
+"size": [
+0.3,
+3.2,
+0.3
+],
+"center": [
+9.1,
+1.9,
+-16.65
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_6",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+0.9,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_16",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+0.9,
+-18.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_17",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+0.9,
+-18.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_18",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+0.9,
+-17.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_7",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+1.4,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_19",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.4,
+-18.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_20",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.4,
+-17.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_21",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.4,
+-17.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_8",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+1.9,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_22",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.9,
+-18.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_23",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.9,
+-18.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_24",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.9,
+-17.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_9",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+2.4,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_25",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.4,
+-18.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_26",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.4,
+-17.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_27",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.4,
+-17.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_10",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+2.9,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_28",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.9,
+-18.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_29",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.9,
+-18.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_30",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.9,
+-17.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_10",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_10",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_10",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 10,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_10",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+-18.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_21",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-14.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_22",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-9.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_11",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_11",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_11",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_11",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.29
+],
+"center": [
+10.4,
+7.2,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Tablero_Mesa_3",
+"shape": "Block",
+"size": [
+2.8,
+0.25,
+2.8
+],
+"center": [
+9.1,
+1.55,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_9",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+7.9,
+0.75,
+-13.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_10",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+7.9,
+0.75,
+-10.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_11",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+10.3,
+0.75,
+-13.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Pata_12",
+"shape": "Block",
+"size": [
+0.25,
+1.5,
+0.25
+],
+"center": [
+10.3,
+0.75,
+-10.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Fondo_3",
+"shape": "Block",
+"size": [
+2.3,
+0.08,
+2.3
+],
+"center": [
+9.1,
+1.7,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_17",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+8.24,
+1.76,
+-12.285
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_18",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+8.24,
+1.76,
+-11.135
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_19",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+8.815,
+1.76,
+-12.86
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_20",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+8.815,
+1.76,
+-11.71
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_21",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+9.39,
+1.76,
+-12.285
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_22",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+9.39,
+1.76,
+-11.135
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_23",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+9.965,
+1.76,
+-12.86
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Tablero_Casilla_24",
+"shape": "Block",
+"size": [
+0.54,
+0.05,
+0.54
+],
+"center": [
+9.965,
+1.76,
+-11.71
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ficha_5",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.5,
+0.5
+],
+"center": [
+8.8,
+2.2,
+-11.7
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#E2D6B8",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ficha_6",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.5,
+0.5
+],
+"center": [
+9.4,
+2.2,
+-12.3
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_11",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_11",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_11",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 11,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_11",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+-12.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_23",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-8.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_24",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-3.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_12",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_12",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_12",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_12",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.14
+],
+"center": [
+10.4,
+7.2,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Ruleta_Pie_3",
+"shape": "Cylinder",
+"size": [
+1.5,
+1.0,
+1.0
+],
+"center": [
+9.1,
+0.75,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Disco_3",
+"shape": "Cylinder",
+"size": [
+0.3,
+3.0,
+3.0
+],
+"center": [
+9.1,
+1.65,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#7E2E25",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Aro_3",
+"shape": "Cylinder",
+"size": [
+0.2,
+3.3,
+3.3
+],
+"center": [
+9.1,
+1.5,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_13",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+9.1,
+1.84,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_14",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+9.1,
+1.84,
+-6.0
+],
+"rot": [
+0.0,
+30.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_15",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+9.1,
+1.84,
+-6.0
+],
+"rot": [
+0.0,
+60.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_16",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+9.1,
+1.84,
+-6.0
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_17",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+9.1,
+1.84,
+-6.0
+],
+"rot": [
+0.0,
+120.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Radio_18",
+"shape": "Block",
+"size": [
+0.12,
+0.08,
+2.8
+],
+"center": [
+9.1,
+1.84,
+-6.0
+],
+"rot": [
+0.0,
+150.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Ruleta_Bola_3",
+"shape": "Ball",
+"size": [
+0.35,
+0.35,
+0.35
+],
+"center": [
+10.0,
+1.95,
+-5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_12",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_12",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_12",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 12,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_12",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_25",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+-2.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_26",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+2.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_13",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_13",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_13",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_13",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.19
+],
+"center": [
+10.4,
+7.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Diana_11",
+"shape": "Cylinder",
+"size": [
+0.14,
+3.2,
+3.2
+],
+"center": [
+10.38,
+3.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#5E1F1C",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_12",
+"shape": "Cylinder",
+"size": [
+0.19,
+2.5,
+2.5
+],
+"center": [
+10.35,
+3.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_13",
+"shape": "Cylinder",
+"size": [
+0.24,
+1.8,
+1.8
+],
+"center": [
+10.32,
+3.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_14",
+"shape": "Cylinder",
+"size": [
+0.29,
+1.1,
+1.1
+],
+"center": [
+10.29,
+3.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_15",
+"shape": "Cylinder",
+"size": [
+0.34,
+0.5,
+0.5
+],
+"center": [
+10.26,
+3.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Dardo_5",
+"shape": "Block",
+"size": [
+0.9,
+0.08,
+0.08
+],
+"center": [
+9.9,
+3.1,
+-0.7
+],
+"rot": [
+0.0,
+0.0,
+-8.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Dardo_6",
+"shape": "Block",
+"size": [
+0.9,
+0.08,
+0.08
+],
+"center": [
+9.9,
+4.1,
+0.7
+],
+"rot": [
+0.0,
+0.0,
+8.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Diana_Linea_3",
+"shape": "Block",
+"size": [
+0.3,
+0.06,
+2.0
+],
+"center": [
+9.1,
+0.03,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_13",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_13",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_13",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 13,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_13",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_27",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+3.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_28",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+8.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_14",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_14",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_14",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_14",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.24
+],
+"center": [
+10.4,
+7.2,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Dados_Pie_3",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.8,
+1.8
+],
+"center": [
+9.1,
+0.7,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dados_Tapete_3",
+"shape": "Block",
+"size": [
+2.2,
+0.1,
+2.2
+],
+"center": [
+9.1,
+1.45,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#5E1F1C",
+"material": "Fabric",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_5",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+8.7,
+1.9,
+5.7
+],
+"rot": [
+0.0,
+25.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_6",
+"shape": "Block",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+9.55,
+1.9,
+6.4
+],
+"rot": [
+0.0,
+58.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_Punto_5",
+"shape": "Ball",
+"size": [
+0.12,
+0.12,
+0.12
+],
+"center": [
+8.7,
+2.28,
+5.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Dado_Punto_6",
+"shape": "Ball",
+"size": [
+0.12,
+0.12,
+0.12
+],
+"center": [
+9.55,
+2.28,
+6.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_14",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_14",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_14",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 14,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_14",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Nicho_Pilastra_29",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+9.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Pilastra_30",
+"shape": "Block",
+"size": [
+1.1,
+7.2,
+1.1
+],
+"center": [
+10.45,
+3.6,
+14.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Dintel_15",
+"shape": "Block",
+"size": [
+1.1,
+1.0,
+5.6
+],
+"center": [
+10.45,
+7.7,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Nichos",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6E6256"
+}
+]
+},
+{
+"name": "Nicho_Fondo_15",
+"shape": "Block",
+"size": [
+0.2,
+6.4,
+3.4
+],
+"center": [
+10.6,
+3.5,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Nichos"
+},
+{
+"name": "Nicho_Placa_15",
+"shape": "Block",
+"size": [
+0.12,
+0.8,
+1.6
+],
+"center": [
+10.48,
+7.2,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Nicho_Numero_15",
+"shape": "Block",
+"size": [
+0.1,
+0.4,
+0.29
+],
+"center": [
+10.4,
+7.2,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Metal",
+"grupo": "Nichos",
+"desde": 4
+},
+{
+"name": "Juego_Abaco_Base_3",
+"shape": "Block",
+"size": [
+1.0,
+0.3,
+3.0
+],
+"center": [
+9.1,
+0.15,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Poste_5",
+"shape": "Block",
+"size": [
+0.3,
+3.2,
+0.3
+],
+"center": [
+9.1,
+1.9,
+10.65
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Poste_6",
+"shape": "Block",
+"size": [
+0.3,
+3.2,
+0.3
+],
+"center": [
+9.1,
+1.9,
+13.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_11",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+0.9,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_31",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+0.9,
+11.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_32",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+0.9,
+11.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_33",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+0.9,
+12.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_12",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+1.4,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_34",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.4,
+11.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_35",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.4,
+12.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_36",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.4,
+12.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_13",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+1.9,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_37",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.9,
+11.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_38",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.9,
+11.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_39",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+1.9,
+12.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_14",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+2.4,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_40",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.4,
+11.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#7E2E25",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_41",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.4,
+12.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_42",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.4,
+12.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Varilla_15",
+"shape": "Block",
+"size": [
+0.1,
+0.1,
+2.6
+],
+"center": [
+9.1,
+2.9,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_43",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.9,
+11.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_44",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.9,
+11.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8C2F2A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Juego_Abaco_Cuenta_45",
+"shape": "Ball",
+"size": [
+0.42,
+0.42,
+0.42
+],
+"center": [
+9.1,
+2.9,
+12.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "SmoothPlastic",
+"grupo": "Juegos"
+},
+{
+"name": "Farol_Cuerda_15",
+"shape": "Block",
+"size": [
+0.08,
+1.6,
+0.08
+],
+"center": [
+8.7,
+7.4,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Tapa_15",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+6.62,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Farol_Cuerpo_15",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.1,
+1.1
+],
+"center": [
+8.7,
+5.6,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Faroles",
+"lista": "faroles",
+"n": 15,
+"est": [
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 16,
+"desde": 1
+}
+},
+{
+"name": "Farol_Base_15",
+"shape": "Cylinder",
+"size": [
+0.14,
+1.2,
+1.2
+],
+"center": [
+8.7,
+4.82,
+12.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faroles"
+},
+{
+"name": "Escalon",
+"shape": "Block",
+"size": [
+7.6,
+0.5,
+0.87
+],
+"center": [
+0.0,
+0.25,
+23.625
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_2",
+"shape": "Block",
+"size": [
+7.6,
+1.0,
+0.87
+],
+"center": [
+0.0,
+0.5,
+24.475
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_3",
+"shape": "Block",
+"size": [
+7.6,
+1.5,
+0.87
+],
+"center": [
+0.0,
+0.75,
+25.325
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_4",
+"shape": "Block",
+"size": [
+7.6,
+2.0,
+0.87
+],
+"center": [
+0.0,
+1.0,
+26.175
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_5",
+"shape": "Block",
+"size": [
+7.6,
+2.5,
+0.87
+],
+"center": [
+0.0,
+1.25,
+27.025
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_6",
+"shape": "Block",
+"size": [
+7.6,
+3.0,
+0.87
+],
+"center": [
+0.0,
+1.5,
+27.875
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_7",
+"shape": "Block",
+"size": [
+7.6,
+3.5,
+0.87
+],
+"center": [
+0.0,
+1.75,
+28.725
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_8",
+"shape": "Block",
+"size": [
+7.6,
+4.0,
+0.87
+],
+"center": [
+0.0,
+2.0,
+29.575
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_9",
+"shape": "Block",
+"size": [
+7.6,
+4.5,
+0.87
+],
+"center": [
+0.0,
+2.25,
+30.425
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_10",
+"shape": "Block",
+"size": [
+7.6,
+5.0,
+0.87
+],
+"center": [
+0.0,
+2.5,
+31.275
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_11",
+"shape": "Block",
+"size": [
+7.6,
+5.5,
+0.87
+],
+"center": [
+0.0,
+2.75,
+32.125
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_12",
+"shape": "Block",
+"size": [
+7.6,
+6.0,
+0.87
+],
+"center": [
+0.0,
+3.0,
+32.975
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_13",
+"shape": "Block",
+"size": [
+7.6,
+6.5,
+0.87
+],
+"center": [
+0.0,
+3.25,
+33.825
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_14",
+"shape": "Block",
+"size": [
+7.6,
+7.0,
+0.87
+],
+"center": [
+0.0,
+3.5,
+34.675
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_15",
+"shape": "Block",
+"size": [
+7.6,
+7.5,
+0.87
+],
+"center": [
+0.0,
+3.75,
+35.525
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_16",
+"shape": "Block",
+"size": [
+7.6,
+8.0,
+0.87
+],
+"center": [
+0.0,
+4.0,
+36.375
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_17",
+"shape": "Block",
+"size": [
+7.6,
+8.5,
+0.87
+],
+"center": [
+0.0,
+4.25,
+37.225
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_18",
+"shape": "Block",
+"size": [
+7.6,
+9.0,
+0.87
+],
+"center": [
+0.0,
+4.5,
+38.075
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_19",
+"shape": "Block",
+"size": [
+7.6,
+9.5,
+0.87
+],
+"center": [
+0.0,
+4.75,
+38.925
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_20",
+"shape": "Block",
+"size": [
+7.6,
+10.0,
+0.87
+],
+"center": [
+0.0,
+5.0,
+39.775
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_21",
+"shape": "Block",
+"size": [
+7.6,
+10.5,
+0.87
+],
+"center": [
+0.0,
+5.25,
+40.625
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_22",
+"shape": "Block",
+"size": [
+7.6,
+11.0,
+0.87
+],
+"center": [
+0.0,
+5.5,
+41.475
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_23",
+"shape": "Block",
+"size": [
+7.6,
+11.5,
+0.87
+],
+"center": [
+0.0,
+5.75,
+42.325
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_24",
+"shape": "Block",
+"size": [
+7.6,
+12.0,
+0.87
+],
+"center": [
+0.0,
+6.0,
+43.175
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_25",
+"shape": "Block",
+"size": [
+7.6,
+12.5,
+0.87
+],
+"center": [
+0.0,
+6.25,
+44.025
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Escalon_26",
+"shape": "Block",
+"size": [
+7.6,
+13.0,
+0.87
+],
+"center": [
+0.0,
+6.5,
+44.875
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#85796C"
+},
+{
+"c": "#908272"
+}
+]
+},
+{
+"name": "Pozo_Pared",
+"shape": "Block",
+"size": [
+1.0,
+17.2,
+23.8
+],
+"center": [
+-4.5,
+8.6,
+34.55
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Baranda_Poste",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+1.4,
+23.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_2",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+2.9,
+26.15
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_3",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+4.4,
+28.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_4",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+5.9,
+31.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_5",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+7.4,
+33.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_6",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+8.9,
+36.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_7",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+10.4,
+38.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_8",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+11.9,
+41.45
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_9",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+-3.6,
+13.4,
+44.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Pasamanos",
+"shape": "Block",
+"size": [
+0.22,
+0.2,
+25.64
+],
+"center": [
+-3.6,
+8.2,
+34.25
+],
+"rot": [
+-30.47,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Escalera"
+},
+{
+"name": "Pozo_Pared_2",
+"shape": "Block",
+"size": [
+1.0,
+17.2,
+23.8
+],
+"center": [
+4.5,
+8.6,
+34.55
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Baranda_Poste_10",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+1.4,
+23.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_11",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+2.9,
+26.15
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_12",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+4.4,
+28.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_13",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+5.9,
+31.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_14",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+7.4,
+33.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_15",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+8.9,
+36.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_16",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+10.4,
+38.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_17",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+11.9,
+41.45
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Poste_18",
+"shape": "Block",
+"size": [
+0.2,
+1.6,
+0.2
+],
+"center": [
+3.6,
+13.4,
+44.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Escalera"
+},
+{
+"name": "Baranda_Pasamanos_2",
+"shape": "Block",
+"size": [
+0.22,
+0.2,
+25.64
+],
+"center": [
+3.6,
+8.2,
+34.25
+],
+"rot": [
+-30.47,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Escalera"
+},
+{
+"name": "Pozo_Cierre",
+"shape": "Block",
+"size": [
+10.0,
+6.4,
+1.6
+],
+"center": [
+0.0,
+14.0,
+22.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Pozo_Techo",
+"shape": "Block",
+"size": [
+9.4,
+1.0,
+25.1
+],
+"center": [
+0.0,
+17.2,
+34.85
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Escalera",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Trampilla_Marco",
+"shape": "Block",
+"size": [
+8.4,
+0.5,
+2.2
+],
+"center": [
+0.0,
+16.55,
+45.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Escalera"
+},
+{
+"name": "Trampilla_Luz",
+"shape": "Block",
+"size": [
+6.0,
+0.1,
+1.2
+],
+"center": [
+0.0,
+16.8,
+45.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Escalera",
+"desde": 3,
+"est": [
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#F4D277"
+},
+{
+"c": "#B79A6A"
+},
+{
+"c": "#E6C984"
+},
+{
+"c": "#FFE7A0"
+}
+]
+},
+{
+"name": "Tictac_Mesa",
+"shape": "Block",
+"size": [
+3.6,
+0.3,
+2.4
+],
+"center": [
+-5.2,
+1.7,
+10.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Pata",
+"shape": "Block",
+"size": [
+0.28,
+1.6,
+0.28
+],
+"center": [
+-6.7,
+0.8,
+9.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Pata_2",
+"shape": "Block",
+"size": [
+0.28,
+1.6,
+0.28
+],
+"center": [
+-6.7,
+0.8,
+10.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Pata_3",
+"shape": "Block",
+"size": [
+0.28,
+1.6,
+0.28
+],
+"center": [
+-3.7,
+0.8,
+9.1
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Pata_4",
+"shape": "Block",
+"size": [
+0.28,
+1.6,
+0.28
+],
+"center": [
+-3.7,
+0.8,
+10.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-6.05,
+1.87,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_2",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-6.05,
+1.87,
+9.84
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_3",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-6.05,
+1.87,
+10.18
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_4",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-6.05,
+1.87,
+10.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_5",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.71,
+1.87,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_6",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.71,
+1.87,
+9.84
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_7",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.71,
+1.87,
+10.18
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_8",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.71,
+1.87,
+10.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_9",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.37,
+1.87,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_10",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.37,
+1.87,
+9.84
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_11",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.37,
+1.87,
+10.18
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_12",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.37,
+1.87,
+10.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_13",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.03,
+1.87,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_14",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.03,
+1.87,
+9.84
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_15",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.03,
+1.87,
+10.18
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_16",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-5.03,
+1.87,
+10.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_17",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.69,
+1.87,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_18",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.69,
+1.87,
+9.84
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_19",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.69,
+1.87,
+10.18
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_20",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.69,
+1.87,
+10.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_21",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.35,
+1.87,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_22",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.35,
+1.87,
+9.84
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_23",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.35,
+1.87,
+10.18
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Casilla_24",
+"shape": "Block",
+"size": [
+0.34,
+0.04,
+0.34
+],
+"center": [
+-4.35,
+1.87,
+10.52
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Silla",
+"shape": "Block",
+"size": [
+1.1,
+0.2,
+1.1
+],
+"center": [
+-5.2,
+1.1,
+8.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Silla_2",
+"shape": "Block",
+"size": [
+1.1,
+0.2,
+1.1
+],
+"center": [
+-5.2,
+1.1,
+11.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Tictac"
+},
+{
+"name": "Tictac_Ficha",
+"shape": "Cylinder",
+"size": [
+0.3,
+0.3,
+0.3
+],
+"center": [
+-5.5,
+2.05,
+10.1
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Tictac"
+},
+{
+"name": "Plano_Atril",
+"shape": "Block",
+"size": [
+0.3,
+5.4,
+0.3
+],
+"center": [
+6.2,
+2.7,
+17.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Plano_Tablero",
+"shape": "Block",
+"size": [
+3.4,
+2.6,
+0.12
+],
+"center": [
+6.2,
+4.6,
+17.5
+],
+"rot": [
+-12.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Plano_Papel",
+"shape": "Block",
+"size": [
+3.0,
+2.2,
+0.08
+],
+"center": [
+6.2,
+4.6,
+17.7
+],
+"rot": [
+-12.0,
+0.0,
+0.0
+],
+"color": "#E3D3B0",
+"material": "Fabric",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Plano_Linea",
+"shape": "Block",
+"size": [
+2.4,
+0.07,
+0.06
+],
+"center": [
+6.2,
+4.0,
+17.78
+],
+"rot": [
+-12.0,
+0.0,
+0.0
+],
+"color": "#3A5B8C",
+"material": "Fabric",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Plano_Linea_2",
+"shape": "Block",
+"size": [
+2.0,
+0.07,
+0.06
+],
+"center": [
+6.2,
+4.4,
+17.81
+],
+"rot": [
+-12.0,
+0.0,
+0.0
+],
+"color": "#3A5B8C",
+"material": "Fabric",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Plano_Linea_3",
+"shape": "Block",
+"size": [
+2.4,
+0.07,
+0.06
+],
+"center": [
+6.2,
+4.8,
+17.84
+],
+"rot": [
+-12.0,
+0.0,
+0.0
+],
+"color": "#3A5B8C",
+"material": "Fabric",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Plano_Linea_4",
+"shape": "Block",
+"size": [
+2.0,
+0.07,
+0.06
+],
+"center": [
+6.2,
+5.2,
+17.87
+],
+"rot": [
+-12.0,
+0.0,
+0.0
+],
+"color": "#3A5B8C",
+"material": "Fabric",
+"grupo": "Plano",
+"flag": "plano"
+},
+{
+"name": "Muro_Falso",
+"shape": "Block",
+"size": [
+6.12,
+8.72,
+0.9
+],
+"center": [
+0.0,
+4.3,
+-32.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "PuertaSecreta",
+"sinflag": "plano",
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#57524C"
+},
+{
+"c": "#5F5750"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#7A6E60"
+}
+]
+},
+{
+"name": "Puerta_Marco_Pilar",
+"shape": "Block",
+"size": [
+1.2,
+9.6,
+1.6
+],
+"center": [
+-3.6,
+4.8,
+-32.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "PuertaSecreta",
+"flag": "plano"
+},
+{
+"name": "Puerta_Marco_Pilar_2",
+"shape": "Block",
+"size": [
+1.2,
+9.6,
+1.6
+],
+"center": [
+3.6,
+4.8,
+-32.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "PuertaSecreta",
+"flag": "plano"
+},
+{
+"name": "Puerta_Marco_Dintel",
+"shape": "Block",
+"size": [
+8.4,
+1.2,
+1.6
+],
+"center": [
+0.0,
+9.2,
+-32.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "PuertaSecreta",
+"flag": "plano"
+},
+{
+"name": "Puerta_Marco_Clave",
+"shape": "Block",
+"size": [
+1.0,
+0.9,
+1.7
+],
+"center": [
+0.0,
+10.0,
+-32.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "PuertaSecreta",
+"flag": "plano"
+},
+{
+"name": "Puerta_Hoja",
+"shape": "Block",
+"size": [
+6.0,
+8.6,
+0.7
+],
+"center": [
+0.0,
+4.3,
+-32.35
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6A6158",
+"material": "Slate",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta"
+},
+{
+"name": "Puerta_Pauta",
+"shape": "Block",
+"size": [
+5.0,
+0.16,
+0.12
+],
+"center": [
+0.0,
+2.8,
+-31.95
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta",
+"rol": "pauta"
+},
+{
+"name": "Puerta_Pauta_2",
+"shape": "Block",
+"size": [
+5.0,
+0.16,
+0.12
+],
+"center": [
+0.0,
+3.6,
+-31.95
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta",
+"rol": "pauta"
+},
+{
+"name": "Puerta_Pauta_3",
+"shape": "Block",
+"size": [
+5.0,
+0.16,
+0.12
+],
+"center": [
+0.0,
+4.4,
+-31.95
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta",
+"rol": "pauta"
+},
+{
+"name": "Puerta_Pauta_4",
+"shape": "Block",
+"size": [
+5.0,
+0.16,
+0.12
+],
+"center": [
+0.0,
+5.2,
+-31.95
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta",
+"rol": "pauta"
+},
+{
+"name": "Puerta_Pauta_5",
+"shape": "Block",
+"size": [
+5.0,
+0.16,
+0.12
+],
+"center": [
+0.0,
+6.0,
+-31.95
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta",
+"rol": "pauta"
+},
+{
+"name": "Puerta_Nota",
+"shape": "Ball",
+"size": [
+0.55,
+0.55,
+0.55
+],
+"center": [
+-1.6,
+2.8,
+-31.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta"
+},
+{
+"name": "Puerta_Nota_2",
+"shape": "Ball",
+"size": [
+0.55,
+0.55,
+0.55
+],
+"center": [
+-0.4,
+3.6,
+-31.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta"
+},
+{
+"name": "Puerta_Nota_3",
+"shape": "Ball",
+"size": [
+0.55,
+0.55,
+0.55
+],
+"center": [
+0.9,
+4.4,
+-31.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta"
+},
+{
+"name": "Puerta_Nota_4",
+"shape": "Ball",
+"size": [
+0.55,
+0.55,
+0.55
+],
+"center": [
+-0.3,
+5.2,
+-31.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta"
+},
+{
+"name": "Puerta_Nota_5",
+"shape": "Ball",
+"size": [
+0.55,
+0.55,
+0.55
+],
+"center": [
+1.5,
+6.0,
+-31.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta"
+},
+{
+"name": "Puerta_Luz",
+"shape": "Block",
+"size": [
+4.0,
+0.2,
+0.2
+],
+"center": [
+0.0,
+5.0,
+-31.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "PuertaSecreta",
+"flag": "plano",
+"mueve": "puerta",
+"transparency": 1,
+"luz": {
+"tipo": "PointLight",
+"color": "#FFD98A",
+"brillo": 1.2,
+"rango": 20
+}
+},
+{
+"name": "Pasillo_Suelo",
+"shape": "Block",
+"size": [
+6.0,
+0.4,
+9.0
+],
+"center": [
+0.0,
+-0.2,
+-37.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Techo",
+"shape": "Block",
+"size": [
+8.0,
+0.8,
+9.0
+],
+"center": [
+0.0,
+9.0,
+-37.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Pared",
+"shape": "Block",
+"size": [
+1.0,
+8.6,
+9.0
+],
+"center": [
+-3.5,
+4.3,
+-37.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Pared_2",
+"shape": "Block",
+"size": [
+1.0,
+8.6,
+9.0
+],
+"center": [
+3.5,
+4.3,
+-37.25
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Huella",
+"shape": "Block",
+"size": [
+0.9,
+0.04,
+0.45
+],
+"center": [
+0.5,
+0.02,
+-34.8
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Huella_2",
+"shape": "Block",
+"size": [
+0.9,
+0.04,
+0.45
+],
+"center": [
+-0.5,
+0.02,
+-37.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Huella_3",
+"shape": "Block",
+"size": [
+0.9,
+0.04,
+0.45
+],
+"center": [
+0.5,
+0.02,
+-39.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#F4D277",
+"material": "Neon",
+"grupo": "Pasillo",
+"flag": "plano"
+},
+{
+"name": "Pasillo_Tapon",
+"shape": "Block",
+"size": [
+6.0,
+8.6,
+0.4
+],
+"center": [
+0.0,
+4.3,
+-41.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#2D2622",
+"material": "Slate",
+"grupo": "Pasillo",
+"flag": "plano",
+"rol": "tapon"
+},
+{
+"name": "Pasillo_Tapon_Nota",
+"shape": "Block",
+"size": [
+0.12,
+1.6,
+1.2
+],
+"center": [
+0.0,
+3.0,
+-41.45
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Neon",
+"grupo": "Pasillo",
+"flag": "plano",
+"rol": "tapon"
+}
+],
+"caja": [
+[
+-12.9,
+-0.8,
+-42.05
+],
+[
+12.9,
+17.7,
+47.4
+]
+],
+"faroles": [
+{
+"n": 1,
+"lado": "oeste",
+"z": 15,
+"juego": "tablero"
+},
+{
+"n": 2,
+"lado": "oeste",
+"z": 9,
+"juego": "ruleta"
+},
+{
+"n": 3,
+"lado": "oeste",
+"z": 3,
+"juego": "diana"
+},
+{
+"n": 4,
+"lado": "oeste",
+"z": -3,
+"juego": "dados"
+},
+{
+"n": 5,
+"lado": "oeste",
+"z": -9,
+"juego": "abaco"
+},
+{
+"n": 6,
+"lado": "oeste",
+"z": -15,
+"juego": "tablero"
+},
+{
+"n": 7,
+"lado": "oeste",
+"z": -21,
+"juego": "ruleta"
+},
+{
+"n": 8,
+"lado": "oeste",
+"z": -27,
+"juego": "diana"
+},
+{
+"n": 9,
+"lado": "este",
+"z": -24,
+"juego": "dados"
+},
+{
+"n": 10,
+"lado": "este",
+"z": -18,
+"juego": "abaco"
+},
+{
+"n": 11,
+"lado": "este",
+"z": -12,
+"juego": "tablero"
+},
+{
+"n": 12,
+"lado": "este",
+"z": -6,
+"juego": "ruleta"
+},
+{
+"n": 13,
+"lado": "este",
+"z": 0,
+"juego": "diana"
+},
+{
+"n": 14,
+"lado": "este",
+"z": 6,
+"juego": "dados"
+},
+{
+"n": 15,
+"lado": "este",
+"z": 12,
+"juego": "abaco"
+}
+],
+"abre": "zona_foso",
+"puerta": {
+"grupo": "puerta",
+"dy": 8.8,
+"dur": 3.0
+},
+"techo": {
+"derrite_desde": 4
+}
+}

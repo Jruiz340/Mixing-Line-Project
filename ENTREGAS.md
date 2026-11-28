@@ -12,7 +12,11 @@ proyecto y aquí se marca como hecho.
 | 28/11/2026 | **Historia «La Última Nota» · Fase 1: la biblia** (2 zips) | `historia/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 2: personajes de la sombra (3 zips) | `historia/fase2-sombra/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 3: mentores, Pinta y Lucero (3 zips) | `historia/fase3-mentores/` | Recibido, sin trabajar |
-| 28/11/2026 | Historia · Fase 4: animaciones de la sombra (2 zips) | `historia/fase4-animaciones-sombra/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 4: animaciones de la sombra (2 zips) | `historia/fase4-animaciones-sombra/` | Recibido, sin trabajar · **sustituido por la v2** |
+| 28/11/2026 | Historia · Fase 5: animaciones de mentores, Lucero, Pinta y los 25 despertares (2 zips) | `historia/fase5-animaciones-mentores/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 4 v2: animaciones de la sombra corregidas (1 zip) | `historia/fase4-animaciones-sombra-v2/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 6: Lobby 1, el Gran Teclado, el Escenario y el Calderón (2 zips) | `historia/fase6-lobby-teclado-escenario/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 7: Lobby 2, el Muelle, el Mirador, el Foso y la Cámara del Eco (2 zips) | `historia/fase7-lobby2/` | Recibido, sin trabajar |
 
 El detalle de los minijuegos (qué trae cada uno, a qué sustituye y avisos)
 está en `dancing-line/assets/minijuegos/RECIBIDO.md`.
@@ -114,3 +118,84 @@ los alias) y el índice de las escenas. Llegó en `animaciones-sombra` y
 **Qué versión usar** de los personajes de la sombra cuando se trabajen:
 - los datos, de la Fase 2 (o de la 4: son iguales);
 - los clips y `Sombra.lua`, de la Fase 4.
+
+## Historia · Fase 4 v2: animaciones de la sombra corregidas
+
+**Sustituye a la Fase 4.**
+- Corrige un desfase en los movimientos que oscilan a ratos: ahora vuelven a
+  su sitio cuando acaba el tramo.
+- Mejora 30 clips que no van en bucle (reír, emerger, despertar de estatua,
+  estremecerse, pedir perdón…).
+- Los clips de la v1 quedaron en `codigo/_tmp/clips_v1/`.
+- Las pruebas salen bien.
+
+**Qué versión usar de los personajes de la sombra:** los clips, `Sombra.lua`
+y `EscenasClips` de esta carpeta. Los datos son los de la Fase 2, que no
+cambiaron.
+
+## Historia · Fase 5: animaciones de mentores, Lucero, Pinta y los 25 despertares
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/roblox/Clips/mentor_*.lua` (8) | **Sustituyen a los de la Fase 3** (los mismos nombres, más clips de historia) |
+| `codigo/roblox/Clips/golem_*.lua` (25) | Los clips de nuestros golems **más uno nuevo, `despertar_historia`**: un despertar distinto para cada golem. Comprobado con 3 de ellos: tienen nuestras claves y una más |
+| `codigo/roblox/GolemHistoria.lua` | despertar / estatua / aplauso / `escena("C04:<clave>")` |
+| `codigo/roblox/EscenasClips.lua` | **El índice COMPLETO** de escenas (C00 a C20 y el Final B, más los 25 despertares): sustituye al de la Fase 4 |
+| `codigo/INDICE_ESCENAS.md` | El mismo índice, legible |
+| `codigo/test_fase5.luau`, `test_golemhistoria_mock.luau` | Las pruebas |
+| `qa_poses/previews/` | 27 hojas de poses de control |
+
+Avisos:
+- Las escenas mandan **eventos** (cámara, sonido, VFX, atrezo…) que ningún
+  módulo dibuja: hay que conectarlos al juego.
+- Para los despertares de golem se usa `GolemHistoria.escena`, no
+  `Sombra.escena`.
+- Antes de poner encima los clips de golem, comprobar los 25 uno por uno (en
+  `Animales/Clips` hay 28 archivos `golem_*`, contando los de los minijuegos).
+
+## Historia · Fase 6: Lobby 1, el Gran Teclado, el Escenario y el Calderón
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/roblox/` | `ZonaTecladoData`, `ZonaEscenarioData`, `CalderonData`, `Lobby1Logica` (lógica pura) y `ConstruirLobby1` (`construir` / `aplicarProgreso`) |
+| `codigo/IMPLEMENTACION.md` | La guía: estados, composición y anclas |
+| `codigo/modelo/`, `_gen/`, `test_lobby1.luau`, `LISTO.txt` | Los modelos en `.json`, los generadores y la prueba (871 comprobaciones bien) |
+| `previews_zip/previews/` | 20 imágenes de cómo queda |
+
+Qué trae:
+- **El Teclado**: 25 teclas en arco, cada una gris con sello, encendida o
+  dorada (928 piezas).
+- **El Escenario**: 6 estados, desde gris y con polvo hasta el coro de los 25
+  golems (1189 piezas).
+- **El Calderón** en el cielo: se encoge con la historia (210 piezas).
+
+## Historia · Fase 7: Lobby 2, el Muelle, el Mirador, el Foso y la Cámara del Eco
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/roblox/` | `ZonaMuelleData`, `ZonaMiradorData`, `ZonaFosoData`, `ZonaCamaraEcoData`, `Lobby2Logica` y `ConstruirLobby2` |
+| `codigo/IMPLEMENTACION.md` | La guía: estados, composición y anclas |
+| `codigo/modelo/`, `_gen/`, `test_lobby2.luau`, `LISTO.txt` | Los modelos en `.json`, los generadores y la prueba (6424 comprobaciones bien) |
+| `previews_zip/previews/` | 24 imágenes, entre ellas el plano de la composición |
+
+Qué trae:
+- **El Muelle** con La Corchea (438 piezas).
+- **El Mirador** sobre la Torre (321).
+- **El Foso** con 15 faroles (618).
+- **La Cámara del Eco** con atriles y murales (1109).
+
+Avisos para cuando se trabajen las fases 6 y 7:
+- **Son unas 4800 piezas más** en el parque, que ya está en el tope de 55 000.
+  Habrá que mirar el rendimiento en móvil (CalidadGrafica, StreamingEnabled)
+  antes de meterlas.
+- Las posiciones del Muelle y del Mirador son **una propuesta**: hay que
+  encajarlas en el mapa real del parque, que ahora tiene las zonas más largas
+  y los pueblitos.
+- **El Foso**: la biblia dice que nuestra Galería bajo tierra ES el Foso,
+  pero la Fase 7 trae un Foso nuevo colgado de una trampilla del Escenario.
+  Hay que decidir con el dueño si se usa la Galería que ya existe o el Foso
+  nuevo.
+- La biblia y los datos no coinciden en cuándo se abre el Muelle (Acto III o
+  `concertino_mediodia`); la Fase 7 usa los datos.
+- Las fases 6 y 7 piden un dato nuevo en el progreso del jugador:
+  `progreso._story.faroles`.

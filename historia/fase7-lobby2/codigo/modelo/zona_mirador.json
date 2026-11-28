@@ -1,0 +1,8671 @@
+{
+"nombre": "zona_mirador",
+"nombre_es": "Zona · Mirador del Calderón",
+"partes": 321,
+"anclas": [
+{
+"name": "Punto_Subida",
+"pos": [
+-5.0,
+0.15,
+5.2
+],
+"mira": [
+-5.0,
+0.15,
+-2.0
+],
+"desc": "sale de la escotilla: Lucero aparece aquí al subir la Torre"
+},
+{
+"name": "PuntoNPC_Lucero_Llegada",
+"pos": [
+-5.0,
+0.15,
+3.2
+],
+"mira": [
+0.0,
+3.2,
+-30.0
+],
+"desc": "Lucero llega a la plataforma y mira al Calderón"
+},
+{
+"name": "PuntoNPC_Barlovento",
+"pos": [
+5.0,
+0.15,
+-4.6
+],
+"mira": [
+0.0,
+8.0,
+-40.0
+],
+"desc": "Barlovento de pie junto a la veleta, mirando al norte (estado 4+)"
+},
+{
+"name": "PuntoNPC_Barlovento_Banco",
+"pos": [
+3.6,
+1.2,
+-4.0
+],
+"mira": [
+0.0,
+8.0,
+-40.0
+],
+"desc": "Barlovento sentado en el taburete"
+},
+{
+"name": "Telescopio_Ojo",
+"pos": [
+3.4,
+2.717,
+3.207
+],
+"mira": [
+3.4,
+14.342,
+-25.854
+],
+"fov": 30,
+"desc": "ojo del telescopio (POV hacia el Calderón)"
+},
+{
+"name": "Mira_Calderon",
+"pos": [
+3.4,
+3.2,
+2.0
+],
+"mira": [
+0.0,
+40.0,
+-100.0
+],
+"desc": "dirección al Calderón (escala 1.0 a 100 studs al norte; la composición lo orienta)"
+},
+{
+"name": "Veleta",
+"pos": [
+6.8,
+10.6,
+-6.6
+],
+"mira": null,
+"desc": "eje de la veleta (Mirador.viento gira el grupo rol veleta)"
+},
+{
+"name": "Manga_Origen",
+"pos": [
+-6.6,
+7.2,
+-6.25
+],
+"mira": null,
+"desc": "boca de la manga de viento"
+},
+{
+"name": "Antena_Punta",
+"pos": [
+-7.0,
+27.2,
+-7.0
+],
+"mira": null,
+"desc": "punta de la antena: el Primer Pulso"
+},
+{
+"name": "Cartel_Pagina1",
+"pos": [
+-7.0,
+3.0,
+-8.1
+],
+"mira": [
+-7.0,
+3.0,
+-15.0
+],
+"desc": "cartel de la Página 1 «Gran Función de Despedida»"
+},
+{
+"name": "Faro_Lampara",
+"pos": [
+3.2,
+6.2,
+-9.0
+],
+"mira": null,
+"desc": "lámpara del Faro de los Vientos (estado 5)"
+},
+{
+"name": "Banderola_1",
+"pos": [
+-7.2,
+4.5,
+8.9
+],
+"mira": null,
+"desc": "banderola 1: capítulo 21 del Acto V"
+},
+{
+"name": "Banderola_2",
+"pos": [
+-3.6,
+4.5,
+8.9
+],
+"mira": null,
+"desc": "banderola 2: capítulo 22 del Acto V"
+},
+{
+"name": "Banderola_3",
+"pos": [
+0.0,
+4.5,
+8.9
+],
+"mira": null,
+"desc": "banderola 3: capítulo 23 del Acto V"
+},
+{
+"name": "Banderola_4",
+"pos": [
+3.6,
+4.5,
+8.9
+],
+"mira": null,
+"desc": "banderola 4: capítulo 24 del Acto V"
+},
+{
+"name": "Banderola_5",
+"pos": [
+7.2,
+4.5,
+8.9
+],
+"mira": null,
+"desc": "banderola 5: capítulo 25 del Acto V"
+},
+{
+"name": "Camara_PG_Mirador",
+"pos": [
+30.0,
+11.0,
+28.0
+],
+"mira": [
+0.0,
+3.0,
+-2.0
+],
+"fov": 60,
+"desc": "PG del mirador desde el sureste"
+},
+{
+"name": "Camara_Picado_Torre",
+"pos": [
+0.0,
+70.0,
+20.0
+],
+"mira": [
+0.0,
+-8.0,
+0.0
+],
+"fov": 50,
+"desc": "picado sobre la torre"
+},
+{
+"name": "Camara_PM_Barlovento",
+"pos": [
+1.0,
+2.7,
+1.2
+],
+"mira": [
+5.0,
+2.7,
+-4.6
+],
+"fov": 42,
+"desc": "PM de Barlovento"
+},
+{
+"name": "Camara_POV_Telescopio",
+"pos": [
+3.4,
+2.717,
+3.207
+],
+"mira": [
+3.4,
+14.342,
+-25.854
+],
+"fov": 30,
+"desc": "POV del telescopio: el Calderón crece o se encoge"
+},
+{
+"name": "Camara_Contra_Mirador",
+"pos": [
+0.0,
+-26.0,
+46.0
+],
+"mira": [
+0.0,
+3.0,
+0.0
+],
+"fov": 58,
+"desc": "CONTRA desde abajo: la torre y la plataforma"
+},
+{
+"name": "Camara_Cartel",
+"pos": [
+-4.4,
+3.2,
+-4.0
+],
+"mira": [
+-7.0,
+3.1,
+-8.0
+],
+"fov": 40,
+"desc": "PP del cartel de la Página 1"
+},
+{
+"name": "Camara_Dolly_Ini",
+"pos": [
+-14.0,
+4.0,
+14.0
+],
+"mira": [
+0.0,
+4.0,
+0.0
+],
+"fov": 50,
+"desc": "dolly alrededor del mirador: inicio"
+},
+{
+"name": "Camara_Dolly_Fin",
+"pos": [
+14.0,
+4.0,
+14.0
+],
+"mira": [
+0.0,
+4.0,
+0.0
+],
+"fov": 50,
+"desc": "dolly alrededor del mirador: fin"
+},
+{
+"name": "VFX_Viento_Origen",
+"pos": [
+0.0,
+3.0,
+14.0
+],
+"mira": [
+0.0,
+3.0,
+-14.0
+],
+"desc": "de aquí sopla el viento del Sur"
+},
+{
+"name": "VFX_Pulso_Antena",
+"pos": [
+-7.0,
+27.2,
+-7.0
+],
+"mira": null,
+"desc": "onda del Primer Pulso"
+},
+{
+"name": "VFX_Confeti_L",
+"pos": [
+-8.0,
+4.0,
+-2.0
+],
+"mira": null,
+"desc": "confeti izquierdo"
+},
+{
+"name": "VFX_Confeti_R",
+"pos": [
+8.0,
+4.0,
+-2.0
+],
+"mira": null,
+"desc": "confeti derecho"
+}
+],
+"parts": [
+{
+"name": "Torre_Fuste",
+"shape": "Block",
+"size": [
+14.0,
+34.0,
+14.0
+],
+"center": [
+0.0,
+-18.6,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#6A6158"
+}
+]
+},
+{
+"name": "Torre_Cinta",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-4.0,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_2",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-8.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_3",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-12.4,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_4",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-16.6,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_5",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-20.8,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_6",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-25.0,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_7",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-29.2,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Cinta_8",
+"shape": "Block",
+"size": [
+14.6,
+0.5,
+14.6
+],
+"center": [
+0.0,
+-33.4,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Torre_Contrafuerte",
+"shape": "Block",
+"size": [
+1.6,
+34.0,
+1.6
+],
+"center": [
+-7.4,
+-18.6,
+-7.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+}
+]
+},
+{
+"name": "Torre_Contrafuerte_2",
+"shape": "Block",
+"size": [
+1.6,
+34.0,
+1.6
+],
+"center": [
+-7.4,
+-18.6,
+7.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+}
+]
+},
+{
+"name": "Torre_Contrafuerte_3",
+"shape": "Block",
+"size": [
+1.6,
+34.0,
+1.6
+],
+"center": [
+7.4,
+-18.6,
+-7.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+}
+]
+},
+{
+"name": "Torre_Contrafuerte_4",
+"shape": "Block",
+"size": [
+1.6,
+34.0,
+1.6
+],
+"center": [
+7.4,
+-18.6,
+7.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+}
+]
+},
+{
+"name": "Torre_Aspillera",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+-3.0,
+-9.0,
+7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_2",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+-3.0,
+-9.0,
+-7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_3",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+0.0,
+-13.8,
+7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_4",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+0.0,
+-13.8,
+-7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_5",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+3.0,
+-18.6,
+7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_6",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+3.0,
+-18.6,
+-7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_7",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+-3.0,
+-23.4,
+7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_8",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+-3.0,
+-23.4,
+-7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_9",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+0.0,
+-28.2,
+7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Torre_Aspillera_10",
+"shape": "Block",
+"size": [
+0.7,
+2.2,
+0.2
+],
+"center": [
+0.0,
+-28.2,
+-7.05
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Plataforma_Losa",
+"shape": "Block",
+"size": [
+20.0,
+1.2,
+20.0
+],
+"center": [
+0.0,
+-0.6,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#57524C"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+},
+{
+"c": "#554D45"
+}
+]
+},
+{
+"name": "Plataforma_Cornisa",
+"shape": "Block",
+"size": [
+22.0,
+0.5,
+22.0
+],
+"center": [
+0.0,
+-1.5,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true,
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#6A6158"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+}
+]
+},
+{
+"name": "Modillon",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-9.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_2",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-9.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_3",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_4",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_5",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-8.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_6",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-8.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_7",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-8.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_8",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-8.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_9",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-7.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_10",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-7.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_11",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-7.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_12",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-7.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_13",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-6.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_14",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-6.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_15",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-6.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_16",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-6.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_17",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-5.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_18",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-5.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_19",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_20",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_21",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-4.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_22",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-4.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_23",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-4.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_24",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-4.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_25",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-3.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_26",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-3.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_27",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-3.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_28",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-3.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_29",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-2.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_30",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-2.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_31",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-2.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_32",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-2.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_33",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-1.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_34",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-1.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_35",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-1.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_36",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-1.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_37",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-0.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_38",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+-0.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_39",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+-0.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_40",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+-0.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_41",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+0.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_42",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+0.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_43",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+0.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_44",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+0.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_45",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+1.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_46",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+1.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_47",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+1.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_48",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+1.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_49",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+2.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_50",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+2.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_51",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+2.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_52",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+2.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_53",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+3.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_54",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+3.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_55",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+3.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_56",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+3.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_57",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+4.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_58",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+4.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_59",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+4.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_60",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+4.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_61",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+5.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_62",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+5.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_63",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_64",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+5.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_65",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+6.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_66",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+6.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_67",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+6.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_68",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+6.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_69",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+7.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_70",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+7.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_71",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+7.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_72",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+7.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_73",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+8.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_74",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+8.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_75",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+8.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_76",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+8.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_77",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+9.5,
+-2.2,
+10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_78",
+"shape": "Block",
+"size": [
+0.6,
+0.9,
+0.7
+],
+"center": [
+9.5,
+-2.2,
+-10.7
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_79",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+10.7,
+-2.2,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Modillon_80",
+"shape": "Block",
+"size": [
+0.7,
+0.9,
+0.6
+],
+"center": [
+-10.7,
+-2.2,
+9.5
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#57524C",
+"material": "Slate",
+"grupo": "Torre",
+"siempre": true
+},
+{
+"name": "Suelo_Viejo",
+"shape": "Block",
+"size": [
+19.4,
+0.12,
+19.4
+],
+"center": [
+0.0,
+0.06,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#6F6962",
+"material": "Slate",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Poste_Viejo",
+"shape": "Cylinder",
+"size": [
+1.2,
+0.35,
+0.35
+],
+"center": [
+-9.4,
+0.6,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Poste_Viejo_2",
+"shape": "Cylinder",
+"size": [
+1.2,
+0.35,
+0.35
+],
+"center": [
+-9.4,
+0.6,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Poste_Viejo_3",
+"shape": "Cylinder",
+"size": [
+1.2,
+0.35,
+0.35
+],
+"center": [
+9.4,
+0.6,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Poste_Viejo_4",
+"shape": "Cylinder",
+"size": [
+1.2,
+0.35,
+0.35
+],
+"center": [
+9.4,
+0.6,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Baranda_Vieja",
+"shape": "Block",
+"size": [
+18.8,
+0.14,
+0.14
+],
+"center": [
+0.0,
+1.0,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Baranda_Vieja_2",
+"shape": "Block",
+"size": [
+0.14,
+0.14,
+18.8
+],
+"center": [
+-9.4,
+1.0,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Baranda_Vieja_3",
+"shape": "Block",
+"size": [
+18.8,
+0.14,
+0.14
+],
+"center": [
+0.0,
+1.0,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Baranda_Vieja_4",
+"shape": "Block",
+"size": [
+0.14,
+0.14,
+18.8
+],
+"center": [
+9.4,
+1.0,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Plataforma",
+"siempre": true,
+"hasta": 1
+},
+{
+"name": "Suelo_Tabla",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_2",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-7.615
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_3",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-6.23
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_4",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-4.845
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_5",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-3.46
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_6",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-2.075
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_7",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+-0.69
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_8",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+0.695
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_9",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+2.08
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_10",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+3.465
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_11",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+4.85
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_12",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+6.235
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_13",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+7.62
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A87B4F",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Suelo_Tabla_14",
+"shape": "Block",
+"size": [
+19.4,
+0.16,
+1.36
+],
+"center": [
+0.0,
+0.08,
+9.005
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#8A6342",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Anillo",
+"shape": "Cylinder",
+"size": [
+0.07,
+9.0,
+9.0
+],
+"center": [
+0.0,
+0.19,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Centro",
+"shape": "Cylinder",
+"size": [
+0.09,
+7.8,
+7.8
+],
+"center": [
+0.0,
+0.17,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Aguja",
+"shape": "Block",
+"size": [
+0.06,
+0.5,
+9.0
+],
+"center": [
+0.0,
+0.22,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Aguja_2",
+"shape": "Block",
+"size": [
+0.06,
+0.5,
+9.0
+],
+"center": [
+0.0,
+0.22,
+0.0
+],
+"rot": [
+0.0,
+45.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Aguja_3",
+"shape": "Block",
+"size": [
+0.06,
+0.5,
+9.0
+],
+"center": [
+0.0,
+0.22,
+0.0
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Aguja_4",
+"shape": "Block",
+"size": [
+0.06,
+0.5,
+9.0
+],
+"center": [
+0.0,
+0.22,
+0.0
+],
+"rot": [
+0.0,
+135.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Rosa_Norte",
+"shape": "Block",
+"size": [
+0.08,
+1.2,
+1.4
+],
+"center": [
+0.0,
+0.24,
+-5.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E2B84A",
+"material": "Metal",
+"grupo": "Plataforma",
+"desde": 2
+},
+{
+"name": "Balaustre",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_2",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-7.5,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_3",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-6.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_4",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-4.5,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_5",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-3.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_6",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-1.5,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_7",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+0.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_8",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+1.5,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_9",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+3.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_10",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+4.5,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_11",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+6.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_12",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+7.5,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_13",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.0,
+0.95,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pasamanos",
+"shape": "Block",
+"size": [
+19.0,
+0.4,
+0.5
+],
+"center": [
+0.0,
+1.85,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Zocalo_Baranda",
+"shape": "Block",
+"size": [
+19.0,
+0.35,
+0.5
+],
+"center": [
+0.0,
+0.3,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_14",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_15",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+7.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_16",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_17",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+4.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_18",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_19",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+1.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_20",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_21",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+-1.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_22",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_23",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+-4.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_24",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_25",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+-7.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_26",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.4,
+0.95,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pasamanos_2",
+"shape": "Block",
+"size": [
+19.0,
+0.4,
+0.5
+],
+"center": [
+9.4,
+1.85,
+0.0
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Zocalo_Baranda_2",
+"shape": "Block",
+"size": [
+19.0,
+0.35,
+0.5
+],
+"center": [
+9.4,
+0.3,
+0.0
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_27",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+9.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_28",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+7.5,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_29",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+6.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_30",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+4.5,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_31",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+3.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_32",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+1.5,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_33",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+0.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_34",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-1.5,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_35",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-3.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_36",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-4.5,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_37",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-6.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_38",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-7.5,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_39",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.0,
+0.95,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pasamanos_3",
+"shape": "Block",
+"size": [
+19.0,
+0.4,
+0.5
+],
+"center": [
+0.0,
+1.85,
+-9.4
+],
+"rot": [
+0.0,
+180.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Zocalo_Baranda_3",
+"shape": "Block",
+"size": [
+19.0,
+0.35,
+0.5
+],
+"center": [
+0.0,
+0.3,
+-9.4
+],
+"rot": [
+0.0,
+180.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_40",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_41",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-7.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_42",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_43",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-4.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_44",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_45",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-1.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_46",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+-0.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_47",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+1.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_48",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+3.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_49",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+4.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_50",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+6.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_51",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+7.5
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Balaustre_52",
+"shape": "Cylinder",
+"size": [
+1.5,
+0.3,
+0.3
+],
+"center": [
+-9.4,
+0.95,
+9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pasamanos_4",
+"shape": "Block",
+"size": [
+19.0,
+0.4,
+0.5
+],
+"center": [
+-9.4,
+1.85,
+-0.0
+],
+"rot": [
+0.0,
+270.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Zocalo_Baranda_4",
+"shape": "Block",
+"size": [
+19.0,
+0.35,
+0.5
+],
+"center": [
+-9.4,
+0.3,
+-0.0
+],
+"rot": [
+0.0,
+270.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Esquina",
+"shape": "Block",
+"size": [
+2.2,
+0.7,
+0.7
+],
+"center": [
+-9.4,
+1.1,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Remate",
+"shape": "Ball",
+"size": [
+0.9,
+0.9,
+0.9
+],
+"center": [
+-9.4,
+2.4,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Esquina_2",
+"shape": "Block",
+"size": [
+2.2,
+0.7,
+0.7
+],
+"center": [
+-9.4,
+1.1,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Remate_2",
+"shape": "Ball",
+"size": [
+0.9,
+0.9,
+0.9
+],
+"center": [
+-9.4,
+2.4,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Esquina_3",
+"shape": "Block",
+"size": [
+2.2,
+0.7,
+0.7
+],
+"center": [
+9.4,
+1.1,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Remate_3",
+"shape": "Ball",
+"size": [
+0.9,
+0.9,
+0.9
+],
+"center": [
+9.4,
+2.4,
+-9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Esquina_4",
+"shape": "Block",
+"size": [
+2.2,
+0.7,
+0.7
+],
+"center": [
+9.4,
+1.1,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Pilar_Remate_4",
+"shape": "Ball",
+"size": [
+0.9,
+0.9,
+0.9
+],
+"center": [
+9.4,
+2.4,
+9.4
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Balaustrada",
+"desde": 2
+},
+{
+"name": "Tripode_Pata",
+"shape": "Cylinder",
+"size": [
+3.4,
+0.24,
+0.24
+],
+"center": [
+3.4,
+1.6,
+2.605
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Telescopio",
+"desde": 2
+},
+{
+"name": "Tripode_Pata_2",
+"shape": "Cylinder",
+"size": [
+3.4,
+0.24,
+0.24
+],
+"center": [
+3.924,
+1.6,
+1.698
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Telescopio",
+"desde": 2
+},
+{
+"name": "Tripode_Pata_3",
+"shape": "Cylinder",
+"size": [
+3.4,
+0.24,
+0.24
+],
+"center": [
+2.876,
+1.6,
+1.697
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Telescopio",
+"desde": 2
+},
+{
+"name": "Tripode_Rotula",
+"shape": "Ball",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+3.4,
+3.2,
+2.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Telescopio",
+"desde": 2
+},
+{
+"name": "Telescopio_Tubo",
+"shape": "Cylinder",
+"size": [
+4.6,
+0.9,
+0.9
+],
+"center": [
+3.4,
+3.943,
+0.143
+],
+"rot": [
+0.0,
+90.0,
+-0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Telescopio",
+"desde": 2,
+"rol": "telescopio"
+},
+{
+"name": "Telescopio_Boca",
+"shape": "Cylinder",
+"size": [
+0.5,
+1.15,
+1.15
+],
+"center": [
+3.4,
+4.853,
+-2.132
+],
+"rot": [
+0.0,
+90.0,
+-0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Telescopio",
+"desde": 2,
+"rol": "telescopio"
+},
+{
+"name": "Telescopio_Lente",
+"shape": "Cylinder",
+"size": [
+0.1,
+0.8,
+0.8
+],
+"center": [
+3.4,
+4.953,
+-2.382
+],
+"rot": [
+0.0,
+90.0,
+-0.0
+],
+"color": "#BFE3F2",
+"material": "Glass",
+"grupo": "Telescopio",
+"desde": 2,
+"rol": "telescopio"
+},
+{
+"name": "Telescopio_Ocular",
+"shape": "Cylinder",
+"size": [
+1.0,
+0.5,
+0.5
+],
+"center": [
+3.4,
+2.94,
+2.65
+],
+"rot": [
+0.0,
+90.0,
+-0.0
+],
+"color": "#3A2619",
+"material": "Metal",
+"grupo": "Telescopio",
+"desde": 2,
+"rol": "telescopio"
+},
+{
+"name": "Banco_Asiento",
+"shape": "Block",
+"size": [
+1.6,
+0.4,
+4.2
+],
+"center": [
+-7.6,
+0.6,
+3.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Respaldo",
+"shape": "Block",
+"size": [
+0.3,
+1.2,
+4.2
+],
+"center": [
+-8.2,
+1.4,
+3.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Pata",
+"shape": "Block",
+"size": [
+0.3,
+0.5,
+0.3
+],
+"center": [
+-7.6,
+0.25,
+1.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Pata_2",
+"shape": "Block",
+"size": [
+0.3,
+0.5,
+0.3
+],
+"center": [
+-7.6,
+0.25,
+5.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Asiento_2",
+"shape": "Block",
+"size": [
+1.6,
+0.4,
+4.2
+],
+"center": [
+7.6,
+0.6,
+3.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Respaldo_2",
+"shape": "Block",
+"size": [
+0.3,
+1.2,
+4.2
+],
+"center": [
+8.2,
+1.4,
+3.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Pata_3",
+"shape": "Block",
+"size": [
+0.3,
+0.5,
+0.3
+],
+"center": [
+7.6,
+0.25,
+1.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Banco_Pata_4",
+"shape": "Block",
+"size": [
+0.3,
+0.5,
+0.3
+],
+"center": [
+7.6,
+0.25,
+5.3
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Bancos",
+"desde": 2
+},
+{
+"name": "Escala_Muesca",
+"shape": "Block",
+"size": [
+0.4,
+0.1,
+1.6
+],
+"center": [
+6.375,
+0.22,
+-1.708
+],
+"rot": [
+0.0,
+105.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Escala",
+"desde": 2,
+"est": [
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+]
+},
+{
+"name": "Escala_Muesca_2",
+"shape": "Block",
+"size": [
+0.4,
+0.1,
+1.6
+],
+"center": [
+4.667,
+0.22,
+-4.667
+],
+"rot": [
+0.0,
+135.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Escala",
+"desde": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+]
+},
+{
+"name": "Escala_Muesca_3",
+"shape": "Block",
+"size": [
+0.4,
+0.1,
+1.6
+],
+"center": [
+1.708,
+0.22,
+-6.375
+],
+"rot": [
+0.0,
+165.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Escala",
+"desde": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+]
+},
+{
+"name": "Escala_Muesca_4",
+"shape": "Block",
+"size": [
+0.4,
+0.1,
+1.6
+],
+"center": [
+-1.708,
+0.22,
+-6.375
+],
+"rot": [
+0.0,
+195.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Escala",
+"desde": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+]
+},
+{
+"name": "Escala_Muesca_5",
+"shape": "Block",
+"size": [
+0.4,
+0.1,
+1.6
+],
+"center": [
+-4.667,
+0.22,
+-4.667
+],
+"rot": [
+0.0,
+225.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Escala",
+"desde": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+]
+},
+{
+"name": "Escala_Muesca_6",
+"shape": "Block",
+"size": [
+0.4,
+0.1,
+1.6
+],
+"center": [
+-6.375,
+0.22,
+-1.708
+],
+"rot": [
+0.0,
+255.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Escala",
+"desde": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+]
+},
+{
+"name": "Escotilla_Marco",
+"shape": "Block",
+"size": [
+3.0,
+0.2,
+3.0
+],
+"center": [
+-5.0,
+0.12,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escotilla_Hueco",
+"shape": "Block",
+"size": [
+2.4,
+0.22,
+2.4
+],
+"center": [
+-5.0,
+0.13,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "Slate",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escotilla_Tapa",
+"shape": "Block",
+"size": [
+2.6,
+0.2,
+2.6
+],
+"center": [
+-5.0,
+1.2,
+3.6
+],
+"rot": [
+-80.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escalera_Larguero",
+"shape": "Block",
+"size": [
+0.2,
+3.0,
+0.2
+],
+"center": [
+-5.8,
+-0.8,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escalera_Larguero_2",
+"shape": "Block",
+"size": [
+0.2,
+3.0,
+0.2
+],
+"center": [
+-4.2,
+-0.8,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escalera_Peldano",
+"shape": "Block",
+"size": [
+1.6,
+0.18,
+0.18
+],
+"center": [
+-5.0,
+0.6,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escalera_Peldano_2",
+"shape": "Block",
+"size": [
+1.6,
+0.18,
+0.18
+],
+"center": [
+-5.0,
+-0.1,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escalera_Peldano_3",
+"shape": "Block",
+"size": [
+1.6,
+0.18,
+0.18
+],
+"center": [
+-5.0,
+-0.8,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Escalera_Peldano_4",
+"shape": "Block",
+"size": [
+1.6,
+0.18,
+0.18
+],
+"center": [
+-5.0,
+-1.5,
+5.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Plataforma",
+"siempre": true
+},
+{
+"name": "Antena_Base",
+"shape": "Cylinder",
+"size": [
+1.4,
+1.8,
+1.8
+],
+"center": [
+-7.0,
+0.7,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Antena",
+"siempre": true
+},
+{
+"name": "Antena_Mastil",
+"shape": "Cylinder",
+"size": [
+26.0,
+0.7,
+0.7
+],
+"center": [
+-7.0,
+14.0,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Antena",
+"siempre": true
+},
+{
+"name": "Antena_Anillo",
+"shape": "Cylinder",
+"size": [
+0.16,
+5.0,
+5.0
+],
+"center": [
+-7.0,
+6.0,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Antena",
+"siempre": true,
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Antena_Anillo_2",
+"shape": "Cylinder",
+"size": [
+0.16,
+4.0,
+4.0
+],
+"center": [
+-7.0,
+11.0,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Antena",
+"siempre": true,
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Antena_Anillo_3",
+"shape": "Cylinder",
+"size": [
+0.16,
+3.2,
+3.2
+],
+"center": [
+-7.0,
+16.0,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Antena",
+"siempre": true,
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Antena_Anillo_4",
+"shape": "Cylinder",
+"size": [
+0.16,
+2.4,
+2.4
+],
+"center": [
+-7.0,
+21.0,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Antena",
+"siempre": true,
+"est": [
+{
+"c": "#6F6962"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#B48F55"
+},
+{
+"c": "#E2B84A"
+}
+]
+},
+{
+"name": "Antena_Punta",
+"shape": "Ball",
+"size": [
+1.5,
+1.5,
+1.5
+],
+"center": [
+-7.0,
+27.2,
+-7.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Antena",
+"siempre": true,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFE2A8",
+"brillo": 1.2,
+"rango": 26,
+"desde": 1
+}
+},
+{
+"name": "Cartel_Tabla",
+"shape": "Block",
+"size": [
+2.2,
+2.8,
+0.1
+],
+"center": [
+-7.0,
+3.0,
+-7.95
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#E3D3B0",
+"material": "Fabric",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Cartel_Linea",
+"shape": "Block",
+"size": [
+1.5,
+0.12,
+0.05
+],
+"center": [
+-7.0,
+3.9,
+-8.03
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Cartel_Linea_2",
+"shape": "Block",
+"size": [
+1.0,
+0.12,
+0.05
+],
+"center": [
+-7.0,
+3.45,
+-8.03
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Cartel_Linea_3",
+"shape": "Block",
+"size": [
+1.5,
+0.12,
+0.05
+],
+"center": [
+-7.0,
+3.0,
+-8.03
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Cartel_Linea_4",
+"shape": "Block",
+"size": [
+1.0,
+0.12,
+0.05
+],
+"center": [
+-7.0,
+2.55,
+-8.03
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Cartel_Linea_5",
+"shape": "Block",
+"size": [
+1.5,
+0.12,
+0.05
+],
+"center": [
+-7.0,
+2.1,
+-8.03
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Cartel_Cinta",
+"shape": "Block",
+"size": [
+0.6,
+0.18,
+0.12
+],
+"center": [
+-6.2,
+4.35,
+-7.98
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#D6C29A",
+"material": "Fabric",
+"grupo": "Antena",
+"siempre": true,
+"desde": 1
+},
+{
+"name": "Veleta_Mastil",
+"shape": "Cylinder",
+"size": [
+10.0,
+0.3,
+0.3
+],
+"center": [
+6.8,
+5.0,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A3532",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4
+},
+{
+"name": "Veleta_Rotula",
+"shape": "Ball",
+"size": [
+0.7,
+0.7,
+0.7
+],
+"center": [
+6.8,
+10.1,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4
+},
+{
+"name": "Veleta_Flecha",
+"shape": "Block",
+"size": [
+0.18,
+0.18,
+3.6
+],
+"center": [
+6.8,
+10.6,
+-6.6
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4,
+"rol": "veleta"
+},
+{
+"name": "Veleta_Punta",
+"shape": "Block",
+"size": [
+0.14,
+0.14,
+0.9
+],
+"center": [
+6.52,
+10.6,
+-8.15
+],
+"rot": [
+0.0,
+35.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4,
+"rol": "veleta"
+},
+{
+"name": "Veleta_Punta_2",
+"shape": "Block",
+"size": [
+0.14,
+0.14,
+0.9
+],
+"center": [
+7.08,
+10.6,
+-8.15
+],
+"rot": [
+0.0,
+-35.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4,
+"rol": "veleta"
+},
+{
+"name": "Veleta_Cola",
+"shape": "Block",
+"size": [
+0.12,
+0.9,
+0.9
+],
+"center": [
+6.8,
+10.3,
+-4.9
+],
+"rot": [
+-20.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4,
+"rol": "veleta"
+},
+{
+"name": "Veleta_Cola_2",
+"shape": "Block",
+"size": [
+0.12,
+0.9,
+0.9
+],
+"center": [
+6.8,
+10.9,
+-4.9
+],
+"rot": [
+20.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4,
+"rol": "veleta"
+},
+{
+"name": "Veleta_Cruz",
+"shape": "Block",
+"size": [
+1.6,
+0.12,
+0.12
+],
+"center": [
+6.8,
+7.6,
+-5.62
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4
+},
+{
+"name": "Veleta_Cruz_2",
+"shape": "Block",
+"size": [
+1.6,
+0.12,
+0.12
+],
+"center": [
+7.78,
+7.6,
+-6.6
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4
+},
+{
+"name": "Veleta_Cruz_3",
+"shape": "Block",
+"size": [
+1.6,
+0.12,
+0.12
+],
+"center": [
+6.8,
+7.6,
+-7.58
+],
+"rot": [
+0.0,
+180.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4
+},
+{
+"name": "Veleta_Cruz_4",
+"shape": "Block",
+"size": [
+1.6,
+0.12,
+0.12
+],
+"center": [
+5.82,
+7.6,
+-6.6
+],
+"rot": [
+0.0,
+270.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Veleta",
+"desde": 4
+},
+{
+"name": "Manga_Aro",
+"shape": "Cylinder",
+"size": [
+0.8,
+1.9,
+1.9
+],
+"center": [
+-6.6,
+7.2,
+-5.6
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "Fabric",
+"grupo": "Manga",
+"desde": 4,
+"rol": "manga",
+"n": 1
+},
+{
+"name": "Manga_Aro_2",
+"shape": "Cylinder",
+"size": [
+0.8,
+1.62,
+1.62
+],
+"center": [
+-6.6,
+7.2,
+-4.65
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#E9DFC8",
+"material": "Fabric",
+"grupo": "Manga",
+"desde": 4,
+"rol": "manga",
+"n": 2
+},
+{
+"name": "Manga_Aro_3",
+"shape": "Cylinder",
+"size": [
+0.8,
+1.34,
+1.34
+],
+"center": [
+-6.6,
+7.2,
+-3.7
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "Fabric",
+"grupo": "Manga",
+"desde": 4,
+"rol": "manga",
+"n": 3
+},
+{
+"name": "Manga_Aro_4",
+"shape": "Cylinder",
+"size": [
+0.8,
+1.06,
+1.06
+],
+"center": [
+-6.6,
+7.2,
+-2.75
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#E9DFC8",
+"material": "Fabric",
+"grupo": "Manga",
+"desde": 4,
+"rol": "manga",
+"n": 4
+},
+{
+"name": "Manga_Aro_5",
+"shape": "Cylinder",
+"size": [
+0.8,
+0.78,
+0.78
+],
+"center": [
+-6.6,
+7.2,
+-1.8
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "Fabric",
+"grupo": "Manga",
+"desde": 4,
+"rol": "manga",
+"n": 5
+},
+{
+"name": "Manga_Boca",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.2,
+2.2
+],
+"center": [
+-6.6,
+7.2,
+-6.25
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Manga",
+"desde": 4
+},
+{
+"name": "Manga_Mastil",
+"shape": "Cylinder",
+"size": [
+7.6,
+0.28,
+0.28
+],
+"center": [
+-6.6,
+3.8,
+-6.8
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Manga",
+"desde": 4
+},
+{
+"name": "Baston",
+"shape": "Cylinder",
+"size": [
+6.0,
+0.26,
+0.26
+],
+"center": [
+-0.8,
+3.0,
+-8.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Baston_Gancho",
+"shape": "Block",
+"size": [
+0.8,
+0.2,
+0.2
+],
+"center": [
+-0.4,
+6.0,
+-8.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Farolito_Cuerpo",
+"shape": "Cylinder",
+"size": [
+0.9,
+0.7,
+0.7
+],
+"center": [
+0.2,
+5.0,
+-8.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#6F6962",
+"material": "Fabric",
+"grupo": "Barlovento",
+"desde": 4,
+"est": [
+{},
+{},
+{},
+{},
+{
+"c": "#6F6962",
+"m": "Fabric"
+},
+{
+"c": "#FFE2A8",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFC98A",
+"brillo": 1.0,
+"rango": 18,
+"desde": 5
+}
+},
+{
+"name": "Farolito_Tapa",
+"shape": "Cylinder",
+"size": [
+0.2,
+0.9,
+0.9
+],
+"center": [
+0.2,
+5.5,
+-8.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Barometro_Esfera",
+"shape": "Cylinder",
+"size": [
+0.16,
+1.1,
+1.1
+],
+"center": [
+-0.8,
+4.4,
+-7.8
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#EFE6CF",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Barometro_Aguja",
+"shape": "Block",
+"size": [
+0.04,
+0.7,
+0.06
+],
+"center": [
+-0.8,
+4.4,
+-7.7
+],
+"rot": [
+0.0,
+0.0,
+35.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Taburete",
+"shape": "Cylinder",
+"size": [
+0.5,
+1.2,
+1.2
+],
+"center": [
+3.6,
+0.6,
+-4.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#4E3424",
+"material": "Wood",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mesa_Vientos",
+"shape": "Cylinder",
+"size": [
+0.25,
+3.0,
+3.0
+],
+"center": [
+6.0,
+1.4,
+-2.2
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#674630",
+"material": "Wood",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mesa_Pata",
+"shape": "Cylinder",
+"size": [
+1.2,
+0.5,
+0.5
+],
+"center": [
+6.0,
+0.7,
+-2.2
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Vientos",
+"shape": "Cylinder",
+"size": [
+0.04,
+2.4,
+2.4
+],
+"center": [
+6.0,
+1.56,
+-2.2
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#E3D3B0",
+"material": "Fabric",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_2",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+22.5,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_3",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+45.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_4",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+67.5,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_5",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+90.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_6",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+112.5,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_7",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+135.0,
+0.0
+],
+"color": "#9C5A3C",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Mapa_Flecha_8",
+"shape": "Block",
+"size": [
+0.04,
+0.1,
+1.9
+],
+"center": [
+6.0,
+1.6,
+-2.2
+],
+"rot": [
+0.0,
+157.5,
+0.0
+],
+"color": "#1F1A18",
+"material": "SmoothPlastic",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Termo",
+"shape": "Cylinder",
+"size": [
+0.7,
+0.45,
+0.45
+],
+"center": [
+6.9,
+1.9,
+-2.9
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Barlovento",
+"desde": 4
+},
+{
+"name": "Banderola_Asta",
+"shape": "Cylinder",
+"size": [
+4.6,
+0.2,
+0.2
+],
+"center": [
+-7.2,
+2.7,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola",
+"shape": "Block",
+"size": [
+1.8,
+0.42,
+0.06
+],
+"center": [
+-6.18,
+4.5,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 1,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7F8FB8",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_2",
+"shape": "Block",
+"size": [
+1.4,
+0.42,
+0.06
+],
+"center": [
+-6.38,
+4.08,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 1,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7F8FB8",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_3",
+"shape": "Block",
+"size": [
+1.0,
+0.42,
+0.06
+],
+"center": [
+-6.58,
+3.66,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 1,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7F8FB8",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_4",
+"shape": "Block",
+"size": [
+0.6,
+0.42,
+0.06
+],
+"center": [
+-6.78,
+3.24,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 1,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7F8FB8",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_Remate",
+"shape": "Ball",
+"size": [
+0.4,
+0.4,
+0.4
+],
+"center": [
+-7.2,
+5.2,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_Asta_2",
+"shape": "Cylinder",
+"size": [
+4.6,
+0.2,
+0.2
+],
+"center": [
+-3.6,
+2.7,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_5",
+"shape": "Block",
+"size": [
+1.8,
+0.42,
+0.06
+],
+"center": [
+-2.58,
+4.5,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#CFE6F2",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_6",
+"shape": "Block",
+"size": [
+1.4,
+0.42,
+0.06
+],
+"center": [
+-2.78,
+4.08,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#CFE6F2",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_7",
+"shape": "Block",
+"size": [
+1.0,
+0.42,
+0.06
+],
+"center": [
+-2.98,
+3.66,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#CFE6F2",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_8",
+"shape": "Block",
+"size": [
+0.6,
+0.42,
+0.06
+],
+"center": [
+-3.18,
+3.24,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 2,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#CFE6F2",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_Remate_2",
+"shape": "Ball",
+"size": [
+0.4,
+0.4,
+0.4
+],
+"center": [
+-3.6,
+5.2,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_Asta_3",
+"shape": "Cylinder",
+"size": [
+4.6,
+0.2,
+0.2
+],
+"center": [
+0.0,
+2.7,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_9",
+"shape": "Block",
+"size": [
+1.8,
+0.42,
+0.06
+],
+"center": [
+1.02,
+4.5,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 3,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7FD3E0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_10",
+"shape": "Block",
+"size": [
+1.4,
+0.42,
+0.06
+],
+"center": [
+0.82,
+4.08,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 3,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7FD3E0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_11",
+"shape": "Block",
+"size": [
+1.0,
+0.42,
+0.06
+],
+"center": [
+0.62,
+3.66,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 3,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7FD3E0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_12",
+"shape": "Block",
+"size": [
+0.6,
+0.42,
+0.06
+],
+"center": [
+0.42,
+3.24,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 3,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#7FD3E0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_Remate_3",
+"shape": "Ball",
+"size": [
+0.4,
+0.4,
+0.4
+],
+"center": [
+0.0,
+5.2,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_Asta_4",
+"shape": "Cylinder",
+"size": [
+4.6,
+0.2,
+0.2
+],
+"center": [
+3.6,
+2.7,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_13",
+"shape": "Block",
+"size": [
+1.8,
+0.42,
+0.06
+],
+"center": [
+4.62,
+4.5,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 4,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#6FD3B5",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_14",
+"shape": "Block",
+"size": [
+1.4,
+0.42,
+0.06
+],
+"center": [
+4.42,
+4.08,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 4,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#6FD3B5",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_15",
+"shape": "Block",
+"size": [
+1.0,
+0.42,
+0.06
+],
+"center": [
+4.22,
+3.66,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 4,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#6FD3B5",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_16",
+"shape": "Block",
+"size": [
+0.6,
+0.42,
+0.06
+],
+"center": [
+4.02,
+3.24,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 4,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#6FD3B5",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_Remate_4",
+"shape": "Ball",
+"size": [
+0.4,
+0.4,
+0.4
+],
+"center": [
+3.6,
+5.2,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_Asta_5",
+"shape": "Cylinder",
+"size": [
+4.6,
+0.2,
+0.2
+],
+"center": [
+7.2,
+2.7,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Wood",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Banderola_17",
+"shape": "Block",
+"size": [
+1.8,
+0.42,
+0.06
+],
+"center": [
+8.22,
+4.5,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 5,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#E8E0D0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_18",
+"shape": "Block",
+"size": [
+1.4,
+0.42,
+0.06
+],
+"center": [
+8.02,
+4.08,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 5,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#E8E0D0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_19",
+"shape": "Block",
+"size": [
+1.0,
+0.42,
+0.06
+],
+"center": [
+7.82,
+3.66,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 5,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#E8E0D0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_20",
+"shape": "Block",
+"size": [
+0.6,
+0.42,
+0.06
+],
+"center": [
+7.62,
+3.24,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#A29C95",
+"material": "Fabric",
+"grupo": "Banderolas",
+"lista": "vientos",
+"n": 5,
+"est": [
+{
+"c": "#A29C95",
+"m": "Fabric"
+},
+{
+"c": "#E8E0D0",
+"m": "Fabric"
+}
+]
+},
+{
+"name": "Banderola_Remate_5",
+"shape": "Ball",
+"size": [
+0.4,
+0.4,
+0.4
+],
+"center": [
+7.2,
+5.2,
+8.9
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Banderolas",
+"desde": 2
+},
+{
+"name": "Faro_Zocalo",
+"shape": "Cylinder",
+"size": [
+3.2,
+2.6,
+2.6
+],
+"center": [
+3.2,
+1.6,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#554D45",
+"material": "Slate",
+"grupo": "Faro",
+"desde": 4
+},
+{
+"name": "Faro_Fuste",
+"shape": "Cylinder",
+"size": [
+2.2,
+1.8,
+1.8
+],
+"center": [
+3.2,
+4.1,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#E2D6B8",
+"material": "Slate",
+"grupo": "Faro",
+"desde": 4
+},
+{
+"name": "Faro_Balcon",
+"shape": "Cylinder",
+"size": [
+0.3,
+2.8,
+2.8
+],
+"center": [
+3.2,
+5.3,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#B48F55",
+"material": "Metal",
+"grupo": "Faro",
+"desde": 4
+},
+{
+"name": "Faro_Linterna",
+"shape": "Cylinder",
+"size": [
+1.5,
+1.4,
+1.4
+],
+"center": [
+3.2,
+6.2,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#A29C95",
+"material": "Glass",
+"grupo": "Faro",
+"desde": 4,
+"est": [
+{},
+{},
+{},
+{},
+{
+"c": "#A29C95",
+"m": "Glass"
+},
+{
+"c": "#F4D277",
+"m": "Neon"
+}
+],
+"luz": {
+"tipo": "PointLight",
+"color": "#FFE2A8",
+"brillo": 1.4,
+"rango": 34,
+"desde": 5
+}
+},
+{
+"name": "Faro_Techo",
+"shape": "Cylinder",
+"size": [
+0.9,
+1.9,
+1.9
+],
+"center": [
+3.2,
+7.4,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+90.0
+],
+"color": "#3A2619",
+"material": "Metal",
+"grupo": "Faro",
+"desde": 4
+},
+{
+"name": "Faro_Remate",
+"shape": "Ball",
+"size": [
+0.5,
+0.5,
+0.5
+],
+"center": [
+3.2,
+8.1,
+-9.0
+],
+"rot": [
+0.0,
+0.0,
+0.0
+],
+"color": "#CDAE72",
+"material": "Metal",
+"grupo": "Faro",
+"desde": 4
+}
+],
+"caja": [
+[
+-11.05,
+-35.6,
+-11.05
+],
+[
+11.05,
+27.95,
+11.05
+]
+],
+"vientos": [
+{
+"n": 1,
+"nivel": "nubes_de_tormenta",
+"golem": "tormenta"
+},
+{
+"n": 2,
+"nivel": "valle_invernal",
+"golem": "invierno"
+},
+{
+"n": 3,
+"nivel": "glaciar_gigante",
+"golem": "glaciar"
+},
+{
+"n": 4,
+"nivel": "aurora_boreal",
+"golem": "aurora"
+},
+{
+"n": 5,
+"nivel": "la_montana_anciana",
+"golem": "montana"
+}
+],
+"abre": "zona_mirador",
+"escalas": [
+1,
+0.8,
+0.6,
+0.4,
+0.25,
+0
+],
+"telescopio": {
+"pos": [
+3.4,
+3.2,
+2.0
+],
+"dir": [
+0.0,
+0.3714,
+-0.9285
+]
+}
+}

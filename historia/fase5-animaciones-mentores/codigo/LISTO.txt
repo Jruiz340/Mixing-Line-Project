@@ -1,0 +1,17 @@
+FASE 5 · Animaciones de cinemática: mentores, Lucero, Pinta, 25 despertares de golem + índice completo de escenas
+Generado: 2026-11-28 (America/Bogota). Probado solo con Luau puro y Blender, NO en Roblox Studio.
+
+roblox/Clips/mentor_{concha,tarabita,diapason,cantera,barlovento,pinta,lucero,lucero_muda}.lua   (superconjunto de la Fase 3: mismos nombres de archivo)
+roblox/Clips/golem_<clave>.lua x25   (superconjunto de v4: añade el clip `despertar_historia`)
+roblox/GolemHistoria.lua             despertar / estatua / aplauso / escena("C04:<clave>")
+roblox/EscenasClips.lua              índice completo C00..C20 + FB + DESPERTAR[clave] (reemplaza al de la Fase 4)
+INDICE_ESCENAS.md                    el índice legible (tablas por escena)
+test_fase5.luau                      luau test_fase5.luau  -> TODO BIEN (0 errores)
+test_golemhistoria_mock.luau         prueba con simulación de task/Golem de GolemHistoria
+_gen/ _gen_golem/                    generadores (clips_historia_m.py, despertares.py, escenas_indice_b.py, escribir_golem_historia.py)
+
+Instalar: copiar Clips/*.lua a ReplicatedStorage/Animales/Clips (sobrescribe), y EscenasClips + GolemHistoria junto a Golem/Sombra.
+Eventos de escena (camara, sonido, vfx, flag, modelo, atrezo, ojos, golems) NO los dibuja ningún módulo: llegan por onEvento(ev, valor, pista).
+Concha sale de la concha con el evento atrezo `mover:concha_adelante_2.6` (mover el modelo 2.6 studs). C16: `lucero_muda -> lucero` es un cambio de modelo.
+Sombra.escena no resuelve "C04:<clave>": usar GolemHistoria.escena.
+Nota conocida: Clip.osc con ventana (desde/hasta) deja el último extremo sostenido; en Fase 5 se corrigió con osc_v. Algunos clips de la Fase 4 (animaciones-sombra) conservan ese desfase menor; no se tocaron.
