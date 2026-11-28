@@ -60,6 +60,10 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
 - 23/11: quitado el botón "Saludar" de los noobs (tapaba la pantalla en móvil;
   BOTON_SALUDAR = false). PUBLICADO (v978).
 - 23/11: pulido sin solapes en los pueblos (README "nada se atraviesa"). SIN publicar.
+- 28/11: RECIBIDOS (sin trabajar, esperar el aviso del dueño) los paquetes de los
+  minijuegos 3 Duelo, 4 Orquesta y 5 Campanería, ordenados en
+  `dancing-line/assets/minijuegos/` con su índice `RECIBIDO.md`. El dueño mandará
+  más cosas; luego, trabajar los juegos y seguir su plan.
   (etiqueta `RuedaGira`, AmbienteZonas), silos distintos. README "Pulido".
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
