@@ -1,0 +1,25 @@
+31a32,39
+> -- personajes de la historia (opcionales): "sombra_<nombre>" en PersonajesHistoriaData (Fase 2: Sordina, Mudos, Batuta)
+> -- y "mentor_<nombre>" en MentoresData (Fase 3: mentores, Pinta, Lucero). Se buscan en ese orden después de los animales, la novia y los golems.
+> local modHistoria = script.Parent:FindFirstChild("PersonajesHistoriaData")
+> local HistoriaData = if modHistoria then require(modHistoria :: ModuleScript) :: any else {}
+> local modMentores = script.Parent:FindFirstChild("MentoresData")
+> local MentoresData = if modMentores then require(modMentores :: ModuleScript) :: any else {}
+> local function esHistoria(t: any): boolean return t == "sombra" or t == "mentor" or t == "mascota" end
+> 
+35c43
+< 	return AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie]
+---
+> 	return AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie] or HistoriaData[especie] or MentoresData[especie]
+67c75
+< 	local d = AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie]
+---
+> 	local d = AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie] or HistoriaData[especie] or MentoresData[especie]
+70c78
+< 	modelo.Name = (if d.tipo == "personaje" then "Personaje_" elseif d.tipo == "golem" then "" else "Animal_") .. especie
+---
+> 	modelo.Name = (if d.tipo == "personaje" then "Personaje_" elseif d.tipo == "golem" or esHistoria(d.tipo) then "" else "Animal_") .. especie
+110c118
+< 			or (d.tipo == "golem" and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))
+---
+> 			or ((d.tipo == "golem" or esHistoria(d.tipo)) and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))

@@ -1,0 +1,2310 @@
+{
+ "nombre": "pinta",
+ "nombre_es": "Pinta",
+ "rig": 2,
+ "rideable": false,
+ "backHeight": 0.0,
+ "totalSize": [
+  3.24,
+  2.928,
+  4.96
+ ],
+ "blocks": 105,
+ "pivots": {
+  "body": [
+   0.0,
+   1.85,
+   0.2
+  ],
+  "head": [
+   0.0,
+   1.83,
+   -0.7
+  ],
+  "armL": [
+   -0.38,
+   2.38,
+   -1.48
+  ],
+  "armR": [
+   0.38,
+   2.38,
+   -1.48
+  ],
+  "legL": [
+   -0.7,
+   1.4,
+   0.1
+  ],
+  "legR": [
+   0.7,
+   1.4,
+   0.1
+  ],
+  "wingL": [
+   -0.12,
+   2.5,
+   -0.1
+  ],
+  "wingR": [
+   0.12,
+   2.5,
+   -0.1
+  ],
+  "tail": [
+   -0.2,
+   2.05,
+   0.2
+  ],
+  "tail2": [
+   0.2,
+   2.05,
+   0.2
+  ]
+ },
+ "parents": {
+  "body": "Raiz",
+  "head": "body",
+  "armL": "head",
+  "armR": "head",
+  "legL": "body",
+  "legR": "body",
+  "wingL": "body",
+  "wingR": "body",
+  "tail": "body",
+  "tail2": "body"
+ },
+ "parts": [
+  {
+   "name": "torax",
+   "size": [
+    1.5,
+    0.75,
+    0.95
+   ],
+   "center": [
+    0.0,
+    1.9,
+    -0.38
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "torax_cresta",
+   "size": [
+    1.2,
+    0.3,
+    0.8
+   ],
+   "center": [
+    0.0,
+    2.31,
+    -0.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "pronoto_borde",
+   "size": [
+    1.64,
+    0.2,
+    0.3
+   ],
+   "center": [
+    0.0,
+    2.03,
+    -0.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "pronoto_mancha_L",
+   "size": [
+    0.38,
+    0.1,
+    0.34
+   ],
+   "center": [
+    -0.5,
+    2.35,
+    -0.78
+   ],
+   "rot": [
+    -8.0,
+    14.0,
+    0.0
+   ],
+   "color": "#F1ECE0",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "hombro_L",
+   "size": [
+    0.45,
+    0.5,
+    0.6
+   ],
+   "center": [
+    -0.78,
+    1.83,
+    -0.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "pronoto_mancha_R",
+   "size": [
+    0.38,
+    0.1,
+    0.34
+   ],
+   "center": [
+    0.5,
+    2.35,
+    -0.78
+   ],
+   "rot": [
+    -8.0,
+    -14.0,
+    0.0
+   ],
+   "color": "#F1ECE0",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "hombro_R",
+   "size": [
+    0.45,
+    0.5,
+    0.6
+   ],
+   "center": [
+    0.78,
+    1.83,
+    -0.3
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "abdomen",
+   "size": [
+    1.55,
+    0.5,
+    1.75
+   ],
+   "center": [
+    0.0,
+    1.73,
+    0.72
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "panza",
+   "size": [
+    1.2,
+    0.3,
+    1.5
+   ],
+   "center": [
+    0.0,
+    1.4,
+    0.62
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#2A2523",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "panza_segmento1",
+   "size": [
+    1.1,
+    0.06,
+    0.07
+   ],
+   "center": [
+    0.0,
+    1.23,
+    0.05
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "panza_segmento2",
+   "size": [
+    0.98,
+    0.06,
+    0.07
+   ],
+   "center": [
+    0.0,
+    1.23,
+    0.4
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "panza_segmento3",
+   "size": [
+    0.86,
+    0.06,
+    0.07
+   ],
+   "center": [
+    0.0,
+    1.23,
+    0.75
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "panza_segmento4",
+   "size": [
+    0.74,
+    0.06,
+    0.07
+   ],
+   "center": [
+    0.0,
+    1.23,
+    1.1
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "body"
+  },
+  {
+   "name": "cabeza",
+   "size": [
+    1.55,
+    1.0,
+    0.95
+   ],
+   "center": [
+    0.0,
+    1.83,
+    -1.18
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "cabeza_frente",
+   "size": [
+    1.3,
+    0.35,
+    0.8
+   ],
+   "center": [
+    0.0,
+    2.38,
+    -1.13
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "cabeza_mejilla_L",
+   "size": [
+    0.3,
+    0.6,
+    0.7
+   ],
+   "center": [
+    -0.82,
+    1.78,
+    -1.13
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "cabeza_mejilla_R",
+   "size": [
+    0.3,
+    0.6,
+    0.7
+   ],
+   "center": [
+    0.82,
+    1.78,
+    -1.13
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "cara_blanca",
+   "size": [
+    0.95,
+    0.38,
+    0.1
+   ],
+   "center": [
+    0.0,
+    1.56,
+    -1.65
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F1ECE0",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "boca",
+   "size": [
+    0.42,
+    0.07,
+    0.06
+   ],
+   "center": [
+    0.0,
+    1.49,
+    -1.72
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#3A2420",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "boca_comisura_L",
+   "size": [
+    0.14,
+    0.07,
+    0.06
+   ],
+   "center": [
+    -0.26,
+    1.53,
+    -1.72
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -30.0
+   ],
+   "color": "#3A2420",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "boca_comisura_R",
+   "size": [
+    0.14,
+    0.07,
+    0.06
+   ],
+   "center": [
+    0.26,
+    1.53,
+    -1.72
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    30.0
+   ],
+   "color": "#3A2420",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "esclera_L",
+   "size": [
+    0.56,
+    0.58,
+    0.1
+   ],
+   "center": [
+    -0.42,
+    1.95,
+    -1.68
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F4F0E6",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "ojo_L",
+   "size": [
+    0.32,
+    0.38,
+    0.1
+   ],
+   "center": [
+    -0.39,
+    1.93,
+    -1.76
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#141211",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "ojo_brillo_L",
+   "size": [
+    0.1,
+    0.1,
+    0.06
+   ],
+   "center": [
+    -0.35,
+    2.03,
+    -1.83
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "ceja_L",
+   "size": [
+    0.58,
+    0.12,
+    0.14
+   ],
+   "center": [
+    -0.42,
+    2.33,
+    -1.68
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    16.0
+   ],
+   "color": "#0F0D0C",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "mandibula_L",
+   "size": [
+    0.2,
+    0.34,
+    0.2
+   ],
+   "center": [
+    -0.22,
+    1.25,
+    -1.63
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -18.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "esclera_R",
+   "size": [
+    0.56,
+    0.58,
+    0.1
+   ],
+   "center": [
+    0.42,
+    1.95,
+    -1.68
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F4F0E6",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "ojo_R",
+   "size": [
+    0.32,
+    0.38,
+    0.1
+   ],
+   "center": [
+    0.39,
+    1.93,
+    -1.76
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#141211",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "ojo_brillo_R",
+   "size": [
+    0.1,
+    0.1,
+    0.06
+   ],
+   "center": [
+    0.35,
+    2.03,
+    -1.83
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#FFFFFF",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "ceja_R",
+   "size": [
+    0.58,
+    0.12,
+    0.14
+   ],
+   "center": [
+    0.42,
+    2.33,
+    -1.68
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    -16.0
+   ],
+   "color": "#0F0D0C",
+   "material": "Plastic",
+   "group": "head"
+  },
+  {
+   "name": "mandibula_R",
+   "size": [
+    0.2,
+    0.34,
+    0.2
+   ],
+   "center": [
+    0.22,
+    1.25,
+    -1.63
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    18.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "head"
+  },
+  {
+   "name": "antena1_L",
+   "size": [
+    0.11,
+    0.554,
+    0.11
+   ],
+   "center": [
+    -0.44,
+    2.605,
+    -1.63
+   ],
+   "rot": [
+    148.1,
+    8.02,
+    167.36
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "armL"
+  },
+  {
+   "name": "antena2_L",
+   "size": [
+    0.095,
+    0.525,
+    0.095
+   ],
+   "center": [
+    -0.58,
+    3.03,
+    -1.93
+   ],
+   "rot": [
+    147.12,
+    12.25,
+    161.83
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "armL"
+  },
+  {
+   "name": "antena3_L",
+   "size": [
+    0.08,
+    0.394,
+    0.08
+   ],
+   "center": [
+    -0.74,
+    3.38,
+    -2.18
+   ],
+   "rot": [
+    152.57,
+    13.8,
+    155.31
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "armL"
+  },
+  {
+   "name": "antena_maza_L",
+   "size": [
+    0.32,
+    0.32,
+    0.4
+   ],
+   "center": [
+    -0.86,
+    3.65,
+    -2.36
+   ],
+   "rot": [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "armL"
+  },
+  {
+   "name": "antena_punta_L",
+   "size": [
+    0.14,
+    0.14,
+    0.16
+   ],
+   "center": [
+    -0.87,
+    3.83,
+    -2.46
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F1ECE0",
+   "material": "SmoothPlastic",
+   "group": "armL"
+  },
+  {
+   "name": "antena1_R",
+   "size": [
+    0.11,
+    0.554,
+    0.11
+   ],
+   "center": [
+    0.44,
+    2.605,
+    -1.63
+   ],
+   "rot": [
+    148.1,
+    -8.02,
+    -167.36
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "armR"
+  },
+  {
+   "name": "antena2_R",
+   "size": [
+    0.095,
+    0.525,
+    0.095
+   ],
+   "center": [
+    0.58,
+    3.03,
+    -1.93
+   ],
+   "rot": [
+    147.12,
+    -12.25,
+    -161.83
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "armR"
+  },
+  {
+   "name": "antena3_R",
+   "size": [
+    0.08,
+    0.394,
+    0.08
+   ],
+   "center": [
+    0.74,
+    3.38,
+    -2.18
+   ],
+   "rot": [
+    152.57,
+    -13.8,
+    -155.31
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "armR"
+  },
+  {
+   "name": "antena_maza_R",
+   "size": [
+    0.32,
+    0.32,
+    0.4
+   ],
+   "center": [
+    0.86,
+    3.65,
+    -2.36
+   ],
+   "rot": [
+    -20.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "armR"
+  },
+  {
+   "name": "antena_punta_R",
+   "size": [
+    0.14,
+    0.14,
+    0.16
+   ],
+   "center": [
+    0.87,
+    3.83,
+    -2.46
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#F1ECE0",
+   "material": "SmoothPlastic",
+   "group": "armR"
+  },
+  {
+   "name": "pata_muslo_L1",
+   "size": [
+    0.17,
+    0.652,
+    0.17
+   ],
+   "center": [
+    -1.01,
+    1.45,
+    -0.638
+   ],
+   "rot": [
+    177.44,
+    15.45,
+    99.51
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_tibia_L1",
+   "size": [
+    0.13,
+    0.556,
+    0.13
+   ],
+   "center": [
+    -1.42,
+    1.25,
+    -0.796
+   ],
+   "rot": [
+    -166.43,
+    5.36,
+    21.16
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_pie_L1",
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    -1.52,
+    1.03,
+    -0.946
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_rodilla_L1",
+   "size": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "center": [
+    -1.32,
+    1.5,
+    -0.726
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_muslo_L2",
+   "size": [
+    0.17,
+    0.636,
+    0.17
+   ],
+   "center": [
+    -1.01,
+    1.45,
+    0.15
+   ],
+   "rot": [
+    -178.55,
+    -8.93,
+    99.28
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_tibia_L2",
+   "size": [
+    0.13,
+    0.539,
+    0.13
+   ],
+   "center": [
+    -1.42,
+    1.25,
+    0.2
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    21.8
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_pie_L2",
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    -1.52,
+    1.03,
+    0.12
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_rodilla_L2",
+   "size": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "center": [
+    -1.32,
+    1.5,
+    0.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_muslo_L3",
+   "size": [
+    0.17,
+    0.694,
+    0.17
+   ],
+   "center": [
+    -1.01,
+    1.45,
+    0.948
+   ],
+   "rot": [
+    -175.71,
+    -24.89,
+    100.11
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_tibia_L3",
+   "size": [
+    0.13,
+    0.556,
+    0.13
+   ],
+   "center": [
+    -1.42,
+    1.25,
+    1.166
+   ],
+   "rot": [
+    166.43,
+    -5.36,
+    21.16
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_pie_L3",
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    -1.52,
+    1.03,
+    1.156
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_rodilla_L3",
+   "size": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "center": [
+    -1.32,
+    1.5,
+    1.096
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legL"
+  },
+  {
+   "name": "pata_muslo_R1",
+   "size": [
+    0.17,
+    0.652,
+    0.17
+   ],
+   "center": [
+    1.01,
+    1.45,
+    -0.638
+   ],
+   "rot": [
+    177.44,
+    -15.45,
+    -99.51
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_tibia_R1",
+   "size": [
+    0.13,
+    0.556,
+    0.13
+   ],
+   "center": [
+    1.42,
+    1.25,
+    -0.796
+   ],
+   "rot": [
+    -166.43,
+    -5.36,
+    -21.16
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_pie_R1",
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    1.52,
+    1.03,
+    -0.946
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_rodilla_R1",
+   "size": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "center": [
+    1.32,
+    1.5,
+    -0.726
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_muslo_R2",
+   "size": [
+    0.17,
+    0.636,
+    0.17
+   ],
+   "center": [
+    1.01,
+    1.45,
+    0.15
+   ],
+   "rot": [
+    -178.55,
+    8.93,
+    -99.28
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_tibia_R2",
+   "size": [
+    0.13,
+    0.539,
+    0.13
+   ],
+   "center": [
+    1.42,
+    1.25,
+    0.2
+   ],
+   "rot": [
+    180.0,
+    0.0,
+    -21.8
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_pie_R2",
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    1.52,
+    1.03,
+    0.12
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_rodilla_R2",
+   "size": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "center": [
+    1.32,
+    1.5,
+    0.2
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_muslo_R3",
+   "size": [
+    0.17,
+    0.694,
+    0.17
+   ],
+   "center": [
+    1.01,
+    1.45,
+    0.948
+   ],
+   "rot": [
+    -175.71,
+    24.89,
+    -100.11
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_tibia_R3",
+   "size": [
+    0.13,
+    0.556,
+    0.13
+   ],
+   "center": [
+    1.42,
+    1.25,
+    1.166
+   ],
+   "rot": [
+    166.43,
+    5.36,
+    -21.16
+   ],
+   "color": "#35302D",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_pie_R3",
+   "size": [
+    0.2,
+    0.1,
+    0.3
+   ],
+   "center": [
+    1.52,
+    1.03,
+    1.156
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "pata_rodilla_R3",
+   "size": [
+    0.22,
+    0.22,
+    0.22
+   ],
+   "center": [
+    1.32,
+    1.5,
+    1.096
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    45.0
+   ],
+   "color": "#0F0D0C",
+   "material": "SmoothPlastic",
+   "group": "legR"
+  },
+  {
+   "name": "elitro_base_L",
+   "size": [
+    0.95,
+    0.55,
+    1.95
+   ],
+   "center": [
+    -0.46,
+    2.13,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "color": "#9E2A22",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "elitro_L",
+   "size": [
+    0.88,
+    0.5,
+    1.82
+   ],
+   "center": [
+    -0.48,
+    2.3,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "color": "#C8372D",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "elitro_cupula_L",
+   "size": [
+    0.72,
+    0.28,
+    1.5
+   ],
+   "center": [
+    -0.49,
+    2.59,
+    0.82
+   ],
+   "rot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "color": "#DD4B3F",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "elitro_brillo_L",
+   "size": [
+    0.12,
+    0.05,
+    0.7
+   ],
+   "center": [
+    -0.34,
+    2.75,
+    0.58
+   ],
+   "rot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "color": "#F8A79B",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "elitro_borde_L",
+   "size": [
+    0.2,
+    0.34,
+    1.9
+   ],
+   "center": [
+    -0.96,
+    2.03,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "color": "#9E2A22",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "elitro_base_R",
+   "size": [
+    0.95,
+    0.55,
+    1.95
+   ],
+   "center": [
+    0.46,
+    2.13,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "color": "#9E2A22",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "elitro_R",
+   "size": [
+    0.88,
+    0.5,
+    1.82
+   ],
+   "center": [
+    0.48,
+    2.3,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "color": "#C8372D",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "elitro_cupula_R",
+   "size": [
+    0.72,
+    0.28,
+    1.5
+   ],
+   "center": [
+    0.49,
+    2.59,
+    0.82
+   ],
+   "rot": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "color": "#DD4B3F",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "elitro_brillo_R",
+   "size": [
+    0.12,
+    0.05,
+    0.7
+   ],
+   "center": [
+    0.34,
+    2.75,
+    0.58
+   ],
+   "rot": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "color": "#F8A79B",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "elitro_borde_R",
+   "size": [
+    0.2,
+    0.34,
+    1.9
+   ],
+   "center": [
+    0.96,
+    2.03,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    4.0,
+    0.0
+   ],
+   "color": "#9E2A22",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_L1_a",
+   "size": [
+    0.34,
+    0.07,
+    0.153
+   ],
+   "center": [
+    -0.5,
+    2.75,
+    0.73
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L1_b",
+   "size": [
+    0.153,
+    0.07,
+    0.34
+   ],
+   "center": [
+    -0.5,
+    2.745,
+    0.73
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L1_c",
+   "size": [
+    0.272,
+    0.065,
+    0.272
+   ],
+   "center": [
+    -0.5,
+    2.74,
+    0.73
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L2_a",
+   "size": [
+    0.28,
+    0.07,
+    0.126
+   ],
+   "center": [
+    -0.62,
+    2.738,
+    1.28
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L2_b",
+   "size": [
+    0.126,
+    0.07,
+    0.28
+   ],
+   "center": [
+    -0.62,
+    2.733,
+    1.28
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L2_c",
+   "size": [
+    0.224,
+    0.065,
+    0.224
+   ],
+   "center": [
+    -0.62,
+    2.728,
+    1.28
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L3_a",
+   "size": [
+    0.3,
+    0.07,
+    0.135
+   ],
+   "center": [
+    -0.35,
+    2.765,
+    1.98
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L3_b",
+   "size": [
+    0.135,
+    0.07,
+    0.3
+   ],
+   "center": [
+    -0.35,
+    2.76,
+    1.98
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_L3_c",
+   "size": [
+    0.24,
+    0.065,
+    0.24
+   ],
+   "center": [
+    -0.35,
+    2.755,
+    1.98
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "mancha_R1_a",
+   "size": [
+    0.3,
+    0.07,
+    0.135
+   ],
+   "center": [
+    0.5,
+    2.75,
+    0.68
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R1_b",
+   "size": [
+    0.135,
+    0.07,
+    0.3
+   ],
+   "center": [
+    0.5,
+    2.745,
+    0.68
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R1_c",
+   "size": [
+    0.24,
+    0.065,
+    0.24
+   ],
+   "center": [
+    0.5,
+    2.74,
+    0.68
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R2_a",
+   "size": [
+    0.32,
+    0.07,
+    0.144
+   ],
+   "center": [
+    0.64,
+    2.736,
+    1.33
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R2_b",
+   "size": [
+    0.144,
+    0.07,
+    0.32
+   ],
+   "center": [
+    0.64,
+    2.731,
+    1.33
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R2_c",
+   "size": [
+    0.256,
+    0.065,
+    0.256
+   ],
+   "center": [
+    0.64,
+    2.726,
+    1.33
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R3_a",
+   "size": [
+    0.28,
+    0.07,
+    0.126
+   ],
+   "center": [
+    0.34,
+    2.766,
+    2.03
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R3_b",
+   "size": [
+    0.126,
+    0.07,
+    0.28
+   ],
+   "center": [
+    0.34,
+    2.761,
+    2.03
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "mancha_R3_c",
+   "size": [
+    0.224,
+    0.065,
+    0.224
+   ],
+   "center": [
+    0.34,
+    2.756,
+    2.03
+   ],
+   "rot": [
+    0.0,
+    45.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "elitro_costura",
+   "size": [
+    0.09,
+    0.1,
+    1.88
+   ],
+   "center": [
+    0.0,
+    2.67,
+    0.78
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingL"
+  },
+  {
+   "name": "nota_cabeza",
+   "size": [
+    0.3,
+    0.07,
+    0.24
+   ],
+   "center": [
+    0.52,
+    2.71,
+    1.55
+   ],
+   "rot": [
+    0.0,
+    -20.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "nota_plica",
+   "size": [
+    0.06,
+    0.07,
+    0.62
+   ],
+   "center": [
+    0.64,
+    2.72,
+    1.32
+   ],
+   "rot": [
+    0.0,
+    -4.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "nota_corchete",
+   "size": [
+    0.26,
+    0.07,
+    0.1
+   ],
+   "center": [
+    0.76,
+    2.72,
+    1.0
+   ],
+   "rot": [
+    0.0,
+    -40.0,
+    0.0
+   ],
+   "color": "#1A1716",
+   "material": "SmoothPlastic",
+   "group": "wingR"
+  },
+  {
+   "name": "ala_tail",
+   "size": [
+    1.0,
+    0.04,
+    2.5
+   ],
+   "center": [
+    -0.62,
+    2.05,
+    1.1
+   ],
+   "rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "tail",
+   "transparency": 0.55
+  },
+  {
+   "name": "ala_nervio_tail",
+   "size": [
+    0.05,
+    0.05,
+    2.45
+   ],
+   "center": [
+    -0.4,
+    2.07,
+    1.1
+   ],
+   "rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "color": "#B9AE98",
+   "material": "SmoothPlastic",
+   "group": "tail"
+  },
+  {
+   "name": "ala_nervio2_tail",
+   "size": [
+    0.7,
+    0.05,
+    0.05
+   ],
+   "center": [
+    -0.7,
+    2.07,
+    1.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B9AE98",
+   "material": "SmoothPlastic",
+   "group": "tail"
+  },
+  {
+   "name": "ala_punta_tail",
+   "size": [
+    0.7,
+    0.04,
+    0.4
+   ],
+   "center": [
+    -0.7,
+    2.05,
+    2.2
+   ],
+   "rot": [
+    0.0,
+    6.0,
+    0.0
+   ],
+   "color": "#C9BBA2",
+   "material": "Glass",
+   "group": "tail",
+   "transparency": 0.45
+  },
+  {
+   "name": "ala_tail2",
+   "size": [
+    1.0,
+    0.04,
+    2.5
+   ],
+   "center": [
+    0.62,
+    2.05,
+    1.1
+   ],
+   "rot": [
+    0.0,
+    -6.0,
+    0.0
+   ],
+   "color": "#EFE6DA",
+   "material": "Glass",
+   "group": "tail2",
+   "transparency": 0.55
+  },
+  {
+   "name": "ala_nervio_tail2",
+   "size": [
+    0.05,
+    0.05,
+    2.45
+   ],
+   "center": [
+    0.4,
+    2.07,
+    1.1
+   ],
+   "rot": [
+    0.0,
+    -6.0,
+    0.0
+   ],
+   "color": "#B9AE98",
+   "material": "SmoothPlastic",
+   "group": "tail2"
+  },
+  {
+   "name": "ala_nervio2_tail2",
+   "size": [
+    0.7,
+    0.05,
+    0.05
+   ],
+   "center": [
+    0.7,
+    2.07,
+    1.9
+   ],
+   "rot": [
+    0.0,
+    0.0,
+    0.0
+   ],
+   "color": "#B9AE98",
+   "material": "SmoothPlastic",
+   "group": "tail2"
+  },
+  {
+   "name": "ala_punta_tail2",
+   "size": [
+    0.7,
+    0.04,
+    0.4
+   ],
+   "center": [
+    0.7,
+    2.05,
+    2.2
+   ],
+   "rot": [
+    0.0,
+    -6.0,
+    0.0
+   ],
+   "color": "#C9BBA2",
+   "material": "Glass",
+   "group": "tail2",
+   "transparency": 0.45
+  }
+ ],
+ "zona": "lobby",
+ "tipo": "golem",
+ "numero": 12,
+ "bioma": "Compañera de Lucero",
+ "silueta": "mariquita grande de caparazón rojo brillante con siete manchas negras (una es una nota negra con plica), cabeza ancha y cabezona de ojos grandes, antenas con maza y alas transparentes que asoman bajo los élitros; vuela a media altura",
+ "arquetipo": "mariquita",
+ "paleta": {
+  "elitro": "#C8372D",
+  "negro": "#1A1716",
+  "ala": "#EFE6DA"
+ },
+ "personalidad": "curiosa y cabezona: se mete donde no la llaman, no obedece a la primera y zumba en el ritmo de lo que Lucero no puede decir",
+ "rasgo": "caparazón rojo con la mancha-nota",
+ "animacion": {
+  "tempo": 0.7,
+  "energia": 0.9,
+  "marcha": "vuelo",
+  "saludo": "saltito",
+  "feliz": "exultante",
+  "idle": "zumbido"
+ },
+ "version": 1
+}

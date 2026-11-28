@@ -1,0 +1,5 @@
+FASE 3 · PERSONAJES B (mentores, Pinta, Lucero) · LISTA  (28/11/2026, America/Bogota)
+Personajes: Doña Concha(204 piezas) Doña Tarabita(191) Capitana Diapasón(220) Maruja Cantera(139) Aníbal Barlovento(210) Pinta(105) Lucero(241, = novia v4) Lucero sin voz(247). Total 1557 piezas, 358 clips (con alias).
+Integración: copiar roblox/* junto a AnimalAnimator; ConstruirAnimal.lua nuevo (superset: busca también MentoresData; ver PARCHE_ConstruirAnimal.diff). Mentor.crear("concha", cf) / "lucero_muda" / "pinta".
+Pruebas: luau test_mentores.luau -> TODO BIEN. Sin Roblox Studio (solo Luau + Blender).
+Fase 2: solo cambia `alto` de los Mudos en Sombra.lua (fase2_actualizado/). Biblia (03_personajes_nuevos.md 4.3) actualizada: Raso ~5.5, Plomo ~4.15, Polilla ~5.5 con alas.

@@ -1,0 +1,21 @@
+31a32,35
+> -- personajes de la historia (opcional): claves "sombra_<nombre>" (Fase 2: Sordina, Mudos, Batuta)
+> local modHistoria = script.Parent:FindFirstChild("PersonajesHistoriaData")
+> local HistoriaData = if modHistoria then require(modHistoria :: ModuleScript) :: any else {}
+> 
+35c39
+< 	return AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie]
+---
+> 	return AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie] or HistoriaData[especie]
+67c71
+< 	local d = AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie]
+---
+> 	local d = AnimalesData[especie] or PersonajesData[especie] or GolemsData[especie] or HistoriaData[especie]
+70c74
+< 	modelo.Name = (if d.tipo == "personaje" then "Personaje_" elseif d.tipo == "golem" then "" else "Animal_") .. especie
+---
+> 	modelo.Name = (if d.tipo == "personaje" then "Personaje_" elseif d.tipo == "golem" or d.tipo == "sombra" then "" else "Animal_") .. especie
+110c114
+< 			or (d.tipo == "golem" and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))
+---
+> 			or ((d.tipo == "golem" or d.tipo == "sombra") and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))

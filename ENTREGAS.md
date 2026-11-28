@@ -10,6 +10,8 @@ proyecto y aquí se marca como hecho.
 | 28/11/2026 | Minijuego 4 · La Orquesta del Granero (8 zips) | `dancing-line/assets/minijuegos/4-orquesta/` | Recibido, sin trabajar |
 | 28/11/2026 | Minijuego 5 · La Campanería (8 zips) | `dancing-line/assets/minijuegos/5-campanas/` | Recibido, sin trabajar |
 | 28/11/2026 | **Historia «La Última Nota» · Fase 1: la biblia** (2 zips) | `historia/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 2: personajes de la sombra (3 zips) | `historia/fase2-sombra/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 3: mentores, Pinta y Lucero (3 zips) | `historia/fase3-mentores/` | Recibido, sin trabajar |
 
 El detalle de los minijuegos (qué trae cada uno, a qué sustituye y avisos)
 está en `dancing-line/assets/minijuegos/RECIBIDO.md`.
@@ -45,3 +47,47 @@ Avisos para cuando se trabaje:
   sonido, VFX/UI y arte clave) llegarán como entregas aparte.
 - Recordatorio de las reglas del dueño: los niveles van al final, a
   propósito, y nada se genera solo dentro de los niveles.
+
+## Historia · Fase 2: los personajes de la sombra
+
+Son Don Sordina, los tres Mudos (Raso, Plomo y Polilla) y Madama Batuta, en
+dos versiones: despierta y dormida. Llegó en `sombra_codigo_roblox`,
+`sombra_renders_hd` y `sombra_qa_poses`.
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/roblox/` | `PersonajesHistoriaData.lua` (los modelos), `Clips/sombra_*.lua` (39-44 clips cada uno), `Sombra.lua` (la misma forma de uso que `Golem.lua`) y una copia de `ConstruirAnimal.lua` |
+| `codigo/PARCHE_ConstruirAnimal.diff` | El cambio que necesita nuestro `ConstruirAnimal`: que busque también en los datos de la historia (claves `sombra_<nombre>`) |
+| `codigo/modelo/` | Cada modelo en `.json` y `.txt`, y el resumen de los clips |
+| `codigo/test_sombra.luau` | La prueba de los datos |
+| `codigo/_gen/` y `codigo/_tmp/NOTAS.md` | Los generadores y las notas del proceso (solo de referencia) |
+| `renders/` | Retratos en HD de cada uno y la fila de todos (`lineup_raw.jpg`); `render_tmp/` son las vistas sueltas |
+| `qa_poses/render/qa/` | 15 poses de control |
+
+## Historia · Fase 3: mentores, Pinta y Lucero
+
+Son Doña Concha, Doña Tarabita, Capitana Diapasón, Maruja Cantera, Aníbal
+Barlovento, Pinta, Lucero y Lucero sin voz: 1557 piezas y 358 clips en total.
+Llegó en `mentores-codigo`, `mentores-render-hd` y `mentores-qa-poses`.
+
+| Carpeta | Qué hay |
+|---|---|
+| `codigo/roblox/` | `MentoresData.lua`, `Clips/mentor_*.lua` (8), `Mentor.lua` (`Mentor.crear("concha", cf)`…) y otra copia de `ConstruirAnimal.lua`, que ya busca en los datos de la Fase 2 y de la Fase 3 |
+| `codigo/PARCHE_ConstruirAnimal.diff` | El cambio para nuestro `ConstruirAnimal` (incluye el de la Fase 2) |
+| `codigo/fase2_actualizado/Sombra.lua` | **Sustituye al de la Fase 2**: corrige la altura de los Mudos (Raso 5,6; Plomo 4,15; Polilla 5,5) |
+| `codigo/modelo/`, `codigo/_gen/`, `NOTAS.md`, `LISTO.txt` | Los modelos en `.json`, los generadores y las notas (solo de referencia) |
+| `codigo/test_mentores.luau` | La prueba de los datos |
+| `renders/` | Cada mentor de frente, de lado, de 3/4, de espaldas y retrato |
+| `qa_poses/` | 18 poses de control (soplar texto, girar manivela, golpear el diapasón…) |
+
+Avisos para cuando se trabajen las fases 2 y 3:
+- **No hay que copiar su `ConstruirAnimal.lua` encima del nuestro.** Se hizo
+  sobre una copia antigua del código. Hay que aplicar a mano el cambio del
+  `.diff` de la Fase 3 (buscar también en `PersonajesHistoriaData` y
+  `MentoresData`, y el tipo `"sombra"`).
+- Para la Fase 2, usar el `Sombra.lua` de `fase3-mentores/codigo/fase2_actualizado/`.
+- Las notas de la Fase 3 dicen que se actualizó la biblia (alturas de los
+  Mudos y el plan con las fases 2 y 3 hechas), pero esa biblia nueva **no ha
+  llegado**: la que hay en `historia/` es la v1 del 27/11.
+- Lucero es la «novia v4» que ya está en el juego; en la historia tiene además
+  una versión sin voz para el Acto IV.

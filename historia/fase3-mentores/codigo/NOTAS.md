@@ -1,0 +1,12 @@
+# NOTAS Fase 3 · mentores, Pinta y Lucero (carpeta personajes-mentores)
+- Inicio 28/11/2026 ~00:35. Pipeline copiado de personajes-sombra: _gen/*.py -> modelo/mentor_*.json -> roblox/PersonajesHistoriaData.lua (merge fase 2+3) + Clips/mentor_*.lua -> Blender
+- Claves `mentor_<nombre>`: concha(7) tarabita(8) diapason(9) cantera(10) barlovento(11); pinta(12) y lucero_muda aparte. hum.py = base humana comun.
+- Hecho: concha, tarabita, diapason modelados (primer pase visto OK). Siguen cantera, barlovento, pinta, lucero_muda.
+- Rig: Concha tail/tail2/crit1 cuelgan de Raiz (concha fija). Tarabita crit1=polea (head), crit2=manivela (armR). Diapason tail/tail2/hair.
+- 00:55 modelos OK (concha 204, tarabita 190, diapason 220, cantera 139, barlovento 210, pinta 105, lucero 241 = novia, lucero_muda 247). Clips OK (clips_mentor.py + clips_lucero.py). MentoresData.lua (266KB) separado de PersonajesHistoriaData (Fase 2 intacto). ConstruirAnimal parcheado busca ambos. test_mentores.luau TODO BIEN (358 clips).
+- Pendiente: Mentor.lua (wrapper), QA de poses, renders (hero/vistas/lineup), previews, zips, biblia (alturas Mudos), LISTO.txt
+- 00:58 Mentor.lua escrito. QA poses vistas (18): OK. BUG hallado: euler() en comun.py fallaba en bloqueo de cardán (ry=±90) -> manivela de Tarabita desconectada; arreglado (solo afectó 1 pieza; Fase 2 verificada sin cambios). Datos regenerados (tarabita 191 piezas).
+- Pendiente: render_todo (8), lineup, previews, zips, biblia, LISTO
+- 01:18 (reanudado tras interrupcion) renders de 7/8 hechos, lucero_muda heroe en curso. Biblia actualizada (Mudos 5.5/4.15/5.5, plan fases 2-3 hechas), Sombra.lua alto corregido. Siguen: lineup, previews_m.py (escrito), zips, LISTO
+- 01:35 vistas y heroes vistos OK; re-render barlovento (HERO_EF) y cantera (HERO_DIR) en curso; lineup en curso
+- 01:55 lineup v2 (reordenado) re-render; roblox/ sin copias de Fase 2; falta zips + LISTO
