@@ -1,0 +1,548 @@
+{
+  "hojas": {
+    "duelo_guardagujas": {
+      "archivos": {
+        "guardagujas/sfx/aguja_giro": {
+          "dur": 1.5219727891156463,
+          "ini": 0
+        },
+        "guardagujas/sfx/bandera_agitar": {
+          "dur": 0.5597278911564626,
+          "ini": 1.5412244897959184
+        },
+        "guardagujas/sfx/despertar_estatua": {
+          "dur": 2.190816326530612,
+          "ini": 2.1188208616780044
+        },
+        "guardagujas/sfx/ding": {
+          "dur": 1.2,
+          "ini": 4.333424036281179
+        },
+        "guardagujas/sfx/emerger": {
+          "dur": 2.449795918367347,
+          "ini": 5.546666666666667
+        },
+        "guardagujas/sfx/estatua": {
+          "dur": 1.6,
+          "ini": 8.013786848072563
+        },
+        "guardagujas/sfx/palanca_agujas": {
+          "dur": 0.2836734693877551,
+          "ini": 9.627573696145125
+        },
+        "guardagujas/sfx/paso_1": {
+          "dur": 0.2715873015873016,
+          "ini": 9.941043083900226
+        },
+        "guardagujas/sfx/paso_2": {
+          "dur": 0.27240362811791385,
+          "ini": 10.24
+        },
+        "guardagujas/sfx/paso_3": {
+          "dur": 0.2678458049886621,
+          "ini": 10.52734693877551
+        },
+        "guardagujas/sfx/semaforo_clac": {
+          "dur": 0.222562358276644,
+          "ini": 10.80888888888889
+        },
+        "guardagujas/sfx/sentarse": {
+          "dur": 0.5389342403628118,
+          "ini": 11.04689342403628
+        },
+        "guardagujas/sfx/vapor": {
+          "dur": 1.3893877551020408,
+          "ini": 11.618684807256235
+        },
+        "guardagujas/voz/emote_afirmar": {
+          "dur": 0.4233560090702948,
+          "ini": 13.043809523809523
+        },
+        "guardagujas/voz/emote_bostezo": {
+          "dur": 1.2068480725623583,
+          "ini": 13.487891156462585
+        },
+        "guardagujas/voz/emote_descarrilo": {
+          "dur": 1.6,
+          "ini": 14.73015873015873
+        },
+        "guardagujas/voz/emote_en_hora": {
+          "dur": 0.5639909297052155,
+          "ini": 16.35265306122449
+        },
+        "guardagujas/voz/emote_enojo": {
+          "dur": 0.5069160997732426,
+          "ini": 16.938956916099773
+        },
+        "guardagujas/voz/emote_negar": {
+          "dur": 0.4179138321995465,
+          "ini": 17.47301587301587
+        },
+        "guardagujas/voz/emote_pregunta": {
+          "dur": 0.4848299319727891,
+          "ini": 17.922902494331066
+        },
+        "guardagujas/voz/emote_resoplido": {
+          "dur": 0.9,
+          "ini": 18.442448979591838
+        },
+        "guardagujas/voz/emote_risa": {
+          "dur": 0.8143537414965987,
+          "ini": 19.365442176870747
+        },
+        "guardagujas/voz/emote_saludo": {
+          "dur": 0.40861678004535146,
+          "ini": 20.215873015873015
+        },
+        "guardagujas/voz/emote_silbato": {
+          "dur": 1.3,
+          "ini": 20.648344671201816
+        },
+        "guardagujas/voz/emote_sorpresa": {
+          "dur": 0.32537414965986394,
+          "ini": 21.980589569160998
+        },
+        "guardagujas/voz/emote_triste": {
+          "dur": 0.6797732426303855,
+          "ini": 22.320181405895692
+        },
+        "guardagujas/voz/hablar_1": {
+          "dur": 1.031700680272109,
+          "ini": 23.031292517006804
+        },
+        "guardagujas/voz/hablar_2": {
+          "dur": 1.4997278911564627,
+          "ini": 24.084897959183674
+        },
+        "guardagujas/voz/hablar_3": {
+          "dur": 1.8459183673469388,
+          "ini": 25.611609977324264
+        },
+        "guardagujas/voz/silaba_01": {
+          "dur": 0.24099773242630385,
+          "ini": 27.48952380952381
+        },
+        "guardagujas/voz/silaba_02": {
+          "dur": 0.18891156462585035,
+          "ini": 27.753650793650795
+        },
+        "guardagujas/voz/silaba_03": {
+          "dur": 0.2452607709750567,
+          "ini": 27.965532879818593
+        },
+        "guardagujas/voz/silaba_04": {
+          "dur": 0.1991156462585034,
+          "ini": 28.232562358276645
+        },
+        "guardagujas/voz/silaba_05": {
+          "dur": 0.18,
+          "ini": 28.45605442176871
+        },
+        "guardagujas/voz/silaba_06": {
+          "dur": 0.1892063492063492,
+          "ini": 28.65922902494331
+        },
+        "guardagujas/voz/silaba_07": {
+          "dur": 0.1882312925170068,
+          "ini": 28.871111111111112
+        },
+        "guardagujas/voz/silaba_08": {
+          "dur": 0.22403628117913832,
+          "ini": 29.082993197278913
+        },
+        "guardagujas/voz/silaba_09": {
+          "dur": 0.23192743764172336,
+          "ini": 29.3297052154195
+        },
+        "guardagujas/voz/silaba_10": {
+          "dur": 0.18657596371882088,
+          "ini": 29.58512471655329
+        }
+      },
+      "duracion": 29.781043083900226
+    },
+    "duelo_juego": {
+      "archivos": {
+        "duelo/juego/ambiente_bucle": {
+          "dur": 10,
+          "ini": 0
+        },
+        "duelo/juego/aplauso_publico": {
+          "dur": 2.965873015873016,
+          "ini": 10.0281179138322
+        },
+        "duelo/juego/choque": {
+          "dur": 0.8329705215419501,
+          "ini": 13.008979591836734
+        },
+        "duelo/juego/choque_doble": {
+          "dur": 0.8631972789115646,
+          "ini": 13.87392290249433
+        },
+        "duelo/juego/choque_muro": {
+          "dur": 0.8645124716553289,
+          "ini": 14.756281179138321
+        },
+        "duelo/juego/cuenta_1": {
+          "dur": 0.6,
+          "ini": 15.653151927437642
+        },
+        "duelo/juego/cuenta_2": {
+          "dur": 0.6,
+          "ini": 16.274285714285714
+        },
+        "duelo/juego/cuenta_3": {
+          "dur": 0.6,
+          "ini": 16.909931972789117
+        },
+        "duelo/juego/cuenta_ya": {
+          "dur": 1,
+          "ini": 17.545578231292517
+        },
+        "duelo/juego/dorado_segmento": {
+          "dur": 1.5637641723356008,
+          "ini": 18.575963718820862
+        },
+        "duelo/juego/eliminado": {
+          "dur": 1.3999773242630384,
+          "ini": 20.160725623582767
+        },
+        "duelo/juego/giro_1": {
+          "dur": 0.16666666666666666,
+          "ini": 21.574240362811793
+        },
+        "duelo/juego/giro_2": {
+          "dur": 0.1656689342403628,
+          "ini": 21.774512471655328
+        },
+        "duelo/juego/giro_3": {
+          "dur": 0.16510204081632654,
+          "ini": 21.957369614512473
+        },
+        "duelo/juego/giro_dorado": {
+          "dur": 1,
+          "ini": 22.140226757369614
+        },
+        "duelo/juego/giro_encolado": {
+          "dur": 0.05,
+          "ini": 23.16480725623583
+        },
+        "duelo/juego/musica_100_bucle": {
+          "dur": 9.6,
+          "ini": 23.2431746031746
+        },
+        "duelo/juego/musica_112_bucle": {
+          "dur": 8.571428571428571,
+          "ini": 32.864943310657594
+        },
+        "duelo/juego/musica_124_bucle": {
+          "dur": 7.741927437641723,
+          "ini": 41.45342403628118
+        },
+        "duelo/juego/musica_136_bucle": {
+          "dur": 7.058820861678004,
+          "ini": 49.21469387755102
+        },
+        "duelo/juego/nota_dorada": {
+          "dur": 0.9,
+          "ini": 56.3025850340136
+        },
+        "duelo/juego/palanca_bots_off": {
+          "dur": 0.16811791383219954,
+          "ini": 57.23428571428571
+        },
+        "duelo/juego/palanca_bots_on": {
+          "dur": 0.1745578231292517,
+          "ini": 57.43746031746032
+        },
+        "duelo/juego/publico_uy": {
+          "dur": 1.986530612244898,
+          "ini": 57.637732426303856
+        },
+        "duelo/juego/puerta_salida": {
+          "dur": 0.4958049886621315,
+          "ini": 59.65206349206349
+        },
+        "duelo/juego/pulso_acento": {
+          "dur": 0.25,
+          "ini": 60.1687074829932
+        },
+        "duelo/juego/pulso_tic": {
+          "dur": 0.05,
+          "ini": 60.453151927437645
+        },
+        "duelo/juego/racha_dorada": {
+          "dur": 1.2099773242630385,
+          "ini": 60.528616780045354
+        },
+        "duelo/juego/resultado_suave": {
+          "dur": 1.3999773242630384,
+          "ini": 61.76798185941043
+        },
+        "duelo/juego/ronda_fin": {
+          "dur": 0.9,
+          "ini": 63.19310657596372
+        },
+        "duelo/juego/sello_rango": {
+          "dur": 0.24956916099773244,
+          "ini": 64.10739229024944
+        },
+        "duelo/juego/tempo_sube": {
+          "dur": 1.125328798185941,
+          "ini": 64.37151927437641
+        },
+        "duelo/juego/ui_click": {
+          "dur": 0.06,
+          "ini": 65.52090702947845
+        },
+        "duelo/juego/ui_hover": {
+          "dur": 0.04,
+          "ini": 65.59927437641723
+        },
+        "duelo/juego/unirse": {
+          "dur": 0.5,
+          "ini": 65.67473922902494
+        },
+        "duelo/juego/victoria": {
+          "dur": 3.6884807256235828,
+          "ini": 66.19138321995464
+        }
+      },
+      "duracion": 69.90222222222222
+    },
+    "duelo_paco": {
+      "archivos": {
+        "paco_bocina/sfx/paso_1": {
+          "dur": 0.05997732426303855,
+          "ini": 0
+        },
+        "paco_bocina/sfx/paso_2": {
+          "dur": 0.05997732426303855,
+          "ini": 0.0783673469387755
+        },
+        "paco_bocina/sfx/paso_3": {
+          "dur": 0.0599546485260771,
+          "ini": 0.156734693877551
+        },
+        "paco_bocina/voz/emote_afirmar": {
+          "dur": 0.3389342403628118,
+          "ini": 0.23510204081632652
+        },
+        "paco_bocina/voz/emote_bostezo": {
+          "dur": 0.9113605442176871,
+          "ini": 0.6008163265306122
+        },
+        "paco_bocina/voz/emote_enojo": {
+          "dur": 0.37746031746031744,
+          "ini": 1.5412244897959184
+        },
+        "paco_bocina/voz/emote_gooool": {
+          "dur": 1.0580045351473923,
+          "ini": 1.9475736961451247
+        },
+        "paco_bocina/voz/emote_graznido": {
+          "dur": 0.5579818594104309,
+          "ini": 3.0243990929705213
+        },
+        "paco_bocina/voz/emote_negar": {
+          "dur": 0.32503401360544215,
+          "ini": 3.607800453514739
+        },
+        "paco_bocina/voz/emote_pregunta": {
+          "dur": 0.3722675736961451,
+          "ini": 3.9502947845804988
+        },
+        "paco_bocina/voz/emote_risa": {
+          "dur": 0.6665986394557823,
+          "ini": 4.339229024943311
+        },
+        "paco_bocina/voz/emote_saludo": {
+          "dur": 0.3100907029478458,
+          "ini": 5.027120181405896
+        },
+        "paco_bocina/voz/emote_sorpresa": {
+          "dur": 0.24095238095238095,
+          "ini": 5.366712018140589
+        },
+        "paco_bocina/voz/emote_triste": {
+          "dur": 0.5109297052154195,
+          "ini": 5.636643990929705
+        },
+        "paco_bocina/voz/emote_uuuy": {
+          "dur": 0.5,
+          "ini": 6.161995464852608
+        },
+        "paco_bocina/voz/hablar_1": {
+          "dur": 0.623015873015873,
+          "ini": 6.681541950113378
+        },
+        "paco_bocina/voz/hablar_2": {
+          "dur": 0.688185941043084,
+          "ini": 7.340408163265306
+        },
+        "paco_bocina/voz/hablar_3": {
+          "dur": 0.9948072562358277,
+          "ini": 8.045714285714286
+        },
+        "paco_bocina/voz/silaba_01": {
+          "dur": 0.08968253968253968,
+          "ini": 9.064489795918368
+        },
+        "paco_bocina/voz/silaba_02": {
+          "dur": 0.07317460317460317,
+          "ini": 9.18639455782313
+        },
+        "paco_bocina/voz/silaba_03": {
+          "dur": 0.08217687074829932,
+          "ini": 9.285079365079365
+        },
+        "paco_bocina/voz/silaba_04": {
+          "dur": 0.09251700680272108,
+          "ini": 9.395374149659864
+        },
+        "paco_bocina/voz/silaba_05": {
+          "dur": 0.0990249433106576,
+          "ini": 9.502766439909298
+        },
+        "paco_bocina/voz/silaba_06": {
+          "dur": 0.10040816326530612,
+          "ini": 9.627573696145125
+        },
+        "paco_bocina/voz/silaba_07": {
+          "dur": 0.098140589569161,
+          "ini": 9.752380952380953
+        },
+        "paco_bocina/voz/silaba_08": {
+          "dur": 0.07727891156462585,
+          "ini": 9.882993197278912
+        },
+        "paco_bocina/voz/silaba_09": {
+          "dur": 0.07662131519274376,
+          "ini": 9.990385487528345
+        },
+        "paco_bocina/voz/silaba_10": {
+          "dur": 0.09938775510204081,
+          "ini": 10.08907029478458
+        }
+      },
+      "duracion": 10.197913832199546
+    },
+    "duelo_tomasa": {
+      "archivos": {
+        "tomasa_remaches/sfx/paso_1": {
+          "dur": 0.16997732426303855,
+          "ini": 0
+        },
+        "tomasa_remaches/sfx/paso_2": {
+          "dur": 0.16997732426303855,
+          "ini": 0.18866213151927438
+        },
+        "tomasa_remaches/sfx/paso_3": {
+          "dur": 0.16961451247165532,
+          "ini": 0.37732426303854877
+        },
+        "tomasa_remaches/voz/emote_afirmar": {
+          "dur": 0.3980045351473923,
+          "ini": 0.5688888888888889
+        },
+        "tomasa_remaches/voz/emote_bostezo": {
+          "dur": 1.1180045351473924,
+          "ini": 0.9810430839002268
+        },
+        "tomasa_remaches/voz/emote_enojo": {
+          "dur": 0.46800453514739226,
+          "ini": 2.1333333333333333
+        },
+        "tomasa_remaches/voz/emote_negar": {
+          "dur": 0.39,
+          "ini": 2.6238548752834467
+        },
+        "tomasa_remaches/voz/emote_pregunta": {
+          "dur": 0.44700680272108845,
+          "ini": 3.030204081632653
+        },
+        "tomasa_remaches/voz/emote_refunfuno": {
+          "dur": 0.7380045351473923,
+          "ini": 3.5062131519274375
+        },
+        "tomasa_remaches/voz/emote_resoplo": {
+          "dur": 0.7697732426303855,
+          "ini": 4.269569160997732
+        },
+        "tomasa_remaches/voz/emote_risa": {
+          "dur": 0.7699092970521542,
+          "ini": 5.061950113378685
+        },
+        "tomasa_remaches/voz/emote_risa_ronca": {
+          "dur": 0.8050113378684808,
+          "ini": 5.854331065759637
+        },
+        "tomasa_remaches/voz/emote_saludo": {
+          "dur": 0.37900226757369615,
+          "ini": 6.684444444444445
+        },
+        "tomasa_remaches/voz/emote_sorpresa": {
+          "dur": 0.3,
+          "ini": 7.093696145124716
+        },
+        "tomasa_remaches/voz/emote_triste": {
+          "dur": 0.6290022675736961,
+          "ini": 7.418775510204082
+        },
+        "tomasa_remaches/voz/hablar_1": {
+          "dur": 0.8902947845804988,
+          "ini": 8.08344671201814
+        },
+        "tomasa_remaches/voz/hablar_2": {
+          "dur": 1.2022222222222223,
+          "ini": 8.989024943310657
+        },
+        "tomasa_remaches/voz/hablar_3": {
+          "dur": 1.3305895691609977,
+          "ini": 10.21968253968254
+        },
+        "tomasa_remaches/voz/silaba_01": {
+          "dur": 0.0817233560090703,
+          "ini": 11.569342403628118
+        },
+        "tomasa_remaches/voz/silaba_02": {
+          "dur": 0.08975056689342403,
+          "ini": 11.67092970521542
+        },
+        "tomasa_remaches/voz/silaba_03": {
+          "dur": 0.08020408163265307,
+          "ini": 11.781224489795918
+        },
+        "tomasa_remaches/voz/silaba_04": {
+          "dur": 0.09811791383219955,
+          "ini": 11.891519274376417
+        },
+        "tomasa_remaches/voz/silaba_05": {
+          "dur": 0.10768707482993198,
+          "ini": 12.022131519274376
+        },
+        "tomasa_remaches/voz/silaba_06": {
+          "dur": 0.12027210884353741,
+          "ini": 12.144036281179138
+        },
+        "tomasa_remaches/voz/silaba_07": {
+          "dur": 0.11396825396825397,
+          "ini": 12.28625850340136
+        },
+        "tomasa_remaches/voz/silaba_08": {
+          "dur": 0.09707482993197279,
+          "ini": 12.413968253968253
+        },
+        "tomasa_remaches/voz/silaba_09": {
+          "dur": 0.09027210884353741,
+          "ini": 12.544580498866214
+        },
+        "tomasa_remaches/voz/silaba_10": {
+          "dur": 0.1526984126984127,
+          "ini": 12.654875283446712
+        }
+      },
+      "duracion": 12.83047619047619
+    }
+  }
+}

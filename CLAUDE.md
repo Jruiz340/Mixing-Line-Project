@@ -66,6 +66,14 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   HISTORIA «La Última Nota» (fase 1 de 14) en `historia/`. Índice general: `ENTREGAS.md`.
   El dueño mandará más cosas; luego, trabajar los juegos y seguir su plan.
   (etiqueta `RuedaGira`, AmbienteZonas), silos distintos. README "Pulido".
+- 28/11 (el dueño: "a trabajar", por orden): HECHO el DUELO DE LÍNEAS (minijuego 3;
+  README "EL DUELO DE LÍNEAS"): zona en el prado de la antigua Lluvia (grid 35.5,
+  6.5, sin solapes comprobados), `MinijuegoDuelo` + `DueloUI`, `DueloService`,
+  imágenes y sonidos subidos, pago `"duelo"`, prueba `Duelo.spec` (Studio 437/437).
+  SIN publicar. SIGUIENTE: la ORQUESTA (su prado ya es del Duelo: buscar sitio
+  libre de verdad, la zona puede ir girada; el dueño: "cuidado con el espacio del
+  mapa, puedes hacer cosas bajo tierra o elevadas"), luego Campanería y la historia.
+  Si Studio se reinicia, comprobar que Rojo reconectó (los cambios no llegan).
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
   se abren; `Puerta_/Dentro_/Alto_` en PueblosZonas), botón "Saludar", martillo

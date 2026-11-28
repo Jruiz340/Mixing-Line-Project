@@ -17,3 +17,4 @@
 - [Niveles al final, a propósito](estrategia-niveles-al-final.md) — el dueño pule primero lo de fuera; niveles = lo más difícil, uno por tanda; él prueba casi todo; sesión multijugador futura
 - [Zonas cerradas](zonas-cerradas.md) — 21/11: solo el dueño entra a los biomas; se abrirán con niveles (Lobby.ZONE_UNLOCK, ZonasService)
 - [Ejemplos, no plantillas](ejemplos-no-literales.md) — un ejemplo del dueño (la cueva) es para la zona que encaje; cada zona lo suyo
+- [Espacio del mapa](espacio-del-mapa.md) — cuidar el espacio; comprobar 0 solapes con la zona girada; si no cabe, bajo tierra o en alto

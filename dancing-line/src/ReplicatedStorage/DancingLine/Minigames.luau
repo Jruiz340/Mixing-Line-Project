@@ -138,6 +138,10 @@ Minigames.GAMES = {
 	-- 24 como mucho = 12 notas por ronda; el servidor lo recorta además con lo
 	-- que validó él (CombaServidor.scoreMaximo, en ProgressService)
 	comba = { rate = 0.5, cap = 24, cooldown = 30 },
+	-- EL DUELO DE LÍNEAS: el cliente manda lo que ganó en la partida
+	-- (min(25, 2 + puntos // 6 + 7 si gana), DueloLogica); el servidor lo
+	-- recorta con lo que simuló él (DueloServidor.scoreMaximo, en ProgressService)
+	duelo = { rate = 1, cap = 25, cooldown = 60 },
 	-- Los juegos de mesa del club (los cobra el servidor, BoardService:
 	-- ganar a una persona 15, empatar 5, ganar a la maquina 5).
 	mesa = { rate = 1, cap = 15, cooldown = 120 },

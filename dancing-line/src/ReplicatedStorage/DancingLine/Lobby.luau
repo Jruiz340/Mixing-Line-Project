@@ -320,9 +320,18 @@ Lobby.MINIGAMES = {
 	-- (19/11/2026) LA COMBA DE LOS GOLEMS (minijuego 2 de 5), donde estaba
 	-- Baldosas locas: zona de 44 x 44 (Minijuegos/Comba/ConstruirZonaComba)
 	comba = { at = { 45.5, 45.5 }, pathFrom = { 37.5, 37.5 }, radius = 7.5, reach = 23 },
+	-- (28/11/2026) EL DUELO DE LÍNEAS (minijuego 3 de 5): el paquete lo ponía
+	-- donde el Laberinto, pero allí está la Galería; su pista de 85 x 85 solo
+	-- cabe en el prado de la antigua Lluvia de notas (el único claro tan grande
+	-- del parque: comprobado con Play). Zona: Minijuegos/Duelo/ConstruirZonaDuelo
+	-- (28/11/2026) un poco al sur y al este del prado de la Lluvia: en {35, 9}
+	-- el palco y las gradas pisaban la cabaña de donadores y la tienda (la pista
+	-- va girada 45°: sus torres de las esquinas llegan a ~60 studs del centro).
+	-- Comprobado con Play: ninguna pieza se toca con nada del parque.
+	duelo = { at = { 35.5, 6.5 }, pathFrom = { 26, 14 }, radius = 11, reach = 46 },
 }
 Lobby.SITIOS_LIBRES = {
-	{ at = { 36, 4 }, radius = 9 }, -- donde estaba Lluvia de notas
+	-- (28/11/2026) el prado de Lluvia de notas ya es del Duelo de Líneas
 }
 --[[
 	(18/11/2026) LA GALERÍA DE JUEGOS, BAJO TIERRA. El dueño: "unos 20
@@ -5214,6 +5223,17 @@ local function minigames(model)
 		group.Parent = model
 		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Comba"):WaitForChild("ConstruirZonaComba"))
 		CZ.construir(gameFrame("comba"), group)
+	end
+	-- (28/11/2026) EL DUELO DE LÍNEAS (minijuego 3 de 5): el pabellón, la pista
+	-- de 24 x 24 casillas, los palcos, el marcador, el metrónomo y las anclas;
+	-- la cola y las rondas, en el servidor (DueloService); el juego, en el
+	-- cliente (MinijuegoDuelo)
+	do
+		local group = Instance.new("Model")
+		group.Name = "Game_duelo"
+		group.Parent = model
+		local CZ = require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("Duelo"):WaitForChild("ConstruirZonaDuelo"))
+		CZ.construir(gameFrame("duelo"), group)
 	end
 	-- la Galería (donde estaba el laberinto)
 	galeria(model)

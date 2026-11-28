@@ -16,8 +16,10 @@ local RegistroRitmo = {}
 local hecho = false
 
 RegistroRitmo.FUENTES = {
-	GolemsData = { "GolemsDataRitmo", "GolemsDataComba" },
-	PersonajesData = { "PersonajesDataRitmo", "PersonajesDataComba" },
+	-- (Mixing Line, 28/11/2026) v3 de los paquetes del Duelo, la Orquesta y la
+	-- Campanería, juntas: las que falten en la carpeta se ignoran
+	GolemsData = { "GolemsDataRitmo", "GolemsDataComba", "GolemsDataDuelo", "GolemsDataOrquesta", "GolemsDataCampanas" },
+	PersonajesData = { "PersonajesDataRitmo", "PersonajesDataComba", "PersonajesDataDuelo", "PersonajesDataOrquesta", "PersonajesDataCampanas" },
 }
 
 local function fusionar(destinoNombre: string, origenNombre: string): number

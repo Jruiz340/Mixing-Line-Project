@@ -6926,3 +6926,62 @@ nada moviéndose en el cielo. Lo hecho:
 - **Nombres repetidos** que confundían a los noobs (iban al sitio equivocado y la puerta no se abría):
   - el aserradero grande del otoño ahora se llama "Serreria" (la casa del pueblo sigue siendo "Aserradero");
   - la casa "Mercado" del otoño es ahora el "ALMACÉN" (así no choca con los puestos).
+
+### EL DUELO DE LÍNEAS, minijuego 3 de 5 (28/11/2026; paquete del dueño en 8 zips, `assets/minijuegos/3-duelo`, guía `IMPLEMENTACION.md`; el dueño: "bueno listo, a trabajar"; visto con Play)
+- **Dónde**: el paquete decía "en lugar del Laberinto", pero ese sitio ya es la
+  Galería. Va en el prado de la antigua Lluvia de notas, un poco al sur y al este
+  (`Lobby.MINIGAMES.duelo`, grid 35.5, 6.5): en el sitio exacto del prado, el
+  palco y las gradas pisaban la cabaña de donadores y la tienda (la pista va
+  girada 45° y sus torres de las esquinas llegan a ~60 studs del centro).
+  **Comprobado con Play: ninguna pieza de la zona se toca con nada del parque.**
+  La zona (544 piezas: pista de 24×24 casillas, 4 palcos, gradas, marcador,
+  metrónomo, palanca de autómatas, 4 marcas de cola) la arma `ConstruirZonaDuelo`
+  en `gameFrame("duelo")`.
+- **Quién**: Don Agujas (golem guardagujas), Paco Bocina (cuervo comentarista) y
+  Tomasa Remaches (mecánica), con sus clips, diálogos y voces
+  (`GolemsDataDuelo`, `PersonajesDataDuelo`, `PersonajesDuelo`, `DialogosDuelo`;
+  `RegistroRitmo` v3 registra los 5 minijuegos de una vez).
+- **El juego** (`Minijuegos/Duelo`: `DueloLogica` reglas, `DueloJuego` cliente,
+  `VFXDuelo` líneas y efectos, `DueloUIConfig` pantallas; servidor
+  `ServerScriptService/Minijuegos/DueloServidor` + `DueloBot`, lo arranca
+  `DueloService`; cliente `MinijuegoDuelo` + `DueloUI`): al pisar una de las 4
+  marcas de la entrada se abre el menú con la COLA de hasta 4; "¡A la pista!" (o
+  pisar la marca) y a los 10 s empieza. Cada jugador va a su palco y dirige su
+  línea: A/D o flechas (en móvil, tocar a un lado) para girar en el SIGUIENTE
+  tiempo; justo en el tiempo = tramo dorado (+3). Muro o rastro = fuera. Gana la
+  última línea; al mejor de 3; cada 32 tiempos más rápido (100 → 136 bpm). Si
+  juegas solo, autómatas de relleno (palanca en el menú o en el pabellón).
+  Premio: `ClaimMinigame("duelo")` (tarifa 1, tope 25, espera 60 s), recortado
+  en el servidor con `DueloServidor.scoreMaximo`; la distancia permitida para
+  cobrar es 64 studs (los palcos están a ~49 del centro).
+- **La pantalla** (`DueloUI`, el constructor de `CombaUI`): las maquetas se
+  completan (nombre de la 4ª plaza, botones de verdad para la X y la palanca, el
+  cartel de aviso y el borde de choque dentro del HUD, la capa de "fuera" en las 4
+  tarjetas). Cola con tú / otro / autómata / libre; tarjetas con emblema y color
+  de cada línea, rondas ganadas y giros dorados; el aro del pulso se cierra hacia
+  el siguiente tiempo; el chevrón de tu lado empuja al girar (dorado si aciertas);
+  avisos de giro dorado, más rápido y fin de ronda; resultados con podio, sello y
+  números.
+- **Arreglos al paquete**:
+  - `ConstruirZonaDuelo`: el ancla `Rejilla_Origen` trae `celda` como número y
+    tumbaba la construcción de TODO el parque;
+  - `DueloBot` buscaba `DueloLogica` a su lado (aquí vive en ReplicatedStorage) y
+    dejaba al servidor esperando para siempre;
+  - durante la ronda los personajes ya no sacan bocadillos (tapaban las flechas y,
+    en móvil, media pantalla); al empezar cada ronda se callan; hablan en el menú,
+    entre rondas y al final;
+  - de la ronda 2 en adelante ya no avisa "transición no válida juego -> cuenta".
+- **Imágenes**: 100 subidas (83 de pantalla y 17 de efectos), ids en
+  `assets/minijuegos/3-duelo/ids_imagenes.json` → `IdsDuelo` con
+  `tools/minijuegos/ids_duelo.luau`; `VFXDuelo.Texturas` los toma de ahí.
+- **Sonidos**: 131 en 4 hojas subidas (juego con la música a 100/112/124/136 bpm,
+  Don Agujas, Paco y Tomasa; `assets/minijuegos/3-duelo/_hojas`,
+  `plan_hojas_duelo.json`) → `SonidosHojasDuelo` con
+  `tools/minijuegos/hojas_duelo.luau`. Estaban "en revisión" en Roblox al subirlas,
+  y algunas texturas de efectos aún se procesaban al probar.
+- Prueba `Tests/Duelo.spec` = las del paquete (lógica y autómatas) tal cual, con
+  menos partidas; en Studio solo la parte rápida (entera con `lune run tools/test`;
+  la rapidez de decisión, < 20 ms en Lune). Visto con Play: menú, cola con
+  autómata, cuenta atrás, ronda con las líneas, resultados con +4 notas cobradas y
+  "Salir" (todo vuelve a la normalidad). FALTA: probarlo con varios jugadores y que
+  el dueño juegue una partida entera girando de verdad. SIN publicar.

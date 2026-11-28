@@ -3503,6 +3503,9 @@ local function openWorld(worldId, levelId)
 		if lobbyUI.games.comba then
 			lobbyUI.games.comba.stop()
 		end
+		if lobbyUI.games.duelo then
+			lobbyUI.games.duelo.stop()
+		end
 	end
 	worldFilter = worldId
 	selectedIndex = 1
@@ -3543,6 +3546,9 @@ local function openHome(tab)
 		end
 		if lobbyUI.games.comba then
 			lobbyUI.games.comba.stop()
+		end
+		if lobbyUI.games.duelo then
+			lobbyUI.games.duelo.stop()
 		end
 	end
 	worldFilter = nil

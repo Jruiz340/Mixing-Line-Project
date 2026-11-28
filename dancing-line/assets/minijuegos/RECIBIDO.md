@@ -5,7 +5,7 @@ trabajarlos. Aquí queda lo que llegó, dónde está y lo que hay que saber ante
 de empezar. Cuando se trabaje un paquete, su detalle pasa al README del
 proyecto (como el Tambor y la Comba) y aquí se marca como hecho.
 
-## 3 · Duelo de Líneas — recibido el 28/11/2026 (PENDIENTE, esperar el aviso)
+## 3 · Duelo de Líneas — recibido el 28/11/2026 (HECHO el 28/11: ver el README, "EL DUELO DE LÍNEAS")
 
 Llegó en 8 zips (`duelo_1_zona` … `duelo_6_vfx_codigo`). Ya están
 descomprimidos y ordenados en `3-duelo/`, con la misma forma que `1-tambor/` y
@@ -15,7 +15,7 @@ descomprimidos y ordenados en `3-duelo/`, con la misma forma que `1-tambor/` y
 - Es un minijuego de 2-4 líneas en una pista de 24×24 casillas, al compás.
   Tocar es girar, y si aciertas el tiempo es un giro dorado. Se juega al mejor
   de 3, con bots de relleno.
-- **Sustituye al LABERINTO** (id de cobro `"maze"`), en el mismo claro.
+- **Sustituye al LABERINTO** (id de cobro `"maze"`), en el mismo claro. (Al final: clave `"duelo"` y en el prado de la antigua Lluvia, porque el sitio del Laberinto ya es la Galería.)
 
 | Carpeta | Qué hay |
 |---|---|
@@ -46,7 +46,7 @@ descomprimidos y ordenados en `4-orquesta/`: 327 archivos, unos 68 MB.
 - El director da la entrada deslizando hacia esa sección justo a tiempo, y las
   entradas encadenadas suman Armonía.
 - El público hace palmas a tiempo y llena el Ovaciómetro.
-- **Sustituye a LLUVIA DE NOTAS** (id de cobro `"notes"`), en su mismo prado.
+- **Sustituye a LLUVIA DE NOTAS** (id de cobro `"notes"`), en su mismo prado. (OJO: ese prado ya es del Duelo. Buscar otro sitio de verdad libre, contando que la zona puede ir girada; si no cabe, bajo tierra o en alto, como pide el dueño.)
 
 | Carpeta | Qué hay |
 |---|---|

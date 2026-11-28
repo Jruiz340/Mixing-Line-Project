@@ -902,6 +902,15 @@ function LobbyGames.start(ctx)
 		})
 	end)
 
+	-- (28/11/2026) el tercero: EL DUELO DE LÍNEAS
+	pcall(function()
+		self.duelo = require(script.Parent:WaitForChild("MinijuegoDuelo")).start({
+			gui = ctx.gui,
+			toast = ctx.toast,
+			offset = ctx.offset,
+		})
+	end)
+
 	function self.step(root)
 		fishing.step(root)
 		if self.tambor then
@@ -909,6 +918,9 @@ function LobbyGames.start(ctx)
 		end
 		if self.comba then
 			self.comba.step(root)
+		end
+		if self.duelo then
+			self.duelo.step(root)
 		end
 		if not self.startedAt then
 			return

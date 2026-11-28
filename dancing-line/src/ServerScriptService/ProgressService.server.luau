@@ -1745,7 +1745,9 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 		return { ok = false }
 	end
 	local flat = (root.Position - Lobby.minigameAt(id)) * Vector3.new(1, 0, 1)
-	if flat.Magnitude > 45 then
+	-- (28/11/2026) en el Duelo se juega desde los palcos de las esquinas de una
+	-- pista de 85 x 85 (a ~56 del centro): allí se deja cobrar hasta 64
+	if flat.Magnitude > (id == "duelo" and 64 or 45) then
 		return { ok = false }
 	end
 	-- (19/11/2026) la Comba: nunca más de lo que el servidor vio saltar
@@ -1755,12 +1757,25 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 		end)
 		score = math.min(tonumber(score) or 0, ok and CS.scoreMaximo(player) or 0)
 	end
+	-- (28/11/2026) el Duelo de Líneas: nunca más de lo que el servidor simuló
+	-- en la última partida terminada (y cada partida se cobra una sola vez)
+	local duelo = nil
+	if id == "duelo" then
+		local ok, DS = pcall(function()
+			return require(script.Parent:WaitForChild("Minijuegos"):WaitForChild("DueloServidor"))
+		end)
+		duelo = ok and DS or nil
+		score = math.min(tonumber(score) or 0, duelo and duelo.scoreMaximo(player) or 0)
+	end
 	local _, data = walletOf(player)
 	local after, notasOrWhy, wait = Minigames.claimGame(data._games, id, score, os.time(), Daily.day())
 	if not after then
 		return { ok = false, why = notasOrWhy, wait = wait }
 	end
 	data._games = after
+	if duelo then
+		duelo.consumir(player)
+	end
 	local notas = notasOrWhy
 	if notas > 0 then
 		local wallet = walletOf(player)
