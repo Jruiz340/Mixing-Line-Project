@@ -18,3 +18,4 @@
 - [Zonas cerradas](zonas-cerradas.md) — 21/11: solo el dueño entra a los biomas; se abrirán con niveles (Lobby.ZONE_UNLOCK, ZonasService)
 - [Ejemplos, no plantillas](ejemplos-no-literales.md) — un ejemplo del dueño (la cueva) es para la zona que encaje; cada zona lo suyo
 - [Espacio del mapa](espacio-del-mapa.md) — cuidar el espacio; comprobar 0 solapes con la zona girada; si no cabe, bajo tierra o en alto
+- [Historia combinada](historia-combinada.md) — 29/11: una sola historia, LORE de base + todo lo de la biblia; LORE.md v2

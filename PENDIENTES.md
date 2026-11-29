@@ -4,14 +4,14 @@
 HECHO (commit; README "HISTORIA «La Última Nota», primera tanda"): los 14
 personajes nuevos (sombra y mentores) y el despertar de los 25 golems en
 `Animales/`, `StoryData` y sus pruebas. Nada visible en el juego todavía.
-PREGUNTADO AL DUEÑO (esperar respuesta antes de seguir con la historia):
-1. `LORE.md` («La Gran Mezcla»: Mezcladores, Fundido) y la biblia («La Última
-   Nota»: Don Sordina, Calderón, Gran Directora) cuentan mundos distintos: ¿la
-   biblia sustituye al LORE, o se adapta a él?
-2. El Foso: ¿la Galería de juegos bajo tierra que ya existe, o el Foso nuevo de
-   la Fase 7 (trampilla del Escenario)?
-3. El modo Espejo y el Dúo de pareja NO existen en el juego (solo el Dúo del
-   Tambor): ¿se hacen nuevos o se quitan de la historia?
+RESPONDIDO por el dueño (29/11): UNA sola historia, el LORE como base y todo lo
+de la biblia dentro. HECHO: `LORE.md` v2 (el v1 en `docs/LORE_v1_hasta_29nov.md`).
+SIGUE PREGUNTADO (LORE.md, sección 13):
+1. El Foso: propuesta = la Galería de juegos es su primera sala; más abajo, la
+   Cámara del Eco y la bajada al Volcán. ¿Vale?
+2. El modo Espejo y el Dúo de pareja NO existen en el juego (solo el Dúo del
+   Tambor): ¿se hacen nuevos o se dejan para después?
+Y que el dueño lea `LORE.md` v2 y diga qué cambiar.
 Además: la biblia usa niveles que ya no están (Teclas de Marfil, Ciudad de Neón);
 los de ahora son Primera Luz, Ruta de Ámbar, La Fragua... (los niveles van al
 final, a propósito). Las Lucero miran al revés que los demás personajes.

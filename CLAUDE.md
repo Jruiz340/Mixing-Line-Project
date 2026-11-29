@@ -90,8 +90,11 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   tanda"): los 14 personajes (sombra + mentores) y el despertar de los 25 golems
   en `Animales/` (ConstruirAnimal parcheado a mano), `StoryData`, pruebas
   `Story.spec` y `HistoriaPersonajes.spec` (Studio 437/437). Nada visible aún. SIN
-  publicar. ESPERANDO al dueño: ¿biblia o LORE.md?, ¿Foso = Galería o nuevo?,
-  ¿Espejo y Dúo de pareja (no existen)? (PENDIENTES, sección más nueva).
+  publicar. Luego, el dueño: UNA sola historia (LORE de base + toda la biblia):
+  HECHO `LORE.md` v2 (manda sobre todo texto; v1 en `docs/`). Falta que lo lea, y
+  confirmar el Foso (= Galería, propuesta) y Espejo/Dúo de pareja (no existen).
+  SIGUIENTE: las Fases 6 (Gran Teclado, Escenario, Calderón), 7 (Muelle,
+  Mirador, Foso, Cámara del Eco) y 8-9 (escenas), en tandas y según `LORE.md` v2.
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

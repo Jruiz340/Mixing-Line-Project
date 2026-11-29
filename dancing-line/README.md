@@ -7088,3 +7088,21 @@ nada moviéndose en el cielo. Lo hecho:
 - FALTA decidir con el dueño (PENDIENTES): si la biblia sustituye a `LORE.md`
   (cuentan mundos distintos), el Foso (la Galería que ya existe o el nuevo), y el
   modo Espejo y el Dúo de pareja, que no existen en el juego.
+
+### UNA SOLA HISTORIA: `LORE.md` v2 (29/11/2026; el dueño: "combinar ambas historias en una sola historia con sentido, predominando un poquito más la de nuestro lore")
+- `LORE.md` reescrito (el v1, en `docs/LORE_v1_hasta_29nov.md`). Base del LORE:
+  la Partitura, las 7 Pistas, el Pentagrama, el Núcleo y la Mesa Mayor, Coda y
+  Lira, Aria, el Fundido, el Silencio, la Línea (la última nota de Lira, el
+  secreto del final) y la frase "Ninguna canción es eterna. Por eso se toca."
+- De la biblia, todo dentro: el Gran Teatro (en el Núcleo), Madama Batuta, Don
+  Sordina y el Calderón (Coda bajó el fader; Sordina hizo eterna la pausa: el
+  mismo miedo, dos caras), los Mudos (= los Enmudecidos), Lucero (la aprendiz de
+  Aria) y Pinta, los cinco mentores (uno por Pista), las 25 teclas-golem
+  repartidas por Pista, el día como reloj (un cielo por Pista), el Concertino =
+  nivel del Guardián Mayor, las 10 Páginas, el Gran Teclado y el Escenario en el
+  Campamento, el Foso (la Galería como primera sala, propuesta), el final de la
+  fermata (Coda sube el fader, Sordina suelta el Calderón, Lucero toca la nota
+  26), el Final B y el Bis.
+- Pendiente: que el dueño lo lea; confirmar el Foso y los modos Espejo y Dúo de
+  pareja. `StoryData` sigue los 5 actos de la biblia: se reordenará cuando se
+  lleve la historia al juego.
