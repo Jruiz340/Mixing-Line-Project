@@ -27,11 +27,23 @@ local GolemsData = if modGolems then require(modGolems :: ModuleScript) :: any e
 -- (18/11/2026) los personajes (PersonajesData, mismo formato; p. ej. "novia")
 local modPersonajes = script.Parent:FindFirstChild("PersonajesData")
 local PersonajesData = if modPersonajes then require(modPersonajes :: ModuleScript) :: any else {}
+-- (29/11/2026) los personajes de la historia «La Última Nota» (opcionales):
+-- "sombra_<nombre>" en PersonajesHistoriaData (Sordina, los Mudos, Batuta) y
+-- "mentor_<nombre>" en MentoresData (los mentores, Pinta, Lucero); se buscan
+-- después de los animales, los golems y los personajes. (El parche de las
+-- fases 2 y 3, aplicado a mano: su ConstruirAnimal era de una copia antigua.)
+local modHistoria = script.Parent:FindFirstChild("PersonajesHistoriaData")
+local HistoriaData = if modHistoria then require(modHistoria :: ModuleScript) :: any else {}
+local modMentores = script.Parent:FindFirstChild("MentoresData")
+local MentoresData = if modMentores then require(modMentores :: ModuleScript) :: any else {}
+local function esHistoria(t: any): boolean
+	return t == "sombra" or t == "mentor" or t == "mascota"
+end
 
 local CA = {}
 
 function CA.datos(especie: string): any
-	return AnimalesData[especie] or GolemsData[especie] or PersonajesData[especie]
+	return AnimalesData[especie] or GolemsData[especie] or PersonajesData[especie] or HistoriaData[especie] or MentoresData[especie]
 end
 
 local function cf(c: { number }, r: { number }): CFrame
@@ -125,14 +137,14 @@ local ORDEN = { "body", "neck", "head", "earL", "earR", "jaw", "jawL", "jawR", "
 -- (AnimalAnimator) escala con ella las traslaciones de los clips y la
 -- velocidad (atributo "Escala").
 function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala: number?): Model
-	local d = AnimalesData[especie] or GolemsData[especie] or PersonajesData[especie]
+	local d = AnimalesData[especie] or GolemsData[especie] or PersonajesData[especie] or HistoriaData[especie] or MentoresData[especie]
 	assert(d, "[ConstruirAnimal] especie desconocida: " .. especie)
 	local e = escala or 1
 	local function cf(c: { number }, r: { number }): CFrame
 		return CFrame.new(c[1] * e, c[2] * e, c[3] * e) * CFrame.Angles(math.rad(r[1]), math.rad(r[2]), math.rad(r[3]))
 	end
 	local modelo = Instance.new("Model")
-	modelo.Name = (if d.tipo == "golem" then "" else "Animal_") .. especie
+	modelo.Name = (if d.tipo == "golem" or esHistoria(d.tipo) then "" else "Animal_") .. especie
 	local raiz = parteInvisible("Raiz", origen, modelo)
 	raiz.Anchored = true
 	modelo.PrimaryPart = raiz
@@ -178,7 +190,7 @@ function CA.construir(especie: string, origen: CFrame, padre: Instance?, escala:
 		if p.reflectance then part.Reflectance = p.reflectance end
 		if p.transparency then part.Transparency = p.transparency end
 		part.CastShadow = p.group == "body" or p.group == "head" or p.group == "neck"
-			or (d.tipo == "golem" and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))
+			or ((d.tipo == "golem" or esHistoria(d.tipo)) and (p.group == "armL" or p.group == "armR" or p.group == "legL" or p.group == "legR"))
 		local w = Instance.new("Weld")
 		w.Part0 = pivotes[p.group]
 		w.Part1 = part

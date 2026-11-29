@@ -7060,3 +7060,31 @@ nada moviéndose en el cielo. Lo hecho:
 - **PUBLICADO** a petición del dueño (28/11, "sigue y publica"): la Orquesta a las
   21:54 UTC y la Campanería a las 22:36 UTC (guardado v1012; registro de Studio:
   "Publish succeeded").
+
+### HISTORIA «La Última Nota», primera tanda: los personajes y los datos (29/11/2026; el dueño: "sigue trabajando"; visto con Play)
+- Siguiendo el orden que recomienda la propia biblia (personajes primero), sin
+  tocar nada visible del juego ni el LORE:
+  - **ConstruirAnimal** ya sabe construir los personajes de la historia
+    (`PersonajesHistoriaData`: "sombra_<nombre>"; `MentoresData`:
+    "mentor_<nombre>"). El parche de las fases 2-3 se aplicó a mano: su
+    `ConstruirAnimal` era de una copia antigua.
+  - **La sombra** (Fase 2 datos + Fase 4 v2 clips y `Sombra`): Don Sordina, los
+    Mudos Raso, Plomo y Polilla, Madama Batuta despierta y dormida.
+  - **Los mentores** (Fase 3 datos y `Mentor` + Fase 5 clips): Doña Concha, Doña
+    Tarabita, Capitana Diapasón, Maruja Cantera, Aníbal Barlovento, Pinta,
+    Lucero y Lucero sin voz.
+  - **Los 25 golems**: sus clips de la Fase 5, comprobados uno por uno contra los
+    nuestros: idénticos, más el clip nuevo `despertar_historia`. Y
+    `GolemHistoria` + `EscenasClips` (el índice de escenas de la Fase 5).
+  - **StoryData** (los datos puros de la historia: 33 niveles, 25 teclas,
+    desbloqueos, escenas, Páginas, logros, títulos) en `DancingLine/StoryData`.
+- Pruebas nuevas: `Story.spec` (la del paquete) y `HistoriaPersonajes.spec` (cada
+  personaje con sus grupos y clips; los 25 despertares). Studio 437/437.
+- Visto con Play: los 14 personajes construidos en fila sobre una tarima
+  (temporal, ya quitada), sin errores. A revisar: las dos Lucero salen mirando al
+  lado contrario que los demás con el mismo giro.
+- (Studio se había reiniciado y Rojo no estaba en marcha: se arrancó `rojo serve`
+  y se conectó el plugin con "Connect" y "Accept", con permiso del dueño.)
+- FALTA decidir con el dueño (PENDIENTES): si la biblia sustituye a `LORE.md`
+  (cuentan mundos distintos), el Foso (la Galería que ya existe o el nuevo), y el
+  modo Espejo y el Dúo de pareja, que no existen en el juego.

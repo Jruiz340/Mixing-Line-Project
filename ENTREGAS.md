@@ -6,15 +6,15 @@ proyecto y aquí se marca como hecho.
 
 | Fecha | Qué | Dónde | Estado |
 |---|---|---|---|
-| 28/11/2026 | Minijuego 3 · Duelo de Líneas (8 zips) | `dancing-line/assets/minijuegos/3-duelo/` | Recibido, sin trabajar |
-| 28/11/2026 | Minijuego 4 · La Orquesta del Granero (8 zips) | `dancing-line/assets/minijuegos/4-orquesta/` | Recibido, sin trabajar |
-| 28/11/2026 | Minijuego 5 · La Campanería (8 zips) | `dancing-line/assets/minijuegos/5-campanas/` | Recibido, sin trabajar |
-| 28/11/2026 | **Historia «La Última Nota» · Fase 1: la biblia** (2 zips) | `historia/` | Recibido, sin trabajar |
-| 28/11/2026 | Historia · Fase 2: personajes de la sombra (3 zips) | `historia/fase2-sombra/` | Recibido, sin trabajar |
-| 28/11/2026 | Historia · Fase 3: mentores, Pinta y Lucero (3 zips) | `historia/fase3-mentores/` | Recibido, sin trabajar |
+| 28/11/2026 | Minijuego 3 · Duelo de Líneas (8 zips) | `dancing-line/assets/minijuegos/3-duelo/` | **Hecho y publicado** (28/11) |
+| 28/11/2026 | Minijuego 4 · La Orquesta del Granero (8 zips) | `dancing-line/assets/minijuegos/4-orquesta/` | **Hecho y publicado** (28/11) |
+| 28/11/2026 | Minijuego 5 · La Campanería (8 zips) | `dancing-line/assets/minijuegos/5-campanas/` | **Hecho y publicado** (28/11) |
+| 28/11/2026 | **Historia «La Última Nota» · Fase 1: la biblia** (2 zips) | `historia/` | StoryData metido (29/11); el resto, pendiente de decisiones |
+| 28/11/2026 | Historia · Fase 2: personajes de la sombra (3 zips) | `historia/fase2-sombra/` | **Metida** (29/11, datos) |
+| 28/11/2026 | Historia · Fase 3: mentores, Pinta y Lucero (3 zips) | `historia/fase3-mentores/` | **Metida** (29/11) |
 | 28/11/2026 | Historia · Fase 4: animaciones de la sombra (2 zips) | `historia/fase4-animaciones-sombra/` | Recibido, sin trabajar · **sustituido por la v2** |
-| 28/11/2026 | Historia · Fase 5: animaciones de mentores, Lucero, Pinta y los 25 despertares (2 zips) | `historia/fase5-animaciones-mentores/` | Recibido, sin trabajar |
-| 28/11/2026 | Historia · Fase 4 v2: animaciones de la sombra corregidas (1 zip) | `historia/fase4-animaciones-sombra-v2/` | Recibido, sin trabajar |
+| 28/11/2026 | Historia · Fase 5: animaciones de mentores, Lucero, Pinta y los 25 despertares (2 zips) | `historia/fase5-animaciones-mentores/` | **Metida** (29/11) |
+| 28/11/2026 | Historia · Fase 4 v2: animaciones de la sombra corregidas (1 zip) | `historia/fase4-animaciones-sombra-v2/` | **Metida** (29/11) |
 | 28/11/2026 | Historia · Fase 6: Lobby 1, el Gran Teclado, el Escenario y el Calderón (2 zips) | `historia/fase6-lobby-teclado-escenario/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 7: Lobby 2, el Muelle, el Mirador, el Foso y la Cámara del Eco (2 zips) | `historia/fase7-lobby2/` | Recibido, sin trabajar |
 | 28/11/2026 | Historia · Fase 8: cámaras de las escenas C00-C09 (2 zips) | `historia/fase8-escenas-a/` | Recibido, sin trabajar · **su código lo sustituye la Fase 9** |

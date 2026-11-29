@@ -1,5 +1,23 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 0000000000000000. HISTORIA «La Última Nota»: personajes y datos (29/11) — LEER PRIMERO
+HECHO (commit; README "HISTORIA «La Última Nota», primera tanda"): los 14
+personajes nuevos (sombra y mentores) y el despertar de los 25 golems en
+`Animales/`, `StoryData` y sus pruebas. Nada visible en el juego todavía.
+PREGUNTADO AL DUEÑO (esperar respuesta antes de seguir con la historia):
+1. `LORE.md` («La Gran Mezcla»: Mezcladores, Fundido) y la biblia («La Última
+   Nota»: Don Sordina, Calderón, Gran Directora) cuentan mundos distintos: ¿la
+   biblia sustituye al LORE, o se adapta a él?
+2. El Foso: ¿la Galería de juegos bajo tierra que ya existe, o el Foso nuevo de
+   la Fase 7 (trampilla del Escenario)?
+3. El modo Espejo y el Dúo de pareja NO existen en el juego (solo el Dúo del
+   Tambor): ¿se hacen nuevos o se quitan de la historia?
+Además: la biblia usa niveles que ya no están (Teclas de Marfil, Ciudad de Neón);
+los de ahora son Primera Luz, Ruta de Ámbar, La Fragua... (los niveles van al
+final, a propósito). Las Lucero miran al revés que los demás personajes.
+SIGUIENTE (según la biblia, tras los personajes): la Fase 6, el Gran Teclado, el
+Escenario y el Calderón (~2300 piezas; mirar el espacio y el móvil).
+
 ## 000000000000000. LA CAMPANERÍA (28/11, minijuego 5 de 5) — LEER PRIMERO
 HECHO (commit; README "LA CAMPANERÍA"): zona en el prado entre el Tambor y el
 camino de la Granja, 6 campanas con autómatas, pantalla, 142 sonidos y 106

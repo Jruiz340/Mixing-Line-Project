@@ -84,9 +84,17 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   `CampanasUI`, `CampanasService`, 142 sonidos y 106 imágenes subidos, pago
   `"campanas"`, `Campanas.spec` (Studio 439/439). Visto con Play: Repique, +45
   notas. YA ESTÁN LOS 5 MINIJUEGOS. PUBLICADA (22:36 UTC, guardado v1012).
-  SIGUIENTE: la historia (`historia/`).
   OJO: si las capturas de Studio salen negras, Studio está minimizado (el dueño
   dio permiso para traerlo al frente).
+- 29/11: HISTORIA, primera tanda (README "HISTORIA «La Última Nota», primera
+  tanda"): los 14 personajes (sombra + mentores) y el despertar de los 25 golems
+  en `Animales/` (ConstruirAnimal parcheado a mano), `StoryData`, pruebas
+  `Story.spec` y `HistoriaPersonajes.spec` (Studio 437/437). Nada visible aún. SIN
+  publicar. ESPERANDO al dueño: ¿biblia o LORE.md?, ¿Foso = Galería o nuevo?,
+  ¿Espejo y Dúo de pareja (no existen)? (PENDIENTES, sección más nueva).
+  Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
+  segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
+  las coordenadas de una captura de pantalla; permiso del dueño).
 - HECHO el 22/11 (noche 2): NOOBS VIVOS: charlas por
   turnos con bocadillos (`FrasesNoob`), entran y salen de sus casas (puertas que
   se abren; `Puerta_/Dentro_/Alto_` en PueblosZonas), botón "Saludar", martillo
