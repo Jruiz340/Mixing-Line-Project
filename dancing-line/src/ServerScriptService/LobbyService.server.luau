@@ -916,11 +916,21 @@ end
 	el fondo del mundo.
 ]]
 local RESCUE_Y = Lobby.ORIGIN.Y - 40
+-- (29/11/2026) bajo el parque está la Caverna: ahí solo se rescata a quien
+-- cae por debajo de su suelo
+local Caverna = require(Modules:WaitForChild("Caverna"))
+local RESCUE_CAVERNA_Y = Caverna.SUELO - 24
 
 local function rescue(player)
 	local character = player.Character
 	local root = character and character:FindFirstChild("HumanoidRootPart")
-	if not root or root.CFrame.Position.Y > RESCUE_Y then
+	if not root then
+		return
+	end
+	local pos = root.CFrame.Position
+	local flat = Vector2.new(pos.X - Lobby.ORIGIN.X, pos.Z - Lobby.ORIGIN.Z).Magnitude
+	local umbral = flat < Caverna.RADIO + 12 and RESCUE_CAVERNA_Y or RESCUE_Y
+	if pos.Y > umbral then
 		return
 	end
 	character:PivotTo(Lobby.spawnFrame(nil))

@@ -102,6 +102,12 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   cueva con HORMIGUITAS, setas, cristales, raíces, arroyo: ahí bajan los 5
   minijuegos, el Club, la Academia, el Taller y el baile. Se hace en 6 tandas
   (ver el plan); el estado de cada una, en PENDIENTES (sección más nueva).
+  29/11 (noche): HECHA la TANDA 1, LA CAVERNA vacía (README "LA CAVERNA (tanda
+  1..."): cueva bajo el parque (suelo -108, techo -48, radio 226), ambiente de
+  cueva, 9 grutas reservadas (`Caverna.GRUTAS`) y el montacargas junto a la
+  roca de los amigos (`Caverna.luau`, `CavernaService`, `CavernaCliente`).
+  Probado con Play (baja, sube, se queda abajo). SIN publicar. SIGUIENTE: tanda 2
+  (bajar los 5 minijuegos; sus controladores miden la distancia sin altura).
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

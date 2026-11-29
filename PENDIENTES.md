@@ -2,9 +2,12 @@
 
 ## 00000000000000000. EL CAMPAMENTO EN DOS PISOS (29/11) — LEER PRIMERO
 Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
-- [ ] 1 · La Caverna vacía (cueva bajo el parque, ~60 de alto, techo bajo la
-      Galería, ambiente de cueva) y su entrada junto a la plaza. EN CURSO.
-- [ ] 2 · Bajar los 5 minijuegos a sus grutas.
+- [x] 1 · La Caverna vacía y su entrada (montacargas junto a la roca de los
+      amigos). HECHA 29/11, probada con Play (README "LA CAVERNA (tanda 1...").
+      `Caverna.luau`, `CavernaService`, `CavernaCliente`. SIN publicar.
+- [ ] 2 · Bajar los 5 minijuegos a sus grutas (`Caverna.GRUTAS`). SIGUIENTE.
+      Ojo: los controladores miden distancia en plano (XZ); `Lobby.MINIGAMES`
+      y `gameFrame` piensan en arriba: hará falta la altura.
 - [ ] 3 · Bajar Club, Academia, Taller y baile; unir la Galería.
 - [ ] 4 · Hormiguitas y vida de cueva.
 - [ ] 5 · Arriba: Escenario + Gran Teclado (Fase 6) en el este; caminos y jardines.

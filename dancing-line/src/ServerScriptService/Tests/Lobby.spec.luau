@@ -635,6 +635,10 @@ return function(t)
 		-- espacio... no hay excusa de cosas mediocres"). Con StreamingEnabled
 		-- solo llega lo cercano; en móvil, CalidadGrafica: tope 55 000 (con las
 		-- calles laterales, los vecinos y los campos de las afueras).
-		t.ok(parts < 55000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (29/11/2026) + LA CAVERNA bajo el parque (~950 piezas de ambiente:
+		-- estalactitas, setas, cristales, raíces, faroles, los montacargas; la
+		-- cueva es de terreno): tope 56 500. Lo que baja después (minijuegos,
+		-- club…) solo cambia de sitio: no suma.
+		t.ok(parts < 56500, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

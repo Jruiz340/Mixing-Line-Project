@@ -8326,7 +8326,9 @@ function Lobby.build(parent)
 	Lobby.parkIsTerrain = parkTerrain
 	if parkTerrain then
 		ground.Transparency = 1
-		ground.CFrame = ground.CFrame - Vector3.new(0, 40, 0)
+		-- (29/11/2026) por debajo de la Caverna (antes 40 más abajo: quedaba
+		-- dentro de la cueva, entre -64 y -40)
+		ground.CFrame = ground.CFrame - Vector3.new(0, 140, 0)
 	end
 	-- El hoyo del lago y su agua (Terrain).
 	lakeWater(park, ground)
@@ -8618,6 +8620,9 @@ function Lobby.build(parent)
 		end
 	end
 
+	-- (29/11/2026) LA CAVERNA bajo el parque (el segundo piso del Campamento;
+	-- PLAN_LOBBY_ARRIBA_ABAJO.md): cueva de terreno, ambiente y montacargas
+	require(script.Parent:WaitForChild("Caverna")).construir(model, Lobby.ORIGIN)
 	solidificar(model)
 	groundUnderParts(model)
 	-- (18/11/2026) el hueco de la escalera de la Galería

@@ -7106,3 +7106,29 @@ nada moviéndose en el cielo. Lo hecho:
 - Pendiente: que el dueño lo lea; confirmar el Foso y los modos Espejo y Dúo de
   pareja. `StoryData` sigue los 5 actos de la biblia: se reordenará cuando se
   lleve la historia al juego.
+
+### LA CAVERNA (tanda 1 del Campamento en dos pisos): la cueva vacía y su montacargas (29/11/2026; plan `PLAN_LOBBY_ARRIBA_ABAJO.md`, aprobado con "Dale"; visto con Play)
+- **Qué es**: una cueva enorme bajo todo el parque (en la historia, «el Foso»).
+  Suelo a y -108, techo a -48 (unos 60 de alto), radio 226 (roca hasta 244).
+  Es de terreno: roca con bultos en paredes y techo, suelo de tierra con
+  montículos de barro, una plaza empedrada en el centro (radio 42), un anillo de
+  camino a 120 con radios hacia la plaza y 6 columnas de roca.
+- **Ambiente** (unas 950 piezas): estalactitas y estalagmitas, raíces que
+  cuelgan, setas que brillan (la mitad con luz), cristales y faroles alrededor
+  de la plaza y del anillo. Cada pieza se coloca solo donde hay hueco.
+- **Las 9 grutas** (`Caverna.GRUTAS`, a radio 175, cada 40 grados) son los
+  sitios reservados para lo que baja en las tandas 2 y 3.
+- **La entrada**: un montacargas de mina (castillete, rueda que gira, jaula y
+  cartel) junto a la roca de los amigos, al lado del Salón de la Fama (x -55, z
+  -15 desde el centro; hueco comprobado). Arriba dice «LA CAVERNA» (Bajar) y
+  abajo «AL CAMPAMENTO» (Subir). Se mantiene E: la pantalla funde a negro y te
+  lleva (`CavernaService` + `CavernaCliente`).
+- **Arreglos**: el disco de seguridad del parque bajó 140 (a -152) para no
+  quedar dentro de la cueva, y el rescate de caídas (`LobbyService`) ya no
+  devuelve a la plaza a quien está dentro de la Caverna: ahí solo rescata por
+  debajo de -132.
+- **Probado con Play**: bajar y subir funcionan, el jugador se queda abajo,
+  51 FPS dentro de la cueva. Tope de piezas del parque en la prueba: 56 500.
+- **Sigue (tanda 2)**: bajar los 5 minijuegos a sus grutas. Ojo: sus
+  controladores miden la distancia en plano (sin altura); hay que tenerlo en
+  cuenta al bajarlos.
