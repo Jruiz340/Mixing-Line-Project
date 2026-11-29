@@ -4,7 +4,7 @@
 Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
 - [x] 1 · La Caverna vacía y su entrada (montacargas junto a la roca de los
       amigos). HECHA 29/11, probada con Play (README "LA CAVERNA (tanda 1...").
-      `Caverna.luau`, `CavernaService`, `CavernaCliente`. SIN publicar.
+      `Caverna.luau`, `CavernaService`, `CavernaCliente`. PUBLICADA 22:57 UTC.
 - [ ] 2 · Bajar los 5 minijuegos a sus grutas (`Caverna.GRUTAS`). SIGUIENTE.
       Ojo: los controladores miden distancia en plano (XZ); `Lobby.MINIGAMES`
       y `gameFrame` piensan en arriba: hará falta la altura.

@@ -106,7 +106,8 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   1..."): cueva bajo el parque (suelo -108, techo -48, radio 226), ambiente de
   cueva, 9 grutas reservadas (`Caverna.GRUTAS`) y el montacargas junto a la
   roca de los amigos (`Caverna.luau`, `CavernaService`, `CavernaCliente`).
-  Probado con Play (baja, sube, se queda abajo). SIN publicar. SIGUIENTE: tanda 2
+  Probado con Play (baja, sube, se queda abajo). PUBLICADA (22:57 UTC, guardado
+  v1019). SIGUIENTE: tanda 2
   (bajar los 5 minijuegos; sus controladores miden la distancia sin altura).
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
