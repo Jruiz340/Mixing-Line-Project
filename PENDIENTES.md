@@ -1,5 +1,18 @@
 # Pendientes de Mixing Line (al 16/11/2026; añadido el 18/11)
 
+## 00000000000000000. EL CAMPAMENTO EN DOS PISOS (29/11) — LEER PRIMERO
+Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
+- [ ] 1 · La Caverna vacía (cueva bajo el parque, ~60 de alto, techo bajo la
+      Galería, ambiente de cueva) y su entrada junto a la plaza. EN CURSO.
+- [ ] 2 · Bajar los 5 minijuegos a sus grutas.
+- [ ] 3 · Bajar Club, Academia, Taller y baile; unir la Galería.
+- [ ] 4 · Hormiguitas y vida de cueva.
+- [ ] 5 · Arriba: Escenario + Gran Teclado (Fase 6) en el este; caminos y jardines.
+- [ ] 6 · Rendimiento en móvil y repaso.
+Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).
+Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);
+modos Espejo y Dúo de pareja (no existen; para después).
+
 ## 0000000000000000. HISTORIA «La Última Nota»: personajes y datos (29/11) — LEER PRIMERO
 HECHO (commit; README "HISTORIA «La Última Nota», primera tanda"): los 14
 personajes nuevos (sombra y mentores) y el despertar de los 25 golems en

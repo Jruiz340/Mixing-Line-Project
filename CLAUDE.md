@@ -93,8 +93,15 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   publicar. Luego, el dueño: UNA sola historia (LORE de base + toda la biblia):
   HECHO `LORE.md` v2 (manda sobre todo texto; v1 en `docs/`). Falta que lo lea, y
   confirmar el Foso (= Galería, propuesta) y Espejo/Dúo de pareja (no existen).
-  SIGUIENTE: las Fases 6 (Gran Teclado, Escenario, Calderón), 7 (Muelle,
-  Mirador, Foso, Cámara del Eco) y 8-9 (escenas), en tandas y según `LORE.md` v2.
+  PLANES VIGENTES (leer antes de seguir): `PLAN_FASES_HISTORIA.md` (tandas A-E
+  de la historia) y `PLAN_LOBBY_ARRIBA_ABAJO.md` (APROBADO por el dueño, 29/11:
+  "Dale"): el Campamento en DOS PISOS. Arriba lo esencial (plaza, tienda, Salón
+  de la Fama con sus podios, Desafío, donadores, Mundos, Torre, lago, fuente,
+  picnic, amigos) + el Escenario y el Gran Teclado de la Fase 6 en el lado este;
+  abajo, LA CAVERNA (= el Foso de la historia), ~60 studs de alto, ambiente de
+  cueva con HORMIGUITAS, setas, cristales, raíces, arroyo: ahí bajan los 5
+  minijuegos, el Club, la Academia, el Taller y el baile. Se hace en 6 tandas
+  (ver el plan); el estado de cada una, en PENDIENTES (sección más nueva).
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).
