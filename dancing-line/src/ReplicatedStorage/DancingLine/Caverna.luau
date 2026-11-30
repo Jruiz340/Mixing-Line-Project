@@ -672,6 +672,287 @@ local function montacargas(padre, marco, alto, texto, destino, accion, sub)
 	return m
 end
 
+
+--[[
+	(30/11/2026) LA CUEVA EN OBRAS. El dueño: "agrega detalles de madera a la
+	cueva, como si estuviera semi construida o en construcción, para que
+	combine con los detalles de madera de varias de las zonas que están allí
+	y no se sienta tan artificial". La misma madera que los pueblos de las
+	zonas y el montacargas: vías de vagoneta (algunas a medio poner),
+	pórticos y pasarelas de tablones en la boca de cada gruta, andamios
+	contra las paredes, armazones a medio levantar y lo de una obra (cajas,
+	toneles, tablones apilados, caballetes, escaleras, carretillas).
+]]
+local MADERA3 = rgb(146, 108, 72) -- tablón nuevo, más claro
+local HIERRO2 = rgb(84, 80, 80)
+local WP, WD = Enum.Material.WoodPlanks, Enum.Material.Wood
+
+-- un marco local en el suelo (x a lo ancho, z hacia delante)
+local function en(cf, x, y, z)
+	return cf * CFrame.new(x, y, z)
+end
+
+local function cajaObra(padre, cf, s)
+	s = s or 2.2
+	local c = caja(padre, cf * CFrame.new(0, s / 2, 0), Vector3.new(s, s, s), MADERA3, WP, true)
+	c.CastShadow = false
+	for _, y in ipairs({ 0.12, s - 0.12 }) do
+		caja(padre, cf * CFrame.new(0, y, 0), Vector3.new(s + 0.1, 0.2, s + 0.1), MADERA2, WD).CastShadow = false
+	end
+	caja(padre, cf * CFrame.new(0, s / 2, -s / 2 - 0.03) * CFrame.Angles(0, 0, math.rad(45)), Vector3.new(0.2, s * 1.35, 0.1), MADERA2, WD).CastShadow = false
+end
+
+local function tonel(padre, cf, tumbado)
+	local p
+	if tumbado then
+		p = caja(padre, cf * CFrame.new(0, 1.1, 0), Vector3.new(2.6, 2.2, 2.2), MADERA, WP, true)
+	else
+		p = caja(padre, cf * CFrame.new(0, 1.3, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(2.6, 2.1, 2.1), MADERA, WP, true)
+	end
+	p.Shape = Enum.PartType.Cylinder
+	p.CastShadow = false
+	for _, k in ipairs({ -0.85, 0.85 }) do
+		local a
+		if tumbado then
+			a = caja(padre, cf * CFrame.new(k, 1.1, 0), Vector3.new(0.18, 2.3, 2.3), HIERRO2, Enum.Material.Metal)
+		else
+			a = caja(padre, cf * CFrame.new(0, 1.3 + k, 0) * CFrame.Angles(0, 0, math.rad(90)), Vector3.new(0.18, 2.2, 2.2), HIERRO2, Enum.Material.Metal)
+		end
+		a.Shape = Enum.PartType.Cylinder
+		a.CastShadow = false
+	end
+end
+
+-- tablones apilados (en cruz, como en un aserradero)
+local function pilaTablones(padre, cf, rng)
+	for i = 0, rng:NextInteger(3, 5) do
+		local giro = (i % 2 == 0) and 0 or math.rad(90)
+		for k = -1, 1 do
+			local t = caja(padre, cf * CFrame.Angles(0, giro, 0) * CFrame.new(k * 1.1, 0.2 + i * 0.4, 0), Vector3.new(0.9, 0.35, 6), i % 2 == 0 and MADERA3 or MADERA, WP)
+			t.CastShadow = false
+		end
+	end
+end
+
+local function caballete(padre, cf)
+	caja(padre, cf * CFrame.new(0, 2.2, 0), Vector3.new(4, 0.4, 0.6), MADERA, WD, true).CastShadow = false
+	for _, sx in ipairs({ -1.5, 1.5 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			caja(padre, cf * CFrame.new(sx, 1.1, sz * 0.4) * CFrame.Angles(sz * 0.35, 0, 0), Vector3.new(0.3, 2.3, 0.3), MADERA2, WD).CastShadow = false
+		end
+	end
+	-- un tablón a medio cortar encima
+	caja(padre, cf * CFrame.new(0.6, 2.55, 0), Vector3.new(5, 0.3, 0.9), MADERA3, WP).CastShadow = false
+end
+
+-- una escalera de mano apoyada (inclinada hacia -z)
+local function escalera(padre, cf, alto)
+	local inc = CFrame.Angles(math.rad(-16), 0, 0)
+	for _, sx in ipairs({ -0.6, 0.6 }) do
+		caja(padre, cf * inc * CFrame.new(sx, alto / 2, 0), Vector3.new(0.2, alto, 0.2), MADERA, WD).CastShadow = false
+	end
+	for y = 0.8, alto - 0.4, 1 do
+		caja(padre, cf * inc * CFrame.new(0, y, 0), Vector3.new(1.3, 0.14, 0.14), MADERA2, WD).CastShadow = false
+	end
+end
+
+local function carretilla(padre, cf)
+	caja(padre, cf * CFrame.new(0, 1.2, 0) * CFrame.Angles(math.rad(-8), 0, 0), Vector3.new(2, 0.9, 2.6), MADERA, WP, true).CastShadow = false
+	local r = caja(padre, cf * CFrame.new(0, 0.6, 1.6), Vector3.new(0.3, 1.2, 1.2), HIERRO2, Enum.Material.Metal)
+	r.Shape = Enum.PartType.Cylinder
+	for _, sx in ipairs({ -0.8, 0.8 }) do
+		caja(padre, cf * CFrame.new(sx, 1, -1.9) * CFrame.Angles(math.rad(12), 0, 0), Vector3.new(0.2, 0.2, 2.4), MADERA2, WD).CastShadow = false
+	end
+	-- unas piedras de la obra dentro
+	caja(padre, cf * CFrame.new(0, 1.75, 0) * CFrame.Angles(0.4, 0.7, 0.2), Vector3.new(1, 0.7, 0.9), ROCA2, Enum.Material.Slate).CastShadow = false
+end
+
+-- un rincón de obra: lo de una obra, al azar, alrededor de `cf`
+local function rinconObra(padre, cf, rng)
+	local cosas = { "cajas", "toneles", "tablones", "caballete", "carretilla" }
+	local a, b = rng:NextInteger(1, #cosas), rng:NextInteger(1, #cosas)
+	for i, que in ipairs({ cosas[a], cosas[b] }) do
+		local c = cf * CFrame.new((i == 1 and -2.6 or 2.6), 0, rng:NextNumber(-0.8, 0.8)) * CFrame.Angles(0, rng:NextNumber(-0.5, 0.5), 0)
+		if que == "cajas" then
+			cajaObra(padre, c, 2.2)
+			cajaObra(padre, c * CFrame.new(0.2, 2.2, 0.1) * CFrame.Angles(0, 0.4, 0), 1.6)
+		elseif que == "toneles" then
+			tonel(padre, c, false)
+			tonel(padre, c * CFrame.new(0, 0, 2.6), true)
+		elseif que == "tablones" then
+			pilaTablones(padre, c, rng)
+		elseif que == "caballete" then
+			caballete(padre, c)
+		else
+			carretilla(padre, c)
+		end
+	end
+end
+
+--[[
+	EL PÓRTICO de la boca de una gruta: dos postes gruesos, el dintel, dos
+	tornapuntas y una tabla atravesada (de obra). `cf` en el suelo, mirando al
+	centro de la cueva (+Z hacia fuera de la gruta).
+]]
+local function portico(padre, cf)
+	local alto, ancho = 10, 5.4
+	for _, sx in ipairs({ -1, 1 }) do
+		caja(padre, en(cf, sx * ancho, alto / 2, 0), Vector3.new(1.4, alto, 1.4), MADERA, WP, true).CastShadow = false
+		caja(padre, en(cf, sx * ancho, 0.4, 0), Vector3.new(2, 0.8, 2), ROCA, Enum.Material.Slate, true).CastShadow = false
+		caja(padre, en(cf, sx * (ancho - 1.3), alto - 1.4, 0) * CFrame.Angles(0, 0, sx * math.rad(42)), Vector3.new(0.7, 3.4, 0.7), MADERA2, WP).CastShadow = false
+	end
+	caja(padre, en(cf, 0, alto + 0.7, 0), Vector3.new(ancho * 2 + 3, 1.4, 1.6), MADERA2, WP, true).CastShadow = false
+	caja(padre, en(cf, 0.8, alto + 1.6, 0.2) * CFrame.Angles(0, 0, math.rad(-7)), Vector3.new(ancho * 2 - 1, 0.35, 0.9), MADERA3, WP).CastShadow = false
+end
+
+-- LA PASARELA de tablones de un camino de gruta: dos largueros y tablas
+-- atravesadas cada tanto (a ras del suelo), de `a` a `b`
+local function pasarela(padre, a, b, rng)
+	local d = (b - a) * Vector3.new(1, 0, 1)
+	local L = d.Magnitude
+	if L < 4 then
+		return
+	end
+	local cf = CFrame.lookAt(a, a + d)
+	-- los largueros, en tramos de hasta 16
+	local n = math.ceil(L / 16)
+	for i = 0, n - 1 do
+		local z0, z1 = -L * i / n, -L * (i + 1) / n
+		for _, sx in ipairs({ -2.9, 2.9 }) do
+			caja(padre, cf * CFrame.new(sx, 0.18, (z0 + z1) / 2), Vector3.new(0.7, 0.36, math.abs(z1 - z0) - 0.2), MADERA2, WD).CastShadow = false
+		end
+	end
+	-- las tablas atravesadas (alguna falta: está en obras)
+	for z = 1, L - 1, 2.2 do
+		if rng:NextNumber() > 0.12 then
+			caja(padre, cf * CFrame.new(rng:NextNumber(-0.15, 0.15), 0.3, -z) * CFrame.Angles(0, rng:NextNumber(-0.05, 0.05), 0), Vector3.new(6.4, 0.24, 1.6), MADERA3:Lerp(MADERA, rng:NextNumber(0, 0.6)), WP).CastShadow = false
+		end
+	end
+end
+
+-- LAS VÍAS de vagoneta: un arco del anillo (por su borde de dentro), de g0 a
+-- g1 grados; las traviesas cada 1,8; al final, el tramo sin raíles (a medio poner)
+local function vias(padre, O, g0, g1, r, rng)
+	local S = Caverna.SUELO
+	local paso = math.deg(1.8 / r)
+	local finRieles = g1 - (g1 - g0) * 0.22
+	for g = g0, g1, paso do
+		local p = polar(O, g, r, S)
+		local t = polar(O, g + 0.01, r, S)
+		local cf = CFrame.lookAt(p, t)
+		caja(padre, cf * CFrame.new(0, 0.1, 0), Vector3.new(2.4, 0.2, 0.55), MADERA, WD).CastShadow = false
+	end
+	-- los raíles, en tramos rectos cortos
+	local tramo = math.deg(6 / r)
+	for g = g0, finRieles - tramo, tramo do
+		local a, b = polar(O, g, r, S), polar(O, g + tramo, r, S)
+		local cf = CFrame.lookAt((a + b) / 2, b)
+		for _, sx in ipairs({ -0.75, 0.75 }) do
+			caja(padre, cf * CFrame.new(sx, 0.32, 0), Vector3.new(0.2, 0.22, (b - a).Magnitude + 0.05), HIERRO2, Enum.Material.Metal).CastShadow = false
+		end
+	end
+	-- raíles sueltos en el suelo, junto al tramo sin poner
+	local q = polar(O, finRieles + (g1 - finRieles) / 2, r + 3.5, S)
+	for k = 0, 2 do
+		caja(padre, CFrame.lookAt(q, polar(O, finRieles + 2, r + 3.5, S)) * CFrame.new(k * 0.35 - 0.35, 0.12 + k * 0.05, 0), Vector3.new(0.2, 0.2, 6), HIERRO2, Enum.Material.Metal).CastShadow = false
+	end
+end
+
+-- una vagoneta sobre la vía (en el grado g)
+local function vagonetaEn(padre, O, g, r, carga)
+	local S = Caverna.SUELO
+	local p = polar(O, g, r, S)
+	local cf = CFrame.lookAt(p, polar(O, g + 0.01, r, S))
+	caja(padre, cf * CFrame.new(0, 1.35, 0), Vector3.new(2.4, 1.4, 3.2), MADERA, WP, true).CastShadow = false
+	caja(padre, cf * CFrame.new(0, 2.1, 0), Vector3.new(2.6, 0.25, 3.4), HIERRO2, Enum.Material.Metal).CastShadow = false
+	for _, sx in ipairs({ -0.75, 0.75 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			local w = caja(padre, cf * CFrame.new(sx, 0.6, sz), Vector3.new(0.25, 0.8, 0.8), HIERRO2, Enum.Material.Metal)
+			w.Shape = Enum.PartType.Cylinder
+			w.CastShadow = false
+		end
+	end
+	if carga then
+		for i = 0, 4 do
+			caja(padre, cf * CFrame.new(-0.5 + (i % 2), 2.3 + (i % 2) * 0.2, -1 + i * 0.5) * CFrame.Angles(i, i * 0.7, 0), Vector3.new(0.8, 0.7, 0.8), carga, Enum.Material.Slate).CastShadow = false
+		end
+	end
+end
+
+-- UN ARMAZÓN a medio levantar: la casa de madera que se está haciendo
+-- (cuatro postes, las vigas, dos cerchas y unas tablas de pared)
+local function armazon(padre, cf, rng)
+	local w, d, h = 9, 7, 8
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			caja(padre, en(cf, sx * w / 2, h / 2, sz * d / 2), Vector3.new(0.9, h, 0.9), MADERA, WP, true).CastShadow = false
+		end
+		caja(padre, en(cf, sx * w / 2, h + 0.35, 0), Vector3.new(0.8, 0.7, d + 0.9), MADERA2, WP).CastShadow = false
+	end
+	caja(padre, en(cf, 0, h + 0.35, -d / 2), Vector3.new(w + 0.9, 0.7, 0.8), MADERA2, WP).CastShadow = false
+	-- las cerchas del tejado (en triángulo)
+	for _, z in ipairs({ -d / 2, d / 2 }) do
+		for _, sx in ipairs({ -1, 1 }) do
+			caja(padre, en(cf, sx * w / 4, h + 2, z) * CFrame.Angles(0, 0, sx * math.rad(-38)), Vector3.new(0.6, 6.2, 0.6), MADERA2, WP).CastShadow = false
+		end
+	end
+	-- media pared de tablas en un lado, y una tabla a medio clavar
+	for y = 0.6, 3.6, 1 do
+		caja(padre, en(cf, 0, y, -d / 2), Vector3.new(w - 0.6, 0.85, 0.25), MADERA3:Lerp(MADERA, rng:NextNumber(0, 0.5)), WP).CastShadow = false
+	end
+	caja(padre, en(cf, -1.5, 4.9, -d / 2) * CFrame.Angles(0, 0, math.rad(14)), Vector3.new(w * 0.55, 0.85, 0.25), MADERA3, WP).CastShadow = false
+	-- el suelo de tablas, a medias
+	for x = -w / 2 + 1, 0.5, 1.1 do
+		caja(padre, en(cf, x, 0.15, 0), Vector3.new(1, 0.3, d), MADERA3:Lerp(MADERA2, rng:NextNumber(0, 0.4)), WP).CastShadow = false
+	end
+	escalera(padre, en(cf, w / 2 + 1.2, 0, 1), 8)
+	-- un farol colgado de la viga de delante
+	linterna(padre, en(cf, 0, h - 1, d / 2 + 0.6).Position, 22, 1)
+end
+
+--[[
+	UN ANDAMIO contra la pared: dos alturas de postes, plataformas de
+	tablones, crucetas, una escalera y un cubo colgado de su polea. `p` en el
+	suelo, `n` la normal de la pared (hacia la cueva).
+]]
+local function andamio(padre, p, n, rng)
+	local fuera = Vector3.new(n.X, 0, n.Z)
+	if fuera.Magnitude < 0.2 then
+		return
+	end
+	fuera = fuera.Unit
+	local base = p + fuera * 3.5
+	local cf = CFrame.lookAt(base, base + fuera)
+	local w, d = 8, 4
+	local pisos = rng:NextInteger(2, 3)
+	local h = 6.5
+	for _, sx in ipairs({ -1, 1 }) do
+		for _, sz in ipairs({ -1, 1 }) do
+			caja(padre, en(cf, sx * w / 2, h * pisos / 2, sz * d / 2), Vector3.new(0.5, h * pisos, 0.5), MADERA, WD, true).CastShadow = false
+		end
+	end
+	for k = 1, pisos do
+		local y = k * h
+		for x = -w / 2 + 0.6, w / 2 - 0.6, 1.2 do
+			caja(padre, en(cf, x, y, 0), Vector3.new(1.05, 0.3, d + 0.6), MADERA3:Lerp(MADERA, rng:NextNumber(0, 0.5)), WP, true).CastShadow = false
+		end
+		-- la baranda de delante
+		caja(padre, en(cf, 0, y + 1.3, d / 2), Vector3.new(w, 0.25, 0.25), MADERA2, WD).CastShadow = false
+		-- la cruceta del piso
+		caja(padre, en(cf, 0, y - h / 2, d / 2) * CFrame.Angles(0, 0, math.atan2(h, w)), Vector3.new(0.3, math.sqrt(w * w + h * h) - 0.4, 0.3), MADERA2, WD).CastShadow = false
+	end
+	escalera(padre, en(cf, w / 2 + 0.9, 0, 0.6), h + 1)
+	-- la polea con su cubo
+	caja(padre, en(cf, -w / 2 - 1.2, h * pisos + 0.4, 0), Vector3.new(2.6, 0.35, 0.35), MADERA2, WD).CastShadow = false
+	caja(padre, en(cf, -w / 2 - 2.2, h * pisos / 2 + 1.5, 0), Vector3.new(0.1, h * pisos - 2.6, 0.1), rgb(150, 132, 100), Enum.Material.Fabric).CastShadow = false
+	caja(padre, en(cf, -w / 2 - 2.2, 1.6, 0), Vector3.new(1, 1, 1), MADERA, WP).CastShadow = false
+	-- su farol, colgado del piso de arriba (si no, quedaba a oscuras)
+	caja(padre, en(cf, 0, h * pisos - 0.6, d / 2 + 0.3), Vector3.new(0.15, 1, 0.15), HIERRO, Enum.Material.Metal).CastShadow = false
+	linterna(padre, en(cf, 0, h * pisos - 1.9, d / 2 + 0.3).Position, 26, 1.1)
+	-- y la obra al pie
+	rinconObra(padre, en(cf, 0, 0, d / 2 + 3.5), rng)
+end
+
 -- un cartel de madera en su poste (el nombre por las dos caras), mirando a `hacia`
 local function cartel(padre, base, hacia, texto)
 	local cf = CFrame.lookAt(base, Vector3.new(hacia.X, base.Y, hacia.Z))
@@ -810,6 +1091,58 @@ function Caverna.construir(padre, O)
 			end
 		end
 	end
+	-- LA CUEVA EN OBRAS (30/11/2026): vías, pórticos y pasarelas de las grutas,
+	-- rincones de obra y armazones a medio levantar (los andamios, en paredes)
+	do
+		local ob = Instance.new("Model")
+		ob.Name = "Obras"
+		ob.Parent = modelo
+		local orng = Random.new(3011)
+		local centro = Vector3.new(O.X, S, O.Z)
+		-- las vías, por el borde de dentro del anillo (entre los caminos al centro)
+		local rv = Caverna.ANILLO - 6
+		vias(ob, O, 14, 52, rv, orng)
+		vagonetaEn(ob, O, 22, rv, ROCA2)
+		vagonetaEn(ob, O, 31, rv, nil)
+		vias(ob, O, 197, 222, rv, orng)
+		vagonetaEn(ob, O, 206, rv, rgb(150, 98, 64))
+		-- en la boca de cada gruta: su pórtico, la pasarela desde el anillo y un rincón de obra
+		for _, gr in ipairs(Caverna.GRUTAS) do
+			local rb = gr.radio - gr.libre - 1.5
+			local boca = polar(O, gr.grados, rb, S)
+			local cf = CFrame.lookAt(boca, centro)
+			portico(ob, cf)
+			pasarela(ob, polar(O, gr.grados, Caverna.ANILLO + 4.5, S), polar(O, gr.grados, rb - 1, S), orng)
+			local rc = cf * CFrame.new(-10, 0, -4)
+			if libre(O, rc.Position, 0) then
+				rinconObra(ob, rc * CFrame.Angles(0, orng:NextNumber(-0.4, 0.4), 0), orng)
+			end
+		end
+		-- armazones a medio levantar, cerca de las paredes
+		local n = 0
+		for _ = 1, 400 do
+			if n >= 3 then
+				break
+			end
+			local p = polar(O, orng:NextNumber(0, 360), orng:NextNumber(195, 245), S)
+			if libre(O, p, 8) then
+				n += 1
+				armazon(ob, CFrame.lookAt(p, centro) * CFrame.Angles(0, orng:NextNumber(-0.6, 0.6), 0), orng)
+			end
+		end
+		-- rincones de obra sueltos
+		n = 0
+		for _ = 1, 400 do
+			if n >= 10 then
+				break
+			end
+			local p = polar(O, orng:NextNumber(0, 360), orng:NextNumber(Caverna.PLAZA + 20, 245), S)
+			if libre(O, p, 4) then
+				n += 1
+				rinconObra(ob, CFrame.new(p) * CFrame.Angles(0, orng:NextNumber(0, 6.28), 0), orng)
+			end
+		end
+	end
 	-- los carteles: en el anillo, a un lado del camino de cada gruta con algo
 	for _, gr in ipairs(Caverna.GRUTAS) do
 		if gr.nombre then
@@ -871,10 +1204,39 @@ function Caverna.paredes(modelo, O)
 		-- estalactitas y raíces, en el techo de verdad
 		delTecho(pared_, O, rng, techo)
 		-- los entibados (fuera de las grutas)
+		local entibadosEn = {}
 		for g = 4, 359, 13 do
-			local p, nrm = pared(O, g + rng:NextNumber(-3, 3), S + 3)
+			local ga = g + rng:NextNumber(-3, 3)
+			local p, nrm = pared(O, ga, S + 3)
 			if p and fueraDeGrutas(O, p, 6) then
 				entibado(pared_, Vector3.new(p.X, S, p.Z), nrm)
+				table.insert(entibadosEn, ga)
+			end
+		end
+		-- los ANDAMIOS (30/11/2026, la cueva en obras): contra la pared, donde no
+		-- hay grutas ni entibados cerca
+		local hechos = {}
+		for g = 2, 359, 4 do
+			if #hechos >= 6 then
+				break
+			end
+			local lejos = true
+			for _, h in ipairs(hechos) do
+				if difAng(g, h) < 28 then
+					lejos = false
+				end
+			end
+			for _, e in ipairs(entibadosEn) do
+				if difAng(g, e) < 7 then
+					lejos = false
+				end
+			end
+			if lejos then
+				local p, nrm = pared(O, g, S + 3)
+				if p and fueraDeGrutas(O, p, 16) then
+					table.insert(hechos, g)
+					andamio(pared_, Vector3.new(p.X, S, p.Z), nrm, rng)
+				end
 			end
 		end
 		-- (las vetas y repisas de piezas parecían palos flotando en la pared

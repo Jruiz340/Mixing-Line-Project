@@ -7249,3 +7249,22 @@ nada moviéndose en el cielo. Lo hecho:
   este PC casi no cambia (48 frente a 47 FPS: la tarjeta gráfica sobra); en
   el móvil, donde más pesan las luces, tiene que notarse. **Falta probarlo en
   un móvil de verdad.** En la cueva, 46-50 FPS.
+
+### LA CUEVA EN OBRAS: madera a medio construir (30/11/2026; el dueño: "agrega detalles de madera a la cueva, como si estuviera semi construida o en construcción, para que combine con los detalles de madera de varias de las zonas"; visto con Play)
+- La misma madera que los pueblos de las zonas y el montacargas
+  (`Caverna.luau`, modelo «Obras» y, pegado a las paredes, en «Paredes»):
+  - **vías de vagoneta** por el borde de dentro del anillo (dos tramos, el
+    final de cada uno sin raíles, con los raíles sueltos al lado) y tres
+    vagonetas, dos con carga;
+  - en la boca de cada gruta, un **pórtico** de postes y dintel (con una tabla
+    atravesada) y una **pasarela** de tablones desde el anillo (le faltan
+    algunas tablas: está en obras), con un **rincón de obra** al lado;
+  - **andamios** contra las paredes (dos o tres pisos de tablones, crucetas,
+    escalera, polea con su cubo y su farol), donde no hay grutas ni entibados;
+  - **armazones** de casas a medio levantar (postes, vigas, cerchas, media
+    pared, medio suelo, escalera y farol);
+  - **rincones de obra** sueltos: cajas, toneles, tablones apilados en cruz,
+    caballetes con su tablón, carretillas con piedras.
+- 811 piezas en «Obras»; comprobado con Play: no tocan ningún minijuego ni
+  edificio de las grutas. 44 FPS dentro (una medida de 15 FPS fue del PC, no
+  de esto: con las obras escondidas daba lo mismo).

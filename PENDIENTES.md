@@ -23,6 +23,8 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
       Teclado ya está) y la calle que iba al Taller.
 - [x] 6 · Rendimiento: los dos pisos no se dibujan a la vez (README "TANDA 6",
       `CalidadGrafica`). Falta probarlo en un móvil de verdad. SIN publicar.
+- [x] La cueva EN OBRAS (30/11, README "LA CUEVA EN OBRAS"): vías, pórticos,
+      pasarelas, andamios, armazones y rincones de obra, de madera. SIN publicar.
 Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).
 Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);
 modos Espejo y Dúo de pareja (no existen; para después).
