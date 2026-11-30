@@ -116,9 +116,13 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   (README "TANDA 3"); falta unir la Galería (no cabe el montacargas en su
   sala: hueco nuevo en la pared). TANDA 4 HECHA: hormiguitas, luciérnagas,
   gotas y sonido (`CavernaVida`); suelo de la cueva parejo a -106 (el terreno
-  va de 4 en 4). SIN publicar (guardado). SIGUIENTE: tanda 5 (arriba:
-  Escenario + Gran Teclado de la Fase 6 en los sitios libres del este;
-  calles y rutas de los amigos), luego la 6 (rendimiento en móvil).
+  va de 4 en 4). Tandas 1-4 PUBLICADAS (30/11, 02:32 UTC).
+  30/11: TANDA 5 (primera parte): el Escenario, el Gran Teclado y el Calderón
+  de la Fase 6 (paquete de Grok en `Historia/Lobby1/`) puestos al este
+  (`Lobby.ESCENARIO_HISTORIA`, README "TANDA 5"), en silencio (gris). SIN
+  publicar. Falta: golems de estatua y Doña Concha en sus anclas, pintarlo con
+  el progreso de cada jugador, calles y rutas de arriba; luego la tanda 6
+  (rendimiento en móvil) y unir la Galería.
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

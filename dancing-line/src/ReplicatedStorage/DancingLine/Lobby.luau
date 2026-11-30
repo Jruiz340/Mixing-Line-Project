@@ -417,9 +417,12 @@ Lobby.ZONES = {
 	-- (29/11/2026) la Academia bajó a la Caverna: su sitio de arriba, libre y sin sendero
 	{ at = Lobby.ACADEMY.at, radius = 5.5 },
 }
-for _, g in pairs(Lobby.MINIGAMES) do
-	-- (los que bajaron a la Caverna: su sitio de arriba, libre y sin sendero)
-	table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = not g.cueva and g.pathFrom or nil })
+for id, g in pairs(Lobby.MINIGAMES) do
+	-- (los que bajaron a la Caverna: su sitio de arriba, libre y sin sendero;
+	-- el de la Comba ya no hace falta: ahí va un túnel de las líneas)
+	if not (g.cueva and id == "comba") then
+		table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = not g.cueva and g.pathFrom or nil })
+	end
 end
 -- (19/11/2026) los sitios de los minijuegos quitados: césped libre, sin sendero
 for _, s in ipairs(Lobby.SITIOS_LIBRES) do
@@ -500,6 +503,32 @@ Lobby.DONORS = { at = { 35, 20 }, radius = 4.5 }
 -- (antes { { 30.6, 20.6 }, { 30.8, 25.4 }, { 40.2, 25.4 } })
 Lobby.STAGE_PATH = {}
 table.insert(Lobby.ZONES, { at = Lobby.DONORS.at, radius = Lobby.DONORS.radius })
+--[[
+	(29/11/2026, TANDA 5 del Campamento en dos pisos; Fase 6 de la historia)
+	EL ESCENARIO Y EL GRAN TECLADO (paquete de Grok: Historia/Lobby1): el
+	Escenario de Doña Concha (6 estados), el arco de 25 teclas que rodea su
+	platea y el Calderón en el cielo. Al ESTE, en el hueco que dejaron el
+	Tambor, la Campanería y el Escenario de baile al bajar a la Caverna: entre
+	los caminos de las puertas de la Granja (22,5°) y del Invierno (337,5°),
+	con la espalda hacia el seto y el frente (las teclas) hacia la plaza.
+	Mide unos 128 x 117; el Calderón (148 x 65) va sobre la platea, no detrás
+	(detrás se salía de la cúpula). Su sitio, libre de árboles y tiendas.
+]]
+Lobby.ESCENARIO_HISTORIA = { grados = 0, radio = 230, calderon = { 0, 46, 40 } }
+do
+	local e = Lobby.ESCENARIO_HISTORIA
+	local a = math.rad(e.grados)
+	-- el centro de lo que ocupa: 28 por delante del Escenario, hacia la plaza
+	local r = e.radio - 28
+	table.insert(Lobby.ZONES, { at = { math.cos(a) * r / Lobby.U + 20, math.sin(a) * r / Lobby.U + 20 }, radius = 92 / Lobby.U })
+end
+-- El marco del Escenario de la historia: en el suelo, +Z hacia la plaza.
+function Lobby.escenarioHistoriaFrame()
+	local e = Lobby.ESCENARIO_HISTORIA
+	local c = Lobby.polar(e.grados, e.radio, -0.25)
+	local toward = ((Lobby.ORIGIN - c) * Vector3.new(1, 0, 1)).Unit
+	return CFrame.fromMatrix(c, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+end
 -- El marco de la cabaña: su -Z (la cara del tablero) mira a la plaza.
 function Lobby.donorFrame()
 	local d = Lobby.DONORS
@@ -3971,7 +4000,9 @@ end
 ]]
 Lobby.TUNNELS = {
 	{ from = { 164, 250 }, to = { 196, 222 }, seed = 11 },
-	{ from = { 342, 194 }, to = { 346, 252 }, seed = 41 },
+	-- (30/11/2026) antes en { 342, 194 } → { 346, 252 }: ahí está ahora el
+	-- Escenario de la historia; va donde estaba la Comba (que bajó a la Caverna)
+	{ from = { 40, 194 }, to = { 44, 252 }, seed = 41 },
 	{ from = { 238, 194 }, to = { 244, 250 }, seed = 37 },
 }
 local function tunnelZigzag(A, B, rng)
@@ -8687,6 +8718,20 @@ function Lobby.build(parent)
 				local arriba = CFrame.fromMatrix(c, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
 				g:PivotTo(Caverna.grutaFrame(par[2], Lobby.ORIGIN) * arriba:Inverse() * g:GetPivot())
 			end
+		end
+	end
+	-- (29/11/2026, TANDA 5) el Escenario, el Gran Teclado y el Calderón de la
+	-- historia, arriba al este (todo en silencio: gris; el progreso de cada
+	-- jugador lo pinta su cliente más adelante)
+	do
+		local ok, err = pcall(function()
+			local CL = require(script.Parent:WaitForChild("Historia"):WaitForChild("Lobby1"):WaitForChild("ConstruirLobby1"))
+			local f = Lobby.escenarioHistoriaFrame()
+			local c = Lobby.ESCENARIO_HISTORIA.calderon
+			CL.construir(f, model, { calderon = f * CFrame.new(c[1], c[2], c[3]) })
+		end)
+		if not ok then
+			warn("[Lobby] el Escenario de la historia no se pudo armar: " .. tostring(err))
 		end
 	end
 	Caverna.construir(model, Lobby.ORIGIN)

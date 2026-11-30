@@ -7202,3 +7202,23 @@ nada moviéndose en el cielo. Lo hecho:
 - La tanda 3, rematada: el profe ya mira a sus alumnos (la dirección iba al
   revés) y los amigos de arriba ya no van al Escenario ni al Taller (que
   están abajo). Pruebas del parque: 39/39.
+
+### TANDA 5 (primera parte): el Escenario, el Gran Teclado y el Calderón de la historia, arriba al este (29-30/11/2026; Fase 6; visto con Play)
+- El paquete de Grok de la Fase 6 (`historia/fase6-lobby-teclado-escenario`),
+  tal cual, en `ReplicatedStorage/DancingLine/Historia/Lobby1/`
+  (`ConstruirLobby1`, `Lobby1Logica` y los datos de las tres zonas).
+- **Dónde**: al este (`Lobby.ESCENARIO_HISTORIA = { grados = 0, radio = 230 }`),
+  en el hueco que dejaron el Tambor, la Campanería y el Escenario de baile:
+  entre los caminos de las puertas de la Granja y del Invierno, con la
+  espalda hacia el seto y las teclas hacia la plaza. Su sitio, reservado en
+  `Lobby.ZONES` (sin árboles ni tiendas). Comprobado con Play: ninguna pieza
+  toca nada (1242 piezas a la vista).
+- **El Calderón**, sobre la platea (`calderon = { 0, 46, 40 }`), no detrás del
+  Escenario como en el paquete: allí se salía de la cúpula.
+- Todo empieza **en silencio**: teclas grises con su sello de cera, el
+  Escenario gris y con polvo, el Calderón entero. Lo que falta (tanda D de la
+  historia): que el cliente de cada jugador lo pinte con su progreso
+  (`CL.aplicarProgreso`) y los 25 golems de estatua y Doña Concha en sus anclas.
+- Uno de los túneles de las líneas pasaba justo por ahí: ahora sale donde
+  estaba la Comba, al noreste (`Lobby.TUNNELS`; ese sitio de arriba ya no se
+  reserva). Tope de piezas del parque en la prueba: 59 000 (Lune: 57 363).

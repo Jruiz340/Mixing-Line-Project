@@ -5,18 +5,21 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
 - [x] 1 · La Caverna vacía y su entrada (montacargas junto a la roca de los
       amigos). HECHA 29/11, probada con Play (README "LA CAVERNA (tanda 1...").
       `Caverna.luau`, `CavernaService`, `CavernaCliente`. PUBLICADA 22:57 UTC.
+      (Tandas 2-4 PUBLICADAS el 30/11 a las 02:32 UTC.)
 - [x] 2 · Bajar los 5 minijuegos a sus grutas. HECHA 29/11 (README "LA CAVERNA,
       segunda vuelta..."): `Lobby.MINIGAMES[id].cueva`, carteles, altura en
       todas las comprobaciones. Y la cueva rehecha: sin setas, roca, capas,
-      entibados, luz cálida (`Caverna.LUZ`), radio 272. SIN publicar.
+      entibados, luz cálida (`Caverna.LUZ`), radio 272. PUBLICADA.
 - [~] 3 · Club, Academia, Taller y Escenario: BAJADOS 29/11 (README "TANDA 3").
       Falta: unir la Galería (un hueco en la pared de su sala para el
       montacargas: `Caverna.montacargasGaleria`), la calle de arriba que iba
       al Taller (`Lobby.WALKS` {24.5,26,26,31}) y la ruta de los noobs al
-      "taller" (ya quitada; volverá en la tanda 5). SIN publicar.
+      "taller" (ya quitada; volverá en la tanda 5). Lo bajado, PUBLICADO.
 - [x] 4 · Hormiguitas y vida de cueva. HECHA 29/11 (README "TANDA 4"): `CavernaVida`,
-      hormigueros, luciérnagas, gotas, sonido. Y el suelo, parejo a -106. SIN publicar.
-- [ ] 5 · Arriba: Escenario + Gran Teclado (Fase 6) en el este; caminos y jardines.
+      hormigueros, luciérnagas, gotas, sonido. Y el suelo, parejo a -106. PUBLICADA.
+- [~] 5 · Arriba: Escenario + Gran Teclado + Calderón PUESTOS (29-30/11, README "TANDA 5").
+      Falta: golems de estatua y Doña Concha en sus anclas, pintar con el
+      progreso (tanda D), y repasar calles y rutas de los amigos de arriba.
 - [ ] 6 · Rendimiento en móvil y repaso.
 Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).
 Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);

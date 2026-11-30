@@ -644,6 +644,9 @@ return function(t)
 		-- estalactitas, setas, cristales, raíces, faroles, los montacargas; la
 		-- cueva es de terreno): tope 56 500. Lo que baja después (minijuegos,
 		-- club…) solo cambia de sitio: no suma.
-		t.ok(parts < 56500, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (30/11/2026) + EL ESCENARIO, EL GRAN TECLADO Y EL CALDERÓN de la
+		-- historia (Fase 6, paquete de Grok: 2330 piezas): tope 59 000. La
+		-- tanda 6 (rendimiento en el móvil) los dibuja solo cuando estás cerca.
+		t.ok(parts < 59000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end
