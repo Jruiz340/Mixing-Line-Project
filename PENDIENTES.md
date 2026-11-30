@@ -21,7 +21,8 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
       Golems de estatua (dos filas) y Doña Concha PUESTOS. Falta: pintar con el
       progreso (tanda D), las rutas de los amigos de arriba (el sendero al
       Teclado ya está) y la calle que iba al Taller.
-- [ ] 6 · Rendimiento en móvil y repaso.
+- [x] 6 · Rendimiento: los dos pisos no se dibujan a la vez (README "TANDA 6",
+      `CalidadGrafica`). Falta probarlo en un móvil de verdad. SIN publicar.
 Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).
 Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);
 modos Espejo y Dúo de pareja (no existen; para después).

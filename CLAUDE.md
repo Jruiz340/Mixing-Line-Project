@@ -123,8 +123,11 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   publicar. Y los 25 golems de estatua en DOS FILAS (blancas sobre su tecla,
   negras atrás en peanas: en una fila se pisaban) y Doña Concha
   (`TecladoGolems`, cliente). Falta: pintarlo con el progreso de cada jugador
-  (tanda D), calles y rutas de arriba; luego la tanda 6 (rendimiento en móvil)
-  y unir la Galería.
+  (tanda D), calles y rutas de arriba, y unir la Galería.
+  30/11: TANDA 6 HECHA: `CalidadGrafica` esconde el otro piso (modelos, luces,
+  efectos) según dónde está la cámara (README "TANDA 6"). Falta probarlo en
+  un móvil. SIN publicar. SIGUIENTE (plan de la historia): tanda B = Fase 7
+  (Muelle, Mirador, Cámara del Eco; el Foso = la Caverna) y luego C/D.
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

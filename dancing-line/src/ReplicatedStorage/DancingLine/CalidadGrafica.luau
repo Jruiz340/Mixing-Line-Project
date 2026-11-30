@@ -126,6 +126,75 @@ local function esconder(m: Model, oculto: boolean)
 	end
 end
 
+--[[
+	(30/11/2026, tanda 6 del Campamento en dos pisos) LOS DOS PISOS: lo de un
+	piso no se ve desde el otro (la roca de la cueva lo tapa), pero se dibujaba
+	igual: desde la plaza, la Caverna y sus grutas están "cerca" (justo debajo)
+	y sus ~90 luces seguían encendidas. Ahora, en todos los niveles de calidad:
+	  - las luces y los efectos del OTRO piso, apagados;
+	  - arriba se esconde la Caverna con todo lo que bajó (menos la boca del
+	    montacargas, que está en la plaza); abajo, el Escenario de la historia,
+	    el Gran Teclado y el Calderón (LocalTransparencyModifier: solo en este
+	    cliente; lo que llega luego por streaming también se esconde).
+]]
+CG.PISO_ABAJO = { "Caverna", "Game_tambor", "Game_comba", "Game_duelo", "Game_orquesta", "Game_campanas", "BoardClub", "Academy", "Room_taller", "Room_baile" }
+CG.PISO_ARRIBA = { "Lobby1" }
+-- lo que se queda a la vista aunque esté dentro de un modelo del otro piso
+CG.SIEMPRE = { MontacargasArriba = true, MontacargasGaleria = true }
+local CavernaM, ORIGEN = nil, nil
+local function abajo(p: Vector3): boolean
+	if not CavernaM then
+		local ok = pcall(function()
+			local M = script.Parent
+			CavernaM = require(M:WaitForChild("Caverna", 5))
+			ORIGEN = require(M:WaitForChild("Lobby", 5)).ORIGIN
+		end)
+		if not ok or not CavernaM then
+			return false
+		end
+	end
+	return CavernaM.dentro(p, ORIGEN)
+end
+
+local ocultosPiso = {} -- [Model] = { partes = {...}, conn = RBXScriptConnection }
+local function siempreVisible(d: Instance, m: Instance): boolean
+	local q = d.Parent
+	while q and q ~= m do
+		if CG.SIEMPRE[q.Name] then
+			return true
+		end
+		q = q.Parent
+	end
+	return false
+end
+local function ocultarPiso(m: Model, oculto: boolean)
+	local s = ocultosPiso[m]
+	if oculto and not s then
+		s = { partes = {} }
+		for _, d in m:GetDescendants() do
+			if (d:IsA("BasePart") or d:IsA("Decal")) and not siempreVisible(d, m) then
+				d.LocalTransparencyModifier = 1
+				table.insert(s.partes, d)
+			end
+		end
+		s.conn = m.DescendantAdded:Connect(function(d)
+			if (d:IsA("BasePart") or d:IsA("Decal")) and not siempreVisible(d, m) then
+				d.LocalTransparencyModifier = 1
+				table.insert(s.partes, d)
+			end
+		end)
+		ocultosPiso[m] = s
+	elseif not oculto and s then
+		s.conn:Disconnect()
+		for _, d in s.partes do
+			if d.Parent then
+				d.LocalTransparencyModifier = 0
+			end
+		end
+		ocultosPiso[m] = nil
+	end
+end
+
 -- una vuelta: luces, efectos y seres según la distancia a la cámara
 local function vuelta()
 	local cam = workspace.CurrentCamera
@@ -134,13 +203,36 @@ local function vuelta()
 	end
 	local c = cam.CFrame.Position
 	local P = CG.PARAMS[nivel]
+	local camAbajo = abajo(c)
+	-- los modelos de cada piso: se esconde el del otro
+	local lobby = workspace:FindFirstChild("Lobby")
+	if lobby then
+		for _, nombre in CG.PISO_ABAJO do
+			local m = lobby:FindFirstChild(nombre)
+			if m then
+				ocultarPiso(m, not camAbajo)
+			end
+		end
+		for _, nombre in CG.PISO_ARRIBA do
+			local m = lobby:FindFirstChild(nombre)
+			if m then
+				ocultarPiso(m, camAbajo)
+			end
+		end
+	end
+	for m in ocultosPiso do
+		if not m.Parent then
+			ocultosPiso[m].conn:Disconnect()
+			ocultosPiso[m] = nil
+		end
+	end
 	for o in luces do
 		if not o.Parent then
 			luces[o] = nil
 		else
 			local p = posDe(o)
 			if p then
-				poner(o, (p - c).Magnitude <= P.luces)
+				poner(o, (p - c).Magnitude <= P.luces and abajo(p) == camAbajo)
 			end
 		end
 	end
@@ -150,7 +242,7 @@ local function vuelta()
 		else
 			local p = posDe(o)
 			if p then
-				poner(o, (p - c).Magnitude <= P.particulas)
+				poner(o, (p - c).Magnitude <= P.particulas and abajo(p) == camAbajo)
 			end
 		end
 	end

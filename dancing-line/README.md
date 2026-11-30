@@ -7236,3 +7236,16 @@ nada moviéndose en el cielo. Lo hecho:
 - **El sendero** de grava desde la esquina de la plaza hasta las teclas, por
   el norte de la cabaña de los donadores (`Lobby.ESCENARIO_HISTORIA.sendero`,
   reservado sin árboles).
+
+### TANDA 6: los dos pisos no se dibujan a la vez (30/11/2026; visto con Play)
+- `CalidadGrafica` (en todos los niveles de calidad) sabe en qué piso está la
+  cámara (`Caverna.dentro`): las luces y efectos del OTRO piso, apagados, y
+  sus modelos, escondidos solo en este cliente (LocalTransparencyModifier;
+  lo que llega después por streaming también): arriba no se dibuja la
+  Caverna ni lo que bajó (menos la boca del montacargas de la plaza); abajo,
+  el Escenario de la historia, el Teclado y el Calderón. Al cambiar de piso
+  vuelve todo en menos de un segundo.
+- Medido con Play en la plaza: 6296 piezas y 173 luces menos que dibujar. En
+  este PC casi no cambia (48 frente a 47 FPS: la tarjeta gráfica sobra); en
+  el móvil, donde más pesan las luces, tiene que notarse. **Falta probarlo en
+  un móvil de verdad.** En la cueva, 46-50 FPS.
