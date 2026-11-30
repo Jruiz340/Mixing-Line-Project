@@ -514,13 +514,22 @@ table.insert(Lobby.ZONES, { at = Lobby.DONORS.at, radius = Lobby.DONORS.radius }
 	Mide unos 128 x 117; el Calderón (148 x 65) va sobre la platea, no detrás
 	(detrás se salía de la cúpula). Su sitio, libre de árboles y tiendas.
 ]]
-Lobby.ESCENARIO_HISTORIA = { grados = 0, radio = 230, calderon = { 0, 46, 40 } }
+Lobby.ESCENARIO_HISTORIA = {
+	grados = 0, radio = 230, calderon = { 0, 46, 40 },
+	-- (30/11/2026) el sendero de grava desde la esquina de la plaza hasta las
+	-- teclas, por el norte de la cabaña de los donadores (en studs desde el
+	-- centro del parque; x al este, z al sur)
+	sendero = { { 44, 42 }, { 138, 18 } },
+}
 do
 	local e = Lobby.ESCENARIO_HISTORIA
 	local a = math.rad(e.grados)
 	-- el centro de lo que ocupa: 28 por delante del Escenario, hacia la plaza
 	local r = e.radio - 28
 	table.insert(Lobby.ZONES, { at = { math.cos(a) * r / Lobby.U + 20, math.sin(a) * r / Lobby.U + 20 }, radius = 92 / Lobby.U })
+	-- y su sendero, sin árboles encima
+	local s = e.sendero
+	table.insert(Lobby.ZONES, { at = { s[2][1] / Lobby.U + 20, s[2][2] / Lobby.U + 20 }, radius = 0.5, pathFrom = { s[1][1] / Lobby.U + 20, s[1][2] / Lobby.U + 20 } })
 end
 -- El marco del Escenario de la historia: en el suelo, +Z hacia la plaza.
 function Lobby.escenarioHistoriaFrame()
@@ -8733,6 +8742,8 @@ function Lobby.build(parent)
 		if not ok then
 			warn("[Lobby] el Escenario de la historia no se pudo armar: " .. tostring(err))
 		end
+		local s = Lobby.ESCENARIO_HISTORIA.sendero
+		gravelPath(model, Lobby.ORIGIN + Vector3.new(s[1][1], GRASS_TOP, s[1][2]), Lobby.ORIGIN + Vector3.new(s[2][1], GRASS_TOP, s[2][2]), 4.5)
 	end
 	Caverna.construir(model, Lobby.ORIGIN)
 	-- (29/11/2026, tanda 3) LA GALERÍA, UNIDA A LA CAVERNA: PENDIENTE. Dentro

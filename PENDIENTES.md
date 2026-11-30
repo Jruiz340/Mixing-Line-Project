@@ -18,8 +18,9 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
 - [x] 4 · Hormiguitas y vida de cueva. HECHA 29/11 (README "TANDA 4"): `CavernaVida`,
       hormigueros, luciérnagas, gotas, sonido. Y el suelo, parejo a -106. PUBLICADA.
 - [~] 5 · Arriba: Escenario + Gran Teclado + Calderón PUESTOS (29-30/11, README "TANDA 5").
-      Falta: golems de estatua y Doña Concha en sus anclas, pintar con el
-      progreso (tanda D), y repasar calles y rutas de los amigos de arriba.
+      Golems de estatua (dos filas) y Doña Concha PUESTOS. Falta: pintar con el
+      progreso (tanda D), las rutas de los amigos de arriba (el sendero al
+      Teclado ya está) y la calle que iba al Taller.
 - [ ] 6 · Rendimiento en móvil y repaso.
 Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).
 Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);

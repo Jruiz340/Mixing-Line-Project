@@ -7222,3 +7222,17 @@ nada moviéndose en el cielo. Lo hecho:
 - Uno de los túneles de las líneas pasaba justo por ahí: ahora sale donde
   estaba la Comba, al noreste (`Lobby.TUNNELS`; ese sitio de arriba ya no se
   reserva). Tope de piezas del parque en la prueba: 59 000 (Lune: 57 363).
+- **Los 25 golems de estatua y Doña Concha** (30/11, `TecladoGolems`, en el
+  cliente; se arman al acercarte a 260 studs y se quitan a 330). El paquete
+  ponía los 25 en una fila, a 4 studs (miden de 3 a 11 de ancho): se
+  pisaban. Ahora: los 15 de las **teclas blancas**, sobre su tecla; los 10 de
+  las **negras**, en una **fila de atrás** (8 studs más lejos del centro del
+  arco), cada uno en su **peana** de piedra con filo de latón, como un coro;
+  los más anchos, algo más pequeños (`ANCHO_MAX`). De piedra (sus colores
+  apagados, guardados en el atributo `ColorVivo` para despertarlos), ojos
+  apagados. Comprobado pieza por pieza: ninguno toca a otro. Doña Concha,
+  viva, en su concha del Escenario. (Los golems que pasean por las zonas
+  siguen ahí: las zonas están cerradas a los jugadores.)
+- **El sendero** de grava desde la esquina de la plaza hasta las teclas, por
+  el norte de la cabaña de los donadores (`Lobby.ESCENARIO_HISTORIA.sendero`,
+  reservado sin árboles).

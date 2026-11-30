@@ -120,9 +120,11 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   30/11: TANDA 5 (primera parte): el Escenario, el Gran Teclado y el Calderón
   de la Fase 6 (paquete de Grok en `Historia/Lobby1/`) puestos al este
   (`Lobby.ESCENARIO_HISTORIA`, README "TANDA 5"), en silencio (gris). SIN
-  publicar. Falta: golems de estatua y Doña Concha en sus anclas, pintarlo con
-  el progreso de cada jugador, calles y rutas de arriba; luego la tanda 6
-  (rendimiento en móvil) y unir la Galería.
+  publicar. Y los 25 golems de estatua en DOS FILAS (blancas sobre su tecla,
+  negras atrás en peanas: en una fila se pisaban) y Doña Concha
+  (`TecladoGolems`, cliente). Falta: pintarlo con el progreso de cada jugador
+  (tanda D), calles y rutas de arriba; luego la tanda 6 (rendimiento en móvil)
+  y unir la Galería.
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).
