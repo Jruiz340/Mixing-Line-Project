@@ -531,6 +531,28 @@ do
 	local s = e.sendero
 	table.insert(Lobby.ZONES, { at = { s[2][1] / Lobby.U + 20, s[2][2] / Lobby.U + 20 }, radius = 0.5, pathFrom = { s[1][1] / Lobby.U + 20, s[1][2] / Lobby.U + 20 } })
 end
+--[[
+	(30/11/2026) LA FASE 7 de la historia (paquete de Grok: Historia/Lobby2). Su
+	reparto era una propuesta (lo dice su guía) y no cabía en el parque de dos
+	pisos; así:
+	  - EL MIRADOR, al noreste del Escenario: a 98 studs del Calderón, para que
+	    su telescopio (que mira 21° hacia arriba) le dé de lleno (medido).
+	  - EL MUELLE de la Capitana, en el lago de la pesca, por su lado noreste (a
+	    40°: por los otros chocaba con el embarcadero de la pesca o con sus
+	    pinos); sin el agua propia del paquete (el lago ya es de terreno).
+	  - EL FOSO y LA CÁMARA DEL ECO, BAJO LA CAVERNA, en el hueco que se guardó
+	    para la Fase 7 (entre el Duelo y el Tambor): se baja por una TRAMPILLA
+	    del suelo de la cueva (Caverna.TRAMPILLA), y la escalera del Foso sube
+	    justo a ella. Quedan en el vacío de debajo: no hay que cavar.
+	Todo empieza cerrado (solo se ve la Torre del Mirador): se abre con la
+	historia (tanda D). Comprobado con Play: ninguna pieza toca nada.
+]]
+Lobby.FASE7 = {
+	mirador = { 150, 90 }, -- studs desde el centro del parque (x, z)
+	muelle = 40, -- grados, desde el centro del lago
+}
+-- (y su sitio, sin árboles ni tiendas)
+table.insert(Lobby.ZONES, { at = { 150 / Lobby.U + 20, 90 / Lobby.U + 20 }, radius = 14 / Lobby.U })
 -- El marco del Escenario de la historia: en el suelo, +Z hacia la plaza.
 function Lobby.escenarioHistoriaFrame()
 	local e = Lobby.ESCENARIO_HISTORIA
@@ -8741,6 +8763,55 @@ function Lobby.build(parent)
 		end)
 		if not ok then
 			warn("[Lobby] el Escenario de la historia no se pudo armar: " .. tostring(err))
+		end
+		-- (30/11/2026) LA FASE 7: el Mirador, el Muelle, el Foso y la Cámara del Eco
+		local ok7, err7 = pcall(function()
+			local CL2 = require(script.Parent:WaitForChild("Historia"):WaitForChild("Lobby2"):WaitForChild("ConstruirLobby2"))
+			local F = Lobby.FASE7
+			local cal = (Lobby.escenarioHistoriaFrame() * CFrame.new(0, 74, 40)).Position
+			local pm = Lobby.ORIGIN + Vector3.new(F.mirador[1], GRASS_TOP + 35.6, F.mirador[2])
+			local fMirador = CFrame.lookAt(pm, Vector3.new(cal.X, pm.Y, cal.Z))
+			local lago = lakeFrame() -- (el centro del lago, un Vector3)
+			local a = math.rad(F.muelle)
+			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+			local orilla = Vector3.new(lago.X, GRASS_TOP, lago.Z) + dir * Lobby.LAKE.radius
+			local fMuelle = CFrame.lookAt(orilla, orilla + dir) * CFrame.Angles(0, math.pi, 0)
+			local fFoso = Caverna.fosoFrame(Lobby.ORIGIN)
+			local lob2 = CL2.construir(fFoso, model, { mirador = fMirador, muelle = fMuelle, foso = fFoso })
+			local zm = lob2.modelo:FindFirstChild("Zona_Muelle")
+			-- sin el agua del paquete: el lago es el de la pesca
+			local agua = zm and zm:FindFirstChild("Lago", true)
+			if agua then
+				agua:Destroy()
+			end
+			-- y los pinos que pisaba el Muelle, fuera (a mano: el parque aún no
+			-- está en el mundo y las búsquedas de piezas no lo ven)
+			if zm then
+				local partes = {}
+				for _, p in zm:GetDescendants() do
+					if p:IsA("BasePart") and p.Name ~= "Anclas" then
+						table.insert(partes, p)
+					end
+				end
+				for _, nombre in ipairs({ "Garden_lago", "Park" }) do
+					local g = model:FindFirstChild(nombre)
+					for _, pino in ipairs(g and g:GetChildren() or {}) do
+						if pino:IsA("Model") and pino.Name == "Pino" then
+							local pos = pino:GetPivot().Position
+							for _, p in ipairs(partes) do
+								local q = p.CFrame:PointToObjectSpace(pos)
+								if math.abs(q.X) < p.Size.X / 2 + 3 and math.abs(q.Z) < p.Size.Z / 2 + 3 and math.abs(q.Y) < p.Size.Y / 2 + 14 then
+									pino:Destroy()
+									break
+								end
+							end
+						end
+					end
+				end
+			end
+		end)
+		if not ok7 then
+			warn("[Lobby] la Fase 7 no se pudo armar: " .. tostring(err7))
 		end
 		local s = Lobby.ESCENARIO_HISTORIA.sendero
 		gravelPath(model, Lobby.ORIGIN + Vector3.new(s[1][1], GRASS_TOP, s[1][2]), Lobby.ORIGIN + Vector3.new(s[2][1], GRASS_TOP, s[2][2]), 4.5)

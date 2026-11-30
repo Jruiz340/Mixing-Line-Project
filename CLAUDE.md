@@ -126,8 +126,14 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   (tanda D), calles y rutas de arriba, y unir la Galería.
   30/11: TANDA 6 HECHA: `CalidadGrafica` esconde el otro piso (modelos, luces,
   efectos) según dónde está la cámara (README "TANDA 6"). Falta probarlo en
-  un móvil. SIN publicar. SIGUIENTE (plan de la historia): tanda B = Fase 7
-  (Muelle, Mirador, Cámara del Eco; el Foso = la Caverna) y luego C/D.
+  un móvil. SIN publicar.
+  30/11: la cueva EN OBRAS (madera: vías, pórticos, pasarelas, andamios,
+  armazones; README "LA CUEVA EN OBRAS") y la FASE 7 puesta (README "FASE 7"):
+  Mirador al noreste del Escenario, Muelle en el lago de la pesca, Foso y
+  Cámara del Eco BAJO la cueva con su trampilla (`Caverna.TRAMPILLA`); todo
+  cerrado hasta la tanda D. SIN publicar (guardado). SIGUIENTE (plan de la
+  historia, PLAN_FASES_HISTORIA.md): C = Fases 8-9 (escenas) y D (conectar al
+  progreso). OJO: si Studio se reinicia, Rojo se desconecta: reconectar.
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

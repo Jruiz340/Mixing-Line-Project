@@ -25,7 +25,9 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
       `CalidadGrafica`). Falta probarlo en un móvil de verdad. SIN publicar.
 - [x] La cueva EN OBRAS (30/11, README "LA CUEVA EN OBRAS"): vías, pórticos,
       pasarelas, andamios, armazones y rincones de obra, de madera. SIN publicar.
-Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).
+- [x] FASE 7 (30/11, README "FASE 7"): Mirador, Muelle, Foso y Cámara del Eco
+      PUESTOS (cerrados hasta la tanda D). SIN publicar.
+Después: Fases 8-9 (escenas) y la tanda D (la historia avanza con el progreso).
 Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);
 modos Espejo y Dúo de pareja (no existen; para después).
 

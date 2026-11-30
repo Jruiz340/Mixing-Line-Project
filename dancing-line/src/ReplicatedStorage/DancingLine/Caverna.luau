@@ -44,6 +44,21 @@ Caverna.ASCENSOR = { x = -55, z = -15 }
 -- que la Galería y el Club sean «la Sala de juegos». Lo arma Lobby
 -- (Caverna.montacargasGaleria), que sabe dónde está la sala.
 Caverna.ASCENSOR_GALERIA = { grados = 140, radio = 121 }
+-- (30/11/2026, Fase 7) LA TRAMPILLA DEL FOSO: en el suelo, en el hueco guardado
+-- para la Fase 7; debajo, en el vacío bajo la cueva, el Foso y la Cámara del Eco
+-- (Historia/Lobby2; los arma Lobby con Caverna.fosoFrame). Un pozo de 9 de
+-- hondo con su escalera de mano baja hasta lo alto de la escalera del Foso.
+Caverna.TRAMPILLA = { grados = 334, radio = 130, hondo = 9 }
+-- El marco del Foso: su `Trampilla_Foso_Base` (0, 16.9, 45.4 local) cae justo
+-- bajo la trampilla y la galería corre hacia la pared (+Z local, hacia el centro)
+function Caverna.fosoFrame(O)
+	local t = Caverna.TRAMPILLA
+	local S = Caverna.SUELO
+	local arriba = Caverna.polar(O, t.grados, t.radio, S - t.hondo) -- (polar se define más abajo)
+	local fuera = (Vector3.new(arriba.X, 0, arriba.Z) - Vector3.new(O.X, 0, O.Z)).Unit
+	local origen = arriba + fuera * 45.4 - Vector3.new(0, 16.9, 0)
+	return CFrame.lookAt(origen, Vector3.new(O.X, origen.Y, O.Z)) * CFrame.Angles(0, math.pi, 0)
+end
 --[[
 	Las grutas: { id, grados, radio, libre }. `libre` = el radio de la zona
 	(medido en Play: la caja de cada zona y sus torres), `grados` como
@@ -186,6 +201,10 @@ local function libreBase(O, p, margen)
 	end
 	local asc = Vector3.new(O.X + Caverna.ASCENSOR.x, 0, O.Z + Caverna.ASCENSOR.z)
 	if (Vector3.new(p.X, 0, p.Z) - asc).Magnitude < 18 + margen then
+		return false
+	end
+	local tr = polar(O, Caverna.TRAMPILLA.grados, Caverna.TRAMPILLA.radio, 0)
+	if (Vector3.new(p.X, 0, p.Z) - Vector3.new(tr.X, 0, tr.Z)).Magnitude < 9 + margen then
 		return false
 	end
 	local ag = polar(O, Caverna.ASCENSOR_GALERIA.grados, Caverna.ASCENSOR_GALERIA.radio, 0)
@@ -419,6 +438,12 @@ local function terreno(O, rng)
 		if libre(O, p, rad - 4) then
 			T:FillBall(p + Vector3.new(0, rad * 0.3, 0), rad, rocas[rng:NextInteger(1, #rocas)])
 		end
+	end
+	-- el pozo de la trampilla del Foso (la tapa de madera lo cubre)
+	do
+		local t = Caverna.TRAMPILLA
+		local c = polar(O, t.grados, t.radio, 0)
+		T:FillBlock(CFrame.new(c.X, S - (t.hondo + 4) / 2 + 1, c.Z), Vector3.new(7, t.hondo + 6, 7), Enum.Material.Air)
 	end
 	-- los hormigueros: montículos de tierra
 	for _, h in ipairs(Caverna.hormigueros(O)) do
@@ -1064,6 +1089,38 @@ function Caverna.construir(padre, O)
 		if not junto then
 			farol(deco, polar(O, g, Caverna.ANILLO + 7, S))
 		end
+	end
+	-- LA TRAMPILLA DEL FOSO: marco de vigas, la tapa de dos hojas con sus
+	-- herrajes y el candado (cerrada: se abre con la historia), y la escalera
+	-- de mano del pozo
+	do
+		local t = Caverna.TRAMPILLA
+		local tm = Instance.new("Model")
+		tm.Name = "TrampillaFoso"
+		tm.Parent = modelo
+		local c = polar(O, t.grados, t.radio, S)
+		local cf = CFrame.lookAt(c, Vector3.new(O.X, S, O.Z))
+		for _, lado in ipairs({ { 0, -4, 9, 1.2 }, { 0, 4, 9, 1.2 }, { -4, 0, 1.2, 9 }, { 4, 0, 1.2, 9 } }) do
+			caja(tm, cf * CFrame.new(lado[1], 0.3, lado[2]), Vector3.new(lado[3], 0.6, lado[4]), MADERA2, WP, true).CastShadow = false
+		end
+		for _, sx in ipairs({ -1.75, 1.75 }) do
+			caja(tm, cf * CFrame.new(sx, 0.35, 0), Vector3.new(3.4, 0.4, 7), MADERA, WP, true).CastShadow = false
+			for _, z in ipairs({ -2.2, 2.2 }) do
+				caja(tm, cf * CFrame.new(sx, 0.58, z), Vector3.new(3.2, 0.1, 0.4), HIERRO2, Enum.Material.Metal).CastShadow = false
+			end
+		end
+		local candado = caja(tm, cf * CFrame.new(0, 0.75, 0), Vector3.new(0.6, 0.6, 0.35), LATON, Enum.Material.Metal)
+		candado.CastShadow = false
+		caja(tm, cf * CFrame.new(0, 1.15, 0), Vector3.new(0.45, 0.35, 0.12), HIERRO2, Enum.Material.Metal).CastShadow = false
+		-- la escalera del pozo, por la pared de delante
+		for _, sx in ipairs({ -0.7, 0.7 }) do
+			caja(tm, cf * CFrame.new(sx, -t.hondo / 2, -3.1), Vector3.new(0.2, t.hondo, 0.2), MADERA, WD).CastShadow = false
+		end
+		for y = -t.hondo + 0.8, -0.6, 1 do
+			caja(tm, cf * CFrame.new(0, y, -3.1), Vector3.new(1.5, 0.14, 0.14), MADERA2, WD).CastShadow = false
+		end
+		-- un farol en un poste junto a la trampilla
+		farol(tm, (cf * CFrame.new(5.5, 0, 2)).Position)
 	end
 	-- los hormigueros: la boca (oscura, con su borde de tierra) y el montoncito
 	-- de hojas y semillas al que van las hormigas

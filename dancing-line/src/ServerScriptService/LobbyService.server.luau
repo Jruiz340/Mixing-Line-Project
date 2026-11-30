@@ -919,7 +919,9 @@ local RESCUE_Y = Lobby.ORIGIN.Y - 40
 -- (29/11/2026) bajo el parque está la Caverna: ahí solo se rescata a quien
 -- cae por debajo de su suelo
 local Caverna = require(Modules:WaitForChild("Caverna"))
-local RESCUE_CAVERNA_Y = Caverna.SUELO - 24
+-- (30/11/2026) 40 por debajo del suelo de la cueva: el Foso de la Fase 7 está
+-- bajo ella (su suelo, a 27 por debajo) y el disco de seguridad, a -152
+local RESCUE_CAVERNA_Y = Caverna.SUELO - 40
 
 local function rescue(player)
 	local character = player.Character

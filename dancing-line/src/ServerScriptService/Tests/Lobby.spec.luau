@@ -647,6 +647,9 @@ return function(t)
 		-- (30/11/2026) + EL ESCENARIO, EL GRAN TECLADO Y EL CALDERÓN de la
 		-- historia (Fase 6, paquete de Grok: 2330 piezas): tope 59 000. La
 		-- tanda 6 (rendimiento en el móvil) los dibuja solo cuando estás cerca.
-		t.ok(parts < 59000, tostring(parts) .. " " .. table.concat(per, " "))
+		-- (30/11/2026) + LA FASE 7 (Mirador, Muelle, Foso y Cámara del Eco: 2486
+		-- piezas, casi todas ocultas hasta que la historia las abre) y la cueva
+		-- en obras (~800): tope 62 000.
+		t.ok(parts < 62000, tostring(parts) .. " " .. table.concat(per, " "))
 	end)
 end

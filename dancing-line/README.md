@@ -7268,3 +7268,26 @@ nada moviéndose en el cielo. Lo hecho:
 - 811 piezas en «Obras»; comprobado con Play: no tocan ningún minijuego ni
   edificio de las grutas. 44 FPS dentro (una medida de 15 FPS fue del PC, no
   de esto: con las obras escondidas daba lo mismo).
+
+### FASE 7 de la historia: el Mirador, el Muelle, el Foso y la Cámara del Eco (30/11/2026; paquete de Grok en `Historia/Lobby2`; visto con Play)
+- El paquete traía un reparto "de propuesta" que no cabía en el parque de dos
+  pisos (el Foso bajo el Escenario chocaba con el suelo de las zonas y el
+  seto; el Muelle traía un lago propio de 160 studs). Decidido así
+  (`Lobby.FASE7`, `Caverna.TRAMPILLA`, `Caverna.fosoFrame`):
+  - **El Mirador**, al noreste del Escenario (150, 90): a 98 studs del
+    Calderón, justo para que su telescopio (21° hacia arriba) le dé de lleno.
+    Es lo único que se ve ya: la torre de piedra, su antena y su cartel.
+  - **El Muelle de la Capitana**, en el lago de la pesca, por su lado noreste
+    (a 40°: por el lado de 20° chocaba con el embarcadero de la pesca). Sin el
+    agua del paquete (el lago es de terreno); se quita el pino que pisaba; la
+    barca zarpa 45 studs (con 70 se salía del lago).
+  - **El Foso y la Cámara del Eco, BAJO LA CAVERNA**, en el hueco que se
+    guardó para la Fase 7 (entre el Duelo y el Tambor), en el vacío de debajo
+    (sin cavar). Se baja por **la trampilla** del suelo de la cueva (de dos
+    hojas, con herrajes y candado, cerrada; un pozo de 9 con su escalera de
+    mano) y la escalera del Foso sube justo a ella. El rescate de caídas, en
+    la cueva, a 40 por debajo de su suelo (el Foso está a 27).
+- Todo empieza **cerrado** (invisible y sin choques): se abre con la historia
+  (tanda D, `CL.aplicarProgreso` de cada jugador). Comprobado con Play:
+  ninguna pieza toca nada del parque. Tope de piezas del parque en la prueba:
+  62 000.
