@@ -107,8 +107,12 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   cueva, 9 grutas reservadas (`Caverna.GRUTAS`) y el montacargas junto a la
   roca de los amigos (`Caverna.luau`, `CavernaService`, `CavernaCliente`).
   Probado con Play (baja, sube, se queda abajo). PUBLICADA (22:57 UTC, guardado
-  v1019). SIGUIENTE: tanda 2
-  (bajar los 5 minijuegos; sus controladores miden la distancia sin altura).
+  v1019).
+  29/11 (noche, el dueño: "quita los hongos, mejores piedras y paredes, mejor
+  luz, y sigue con todo sin pedir permiso"): cueva rehecha (sin setas, roca,
+  capas, entibados, luz cálida `Caverna.LUZ`, radio 272, 9 grutas) y TANDA 2
+  HECHA: los 5 minijuegos en sus grutas (`Lobby.MINIGAMES[id].cueva`).
+  SIN publicar. SIGUIENTE: tanda 3 (ver la idea en PENDIENTES).
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

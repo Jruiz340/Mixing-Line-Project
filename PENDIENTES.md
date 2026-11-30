@@ -5,10 +5,16 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
 - [x] 1 · La Caverna vacía y su entrada (montacargas junto a la roca de los
       amigos). HECHA 29/11, probada con Play (README "LA CAVERNA (tanda 1...").
       `Caverna.luau`, `CavernaService`, `CavernaCliente`. PUBLICADA 22:57 UTC.
-- [ ] 2 · Bajar los 5 minijuegos a sus grutas (`Caverna.GRUTAS`). SIGUIENTE.
-      Ojo: los controladores miden distancia en plano (XZ); `Lobby.MINIGAMES`
-      y `gameFrame` piensan en arriba: hará falta la altura.
-- [ ] 3 · Bajar Club, Academia, Taller y baile; unir la Galería.
+- [x] 2 · Bajar los 5 minijuegos a sus grutas. HECHA 29/11 (README "LA CAVERNA,
+      segunda vuelta..."): `Lobby.MINIGAMES[id].cueva`, carteles, altura en
+      todas las comprobaciones. Y la cueva rehecha: sin setas, roca, capas,
+      entibados, luz cálida (`Caverna.LUZ`), radio 272. SIN publicar.
+- [ ] 3 · Bajar Club, Academia, Taller y baile; unir la Galería. SIGUIENTE.
+      Idea: Club = cambiar `Lobby.clubFrame` (sin su sendero de arriba);
+      Academia, Taller y baile = construir arriba y mover el grupo entero a
+      su gruta (los disparadores van dentro) + `academyFrame` movido (lo usa
+      el profe). La Galería: otro montacargas (sala → junto al club).
+      Ojo: la ruta de los noobs va al "taller" de arriba (Lobby ~8691).
 - [ ] 4 · Hormiguitas y vida de cueva.
 - [ ] 5 · Arriba: Escenario + Gran Teclado (Fase 6) en el este; caminos y jardines.
 - [ ] 6 · Rendimiento en móvil y repaso.

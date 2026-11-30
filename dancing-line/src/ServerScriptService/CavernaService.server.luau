@@ -25,8 +25,20 @@ local function conectar(pp)
 		end
 		player:SetAttribute("CavernaViaje", true)
 		task.delay(ESPERA, function()
+			-- (29/11/2026) que el suelo de llegada ya esté cargado en su
+			-- cliente antes de moverlo (con StreamingEnabled, si no, se cae
+			-- antes de que llegue el terreno); quieto mientras tanto
+			pcall(function()
+				player:RequestStreamAroundAsync(destino, 4)
+			end)
 			if ch.Parent then
+				root.Anchored = true
 				ch:PivotTo(CFrame.new(destino) * root.CFrame.Rotation)
+				task.delay(0.4, function()
+					if root.Parent then
+						root.Anchored = false
+					end
+				end)
 			end
 			task.delay(0.6, function()
 				player:SetAttribute("CavernaViaje", nil)

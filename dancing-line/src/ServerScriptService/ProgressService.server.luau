@@ -1756,6 +1756,10 @@ claimMinigame.OnServerInvoke = function(player, id, score)
 		return { ok = false }
 	end
 	local flat = (root.Position - Lobby.minigameAt(id)) * Vector3.new(1, 0, 1)
+	-- (29/11/2026) los minijuegos están en la Caverna: también la altura
+	if math.abs(root.Position.Y - Lobby.minigameAt(id).Y) > 40 then
+		return { ok = false }
+	end
 	-- (28/11/2026) en el Duelo se juega desde los palcos de las esquinas de una
 	-- pista de 85 x 85 (a ~56 del centro): allí se deja cobrar hasta 64
 	if flat.Magnitude > (id == "duelo" and 64 or 45) then

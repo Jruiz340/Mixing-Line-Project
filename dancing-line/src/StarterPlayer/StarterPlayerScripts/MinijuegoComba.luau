@@ -347,6 +347,11 @@ function M.start(ctx)
 	function self.step(root)
 		local pos = root.Position
 		local flat = Vector3.new(pos.X - centro.X, 0, pos.Z - centro.Z).Magnitude
+		-- (29/11/2026) la zona está en la Caverna: quien pasa por encima, por
+		-- el parque, no está cerca (ni al revés)
+		if math.abs(pos.Y - centro.Y) > 40 then
+			flat = math.huge
+		end
 		if flat > LEJOS + 20 and not abierto then
 			return
 		end

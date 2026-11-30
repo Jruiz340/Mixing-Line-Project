@@ -321,7 +321,8 @@ end
 -- El retoque del tema (el ColorCorrection de Theme.apply), neutro en la plaza: manda DomoCC.
 local function neutralizarTema()
 	for _, e in Lighting:GetChildren() do
-		if e:IsA("ColorCorrectionEffect") and e.Name ~= "DomoCC" and e.Name ~= "DomoRayo" then
+		-- (29/11/2026) ni el de la Caverna (CavernaCliente), que solo vale abajo
+		if e:IsA("ColorCorrectionEffect") and e.Name ~= "DomoCC" and e.Name ~= "DomoRayo" and e.Name ~= "CavernaCC" then
 			e.TintColor = Color3.new(1, 1, 1)
 			e.Brightness, e.Contrast, e.Saturation = 0, 0, 0
 		end

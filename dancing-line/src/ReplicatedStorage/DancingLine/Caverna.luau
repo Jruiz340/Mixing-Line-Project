@@ -5,53 +5,127 @@
 	cosas de cueva"). Plan: PLAN_LOBBY_ARRIBA_ABAJO.md. En la historia es EL
 	FOSO, bajo el Campamento (LORE.md, 8).
 
-	Una cueva enorme bajo el parque: de TERRENO (roca; no cuesta piezas), con el
-	suelo en SUELO y el techo en TECHO (60 de alto), por debajo de la Galería de
-	juegos (que llega a -38). Paredes y techo irregulares (bolas de roca), seis
-	columnas, un camino en anillo y otro al centro, y el ambiente: estalactitas,
-	estalagmitas, setas que brillan, cristales, raíces que cuelgan y faroles.
-	Se baja en un MONTACARGAS de mina junto a la plaza (CavernaService hace el
-	viaje; CavernaCliente funde a negro).
+	Una cueva enorme bajo el parque: de TERRENO (no cuesta piezas), con el suelo
+	en SUELO y el techo en TECHO (60 de alto), por debajo de la Galería de juegos
+	(que llega a -38). Se baja en un MONTACARGAS de mina junto a la plaza
+	(CavernaService hace el viaje; CavernaCliente funde a negro y pone la LUZ de
+	la cueva).
 
-	Las GRUTAS (Caverna.GRUTAS): los huecos que se dejan libres en el anillo de
-	fuera para lo que baja en las tandas siguientes (minijuegos, club…).
+	(29/11/2026, segunda vuelta; el dueño: "quitar los hongos y añadir mejores
+	detalles de la piedra y las paredes y mejorar la iluminación") Sin setas. La
+	roca, de pizarra y basalto oscuros con dos VETAS de color por las paredes
+	(caliza y una ocre, como capas de roca), repisas de roca que salen de ellas,
+	peñascos y piedras caídas al pie de las paredes, manchas de grava en el
+	suelo y ENTIBADOS de mina (postes y viga, con su farol). La luz: faroles que
+	cuelgan del techo con cadena sobre los caminos y, en el cliente, una luz de
+	cueva cálida (Caverna.LUZ) en lugar de la del cielo de la cúpula, y racimos
+	de cuarzo con luz suave en el techo (si no, el techo se perdía en negro).
+	Y más grande (radio 272, antes 226) para que quepa lo que baja.
+
+	LAS GRUTAS (Caverna.GRUTAS): un sitio para cada cosa que baja (tandas 2 y 3),
+	con su radio libre medido (el tamaño real de cada zona) y su camino desde el
+	anillo; el suelo de cada una se allana y se vacía la roca que entra.
 
 	En Lune no hay terreno: se construyen solo las piezas.
 ]]
 local Caverna = {}
 
-Caverna.SUELO = -108 -- la cara de arriba del suelo (múltiplo de 4: el agua del terreno)
+Caverna.SUELO = -108 -- la cara de arriba del suelo (múltiplo de 4)
 Caverna.TECHO = -48 -- el techo (la roca llega a -42; la Galería empieza en -38)
-Caverna.RADIO = 226 -- el hueco de la cueva
-Caverna.RADIO_ROCA = 244
-Caverna.ANILLO = 120 -- el camino en anillo
+Caverna.RADIO = 272 -- el hueco de la cueva (la cúpula mide 297)
+Caverna.RADIO_ROCA = 288
+Caverna.ANILLO = 86 -- el camino en anillo
 Caverna.PLAZA = 42 -- la plaza del centro (la Gran Gruta)
 -- el montacargas: la misma columna arriba (junto a la plaza, al lado de la
 -- roca de los amigos; comprobado con Play: no toca nada) y abajo
 Caverna.ASCENSOR = { x = -55, z = -15 }
--- los huecos de las grutas: { grados, radio, radio libre }
-Caverna.GRUTAS = {}
-for i = 0, 8 do
-	table.insert(Caverna.GRUTAS, { grados = i * 40 + 20, radio = 175, libre = 46 })
-end
--- las columnas de roca
+--[[
+	Las grutas: { id, grados, radio, libre }. `libre` = el radio de la zona
+	(medido en Play: la caja de cada zona y sus torres), `grados` como
+	Lobby.polar (0 = +X, 90 = +Z). Repartidas con unos 10 grados de camino
+	entre una y otra; el hueco grande entre el Duelo y el Tambor queda para la
+	Fase 7 (la Cámara del Eco y la bajada al Volcán).
+]]
+Caverna.GRUTAS = {
+	{ id = "tambor", grados = 0, radio = 192, libre = 35, nombre = "EL TAMBOR DEL COMPÁS" },
+	{ id = "campanas", grados = 28, radio = 200, libre = 27, nombre = "LA CAMPANERÍA" },
+	{ id = "baile", grados = 58, radio = 190, libre = 36 },
+	{ id = "comba", grados = 88, radio = 195, libre = 32, nombre = "LA COMBA DE LOS GOLEMS" },
+	{ id = "taller", grados = 118, radio = 190, libre = 37 },
+	{ id = "club", grados = 155, radio = 185, libre = 52 },
+	{ id = "orquesta", grados = 192, radio = 190, libre = 40, nombre = "LA ORQUESTA DEL GRANERO" },
+	{ id = "academia", grados = 232, radio = 185, libre = 53 },
+	{ id = "duelo", grados = 300, radio = 180, libre = 62, nombre = "EL DUELO DE LÍNEAS" },
+}
+-- los caminos de la plaza al anillo (sin pasar por el montacargas)
+Caverna.RADIOS = { 0, 60, 120, 180, 240, 300 }
+-- las columnas de roca, entre plaza y anillo, entre los caminos
 Caverna.COLUMNAS = {}
-for i = 0, 5 do
-	table.insert(Caverna.COLUMNAS, { grados = i * 60 + 40, radio = 84 })
+for _, g in ipairs({ 30, 90, 150, 225, 270, 330 }) do
+	table.insert(Caverna.COLUMNAS, { grados = g, radio = 64 })
 end
-
+-- LA LUZ de la cueva (la pone CavernaCliente al bajar y la quita al subir)
 local function rgb(r, g, b)
 	return Color3.fromRGB(r, g, b)
 end
-local ROCA, ROCA2, ROCA3 = rgb(96, 90, 84), rgb(78, 74, 70), rgb(112, 104, 94)
+Caverna.LUZ = {
+	lighting = {
+		Ambient = rgb(150, 138, 124),
+		OutdoorAmbient = rgb(96, 88, 80),
+		EnvironmentDiffuseScale = 0.05,
+		EnvironmentSpecularScale = 0.05,
+		ExposureCompensation = 0.3,
+	},
+	atmosfera = { Density = 0.12, Offset = 0, Color = rgb(96, 86, 76), Decay = rgb(74, 64, 54), Glare = 0, Haze = 0.4 },
+	color = { TintColor = rgb(255, 244, 232), Saturation = -0.08, Contrast = 0.12, Brightness = 0.02 },
+}
+
+function Caverna.gruta(id)
+	for _, g in ipairs(Caverna.GRUTAS) do
+		if g.id == id then
+			return g
+		end
+	end
+	return nil
+end
+
+-- un punto de la cueva: (grados, radio) desde el centro del parque, a altura y
+local function polar(O, grados, r, y)
+	local a = math.rad(grados)
+	return Vector3.new(O.X + math.cos(a) * r, y, O.Z + math.sin(a) * r)
+end
+Caverna.polar = polar
+
+-- El marco de una gruta, en el suelo: +Z local mira al centro de la cueva
+-- (como Lobby.gameFrame arriba).
+function Caverna.grutaFrame(id, O)
+	local g = assert(Caverna.gruta(id), "gruta " .. tostring(id))
+	local c = polar(O, g.grados, g.radio, Caverna.SUELO)
+	local toward = (Vector3.new(O.X, c.Y, O.Z) - c).Unit
+	return CFrame.fromMatrix(c, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+end
+
+-- ¿este punto está dentro de la Caverna?
+function Caverna.dentro(p, O)
+	if p.Y > Caverna.TECHO + 4 or p.Y < Caverna.SUELO - 30 then
+		return false
+	end
+	return Vector2.new(p.X - O.X, p.Z - O.Z).Magnitude < Caverna.RADIO + 12
+end
+
+local ROCA, ROCA2, ROCA3 = rgb(108, 100, 92), rgb(92, 86, 80), rgb(122, 114, 104)
 local MADERA, MADERA2 = rgb(104, 72, 48), rgb(78, 54, 38)
 local LATON = rgb(176, 136, 70)
+local HIERRO = rgb(52, 48, 46)
+local CALIDA = rgb(255, 196, 132)
 
 local function caja(padre, cf, size, color, mat, choca)
 	local p = Instance.new("Part")
 	p.Anchored = true
 	p.CanCollide = choca == true
 	p.CanTouch = false
+	-- (lo que solo adorna, fuera de los rayos, como en el resto del parque)
+	p.CanQuery = choca == true
 	p.Size = size
 	p.CFrame = cf
 	p.Color = color
@@ -67,19 +141,34 @@ local function luz(p, color, rango, brillo)
 	l.Color = color
 	l.Range = rango
 	l.Brightness = brillo
+	l.Shadows = false
 	l.Parent = p
 	return l
 end
 
--- un punto de la cueva: (grados, radio) desde el centro del parque, a altura y
-local function polar(O, grados, r, y)
-	local a = math.rad(grados)
-	return Vector3.new(O.X + math.cos(a) * r, y, O.Z + math.sin(a) * r)
+local function plano(O, p)
+	return Vector3.new(p.X - O.X, 0, p.Z - O.Z)
 end
 
--- ¿está libre (fuera de la plaza, los caminos, las grutas y el ascensor)?
+-- diferencia de ángulos (0..180)
+local function difAng(a, b)
+	return math.abs(((a - b + 180) % 360) - 180)
+end
+
+-- ¿fuera de todas las grutas (con margen)?
+local function fueraDeGrutas(O, p, margen)
+	for _, g in ipairs(Caverna.GRUTAS) do
+		local c = polar(O, g.grados, g.radio, 0)
+		if (Vector3.new(p.X, 0, p.Z) - Vector3.new(c.X, 0, c.Z)).Magnitude < g.libre + margen then
+			return false
+		end
+	end
+	return true
+end
+
+-- ¿está libre (fuera de la plaza, los caminos, las grutas, columnas y ascensor)?
 local function libre(O, p, margen)
-	local d = Vector3.new(p.X - O.X, 0, p.Z - O.Z)
+	local d = plano(O, p)
 	local r = d.Magnitude
 	if r < Caverna.PLAZA + 6 + margen then
 		return false
@@ -94,11 +183,8 @@ local function libre(O, p, margen)
 	if (Vector3.new(p.X, 0, p.Z) - asc).Magnitude < 18 + margen then
 		return false
 	end
-	for _, g in Caverna.GRUTAS do
-		local c = polar(O, g.grados, g.radio, 0)
-		if (Vector3.new(p.X, 0, p.Z) - Vector3.new(c.X, 0, c.Z)).Magnitude < g.libre + margen then
-			return false
-		end
+	if not fueraDeGrutas(O, p, margen) then
+		return false
 	end
 	for _, c in Caverna.COLUMNAS do
 		local q = polar(O, c.grados, c.radio, 0)
@@ -106,63 +192,148 @@ local function libre(O, p, margen)
 			return false
 		end
 	end
-	-- los caminos del centro a cada gruta (de la plaza al anillo)
 	local ang = math.deg(math.atan2(d.Z, d.X)) % 360
 	if r < Caverna.ANILLO then
-		for _, g in Caverna.GRUTAS do
-			local dg = math.abs(((ang - g.grados + 180) % 360) - 180)
-			if math.rad(dg) * r < 6 + margen then
+		-- los caminos de la plaza al anillo
+		for _, g in ipairs(Caverna.RADIOS) do
+			if math.rad(difAng(ang, g)) * r < 6 + margen then
+				return false
+			end
+		end
+	else
+		-- los caminos del anillo a cada gruta
+		for _, g in ipairs(Caverna.GRUTAS) do
+			if r < g.radio and math.rad(difAng(ang, g.grados)) * r < 6 + margen then
 				return false
 			end
 		end
 	end
 	return true
 end
+Caverna.libre = libre
 
--- EL TERRENO: la roca, el hueco, las paredes y el techo irregulares, el suelo
--- de tierra, los caminos y las columnas
+-- los rayos contra el terreno (para pegar cosas a la pared y al techo)
+local rayos = nil
+local function rayo(desde, hacia)
+	if not rayos then
+		rayos = RaycastParams.new()
+		rayos.FilterType = Enum.RaycastFilterType.Include
+		rayos.FilterDescendantsInstances = { workspace:FindFirstChildOfClass("Terrain") }
+	end
+	return workspace:Raycast(desde, hacia - desde, rayos)
+end
+-- el punto de la pared en esa dirección y altura (y su normal)
+local function pared(O, grados, y)
+	local h = rayo(polar(O, grados, Caverna.ANILLO + 20, y), polar(O, grados, Caverna.RADIO_ROCA + 8, y))
+	if h then
+		return h.Position, h.Normal
+	end
+	return nil
+end
+-- el techo encima de un punto
+local function techo(p)
+	local h = rayo(Vector3.new(p.X, Caverna.SUELO + 10, p.Z), Vector3.new(p.X, Caverna.TECHO + 10, p.Z))
+	return h and h.Position.Y or Caverna.TECHO
+end
+
+-- EL TERRENO: la roca, el hueco, paredes y techo irregulares, las capas de
+-- color, el suelo, las grutas, los caminos, los peñascos y las columnas
 local function terreno(O, rng)
 	local T = workspace:FindFirstChildOfClass("Terrain")
 	assert(T, "sin Terrain")
+	-- los colores de la roca de la cueva (materiales que no usa nada más)
+	T:SetMaterialColor(Enum.Material.Slate, rgb(112, 104, 96))
+	T:SetMaterialColor(Enum.Material.Basalt, rgb(86, 80, 76))
+	T:SetMaterialColor(Enum.Material.Limestone, rgb(146, 130, 106))
+	T:SetMaterialColor(Enum.Material.Salt, rgb(116, 106, 94)) -- la grava (Pebble no es de terreno)
+	-- la segunda capa, ocre apagado (la arenisca del Oeste parecía fuego aquí)
+	T:SetMaterialColor(Enum.Material.Concrete, rgb(124, 104, 82))
 	local S, C = Caverna.SUELO, Caverna.TECHO
 	local alto = (C + 6) - (S - 4)
-	T:FillCylinder(CFrame.new(O.X, (S - 4 + C + 6) / 2, O.Z), alto, Caverna.RADIO_ROCA, Enum.Material.Rock)
+	T:FillCylinder(CFrame.new(O.X, (S - 4 + C + 6) / 2, O.Z), alto, Caverna.RADIO_ROCA, Enum.Material.Slate)
 	-- el hueco
 	T:FillCylinder(CFrame.new(O.X, (S + C) / 2, O.Z), C - S, Caverna.RADIO, Enum.Material.Air)
-	-- paredes irregulares: bolas de roca por el borde
-	for g = 0, 359, 9 do
-		local r = Caverna.RADIO + rng:NextNumber(-8, 6)
-		local rad = rng:NextNumber(12, 22)
-		T:FillBall(polar(O, g + rng:NextNumber(-3, 3), r, rng:NextNumber(S + 8, C - 8)), rad, Enum.Material.Rock)
+	local rocas = { Enum.Material.Slate, Enum.Material.Basalt, Enum.Material.Slate, Enum.Material.Rock }
+	-- paredes irregulares: bolas de roca por el borde, en dos alturas
+	for g = 0, 359, 7 do
+		local r = Caverna.RADIO + rng:NextNumber(-6, 6)
+		T:FillBall(polar(O, g + rng:NextNumber(-3, 3), r, rng:NextNumber(S + 6, S + 26)), rng:NextNumber(10, 18), rocas[rng:NextInteger(1, #rocas)])
+		T:FillBall(polar(O, g + rng:NextNumber(-3, 3), r + 4, rng:NextNumber(S + 30, C - 6)), rng:NextNumber(10, 20), rocas[rng:NextInteger(1, #rocas)])
 	end
 	-- el techo: bultos que cuelgan
-	for _ = 1, 140 do
+	for _ = 1, 200 do
 		local g, r = rng:NextNumber(0, 360), rng:NextNumber(30, Caverna.RADIO - 6)
-		T:FillBall(polar(O, g, r, C + rng:NextNumber(-1, 3)), rng:NextNumber(4, 10), Enum.Material.Rock)
+		T:FillBall(polar(O, g, r, C + rng:NextNumber(-1, 3)), rng:NextNumber(4, 11), rocas[rng:NextInteger(1, 3)])
 	end
-	-- el suelo de tierra (la roca de abajo, pintada) y lomas suaves cerca de la pared
+	-- el suelo de tierra y lomas de barro junto a la pared
 	local reg = Region3.new(Vector3.new(O.X - Caverna.RADIO, S - 8, O.Z - Caverna.RADIO), Vector3.new(O.X + Caverna.RADIO, S, O.Z + Caverna.RADIO)):ExpandToGrid(4)
-	T:ReplaceMaterial(reg, 4, Enum.Material.Rock, Enum.Material.Ground)
-	for g = 0, 359, 14 do
-		T:FillBall(polar(O, g + rng:NextNumber(-5, 5), Caverna.RADIO - rng:NextNumber(6, 18), S), rng:NextNumber(6, 12), Enum.Material.Mud)
+	T:ReplaceMaterial(reg, 4, Enum.Material.Slate, Enum.Material.Basalt) -- el suelo, de roca oscura
+	for g = 0, 359, 11 do
+		T:FillBall(polar(O, g + rng:NextNumber(-4, 4), Caverna.RADIO - rng:NextNumber(4, 14), S), rng:NextNumber(6, 12), Enum.Material.Ground)
 	end
-	-- los caminos: la plaza del centro, el anillo y un camino a cada gruta
+	-- las grutas: se vacía la roca que entra y se allana el suelo
+	for _, gr in ipairs(Caverna.GRUTAS) do
+		local c = polar(O, gr.grados, gr.radio, 0)
+		-- (hasta algo más alto que la zona más alta, 27: el techo no se toca,
+		-- si no, sus bultos quedaban cortados y parecían piedras flotando)
+		local arriba = S + 34
+		T:FillCylinder(CFrame.new(c.X, (S + arriba) / 2, c.Z), arriba - S, gr.libre + 3, Enum.Material.Air)
+		T:FillCylinder(CFrame.new(c.X, S - 2, c.Z), 4, gr.libre + 3, Enum.Material.Basalt)
+	end
+	-- manchas de grava y de pizarra en el suelo
+	for _ = 1, 60 do
+		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(Caverna.PLAZA + 10, Caverna.RADIO - 8), S - 0.5)
+		if libre(O, p, 2) then
+			T:FillCylinder(CFrame.new(p), 1, rng:NextNumber(5, 12), rng:NextNumber() < 0.55 and Enum.Material.Salt or Enum.Material.Ground)
+		end
+	end
+	-- los caminos: la plaza del centro, el anillo, los caminos al anillo y a cada gruta
 	T:FillCylinder(CFrame.new(O.X, S - 0.5, O.Z), 1, Caverna.PLAZA, Enum.Material.Cobblestone)
-	for g = 0, 359, 3 do
+	for g = 0, 359, 2.5 do
 		T:FillBlock(CFrame.new(polar(O, g, Caverna.ANILLO, S - 0.5)) * CFrame.Angles(0, -math.rad(g), 0), Vector3.new(8, 1, 8), Enum.Material.Pavement)
 	end
-	for _, gr in Caverna.GRUTAS do
-		local a = polar(O, gr.grados, Caverna.PLAZA - 2, S - 0.5)
-		local b = polar(O, gr.grados, gr.radio - gr.libre + 6, S - 0.5)
-		local mid, len = (a + b) / 2, (b - a).Magnitude
-		T:FillBlock(CFrame.lookAt(mid, b), Vector3.new(7, 1, len), Enum.Material.Pavement)
+	local function camino(grados, r0, r1, ancho)
+		local a = polar(O, grados, r0, S - 0.5)
+		local b = polar(O, grados, r1, S - 0.5)
+		T:FillBlock(CFrame.lookAt((a + b) / 2, b), Vector3.new(ancho, 1, (b - a).Magnitude), Enum.Material.Pavement)
+	end
+	for _, g in ipairs(Caverna.RADIOS) do
+		camino(g, Caverna.PLAZA - 2, Caverna.ANILLO, 7)
+	end
+	for _, gr in ipairs(Caverna.GRUTAS) do
+		camino(gr.grados, Caverna.ANILLO, gr.radio - gr.libre + 4, 7)
+	end
+	-- peñascos sueltos junto a las paredes
+	for _ = 1, 160 do
+		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(150, Caverna.RADIO - 6), S)
+		local rad = rng:NextNumber(3, 7)
+		if libre(O, p, rad - 4) then
+			T:FillBall(p + Vector3.new(0, rad * 0.3, 0), rad, rocas[rng:NextInteger(1, #rocas)])
+		end
 	end
 	-- las columnas: del suelo al techo, más anchas abajo y arriba
 	for _, c in Caverna.COLUMNAS do
 		local p = polar(O, c.grados, c.radio, (S + C) / 2)
-		T:FillCylinder(CFrame.new(p), C - S + 8, rng:NextNumber(5, 7), Enum.Material.Rock)
-		T:FillBall(Vector3.new(p.X, S + 2, p.Z), rng:NextNumber(9, 11), Enum.Material.Rock)
-		T:FillBall(Vector3.new(p.X, C - 2, p.Z), rng:NextNumber(10, 12), Enum.Material.Rock)
+		T:FillCylinder(CFrame.new(p), C - S + 8, rng:NextNumber(5, 7), Enum.Material.Basalt)
+		T:FillBall(Vector3.new(p.X, S + 2, p.Z), rng:NextNumber(8, 9.5), Enum.Material.Slate)
+		T:FillBall(Vector3.new(p.X, C - 2, p.Z), rng:NextNumber(10, 12), Enum.Material.Slate)
+	end
+end
+
+-- LAS CAPAS de la roca: dos vetas de color que recorren las paredes (va
+-- después del resto: los rayos no ven el terreno recién escrito hasta el
+-- siguiente fotograma, comprobado en Studio)
+local function capas(O)
+	local T = workspace:FindFirstChildOfClass("Terrain")
+	local S = Caverna.SUELO
+	for g = 0, 359, 2 do
+		for i, capa in ipairs({ { y = S + 13, mat = Enum.Material.Limestone, r = 2.6 }, { y = S + 31, mat = Enum.Material.Concrete, r = 2.2 } }) do
+			local y = capa.y + 2.5 * math.sin(math.rad(g * 3 + i * 70))
+			local p = pared(O, g, y)
+			if p then
+				T:FillBall(p, capa.r, capa.mat)
+			end
+		end
 	end
 end
 
@@ -180,25 +351,6 @@ local function punta(padre, base, abajo, alto, ancho, rng)
 			Vector3.new(w, h + 0.2, w * rng:NextNumber(0.8, 1)), ({ ROCA, ROCA2, ROCA3 })[rng:NextInteger(1, 3)], Enum.Material.Slate)
 		p.CastShadow = false
 		y += h
-	end
-end
-
--- un corro de setas que brillan (una con luz)
-local function setas(padre, base, rng, conLuz)
-	local tonos = { rgb(84, 150, 140), rgb(150, 120, 84), rgb(120, 100, 160) }
-	local tono = tonos[rng:NextInteger(1, #tonos)]
-	for i = 1, rng:NextInteger(3, 5) do
-		local off = Vector3.new(rng:NextNumber(-3, 3), 0, rng:NextNumber(-3, 3))
-		local h = rng:NextNumber(1.2, 3.6)
-		local pie = caja(padre, CFrame.new(base + off + Vector3.new(0, h / 2, 0)), Vector3.new(0.5, h, 0.5), rgb(214, 204, 186), Enum.Material.SmoothPlastic)
-		pie.CastShadow = false
-		local w = h * rng:NextNumber(0.7, 1.1)
-		local som = caja(padre, CFrame.new(base + off + Vector3.new(0, h + 0.25, 0)) * CFrame.Angles(0, rng:NextNumber(0, 6.28), 0),
-			Vector3.new(w, 0.6, w), tono, Enum.Material.Neon)
-		som.CastShadow = false
-		if conLuz and i == 1 then
-			luz(som, tono, 12, 0.9)
-		end
 	end
 end
 
@@ -229,15 +381,91 @@ local function raiz(padre, base, rng)
 	hoja.CastShadow = false
 end
 
+-- un farol de mina (la caja de luz con su tejadillo y rejilla), colgado en `p`
+local function linterna(padre, p, rango, brillo)
+	local lamp = caja(padre, CFrame.new(p), Vector3.new(0.9, 1.2, 0.9), rgb(255, 210, 150), Enum.Material.Neon)
+	lamp.CastShadow = false
+	luz(lamp, CALIDA, rango, brillo)
+	caja(padre, CFrame.new(p + Vector3.new(0, 0.75, 0)), Vector3.new(1.3, 0.25, 1.3), HIERRO, Enum.Material.Metal).CastShadow = false
+	caja(padre, CFrame.new(p - Vector3.new(0, 0.7, 0)), Vector3.new(1.1, 0.2, 1.1), HIERRO, Enum.Material.Metal).CastShadow = false
+	for _, sx in ipairs({ -1, 1 }) do
+		caja(padre, CFrame.new(p + Vector3.new(sx * 0.5, 0, 0)), Vector3.new(0.12, 1.3, 1), HIERRO, Enum.Material.Metal).CastShadow = false
+	end
+	return lamp
+end
+
 -- un farol de mina en su poste
 local function farol(padre, base)
 	local poste = caja(padre, CFrame.new(base + Vector3.new(0, 3, 0)), Vector3.new(0.6, 6, 0.6), MADERA2, Enum.Material.Wood, true)
 	poste.CastShadow = false
 	caja(padre, CFrame.new(base + Vector3.new(0.9, 5.8, 0)), Vector3.new(1.8, 0.3, 0.3), MADERA2, Enum.Material.Wood).CastShadow = false
-	local lamp = caja(padre, CFrame.new(base + Vector3.new(1.6, 5, 0)), Vector3.new(0.9, 1.2, 0.9), rgb(255, 210, 150), Enum.Material.Neon)
-	lamp.CastShadow = false
-	luz(lamp, rgb(255, 200, 140), 22, 1.3)
-	caja(padre, CFrame.new(base + Vector3.new(1.6, 5.75, 0)), Vector3.new(1.2, 0.25, 1.2), rgb(52, 48, 46), Enum.Material.Metal).CastShadow = false
+	linterna(padre, base + Vector3.new(1.6, 4.9, 0), 24, 1.3)
+end
+
+-- un farol que cuelga del techo con su cadena, a la altura `y`
+local function farolColgante(padre, p, y)
+	local arriba = techo(p) + 1
+	local largo = arriba - (y + 0.8)
+	if largo < 2 then
+		return
+	end
+	local cadena = caja(padre, CFrame.new(p.X, y + 0.8 + largo / 2, p.Z), Vector3.new(0.18, largo, 0.18), HIERRO, Enum.Material.Metal)
+	cadena.CastShadow = false
+	linterna(padre, Vector3.new(p.X, y, p.Z), 44, 1.15)
+end
+
+--[[
+	Un ENTIBADO de mina contra la pared: dos postes, la viga, dos tornapuntas
+	y su farol. `p` en el suelo, `n` la normal de la pared (hacia la cueva).
+]]
+local function entibado(padre, p, n)
+	local fuera = Vector3.new(n.X, 0, n.Z)
+	if fuera.Magnitude < 0.2 then
+		return
+	end
+	fuera = fuera.Unit
+	local base = p + fuera * 1.5
+	local cf = CFrame.lookAt(base, base + fuera)
+	local alto, ancho = 13, 5
+	local function en(x, y, z)
+		return cf * CFrame.new(x, y, z)
+	end
+	for _, sx in ipairs({ -1, 1 }) do
+		caja(padre, en(sx * ancho, alto / 2, 0), Vector3.new(1.3, alto, 1.3), MADERA, Enum.Material.WoodPlanks, true).CastShadow = false
+		local t = caja(padre, en(sx * (ancho - 1.4), alto - 1.6, 0) * CFrame.Angles(0, 0, sx * math.rad(40)), Vector3.new(0.7, 3.6, 0.7), MADERA2, Enum.Material.WoodPlanks)
+		t.CastShadow = false
+	end
+	caja(padre, en(0, alto + 0.6, 0), Vector3.new(ancho * 2 + 2.4, 1.2, 1.5), MADERA2, Enum.Material.WoodPlanks, true).CastShadow = false
+	-- el farol colgado de la viga
+	caja(padre, en(0, alto - 0.5, -0.9), Vector3.new(0.15, 1, 0.15), HIERRO, Enum.Material.Metal).CastShadow = false
+	linterna(padre, en(0, alto - 1.9, -0.9).Position, 26, 1.1)
+end
+
+-- un racimo de cuarzo colgado del techo, con su luz suave
+local function cuarzoTecho(padre, base, rng)
+	local tono = rgb(176, 190, 204)
+	for i = 1, rng:NextInteger(3, 5) do
+		local h = rng:NextNumber(2, 5.5)
+		local w = rng:NextNumber(0.7, 1.4)
+		local p = caja(padre, CFrame.new(base + Vector3.new(rng:NextNumber(-1.6, 1.6), -h / 2 + 0.3, rng:NextNumber(-1.6, 1.6)))
+			* CFrame.Angles(rng:NextNumber(-0.35, 0.35), rng:NextNumber(0, 6.28), rng:NextNumber(-0.35, 0.35)),
+			Vector3.new(w, h, w), tono, i == 1 and Enum.Material.Neon or Enum.Material.Glass)
+		p.Transparency = i == 1 and 0.2 or 0.3
+		p.CastShadow = false
+		if i == 1 then
+			luz(p, rgb(190, 204, 220), 38, 0.7)
+		end
+	end
+end
+
+-- piedras caídas al pie de la pared
+local function escombros(padre, base, rng)
+	for _ = 1, rng:NextInteger(3, 5) do
+		local s = rng:NextNumber(0.8, 2.6)
+		local q = base + Vector3.new(rng:NextNumber(-3, 3), s * 0.35, rng:NextNumber(-3, 3))
+		caja(padre, CFrame.new(q) * CFrame.Angles(rng:NextNumber(0, 6.28), rng:NextNumber(0, 6.28), rng:NextNumber(0, 6.28)),
+			Vector3.new(s, s * rng:NextNumber(0.6, 1), s * rng:NextNumber(0.7, 1.1)), ({ ROCA, ROCA2, ROCA3 })[rng:NextInteger(1, 3)], Enum.Material.Slate).CastShadow = false
+	end
 end
 
 --[[
@@ -245,7 +473,7 @@ end
 	rueda arriba) con la jaula y su plataforma. `marco`: en el suelo, +Z hacia
 	donde se entra (la plaza). `destino` = adónde lleva.
 ]]
-local function montacargas(padre, marco, alto, texto, destino, accion)
+local function montacargas(padre, marco, alto, texto, destino, accion, sub)
 	local m = Instance.new("Model")
 	m.Name = "Montacargas"
 	m.Parent = padre
@@ -295,9 +523,28 @@ local function montacargas(padre, marco, alto, texto, destino, accion)
 	t.TextColor3 = rgb(239, 227, 200)
 	t.Text = texto
 	t.Parent = gui
+	if sub then
+		-- (29/11/2026) debajo, lo que hay abajo
+		local tabla = caja(m, en(0, 8.25, 7.3), Vector3.new(7, 1.2, 0.3), MADERA, Enum.Material.WoodPlanks)
+		local g2 = Instance.new("SurfaceGui")
+		g2.Face = Enum.NormalId.Back
+		g2.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		g2.PixelsPerStud = 40
+		g2.MaxDistance = 100
+		g2.Parent = tabla
+		local t2 = Instance.new("TextLabel")
+		t2.Size = UDim2.new(1, -12, 1, -6)
+		t2.Position = UDim2.fromOffset(6, 3)
+		t2.BackgroundTransparency = 1
+		t2.Font = Enum.Font.Fantasy
+		t2.TextScaled = true
+		t2.TextColor3 = rgb(239, 227, 200)
+		t2.Text = sub
+		t2.Parent = g2
+	end
 	for _, sx in ipairs({ -1, 1 }) do
 		local f = caja(m, en(sx * 8.4, 6.5, 7.6), Vector3.new(0.9, 1.2, 0.9), rgb(255, 210, 150), Enum.Material.Neon)
-		luz(f, rgb(255, 200, 140), 16, 1)
+		luz(f, CALIDA, 16, 1)
 	end
 	-- el aviso para viajar (lo atiende CavernaService)
 	local pp = Instance.new("ProximityPrompt")
@@ -312,6 +559,58 @@ local function montacargas(padre, marco, alto, texto, destino, accion)
 	return m
 end
 
+-- un cartel de madera en su poste (el nombre por las dos caras), mirando a `hacia`
+local function cartel(padre, base, hacia, texto)
+	local cf = CFrame.lookAt(base, Vector3.new(hacia.X, base.Y, hacia.Z))
+	caja(padre, cf * CFrame.new(0, 3, 0), Vector3.new(0.7, 6, 0.7), MADERA2, Enum.Material.Wood, true)
+	local tabla = caja(padre, cf * CFrame.new(0, 5.6, -0.45), Vector3.new(8.5, 1.9, 0.3), MADERA, Enum.Material.WoodPlanks)
+	caja(padre, cf * CFrame.new(0, 6.65, -0.45), Vector3.new(8.9, 0.22, 0.42), LATON, Enum.Material.Metal)
+	for _, cara in ipairs({ Enum.NormalId.Front, Enum.NormalId.Back }) do
+		local gui = Instance.new("SurfaceGui")
+		gui.Face = cara
+		gui.SizingMode = Enum.SurfaceGuiSizingMode.PixelsPerStud
+		gui.PixelsPerStud = 40
+		gui.MaxDistance = 120
+		gui.Parent = tabla
+		local t = Instance.new("TextLabel")
+		t.Size = UDim2.new(1, -16, 1, -8)
+		t.Position = UDim2.fromOffset(8, 4)
+		t.BackgroundTransparency = 1
+		t.Font = Enum.Font.Fantasy
+		t.TextScaled = true
+		t.TextColor3 = rgb(239, 227, 200)
+		t.Text = texto
+		t.Parent = gui
+	end
+end
+
+-- lo que cuelga del techo: estalactitas y raíces (`alto(p)` = el techo ahí)
+local function delTecho(deco, O, rng, alto)
+	local C = Caverna.TECHO
+	local n = 0
+	for _ = 1, 600 do
+		if n >= 100 then
+			break
+		end
+		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(20, Caverna.RADIO - 14), C)
+		if libre(O, p, -8) then
+			n += 1
+			punta(deco, Vector3.new(p.X, alto(p) + 1, p.Z), true, rng:NextNumber(4, 12), rng:NextNumber(2, 4.5), rng)
+		end
+	end
+	n = 0
+	for _ = 1, 300 do
+		if n >= 40 then
+			break
+		end
+		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(30, Caverna.RADIO - 20), C)
+		if libre(O, p, -4) then
+			n += 1
+			raiz(deco, Vector3.new(p.X, alto(p) + 0.5, p.Z), rng)
+		end
+	end
+end
+
 function Caverna.construir(padre, O)
 	local rng = Random.new(2911)
 	local modelo = Instance.new("Model")
@@ -324,22 +623,18 @@ function Caverna.construir(padre, O)
 	local deco = Instance.new("Model")
 	deco.Name = "Ambiente"
 	deco.Parent = modelo
-	-- estalactitas
-	local n = 0
-	for _ = 1, 400 do
-		if n >= 70 then
-			break
-		end
-		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(20, Caverna.RADIO - 14), C)
-		if libre(O, p, -8) then
-			n += 1
-			punta(deco, p, true, rng:NextNumber(4, 12), rng:NextNumber(2, 4.5), rng)
-		end
+	-- estalactitas y raíces: con terreno van en Caverna.paredes, pegadas al
+	-- techo de verdad (aquí aún no se puede medir); sin él (Lune), aquí
+	if not Caverna.hayTerreno then
+		delTecho(deco, O, rng, function()
+			return C
+		end)
 	end
+	local n = 0
 	-- estalagmitas (más cerca de las paredes)
 	n = 0
-	for _ = 1, 400 do
-		if n >= 40 then
+	for _ = 1, 600 do
+		if n >= 55 then
 			break
 		end
 		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(60, Caverna.RADIO - 12), S)
@@ -348,22 +643,10 @@ function Caverna.construir(padre, O)
 			punta(deco, p, false, rng:NextNumber(3, 9), rng:NextNumber(2, 4), rng)
 		end
 	end
-	-- setas
-	n = 0
-	for _ = 1, 400 do
-		if n >= 26 then
-			break
-		end
-		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(55, Caverna.RADIO - 12), S)
-		if libre(O, p, 2) then
-			n += 1
-			setas(deco, p, rng, n % 2 == 0)
-		end
-	end
 	-- cristales
 	n = 0
 	for _ = 1, 400 do
-		if n >= 16 then
+		if n >= 18 then
 			break
 		end
 		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(70, Caverna.RADIO - 10), S)
@@ -372,24 +655,29 @@ function Caverna.construir(padre, O)
 			cristales(deco, p, rng, n % 2 == 1)
 		end
 	end
-	-- raíces
-	n = 0
-	for _ = 1, 300 do
-		if n >= 34 then
-			break
-		end
-		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(30, Caverna.RADIO - 20), C)
-		if libre(O, p, -4) then
-			n += 1
-			raiz(deco, p, rng)
-		end
-	end
 	-- faroles: alrededor de la plaza del centro y a lo largo del anillo
 	for g = 0, 359, 45 do
 		farol(deco, polar(O, g + 22, Caverna.PLAZA + 3, S))
 	end
-	for g = 0, 359, 20 do
-		farol(deco, polar(O, g + 10, Caverna.ANILLO + 7, S))
+	for g = 12, 359, 24 do
+		-- (no junto al cartel de una gruta)
+		local junto = false
+		for _, gr in ipairs(Caverna.GRUTAS) do
+			if difAng(g, gr.grados) < 6 then
+				junto = true
+			end
+		end
+		if not junto then
+			farol(deco, polar(O, g, Caverna.ANILLO + 7, S))
+		end
+	end
+	-- los carteles: en el anillo, a un lado del camino de cada gruta con algo
+	for _, gr in ipairs(Caverna.GRUTAS) do
+		if gr.nombre then
+			local r = Caverna.ANILLO + 9
+			local p = polar(O, gr.grados + math.deg(5.5 / r), r, S)
+			cartel(deco, p, Vector3.new(O.X, S, O.Z), gr.nombre)
+		end
 	end
 	-- los dos montacargas: arriba (junto a la plaza) y abajo, en la misma columna
 	local A = Caverna.ASCENSOR
@@ -397,12 +685,90 @@ function Caverna.construir(padre, O)
 	-- la boca mira a la plaza (arriba) y al centro de la cueva (abajo)
 	local hacia = Vector3.new(O.X, 0, O.Z)
 	local abajo = Vector3.new(O.X + A.x, S, O.Z + A.z)
-	local mArriba = montacargas(modelo, CFrame.lookAt(arriba, Vector3.new(hacia.X, arriba.Y, hacia.Z)) * CFrame.Angles(0, math.pi, 0), 16, "LA CAVERNA", abajo + Vector3.new(0, 4, 0), "Bajar")
+	local mArriba = montacargas(modelo, CFrame.lookAt(arriba, Vector3.new(hacia.X, arriba.Y, hacia.Z)) * CFrame.Angles(0, math.pi, 0), 16, "LA CAVERNA", abajo + Vector3.new(0, 4, 0), "Bajar", "MINIJUEGOS")
 	mArriba.Name = "MontacargasArriba"
 	local mAbajo = montacargas(modelo, CFrame.lookAt(abajo, Vector3.new(hacia.X, abajo.Y, hacia.Z)) * CFrame.Angles(0, math.pi, 0), C - S - 4, "AL CAMPAMENTO", arriba + Vector3.new(0, 4, 0), "Subir")
 	mAbajo.Name = "MontacargasAbajo"
 	modelo.Parent = padre
+	-- LO DE LAS PAREDES Y EL TECHO (solo con terreno: se pega donde está la
+	-- roca; dos fotogramas después, cuando los rayos ya ven el terreno nuevo)
+	if Caverna.hayTerreno then
+		task.spawn(function()
+			task.wait()
+			task.wait()
+			Caverna.paredes(modelo, O)
+		end)
+	end
 	return modelo
+end
+
+function Caverna.paredes(modelo, O)
+	local S, C = Caverna.SUELO, Caverna.TECHO
+	local rng = Random.new(2912)
+	capas(O)
+	task.wait()
+	do
+		local pared_ = Instance.new("Model")
+		pared_.Name = "Paredes"
+		-- estalactitas y raíces, en el techo de verdad
+		delTecho(pared_, O, rng, techo)
+		-- los entibados (fuera de las grutas)
+		for g = 4, 359, 13 do
+			local p, nrm = pared(O, g + rng:NextNumber(-3, 3), S + 3)
+			if p and fueraDeGrutas(O, p, 6) then
+				entibado(pared_, Vector3.new(p.X, S, p.Z), nrm)
+			end
+		end
+		-- (las vetas y repisas de piezas parecían palos flotando en la pared
+		-- irregular: fuera) LAS REPISAS DE ROCA, de terreno, que salen de la
+		-- pared y se funden con ella
+		local T = workspace:FindFirstChildOfClass("Terrain")
+		for _ = 1, 40 do
+			local p, nrm = pared(O, rng:NextNumber(0, 360), rng:NextNumber(S + 16, C - 10))
+			if p and fueraDeGrutas(O, p, 4) then
+				local fuera = Vector3.new(nrm.X, 0, nrm.Z)
+				if fuera.Magnitude > 0.2 then
+					local cf = CFrame.lookAt(p, p + fuera.Unit) * CFrame.Angles(0, 0, rng:NextNumber(-0.2, 0.2))
+					T:FillBlock(cf, Vector3.new(rng:NextNumber(8, 16), rng:NextNumber(2, 3.5), rng:NextNumber(6, 9)), Enum.Material.Slate)
+				end
+			end
+		end
+		-- piedras caídas al pie de la pared
+		for _ = 1, 36 do
+			local p, nrm = pared(O, rng:NextNumber(0, 360), S + 1.5)
+			if p then
+				local q = Vector3.new(p.X, S, p.Z) + Vector3.new(nrm.X, 0, nrm.Z) * 3
+				if fueraDeGrutas(O, q, 2) then
+					escombros(pared_, q, rng)
+				end
+			end
+		end
+		-- cuarzo que cuelga del techo: una luz suave y fría que deja ver la
+		-- roca de arriba (sin ella el techo se perdía en negro)
+		local n = 0
+		for _ = 1, 200 do
+			if n >= 16 then
+				break
+			end
+			local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(Caverna.PLAZA, Caverna.RADIO - 30), 0)
+			if libre(O, p, -6) then
+				n += 1
+				cuarzoTecho(pared_, Vector3.new(p.X, techo(p) + 0.5, p.Z), rng)
+			end
+		end
+		-- los faroles que cuelgan del techo: sobre el anillo y sobre la plaza
+		for g = 0, 359, 30 do
+			farolColgante(pared_, polar(O, g, Caverna.ANILLO, 0), S + 24)
+		end
+		for g = 45, 359, 90 do
+			farolColgante(pared_, polar(O, g, Caverna.PLAZA * 0.55, 0), S + 26)
+		end
+		-- y uno en la boca de cada gruta
+		for _, gr in ipairs(Caverna.GRUTAS) do
+			farolColgante(pared_, polar(O, gr.grados + 4, gr.radio - gr.libre - 4, 0), S + 20)
+		end
+		pared_.Parent = modelo
+	end
 end
 
 return Caverna

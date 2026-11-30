@@ -7132,3 +7132,34 @@ nada moviéndose en el cielo. Lo hecho:
 - **Sigue (tanda 2)**: bajar los 5 minijuegos a sus grutas. Ojo: sus
   controladores miden la distancia en plano (sin altura); hay que tenerlo en
   cuenta al bajarlos.
+
+### LA CAVERNA, segunda vuelta (roca, paredes y luz) y TANDA 2: los 5 minijuegos bajan (29/11/2026; el dueño: "quitar los hongos y añadir mejores detalles de la piedra y las paredes y mejorar la iluminación… sigue con todo lo demás"; visto con Play)
+- **Sin setas.** La roca, de pizarra y basalto (colores propios de la cueva:
+  `Slate`, `Basalt`, `Limestone`, `Salt` = grava, `Concrete` = ocre; ningún
+  otro sitio los usa), el suelo de roca oscura con manchas de tierra y grava,
+  peñascos sueltos, dos CAPAS de color por las paredes (caliza y ocre),
+  repisas de roca, piedras caídas, ENTIBADOS de mina (postes, viga y farol),
+  faroles que cuelgan del techo con cadena y racimos de cuarzo con luz suave
+  en el techo. Las estalactitas y raíces se pegan al techo de verdad.
+- **Ojo (aprendido):** los rayos no ven el terreno recién escrito hasta el
+  siguiente fotograma; por eso lo que se pega a paredes y techo se hace un
+  momento después (`Caverna.paredes`). Y `Pebble` no es material de terreno.
+- **La luz de la cueva** (`Caverna.LUZ`, la pone `CavernaCliente`): al bajar,
+  la luz azulada de la cúpula se cambia poco a poco por una cálida (ambiente,
+  niebla y filtro `CavernaCC`; el filtro azul de la cúpula `DomoCC`, neutro
+  abajo). Al subir vuelve lo de antes (solo lo que nadie tocó: si empieza un
+  nivel, manda el nivel). 55-60 FPS dentro.
+- **Más grande**: radio 272 (antes 226) y un anillo de camino a 86, para que
+  quepa todo. **9 grutas** con su sitio medido (`Caverna.GRUTAS`): tambor,
+  campanas, baile, comba, taller, club, orquesta, academia, duelo; el hueco
+  grande entre el Duelo y el Tambor queda para la Fase 7.
+- **TANDA 2, hecha**: los 5 minijuegos (Tambor, Comba, Duelo, Orquesta,
+  Campanería) se construyen en su gruta (`Lobby.MINIGAMES[id].cueva = true`:
+  `minigameAt` y `gameFrame` dan el sitio de abajo). Su sitio de arriba queda
+  de césped libre (para el Escenario y el Gran Teclado). Cada uno con su
+  cartel en el anillo. Comprobado con Play: ninguna pieza se toca, casi nada
+  de roca dentro, el Tambor y la Comba abren su menú abajo y NO desde arriba
+  (todas las comprobaciones de distancia miran también la altura, en el
+  cliente y en el servidor: cobro, Dúo, Duelo).
+- El montacargas carga el suelo de llegada antes de moverte (si no, con
+  StreamingEnabled te caías) y arriba dice «LA CAVERNA · MINIJUEGOS».

@@ -61,7 +61,9 @@ local function cerca(pl: Player): boolean
 	local ch = pl.Character
 	local hrp = ch and ch:FindFirstChild("HumanoidRootPart") :: BasePart?
 	if not (hrp and zona and zona.PrimaryPart) then return false end
+	-- (29/11/2026) en la Caverna: también la altura
 	return ((hrp.Position - zona.PrimaryPart.Position) * Vector3.new(1, 0, 1)).Magnitude <= DS.DISTANCIA_MAX
+		and math.abs(hrp.Position.Y - zona.PrimaryPart.Position.Y) <= 40
 end
 
 local function enviar(tipo: string, datos: any) if remoto then remoto:FireAllClients(tipo, datos) end end

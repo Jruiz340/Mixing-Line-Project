@@ -50,7 +50,8 @@ local function cerca(player)
 		return false
 	end
 	local d = Vector3.new(root.Position.X - c.X, 0, root.Position.Z - c.Z).Magnitude
-	return d <= CERCA
+	-- (29/11/2026) en la Caverna: también la altura
+	return d <= CERCA and math.abs(root.Position.Y - c.Y) <= 40
 end
 
 local function rivalDe(player)

@@ -41,6 +41,8 @@ local PueblosZonas = require(script.Parent.PueblosZonas)
 local Chart = require(script.Parent.Chart)
 
 local Lobby = {}
+-- (29/11/2026) la Caverna: el piso de abajo (sus grutas, para los minijuegos)
+local Caverna = require(script.Parent:WaitForChild("Caverna"))
 
 --[[
 	Lejos del origen, que es donde se construyen y se juegan los niveles.
@@ -343,6 +345,17 @@ Lobby.MINIGAMES = {
 	-- Minijuegos/Campanas/ConstruirZonaCampanas
 	campanas = { at = { 58, 30 }, pathFrom = { 50.8, 32.75 }, radius = 4.5, reach = 21 },
 }
+--[[
+	(29/11/2026) LOS 5 MINIJUEGOS BAJAN A LA CAVERNA (tanda 2 del Campamento en
+	dos pisos, PLAN_LOBBY_ARRIBA_ABAJO.md; el dueño: "sigue con todo"). Cada uno
+	en su gruta (Caverna.GRUTAS, el mismo id): `cueva = true` hace que
+	minigameAt / gameFrame den el sitio de abajo, sin sendero de grava arriba
+	(abajo los caminos son de la cueva). Su sitio de arriba (`at`, `radius`)
+	queda de césped LIBRE: ahí van el Escenario y el Gran Teclado (Fase 6).
+]]
+for _, id in ipairs({ "tambor", "comba", "duelo", "orquesta", "campanas" }) do
+	Lobby.MINIGAMES[id].cueva = true
+end
 Lobby.SITIOS_LIBRES = {
 	-- (28/11/2026) el prado de Lluvia de notas ya es del Duelo de Líneas
 }
@@ -368,11 +381,19 @@ Lobby.GALERIA = {
 function Lobby.minigameAt(id)
 	-- (18/11/2026) la Galería (y "maze", el laberinto de antes, en su sitio)
 	local g = Lobby.MINIGAMES[id] or ((id == "galeria" or id == "maze") and Lobby.GALERIA)
+	if g.cueva then
+		return Caverna.grutaFrame(id, Lobby.ORIGIN).Position
+	end
 	return Lobby.at(g.at[1], g.at[2], -0.25)
 end
 
 -- El marco de un minijuego (z hacia la plaza), como el de los edificios.
 local function gameFrame(id)
+	-- (29/11/2026) en la Caverna: el marco de su gruta (+Z al centro de la cueva)
+	local g = Lobby.MINIGAMES[id]
+	if g and g.cueva then
+		return Caverna.grutaFrame(id, Lobby.ORIGIN)
+	end
 	local center = Lobby.minigameAt(id)
 	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
 	return CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
@@ -385,7 +406,8 @@ Lobby.ZONES = {
 	{ at = Lobby.ACADEMY.at, radius = 5.5, pathFrom = Lobby.ACADEMY.pathFrom },
 }
 for _, g in pairs(Lobby.MINIGAMES) do
-	table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = g.pathFrom })
+	-- (los que bajaron a la Caverna: su sitio de arriba, libre y sin sendero)
+	table.insert(Lobby.ZONES, { at = g.at, radius = g.radius + 1.5, pathFrom = not g.cueva and g.pathFrom or nil })
 end
 -- (19/11/2026) los sitios de los minijuegos quitados: césped libre, sin sendero
 for _, s in ipairs(Lobby.SITIOS_LIBRES) do
@@ -5265,9 +5287,11 @@ local function minigames(model)
 	galeria(model)
 	-- los senderos desde el pueblo hasta la entrada de cada minijuego
 	for id, g in pairs(Lobby.MINIGAMES) do
-		local from = Lobby.at(g.pathFrom[1], g.pathFrom[2])
-		local to = (gameFrame(id) * CFrame.new(0, 0, g.reach or 20)).Position
-		gravelPath(model, from, to, 4)
+		if not g.cueva then
+			local from = Lobby.at(g.pathFrom[1], g.pathFrom[2])
+			local to = (gameFrame(id) * CFrame.new(0, 0, g.reach or 20)).Position
+			gravelPath(model, from, to, 4)
+		end
 	end
 end
 
