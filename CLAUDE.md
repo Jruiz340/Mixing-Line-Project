@@ -131,9 +131,13 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   armazones; README "LA CUEVA EN OBRAS") y la FASE 7 puesta (README "FASE 7"):
   Mirador al noreste del Escenario, Muelle en el lago de la pesca, Foso y
   Cámara del Eco BAJO la cueva con su trampilla (`Caverna.TRAMPILLA`); todo
-  cerrado hasta la tanda D. SIN publicar (guardado). SIGUIENTE (plan de la
-  historia, PLAN_FASES_HISTORIA.md): C = Fases 8-9 (escenas) y D (conectar al
-  progreso). OJO: si Studio se reinicia, Rojo se desconecta: reconectar.
+  cerrado hasta la tanda D. PUBLICADO (30/11, 04:03 UTC).
+  30/11: FASES 8-9: las cámaras de las 23 escenas en el parque real
+  (`Historia/Escenas`, `ResolverParque`; F7 en Studio, README "FASES 8 y 9").
+  SIN publicar. SIGUIENTE: la tanda D (la historia avanza con el progreso:
+  lanzar escenas con HUD oculto y personajes, encender teclas y golems, abrir
+  las zonas de la Fase 7, las Páginas). OJO: si Studio se reinicia, Rojo se
+  desconecta: reconectar (ver más abajo).
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

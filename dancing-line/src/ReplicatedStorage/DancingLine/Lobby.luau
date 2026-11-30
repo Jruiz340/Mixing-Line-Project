@@ -553,6 +553,24 @@ Lobby.FASE7 = {
 }
 -- (y su sitio, sin árboles ni tiendas)
 table.insert(Lobby.ZONES, { at = { 150 / Lobby.U + 20, 90 / Lobby.U + 20 }, radius = 14 / Lobby.U })
+-- (30/11/2026) Los marcos de las cuatro zonas de la Fase 7 (los usan el parque
+-- al construirlas y las escenas de la historia para sus cámaras).
+function Lobby.fase7Frames()
+	local F = Lobby.FASE7
+	local cal = (Lobby.escenarioHistoriaFrame() * CFrame.new(0, 74, 40)).Position
+	local pm = Lobby.ORIGIN + Vector3.new(F.mirador[1], -0.25 + 35.6, F.mirador[2])
+	local lago = lakeFrame()
+	local a = math.rad(F.muelle)
+	local dir = Vector3.new(math.cos(a), 0, math.sin(a))
+	local orilla = Vector3.new(lago.X, -0.25, lago.Z) + dir * Lobby.LAKE.radius
+	local foso = Caverna.fosoFrame(Lobby.ORIGIN)
+	return {
+		mirador = CFrame.lookAt(pm, Vector3.new(cal.X, pm.Y, cal.Z)),
+		muelle = CFrame.lookAt(orilla, orilla + dir) * CFrame.Angles(0, math.pi, 0),
+		foso = foso,
+		eco = foso * CFrame.new(0, 0, -41.3), -- como ConstruirLobby2 (camaraEco.enFoso)
+	}
+end
 -- El marco del Escenario de la historia: en el suelo, +Z hacia la plaza.
 function Lobby.escenarioHistoriaFrame()
 	local e = Lobby.ESCENARIO_HISTORIA
@@ -8767,17 +8785,8 @@ function Lobby.build(parent)
 		-- (30/11/2026) LA FASE 7: el Mirador, el Muelle, el Foso y la Cámara del Eco
 		local ok7, err7 = pcall(function()
 			local CL2 = require(script.Parent:WaitForChild("Historia"):WaitForChild("Lobby2"):WaitForChild("ConstruirLobby2"))
-			local F = Lobby.FASE7
-			local cal = (Lobby.escenarioHistoriaFrame() * CFrame.new(0, 74, 40)).Position
-			local pm = Lobby.ORIGIN + Vector3.new(F.mirador[1], GRASS_TOP + 35.6, F.mirador[2])
-			local fMirador = CFrame.lookAt(pm, Vector3.new(cal.X, pm.Y, cal.Z))
-			local lago = lakeFrame() -- (el centro del lago, un Vector3)
-			local a = math.rad(F.muelle)
-			local dir = Vector3.new(math.cos(a), 0, math.sin(a))
-			local orilla = Vector3.new(lago.X, GRASS_TOP, lago.Z) + dir * Lobby.LAKE.radius
-			local fMuelle = CFrame.lookAt(orilla, orilla + dir) * CFrame.Angles(0, math.pi, 0)
-			local fFoso = Caverna.fosoFrame(Lobby.ORIGIN)
-			local lob2 = CL2.construir(fFoso, model, { mirador = fMirador, muelle = fMuelle, foso = fFoso })
+			local fr = Lobby.fase7Frames()
+			local lob2 = CL2.construir(fr.foso, model, { mirador = fr.mirador, muelle = fr.muelle, foso = fr.foso, camaraEco = fr.eco })
 			local zm = lob2.modelo:FindFirstChild("Zona_Muelle")
 			-- sin el agua del paquete: el lago es el de la pesca
 			local agua = zm and zm:FindFirstChild("Lago", true)

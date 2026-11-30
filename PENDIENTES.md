@@ -27,7 +27,11 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
       pasarelas, andamios, armazones y rincones de obra, de madera. SIN publicar.
 - [x] FASE 7 (30/11, README "FASE 7"): Mirador, Muelle, Foso y Cámara del Eco
       PUESTOS (cerrados hasta la tanda D). SIN publicar.
-Después: Fases 8-9 (escenas) y la tanda D (la historia avanza con el progreso).
+- [x] FASES 8-9 (30/11, README "FASES 8 y 9"): cámaras de las 23 escenas en el
+      parque real (`ResolverParque`); F7 en Studio las prueba. SIN publicar.
+Después: la tanda D (la historia avanza con el progreso: lanzar escenas, teclas,
+      golems, zonas de la Fase 7, Páginas) y llevar los puntos de la plaza de las escenas.
+      Fase 7 PUBLICADA el 30/11 a las 04:03 UTC.
 Dudas abiertas: "los podios" (¿Salón de la Fama o los del Teclado? ambos arriba);
 modos Espejo y Dúo de pareja (no existen; para después).
 

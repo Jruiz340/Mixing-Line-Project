@@ -7291,3 +7291,29 @@ nada moviéndose en el cielo. Lo hecho:
   (tanda D, `CL.aplicarProgreso` de cada jugador). Comprobado con Play:
   ninguna pieza toca nada del parque. Tope de piezas del parque en la prueba:
   62 000.
+
+### FASES 8 y 9 de la historia: las cámaras de las escenas, en el parque real (30/11/2026; paquetes de Grok en `Historia/Escenas`; visto con Play)
+- El motor de cámaras de Grok (el de la Fase 9, que trae todas: C00 a C20 y
+  el Final B; C04 es la plantilla del despertar de cada golem):
+  `EscenaCamara` (cámara de cine, franjas 2.35:1, mantener para saltar),
+  `EscenaRunner`, `EscenasMundo`, `EscenasData`.
+- **`ResolverParque`** (nuevo): las escenas piensan en el marco del Escenario
+  con la composición del paquete; aquí cada ancla sale de SU zona en el sitio
+  real del parque (`Lobby.escenarioHistoriaFrame`, `Lobby.fase7Frames`), y
+  los puntos propios de las escenas que caían en el Foso, el Eco, el Mirador
+  o el Muelle del paquete se llevan con su zona. Sale de los datos (no del
+  mapa): funciona aunque las zonas lejanas no estén cargadas.
+- `EscenaCamara` acepta `marco` (el Escenario en el parque) para pasar la
+  cámara al mundo (cambio nuestro, comentado en el archivo).
+- Comprobado con Play: las 23 escenas resuelven todas sus anclas; cada una
+  cae donde toca (C06 en el Mirador, C10 sobre el Muelle, C15 en la Cámara
+  del Eco, C16 en el Foso, C03 en el Teclado). Vista la C03 entera.
+- **Para probarlas en Studio**: en Play, **F7** reproduce la siguiente escena
+  (F6, la anterior; mantener Espacio salta) — `ProbarEscenas`, solo en Studio.
+- **Falta (tanda D)**: lanzarlas con el progreso de la historia, esconder el
+  HUD mientras duran, mover a los personajes con sus clips (`EC.conClips`
+  con `Sombra.escena` / `GolemHistoria.escena`) y aplicar el estado del lobby
+  de cada plano (`plano.mundo`). Los puntos de la plaza del paquete (la
+  fuente, el cerezo, el cable de la cabina...) siguen su propuesta: hay que
+  llevarlos a sitios reales del parque. La C14 (Cantera abre el Foso) pasa en
+  la trampilla del Escenario; en el parque el Foso está bajo la cueva.
