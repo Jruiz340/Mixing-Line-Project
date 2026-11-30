@@ -59,7 +59,7 @@ local function construirZona(nombre: string, clave: string, data: any, marco: CF
 		porLista = {}, porRol = {}, porGrupo = {}, porMueve = {}, ctx = {}, mostrar = {}, anclas = nil :: any,
 	}
 	local carpetas: { [string]: Folder } = {}
-	for _, p in data.parts do
+	for i, p in data.parts do
 		local g = carpetas[p.grupo]
 		if not g then g = Instance.new("Folder"); g.Name = p.grupo; g.Parent = modelo; carpetas[p.grupo] = g end
 		local part = Instance.new("Part")
@@ -83,6 +83,7 @@ local function construirZona(nombre: string, clave: string, data: any, marco: CF
 		if p.n then part:SetAttribute("N", p.n) end
 		if p.lista then part:SetAttribute("Lista", p.lista) end
 		if p.mueve then part:SetAttribute("Mueve", p.mueve) end
+		part:SetAttribute("I", i) -- (30/11/2026) para que el cliente la reconozca (CL.adoptar)
 		local luces: { Light } = {}
 		if p.luz then
 			local L: Light = Instance.new("PointLight")
@@ -198,8 +199,81 @@ function CL.construir(marco: CFrame, padre: Instance?, opciones: any?)
 	return lobby
 end
 
+--[[
+	(30/11/2026, tanda D) ADOPTAR en el cliente lo que construyó el servidor
+	(todo cerrado para todos); cada cliente abre y pinta con SU progreso. Ver
+	ConstruirLobby1.adoptar: el atributo "I" de cada pieza y el streaming.
+]]
+local function adoptarZona(nombre: string, clave: string, data: any, modelo: Model): Zona
+	local raizA = modelo:FindFirstChild("Anclas") :: Part?
+	local z: Zona = {
+		nombre = nombre, clave = clave, data = data, modelo = modelo, marco = if raizA then raizA.CFrame else modelo:GetPivot(), partes = {},
+		porLista = {}, porRol = {}, porGrupo = {}, porMueve = {}, ctx = {}, mostrar = {}, anclas = raizA :: any,
+	}
+	local porI: { [number]: any } = {}
+	local function registrar(inst: Instance)
+		if not inst:IsA("BasePart") then return end
+		local i = inst:GetAttribute("I")
+		local p = type(i) == "number" and data.parts[i]
+		if not p then return end
+		local luces: { Light } = {}
+		for _, l in inst:GetChildren() do if l:IsA("Light") then table.insert(luces, l) end end
+		local reg = porI[i]
+		if reg then
+			reg.inst, reg.luces = inst, luces
+			if reg.off ~= CFrame.new() then inst.CFrame = z.marco * reg.off * z.marco:ToObjectSpace(reg.base) end
+			pintar(z, { reg })
+			return
+		end
+		local grande = math.max(p.size[1], p.size[2], p.size[3]) >= GRANDES
+		reg = { inst = inst, d = p, base = inst.CFrame, off = CFrame.new(0, 0, 0), tam = inst.Size, luces = luces, vis = true,
+			colBase = COLISION[p.grupo] == true and grande and not p.oculto }
+		porI[i] = reg
+		table.insert(z.partes, reg)
+		if p.lista then
+			local l = z.porLista[p.lista]; if not l then l = {}; z.porLista[p.lista] = l end
+			indexar(l, p.n, reg)
+		end
+		if p.rol then indexar(z.porRol, p.rol, reg) end
+		if p.mueve then indexar(z.porMueve, p.mueve, reg) end
+		indexar(z.porGrupo, p.grupo, reg)
+		-- (la que llega tarde por el streaming, con lo que ya se pintó)
+		if z.pintada then
+			pintar(z, { reg })
+		end
+	end
+	for _, d in modelo:GetDescendants() do registrar(d) end
+	z.pintada = true
+	modelo.DescendantAdded:Connect(function(d)
+		registrar(d)
+		if z.anclas == nil and d.Name == "Anclas" and d:IsA("Part") then z.anclas = d end
+	end)
+	return z
+end
+
+-- el Lobby 2 que ya está en el mundo (workspace.Lobby.Lobby2): misma tabla que CL.construir
+function CL.adoptar(raiz: Model)
+	local function zona(nombre: string, clave: string, data: any)
+		local m = raiz:WaitForChild(nombre, 30) :: Model
+		return adoptarZona(nombre, clave, data, m)
+	end
+	local lobby = {
+		modelo = raiz,
+		muelle = zona("Zona_Muelle", "muelle", DMuelle),
+		mirador = zona("Zona_Mirador", "mirador", DMirador),
+		foso = zona("Zona_Foso", "foso", DFoso),
+		eco = zona("Zona_CamaraEco", "eco", DEco),
+		progreso = nil :: any,
+	}
+	for _, z in { lobby.muelle, lobby.mirador, lobby.foso, lobby.eco } do
+		z.ctx = { abierta = false, estado = 0, items = { boyas = {}, vientos = {}, faroles = {}, paginas = {} }, flags = { plano = false, finalb = false }, ocultar = {} }
+	end
+	return lobby
+end
+
 local ZONAS = { "muelle", "mirador", "foso", "eco" }
 local function buscarAncla(zona: Zona, nombre: string): Attachment?
+	if not zona.anclas then return nil end
 	local a = zona.anclas:FindFirstChild(nombre)
 	return if a and a:IsA("Attachment") then a else nil
 end
@@ -213,7 +287,7 @@ end
 function CL.anclas(lobby: any): { [string]: Attachment }
 	local out = {}
 	for _, k in ZONAS do
-		for _, a in lobby[k].anclas:GetChildren() do
+		for _, a in (if lobby[k].anclas then lobby[k].anclas:GetChildren() else {}) do
 			if a:IsA("Attachment") and not out[a.Name] then out[a.Name] = a end
 		end
 	end

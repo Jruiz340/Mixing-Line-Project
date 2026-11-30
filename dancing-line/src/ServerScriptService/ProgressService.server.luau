@@ -94,6 +94,30 @@ local useGuide = remote("UseGuide", "RemoteFunction")
 local buyGuide = remote("BuyGuide", "RemoteFunction")
 local storyDone = remote("StoryDone", "RemoteFunction")
 local storyStep = remote("StoryStep", "RemoteEvent")
+--[[
+	(30/11/2026, tanda D) LA HISTORIA EN EL PARQUE: el cliente pinta el Gran
+	Teclado, el Escenario, el Calderón y los sitios de la Fase 7 con el
+	progreso de su jugador (StoryData v2). GetHistoria le da lo justo (su
+	_story y los niveles que cuentan en la historia) y HistoriaCambio le avisa
+	cuando algo cambió (un nivel completado o mejorado, el prólogo).
+]]
+local getHistoria = remote("GetHistoria", "RemoteFunction")
+local historiaCambio = remote("HistoriaCambio", "RemoteEvent")
+local StoryData = require(Modules:WaitForChild("StoryData"))
+local function historiaDe(data)
+	local out = { _story = data and data._story or {} }
+	for _, nivel in pairs(StoryData.NIVELES) do
+		if nivel.levelId and data then
+			local r = data[nivel.levelId]
+			if r == true then
+				out[nivel.levelId] = { done = true }
+			elseif type(r) == "table" then
+				out[nivel.levelId] = { done = r.done == true, diamonds = r.diamonds, crowns = r.crowns, of = r.of }
+			end
+		end
+	end
+	return out
+end
 -- Los permisos para continuar (UseHeart los deja; ReportRun los gasta).
 -- Declarada aquí arriba: la usa ReportRun, que va antes que UseHeart.
 local continueTokens = {}
@@ -955,6 +979,9 @@ reportRun.OnServerEvent:Connect(function(player, levelId, elapsedTime, taps, _cl
 		changed = true
 	end
 	data[levelId] = entry
+	if changed then
+		historiaCambio:FireClient(player)
+	end
 
 	-- (18/11/2026) LOS CUBOS que se ganan jugando: el primer PERFECTO de un
 	-- nivel (sin revivir: lo revivido no cuenta para "perfecto") y completar
@@ -1456,6 +1483,7 @@ storyDone.OnServerInvoke = function(player)
 		syncWallet(player)
 	end
 	queueSave(player)
+	historiaCambio:FireClient(player)
 	return { ok = true, reward = reward }
 end
 
@@ -2078,6 +2106,11 @@ end
 getProgress.OnServerInvoke = function(player)
 	ensureLoaded(player)
 	return cache[player.UserId]
+end
+
+getHistoria.OnServerInvoke = function(player)
+	ensureLoaded(player)
+	return historiaDe(cache[player.UserId])
 end
 
 getGhost.OnServerInvoke = function(_player, levelId)

@@ -28,6 +28,14 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   del Eco BAJO la cueva con trampilla; `Lobby.fase7Frames`), Fases 8-9 (las
   cámaras de las 23 escenas con `Historia/Escenas/ResolverParque`; F7 en
   Studio las reproduce). Todo lo de la historia empieza CERRADO / gris.
+**TANDA D, primera parte HECHA (30/11, otra sesión; README "TANDA D (primera
+parte)", SIN publicar):** `StoryData` v2 (Prólogo + 7 Pistas + Núcleo + Bis, 25
+teclas del LORE, niveles existentes enlazados por `levelId`, ids viejos por
+`ALIAS`), Gran Teclado reordenado al LORE, `GetHistoria`/`HistoriaCambio` en
+ProgressService y el cliente `HistoriaParque` (adopta Lobby1/2 con el atributo
+`I` de cada pieza y los pinta: teclas, estandartes, Escenario, Calderón, Fase 7,
+trampilla; estatuas despiertas vía atributo local `HistoriaTeclas`). Los puntos 1
+y 2 de abajo están hechos; FALTAN el 3 (escenas) y el 4 (Páginas, logros, títulos).
 **SIGUIENTE: la TANDA D** (que la historia avance al jugar). Por orden:
 1. `StoryData` sigue los 5 actos de la biblia: reordenarlo a Prólogo + 7
    Pistas + Núcleo + Bis según `LORE.md` v2 (manda LORE).

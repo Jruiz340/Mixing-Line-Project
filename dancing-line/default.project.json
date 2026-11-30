@@ -79,6 +79,8 @@
           "BuyGuide": { "$className": "RemoteFunction" },
           "StoryDone": { "$className": "RemoteFunction" },
           "StoryStep": { "$className": "RemoteEvent" },
+          "GetHistoria": { "$className": "RemoteFunction" },
+          "HistoriaCambio": { "$className": "RemoteEvent" },
           "CampSeen": { "$className": "RemoteEvent" },
           "BuyPista": { "$className": "RemoteFunction" }
         }

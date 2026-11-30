@@ -1,40 +1,102 @@
 --[[
-	StoryData · «La Última Nota» (historia de Mixing Line)  ·  versión 1  ·  27/11/2026
+	StoryData · «La Última Nota» (historia de Mixing Line) · versión 2 · 30/11/2026
 	Datos PUROS (sin Roblox: se prueban en Lune/Luau) + cuentas de progreso.
 	Va en ReplicatedStorage.DancingLine.StoryData. Nada aquí es aleatorio.
 
-	El `progreso` que reciben las funciones es el registro que ya guarda
-	ProgressService, más dos tablas de la historia:
-	  progreso[nivelHistoria] = { done = bool, diamonds = n, crowns = n, of = n }
-	  progreso._story = { flags = { [flag] = true }, pages = { [id] = true }, seen = { [escena] = true } }
-	`nivelHistoria` es el `id` de abajo (p. ej. "teclas_de_marfil"); `levelId` es el
-	id real del nivel en LevelData/Levels cuando exista (false = aún no hecho).
+	v2 (tanda D): sigue LORE.md v2 (manda sobre todo texto), sección 9: un
+	PRÓLOGO, 7 PISTAS (Primavera, Desierto, Invierno, Volcán, Selva, Otoño,
+	Órbita), el NÚCLEO (La Última Nota) y el BIS, con las 25 teclas en el orden
+	del LORE (9.1). La v1 seguía los 5 actos de la biblia: sus niveles quedan
+	en StoryData.BIBLIA (lugares, despertares, balbuceos...) y sus ids siguen
+	valiendo (StoryData.ALIAS los traduce por golem), para que los datos de
+	Grok (Gran Teclado, Muelle, Mirador) funcionen sin tocarlos.
 
-	[CONFIRMAR CON CLAUDE] marcados en la biblia: Espejo, Dúo de pareja, la zona
-	subterránea y cómo se cuentan las notas de historia en ProgressService.
+	El `progreso` que reciben las funciones es el registro que ya guarda
+	ProgressService (por id real de nivel: progreso.PrimeraLuz = {done...}),
+	más la tabla de la historia:
+	  progreso._story = { prologue = bool, pages = { [id] = true }, seen = { [escena] = true }, faroles = ... }
+	Un nivel de la historia está COMPLETADO si su `levelId` (el nivel de
+	verdad, en Levels/) está hecho; el Prólogo, si el jugador lo terminó o lo
+	saltó (_story.prologue). Los que aún no existen (levelId = false) se dan
+	por completados solo si progreso[id] = { done = true } (las pruebas).
 ]]
 
 local StoryData = {}
-StoryData.VERSION = 1
+StoryData.VERSION = 2
 
 StoryData.TITULO = "La Última Nota"
 StoryData.LUCERO = { name = "Lucero", companera = "Pinta" } -- el nombre es solo una etiqueta: cámbialo aquí
 StoryData.NOTA_BASE = 48 -- Do3 (MIDI); la tecla n suena NOTA_BASE + n - 1
 
-StoryData.ACTOS = {
-	[1] = { id = 1, nombre = "El Alba", sub = "La Canción despierta", cielo = "amanecer", mentor = "Doña Concha", miedo = "¿para qué empezar?", forma = "lineal",
-		capitulos = { "teclas_de_marfil", "terrazas_de_primavera", "campo_de_girasoles", "petalos_en_el_aire", "bosque_de_bambu" }, concertino = "concertino_alba", bpm = { 88, 112 } },
-	[2] = { id = 2, nombre = "El Mediodía", sub = "El camino se abre", cielo = "dia", mentor = "Doña Tarabita", miedo = "¿para qué ir lejos?", forma = "libre",
-		capitulos = { "selva_inquieta", "sabana_de_acacias", "dunas_que_susurran", "oasis_sin_prisa", "canon_del_eco_rojo" }, concertino = "concertino_mediodia", bpm = { 94, 130 } },
-	[3] = { id = 3, nombre = "El Atardecer", sub = "Lo que se despide", cielo = "atardecer", mentor = "Capitana Diapasón", miedo = "todo se acaba", forma = "libre",
-		capitulos = { "bahia_de_la_playa", "arrecife_de_campanillas", "manglar_de_zancos", "otono_dorado", "ciudad_de_neon" }, concertino = "concertino_atardecer", bpm = { 88, 128 } },
-	[4] = { id = 4, nombre = "La Noche", sub = "Escuchar en la oscuridad", cielo = "noche", mentor = "Maruja Cantera", miedo = "quédate conmigo en silencio", forma = "lineal",
-		capitulos = { "pantano_sin_luna", "cueva_de_los_hongos", "camara_de_cristal", "ruinas_del_gran_teatro", "corazon_del_volcan" }, concertino = "concertino_foso", bpm = { 74, 126 } },
-	[5] = { id = 5, nombre = "La Cima", sub = "Aprender a soltar", cielo = "aurora", mentor = "Aníbal Barlovento", miedo = "no sueltes", forma = "libre",
-		capitulos = { "nubes_de_tormenta", "valle_invernal", "glaciar_gigante", "aurora_boreal", "la_montana_anciana" }, concertino = "gran_concertino", bpm = { 84, 144 } },
+-- LAS 7 PISTAS (LORE 9): un movimiento de la canción y una hora del día cada una
+StoryData.PISTAS = {
+	[1] = { id = 1, clave = "primavera", nombre = "La Primavera", parte = "la Melodía", hora = "Alba", cielo = "amanecer", mentor = "Aria",
+		capitulos = { "primera_luz", "campo_de_girasoles", "petalos_en_el_aire" }, concertino = "concertino_primavera", guardian = "Colibrí Esmeralda" },
+	[2] = { id = 2, clave = "desierto", nombre = "El Desierto", parte = "el Ritmo", hora = "Mediodía", cielo = "dia", mentor = "Doña Tarabita",
+		capitulos = { "caravana", "persecucion", "la_tormenta", "sabana_de_acacias" }, concertino = "ruta_de_ambar", guardian = "T-Rex" },
+	[3] = { id = 3, clave = "invierno", nombre = "El Invierno", parte = "la Armonía", hora = "Atardecer", cielo = "atardecer", mentor = "Capitana Diapasón",
+		capitulos = { "senda_de_escarcha", "glaciar_gigante", "camara_de_cristal" }, concertino = "concertino_invierno", guardian = "Oso Polar con Gafas" },
+	[4] = { id = 4, clave = "volcan", nombre = "El Volcán", parte = "los Graves", hora = "Noche, bajo tierra", cielo = "noche", mentor = "Maruja Cantera",
+		capitulos = { "cueva_de_los_hongos", "ruinas_del_primer_teatro", "la_fragua" }, concertino = "concierto_del_foso", guardian = "Fénix" },
+	[5] = { id = 5, clave = "selva", nombre = "La Selva", parte = "el Timbre", hora = "Tormenta", cielo = "tormenta", mentor = "Doña Tarabita",
+		capitulos = { "selva_inquieta", "bosque_de_bambu", "bahia_de_la_playa", "arrecife_de_campanillas" }, concertino = "concertino_selva", guardian = "Tucán" },
+	[6] = { id = 6, clave = "otono", nombre = "El Bosque de Otoño", parte = "el Eco", hora = "Noche de luciérnagas", cielo = "noche", mentor = "Doña Concha",
+		capitulos = { "otono_dorado", "farolas_de_luciernagas", "pantano_sin_luna", "manglar_de_zancos" }, concertino = "concertino_otono", guardian = "Grimorio Arcano" },
+	[7] = { id = 7, clave = "orbita", nombre = "La Órbita", parte = "el Tempo", hora = "Cima", cielo = "aurora", mentor = "Aníbal Barlovento",
+		capitulos = { "nubes_de_tormenta", "aurora_boreal", "la_montana_anciana" }, concertino = "gran_concertino", guardian = "Astronauta" },
+}
+-- (nombre antiguo; quien lo use recibe las Pistas)
+StoryData.ACTOS = StoryData.PISTAS
+
+-- LAS 25 TECLAS (LORE 9.1): golem de cada tecla, en el orden en que despiertan
+StoryData.TECLAS = {
+	"compas", "primavera", "girasoles", "cerezo", "desierto", "oeste", "oasis", "sabana", "invierno", "glaciar", "cristal", "hongos",
+	"ruinas", "volcan", "selva", "bambu", "playa", "arrecife", "otono", "luciernagas", "pantano", "manglar", "tormenta", "aurora", "montana",
 }
 
-StoryData.NIVELES = {
+--[[
+	LOS NIVELES de la historia. levelId = el nivel de verdad (Levels/<id>) si
+	ya existe; false si se hará (los niveles van al final, a propósito).
+	Los de golem toman de la biblia su lugar, su despertar y su balbuceo.
+]]
+local LISTA = {
+	{ "prologo", "prologo", 0, "El Fundido", golem = "compas" },
+	{ "primera_luz", "capitulo", 1, "Primera Luz", golem = "primavera", levelId = "PrimeraLuz" },
+	{ "campo_de_girasoles", "capitulo", 1, "Campo de Girasoles", golem = "girasoles" },
+	{ "petalos_en_el_aire", "capitulo", 1, "Pétalos en el Aire", golem = "cerezo" },
+	{ "concertino_primavera", "concertino", 1, "Concertino de la Primavera" },
+	{ "caravana", "capitulo", 2, "Caravana", golem = "desierto", levelId = "EscenaCaravana" },
+	{ "persecucion", "capitulo", 2, "Persecución", golem = "oeste", levelId = "Persecucion" },
+	{ "la_tormenta", "capitulo", 2, "La tormenta", golem = "oasis", levelId = "Tormenta" },
+	{ "sabana_de_acacias", "capitulo", 2, "Sabana de Acacias", golem = "sabana" },
+	{ "ruta_de_ambar", "concertino", 2, "Ruta de Ámbar", levelId = "RutaDeAmbar" },
+	{ "senda_de_escarcha", "capitulo", 3, "Senda de Escarcha", golem = "invierno", levelId = "SendaDeEscarcha" },
+	{ "glaciar_gigante", "capitulo", 3, "Glaciar Gigante", golem = "glaciar" },
+	{ "camara_de_cristal", "capitulo", 3, "Cámara de Cristal", golem = "cristal" },
+	{ "concertino_invierno", "concertino", 3, "Concertino del Invierno" },
+	{ "cueva_de_los_hongos", "capitulo", 4, "Cueva de los Hongos", golem = "hongos" },
+	{ "ruinas_del_primer_teatro", "capitulo", 4, "Ruinas del Primer Teatro", golem = "ruinas" },
+	{ "la_fragua", "capitulo", 4, "La Fragua", golem = "volcan", levelId = "LaFragua" },
+	{ "concierto_del_foso", "concertino", 4, "El Concierto del Foso" },
+	{ "selva_inquieta", "capitulo", 5, "Selva Inquieta", golem = "selva" },
+	{ "bosque_de_bambu", "capitulo", 5, "Bosque de Bambú", golem = "bambu" },
+	{ "bahia_de_la_playa", "capitulo", 5, "Bahía de la Playa", golem = "playa" },
+	{ "arrecife_de_campanillas", "capitulo", 5, "Arrecife de Campanillas", golem = "arrecife" },
+	{ "concertino_selva", "concertino", 5, "Concertino de la Selva" },
+	{ "otono_dorado", "capitulo", 6, "Otoño Dorado", golem = "otono" },
+	{ "farolas_de_luciernagas", "capitulo", 6, "Farolas de Luciérnagas", golem = "luciernagas" },
+	{ "pantano_sin_luna", "capitulo", 6, "Pantano sin Luna", golem = "pantano" },
+	{ "manglar_de_zancos", "capitulo", 6, "Manglar de Zancos", golem = "manglar" },
+	{ "concertino_otono", "concertino", 6, "Concertino del Otoño" },
+	{ "nubes_de_tormenta", "capitulo", 7, "Nubes de Tormenta", golem = "tormenta" },
+	{ "aurora_boreal", "capitulo", 7, "Aurora Boreal", golem = "aurora" },
+	{ "la_montana_anciana", "capitulo", 7, "La Montaña Anciana", golem = "montana" },
+	{ "gran_concertino", "concertino", 7, "El Gran Concertino" },
+	{ "la_ultima_nota", "final", 8, "La Última Nota" },
+	{ "bis", "bis", 9, "Bis: Canción Nueva" },
+}
+
+StoryData.BIBLIA = {
 	["prologo_tutorial"] = { id = "prologo_tutorial", tipo = "prologo", n = 0, act = 0, nombre = "Tutorial", lugar = "La plaza gris, de noche, con la Canción en pausa", cielo = "primavera", bpm = { 128, 128 }, levelId = false, existente = "Levels/Tutorial.luau", audioId = "", requiere = {}, recompensa = { notas = 0 }, beats = { "Plaza gris y quieta; una mariquita zumba (Pinta).", "Lucero muestra el primer giro (sin palabras).", "Primeros diamantes: cada uno enciende una nota.", "Coronas: «hay tres en cada sitio».", "Meta: se enciende la primera luz del parque." } },
 	["teclas_de_marfil"] = { id = "teclas_de_marfil", tipo = "capitulo", n = 1, act = 1, nombre = "Teclas de Marfil", golem = "compas", golemNombre = "Golem del Compás", nota = 48, tecla = "blanca", lugar = "La sala del piano, dentro del Gran Teatro", cielo = "amanecer", animo = "piano claro y luminoso, con un pulso de metrónomo", bpm = { 120, 120 }, foco = "giros en el golpe; impulso final", levelId = false, existente = "TeclasDeMarfil.luau", audioId = "", requiere = { completa = { "prologo_tutorial" } }, recompensa = { notas = 60, estela = "Estela de Marfil" }, despierta = "Se levanta de su reverencia congelada; la barriga-tambor hace «¡pa-pa-RAM!» y la bocina toca la fanfarria del teatro. Se ilumina la 1.ª tecla del Gran Teclado.", babble = "¡Pa-pa-RAM, tin-tin-TÍN!", aparece = "Lucero; Doña Concha (voz)", beats = { "Plaza gris: la línea y Lucero entran al Teatro por la puerta lateral.", "Pasillo de teclas: cada acierto levanta una tecla y suena su nota.", "Escalera de teclas negras: el único tramo oscuro; Lucero mira atrás.", "Sala del piano: los pliegues de fieltro caen del techo; la cámara sube.", "El Compás, congelado en su reverencia; el último giro lo despierta." } },
 	["terrazas_de_primavera"] = { id = "terrazas_de_primavera", tipo = "capitulo", n = 2, act = 1, nombre = "Terrazas de Primavera", golem = "primavera", golemNombre = "Golem de Primavera", nota = 49, tecla = "negra", lugar = "Terrazas de pasto con un cerezo diminuto en la cima", cielo = "amanecer", animo = "folk acústico tranquilo, guitarra y flauta", bpm = { 92, 96 }, foco = "un giro por compás; primeras corcheas", levelId = false, existente = false, audioId = "", requiere = { completa = { "teclas_de_marfil" } }, recompensa = { notas = 60, estela = "Estela de Pétalos" }, despierta = "Estira los brazos de nudillos y de sus hombros brotan flores; la abeja se posa en su cabeza.", babble = "Mmo-ro, mmo-ro… ¡mmo-ROOO!", aparece = "Lucero", beats = { "Terrazas grises; una abeja inmóvil en el aire.", "Cada giro bien dado pinta una terraza: pasto, flores, agua.", "Descanso en la cima: el cerezo diminuto sin una flor.", "Las abejas arrancan a volar con el compás.", "Despierta el jardinero; las abejas lo coronan." } },
@@ -70,78 +132,155 @@ StoryData.NIVELES = {
 	["bis"] = { id = "bis", tipo = "bis", n = 27, act = 6, nombre = "Bis: Canción Nueva", lugar = "La plaza al amanecer, con todos", cielo = "primavera", bpm = { 110, 110 }, levelId = false, existente = false, audioId = "", requiere = { completa = { "la_ultima_nota" } }, recompensa = { notas = 200 } },
 }
 
-StoryData.ORDEN = { "prologo_tutorial", "teclas_de_marfil", "terrazas_de_primavera", "campo_de_girasoles", "petalos_en_el_aire", "bosque_de_bambu", "concertino_alba", "selva_inquieta", "sabana_de_acacias", "dunas_que_susurran", "oasis_sin_prisa", "canon_del_eco_rojo", "concertino_mediodia", "bahia_de_la_playa", "arrecife_de_campanillas", "manglar_de_zancos", "otono_dorado", "ciudad_de_neon", "concertino_atardecer", "pantano_sin_luna", "cueva_de_los_hongos", "camara_de_cristal", "ruinas_del_gran_teatro", "corazon_del_volcan", "concertino_foso", "nubes_de_tormenta", "valle_invernal", "glaciar_gigante", "aurora_boreal", "la_montana_anciana", "gran_concertino", "la_ultima_nota", "bis" }
+-- (arriba, StoryData.BIBLIA: los niveles de la biblia v1, tal cual, como fuente de textos)
 
--- Desbloqueos: `cuando` usa { completa = id } | { abierto = id } | { pagina = id } | { acto = n }  (acto n completo = su Concertino hecho)
+local NEGRAS = { [1] = true, [3] = true, [6] = true, [8] = true, [10] = true } -- semitonos negros dentro de la octava
+local function teclaDe(golem)
+	for n, g in ipairs(StoryData.TECLAS) do
+		if g == golem then
+			return n
+		end
+	end
+	return nil
+end
+local function bibliaDe(golem)
+	for _, b in pairs(StoryData.BIBLIA) do
+		if b.golem == golem then
+			return b
+		end
+	end
+	return nil
+end
+
+StoryData.NIVELES = {}
+StoryData.ORDEN = {}
+do
+	local porPista = {}
+	for _, f in ipairs(LISTA) do
+		local id, tipo, pista, nombre = f[1], f[2], f[3], f[4]
+		local nivel = { id = id, tipo = tipo, pista = pista, act = pista, nombre = nombre, levelId = f.levelId or false, golem = f.golem }
+		if f.golem then
+			local n = teclaDe(f.golem)
+			local b = bibliaDe(f.golem) or {}
+			nivel.n = n
+			nivel.nota = StoryData.NOTA_BASE + n - 1
+			nivel.tecla = NEGRAS[(n - 1) % 12] and "negra" or "blanca"
+			nivel.golemNombre = b.golemNombre
+			nivel.lugar, nivel.despierta, nivel.babble, nivel.beats = b.lugar, b.despierta, b.babble, b.beats
+			nivel.biblia = b.id
+		end
+		local p = StoryData.PISTAS[pista]
+		nivel.cielo = p and p.cielo or (tipo == "final" and "cosmos") or "primavera"
+		StoryData.NIVELES[id] = nivel
+		table.insert(StoryData.ORDEN, id)
+		porPista[pista] = porPista[pista] or {}
+		table.insert(porPista[pista], nivel)
+	end
+	-- lo que pide cada uno: la Pista anterior entera (su Concertino); el
+	-- Concertino, los golems de su Pista; el final, el Gran Concertino
+	for _, nivel in pairs(StoryData.NIVELES) do
+		local p = StoryData.PISTAS[nivel.pista]
+		if nivel.tipo == "prologo" then
+			nivel.requiere = {}
+		elseif nivel.tipo == "capitulo" then
+			local antes = StoryData.PISTAS[nivel.pista - 1]
+			nivel.requiere = { completa = { antes and antes.concertino or "prologo" } }
+		elseif nivel.tipo == "concertino" then
+			nivel.requiere = { completa = table.clone(p.capitulos) }
+			nivel.mezcla = p.capitulos
+		elseif nivel.tipo == "final" then
+			nivel.requiere = { completa = { "gran_concertino" } }
+		else
+			nivel.requiere = { completa = { "la_ultima_nota" } }
+		end
+	end
+end
+
+-- los ids de la biblia v1 (los usan los datos de Grok) -> los de ahora, por golem
+StoryData.ALIAS = { prologo_tutorial = "prologo", concertino_alba = "concertino_primavera", concertino_mediodia = "ruta_de_ambar",
+	concertino_atardecer = "concertino_invierno", concertino_foso = "concierto_del_foso", ciudad_de_neon = "farolas_de_luciernagas",
+	ruinas_del_gran_teatro = "ruinas_del_primer_teatro", corazon_del_volcan = "la_fragua" }
+for id, b in pairs(StoryData.BIBLIA) do
+	if b.golem and not StoryData.NIVELES[id] and not StoryData.ALIAS[id] then
+		for nid, n in pairs(StoryData.NIVELES) do
+			if n.golem == b.golem then
+				StoryData.ALIAS[id] = nid
+			end
+		end
+	end
+end
+
+-- Desbloqueos: `cuando` usa { completa = id } | { pagina = id } | { siempre } | { final_b }.
+-- Al completar el Concertino, la Pista recupera el color y su zona del Campamento se abre (LORE 9).
 StoryData.DESBLOQUEOS = {
-	{ id = "zona_granja", tipo = "zona", nombre = "La Granja", cuando = { completa = "terrazas_de_primavera" }, dura = false },
-	{ id = "zona_otono", tipo = "zona", nombre = "El Bosque de Otoño", cuando = { completa = "otono_dorado" }, dura = false },
-	{ id = "zona_bambu", tipo = "zona", nombre = "El Jardín de Bambú", cuando = { completa = "bosque_de_bambu" }, dura = false },
-	{ id = "zona_selva", tipo = "zona", nombre = "La Selva", cuando = { completa = "selva_inquieta" }, dura = false },
-	{ id = "zona_oeste", tipo = "zona", nombre = "El Lejano Oeste", cuando = { completa = "canon_del_eco_rojo" }, dura = false },
-	{ id = "zona_desierto", tipo = "zona", nombre = "El Desierto", cuando = { completa = "dunas_que_susurran" }, dura = false },
-	{ id = "zona_sabana", tipo = "zona", nombre = "La Sabana", cuando = { completa = "sabana_de_acacias" }, dura = false },
-	{ id = "zona_invierno", tipo = "zona", nombre = "El Invierno", cuando = { completa = "valle_invernal" }, dura = false },
-	{ id = "zona_muelle", tipo = "zona", nombre = "Muelle de la Capitana", cuando = { completa = "concertino_mediodia" }, dura = true },
-	{ id = "zona_foso", tipo = "zona", nombre = "El Foso", cuando = { completa = "concertino_atardecer" }, dura = true },
+	{ id = "zona_granja", tipo = "zona", nombre = "La Granja", cuando = { completa = "concertino_primavera" }, dura = false },
+	{ id = "zona_desierto", tipo = "zona", nombre = "El Desierto", cuando = { completa = "ruta_de_ambar" }, dura = false },
+	{ id = "zona_oeste", tipo = "zona", nombre = "El Lejano Oeste", cuando = { completa = "ruta_de_ambar" }, dura = false },
+	{ id = "zona_sabana", tipo = "zona", nombre = "La Sabana", cuando = { completa = "ruta_de_ambar" }, dura = false },
+	{ id = "zona_invierno", tipo = "zona", nombre = "El Invierno", cuando = { completa = "concertino_invierno" }, dura = false },
+	{ id = "zona_selva", tipo = "zona", nombre = "La Selva", cuando = { completa = "concertino_selva" }, dura = false },
+	{ id = "zona_bambu", tipo = "zona", nombre = "El Jardín de Bambú", cuando = { completa = "concertino_selva" }, dura = false },
+	{ id = "zona_otono", tipo = "zona", nombre = "El Bosque de Otoño", cuando = { completa = "concertino_otono" }, dura = false },
+	-- los sitios de la historia (Fase 7): se abren cuando su mentor entra en escena
+	{ id = "zona_muelle", tipo = "zona", nombre = "Muelle de la Capitana", cuando = { completa = "ruta_de_ambar" }, dura = true },
+	{ id = "zona_foso", tipo = "zona", nombre = "El Foso", cuando = { completa = "concertino_invierno" }, dura = true },
 	{ id = "zona_camara_eco", tipo = "zona", nombre = "La Cámara del Eco", cuando = { pagina = "plano" }, dura = true },
-	{ id = "zona_mirador", tipo = "zona", nombre = "Mirador del Calderón", cuando = { completa = "concertino_mediodia" }, dura = true },
+	{ id = "zona_mirador", tipo = "zona", nombre = "Mirador del Calderón", cuando = { completa = "concertino_otono" }, dura = true },
 	{ id = "zona_teclado", tipo = "zona", nombre = "El Gran Teclado", cuando = { siempre = true }, dura = false },
 	{ id = "zona_escenario", tipo = "zona", nombre = "El Escenario restaurado", cuando = { siempre = true }, dura = false },
 	{ id = "cielo_primavera", tipo = "cielo", nombre = "El de siempre (menta y durazno)", sky = "primavera", cuando = { siempre = true }, dura = true },
-	{ id = "cielo_amanecer", tipo = "cielo", nombre = "Amanecer", sky = "amanecer", cuando = { completa = "concertino_alba" }, dura = true },
-	{ id = "cielo_dia", tipo = "cielo", nombre = "Día soleado", sky = "dia", cuando = { completa = "concertino_mediodia" }, dura = true },
-	{ id = "cielo_atardecer", tipo = "cielo", nombre = "Atardecer", sky = "atardecer", cuando = { completa = "concertino_atardecer" }, dura = true },
-	{ id = "cielo_noche", tipo = "cielo", nombre = "Noche estrellada", sky = "noche", cuando = { completa = "concertino_atardecer" }, dura = true },
-	{ id = "cielo_tormenta", tipo = "cielo", nombre = "Tormenta", sky = "tormenta", cuando = { completa = "nubes_de_tormenta" }, dura = true },
-	{ id = "cielo_aurora", tipo = "cielo", nombre = "Aurora boreal", sky = "aurora", cuando = { completa = "aurora_boreal" }, dura = true },
+	{ id = "cielo_amanecer", tipo = "cielo", nombre = "Amanecer", sky = "amanecer", cuando = { completa = "concertino_primavera" }, dura = true },
+	{ id = "cielo_dia", tipo = "cielo", nombre = "Día soleado", sky = "dia", cuando = { completa = "ruta_de_ambar" }, dura = true },
+	{ id = "cielo_atardecer", tipo = "cielo", nombre = "Atardecer", sky = "atardecer", cuando = { completa = "concertino_invierno" }, dura = true },
+	{ id = "cielo_noche", tipo = "cielo", nombre = "Noche estrellada", sky = "noche", cuando = { completa = "concierto_del_foso" }, dura = true },
+	{ id = "cielo_tormenta", tipo = "cielo", nombre = "Tormenta", sky = "tormenta", cuando = { completa = "concertino_selva" }, dura = true },
+	{ id = "cielo_aurora", tipo = "cielo", nombre = "Aurora boreal", sky = "aurora", cuando = { completa = "gran_concertino" }, dura = true },
 	{ id = "cielo_cosmos", tipo = "cielo", nombre = "Cosmos musical", sky = "cosmos", cuando = { completa = "la_ultima_nota" }, dura = true },
-	{ id = "modo_espejo", tipo = "modo", nombre = "Espejo (la partitura al revés)", cuando = { completa = "concertino_alba" }, dura = false }, -- [CONFIRMAR CON CLAUDE]
-	{ id = "modo_duo", tipo = "modo", nombre = "Dúo de pareja", cuando = { completa = "petalos_en_el_aire" }, dura = false }, -- [CONFIRMAR CON CLAUDE]
 	{ id = "modo_descanso", tipo = "modo", nombre = "Descanso", cuando = { final_b = true }, dura = true },
+	-- (el modo Espejo y el Dúo de pareja no existen en el juego: LORE 13, por decidir)
 }
 
+-- LAS 10 PÁGINAS (LORE 11). Las da Doña Concha y se ven en el Libreto.
 StoryData.PAGINAS = {
-	{ n = 1, id = "cartel", via = "Torre del Ritmo", cond = "Subir la Torre por primera vez después del Concertino del Alba", quien = "Cartel pegado en lo alto", texto = "«Gran Función de Despedida. Mañana, última nota. Entrada libre.»" },
-	{ n = 2, id = "bota", via = "Pesca", cond = "Pescar la «Una bota vieja» (ya existe en la pesca)", quien = "Doña Concha", texto = "Dentro de la bota: «Sor, no te quedes tras el telón. Ven a ver la función. — C.»" },
-	{ n = 3, id = "partida", via = "Club de mesa", cond = "Ganarle una partida a Tictac (el autómata)", quien = "Tictac", texto = "«Perder también es terminar. Tictac lo sabe y sigue jugando.»" },
-	{ n = 4, id = "plano", via = "Galería del Foso (zona subterránea)", cond = "Encender los 15 faroles (ganar cada uno de los 15 juegos una vez)", quien = "Maruja Cantera", texto = "Plano del Foso: «Para guardar el telón. Pedido de Sor. No pregunté para qué.» Abre la Cámara del Eco." },
-	{ n = 5, id = "pendulo", via = "Tambor del Compás", cond = "Terminar una pieza con 90 % o más (Perfecto/Bien)", quien = "Maese Péndulo", texto = "«Sor nunca perdió el compás. Por eso me dolió que lo detuviera.»" },
-	{ n = 6, id = "badajo", via = "La Comba de los Golems", cond = "Aguantar 40 saltos seguidos", quien = "Doña Badajo", texto = "«Esa noche las campanas sonaron una sola vez. Y se quedó el eco.»" },
-	{ n = 7, id = "agujas", via = "Duelo de Líneas", cond = "Ganar 3 rondas en una sesión", quien = "Don Agujas", texto = "«Nunca descarrilé un tren. Menos el de esa noche: se quedó parado en la vía.»" },
-	{ n = 8, id = "fuelle", via = "La Orquesta del Granero", cond = "Sacar «Bravo» en las 3 piezas", quien = "Maese Fuelle", texto = "«El último acorde era hermoso. Ese era el problema: nadie quería que acabara.»" },
-	{ n = 9, id = "crisol", via = "La Campanería", cond = "Tocar la melodía completa sin fallar una campana", quien = "Tío Crisol", texto = "«Fundí la campana grande del Calderón sin saber para qué. Ella tampoco.»" },
-	{ n = 10, id = "animales", via = "Eventos de animales", cond = "Logro «Guardabosques»: los 9 eventos de animales", quien = "Los animales", texto = "«Los animales no dejaron de cantar. Solo bajaron la voz para no molestar.»" },
+	{ n = 1, id = "cartel", via = "Torre del Ritmo", cond = "Subir la Torre del Ritmo tras la Primavera", quien = "Cartel pegado en lo alto", texto = "«Función de Despedida. Mañana, última nota. Canta Lira.»" },
+	{ n = 2, id = "bota", via = "Pesca", cond = "Pescar la bota vieja", quien = "Doña Concha", texto = "«Sor, no te quedes tras el telón. Ven a ver la función. — C.»" },
+	{ n = 3, id = "partida", via = "Club de mesa", cond = "Ganarle a Tictac en el club", quien = "Tictac", texto = "«Perder también es terminar. Tictac lo sabe y sigue jugando.»" },
+	{ n = 4, id = "plano", via = "Galería de juegos", cond = "Encender los 15 faroles de la Galería (ganar los 15 juegos)", quien = "Maruja Cantera", texto = "«Para guardar el telón. Pedido de Sor. No pregunté para qué.»" },
+	{ n = 5, id = "pendulo", via = "Tambor del Compás", cond = "Tambor del Compás con 90 % o más", quien = "Maese Péndulo", texto = "«Sor nunca perdió el compás. Por eso me dolió que lo detuviera.»" },
+	{ n = 6, id = "badajo", via = "La Comba de los Golems", cond = "La Comba: 40 saltos seguidos", quien = "Doña Badajo", texto = "«Esa noche las campanas sonaron una sola vez. Y se quedó el eco.»" },
+	{ n = 7, id = "agujas", via = "Duelo de Líneas", cond = "Duelo de Líneas: 3 rondas ganadas en una sesión", quien = "Don Agujas", texto = "«Nunca descarrilé un tren. Menos el de esa noche: se quedó parado en la vía.»" },
+	{ n = 8, id = "fuelle", via = "La Orquesta del Granero", cond = "La Orquesta: «Bravo» en las 3 piezas", quien = "Maese Fuelle", texto = "«El último acorde era hermoso. Ese era el problema: nadie quería que acabara.»" },
+	{ n = 9, id = "crisol", via = "La Campanería", cond = "La Campanería sin fallar una campana", quien = "Tío Crisol", texto = "«Fundí la campana grande del Calderón sin saber para qué. Ella tampoco.»" },
+	{ n = 10, id = "animales", via = "Eventos de animales", cond = "Los 9 eventos de animales («Guardabosques»)", quien = "Los animales", texto = "«Los animales no dejaron de cantar. Solo bajaron la voz para no molestar.»" },
 }
-StoryData.PAGINA_FINAL = "Al juntar las 10, Doña Concha cose el compás que faltaba: una línea de la Directora, «Si lees esto: termina bien, con cariño. — B.». Habilita el Final B (El Bis completo)."
+StoryData.PAGINA_FINAL = "Con las diez, Doña Concha cose el compás que faltaba: una línea de la Directora, «Si lees esto: termina bien, con cariño. — B.». Abre el Final B."
 
--- Escenas: ver la biblia, sección 8. `dur` en segundos. `flag` se anota al verlas.
+-- LAS ESCENAS (LORE 9.2; ids de la biblia, C00…C20). `dur` en segundos.
 StoryData.ESCENAS = {
-	{ id = "C00", clave = "apertura_la_nota_ultima", titulo = "Apertura (sin palabras)", cuando = { inicio = true }, dur = 30, resumen = "Teatro lleno, la Directora dirige, el último acorde suena; baja el Calderón; los golems se vuelven piedra; un hilo de luz huye." },
-	{ id = "C01", clave = "prologo_plaza_gris", titulo = "La plaza gris", cuando = { escena = "C00" }, dur = 25, resumen = "Lucero y Pinta encuentran el hilo. «Mira. Las mariquitas se mueven.» Comienza el Tutorial." },
-	{ id = "C02", clave = "concha_emerge", titulo = "«Chisss.»", cuando = { completa = "prologo_tutorial" }, dur = 20, resumen = "Doña Concha asoma de su concha polvorienta: «Chisss. Que hay función.» Entrega la primera hoja del libreto." },
-	{ id = "C03", clave = "despertar_compas", titulo = "Primera tecla", cuando = { completa = "teclas_de_marfil" }, dur = 25, resumen = "El Compás despierta; la primera tecla del Gran Teclado se ilumina en la plaza; suena el Do. La plaza gana su primer color." },
-	{ id = "C04", clave = "despertar_golem", titulo = "Despertar de golem (plantilla)", cuando = { despertar = true }, dur = 10, resumen = "Plantilla de cámara con el clip propio del golem, su babble y su nota en el Gran Teclado. 25 variantes por datos." },
-	{ id = "C05", clave = "primer_duo", titulo = "El primer Dúo", cuando = { completa = "petalos_en_el_aire" }, dur = 25, resumen = "Lucero toma la «mano» de la línea; los pétalos caen en espiral; en el cielo el Calderón se agrieta un instante. Se activa el Dúo." },
-	{ id = "C06", clave = "primer_pulso", titulo = "Primer Pulso", cuando = { evento = "torre_subida", tras = "concertino_alba" }, dur = 30, resumen = "Desde la cima se ve el Calderón: un arco gris sobre el teatro. Lucero y la línea lanzan un pulso de luz que cruza el mundo." },
-	{ id = "C07", clave = "sordina_de_lejos", titulo = "Una silueta", cuando = { completa = "concertino_alba" }, dur = 15, resumen = "Entre la niebla, un cono torcido y una capa de telón. Se apaga una luz. Pinta se esconde en el afro." },
-	{ id = "C08", clave = "tarabita_se_presenta", titulo = "La cabina", cuando = { escena = "C07" }, dur = 20, resumen = "Doña Tarabita gira su manivela y la cabina llega vacía. «¡Móntate, mija, que el cable aguanta!»" },
-	{ id = "C09", clave = "cruce_de_los_golems", titulo = "Cabina llena", cuando = { completa = "concertino_mediodia" }, dur = 25, resumen = "La cabina de Tarabita cruza el cielo cargada de golems hacia la plaza; el Compás les da la bienvenida." },
-	{ id = "C10", clave = "la_corchea_zarpa", titulo = "La Corchea", cuando = { escena = "C09" }, dur = 20, resumen = "La Capitana Diapasón golpea el diapasón; el mar se afina. «¡La mar también tiene su La!»" },
-	{ id = "C11", clave = "lo_que_vio_el_arrecife", titulo = "El recuerdo del arrecife", cuando = { completa = "arrecife_de_campanillas" }, dur = 30, resumen = "El cangrejo abre un nicho: la imagen de Sordina bajando el telón esa noche, lentamente, con las manos temblando." },
-	{ id = "C12", clave = "era_un_buen_hombre", titulo = "«Era un buen hombre»", cuando = { completa = "manglar_de_zancos" }, dur = 25, resumen = "La Capitana, de espaldas al mar: «Era un buen hombre. Solo tenía miedo.» Lucero mira el suelo." },
-	{ id = "C13", clave = "el_dedo_de_fieltro", titulo = "Un dedo de fieltro", cuando = { completa = "concertino_atardecer" }, dur = 40, resumen = "Sordina aparece, se desliza sin tocar el suelo, mira a Lucero, pone un dedo en sus labios. «Shhh.» Las mariquitas se apagan. La música se corta." },
-	{ id = "C14", clave = "descenso_al_foso", titulo = "El Foso", cuando = { escena = "C13" }, dur = 30, resumen = "Maruja Cantera golpea la trampilla bajo el Escenario: tac, tac-tac. Baja una escalera de piedra. Tictac, el autómata, abre un ojo de latón." },
-	{ id = "C15", clave = "murales_de_las_ruinas", titulo = "Seis piedras", cuando = { completa = "ruinas_del_gran_teatro" }, dur = 50, resumen = "El Golem de las Ruinas levanta seis piedras: seis murales que cuentan, sin una palabra, lo que pasó (Directora, telonero, despedida, Calderón, golems en piedra, el hilo que huye)." },
-	{ id = "C16", clave = "la_voz_de_lucero", titulo = "«Sigue.»", cuando = { completa = "concertino_foso" }, dur = 35, resumen = "Lucero abre la boca y no sale nada… luego un zumbido de Pinta… luego su voz. «Sigue.» El fieltro del techo se derrite." },
-	{ id = "C17", clave = "los_veinticinco", titulo = "Los veinticinco", cuando = { completa = "gran_concertino" }, dur = 40, resumen = "Los 25 golems y los 6 artesanos se alinean frente al Gran Teclado. Cada uno toca su nota; suena la escala de dos octavas completa." },
-	{ id = "C18", clave = "el_calderon", titulo = "El Calderón", cuando = { inicia = "la_ultima_nota" }, dur = 45, resumen = "Sordina frente al telón gris: «Quédate.» Lucero: «No.» La línea avanza. Sordina baja el apagavelas sobre una luz… y no la apaga." },
-	{ id = "C19", clave = "la_ultima_nota", titulo = "La última nota", cuando = { completa = "la_ultima_nota" }, dur = 60, resumen = "La nota suena y se acaba. Silencio de verdad (4 s). Madama Batuta despierta. Sordina escucha: «…Qué hermoso. Se acabó. Y no duele.» Se sienta en la primera butaca." },
-	{ id = "C20", clave = "epilogo_bis", titulo = "Bis", cuando = { completa = "bis" }, dur = 60, resumen = "La plaza al amanecer. Doña Concha sale de la concha por primera vez y se sienta al frente. Madama Batuta entrega la Batuta en blanco. Créditos con mariquitas." },
-	{ id = "FB", clave = "un_compas_de_silencio", titulo = "Un compás de silencio (Final B)", cuando = { final_b = true }, dur = 40, resumen = "Batuta le da la batuta a Sordina: dirige un compás de silencio." },
+	{ id = "C00", clave = "apertura_la_nota_ultima", titulo = "Apertura (sin palabras)", cuando = { inicio = true }, dur = 30, resumen = "La Partitura viva; el Gran Teatro; Batuta dirige, Coda mezcla, Lira canta; el fader baja; Sordina baja el Calderón; los golems se vuelven piedra; la Nota cae a la Primavera." },
+	{ id = "C01", clave = "prologo_plaza_gris", titulo = "La plaza gris", cuando = { escena = "C00" }, dur = 25, resumen = "El Campamento gris; Pinta zumba; Lucero encuentra la Línea." },
+	{ id = "C03", clave = "despertar_compas", titulo = "Primera tecla", cuando = { completa = "prologo" }, dur = 25, resumen = "El Compás despierta; la primera tecla del Gran Teclado suena en la plaza." },
+	{ id = "C02", clave = "concha_emerge", titulo = "«Chisss.»", cuando = { escena = "C03" }, dur = 20, resumen = "Doña Concha asoma de su concha en el Escenario: «Chisss.»" },
+	{ id = "C04", clave = "despertar_golem", titulo = "Despertar de golem (plantilla)", cuando = { despertar = true }, dur = 10, resumen = "Plantilla de cámara con el clip propio del golem, su balbuceo y su nota en el Gran Teclado." },
+	{ id = "C05", clave = "primer_duo", titulo = "El primer Dúo", cuando = { completa = "petalos_en_el_aire" }, dur = 25, resumen = "En Pétalos en el Aire, el primer Dúo: los pétalos caen cuando la Línea y Lucero suenan juntas." },
+	{ id = "C07", clave = "sordina_de_lejos", titulo = "Una silueta", cuando = { completa = "concertino_primavera" }, dur = 15, resumen = "Los Mudos tapan el Escenario y las teclas los espantan; en el horizonte, una silueta alta con un cono." },
+	{ id = "C06", clave = "primer_pulso", titulo = "Primer Pulso", cuando = { evento = "torre_subida", tras = "concertino_primavera" }, dur = 30, resumen = "Al subir la Torre, el Primer Pulso." },
+	{ id = "C08", clave = "tarabita_se_presenta", titulo = "La cabina", cuando = { escena = "C07" }, dur = 20, resumen = "Doña Tarabita y su cabina cruzan los cañones." },
+	{ id = "C09", clave = "cruce_de_los_golems", titulo = "Cabina llena", cuando = { completa = "ruta_de_ambar" }, dur = 25, resumen = "Tarabita lleva a los golems a la plaza en su cabina llena." },
+	{ id = "C10", clave = "la_corchea_zarpa", titulo = "La Corchea", cuando = { escena = "C09" }, dur = 20, resumen = "La Corchea de la Capitana navega entre el hielo." },
+	{ id = "C12", clave = "era_un_buen_hombre", titulo = "«Era un buen hombre»", cuando = { completa = "senda_de_escarcha" }, dur = 25, resumen = "La Capitana habla de Sordina: «Era un buen hombre. Solo tenía miedo.»" },
+	{ id = "C13", clave = "el_dedo_de_fieltro", titulo = "Un dedo de fieltro", cuando = { completa = "concertino_invierno" }, dur = 40, resumen = "Sordina aparece en persona, camina sin pisar y le pone un dedo de fieltro en los labios a Lucero." },
+	{ id = "C14", clave = "descenso_al_foso", titulo = "El Foso", cuando = { escena = "C13" }, dur = 30, resumen = "Se baja por el Foso del Campamento." },
+	{ id = "C15", clave = "murales_de_las_ruinas", titulo = "Seis piedras", cuando = { completa = "ruinas_del_primer_teatro" }, dur = 50, resumen = "Seis piedras muestran el Fundido entero, sin texto." },
+	{ id = "C16", clave = "la_voz_de_lucero", titulo = "«Sigue.»", cuando = { completa = "concierto_del_foso" }, dur = 35, resumen = "Lucero tararea con Pinta, la voz vuelve, la campana rota cae, el fieltro se derrite: «Sigue.»" },
+	{ id = "C11", clave = "lo_que_vio_el_arrecife", titulo = "El recuerdo del arrecife", cuando = { completa = "arrecife_de_campanillas" }, dur = 30, resumen = "El Arrecife muestra lo que vio la noche del Fundido." },
+	{ id = "C17", clave = "los_veinticinco", titulo = "Los veinticinco", cuando = { completa = "gran_concertino" }, dur = 40, resumen = "Los 25 golems tocan juntos su tecla en el Gran Teclado; dentro del Calderón, la silueta dorada de Madama Batuta." },
+	{ id = "C18", clave = "el_calderon", titulo = "El Calderón", cuando = { inicia = "la_ultima_nota" }, dur = 45, resumen = "Sordina frente al telón gris: «Quédate.» La Línea avanza." },
+	{ id = "C19", clave = "la_ultima_nota", titulo = "La última nota", cuando = { completa = "la_ultima_nota" }, dur = 60, resumen = "Coda sube el fader. Cuatro segundos de silencio. Sordina suelta el Calderón y se sienta en la primera butaca." },
+	{ id = "C20", clave = "epilogo_bis", titulo = "Bis", cuando = { completa = "bis" }, dur = 60, resumen = "El Campamento al amanecer, con todos. Batuta entrega la Batuta en blanco." },
+	{ id = "FB", clave = "un_compas_de_silencio", titulo = "Un compás de silencio (Final B)", cuando = { final_b = true }, dur = 40, resumen = "Batuta le da su batuta a Sordina: dirige un compás de silencio." },
 }
 
--- Cámara-plantilla del despertar de golem (C04): ver la biblia, 12.4. Se rellena por capítulo con `clip`, `babble` y `nota`.
 StoryData.DESPERTAR_PLANTILLA = { duracion = 12, planos = { "pg_lugar", "contra_cara", "pm_despertar", "corte_tecla" } }
 
 StoryData.DIALOGOS = {
@@ -187,24 +326,25 @@ StoryData.DIALOGOS = {
 	},
 }
 
-StoryData.CALDERON_ESCALA = { [0] = 1.0, [1] = 0.8, [2] = 0.6, [3] = 0.4, [4] = 0.25, [5] = 0 } -- tamaño del arco gris en el cielo según los actos completos
-StoryData.ESCENARIO_ESTADO = { [0] = 0, [1] = 1, [2] = 2, [3] = 3, [4] = 4, [5] = 5 } -- estado del Escenario (0 gris … 5 completo)
+-- EL CAMPAMENTO SE CURA: según las Pistas completas (0..7) y el final (8)
+StoryData.CALDERON_ESCALA = { [0] = 1.0, [1] = 0.88, [2] = 0.76, [3] = 0.64, [4] = 0.52, [5] = 0.4, [6] = 0.28, [7] = 0.16, [8] = 0 } -- el arco gris del cielo
+StoryData.ESCENARIO_ESTADO = { [0] = 0, [1] = 1, [2] = 2, [3] = 2, [4] = 3, [5] = 3, [6] = 4, [7] = 4, [8] = 5 } -- el Escenario: 0 gris … 5 completo
 
 -- Mismo formato que Achievements.LIST ({ id, name, desc, stat, goal, reward }); las stats las calcula StoryData.stats
 StoryData.LOGROS = {
 	{ id = "primera-tecla", name = "Primera tecla", desc = "Despierta al primer golem", stat = "storyKeys", goal = 1, reward = 50 },
 	{ id = "una-octava", name = "Una octava", desc = "Enciende 13 teclas", stat = "storyKeys", goal = 13, reward = 150 },
 	{ id = "dos-octavas", name = "Dos octavas", desc = "Enciende las 25 teclas", stat = "storyKeys", goal = 25, reward = 300 },
-	{ id = "concertinos", name = "Directora de orquesta", desc = "Completa los 5 Concertinos", stat = "storyConcertinos", goal = 5, reward = 300 },
-	{ id = "duo-nace", name = "Dúo", desc = "Completa un nivel en Dúo", stat = "storyDuo", goal = 1, reward = 100 },
-	{ id = "espejo-mirado", name = "Al revés", desc = "Completa un nivel en Espejo", stat = "storyMirror", goal = 1, reward = 100 },
+	{ id = "concertinos", name = "Directora de orquesta", desc = "Completa los 7 Concertinos", stat = "storyConcertinos", goal = 7, reward = 300 },
 	{ id = "paginas-5", name = "Lectora del libreto", desc = "Encuentra 5 Páginas", stat = "storyPages", goal = 5, reward = 150 },
 	{ id = "paginas-10", name = "La partitura entera", desc = "Encuentra las 10 Páginas", stat = "storyPages", goal = 10, reward = 300, secret = true },
 	{ id = "terminar-bien", name = "Terminar bien", desc = "Completa La Última Nota", stat = "storyFinal", goal = 1, reward = 500 },
 	{ id = "teclado-dorado", name = "Teclado dorado", desc = "25 teclas con sello dorado", stat = "storyGold", goal = 25, reward = 500 },
 }
 
-StoryData.TITULOS = { "Afinador del Alba", "Viajero del Mediodía", "Despedidor del Atardecer", "Oyente de la Noche", "Voz de la Cima", "Última Nota", "Guardián del Silencio", "Teclado Completo" }
+-- un título por Pista, y los del final
+StoryData.TITULOS = { "Afinador del Alba", "Viajero del Mediodía", "Despedidor del Atardecer", "Oyente de la Noche", "Voz de la Tormenta",
+	"Eco de las Luciérnagas", "Voz de la Cima", "Última Nota", "Guardián del Silencio", "Teclado Completo" }
 
 StoryData.FLAGS = {
 	"apertura_vista", "prologo_visto", "concha_conocida", "duo_presentado", "primer_pulso", "sordina_visto",
@@ -217,33 +357,47 @@ StoryData.FLAGS = {
 
 local function rec(progreso, id)
 	local r = progreso and progreso[id]
+	if r == true then
+		return { done = true }
+	end
 	if type(r) == "table" then
 		return r
 	end
 	return nil
 end
 
+-- el id de ahora (acepta los de la biblia v1)
+function StoryData.id(id)
+	return StoryData.ALIAS[id] or id
+end
+
+-- el registro de juego de un nivel de la historia (el de su nivel de verdad, si existe)
+local function registro(progreso, id)
+	local nivel = StoryData.NIVELES[StoryData.id(id)]
+	if not nivel then
+		return rec(progreso, id)
+	end
+	if nivel.levelId then
+		return rec(progreso, nivel.levelId) or rec(progreso, nivel.id)
+	end
+	return rec(progreso, nivel.id)
+end
+
 function StoryData.completado(progreso, id)
-	local r = rec(progreso, id)
+	local nivel = StoryData.NIVELES[StoryData.id(id)]
+	if nivel and nivel.tipo == "prologo" then
+		local s = progreso and progreso._story
+		if type(s) == "table" and s.prologue == true then
+			return true
+		end
+	end
+	local r = registro(progreso, id)
 	return r ~= nil and r.done == true
 end
 
 local function cumple(req, progreso)
-	if req.completa then
-		for _, id in ipairs(req.completa) do
-			if not StoryData.completado(progreso, id) then
-				return false
-			end
-		end
-	end
-	if req.algunos then
-		local n = 0
-		for _, id in ipairs(req.algunos.de) do
-			if StoryData.completado(progreso, id) then
-				n += 1
-			end
-		end
-		if n < req.algunos.n then
+	for _, id in ipairs(req.completa or {}) do
+		if not StoryData.completado(progreso, id) then
 			return false
 		end
 	end
@@ -252,7 +406,7 @@ end
 
 -- ¿Se puede jugar este nivel de la historia?
 function StoryData.abierto(id, progreso)
-	local nivel = StoryData.NIVELES[id]
+	local nivel = StoryData.NIVELES[StoryData.id(id)]
 	return nivel ~= nil and cumple(nivel.requiere, progreso)
 end
 
@@ -261,10 +415,10 @@ function StoryData.estado(id, progreso)
 	if not StoryData.abierto(id, progreso) then
 		return "bloqueado"
 	end
-	local r = rec(progreso, id)
-	if not (r and r.done == true) then
+	if not StoryData.completado(progreso, id) then
 		return "abierto"
 	end
+	local r = registro(progreso, id) or {}
 	local total = type(r.of) == "number" and r.of or 10
 	local afinado = (r.diamonds or 0) >= total
 	local coronado = (r.crowns or 0) >= 3
@@ -278,29 +432,48 @@ function StoryData.estado(id, progreso)
 	return "completado"
 end
 
--- Teclas encendidas del Gran Teclado = capítulos (golems) completados (0..25).
+-- el nivel de la historia de la tecla n (1..25)
+function StoryData.nivelDeTecla(n)
+	local golem = StoryData.TECLAS[n]
+	for _, id in ipairs(StoryData.ORDEN) do
+		if StoryData.NIVELES[id].golem == golem then
+			return id
+		end
+	end
+	return nil
+end
+
+-- Teclas encendidas del Gran Teclado = golems despiertos (0..25).
 function StoryData.teclas(progreso)
 	local n = 0
-	for _, id in ipairs(StoryData.ORDEN) do
-		local nivel = StoryData.NIVELES[id]
-		if nivel.tipo == "capitulo" and StoryData.completado(progreso, id) then
+	for t = 1, #StoryData.TECLAS do
+		if StoryData.completado(progreso, StoryData.nivelDeTecla(t)) then
 			n += 1
 		end
 	end
 	return n
 end
 
--- Cuántos actos están completos (su Concertino hecho, en orden). 0..5
+-- Cuántas Pistas están completas (su Concertino hecho, en orden): 0..7; 8 con La Última Nota.
 function StoryData.actosCompletos(progreso)
 	local n = 0
-	for a = 1, 5 do
-		if StoryData.completado(progreso, StoryData.ACTOS[a].concertino) then
+	for a = 1, #StoryData.PISTAS do
+		if StoryData.completado(progreso, StoryData.PISTAS[a].concertino) then
 			n = a
 		else
 			break
 		end
 	end
+	if n == #StoryData.PISTAS and StoryData.completado(progreso, "la_ultima_nota") then
+		n += 1
+	end
 	return n
+end
+StoryData.pistasCompletas = StoryData.actosCompletos
+
+-- La Pista en la que va el jugador (1..7; 8 = el Núcleo; 9 = después)
+function StoryData.pistaActual(progreso)
+	return StoryData.actosCompletos(progreso) + 1
 end
 
 function StoryData.paginas(progreso)
@@ -364,7 +537,7 @@ end
 -- Escenas por ver, en orden: las que cumplen su condición y no están en `seen`.
 -- (inicia / evento / despertar los dispara el juego en ese momento, no se listan aquí.)
 function StoryData.escenasPendientes(progreso, seen)
-	seen = seen or {}
+	seen = table.clone(seen or {})
 	local out = {}
 	for _, e in ipairs(StoryData.ESCENAS) do
 		if not seen[e.id] then
@@ -377,10 +550,20 @@ function StoryData.escenasPendientes(progreso, seen)
 			end
 			if ok then
 				table.insert(out, e.id)
+				seen[e.id] = true -- (la que va detrás de esta, en la misma tanda)
 			end
 		end
 	end
 	return out
+end
+
+function StoryData.escena(id)
+	for _, e in ipairs(StoryData.ESCENAS) do
+		if e.id == id then
+			return e
+		end
+	end
+	return nil
 end
 
 -- El siguiente nivel recomendado: el primero de la historia abierto y sin completar.
@@ -401,17 +584,12 @@ function StoryData.stats(progreso)
 		if nivel.tipo == "concertino" and StoryData.completado(progreso, id) then
 			st.storyConcertinos += 1
 		end
-		if nivel.tipo == "capitulo" and StoryData.estado(id, progreso) == "maestro" then
+		if nivel.golem and StoryData.estado(id, progreso) == "maestro" then
 			st.storyGold += 1
 		end
 	end
 	if StoryData.completado(progreso, "la_ultima_nota") then
 		st.storyFinal = 1
-	end
-	local c = progreso and progreso._story and progreso._story.counters
-	if type(c) == "table" then
-		st.storyDuo = c.duo or 0
-		st.storyMirror = c.mirror or 0
 	end
 	return st
 end
@@ -420,35 +598,48 @@ end
 function StoryData.validar()
 	local errs = {}
 	local function must(id, ctx)
-		if not StoryData.NIVELES[id] then
+		if not StoryData.NIVELES[StoryData.id(id)] then
 			table.insert(errs, ctx .. ": no existe el nivel " .. tostring(id))
 		end
 	end
+	local golems = {}
 	for _, id in ipairs(StoryData.ORDEN) do
 		local nivel = StoryData.NIVELES[id]
-		if not nivel then
-			table.insert(errs, "ORDEN: falta " .. id)
-		else
-			for _, r in ipairs(nivel.requiere.completa or {}) do
-				must(r, id)
+		for _, r in ipairs(nivel.requiere.completa or {}) do
+			must(r, id)
+		end
+		if nivel.golem then
+			if golems[nivel.golem] then
+				table.insert(errs, "golem repetido: " .. nivel.golem)
 			end
-			if nivel.requiere.algunos then
-				for _, r in ipairs(nivel.requiere.algunos.de) do
-					must(r, id)
-				end
-			end
-			for _, m in ipairs(nivel.mezcla or {}) do
-				must(m, id .. ".mezcla")
+			golems[nivel.golem] = true
+			if not nivel.n then
+				table.insert(errs, id .. ": su golem no tiene tecla")
 			end
 		end
 	end
-	for _, d in ipairs(StoryData.DESBLOQUEOS) do
-		local c = d.cuando
-		if c.completa then
-			must(c.completa, d.id)
+	for n, g in ipairs(StoryData.TECLAS) do
+		if not golems[g] then
+			table.insert(errs, "tecla " .. n .. ": ningún nivel despierta a " .. g)
 		end
-		if c.abierto then
-			must(c.abierto, d.id)
+	end
+	for _, p in ipairs(StoryData.PISTAS) do
+		must(p.concertino, "pista " .. p.id)
+		for _, c in ipairs(p.capitulos) do
+			must(c, "pista " .. p.id)
+		end
+	end
+	for _, d in ipairs(StoryData.DESBLOQUEOS) do
+		if d.cuando.completa then
+			must(d.cuando.completa, d.id)
+		end
+	end
+	for _, e in ipairs(StoryData.ESCENAS) do
+		local c = e.cuando
+		for _, k in ipairs({ "completa", "inicia", "tras" }) do
+			if c[k] then
+				must(c[k], e.id)
+			end
 		end
 	end
 	return errs

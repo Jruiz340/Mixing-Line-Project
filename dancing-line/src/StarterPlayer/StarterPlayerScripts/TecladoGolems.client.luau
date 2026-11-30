@@ -32,6 +32,7 @@ local DE = require(Lobby1:WaitForChild("ZonaEscenarioData"))
 local Logica = require(Lobby1:WaitForChild("Lobby1Logica"))
 
 local player = Players.LocalPlayer
+local carpetaActual -- (la carpeta de estatuas armada ahora, para despertarlas)
 
 local CERCA, LEJOS = 260, 330 -- se arman / se quitan (studs al Escenario)
 local ANCHO_MAX = { blanca = 7.2, negra = 7.6 }
@@ -59,6 +60,7 @@ local function aPiedra(modelo)
 	for _, p in modelo:GetDescendants() do
 		if p:IsA("BasePart") and p.Transparency < 1 then
 			p:SetAttribute("ColorVivo", p.Color)
+			p:SetAttribute("MaterialVivo", p.Material.Name)
 			p.Color = p.Color:Lerp(PIEDRA, 0.68)
 			if p.Material == Enum.Material.Neon then
 				p.Material = Enum.Material.Slate
@@ -68,7 +70,52 @@ local function aPiedra(modelo)
 	end
 end
 
+--[[
+	(30/11/2026, tanda D) DESPERTAR: HistoriaParque deja en el jugador (atributo
+	local "HistoriaTeclas", 25 cifras: 0 dormido, 1 despierto, 2 dorado) qué
+	golems despertó con su progreso. Despierto = sus colores de verdad y los ojos
+	encendidos; dormido = de piedra.
+]]
+local function despertar(modelo, vivo)
+	if modelo:GetAttribute("Despierto") == vivo then
+		return
+	end
+	modelo:SetAttribute("Despierto", vivo)
+	for _, p in modelo:GetDescendants() do
+		if p:IsA("BasePart") and p:GetAttribute("ColorVivo") then
+			local c = p:GetAttribute("ColorVivo")
+			if vivo then
+				p.Color = c
+				local m = p:GetAttribute("MaterialVivo")
+				if m and Enum.Material[m] then
+					p.Material = Enum.Material[m]
+				end
+			else
+				p.Color = c:Lerp(PIEDRA, 0.68)
+				if p.Material == Enum.Material.Neon then
+					p.Material = Enum.Material.Slate
+				end
+			end
+		end
+	end
+	pcall(Golem.ojos, modelo, vivo)
+end
+
+local function pintarDespiertos()
+	if not carpetaActual then
+		return
+	end
+	local s = tostring(player:GetAttribute("HistoriaTeclas") or "")
+	for _, m in carpetaActual:GetChildren() do
+		local n = m:GetAttribute("Tecla")
+		if n then
+			despertar(m, s:sub(n, n) == "1" or s:sub(n, n) == "2")
+		end
+	end
+end
+
 local carpeta = nil
+carpetaActual = nil
 local function armar()
 	local mEsc, mTec = marcos()
 	carpeta = Instance.new("Folder")
@@ -146,12 +193,16 @@ local function armar()
 		end
 	end
 	carpeta.Parent = workspace
+	carpetaActual = carpeta
+	pintarDespiertos()
 end
+player:GetAttributeChangedSignal("HistoriaTeclas"):Connect(pintarDespiertos)
 
 local function quitar()
 	if carpeta then
 		carpeta:Destroy()
 		carpeta = nil
+		carpetaActual = nil
 	end
 end
 

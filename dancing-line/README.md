@@ -7317,3 +7317,59 @@ nada moviéndose en el cielo. Lo hecho:
   fuente, el cerezo, el cable de la cabina...) siguen su propuesta: hay que
   llevarlos a sitios reales del parque. La C14 (Cantera abre el Foso) pasa en
   la trampilla del Escenario; en el parque el Foso está bajo la cueva.
+
+### TANDA D (primera parte): la historia avanza en el parque con el progreso de cada jugador (30/11/2026; "continúa donde lo dejó Claude 2"; visto con Play)
+- **`StoryData` v2** (manda `LORE.md` v2, sección 9): un **Prólogo**, las **7 Pistas**
+  (Primavera, Desierto, Invierno, Volcán, Selva, Otoño, Órbita), el **Núcleo** (La
+  Última Nota) y el **Bis**; 34 niveles de la historia y las **25 teclas en el orden
+  del LORE** (`StoryData.TECLAS`: 1 Compás, 2 Primavera, 3 Girasoles, 4 Cerezo, 5
+  Desierto...).
+  - Los niveles que **ya existen** van enlazados a su golem (`levelId`):
+    | Nivel | Golem |
+    |---|---|
+    | Primera Luz | Primavera |
+    | Caravana (`EscenaCaravana`) | Desierto |
+    | Persecución | Oeste |
+    | La tormenta | Oasis |
+    | Senda de Escarcha | Invierno |
+    | La Fragua | Volcán |
+    | Ruta de Ámbar | Concertino del Desierto (T-Rex) |
+  - El Prólogo cuenta como completado al acabarlo o saltarlo (`_story.prologue`).
+  - Los de la biblia v1 quedan en `StoryData.BIBLIA` (de allí salen lugares,
+    despertares y balbuceos), y sus ids siguen valiendo (`StoryData.ALIAS`, por
+    golem): los datos de Grok (Muelle, Mirador...) funcionan sin tocarlos.
+  - Las Pistas cuentan de 0 a 7 (y 8 con el final). `CALDERON_ESCALA` (de 1 a 0) y
+    `ESCENARIO_ESTADO` (de 0 a 5) siguen esas 9 etapas.
+  - Desbloqueos, escenas y Páginas, según el LORE. El Muelle se abre con Ruta de
+    Ámbar, el Foso con el Concertino del Invierno y el Mirador con el del Otoño.
+  - El modo Espejo y el Dúo de pareja se quitan de los desbloqueos y logros: no
+    existen (LORE 13, por decidir).
+- **El Gran Teclado, en el orden del LORE**: `ZonaTecladoData` reordenada.
+  - Cada tecla lleva su golem y su nivel nuevo, y su ancla `Golem_<golem>`, la fila
+    `Fila_NN_<golem>` y los colores del testigo y del aro siguen al golem.
+  - Las escenas ya buscaban a cada golem por su nombre: no cambian.
+- **Servidor** (`ProgressService`): `GetHistoria` da al cliente su historia (su
+  `_story` y los niveles que cuentan), y `HistoriaCambio` le avisa al completar o
+  mejorar un nivel o el prólogo.
+- **Cliente** (`HistoriaParque`):
+  - Adopta las piezas que construyó el servidor (`ConstruirLobby1/2.adoptar`): cada
+    pieza lleva su número `I`. Las que llegan tarde por el streaming se pintan al
+    llegar, y en el Calderón con su tamaño de ahora.
+  - Las pinta con el progreso del jugador: teclas encendidas (dorada si el nivel
+    es perfecto), estandartes, el Escenario, el Calderón y las zonas de la Fase 7
+    abiertas.
+  - Abre la tapa de la trampilla del Foso en la Caverna (piezas con el atributo
+    `Tapa`).
+  - Deja en el jugador `HistoriaTeclas` (25 cifras). Con eso `TecladoGolems`
+    despierta las estatuas: sus colores de verdad y los ojos encendidos.
+  - Al avisar el servidor, repinta: el Calderón se encoge despacio y la tecla nueva
+    se hunde y vuelve.
+- **Visto con Play** con la cuenta del dueño: 6 teclas encendidas (Compás, Primavera
+  en dorado, Desierto, Oasis, Invierno, Volcán), sus estatuas despiertas y las demás
+  de piedra y con sello.
+- Prueba `Story.spec` reescrita para la v2. Studio: 437/437.
+- **FALTA** (lo que sigue de la tanda D):
+  - lanzar las escenas cuando toque (`EscenaCamara` + `ResolverParque`, con el HUD
+    oculto) y guardar las vistas en `_story.seen`;
+  - las 10 Páginas, los logros y los títulos de la historia.
+- SIN publicar.

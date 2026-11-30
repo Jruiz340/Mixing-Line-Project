@@ -1103,15 +1103,24 @@ function Caverna.construir(padre, O)
 		for _, lado in ipairs({ { 0, -4, 9, 1.2 }, { 0, 4, 9, 1.2 }, { -4, 0, 1.2, 9 }, { 4, 0, 1.2, 9 } }) do
 			caja(tm, cf * CFrame.new(lado[1], 0.3, lado[2]), Vector3.new(lado[3], 0.6, lado[4]), MADERA2, WP, true).CastShadow = false
 		end
+		-- (30/11/2026, tanda D) las piezas de la tapa llevan el atributo "Tapa":
+		-- HistoriaParque las quita en la pantalla de quien ya abrió el Foso
 		for _, sx in ipairs({ -1.75, 1.75 }) do
-			caja(tm, cf * CFrame.new(sx, 0.35, 0), Vector3.new(3.4, 0.4, 7), MADERA, WP, true).CastShadow = false
+			local hoja = caja(tm, cf * CFrame.new(sx, 0.35, 0), Vector3.new(3.4, 0.4, 7), MADERA, WP, true)
+			hoja.CastShadow = false
+			hoja:SetAttribute("Tapa", true)
 			for _, z in ipairs({ -2.2, 2.2 }) do
-				caja(tm, cf * CFrame.new(sx, 0.58, z), Vector3.new(3.2, 0.1, 0.4), HIERRO2, Enum.Material.Metal).CastShadow = false
+				local herraje = caja(tm, cf * CFrame.new(sx, 0.58, z), Vector3.new(3.2, 0.1, 0.4), HIERRO2, Enum.Material.Metal)
+				herraje.CastShadow = false
+				herraje:SetAttribute("Tapa", true)
 			end
 		end
 		local candado = caja(tm, cf * CFrame.new(0, 0.75, 0), Vector3.new(0.6, 0.6, 0.35), LATON, Enum.Material.Metal)
 		candado.CastShadow = false
-		caja(tm, cf * CFrame.new(0, 1.15, 0), Vector3.new(0.45, 0.35, 0.12), HIERRO2, Enum.Material.Metal).CastShadow = false
+		candado:SetAttribute("Tapa", true)
+		local asa = caja(tm, cf * CFrame.new(0, 1.15, 0), Vector3.new(0.45, 0.35, 0.12), HIERRO2, Enum.Material.Metal)
+		asa.CastShadow = false
+		asa:SetAttribute("Tapa", true)
 		-- la escalera del pozo, por la pared de delante
 		for _, sx in ipairs({ -0.7, 0.7 }) do
 			caja(tm, cf * CFrame.new(sx, -t.hondo / 2, -3.1), Vector3.new(0.2, t.hondo, 0.2), MADERA, WD).CastShadow = false
