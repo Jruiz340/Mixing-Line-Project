@@ -59,6 +59,12 @@ task.spawn(function()
 			conectar(d)
 		end
 	end
+	-- (29/11/2026) y los que lleguen después (el de la Galería)
+	cav.DescendantAdded:Connect(function(d)
+		if d:IsA("ProximityPrompt") and d.Name == "PromptCaverna" then
+			conectar(d)
+		end
+	end)
 end)
 
 Players.PlayerRemoving:Connect(function() end)

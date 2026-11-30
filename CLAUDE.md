@@ -112,7 +112,13 @@ falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
   luz, y sigue con todo sin pedir permiso"): cueva rehecha (sin setas, roca,
   capas, entibados, luz cálida `Caverna.LUZ`, radio 272, 9 grutas) y TANDA 2
   HECHA: los 5 minijuegos en sus grutas (`Lobby.MINIGAMES[id].cueva`).
-  SIN publicar. SIGUIENTE: tanda 3 (ver la idea en PENDIENTES).
+  TANDA 3 casi hecha: Club, Academia, Taller y Escenario en sus grutas
+  (README "TANDA 3"); falta unir la Galería (no cabe el montacargas en su
+  sala: hueco nuevo en la pared). TANDA 4 HECHA: hormiguitas, luciérnagas,
+  gotas y sonido (`CavernaVida`); suelo de la cueva parejo a -106 (el terreno
+  va de 4 en 4). SIN publicar (guardado). SIGUIENTE: tanda 5 (arriba:
+  Escenario + Gran Teclado de la Fase 6 en los sitios libres del este;
+  calles y rutas de los amigos), luego la 6 (rendimiento en móvil).
   Si Studio se reinicia y Rojo no está: `rojo serve` desde dancing-line/ (en
   segundo plano) y pulsar "Connect" y "Accept" en el plugin (clic con user32 en
   las coordenadas de una captura de pantalla; permiso del dueño).

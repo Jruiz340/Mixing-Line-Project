@@ -9,13 +9,13 @@ Plan APROBADO ("Dale"): `PLAN_LOBBY_ARRIBA_ABAJO.md`. Estado de las tandas:
       segunda vuelta..."): `Lobby.MINIGAMES[id].cueva`, carteles, altura en
       todas las comprobaciones. Y la cueva rehecha: sin setas, roca, capas,
       entibados, luz cálida (`Caverna.LUZ`), radio 272. SIN publicar.
-- [ ] 3 · Bajar Club, Academia, Taller y baile; unir la Galería. SIGUIENTE.
-      Idea: Club = cambiar `Lobby.clubFrame` (sin su sendero de arriba);
-      Academia, Taller y baile = construir arriba y mover el grupo entero a
-      su gruta (los disparadores van dentro) + `academyFrame` movido (lo usa
-      el profe). La Galería: otro montacargas (sala → junto al club).
-      Ojo: la ruta de los noobs va al "taller" de arriba (Lobby ~8691).
-- [ ] 4 · Hormiguitas y vida de cueva.
+- [~] 3 · Club, Academia, Taller y Escenario: BAJADOS 29/11 (README "TANDA 3").
+      Falta: unir la Galería (un hueco en la pared de su sala para el
+      montacargas: `Caverna.montacargasGaleria`), la calle de arriba que iba
+      al Taller (`Lobby.WALKS` {24.5,26,26,31}) y la ruta de los noobs al
+      "taller" (ya quitada; volverá en la tanda 5). SIN publicar.
+- [x] 4 · Hormiguitas y vida de cueva. HECHA 29/11 (README "TANDA 4"): `CavernaVida`,
+      hormigueros, luciérnagas, gotas, sonido. Y el suelo, parejo a -106. SIN publicar.
 - [ ] 5 · Arriba: Escenario + Gran Teclado (Fase 6) en el este; caminos y jardines.
 - [ ] 6 · Rendimiento en móvil y repaso.
 Después: Fase 7 (Muelle, Mirador, Cámara del Eco) y Fases 8-9 (escenas).

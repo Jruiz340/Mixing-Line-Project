@@ -7163,3 +7163,42 @@ nada moviéndose en el cielo. Lo hecho:
   cliente y en el servidor: cobro, Dúo, Duelo).
 - El montacargas carga el suelo de llegada antes de moverte (si no, con
   StreamingEnabled te caías) y arriba dice «LA CAVERNA · MINIJUEGOS».
+
+### TANDA 3: el Club, la Academia, el Taller y el Escenario bajan a la Caverna (29/11/2026; visto con Play)
+- **El Club de juegos de mesa**: `Lobby.clubFrame()` da su gruta («club»,
+  junto a donde irá la bajada de la Galería): la tarima y las mesas se arman
+  ahí y las partidas (`tableFrame`) van con él. Sin sendero de arriba.
+- **La Academia del editor, el Taller y el Escenario de baile**: se
+  construyen arriba como siempre y, al final, cada grupo entero se mueve a su
+  gruta (de frente hacia el centro de la cueva). Sus disparadores van dentro:
+  comprobado, el Taller abre «Comunidad» abajo. `Lobby.academyFrame()` (y el
+  profe, `tutorSpot`) dan el sitio de abajo (`Lobby.bajadaAcademia`); el ancla
+  «TutorSpot» se recoloca después de mover (si no, bajaba dos veces).
+- Sin senderos arriba (`STAGE_PATH = {}`; los ZONES de la Academia y el Club,
+  sin `pathFrom`): sus sitios de arriba quedan libres para la tanda 5.
+- Cada gruta con su cartel: EL ESCENARIO, EL TALLER, EL CLUB DE JUEGOS, LA
+  ACADEMIA DEL EDITOR. Ninguna pieza toca la roca ni otra zona.
+- **PENDIENTE: la Galería unida a la Caverna.** Dentro de su sala no cabe un
+  montacargas (mesas y pilares en todos los rincones, comprobado). Irá en un
+  hueco nuevo en una pared de la sala: `Caverna.montacargasGaleria` ya lo
+  arma y su sitio de abajo (`Caverna.ASCENSOR_GALERIA`, junto al Club) está
+  reservado.
+
+### TANDA 4: las hormiguitas y la vida de la cueva (29/11/2026; visto con Play)
+- **Las hormiguitas** (`Caverna.hormigueros`, siempre los mismos: semilla
+  fija): 7 hormigueros (montículo de tierra con su boca) y, a 24-40 studs,
+  un montoncito de hojas y semillas. El cliente (`CavernaVida`) mueve una
+  fila de 14 hormigas por camino: van por un lado y vuelven por el otro con
+  su hoja o su semilla encima. Solo las filas a menos de 150 studs, todas de
+  una vez (`BulkMoveTo`). Nada se pone encima de sus caminos (`Caverna.libre`).
+- **Luciérnagas** cálidas que parpadean, **gotas** que caen del techo y un
+  poco de **polvo**, en una caja que te sigue (menos en calidad BAJA).
+- **El sonido**: gotas con eco en bucle (Pro Sound Effects), que entra y sale
+  suave al bajar y subir.
+- **Arreglo del suelo**: el terreno va de 4 en 4 y el suelo quedaba 2 studs
+  por encima de lo previsto (las alfombras de los minijuegos, enterradas).
+  Ahora `Caverna.SUELO = -106` y todo el suelo se pinta en la capa de debajo:
+  queda parejo y justo en SUELO (comprobado en 8 sitios).
+- La tanda 3, rematada: el profe ya mira a sus alumnos (la dirección iba al
+  revés) y los amigos de arriba ya no van al Escenario ni al Taller (que
+  están abajo). Pruebas del parque: 39/39.

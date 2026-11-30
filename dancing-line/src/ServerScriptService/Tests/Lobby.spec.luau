@@ -136,6 +136,11 @@ return function(t)
 			if GAME_TRIGGERS[trig.kind] then
 				continue
 			end
+			-- (29/11/2026) los de la Caverna (Taller, Escenario...): su sala
+			-- está abajo, no en la rejilla de arriba
+			if trig.center.Y < -40 then
+				continue
+			end
 			t.ok(overSomething(trig.center), "disparador sobre una sala: " .. trig.id)
 			if trig.kind == "level" then
 				t.ok(trig.levelId and trig.world, "el circulo sabe su nivel y su mundo")

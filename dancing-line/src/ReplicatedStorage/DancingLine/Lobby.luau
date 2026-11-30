@@ -287,11 +287,22 @@ Lobby.ACADEMY = { at = { -11, 24 }, pathFrom = { 0.5, 27 }, spot = { 7, 1, -4 } 
 	llegado al cliente cuando arranca, y buscar TutorSpot daba nil (el
 	profe no salia: lo vio el dueño el 05/10/2026).
 ]]
-function Lobby.academyFrame()
+-- el marco de arriba (donde se construye; luego baja entera: Lobby.bajarATanda3)
+local function academyFrameArriba()
 	local a = Lobby.ACADEMY
 	local center = Lobby.at(a.at[1], a.at[2], -0.25)
 	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
 	return CFrame.fromMatrix(center, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward), toward
+end
+-- (29/11/2026, tanda 3) lo que lleva la Academia de arriba a su gruta
+function Lobby.bajadaAcademia()
+	return Caverna.grutaFrame("academia", Lobby.ORIGIN) * academyFrameArriba():Inverse()
+end
+function Lobby.academyFrame()
+	-- (29/11/2026) en la Caverna, en su gruta (el profe va ahí)
+	-- (+Z del marco: hacia el centro de la cueva, como arriba hacia la plaza)
+	local f = Lobby.bajadaAcademia() * academyFrameArriba()
+	return f, f.ZVector
 end
 
 -- Donde se pone el profe: de pie junto a la pizarra, mirando a la plaza.
@@ -403,7 +414,8 @@ Lobby.gameFrame = gameFrame
 
 Lobby.ZONES = {
 	{ at = Lobby.PARKOUR.at, radius = 6.5, pathFrom = Lobby.PARKOUR.pathFrom },
-	{ at = Lobby.ACADEMY.at, radius = 5.5, pathFrom = Lobby.ACADEMY.pathFrom },
+	-- (29/11/2026) la Academia bajó a la Caverna: su sitio de arriba, libre y sin sendero
+	{ at = Lobby.ACADEMY.at, radius = 5.5 },
 }
 for _, g in pairs(Lobby.MINIGAMES) do
 	-- (los que bajaron a la Caverna: su sitio de arriba, libre y sin sendero)
@@ -463,7 +475,8 @@ do
 		Lobby.CELL[d.id] = d.celda
 	end
 end
-table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lobby.U + 1.5, pathFrom = Lobby.CLUB.pathFrom })
+-- (29/11/2026) el Club bajó a la Caverna: su sitio de arriba, libre y sin sendero
+table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lobby.U + 1.5 })
 
 --[[
 	LA CABAÑA DE LOS DONADORES (12/11/2026). El dueño preparó el diseño (una
@@ -483,7 +496,9 @@ table.insert(Lobby.ZONES, { at = Lobby.CLUB.at, radius = Lobby.CLUB.radius / Lob
 ]]
 Lobby.DONORS = { at = { 35, 20 }, radius = 4.5 }
 -- el sendero al Escenario, que rodea la cabaña por el sur (rejilla)
-Lobby.STAGE_PATH = { { 30.6, 20.6 }, { 30.8, 25.4 }, { 40.2, 25.4 } }
+-- (29/11/2026) el Escenario bajó a la Caverna: sin su sendero de arriba
+-- (antes { { 30.6, 20.6 }, { 30.8, 25.4 }, { 40.2, 25.4 } })
+Lobby.STAGE_PATH = {}
 table.insert(Lobby.ZONES, { at = Lobby.DONORS.at, radius = Lobby.DONORS.radius })
 -- El marco de la cabaña: su -Z (la cara del tablero) mira a la plaza.
 function Lobby.donorFrame()
@@ -677,6 +692,11 @@ end
 
 
 function Lobby.clubFrame()
+	-- (29/11/2026, tanda 3) el Club, en su gruta de la Caverna (junto a la
+	-- Galería: «la Sala de juegos»); las mesas van con él (tableFrame)
+	if true then
+		return Caverna.grutaFrame("club", Lobby.ORIGIN)
+	end
 	local c = Lobby.CLUB
 	local center = Lobby.at(c.at[1], c.at[2], -0.25)
 	local toward = ((Lobby.ORIGIN - center) * Vector3.new(1, 0, 1)).Unit
@@ -4714,10 +4734,7 @@ local function academy(model)
 	meadow(group, k.at(-20, 0, 14).Position, rng)
 	meadow(group, k.at(20, 0, 15).Position, rng)
 
-	-- El sendero desde detras del Templo de la fama.
-	local from = Lobby.at(a.pathFrom[1], a.pathFrom[2])
-	local to = k.at(0, 0, 16).Position
-	gravelPath(group, from, to, 4.5)
+	-- (29/11/2026) sin sendero: la Academia baja entera a la Caverna
 end
 
 --[[
@@ -8055,9 +8072,7 @@ local function boardClub(model)
 			legs.Parent = tg
 		end
 	end
-	-- El sendero desde el pueblo.
-	local from = Lobby.at(Lobby.CLUB.pathFrom[1], Lobby.CLUB.pathFrom[2])
-	gravelPath(group, from, k.at(0, 0, R + 4).Position, 4.5)
+	-- (29/11/2026) sin sendero: el Club está en la Caverna (su camino es de la cueva)
 end
 
 --[[
@@ -8646,7 +8661,40 @@ function Lobby.build(parent)
 
 	-- (29/11/2026) LA CAVERNA bajo el parque (el segundo piso del Campamento;
 	-- PLAN_LOBBY_ARRIBA_ABAJO.md): cueva de terreno, ambiente y montacargas
-	require(script.Parent:WaitForChild("Caverna")).construir(model, Lobby.ORIGIN)
+	-- (29/11/2026, TANDA 3) bajan a su gruta, enteros (sus disparadores van
+	-- dentro): la Academia, el Taller y el Escenario. Se construyen arriba
+	-- como siempre y aquí se mueven: lo de arriba (centro y frente hacia la
+	-- plaza) va al centro de su gruta, con el frente hacia el centro de la cueva.
+	do
+		local academia = model:FindFirstChild("Academy")
+		if academia then
+			academia:PivotTo(Lobby.bajadaAcademia() * academia:GetPivot())
+			-- (el ancla del profe ya se puso con Lobby.tutorSpot(), que da el
+			-- sitio de abajo: se vuelve a poner, si no, bajaba dos veces)
+			local spot = academia:FindFirstChild("TutorSpot", true)
+			if spot then
+				spot.CFrame = Lobby.tutorSpot()
+			end
+		end
+		for _, par in ipairs({ { "Room_taller", "taller" }, { "Room_baile", "baile" } }) do
+			local g = model:FindFirstChild(par[1])
+			local room = Lobby.room(par[2])
+			if g and room then
+				local _, toward = Lobby.roomFrame(room)
+				toward = axisToward(toward)
+				local cf, _ = g:GetBoundingBox()
+				local c = Vector3.new(cf.Position.X, 0, cf.Position.Z)
+				local arriba = CFrame.fromMatrix(c, Vector3.yAxis:Cross(toward), Vector3.yAxis, toward)
+				g:PivotTo(Caverna.grutaFrame(par[2], Lobby.ORIGIN) * arriba:Inverse() * g:GetPivot())
+			end
+		end
+	end
+	Caverna.construir(model, Lobby.ORIGIN)
+	-- (29/11/2026, tanda 3) LA GALERÍA, UNIDA A LA CAVERNA: PENDIENTE. Dentro
+	-- de su sala no cabe el montacargas (comprobado con Play: mesas y pilares
+	-- en todos los rincones). Va en un hueco nuevo en una pared de la sala;
+	-- `Caverna.montacargasGaleria(cav, ORIGIN, marcoArriba)` ya lo arma, y su
+	-- sitio de abajo (Caverna.ASCENSOR_GALERIA, junto al Club) está reservado.
 	solidificar(model)
 	groundUnderParts(model)
 	-- (18/11/2026) el hueco de la escalera de la Galería
@@ -8686,9 +8734,11 @@ Lobby.WALKERS = {
 		-- (12/11/2026) al final de la calle del este, la cabaña de los
 		-- donadores; el Escenario, detrás, por su sendero (STAGE_PATH)
 		sE = { 28.5, 20 }, donors = { 30.4, 20, stop = true },
-		stagePath = { 30.8, 25.4 }, music = { 42.5, 25.4, stop = true, act = "dance" },
+		-- (29/11/2026) el Escenario y el Taller bajaron a la Caverna: los
+		-- amigos ya no van a sus sitios de arriba (antes stagePath, music y
+		-- taller). Volverán cuando se ordene lo de arriba (tanda 5).
 		sSW = { 17.5, 28.5 }, daily = { 17.5, 32.4, stop = true },
-		sSE = { 25.25, 28.5 }, taller = { 25.5, 32.5, stop = true },
+		sSE = { 25.25, 28.5 },
 		sW = { 11.5, 20 }, fame = { 7.6, 20, stop = true },
 		-- Senderos y jardines de las esquinas.
 		cNW = { 14.4, 14.4 }, fuente = { 8.4, 8.4, stop = true, act = "sit" },
@@ -8704,9 +8754,9 @@ Lobby.WALKERS = {
 		{ "pN", "pNE" }, { "pNE", "pE" }, { "pE", "pSE" }, { "pSE", "pS" },
 		{ "pS", "pSW" }, { "pSW", "pW" }, { "pW", "pNW" }, { "pNW", "pN" },
 		{ "pN", "sN" }, { "sN", "shop" },
-		{ "pE", "sE" }, { "sE", "donors" }, { "donors", "stagePath" }, { "stagePath", "music" },
+		{ "pE", "sE" }, { "sE", "donors" },
 		{ "pSW", "sSW" }, { "sSW", "daily" },
-		{ "pSE", "sSE" }, { "sSE", "taller" },
+		{ "pSE", "sSE" },
 		{ "pW", "sW" }, { "sW", "fame" },
 		{ "pNW", "cNW" }, { "cNW", "pathNW" }, { "pathNW", "fuente" }, { "pathNW", "puerta" },
 		{ "pNE", "cNE" },

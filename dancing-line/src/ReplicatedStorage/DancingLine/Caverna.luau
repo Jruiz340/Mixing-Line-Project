@@ -30,7 +30,7 @@
 ]]
 local Caverna = {}
 
-Caverna.SUELO = -108 -- la cara de arriba del suelo (múltiplo de 4)
+Caverna.SUELO = -106 -- la cara de arriba del suelo (el terreno va de 4 en 4: solo puede quedar en -106 o -110; comprobado en Studio)
 Caverna.TECHO = -48 -- el techo (la roca llega a -42; la Galería empieza en -38)
 Caverna.RADIO = 272 -- el hueco de la cueva (la cúpula mide 297)
 Caverna.RADIO_ROCA = 288
@@ -39,6 +39,11 @@ Caverna.PLAZA = 42 -- la plaza del centro (la Gran Gruta)
 -- el montacargas: la misma columna arriba (junto a la plaza, al lado de la
 -- roca de los amigos; comprobado con Play: no toca nada) y abajo
 Caverna.ASCENSOR = { x = -55, z = -15 }
+-- (29/11/2026, tanda 3) el montacargas de la GALERÍA DE JUEGOS: de su sala
+-- (que está encima de la cueva) baja aquí, entre el Taller y el Club, para
+-- que la Galería y el Club sean «la Sala de juegos». Lo arma Lobby
+-- (Caverna.montacargasGaleria), que sabe dónde está la sala.
+Caverna.ASCENSOR_GALERIA = { grados = 140, radio = 121 }
 --[[
 	Las grutas: { id, grados, radio, libre }. `libre` = el radio de la zona
 	(medido en Play: la caja de cada zona y sus torres), `grados` como
@@ -49,12 +54,12 @@ Caverna.ASCENSOR = { x = -55, z = -15 }
 Caverna.GRUTAS = {
 	{ id = "tambor", grados = 0, radio = 192, libre = 35, nombre = "EL TAMBOR DEL COMPÁS" },
 	{ id = "campanas", grados = 28, radio = 200, libre = 27, nombre = "LA CAMPANERÍA" },
-	{ id = "baile", grados = 58, radio = 190, libre = 36 },
+	{ id = "baile", grados = 58, radio = 190, libre = 36, nombre = "EL ESCENARIO" },
 	{ id = "comba", grados = 88, radio = 195, libre = 32, nombre = "LA COMBA DE LOS GOLEMS" },
-	{ id = "taller", grados = 118, radio = 190, libre = 37 },
-	{ id = "club", grados = 155, radio = 185, libre = 52 },
+	{ id = "taller", grados = 118, radio = 190, libre = 37, nombre = "EL TALLER" },
+	{ id = "club", grados = 155, radio = 185, libre = 52, nombre = "EL CLUB DE JUEGOS" },
 	{ id = "orquesta", grados = 192, radio = 190, libre = 40, nombre = "LA ORQUESTA DEL GRANERO" },
-	{ id = "academia", grados = 232, radio = 185, libre = 53 },
+	{ id = "academia", grados = 232, radio = 185, libre = 53, nombre = "LA ACADEMIA DEL EDITOR" },
 	{ id = "duelo", grados = 300, radio = 180, libre = 62, nombre = "EL DUELO DE LÍNEAS" },
 }
 -- los caminos de la plaza al anillo (sin pasar por el montacargas)
@@ -167,7 +172,7 @@ local function fueraDeGrutas(O, p, margen)
 end
 
 -- ¿está libre (fuera de la plaza, los caminos, las grutas, columnas y ascensor)?
-local function libre(O, p, margen)
+local function libreBase(O, p, margen)
 	local d = plano(O, p)
 	local r = d.Magnitude
 	if r < Caverna.PLAZA + 6 + margen then
@@ -181,6 +186,10 @@ local function libre(O, p, margen)
 	end
 	local asc = Vector3.new(O.X + Caverna.ASCENSOR.x, 0, O.Z + Caverna.ASCENSOR.z)
 	if (Vector3.new(p.X, 0, p.Z) - asc).Magnitude < 18 + margen then
+		return false
+	end
+	local ag = polar(O, Caverna.ASCENSOR_GALERIA.grados, Caverna.ASCENSOR_GALERIA.radio, 0)
+	if (Vector3.new(p.X, 0, p.Z) - Vector3.new(ag.X, 0, ag.Z)).Magnitude < 18 + margen then
 		return false
 	end
 	if not fueraDeGrutas(O, p, margen) then
@@ -204,6 +213,102 @@ local function libre(O, p, margen)
 		-- los caminos del anillo a cada gruta
 		for _, g in ipairs(Caverna.GRUTAS) do
 			if r < g.radio and math.rad(difAng(ang, g.grados)) * r < 6 + margen then
+				return false
+			end
+		end
+	end
+	return true
+end
+-- (libre de verdad, con los hormigueros, más abajo)
+
+--[[
+	(29/11/2026, tanda 4) LAS HORMIGUITAS: sus hormigueros y sus caminos, siempre
+	los mismos (semilla fija): el servidor arma el hormiguero y el montoncito de
+	hojas al que van; el cliente (CavernaVida) mueve las filas de hormigas, que
+	van por un lado y vuelven por el otro cargadas. Cada uno:
+	{ nido = Vector3, comida = Vector3, ruta = { Vector3... } } (en el suelo).
+]]
+local hormiguerosCache = {}
+function Caverna.hormigueros(O)
+	local clave = tostring(O)
+	if hormiguerosCache[clave] then
+		return hormiguerosCache[clave]
+	end
+	local rng = Random.new(3301)
+	local S = Caverna.SUELO
+	local lista = {}
+	for _ = 1, 600 do
+		if #lista >= 7 then
+			break
+		end
+		local nido = polar(O, rng:NextNumber(0, 360), rng:NextNumber(Caverna.PLAZA + 14, Caverna.RADIO - 30), S)
+		local lejos = true
+		for _, h in ipairs(lista) do
+			if (h.nido - nido).Magnitude < 60 then
+				lejos = false
+			end
+		end
+		if lejos and libreBase(O, nido, 5) then
+			local a = rng:NextNumber(0, math.pi * 2)
+			local largo = rng:NextNumber(24, 40)
+			local comida = nido + Vector3.new(math.cos(a), 0, math.sin(a)) * largo
+			if libreBase(O, comida, 3) then
+				-- la ruta: del borde del hormiguero a la comida, con curvas suaves
+				local dir = (comida - nido).Unit
+				local lado = Vector3.new(-dir.Z, 0, dir.X)
+				local fase, amp = rng:NextNumber(0, 6.28), rng:NextNumber(1.2, 2.6)
+				local ruta, ok = {}, true
+				local n = 12
+				for i = 0, n do
+					local u = i / n
+					local p = nido:Lerp(comida, u) + dir * (3.4 * (1 - u)) - dir * (1.6 * u)
+					p += lado * math.sin(u * math.pi * 2 + fase) * amp * math.sin(u * math.pi)
+					if not libreBase(O, p, -4) then
+						ok = false
+						break
+					end
+					table.insert(ruta, Vector3.new(p.X, S, p.Z))
+				end
+				if ok then
+					table.insert(lista, { nido = nido, comida = comida, ruta = ruta })
+				end
+			end
+		end
+	end
+	hormiguerosCache[clave] = lista
+	return lista
+end
+
+-- ¿lejos de los hormigueros y su comida? (para no poner nada encima)
+local function lejosDeHormigas(O, p, margen)
+	for _, h in ipairs(Caverna.hormigueros(O)) do
+		if (Vector3.new(p.X, 0, p.Z) - Vector3.new(h.nido.X, 0, h.nido.Z)).Magnitude < 6 + margen then
+			return false
+		end
+		if (Vector3.new(p.X, 0, p.Z) - Vector3.new(h.comida.X, 0, h.comida.Z)).Magnitude < 4 + margen then
+			return false
+		end
+	end
+	return true
+end
+Caverna.lejosDeHormigas = lejosDeHormigas
+
+-- ¿está libre? (lo de libreBase y, además, lejos de los hormigueros, su
+-- comida y el camino de las hormigas)
+local function libre(O, p, margen)
+	if not libreBase(O, p, margen) then
+		return false
+	end
+	if not lejosDeHormigas(O, p, margen) then
+		return false
+	end
+	local q = Vector3.new(p.X, 0, p.Z)
+	for _, h in ipairs(Caverna.hormigueros(O)) do
+		for i = 1, #h.ruta - 1 do
+			local a, b = Vector3.new(h.ruta[i].X, 0, h.ruta[i].Z), Vector3.new(h.ruta[i + 1].X, 0, h.ruta[i + 1].Z)
+			local ab = b - a
+			local t = math.clamp((q - a):Dot(ab) / ab:Dot(ab), 0, 1)
+			if (q - (a + ab * t)).Magnitude < 1.8 + margen then
 				return false
 			end
 		end
@@ -249,10 +354,11 @@ local function terreno(O, rng)
 	-- la segunda capa, ocre apagado (la arenisca del Oeste parecía fuego aquí)
 	T:SetMaterialColor(Enum.Material.Concrete, rgb(124, 104, 82))
 	local S, C = Caverna.SUELO, Caverna.TECHO
-	local alto = (C + 6) - (S - 4)
-	T:FillCylinder(CFrame.new(O.X, (S - 4 + C + 6) / 2, O.Z), alto, Caverna.RADIO_ROCA, Enum.Material.Slate)
-	-- el hueco
-	T:FillCylinder(CFrame.new(O.X, (S + C) / 2, O.Z), C - S, Caverna.RADIO, Enum.Material.Air)
+	local alto = (C + 6) - (S - 8)
+	T:FillCylinder(CFrame.new(O.X, (S - 8 + C + 6) / 2, O.Z), alto, Caverna.RADIO_ROCA, Enum.Material.Slate)
+	-- el hueco (desde 4 por debajo de SUELO: así el suelo de terreno queda justo en
+	-- SUELO; comprobado en Studio, con la pintura de debajo: el suelo queda 4 por encima del fondo del hueco)
+	T:FillCylinder(CFrame.new(O.X, (S - 4 + C) / 2, O.Z), C - (S - 4), Caverna.RADIO, Enum.Material.Air)
 	local rocas = { Enum.Material.Slate, Enum.Material.Basalt, Enum.Material.Slate, Enum.Material.Rock }
 	-- paredes irregulares: bolas de roca por el borde, en dos alturas
 	for g = 0, 359, 7 do
@@ -268,6 +374,9 @@ local function terreno(O, rng)
 	-- el suelo de tierra y lomas de barro junto a la pared
 	local reg = Region3.new(Vector3.new(O.X - Caverna.RADIO, S - 8, O.Z - Caverna.RADIO), Vector3.new(O.X + Caverna.RADIO, S, O.Z + Caverna.RADIO)):ExpandToGrid(4)
 	T:ReplaceMaterial(reg, 4, Enum.Material.Slate, Enum.Material.Basalt) -- el suelo, de roca oscura
+	-- y todo el suelo pintado en la capa de debajo: así queda parejo justo en
+	-- SUELO (comprobado en Studio: sin pintar quedaba a -110 o -107,8)
+	T:FillCylinder(CFrame.new(O.X, S - 6, O.Z), 4, Caverna.RADIO - 2, Enum.Material.Basalt)
 	for g = 0, 359, 11 do
 		T:FillBall(polar(O, g + rng:NextNumber(-4, 4), Caverna.RADIO - rng:NextNumber(4, 14), S), rng:NextNumber(6, 12), Enum.Material.Ground)
 	end
@@ -277,25 +386,25 @@ local function terreno(O, rng)
 		-- (hasta algo más alto que la zona más alta, 27: el techo no se toca,
 		-- si no, sus bultos quedaban cortados y parecían piedras flotando)
 		local arriba = S + 34
-		T:FillCylinder(CFrame.new(c.X, (S + arriba) / 2, c.Z), arriba - S, gr.libre + 3, Enum.Material.Air)
-		T:FillCylinder(CFrame.new(c.X, S - 2, c.Z), 4, gr.libre + 3, Enum.Material.Basalt)
+		T:FillCylinder(CFrame.new(c.X, (S - 4 + arriba) / 2, c.Z), arriba - (S - 4), gr.libre + 3, Enum.Material.Air)
+		T:FillCylinder(CFrame.new(c.X, S - 6, c.Z), 4, gr.libre + 3, Enum.Material.Basalt)
 	end
 	-- manchas de grava y de pizarra en el suelo
 	for _ = 1, 60 do
-		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(Caverna.PLAZA + 10, Caverna.RADIO - 8), S - 0.5)
+		local p = polar(O, rng:NextNumber(0, 360), rng:NextNumber(Caverna.PLAZA + 10, Caverna.RADIO - 8), S - 6)
 		if libre(O, p, 2) then
-			T:FillCylinder(CFrame.new(p), 1, rng:NextNumber(5, 12), rng:NextNumber() < 0.55 and Enum.Material.Salt or Enum.Material.Ground)
+			T:FillCylinder(CFrame.new(p), 4, rng:NextNumber(5, 12), rng:NextNumber() < 0.55 and Enum.Material.Salt or Enum.Material.Ground)
 		end
 	end
 	-- los caminos: la plaza del centro, el anillo, los caminos al anillo y a cada gruta
-	T:FillCylinder(CFrame.new(O.X, S - 0.5, O.Z), 1, Caverna.PLAZA, Enum.Material.Cobblestone)
+	T:FillCylinder(CFrame.new(O.X, S - 6, O.Z), 4, Caverna.PLAZA, Enum.Material.Cobblestone)
 	for g = 0, 359, 2.5 do
-		T:FillBlock(CFrame.new(polar(O, g, Caverna.ANILLO, S - 0.5)) * CFrame.Angles(0, -math.rad(g), 0), Vector3.new(8, 1, 8), Enum.Material.Pavement)
+		T:FillBlock(CFrame.new(polar(O, g, Caverna.ANILLO, S - 6)) * CFrame.Angles(0, -math.rad(g), 0), Vector3.new(8, 4, 8), Enum.Material.Pavement)
 	end
 	local function camino(grados, r0, r1, ancho)
-		local a = polar(O, grados, r0, S - 0.5)
-		local b = polar(O, grados, r1, S - 0.5)
-		T:FillBlock(CFrame.lookAt((a + b) / 2, b), Vector3.new(ancho, 1, (b - a).Magnitude), Enum.Material.Pavement)
+		local a = polar(O, grados, r0, S - 6)
+		local b = polar(O, grados, r1, S - 6)
+		T:FillBlock(CFrame.lookAt((a + b) / 2, b), Vector3.new(ancho, 4, (b - a).Magnitude), Enum.Material.Pavement)
 	end
 	for _, g in ipairs(Caverna.RADIOS) do
 		camino(g, Caverna.PLAZA - 2, Caverna.ANILLO, 7)
@@ -310,6 +419,10 @@ local function terreno(O, rng)
 		if libre(O, p, rad - 4) then
 			T:FillBall(p + Vector3.new(0, rad * 0.3, 0), rad, rocas[rng:NextInteger(1, #rocas)])
 		end
+	end
+	-- los hormigueros: montículos de tierra
+	for _, h in ipairs(Caverna.hormigueros(O)) do
+		T:FillBall(h.nido - Vector3.new(0, 1.2, 0), 3.6, Enum.Material.Ground)
 	end
 	-- las columnas: del suelo al techo, más anchas abajo y arriba
 	for _, c in Caverna.COLUMNAS do
@@ -671,6 +784,32 @@ function Caverna.construir(padre, O)
 			farol(deco, polar(O, g, Caverna.ANILLO + 7, S))
 		end
 	end
+	-- los hormigueros: la boca (oscura, con su borde de tierra) y el montoncito
+	-- de hojas y semillas al que van las hormigas
+	do
+		local hm = Instance.new("Model")
+		hm.Name = "Hormigueros"
+		hm.Parent = modelo
+		local hojas = { rgb(96, 118, 60), rgb(132, 110, 58), rgb(150, 92, 52) }
+		for i, h in ipairs(Caverna.hormigueros(O)) do
+			local boca = caja(hm, CFrame.new(h.nido + Vector3.new(0, 2.35, 0)), Vector3.new(1.1, 0.3, 1.1), rgb(26, 20, 16), Enum.Material.SmoothPlastic)
+			boca.Name = "Boca_" .. i
+			boca.CastShadow = false
+			for k = 1, 6 do
+				local a = k / 6 * math.pi * 2
+				caja(hm, CFrame.new(h.nido + Vector3.new(math.cos(a) * 1.5, 2.05, math.sin(a) * 1.5)) * CFrame.Angles(0, a, 0.3),
+					Vector3.new(0.6, 0.35, 0.5), rgb(124, 92, 62), Enum.Material.Ground).CastShadow = false
+			end
+			for k = 1, 7 do
+				local q = h.comida + Vector3.new(rng:NextNumber(-1.3, 1.3), 0.08 + k * 0.05, rng:NextNumber(-1.3, 1.3))
+				caja(hm, CFrame.new(q) * CFrame.Angles(0, rng:NextNumber(0, 6.28), rng:NextNumber(-0.2, 0.2)),
+					Vector3.new(rng:NextNumber(0.8, 1.3), 0.08, rng:NextNumber(0.5, 0.9)), hojas[rng:NextInteger(1, #hojas)], Enum.Material.Grass).CastShadow = false
+			end
+			for k = 1, 4 do
+				caja(hm, CFrame.new(h.comida + Vector3.new(rng:NextNumber(-1, 1), 0.5, rng:NextNumber(-1, 1))), Vector3.new(0.3, 0.25, 0.3), rgb(196, 160, 96), Enum.Material.SmoothPlastic).CastShadow = false
+			end
+		end
+	end
 	-- los carteles: en el anillo, a un lado del camino de cada gruta con algo
 	for _, gr in ipairs(Caverna.GRUTAS) do
 		if gr.nombre then
@@ -700,6 +839,25 @@ function Caverna.construir(padre, O)
 		end)
 	end
 	return modelo
+end
+
+--[[
+	(29/11/2026, tanda 3) EL MONTACARGAS DE LA GALERÍA: `arriba` = su marco en
+	el suelo de la sala de la Galería (+Z hacia donde se entra); abajo, en
+	Caverna.ASCENSOR_GALERIA, mirando al centro de la cueva. La sala mide 21
+	de alto: el castillete de arriba es bajo.
+]]
+function Caverna.montacargasGaleria(modelo, O, arriba)
+	local S, C = Caverna.SUELO, Caverna.TECHO
+	local A = Caverna.ASCENSOR_GALERIA
+	local abajo = polar(O, A.grados, A.radio, S)
+	local hacia = Vector3.new(O.X, S, O.Z)
+	local marcoAbajo = CFrame.lookAt(abajo, hacia) * CFrame.Angles(0, math.pi, 0)
+	local mArriba = montacargas(modelo, arriba, 10, "LA CAVERNA", abajo + Vector3.new(0, 4, 0), "Bajar", "MINIJUEGOS Y CLUB")
+	mArriba.Name = "MontacargasGaleria"
+	local mAbajo = montacargas(modelo, marcoAbajo, C - S - 4, "LA GALERÍA", arriba.Position + Vector3.new(0, 4, 0), "Subir", "JUEGOS DE MESA")
+	mAbajo.Name = "MontacargasGaleriaAbajo"
+	return mArriba, mAbajo
 end
 
 function Caverna.paredes(modelo, O)
