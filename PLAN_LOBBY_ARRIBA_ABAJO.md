@@ -71,3 +71,16 @@ escalera y montacargas) y por la caseta de la Galería, que ya existe.
 | 6 | Rendimiento en el móvil (la Caverna solo se dibuja cuando estás cerca) y repaso general. |
 
 Después sigue la Fase 7 (Muelle, Mirador, Cámara del Eco), ya con sitio.
+
+## Estado al 30/11/2026: HECHO (tandas 1 a 6) y publicado
+| Tanda | Estado |
+|---|---|
+| 1 | La Caverna (suelo -106, techo -48, radio 272) con su montacargas junto a la roca de los amigos. Rehecha: sin setas, roca con capas, entibados, luz cálida propia. |
+| 2 | Los 5 minijuegos en sus grutas (`Caverna.GRUTAS`), con carteles. |
+| 3 | El Club, la Academia, el Taller y el Escenario de baile, en sus grutas. **Falta unir la Galería** (no cabe el montacargas en su sala: hay que abrir un hueco en una pared; `Caverna.montacargasGaleria` ya existe). |
+| 4 | Hormiguitas (7 hormigueros), luciérnagas, gotas y sonido de cueva. |
+| 5 | Arriba, al este: el Escenario, el Gran Teclado y el Calderón (Fase 6), los 25 golems de estatua en dos filas, Doña Concha y el sendero desde la plaza. **Falta**: las rutas de los amigos de arriba y la calle que iba al Taller. |
+| 6 | El piso en el que no estás no se dibuja (`CalidadGrafica`). **Falta probarlo en un móvil.** |
+| + | La cueva EN OBRAS (madera: vías, pórticos, pasarelas, andamios, armazones) y la Fase 7 (Foso y Cámara del Eco BAJO la cueva, con trampilla). |
+
+Detalle de cada una: README (secciones del 29-30/11).

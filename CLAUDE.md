@@ -11,6 +11,50 @@ algo concreto (grep). Lo hecho, con fecha, en `dancing-line/README.md`
 (documento vivo; cada cambio se documenta ahí en el mismo commit). Lo que
 falta, en `PENDIENTES.md` (las secciones con MÁS ceros son las más nuevas).
 
+## TRASPASO 30/11/2026 (mañana) — EMPIEZA AQUÍ
+**Estado:** todo en commit (rama `claude/cool-babbage-3hj4ks`, último `aec8221`
++ este traspaso), lugar guardado v1042. PUBLICADO hasta la Fase 7 (30/11
+04:03 UTC); las cámaras de las escenas (Fases 8-9) están SIN publicar.
+**Hecho en este turno** (todo en README, secciones del 29-30/11):
+- El Campamento en DOS PISOS (`PLAN_LOBBY_ARRIBA_ABAJO.md`, tandas 1-6 hechas):
+  LA CAVERNA (`Caverna.luau`) bajo el parque con montacargas, luz de cueva
+  (`CavernaCliente`), hormiguitas y vida (`CavernaVida`), la cueva EN OBRAS
+  (madera), y abajo, en sus grutas (`Caverna.GRUTAS`): los 5 minijuegos, el
+  Club, la Academia, el Taller y el Escenario de baile. `CalidadGrafica`
+  esconde el piso en el que no estás.
+- Historia (`PLAN_FASES_HISTORIA.md`): Fase 6 (Escenario + Gran Teclado +
+  Calderón al ESTE, `Lobby.ESCENARIO_HISTORIA`; 25 golems de estatua en DOS
+  filas, `TecladoGolems`), Fase 7 (Mirador, Muelle en el lago, Foso y Cámara
+  del Eco BAJO la cueva con trampilla; `Lobby.fase7Frames`), Fases 8-9 (las
+  cámaras de las 23 escenas con `Historia/Escenas/ResolverParque`; F7 en
+  Studio las reproduce). Todo lo de la historia empieza CERRADO / gris.
+**SIGUIENTE: la TANDA D** (que la historia avance al jugar). Por orden:
+1. `StoryData` sigue los 5 actos de la biblia: reordenarlo a Prólogo + 7
+   Pistas + Núcleo + Bis según `LORE.md` v2 (manda LORE).
+2. En el cliente, con el progreso del jugador: `ConstruirLobby1.aplicarProgreso`
+   (teclas, estandartes, Escenario 0-5, Calderón) sobre `workspace.Lobby.Lobby1`
+   y `ConstruirLobby2.aplicarProgreso` sobre `Lobby2` (abre Mirador, Muelle,
+   Foso, Eco); despertar las estatuas (`TecladoGolems`, color en `ColorVivo`)
+   y abrir la tapa de la trampilla del Foso (`Caverna.TrampillaFoso`).
+   OJO: hay que construir los "lobby" (tablas) a partir de los Models ya
+   hechos por el servidor (CL.construir devuelve la tabla; el cliente no la
+   tiene): o se arma en el cliente o se reescribe el pintar sobre los Models.
+3. Lanzar las escenas cuando toque (`EscenaCamara.reproducir(id, {resolver,
+   marco})` con `ResolverParque.nuevo()`), esconder el HUD mientras duran y
+   mover personajes con `EC.conClips` (Sombra/GolemHistoria/Mentor).
+4. Las 10 Páginas, logros y títulos (ver `PLAN_FASES_HISTORIA.md`).
+Pendientes sueltos: unir la Galería con la cueva (no cabe el montacargas en
+su sala; `Caverna.montacargasGaleria` ya existe), puntos de la plaza de las
+escenas (`EscenasData.PUNTOS`: fuente, cerezo, cable...) a sitios reales,
+calles y rutas de arriba, probar en un MÓVIL de verdad.
+**Trucos aprendidos (importantes):** si Studio se reinicia, Rojo se
+desconecta (comprobar con `string.find(modulo.Source, ...)` y reconectar:
+abrir el widget, Connect, Accept con clics); el terreno va de 4 en 4 (el
+suelo de la cueva está en -106); los rayos no ven el terreno recién escrito
+hasta el siguiente fotograma (por eso `Caverna.paredes` va diferido); durante
+`Lobby.build` el modelo aún no está en el mundo (GetPartsInPart no lo ve);
+las pruebas de Lune tardan ~5 min (correrlas en segundo plano).
+
 ## Turno actual (21/11/2026) — leer primero
 - El dueño trabaja con DOS sesiones de Claude por turnos: deja aquí arriba,
   en 5-10 líneas, qué hiciste y qué falta antes de que se acabe tu uso.

@@ -23,6 +23,15 @@ seguir. **No se publica hasta que lo pidas.**
 | **D · Conectar al progreso** | Que la historia avance al jugar: reordenar `StoryData` a Prólogo + 7 Pistas + Núcleo, encender las teclas y despertar los golems al completar niveles, las 10 Páginas (en la Torre, la pesca, el club y los minijuegos), logros y títulos. | **No.** |
 | **E · Los niveles** | Los niveles de cada Pista. | **Al final, a propósito** (tu plan). |
 
+## Estado al 30/11/2026
+| Tanda | Estado |
+|---|---|
+| A · Fase 6 | HECHA y publicada: Escenario + Gran Teclado + Calderón al este; 25 golems de estatua en dos filas; Doña Concha. |
+| B · Fase 7 | HECHA y publicada: Mirador (noreste del Escenario), Muelle (lago de la pesca), Foso y Cámara del Eco **bajo la Caverna** (el Foso = la Caverna; la Galería NO es el Foso). Cerrado todo hasta la tanda D. |
+| C · Fases 8 y 9 | HECHAS (sin publicar): las cámaras de las 23 escenas, en el parque real (`ResolverParque`; F7 en Studio). Faltan los personajes moviéndose y llevar a sitios reales los puntos de la plaza del paquete. |
+| **D · Conectar al progreso** | **SIGUIENTE** (ver CLAUDE.md, "TRASPASO 30/11"). |
+| E · Los niveles | Al final, a propósito. |
+
 ## Lo que todavía no ha llegado de Grok
 
 Según el plan de la biblia faltan: Fase 10 y 11 (decorado de los niveles), 12
